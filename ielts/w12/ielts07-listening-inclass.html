@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test 07 - Listening (In-class)</title>
+<style>
+:root{--pri:#16181D;--sec:#23262D;--ink:#1B1D22;--panel:#F4F5F7;--line:#E4E6EA;--g1:#e5c16b;--g2:#b38324;--g3:#c89a3a;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--mut:#6b6f78}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#fff}
+body{font-family:Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#hd{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;margin-right:6px;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex:1;min-width:0}
+.tab{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:16px;white-space:nowrap}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tab small{font-size:13px;opacity:.75;margin-left:6px}
+.tools{display:flex;align-items:center;gap:8px}
+.who{font-size:14px;color:var(--mut);white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
+.ib.dark{background:var(--pri);color:#fff}
+.ib:disabled{opacity:.35}
+.ib.on{background:var(--g1)}
+#au{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#au .ib{background:#fff;border:1px solid var(--line)}
+#au .ib.dark{background:var(--pri);border-color:var(--pri)}
+#sk{position:relative;flex:1;min-width:60px;height:44px;touch-action:none;cursor:pointer}
+#sk .trk{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
+#sk .fl{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--pri);width:0}
+#sk .rg{position:absolute;top:15px;height:14px;border-radius:7px;background:var(--g1);opacity:.7;display:none}
+#sk .ph{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--pri);left:0}
+.tm{font-size:14px;color:var(--mut);white-space:nowrap;min-width:84px;text-align:center}
+.pill{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--pri);background:var(--pri);color:#fff;font-size:16px;font-weight:600;white-space:nowrap}
+.pill.ghost{background:#fff;color:var(--pri);border-color:var(--line)}
+.spd{height:44px;min-width:56px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px}
+#tl{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);overflow:hidden}
+.t{min-width:36px;height:34px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;flex:none;line-height:1}
+.t.on{border-color:var(--pri);background:var(--panel)}
+.t.ok{background:var(--ok);border-color:var(--okl);color:var(--okl)}
+.t.bad{background:var(--bad);border-color:var(--badl);color:var(--badl)}
+.t.cur{box-shadow:none;outline:2px solid var(--g3);outline-offset:1px}
+#pg{flex:1;min-height:0;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#pg.sc{overflow-y:auto}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gp{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:var(--panel);font-weight:700;font-size:15px}
+.gp svg{width:18px;height:18px}
+.gi{font-size:16px}
+.gn{font-size:14px;color:var(--mut);flex-basis:100%}
+.blk{display:flex;flex-direction:column;gap:6px}
+.ttl{font-weight:700;font-size:16px;text-align:center;padding:2px 0}
+.qi{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.pre,.post{font-size:16px}
+.qn{flex:none;min-width:30px;height:30px;border-radius:999px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+input.gap{flex:1;min-width:0;height:44px;border:0;border-bottom:2px solid var(--line);background:var(--panel);border-radius:10px 10px 0 0;padding:0 12px;font-size:18px;outline:0}
+input.gap:focus{border-bottom-color:var(--g3)}
+input.gap:disabled{opacity:1;color:var(--ink)}
+input.gap.ok{background:var(--ok);border-bottom-color:var(--okl)}
+input.gap.bad{background:var(--bad);border-bottom-color:var(--badl)}
+.frm{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:6px 12px;align-items:center}
+.frm .lb{font-weight:600;font-size:16px}
+.frm .st{font-size:16px}
+table.tb{width:100%;border-collapse:separate;border-spacing:0 6px;table-layout:auto}
+table.tb th{text-align:left;font-size:14px;color:var(--mut);font-weight:700;padding:0 8px}
+table.tb td{padding:6px 8px;background:var(--panel);vertical-align:middle;font-size:16px}
+table.tb td:first-child{border-radius:12px 0 0 12px}table.tb td:last-child{border-radius:0 12px 12px 0}
+table.tb td .qi{gap:6px}
+table.tb input.gap{background:#fff;font-size:16px;height:40px;min-width:70px}
+table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var(--bad)}
+.mq{display:flex;flex-direction:column;gap:6px}
+.stem{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;text-align:left;font-size:16px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px}
+.opt.sel{border-color:var(--pri);background:var(--panel)}
+.opt.sel b{background:var(--pri);color:#fff}
+.opt.ok{background:var(--ok);border-color:var(--okl)}.opt.ok b{background:var(--okl);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--badl)}.opt.bad b{background:var(--badl);color:#fff}
+.opt:disabled{opacity:1}
+.sentr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+.sentr .qi{flex:1 1 150px}
+.lst{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--panel);border-radius:14px;padding:8px 14px;font-size:15px}
+.lst span b{margin-right:8px}
+.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mrow .qi{flex:0 0 auto;min-width:150px;font-weight:600}
+.ch{display:flex;gap:6px;flex-wrap:wrap}
+.cb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.cb.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cb.ok{background:var(--okl);color:#fff;border-color:var(--okl)}.cb.bad{background:var(--badl);color:#fff;border-color:var(--badl)}
+.ex{font-size:15px;color:var(--mut)}
+.rv{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.rv .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.rv .mk{font-weight:700}
+.rv .mk.ok{color:var(--okl)}.rv .mk.bad{color:var(--badl)}
+.rv .sc{font-size:15px;color:var(--mut)}
+.rv .a2{font-size:16px}
+#ft{display:flex;align-items:center;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pgi{font-size:15px;color:var(--mut);min-width:56px;text-align:center;white-space:nowrap}
+.sp{flex:1}
+#sv{font-size:14px;color:var(--mut);white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(22,24,29,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.ov.solid{background:#fff}
+.card{width:min(480px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{margin:0 0 8px;font-size:20px}
+.card p{margin:6px 0;font-size:16px}
+.card .score{font-size:36px;font-weight:700;margin:4px 0}
+.card .muted{font-size:15px;color:var(--mut)}
+.card .err{color:var(--badl)}
+.card input.gap{width:100%;margin:8px 0}
+.brow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.hide-m{}
+@media (max-width:700px){
+ body{font-size:16px}
+ #hd{gap:6px;padding:6px 10px}.brand{font-size:16px}
+ .tabs{flex:1 1 100%;order:3}.tab{flex:1;padding:0 6px}.tab small{display:none}
+ .who{display:none}
+ #au{padding:6px 10px;gap:6px}.tm{min-width:0;font-size:13px}
+ #tl{padding:6px 10px;gap:4px}.t{min-width:0;flex:1;padding:0}
+ #pg{padding:10px}
+ #ft{padding-left:10px;padding-right:10px}
+ .hide-m{display:none}
+ .brand{display:none}.tabs{flex:1 1 auto;order:0}
+ table.tb thead{display:none}table.tb,table.tb tbody{display:block}table.tb tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 10px;margin-bottom:6px}table.tb td{display:block;padding:0;background:none;border-radius:0!important}table.tb td .qi{flex:1 1 100%}table.tb td:has(.qi){flex:1 1 100%}
+ .t{height:30px}
+ #au .ib.x{display:none}
+ .frm{grid-template-columns:42% 1fr}
+ table.tb td{padding:5px 6px;font-size:15px}
+ .pill{padding:0 14px}
+ input.gap{height:40px;font-size:16px}.frm{gap:4px 10px}.frm .lb{font-size:15px}.gp{height:32px}.gi{font-size:15px}.opt{min-height:36px;padding:3px 12px 3px 6px;font-size:15px}.opt b{width:26px;height:26px;font-size:13px}.stem{font-size:15px}.opts{gap:4px}.mq{gap:4px}.qn{min-width:26px;height:26px;font-size:13px}.cb{width:38px;height:38px;font-size:14px}.ch{gap:4px}.mrow{gap:4px 8px}.lst{font-size:14px;padding:6px 10px}#tl{padding:4px 10px}#pg{padding:8px 10px;gap:8px}.gn{font-size:13px}.gi{font-size:14px}
+}
+@media (max-width:420px){.spd{min-width:48px;padding:0 8px}}
+.cg{display:block;column-count:2;column-gap:22px}.cg>*{break-inside:avoid;margin:0 0 10px}.gc{display:flex;flex-direction:column;gap:6px;min-width:0}#pw.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}#pw.two .cg{column-count:1}@media(max-width:820px){.cg{column-count:1}#pw.two{display:flex}}#pw.sm{font-size:14px}#pw.sm .frm .lb,#pw.sm .pre,#pw.sm .post,#pw.sm td,#pw.sm th,#pw.sm .gt{font-size:14px}#pw.sm input.gap{min-width:150px;flex:1 1 150px;height:36px;font-size:16px}.qi.fq,.mq.fq{outline:2px solid #e5c16b;outline-offset:2px;border-radius:12px;background:#fbf4de}.t.fq{background:#16181D;color:#fff;border-color:#16181D}.opts.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt.pic{flex-direction:column;align-items:center;gap:6px;height:auto;min-height:0;padding:8px 8px 10px;border-radius:16px}.opt.pic img{max-width:100%;height:auto;max-height:120px;object-fit:contain;background:#fff}.opt.pic b{align-self:center}.mq.fq .opt.pic{background:#fff}.t{border-radius:8px;height:38px}@media(min-width:701px){.t{min-width:46px}}.t.cur{outline:none}.t.on{background:#efe3bd;border-color:#d4b968}.t.fq{background:#16181D;color:#fff;border-color:#16181D}#hd{background:#16181D;border:0;color:#fff;padding:8px 14px}#hd .tab{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}#hd .tab.on{background:#fff;color:#16181D;border-color:#fff}#hd,#hd *{--mut:#c9ccd2}#hd .ib{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}#tl{order:4;border-top:2px solid #d3d8e0;border-bottom:0;background:#fff;padding:8px 14px;gap:6px;align-items:center}#ft{order:5;border-top:1px solid #e4e6ea}#tl .pl{font-weight:700;font-size:15px;margin-right:6px;white-space:nowrap}.t{border-radius:4px;height:34px;min-width:38px;font-weight:700}.t.on{background:#f3e6bd;border-color:#c89a3a}#pg{padding:14px 18px}.gh{display:block!important;background:none!important;padding:0!important;margin:2px 0 8px}.gh .gp{background:none!important;padding:0!important;height:auto;font-size:18px}.gh .gp svg{display:none}.gh .gi{font-style:italic;font-size:16px;margin-left:8px}.gh .gn{font-size:14px;color:#59616f}#pw .gc{gap:0}#pw .cg{background:#fff;border:1px solid #d3d8e0;border-radius:8px;padding:2px 14px}#pw .cg>*{margin:0!important;break-inside:avoid}#pw .frm,#pw .tb tr,#pw .mq{background:transparent!important;border-radius:0!important;border:0!important;border-bottom:1px solid #e4e6ea!important;padding:10px 0!important}#pw .cg>*:last-child,#pw .tb tr:last-child{border-bottom:0!important}#pw .tb td{background:transparent!important}#pw .qn{background:#fff!important;color:#16181D!important;border:2px solid #16181D!important;border-radius:4px!important;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}#pw input.gap{background:#fff!important;border:2px solid #cfd3da!important;border-radius:4px!important;flex:1 1 140px;min-width:140px}#pw input.gap:focus{border-color:#16181D!important}#pw .opt{border:1px solid #d3d8e0!important;border-radius:6px!important;background:#fff!important}#pw .opt b{border-radius:4px!important}#pw .opt.sel{border-color:#16181D!important;background:#f4f5f7!important}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:2px solid #c89a3a!important;outline-offset:2px;border-radius:6px!important;background:#fff8e6!important;box-shadow:none!important}#pw .opts.pics .opt.pic{background:#fff!important}.t.fq{background:#16181D;color:#fff;border-color:#16181D}body *{font-size:16px!important}#pw .gh .gp,#pw .gh .gi,#pw .gh .gn{font-size:16px!important}#pw.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#pw .gc,#pw .cg{min-width:0}#pw .tb,#pw .tb tbody{display:block;width:100%}#pw input.gap{min-width:100px!important;flex:1 1 100px!important}#pw .tb tr{max-width:100%}#pw .tb tr{width:100%;box-sizing:border-box}#pw .tb td,#pw .qi,#pw .pre,#pw .post{min-width:0!important}#pw .qi{flex-wrap:wrap}#pw .tb td:has(.qi){flex:1 1 0!important}#pw .tb td:first-child{flex:0 0 22%!important}#pw .tb tr:has(td:nth-child(2)) td:not(.x):not(.y):not(.z){flex:1 1 100%!important}#pw .tb tr:has(td:nth-child(2)) td:first-child{font-weight:700}#pw .tb td:empty{display:none}#pw .qi{flex-wrap:wrap}#pw.two{display:flex!important;flex-direction:column;gap:16px}.cg{column-count:1!important}#pw .gc,#pw .cg{width:100%;box-sizing:border-box}#pw .cg .blk,#pw .cg table{width:100%}#pg{overflow:hidden!important;padding:12px 14px!important}#sp{display:flex;gap:16px;height:100%}#pw.lq{flex:1 1 0;min-width:0;overflow-y:auto;height:100%;padding-right:4px}.nt{flex:0 0 38%;min-width:0;display:flex;flex-direction:column;border:1px solid #d3d8e0;border-radius:8px;background:#fff;overflow:hidden}.nth{font-weight:700;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#f4f5f7}.nta{flex:1;border:0;outline:0;resize:none;padding:12px 14px;font-family:inherit;line-height:1.7;background:#fff;color:#1B1D22}@media(max-width:820px){#sp{flex-direction:column}.nt{flex:0 0 150px}}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro li{margin:0 0 14px;line-height:2.2}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.in.ib{width:30px;height:30px;min-width:30px}.in.ib svg{width:15px;height:15px}.in.ib.sp{width:auto;min-width:40px;padding:0 10px;border-radius:999px;justify-content:center;font-size:14px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px!important;white-space:nowrap;line-height:1.6}.t.sm{min-width:24px!important;height:24px!important;padding:0 6px!important;font-size:13px!important;line-height:1;border-radius:4px;align-items:center;justify-content:center}.pill.sm{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:13px!important;line-height:1;border-radius:999px;display:inline-flex;align-items:center}#pw input.gap{flex:0 0 220px!important;width:220px!important;min-width:0!important;max-width:100%}@media(max-width:820px){#pw input.gap{flex:0 0 150px!important;width:150px!important;min-width:150px!important}}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:none!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#16181D!important;color:#fff!important}#pw .opt,#pw .opts.pics .opt.pic{border:0!important;background:transparent!important}#pw .opts.pics .opt.pic{background:#f4f5f7!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:#e9ebef!important;border:0!important}#pw .opt.ok{background:var(--ok)!important}#pw .opt.bad{background:var(--bad)!important}#pw .opt.pic img{mix-blend-mode:multiply;background:transparent!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:transparent!important}#pw .opt.sel b{background:#efe3bd!important;border:1px solid #c89a3a!important;color:#16181D!important}#pw .opts.pics .opt.pic.sel{outline:2px solid #c89a3a;outline-offset:-2px;border-radius:12px!important}#pw .mq.fq{background:transparent!important}#pw .mq.fq .stem{background:#f8efcf;border-radius:6px;padding:6px 8px;margin:-6px -8px 4px}#pw .cg{border:0!important;padding:0!important;background:transparent!important}#pw .frm,#pw .tb tr,#pw .mq{border:0!important;padding:8px 0!important}#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important;padding:2px 4px!important}#pw input.gap:focus{border-bottom-color:#c89a3a!important}#pw input.gap.ok{background:var(--ok)!important}#pw input.gap.bad{background:var(--bad)!important}#pw .qn{border:0!important;background:transparent!important;color:#16181D!important;min-width:28px;height:28px;padding:0 4px;border-radius:6px!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#e5c16b!important;color:#16181D!important}#icgate{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:99}.icgb{display:flex;flex-direction:column;gap:12px;width:280px}.icgt2{font-weight:700}#icpw{border:0;border-bottom:2px solid #16181D;padding:6px 2px;font-size:16px;outline:none}.ick{display:inline-flex;vertical-align:middle;margin-left:10px;width:26px;height:26px;border-radius:999px;border:1px solid #d3d8e0;background:#fff;color:#16181D;align-items:center;justify-content:center;cursor:pointer;padding:0;font-size:14px!important}.ick svg{width:14px;height:14px}.gw{position:relative;flex:1;min-width:0;display:flex}.gw input.gap{width:100%;padding-right:36px}.gw .ick{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0}.ick.on{color:#111;border-color:#111}.ick.on.ok{color:#1a7f45;border-color:#1a7f45}.ick.on.bad{color:#c0392b;border-color:#c0392b}.icpop{position:fixed;z-index:65;width:min(340px,92vw);padding:10px 12px;background:#fff;border:1.5px solid #111;border-radius:12px;max-height:60dvh;overflow:auto;font-size:15px;line-height:1.45}.icpop b{display:block;margin-bottom:4px}.icpop .icu{margin-top:8px;height:34px;border-radius:17px;padding:0 14px;border:1.5px solid #d3d8e0;background:#fff;font:inherit;font-size:15px;cursor:pointer}.icf.ok{color:#1a7f45}.icf.bad{color:#c0392b}.ict{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #e4e6ea;background:#f4f5f7;border-radius:14px 14px 0 0}.icb{border:0;border-radius:999px;padding:4px 12px;background:#fff;color:#16181D;cursor:pointer;font-weight:700;font-size:14px!important}.icp .icb{background:#f4f5f7}.icb.on,.icp .icb.on{background:#16181D;color:#fff}.icp{flex:1;min-height:0;overflow-y:auto;padding:10px 14px}.icx{position:sticky;top:-10px;z-index:2;background:#fff;margin:-10px -14px 10px;padding:10px 14px 8px;border-bottom:1px solid #e4e6ea}.icxq{font-weight:700}.icxe{margin:4px 0 6px}.icc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.scr p{margin:0 0 10px;line-height:1.7}.scr .qm{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:4px;background:#16181D;color:#fff;font-size:13px!important;font-weight:700;padding:0 5px;margin:0 3px;cursor:pointer}.scr .qm.cur{background:#e5c16b;color:#16181D}.scr mark{background:#f3e6bd;color:inherit;border-radius:3px;padding:0 2px}.scr u{text-decoration:underline;text-decoration-color:#b38324;text-decoration-thickness:2px;text-underline-offset:3px}.scr.nokw u{text-decoration:none}.scr.noans mark{background:transparent}.scr .sa{border-bottom:3px solid #1a7f45}.scr .sb{border-bottom:3px dotted #1a7f45}.scr .sab{background:#d9f0e2;border-radius:3px}.icm{color:#59616f}.icg{display:flex;gap:14px}.icgc{flex:1;min-width:0}.icgn{font-weight:700}.icgs{color:#59616f;margin-bottom:4px}.icr{padding:1px 0}.icr.ok{color:#1a7f45}.icr.bad{color:#c0392b}.icgt{margin-top:8px;padding-top:8px;border-top:1px solid #e4e6ea;white-space:pre-wrap;color:#1B1D22}.stp{flex:none;margin:0 0 8px}.stk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:1.5px solid #dcdcdc;border-radius:12px}.stk::-webkit-scrollbar{display:none}.stc{flex:0 0 100%;scroll-snap-align:start;padding:10px 12px;overflow:hidden;font-size:14px;line-height:1.45}.stn{font-weight:800;font-size:15px;margin:0 0 6px;color:#000}.stb{margin:0;padding:0 0 0 18px;list-style:disc}.stb li{margin:0 0 4px}.stb li::marker{font-size:1em}.stf{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}.sta{border:0;background:none;font-size:22px;line-height:1;width:44px;height:32px}.sta[disabled]{opacity:.25}.std{display:flex;gap:6px}.sdot{width:7px;height:7px;border-radius:50%;background:#ccc}.sdot.on{background:#111}#nbar{position:fixed;z-index:70;width:min(380px,94vw);background:#fff;border:1.5px solid #111;border-radius:14px;padding:10px}
+#nbar .nq{font-size:14px;color:#6b6b6b;margin-bottom:8px}
+#nbar .nrow{display:flex;gap:6px;align-items:center}
+#nbar input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #dcdcdc;border-radius:12px;padding:8px 10px;height:40px}
+#nbar .nb{height:38px;min-width:38px;border:0;border-radius:19px;background:#f3f3f3;font-size:16px;padding:0 8px}
+#nbar .nb.dark{background:#111;color:#fff}
+.tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
+.tnq b{font-weight:800}
+.ica{position:relative}.ica.hn:before{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#e0a24a}
+.icstrip{flex:none;padding:10px 12px 0}
+.icvr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 0;font-size:14px;line-height:1.4}.icvs{font-weight:700}.icvs.ok{color:#1a7f45}.icvs.bad{color:#c0392b}.icvs.blank{color:#8a8f98;font-weight:400}
+.icr.ok,.icr.bad{font-weight:700}
+.icr.hn:after{content:" ●";color:#e0a24a;font-size:12px}
+</style><style id="fitfix">
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+.card:has(ul.intro){max-height:calc(100dvh - 20px);overflow:hidden;padding:14px 16px}
+.card:has(ul.intro) h3{font-size:18px;margin:0 0 6px}
+ul.intro{margin:0 0 4px;padding-left:18px}
+ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
+.card:has(ul.intro) .brow{margin-top:8px}
+@media (max-height:700px){ul.intro li{font-size:13px;margin-bottom:3px}}
+.gap{max-width:100%}
+.tbl{table-layout:fixed;width:100%}.tbl td,.tbl th{word-break:break-word}
+#tiles{overflow-x:visible;gap:8px;padding:6px 10px}
+#tiles .tg{flex:1 1 0;min-width:0;gap:3px;padding:3px 4px}
+#tiles .tile{flex:1 1 0;min-width:0;width:auto;max-width:34px;height:30px}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none}#tiles .tg.cur{flex:1 1 100%}#tiles .tile{height:28px;font-size:12px;max-width:none}}
+#tl .t{min-width:0;flex:1 1 0;padding:0}
+#hd{height:auto;min-height:52px;flex-wrap:wrap;row-gap:4px}
+#hd .tools{flex-wrap:wrap}
+#app{grid-template-columns:minmax(0,1fr);max-width:100vw}
+#app>*{min-width:0}
+.qcell{white-space:normal}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hd"></div>
+ <div id="au"></div>
+ <div id="tl"></div>
+ <main id="pg"></main>
+ <div id="ft"></div>
+</div>
+<audio id="aud" preload="metadata"></audio>
+<script>if(!/[?&]s=/.test(location.search)){history.replaceState(null,"",location.pathname+"?s=0000");}</script><script>window.DATA={"mode":"practice","title":"Test 07 - Listening (In-class)","code":"IELTS07-Listening","sb":{"url":"https://bumaiagvgpewhvczgwio.supabase.co","key":"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},"audioBase":"https://bumaiagvgpewhvczgwio.supabase.co/storage/v1/object/public/audio/","parts":[{"id":1,"label":"Part 1","range":[1,10],"audio":"ielts/Practice%20Test%2007/Practice%20Test%2007%20-%20Listening%20-%20Part%201.mp3","blocks":[{"gid":"g1","kind":"table","qs":[1,2,3,4,5,6,7,8,9,10],"head":["Wildlife Conservation Society","Application for membership"],"gh":"Questions 1–10","gi":"Complete the form below.","gn":"Write no more than three words and/or a number for each answer.","rows":[["Example: Caller's name","Michael Jones"],["Heard of WCS from:",{"q":1}],["Address:","21 Beel Street, Leeds"],["Postcode:",{"q":2}],["Phone number:","01173 58642"],["Email address:",{"q":3,"pre":"mj@"}],["Length of membership:",{"q":4,"post":"years"}],["Type of membership:",{"q":5}],["Fee:",{"q":6,"pre":"£"}],["Payment details:","direct debit"],["Name of bank:",{"q":7}],["Account name:","Michael Jones"],["Account number:","01059612"],["Date of first payment:",{"q":8}],["Reference number:",{"q":9}],["Other requests:",{"q":10,"pre":"extra information pack"}]]}]},{"id":2,"label":"Part 2","range":[11,20],"audio":"ielts/Practice%20Test%2007/Practice%20Test%2007%20-%20Listening%20-%20Part%202.mp3","blocks":[{"gid":"g2","kind":"table","qs":[11,12,13,14,15,16,17,18],"head":["Event","Location","Date and time","Other information"],"gh":"Questions 11–18","gi":"Complete the notes below.","gn":"Write no more than two words and/or a number for each answer.","rows":[["Firework display",{"q":11,"pre":"Near the"},"4 September, 9 p.m.",{"q":12,"pre":"Pack a","post":"and blanket"}],[{"q":13,"pre":"Display of"},"Central Park","daily",{"q":14,"pre":"Buses run from the town centre every","post":"minutes"}],[{"q":15,"pre":"The","post":"Show"},"Exhibition Centre","10–15 September, 9 a.m. – 10 p.m.",""],["'Grow Your Imagination'",{"q":16,"pre":"In the"},"11–19 September",""],["'Swing in Spring'",{"q":17,"pre":"In the"},"17 & 18 September",{"q":18,"pre":"Saturday matinee performance at"}]]},{"gid":"g3","kind":"mcq","qs":[19],"q":19,"stem":"In the Spring Festival competition, you can win","opts":["a family pass to 'Balloons Down Under'","a cheque for $200","a flight in a hot air balloon"],"gh":"Questions 19–20","gi":"Choose the correct letter, A, B or C."},{"gid":"g3","kind":"mcq","qs":[20],"q":20,"stem":"You can get an entry form for the competition from","opts":["the radio station","the newspaper","the Festival's website"]}]},{"id":3,"label":"Part 3","range":[21,30],"audio":"ielts/Practice%20Test%2007/Practice%20Test%2007%20-%20Listening%20-%20Part%203.mp3","blocks":[{"gid":"g4","kind":"table","qs":[21,22,23,24,25,26,27,28,29,30],"head":["Archaeology course"],"rows":[[{"q":21,"pre":"Can be combined with any other subject except"}],[{"q":22,"pre":"Has three","post":"modules in first semester"}],["Module 1"],[{"q":23,"pre":"Title:"}],["Lecturer: Dr Morris"],["Learning method: Lectures and practical sessions"],[{"q":24,"pre":"Content: Based on processes of: recording,","post":", interpretation, display"}],[{"q":25,"pre":"Assessment: By"}],["Module 2"],[{"q":26,"pre":"Title:"}],["Lecturer: Prof. Elliot"],[{"q":27,"pre":"Content:","post":"and development of built environments"}],[{"q":28,"pre":"Assessment: By","post":"examination"}],["Module 3"],["Title: Method and Science"],["Lecturer: Dr Thompson"],["Content: Standard techniques in fieldwork and analysis"],[{"q":29,"pre":"Learning method: 50% lab work, 50%"}],[{"q":30,"pre":"Site survey at end of module (the","post":"is to be announced later)"}]],"gh":"Questions 21–30","gi":"Complete the notes below.","gn":"Write no more than three words for each answer."}]},{"id":4,"label":"Part 4","range":[31,40],"audio":"ielts/Practice%20Test%2007/Practice%20Test%2007%20-%20Listening%20-%20Part%204.mp3","blocks":[{"gid":"g5","kind":"mcq","qs":[31],"q":31,"stem":"What impact does Marc Prensky believe that digital technology has had on young people?","opts":["It has altered their thinking patterns.","It has harmed their physical development.","It has limited their brain capacity."],"gh":"Questions 31–33","gi":"Choose the correct letter, A, B or C."},{"gid":"g5","kind":"mcq","qs":[32],"q":32,"stem":"'Digital immigrants' tend to access computers","opts":["using their native language.","less efficiently than young people.","for less important information."]},{"gid":"g5","kind":"mcq","qs":[33],"q":33,"stem":"What example is given of having a 'digital accent'?","opts":["having less effective typing skills","doing things the old-fashioned way","being unable to understand instructions"]},{"gid":"g6","kind":"match","qs":[34,35,36,37,38,39,40],"gh":"Questions 34–40","gi":"Which theorist makes each of the following points?","gn":"Choose the correct letter, A, B or C, next to Questions 34–40.","cont":true,"list":[["A","Allen"],["B","James"],["C","Vander"]],"items":[[34,"Current teaching methods don't work."],[35,"Many students don't understand computers."],[36,"Computer technology doesn't interest all students."],[37,"Students can still learn the traditional way."],[38,"Students still need to learn research skills."],[39,"We should use computer games to teach."],[40,"Computers can't replace educators."]]}]}]};</script>
+<script type="application/json" id="gb-key">{"q1":{"a":["radio program","a radio program","radio programme","a radio programme"],"e":"“it was a radio program. Then I just got your number from the phonebook.”"},"q2":{"a":["LS14 2JW","LS142JW"],"e":"“Yes, it's L S 14 to J W.”"},"q3":{"a":["hennigs.co.uk","hennings.co.uk"],"e":"“It's m j@hennings.co.uk.” The speaker spells it: “H E double n i n g s”."},"q4":{"a":["2","two"],"e":"“I think I'll just get the minimum length”: the options are two, three and five years, so the minimum is two."},"q5":{"a":["joint"],"e":"“I think I'll get the joint one because my wife will probably want to do the activities with me.”"},"q6":{"a":["49"],"e":"“That'll be 49 pounds all together then please.”"},"q7":{"a":["The Union Bank","Union Bank"],"e":"“It's the Union Bank.”"},"q8":{"a":["October 15th","15th October","October 15","15 October"],"e":"“Next month on the first of October? Or can you make it the 15th instead?” The caller chooses the 15th, so the date is 15 October."},"q9":{"a":["JYZ37"],"e":"“It's J Y, Zed, three, seven.”"},"q10":{"a":["video"],"e":"“There's also a video we can send you if you like, there's no charge. Yes, please.”"},"q11":{"a":["lake"],"e":"“a huge firework display down by the lake starting at 9pm.”"},"q12":{"a":["picnic"],"e":"“bring along a picnic and a blanket”."},"q13":{"a":["flowers"],"e":"“the amazing collection of flowers on show in Central Park”."},"q14":{"a":["20","twenty"],"e":"“Special buses will run from the town center to the show at 20 minute intervals.”"},"q15":{"a":["Motor","motor"],"e":"“the latest in cars ... head over to the motor show at the exhibition center from the 10th to the 15th”."},"q16":{"a":["art gallery"],"e":"“an exhibition of photographs of famous Gardens, which will be held at the Art Gallery from the 11th to the 19th of September.”"},"q17":{"a":["concert hall"],"e":"“the Australian Philharmonic Orchestra performing swing in spring at the concert hall”."},"q18":{"a":["2.30","2:30","2.30 pm","2:30 pm","230"],"e":"“a matinee performance at 2.30 on the Saturday”."},"q19":{"a":"C","e":"“one lucky person will get the chance to go up in one of these balloons absolutely free. That's the prize”."},"q20":{"a":"B","e":"“fill out the entry form in today's edition of the Yorktown news”: the form is in the newspaper."},"q21":{"a":["classical history"],"e":"“you can combine it with any other subject apart from classical history.”"},"q22":{"a":["compulsory"],"e":"“in the first semester, there are three, all of them are compulsory.”"},"q23":{"a":["Object matters"],"e":"“It's called Object matters.”"},"q24":{"a":["classification"],"e":"“First of all, recording material, then classification, then interpretation of the data.”"},"q25":{"a":["coursework"],"e":"“No, it's all based on coursework.”"},"q26":{"a":["Towns and cities"],"e":"“the second module, that's the one called Towns and cities”."},"q27":{"a":["origins","the origins"],"e":"“the module's about the origins of built environments, and how they developed”."},"q28":{"a":["oral"],"e":"“the assessment's by examination, but ... it's an oral rather than a written exam.”"},"q29":{"a":["seminars"],"e":"“it's half lab work and half seminars, there aren't any lectures.”"},"q30":{"a":["location"],"e":"“The date for that is week beginning the 10th of March, but I can't tell you the location yet, that will be announced later.”"},"q31":{"a":"A","e":"Prensky: young people “process information differently from previous generations”, so their thinking has changed."},"q32":{"a":"B","e":"Immigrants are “not quite as effective at speaking the digital language as the natives are”."},"q33":{"a":"B","e":"“They prefer doing things as they've always done them without typing something into a computer.”"},"q34":{"a":"B","e":"James “believes that educators are no longer successful in the way they teach”."},"q35":{"a":"C","e":"Vander: “a large percentage of these students are not necessarily proficient with technology.”"},"q36":{"a":"A","e":"Allen: “some just don't find the digital medium appealing.”"},"q37":{"a":"B","e":"James: younger students “can still learn using methods which have proven to be successful in the past.”"},"q38":{"a":"A","e":"Allen: students are “not used to using the computer at advanced levels. For example, to conduct complex information searches”."},"q39":{"a":"B","e":"James: “it's possible for computer games to play a major role in making classroom learning more stimulating.”"},"q40":{"a":"C","e":"Vander: “no computer program comes close to doing what a human teacher does every day.”"}}</script>
+<script>
+(function () {
+  "use strict";
+  var D = window.DATA;
+  var state = { pi: 0, pg: 0, review: false, ans: {}, lock: {}, byId: {}, pres: {}, open: [], code: "", sname: "", saved: "", timer: null, loading: false, pages: [] };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function h(tag, a) {
+    var e = document.createElement(tag);
+    if (a) for (var k in a) { if (k === "cls") e.className = a[k]; else if (k === "html") e.innerHTML = a[k]; else if (k === "text") e.textContent = a[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
+  function svg(p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+  var ICON = {
+    play: svg('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'), pause: svg('<path d="M8 5v14M16 5v14"/>'),
+    b5: svg('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>'), f5: svg('<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>'),
+    x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), tick: svg('<path d="M4 12.5l5 5L20 6.5"/>'),
+    prev: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'),
+    reset: svg('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>'), book: svg('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'),
+    head: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15v3a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 1zM20 15v3a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 1z"/>'),
+    save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>')
+  };
+  function ibtn(name, title, fn, cls, id) { return h("button", { cls: "ib " + (cls || ""), title: title, "aria-label": title, html: ICON[name], onclick: fn, id: id || "" }); }
+
+  var QMAP = {};
+  D.parts.forEach(function (P, pi) { P.blocks.forEach(function (b, bi) { b.qs.forEach(function (q) { QMAP[q] = { pi: pi, bi: bi }; }); }); });
+  function nums(pi) { var r = D.parts[pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }
+  function val(n) { return state.ans[n] || ""; }
+  function locked(pi) { return !!state.lock[pi]; }
+  function tileState(n) {
+    var r = state.byId["q" + n]; if (r !== undefined) return r === true ? "ok" : "bad";
+    return val(n) !== "" ? "on" : "";
+  }
+
+  /* ---------- rpc ---------- */
+  /* ---------- local preview (only when the key block is present in this file and the code is 0000) ---------- */
+  var LK = null; try { var kel = document.getElementById("gb-"+"key"); if (kel) LK = JSON.parse(kel.textContent); } catch (e) { LK = null; }
+  function lnorm(x) { return String(x == null ? "" : x).replace(/\s+/g, " ").trim().toLowerCase(); }
+  function lstore(v) { var k = "gbpv_" + D.code; try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null") || { answers: {}, parts: [] }; localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } return { answers: {}, parts: [] }; }
+  function localRpc(fn, b) {
+    var st = lstore();
+    if (fn === "student_assignment") return Promise.resolve({ student_name: "Teacher (preview)", name: D.title });
+    if (fn === "get_progress") return Promise.resolve({ answers: st.answers, parts: st.parts });
+    if (fn === "save_draft") { st.answers = b.p_answers; lstore(st); return Promise.resolve({ ok: true }); }
+    if (fn === "submit_assignment_part") {
+      var P = null; D.parts.forEach(function (x) { if (x.id === b.p_part) P = x; });
+      var items = [], sc = 0;
+      for (var n = P.range[0]; n <= P.range[1]; n++) {
+        var e = LK["q" + n], a = e && (e.a !== undefined ? e.a : e.answer), g = String((b.p_answers || {})["q" + n] || ""), ok = false;
+        if (g !== "") ok = Array.isArray(a) ? a.some(function (x) { return lnorm(x) === lnorm(g); }) : lnorm(a) === lnorm(g);
+        if (ok) sc++; items.push({ id: "q" + n, correct: ok, given: g, answer: a, explanation: e && (e.e !== undefined ? e.e : e.explanation) || "" });
+      }
+      var r = { score: sc, total: items.length, is_late: false, counts_for_score: true, items: items };
+      st.parts = st.parts.filter(function (x) { return x.part !== b.p_part; }); st.parts.push({ part: b.p_part, latest: r }); lstore(st);
+      return Promise.resolve(r);
+    }
+    return Promise.resolve({});
+  }
+  function rpc(fn, body, keep) {
+    if (LK && body && String(body.p_student_code || "").trim() === "0000") return localRpc(fn, body);
+    return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  function errText(e) {
+    var m = String(e && e.message || e);
+    if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
+    if (m.indexOf("assignment_not_found") > -1) return "This test has not been assigned to your class.";
+    return "Could not reach the server. Check your internet connection and try again.";
+  }
+  function modal(title, body, btns) {
+    var ov = h("div", { cls: "ov" }), card = h("div", { cls: "card" }, h("h3", { text: title }));
+    if (typeof body === "string") card.appendChild(h("p", { text: body })); else if (body) card.appendChild(body);
+    var row = h("div", { cls: "brow" });
+    btns.forEach(function (b) { row.appendChild(h("button", { cls: "pill" + (b.ghost ? " ghost" : ""), text: b.t, onclick: function () { if (!b.keep) ov.remove(); if (b.f) b.f(); } })); });
+    card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); return ov;
+  }
+
+  /* ---------- blocks ---------- */
+  function inputFor(q, extra) {
+    var lk = locked(QMAP[q].pi), st = tileState(q);
+    var i = h("input", { cls: "gap" + (lk && st === "ok" ? " ok" : lk && st === "bad" ? " bad" : ""), type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Answer " + q, "data-q": q });
+    i.value = val(q); if (lk) i.disabled = true;
+    i.addEventListener("input", function () { state.ans[q] = i.value; updateTiles(); scheduleSave(); });
+    return h("div", { cls: "qi" }, extra && extra.pre ? h("span", { cls: "pre", text: extra.pre }) : null, h("span", { cls: "qn", text: String(q) }), i, extra && extra.post ? h("span", { cls: "post", text: extra.post }) : null);
+  }
+  function cellEl(c) {
+    if (typeof c === "string") return document.createTextNode(c);
+    return inputFor(c.q, c);
+  }
+  function mcqEl(b) {
+    var q = b.q, lk = locked(QMAP[q].pi), st = tileState(q), v = val(q);
+    var opts = h("div", { cls: "opts" + (b.imgs ? " pics" : "") });
+    b.opts.forEach(function (t, i) {
+      var L = "ABC"[i], cls = "opt";
+      if (lk) { if (v === L) cls += st === "ok" ? " ok" : " bad"; } else if (v === L) cls += " sel";
+      var o = h("button", { cls: cls, onclick: function () { if (lk) return; state.ans[q] = state.ans[q] === L ? "" : L; paintPage(false); updateTiles(); scheduleSave(); } }, h("b", { text: L }), b.imgs ? h("img", { src: b.imgs[i], alt: t }) : h("span", { text: t }));
+      if (b.imgs) o.className += " pic";
+      if (lk) o.disabled = true; opts.appendChild(o);
+    });
+    return h("div", { cls: "mq" }, h("div", { cls: "stem" }, h("span", { cls: "qn", text: String(q) }), h("span", { text: b.stem })), b.img ? h("img", { src: b.img, alt: "Pictures A, B and C", style: "max-width:100%;height:auto;max-height:120px;object-fit:contain;align-self:flex-start" }) : null, opts);
+  }
+  function buildBlock(b) {
+    var el = h("div", { cls: "blk" });
+    if (b.kind === "form") {
+      el.appendChild(h("div", { cls: "ttl", text: b.title }));
+      var g = h("div", { cls: "frm" });
+      b.rows.forEach(function (r) { g.appendChild(h("div", { cls: "lb", text: r[0] })); g.appendChild(typeof r[1] === "string" ? h("div", { cls: "st", text: r[1] }) : inputFor(r[1].q)); });
+      el.appendChild(g);
+    } else if (b.kind === "table") {
+      var t = h("table", { cls: "tb" }), tr = h("tr");
+      b.head.forEach(function (x) { tr.appendChild(h("th", { text: x })); }); t.appendChild(h("thead", null, tr));
+      var tb = h("tbody"); b.rows.forEach(function (r) { var row = h("tr"); r.forEach(function (c) { row.appendChild(h("td", null, cellEl(c))); }); tb.appendChild(row); });
+      t.appendChild(tb); el.appendChild(t);
+    } else if (b.kind === "mcq") return mcqEl(b);
+    else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
+    else if (b.kind === "sent") b.items.forEach(function (it) { el.appendChild(h("div", { cls: "sentr" }, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "match") {
+      var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
+      if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
+      b.items.forEach(function (it) {
+        var q = it[0], lk = locked(QMAP[q].pi), st = tileState(q), v = val(q), ch = h("div", { cls: "ch" });
+        b.list.forEach(function (x) {
+          var cls = "cb"; if (lk) { if (v === x[0]) cls += st === "ok" ? " ok" : " bad"; } else if (v === x[0]) cls += " sel";
+          var c = h("button", { cls: cls, text: x[0], "aria-label": x[0] + " " + x[1], onclick: function () { if (lk) return; state.ans[q] = state.ans[q] === x[0] ? "" : x[0]; paintPage(false); updateTiles(); scheduleSave(); } });
+          if (lk) c.disabled = true; ch.appendChild(c);
+        });
+        el.appendChild(h("div", { cls: "mrow" }, h("div", { cls: "qi" }, h("span", { cls: "qn", text: String(q) }), h("span", { text: it[1] })), ch));
+      });
+    }
+    return el;
+  }
+  function gHead(b, compact) {
+    var d = h("div", { cls: "gh" }, h("span", { cls: "gp", html: ICON.head }, h("span", { text: b.gh || ("Questions " + b.qs[0] + "–" + b.qs[b.qs.length - 1]) })), compact ? null : h("span", { cls: "gi", text: b.gi || "" }));
+    if (b.gn && !compact) d.appendChild(h("div", { cls: "gn", text: b.gn }));
+    return d;
+  }
+  function groupInfo(P, b) { // the block that carries the group heading
+    for (var i = 0; i < P.blocks.length; i++) if (P.blocks[i].gid === b.gid && P.blocks[i].gh) return P.blocks[i];
+    return b;
+  }
+  function reviewItems(pi) {
+    var P = D.parts[pi], r = state.pres[pi], map = {}; ((r && r.items) || []).forEach(function (x) { map[x.id] = x; });
+    return nums(pi).map(function (n) { return { rev: true, q: n, it: map["q" + n] }; });
+  }
+  function revEl(x) {
+    var it = x.it || {}, ok = it.correct === true, g = it.given || val(x.q);
+    var ans = [].concat(it.answer == null ? [] : it.answer);
+    var ansTxt = ans.length ? (typeof it.answer === "string" ? it.answer : ans.slice(0, 3).join(" / ")) : "";
+    var el = h("div", { cls: "rv" },
+      h("div", { cls: "r1" }, h("span", { cls: "qn", text: String(x.q) }), h("span", { text: g ? "Your answer: " + g : "No answer" }), h("span", { cls: "mk " + (ok ? "ok" : "bad"), text: ok ? "Correct" : "Wrong" })));
+    if (!ok && ansTxt && !(D.anyOrder || []).some(function (q) { return q === x.q; })) el.appendChild(h("div", { cls: "a2", text: "Answer: " + ansTxt }));
+    if (it.explanation) el.appendChild(h("div", { cls: "sc", text: it.explanation }));
+    return el;
+  }
+
+  /* ---------- paging (fit without scrolling) ---------- */
+  function pieces(b) {
+    var out = [], cp = function (o) { var c = {}; for (var k in o) c[k] = o[k]; return c; };
+    if (b.kind === "form") b.rows.forEach(function (r, i) { var c = cp(b); c.rows = [r]; c.title = i ? "" : b.title; c.qs = typeof r[1] === "string" ? [] : [r[1].q]; out.push(c); });
+    else if (b.kind === "table") b.rows.forEach(function (r) { var c = cp(b); c.rows = [r]; c.qs = r.filter(function (x) { return typeof x !== "string"; }).map(function (x) { return x.q; }); out.push(c); });
+    else if (b.kind === "list") b.qs.forEach(function (q) { var c = cp(b); c.qs = [q]; out.push(c); });
+    else if (b.kind === "sent") b.items.forEach(function (it) { var c = cp(b); c.items = [it]; c.qs = [it.q]; out.push(c); });
+    else if (b.kind === "match") b.items.forEach(function (it, i) { var c = cp(b); c.items = [it]; c.qs = [it[0]]; c.cont = i > 0; out.push(c); });
+    else out.push(b);
+    return out;
+  }
+  function computePages() {
+    var pi = state.pi, P = D.parts[pi], pg = $("#pg");
+    var cs = getComputedStyle(pg), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var avail = pg.clientHeight - padY, gap = 10;
+    var m = h("div", { cls: "blk", style: "position:absolute;left:-9999px;top:0;visibility:hidden;width:" + (pg.clientWidth - padX) + "px" }); document.body.appendChild(m);
+    function hOf(e) { m.appendChild(e); var x = e.offsetHeight; m.removeChild(e); return x; }
+    var HH = {}, HC = {}, items = [], H = [];
+    if (state.review) { items = reviewItems(pi); H = items.map(function (x) { return hOf(revEl(x)); }); }
+    else {
+      P.blocks.forEach(function (b) { if (b.gh && !(b.gid in HH)) { HH[b.gid] = hOf(gHead(b)) + gap; HC[b.gid] = hOf(gHead(b, true)) + gap; } });
+      P.blocks.forEach(function (b) {
+        var w = hOf(buildBlock(b));
+        if (!state.review || w + (HH[b.gid] || 0) + gap <= avail) { items.push(b); H.push(w); }
+        else pieces(b).forEach(function (c) { items.push(c); H.push(hOf(buildBlock(c))); });
+      });
+    }
+    document.body.removeChild(m);
+    var pages = [], cur = [], used = 0, lastG = null, seen = {};
+    items.forEach(function (b, i) {
+      var hd = function () { return state.review ? 0 : ((seen[b.gid] ? HC : HH)[b.gid] || 0); };
+      var need = H[i] + gap + (b.gid !== lastG ? hd() : 0);
+      if (cur.length && used + need > avail) { pages.push(cur); cur = []; used = 0; lastG = null; need = H[i] + gap + hd(); }
+      cur.push(i); used += need; lastG = b.gid; seen[b.gid] = true;
+    });
+    if (cur.length) pages.push(cur);
+    if (!state.review) { pages = [items.map(function (_, i) { return i; })]; }
+    state.units = items; state.pages = pages;
+  }
+  function hasQ(u, n) { return state.review ? u.q === n : u.qs.indexOf(n) > -1; }
+  function pageOfQ(q) {
+    for (var p = 0; p < state.pages.length; p++) for (var k = 0; k < state.pages[p].length; k++) if (hasQ(state.units[state.pages[p][k]], q)) return p;
+    return 0;
+  }
+  function paintPage(relayout) {
+    var pg = $("#pg"); if (relayout) { computePages(); if (state.pg >= state.pages.length) state.pg = state.pages.length - 1; if (state.pg < 0) state.pg = 0; }
+    var P = D.parts[state.pi], lastG = null, cg = null, gc = null;
+    var wrap = h("div", { id: "pw", cls: "blk", style: "gap:10px" });
+    function seenBefore(gid) { for (var p = 0; p < state.pg; p++) for (var k = 0; k < state.pages[p].length; k++) if (state.units[state.pages[p][k]].gid === gid) return true; return false; }
+    (state.pages[state.pg] || []).forEach(function (i) {
+      var b = state.units[i];
+      if (state.review) { wrap.appendChild(revEl(b)); return; }
+      if (b.gid !== lastG) { gc = h("div", { cls: "gc" }); wrap.appendChild(gc); gc.appendChild(gHead(groupInfo(P, b), seenBefore(b.gid))); cg = h("div", { cls: "cg" }); gc.appendChild(cg); }
+      lastG = b.gid; cg.appendChild(buildBlock(b));
+    });
+    if (!state.review && wrap.children.length === 2) wrap.className += " two";
+    if (!state.review && state.pi === 2) wrap.className += " sm";
+    var st = pg.scrollTop; var oldW = document.getElementById("pw"), sct = (state.lastPi === state.pi && oldW && oldW.classList.contains("lq")) ? oldW.scrollTop : 0; pg.innerHTML = ""; if (state.review) pg.appendChild(wrap); else { var row = h("div", { id: "sp" }); wrap.className += " lq"; row.appendChild(wrap); row.appendChild(notesEl()); pg.appendChild(row); wrap.scrollTop = sct; } state.lastPi = state.pi; pg.className = ""; if (typeof icPaint === "function") icPaint();
+    if (false) { // enlarge to fill the page
+      var z = 1; while (z < 1.5) { wrap.style.zoom = z + 0.05; if (pg.scrollHeight > pg.clientHeight + 1) break; z += 0.05; } wrap.style.zoom = z > 1 ? z : "";
+    }
+    if (pg.scrollHeight > pg.clientHeight + 2) pg.className = "sc";
+    pg.scrollTop = st; paintFooter(); markFq();
+  }
+
+  /* ---------- chrome ---------- */
+
+  function markFq() {
+    document.querySelectorAll(".fq").forEach(function (e) { e.classList.remove("fq"); });
+    var n = state.fq; if (!n || state.review) return;
+    var i = document.querySelector('#pw input.gap[data-q="' + n + '"]');
+    if (i) { var c = i.closest(".qi"); if (c) c.classList.add("fq"); }
+    else document.querySelectorAll("#pw .mq").forEach(function (m) { var q = m.querySelector(".qn"); if (q && q.textContent === String(n)) m.classList.add("fq"); });
+    document.querySelectorAll("#tl .t").forEach(function (t) { if (t.textContent === String(n)) t.classList.add("fq"); });
+  }
+  document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute("data-q") && t.closest("#pw")) { state.fq = +t.getAttribute("data-q"); markFq(); } });
+  document.addEventListener("click", function (e) { var m = e.target.closest && e.target.closest("#pw .mq"); if (m) { var q = m.querySelector(".qn"); if (q) { state.fq = +q.textContent; setTimeout(markFq, 0); } } }, true);
+
+  function notesEl() {
+    var pi = state.pi, k = "gbnote_" + D.code + "_" + pi, v = "";
+    state.notes = state.notes || {};
+    if (state.notes[pi] != null) v = state.notes[pi];
+    else { try { v = localStorage.getItem(k) || ""; } catch (e) { v = ""; } }
+    var ta = h("textarea", { cls: "nta", placeholder: "Write your notes here while you listen", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
+    ta.value = v;
+    ta.addEventListener("input", function () { state.notes[pi] = ta.value; try { localStorage.setItem(k, ta.value); } catch (e) {} scheduleSave(); });
+    return h("div", { cls: "nt" }, h("div", { cls: "nth", text: "Student's notes" }), ta);
+  }
+
+  function showIntro() {
+    if (Object.keys(state.lock).length) return;
+    function T(x) { return document.createTextNode(x); }
+    function I(e) { e.className += " in"; return e; }
+    function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
+    var ul = h("ul", { cls: "intro" },
+      li(T("Bấm nút phát "), I(ibtn("play", "", null, "dark")), T(" để bắt đầu nghe. Bạn có thể nghe lại bao nhiêu lần tùy ý.")),
+      li(T("Dùng nút tua lùi "), I(ibtn("b5", "", null, "")), T(" và tua tới "), I(ibtn("f5", "", null, "")), T(" để nhảy 5 giây.")),
+      li(T("Đổi tốc độ phát bằng nút "), I(h("span", { cls: "ib sp", text: "1x" })), T(".")),
+      li(T("Ghi từ khóa khi nghe vào khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(".")),
+      li(T("Số câu "), I(h("span", { cls: "t on sm", text: "1" })), T(" chuyển sang màu vàng khi bạn đã trả lời. Màu đen "), I(h("span", { cls: "t fq sm", text: "2" })), T(" là câu bạn đang làm.")),
+      li(T("Bài làm được lưu tự động "), I(ibtn("save", "", null, ""))),
+      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" ở phía dưới để nộp. Chỉ lần nộp đầu tiên của mỗi part được tính điểm.")));
+    modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
+  }
+  var IC_SCR = ["<p>A telephone conversation about joining a wildlife conservation society</p>\n<p>S: Wildlife Conservation Society. Good afternoon. Can I help you?</p>\n<p>M: Oh, hello. Yes, I’d like to join, please.</p>\n<p>S: Oh, yes, certainly. I’ll just get some details from you. Could I have your name?</p>\n<p>M: Michael Jones.</p>\n<p>S: Right. And can I ask where you <u>heard</u> about us? Was it in an advert? Or did a friend tell you? Or neither?</p>\n<p>M: Actually, it was <b class=\"qm\" data-q=\"1\">1</b><mark>a radio program</mark>. Then I just got your number from the phonebook.</p>\n<p>S: Oh, right. Now I need some membership details. It’s Michael Jones and the address?</p>\n<p>M: 21 Beale Street, Leeds.</p>\n<p>S: Fine. And do you know your <u>postcode</u>?</p>\n<p>M: Yes, it’s <b class=\"qm\" data-q=\"2\">2</b><mark>L S 14 2 J W</mark>.</p>\n<p>S: Okay. And do you have a daytime telephone number we can contact you on?</p>\n<p>M: Yes, you can call me at work. The number is 01173 58642. And I can give you my office <u>email</u> address if you like.</p>\n<p>S: That’d probably be useful. Yes, please.</p>\n<p>M: It’s mj@<b class=\"qm\" data-q=\"3\">3</b><mark>hennings.co.uk</mark>.</p>\n<p>S: Is that H-E-double N-I-N-G-S?</p>\n<p>M: That’s right.</p>\n<p>S: Thank you. Now I just need to ask you some questions about exactly what you want. First of all, how long do you want the membership for? We do two, three and five year memberships. And we also do one for life.</p>\n<p>M: I think I’ll just get the <u>minimum</u> length this time around. <b class=\"qm\" data-q=\"4\">4</b><mark>(two years)</mark></p>\n<p>S: Fine. And then the type of membership: we do single, joint or family, which covers up to four children.</p>\n<p>M: Well, we haven’t got any children. But I think I’ll get <b class=\"qm\" data-q=\"5\">5</b><mark>the joint one</mark> because my wife will probably want to do the activities with me.</p>\n<p>S: Yes, fine. Let me see. That’ll be <b class=\"qm\" data-q=\"6\">6</b><mark>49 pounds</mark> altogether, please.</p>\n<p>S: How would you like to pay?  M: By direct debit.  S: No problem. I just need your bank details. Can you give me the name first?</p>\n<p>M: It’s <b class=\"qm\" data-q=\"7\">7</b><mark>the Union Bank</mark>.</p>\n<p>S: And now I’ve got your name, but I need your account number.</p>\n<p>M: 01059612.</p>\n<p>S: Okay. When would you like to start payment? Next month, on the first of October?</p>\n<p>M: Can you make it <b class=\"qm\" data-q=\"8\">8</b><mark>the 15th</mark> instead?</p>\n<p>S: No problem. The membership will begin then, too, is that alright? I’ll give you a reference number in case there’s any problem. Have you got a pen?</p>\n<p>M: Yes.</p>\n<p>S: It’s <b class=\"qm\" data-q=\"9\">9</b><mark>J Y Z 3 7</mark>. And we’ll be sending you an information pack within a few days. Is there anything else?</p>\n<p>M: Oh, yes. Could you send me an additional one? I’ve got a friend who’s very interested.</p>\n<p>S: Certainly, no problem. I’ll make a note of that. There’s also a <b class=\"qm\" data-q=\"10\">10</b><mark>video</mark> we can send you if you like. There’s no charge.</p>\n<p>M: Yes, please. That’ll be great.</p>", "<p>A woman talking on a radio programme about the Spring Festival in Yorktown</p>\n<p>Presenter: I have in the studio with me Mary Smith from Yorktown Tourism, who is here to tell us about some of the events happening in our state capital over the next three weeks at the Spring Festival. So Mary, what can we expect to see?</p>\n<p>Mary: Well, it’s such an exciting time to be in Yorktown to kick off the Spring Festival. There’ll be a huge <u>firework display</u> down by the <b class=\"qm\" data-q=\"11\">11</b><mark>lake</mark>, starting at <u>9 pm</u>. This Saturday, the <u>fourth of September</u>, over 10,000 fireworks will be set off, all choreographed to music and broadcast simultaneously here on Radio Yorkie. You should get there early if you want to get close to the action. So bring along a <b class=\"qm\" data-q=\"12\">12</b><mark>picnic</mark> and a blanket, as it could get chilly in the evening.</p>\n<p>One of the things that attracts visitors to the festival from all over the country is the amazing collection of <b class=\"qm\" data-q=\"13\">13</b><mark>flowers</mark> on show in <u>Central Park</u> throughout the festival. Special buses will run from the town centre to the show at <b class=\"qm\" data-q=\"14\">14</b><mark>20</mark> minute intervals, for those of you who prefer to take public transport.</p>\n<p>If you’re interested in seeing the latest in cars, from the fastest to the most expensive, then head over to the <b class=\"qm\" data-q=\"15\">15</b><mark>Motor</mark> Show at the <u>Exhibition Centre</u> from the <u>10th to the 15th of September</u>. It’ll be open daily from <u>9 am until 10 pm</u>, so you can even pop there after work.</p>\n<p>Do you like photography? Then go along to ‘Grow Your Imagination’, an exhibition of photographs of famous gardens, which will be held at the <b class=\"qm\" data-q=\"16\">16</b><mark>Art Gallery</mark> from the <u>11th to the 19th of September</u>. Come and be inspired by some of the world’s most beautiful gardens.</p>\n<p>If music is more your scene, then you should come and hear the Australian Philharmonic Orchestra performing ‘Swing in Spring’ at the <b class=\"qm\" data-q=\"17\">17</b><mark>Concert Hall</mark> on Friday the <u>17th</u> and Saturday the <u>18th</u> of September. It’s a celebration of dance music from the 1940s and 50s. There will be three performances. Both evenings start at 7 pm, and a <u>matinee</u> performance at <b class=\"qm\" data-q=\"18\">18</b><mark>2.30</mark> on the Saturday, so get your dancing shoes on and head there.</p>\n<p>Those are just a few of the attractions on offer. But for something a little different, you could try ‘Balloons Down Under’, which is the largest gathering of hot air balloons in the southern hemisphere. There’ll be over 25 balloons of all shapes and sizes. I’m also happy to announce that one lucky person will get the chance to go up in one of these balloons absolutely free. <b class=\"qm\" data-q=\"19\">19</b><mark>That’s the prize</mark> in our special Spring Festival competition. It would normally cost you $200, so it’s not a bad prize.</p>\n<p>I’m sure you all want a chance to win, so you’ll need to fill out the entry form. <b class=\"qm\" data-q=\"20\">20</b><mark>In today’s edition of the Yorktown News</mark>. Don’t forget to include your phone number and send it to Radio Yorkie. Make sure your entry reaches us by 5 pm on Thursday the ninth of September. Then, to see if you’ve won, just check out the Festival’s website on Saturday the 11th of September, where we’ll publish the name of the lucky winner.</p>", "<p>A student, Paul, talking to a tutor about an archaeology course he is thinking of doing</p>\n<p>Tutor: Good morning. Come in. You’re Paul, are you?</p>\n<p>Paul: Yes, I spoke to you on the phone.</p>\n<p>Tutor: Have a seat. You wanted to talk to me about the archaeology course?</p>\n<p>Paul: Yes, I’ve read the handbook. But I’d like to find out a few more details before I decide whether to do it. First of all, can I combine the archaeology course with one in anthropology?</p>\n<p>Tutor: Yes, you can combine it with any other subject apart from <b class=\"qm\" data-q=\"21\">21</b><mark>classical history</mark>. That’s simply because there’s some overlap in the lecture times for those two courses. We weren’t able to coordinate them.</p>\n<p>Paul: Okay, fine. And could you tell me about the modules?</p>\n<p>Tutor: Well, in the first semester there are three, and all of them are <b class=\"qm\" data-q=\"22\">22</b><mark>compulsory</mark>. We don’t offer optional modules till next year. The first one focuses on what can be learned from specific artefacts, such as pottery and stone tools. It’s called <b class=\"qm\" data-q=\"23\">23</b><mark>Object Matters</mark>, and it’s taught by <u>Dr Morris</u>.</p>\n<p>Paul: How is the module presented? I mean, is it lectures?</p>\n<p>Tutor: We refer to the means of presentation as the <u>learning method</u>. In this case, it’s lectures integrated with practical sessions. So it’s a mixture.</p>\n<p>Paul: What about the content? I suppose we’ll be looking at different kinds of archaeological remains, and how to date them and so on.</p>\n<p>Tutor: To some extent, but the module is basically about <u>processes</u>. First of all, recording material, then <b class=\"qm\" data-q=\"24\">24</b><mark>classification</mark>, then interpretation of the data. That’s how archaeologists draw conclusions about their findings. And finally, display.</p>\n<p>Paul: How is the module assessed? Is there an exam?</p>\n<p>Tutor: No, it’s all based on <b class=\"qm\" data-q=\"25\">25</b><mark>coursework</mark>.</p>\n<p>Tutor: Okay, and the second module, the one called <b class=\"qm\" data-q=\"26\">26</b><mark>Towns and Cities</mark>, is taught by our department head, <u>Professor Elliot</u>. And as the name suggests, the module is about <b class=\"qm\" data-q=\"27\">27</b><mark>the origins</mark> of built environments and how they developed.</p>\n<p>Paul: That’s mainly factual, I suppose.</p>\n<p>Tutor: Yes, and for that reason the assessment is by examination, but you may be pleased to know it’s an <b class=\"qm\" data-q=\"28\">28</b><mark>oral</mark> rather than a written exam. It sounds a bit scary, but most of our students find they actually enjoy it.</p>\n<p>Tutor: And then the title of the third module is <u>Method and Science</u>. In that, Dr Thompson will be introducing you to the standard techniques used in archaeological fieldwork and analysis, things like excavating and dating.</p>\n<p>Paul: What about the learning method for this module? Are there any lectures, or is it all laboratory work?</p>\n<p>Tutor: Oh, it’s half lab work and half <b class=\"qm\" data-q=\"29\">29</b><mark>seminars</mark>. There aren’t any lectures. Then right at the end of the module, you’ll take part in a site survey. The date for that is the week beginning the 10th of March, but I can’t tell you the <b class=\"qm\" data-q=\"30\">30</b><mark>location</mark> yet. That will be announced later.</p>", "<p>A lecture about the effects of the digital world on young people</p>\n<p>In this lecture series, we’re looking at changes occurring due to the rapid spread of digital technology in the last decades of the 20th century. By digital technology, I include any computer-related devices such as email, the internet, cell phones, instant messaging, to name but a few. Today’s lecture focuses on the ideas of <u>Marc Prensky</u> and what he believes are the major effects that high exposure to digital technology has had on young people today.</p>\n<p>Firstly, what exactly does Prensky believe? He argues that because today’s young people have been born into a digital world and spend hours simply playing with technology, they’ve changed in fundamental ways. <b class=\"qm\" data-q=\"31\">31</b><mark>He believes they’re evolving differently, and as a result, process information differently from previous generations.</mark> It’s even possible that these young people’s brains have physically changed, although whether this is literally true isn’t yet known. Nor does Prensky go quite this far.</p>\n<p>Prensky divides people into digital natives and digital immigrants. Today’s young people are the digital natives, and they belong in this new digital age because they were born into it and grew up as native speakers of the digital language of computer technology. Whereas digital immigrants are those born in the generations before the digital age. Just as those who learn a second language often retain their foreign accent, <b class=\"qm\" data-q=\"32\">32</b><mark>the immigrants are usually, in varying degrees, not quite as effective at speaking the digital language as the natives are</mark>. For example, they’re more comfortable finding phone numbers using a phonebook or looking up information in an encyclopedia, rather than using the internet as a primary source of information. Prensky calls this the <u>digital accent</u>. Another example of the digital accent is <b class=\"qm\" data-q=\"33\">33</b><mark>scanning a manual for a computer program, rather than assuming the program itself will teach you how to use it</mark>. Basically, people with a digital accent have never really stopped relying on their original non-digital means of sourcing information. They prefer doing things as they’ve always done them.</p>\n<p>Prensky predicts that, due to all this, changes are in store, mainly in the area of education. But what do other educators and theorists such as Thomas Allen, Samuel James and Peter Vander believe? Samuel James from Sydney University agrees with Prensky’s predictions. He <b class=\"qm\" data-q=\"34\">34</b><mark>believes that educators are no longer successful in the way they teach</mark>. However, not surprisingly, Prensky has been criticised by more traditional theorists like Peter Vander and Thomas Allen. They disagree with many of Prensky’s assertions.</p>\n<p>Vander argues that a typical classroom is more varied than Prensky believes, with students coming from a range of backgrounds. He maintains that <b class=\"qm\" data-q=\"35\">35</b><mark>a large percentage of these students are not necessarily proficient with technology</mark>. And not all students today fit the one stereotype. And Allen adds that even though most students today have easy access to technology, <b class=\"qm\" data-q=\"36\">36</b><mark>some just don’t find the digital medium appealing</mark>.</p>\n<p>James disagrees, though. He believes that all today’s students do share the same basic interest in and knowledge of digital technology. However, James believes our younger students can communicate with their digital immigrant teachers and <b class=\"qm\" data-q=\"37\">37</b><mark>can still learn using methods which have proven to be successful in the past</mark>.</p>\n<p>James’s theories are taken a step further by Allen, who recognises that both digital immigrants and natives have to deal with vast amounts of information in today’s electronic society. Allen maintains that while most young students are proficient in playing computer games and using the web in quite basic ways, they’re not used to using the computer at advanced levels. <b class=\"qm\" data-q=\"38\">38</b><mark>For example, to conduct complex information searches, which are so necessary for university study today.</mark></p>\n<p>Irrespective of Allen’s research, James believes <b class=\"qm\" data-q=\"39\">39</b><mark>it’s possible for computer games to play a major role in making classroom learning more stimulating</mark>, and he cites many instances where this would be possible today. However, Vander asserts that rather than focusing on developing games, we should think of better ways to assist teachers, because <b class=\"qm\" data-q=\"40\">40</b><mark>no computer program comes close to doing what a human teacher does every day</mark>.</p>"];
+  /* ---------- in-class (teacher) ---------- */
+  var ic = { tab: "notes", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
+  function icNums(pi) { var r = D.parts[pi].range, o = []; for (var n = r[0]; n <= r[1]; n++) o.push(n); return o; }
+  function icAns(n) { var e = LK && LK["q" + n]; if (!e) return ""; var a = e.a !== undefined ? e.a : e.answer; return Array.isArray(a) ? a[0] : a; }
+  function icOk(n, given) {
+    var e = LK && LK["q" + n]; if (!e) return false; var a = e.a !== undefined ? e.a : e.answer, g = lnorm(given); if (g === "") return false;
+    return Array.isArray(a) ? a.some(function (x) { return lnorm(x) === g; }) : lnorm(a) === g;
+  }
+  function icMark(n) { try { var v = localStorage.getItem("gbic_" + D.code + "_t" + n); return v == null ? null : parseFloat(v); } catch (e) { return null; } }
+  function icSeek(n, back) { var t = icMark(n), a = au.a; if (t == null) return false; a.currentTime = Math.max(0, t - (back || 0)); a.play(); return true; }
+  function icSelect(n, tab) {
+    ic.sel = n; if (tab) ic.tab = tab; icPanels();
+    var q = document.querySelector('.scr .qm[data-q="' + n + '"]'); if (q) q.scrollIntoView({ block: "center" });
+  }
+  var IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function icState(n) {
+    var pi = QMAP[n].pi, bad = 0, ok = 0;
+    (ic.stu || []).forEach(function (s) { var g = s.ans(pi)["q" + n] || ""; if (g === "") return; if (icOk(n, g)) ok++; else bad++; });
+    return bad ? "bad" : ok ? "ok" : "";
+  }
+  var icRel = {};
+  function icRelease(n) {
+    if (!LK || !LK["q" + n] || icRel[n]) return; icRel[n] = 1; var pw = ic.pw || "0000";
+    function send() {
+      if (!ic.stu || !ic.stu.length) { delete icRel[n]; return; }
+      var pi = QMAP[n].pi, items = ic.stu.map(function (s) { var g = s.ans(pi)["q" + n] || ""; return { student_name: s.name, class_code: s.cls, given: g, correct: g === "" ? null : icOk(n, g) }; });
+      fetch(D.sb.url + "/rest/v1/rpc/teacher_check_release", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: pw, p_assignment_code: "IELTS07-Listening", p_q: n, p_results: items }) })
+        .then(function (r) { if (!r.ok) throw new Error("x"); }).catch(function () { delete icRel[n]; });
+      icPaint();
+    }
+    if (ic.stu) send(); else icFetch(pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); send(); }).catch(function () { delete icRel[n]; });
+  }
+  function icFill(n) {
+    if (val(n) !== "" || icAns(n) === "") return false; var a = String(icAns(n)); state.ans[n] = a;
+    var qn = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn = x; });
+    if (qn) {
+      var box = qn.closest(".mq,.mrow"), gi = box ? null : qn.parentElement.querySelector("input.gap");
+      if (gi) gi.value = a;
+      else if (box) [].forEach.call(box.querySelectorAll(".opt,.cb"), function (b) { var t = b.querySelector("b") ? b.querySelector("b").textContent : b.textContent; b.classList.toggle("sel", t === a); });
+    }
+    try { updateTiles(); } catch (e) { } return true;
+  }
+  function icClosePop() { ic.pop = null; [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); }); }
+  document.addEventListener("pointerdown", function (e) { if (!ic.pop) return; var p = document.querySelector(".icpop"); if (p && p.contains(e.target)) return; if (e.target.closest && e.target.closest(".ick")) return; icClosePop(); });
+  function icPop(n, tick) {
+    var e = LK && LK["q" + n]; if (!e) return;
+    var p = h("div", { cls: "icpop" }), x = e.e || e.explanation || "";
+    p.appendChild(h("b", { text: "Q" + n + " · " + icAns(n) })); if (x) p.appendChild(h("div", { text: x }));
+    p.appendChild(h("button", { cls: "icu", text: "Uncheck", title: "Uncheck", onclick: function () { delete ic.chk[n]; ic.pop = null; icPaint(); } }));
+    document.body.appendChild(p);
+    var r = tick.getBoundingClientRect(), w = p.offsetWidth || 340, hh = p.offsetHeight || 120;
+    p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+    p.style.top = (r.bottom + 6 + hh > window.innerHeight ? Math.max(8, r.top - hh - 6) : r.bottom + 6) + "px";
+  }
+  function icPaint() {
+    if (state.review) return;
+    var pi = state.pi, popTick = null;
+    [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); });
+    icNums(pi).forEach(function (n) {
+      var qn = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn = x; });
+      if (!qn) return;
+      var host = qn.parentElement; if (!host) return;
+      var on = !!ic.chk[n], st = on ? icState(n) : "";
+      var b = h("button", { cls: "ick" + (on ? " on" + (st ? " " + st : "") : ""), title: on ? (ic.pop === n ? "Hide answer" : "Show answer") : "Check", "data-n": String(n), onclick: function (ev) {
+        ev.stopPropagation(); if (!LK || !LK["q" + n]) return;
+        if (!ic.chk[n]) { ic.chk[n] = true; ic.pop = null; icRelease(n); icFill(n); }
+        else if (ic.pop !== n) ic.pop = n; else ic.pop = null;
+        ic.sel = n; icPaint();
+      } });
+      b.innerHTML = on && st === "bad" ? IC_X : (ICON.check || "&#10003;");
+      var gi = host.querySelector("input.gap"), old = host.querySelector(".ick"); if (old) old.remove(); var oldf = host.querySelector(".icf"); if (oldf) oldf.remove();
+      if (gi) { var gw = gi.parentNode; if (!gw.classList.contains("gw")) { gw = h("span", { cls: "gw" }); gi.parentNode.insertBefore(gw, gi); gw.appendChild(gi); } gw.appendChild(b); } else host.appendChild(b);
+      if (ic.pop === n) popTick = b;
+      /* tô xanh / đỏ: đáp án đúng xanh, lựa chọn sai (đang chọn) đỏ; ô điền thì đúng xanh, sai đỏ */
+      var box2 = qn.closest(".mq,.mrow"), want = lnorm(icAns(n));
+      function colGap() { if (gi) { gi.classList.remove("ok", "bad"); if (on && LK && LK["q" + n] && gi.value.trim() !== "") gi.classList.add(icOk(n, gi.value) ? "ok" : "bad"); } }
+      colGap(); if (gi) gi.oninput = colGap;
+      /* giáo viên: dưới mỗi câu đã Check hiện từng học sinh làm đúng (xanh) hay sai (đỏ) */
+      var vh = box2 || host, ov0 = vh.querySelector(":scope > .icvr"); if (ov0) ov0.remove();
+      if (on && ic.stu && ic.stu.length && LK && LK["q" + n]) {
+        var vr = h("div", { cls: "icvr" }), okc = 0;
+        ic.stu.forEach(function (s) {
+          var g = s.ans(QMAP[n].pi)["q" + n] || "", ok = g === "" ? null : icOk(n, g); if (ok) okc++;
+          vr.appendChild(h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.name + (g !== "" ? ": " + g : "") }));
+        });
+        vr.insertBefore(h("b", { text: okc + "/" + ic.stu.length + " đúng" }), vr.firstChild); vh.appendChild(vr);
+      }
+      if (box2) [].forEach.call(box2.querySelectorAll(".opt,.cb"), function (o) {
+        o.classList.remove("ok", "bad"); if (!on || !want) return;
+        var t = lnorm((o.querySelector("b") ? o.querySelector("b").textContent : o.textContent).trim().split(/\s\s/)[0]);
+        if (t === want) o.classList.add("ok"); else if (o.classList.contains("sel")) o.classList.add("bad");
+      });
+    });
+    icPanels();
+    if (popTick) icPop(ic.pop, popTick);
+  }
+  function icPanels() {
+    var nt = document.querySelector("#sp .nt"); if (!nt) return; var pi = state.pi;
+    var th = nt.querySelector(".nth"), ta = nt.querySelector(".nta");
+    var sw = state.icSw || (state.icSw = h("div", { cls: "icstrip" }));
+    if (sw._pi !== pi) { sw.innerHTML = ""; sw.appendChild(stripEl(stepCards(pi))); sw._pi = pi; sw._fit = 0; }
+    if (sw.parentNode !== nt) nt.insertBefore(sw, ta);
+    sw.style.display = ic.tab === "notes" ? "" : "none";
+    if (ic.tab === "notes" && !sw._fit) { sw._fit = 1; setTimeout(function () { try { sw.firstChild.fit(); } catch (e) { } }, 30); }
+    [].forEach.call(nt.querySelectorAll(".ict,.icp"), function (x) { x.remove(); });
+    var bar = h("div", { cls: "ict" });
+    [["notes", "Student's notes"], ["script", "Script"], ["stu", "Học sinh"]].forEach(function (t) {
+      bar.appendChild(h("button", { cls: "icb" + (ic.tab === t[0] ? " on" : ""), text: t[1], onclick: function () { ic.tab = t[0]; icPanels(); if (t[0] === "stu" && !ic.stu) icLoad(); } }));
+    });
+    nt.insertBefore(bar, th); th.style.display = "none";
+    ta.style.display = ic.tab === "notes" ? "" : "none";
+    if (ic.tab === "script") {
+      var p = h("div", { cls: "icp" }), n = ic.sel && icNums(pi).indexOf(ic.sel) > -1 ? ic.sel : icNums(pi)[0];
+      var e = LK && LK["q" + n], t = icMark(n);
+      var top = h("div", { cls: "icx" });
+      top.appendChild(h("div", { cls: "icxq", text: "Question " + n + (ic.chk[n] ? " · " + icAns(n) : "") }));
+      if (ic.chk[n] && e) top.appendChild(h("div", { cls: "icxe", text: e.e || e.explanation || "" }));
+      var ctl = h("div", { cls: "icc" });
+      ctl.appendChild(h("button", { cls: "icb", text: "Nghe lại", onclick: function () { if (!icSeek(n, 3)) au.a.play(); } }));
+      ctl.appendChild(h("button", { cls: "icb", text: t == null ? "Đặt mốc" : "Mốc " + fmt(t) + " · đặt lại", onclick: function () { try { localStorage.setItem("gbic_" + D.code + "_t" + n, String(au.a.currentTime)); } catch (er) { } icPanels(); } }));
+      ["kw", "ans"].forEach(function (k) { ctl.appendChild(h("button", { cls: "icb" + (ic["h" + k] === false ? "" : " on"), text: k === "kw" ? "Từ khóa" : "Đáp án", onclick: function () { ic["h" + k] = ic["h" + k] === false; icPanels(); } })); });
+      top.appendChild(ctl); p.appendChild(top);
+      var sc = h("div", { cls: "scr" + (ic.hkw === false ? " nokw" : "") + (ic.hans === false ? " noans" : "") });
+      sc.innerHTML = icOverlay(IC_SCR[pi], pi);
+      [].forEach.call(sc.querySelectorAll(".qm"), function (q) { q.addEventListener("click", function () { var k = parseInt(q.getAttribute("data-q"), 10); ic.sel = k; if (!icSeek(k, 3)) { } icPanels(); var q2 = document.querySelector('.scr .qm[data-q="' + k + '"]'); if (q2) q2.scrollIntoView({ block: "center" }); }); });
+      p.appendChild(sc); nt.appendChild(p);
+      var cur = sc.querySelector('.qm[data-q="' + n + '"]'); if (cur) { cur.className += " cur"; }
+    } else if (ic.tab === "stu") {
+      var p2 = h("div", { cls: "icp" });
+      if (!ic.stu) { p2.appendChild(h("div", { cls: "icm", text: ic.stuMsg || "Đang tải dữ liệu học sinh..." })); }
+      else {
+        var ctl2 = h("div", { cls: "icc" });
+        ctl2.appendChild(h("button", { cls: "icb", text: "Tải lại", onclick: function () { icLoad(); } }));
+        ctl2.appendChild(h("button", { cls: "icb" + (ic.ov ? " on" : ""), text: "Đối chiếu ghi chú với script", onclick: function () { ic.ov = !ic.ov; ic.tab = ic.ov ? "script" : "stu"; icPanels(); } }));
+        var cs = h("select", { cls: "icb" }); (ic.cl || []).forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; if (c === ic.cls) o.selected = true; cs.appendChild(o); });
+        cs.onchange = function () { ic.cls = cs.value; try { sessionStorage.setItem("gbic_cls", ic.cls); } catch (e) { } icFilter(); icPanels(); };
+        ctl2.insertBefore(cs, ctl2.firstChild);
+        p2.appendChild(ctl2);
+        var grid = h("div", { cls: "icg" });
+        ic.stu.forEach(function (s) {
+          var col = h("div", { cls: "icgc" }); col.appendChild(h("div", { cls: "icgn", text: s.name }));
+          var a = s.ans(pi), items = h("div", { cls: "icgl" }), ck = 0, cc = 0;
+          icNums(pi).forEach(function (n) { var g = a["q" + n] || "", mk = ic.chk[n] && g !== "" && LK && LK["q" + n] ? (icOk(n, g) ? " ok" : " bad") : ""; if (ic.chk[n]) { ck++; if (mk === " ok") cc++; } items.appendChild(h("div", { cls: "icr" + mk + (tnGet(s.name, s.cls, n) ? " hn" : ""), title: tnGet(s.name, s.cls, n), text: n + ". " + (g === "" ? "—" : g), onclick: function (ev) { tnBar(s.name, s.cls, n, ev.currentTarget, icPanels); } })); });
+          if (ck) col.appendChild(h("div", { cls: "icgs", text: cc + " / " + ck })); col.appendChild(items);
+          col.appendChild(h("div", { cls: "icgt", text: s.notes(pi) || (s.has ? "(chưa có ghi chú)" : "(chưa làm)") }));
+          grid.appendChild(col);
+        });
+        p2.appendChild(grid);
+      }
+      nt.appendChild(p2);
+    }
+  }
+  var IC_STOP = {};
+  "the and for with that this from have what which where when does into your their there about would could should them they will been being than then only some more most such over also very just like make made much many each other these those were was are not you his her its our who how why can".split(" ").forEach(function (w) { IC_STOP[w] = 1; });
+  function icOverlay(html, pi) {
+    if (!ic.ov || !ic.stu) return html;
+    var sets = ic.stu.map(function (s) { var m = {}; (s.notes(pi).toLowerCase().match(/[a-z0-9']+/g) || []).forEach(function (w) { if (w.length >= 3 && !IC_STOP[w]) m[w] = 1; }); return m; });
+    return html.replace(/(<[^>]+>)|([A-Za-z0-9'’]+)/g, function (all, tag, w) {
+      if (tag) return tag; var lw = w.toLowerCase().replace(/’/g, "'"), a = !!sets[0] && sets[0][lw], b = !!sets[1] && sets[1][lw];
+      if (!a && !b) return w; return '<span class="' + (a && b ? "sab" : a ? "sa" : "sb") + '">' + w + "</span>";
+    });
+  }
+  function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.cls === ic.cls; }); }
+  function icMap(list) {
+    ic.all = (list || []).map(function (s) {
+      var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });
+      return { name: s.student_name || "Học sinh", cls: s.class_code || "", has: !!(s.draft || s.lesson_draft || (s.submissions || []).length),
+        ans: function (pi) { var o = {}, sa = subs[pi + 1] && subs[pi + 1].answers || {}, da = d.ans || {}, la = ld.ans || {}; icNums(pi).forEach(function (n) { var v = sa["q" + n]; if (v == null || v === "") v = da[n] || da["q" + n]; if (v == null || v === "") v = la[n] || la["q" + n]; o["q" + n] = v || ""; }); return o; },
+        notes: function (pi) { var a = (d.notes || {})[pi] || "", b = ((ld.lnotes || {})[pi] || []).filter(function (x) { return x; }).join("\n"); return [a, b].filter(function (x) { return x; }).join("\n"); } };
+    });
+    ic.cl = []; ic.all.forEach(function (x) { if (x.cls && ic.cl.indexOf(x.cls) < 0) ic.cl.push(x.cls); });
+    var sv = ""; try { sv = sessionStorage.getItem("gbic_cls") || ""; } catch (e) { }
+    if (!ic.cls || ic.cl.indexOf(ic.cls) < 0) { var f = ic.all.filter(function (x) { return x.has; })[0]; ic.cls = ic.cl.indexOf(sv) > -1 ? sv : (f ? f.cls : ic.cl[0]); }
+    icFilter();
+    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào được giao bài này."; ic.stu = null; }
+  }
+  function stepCards(pi) {
+    return [{ n: "Trước khi nghe", c: ["1. Đọc yêu cầu về số từ tối đa.", "2. Đọc câu hỏi, gạch chân keywords, đoán loại từ cần điền (noun, verb, number, name).", "3. Trắc nghiệm: gạch chân keywords trong từng đáp án."] },
+      { n: "Trong khi nghe", c: ["1. Nghe cả part, chú ý synonyms của keywords. Đáp án đi theo thứ tự audio.", "2. Ghi nhanh từ khóa, đừng dừng lại ở một câu quá lâu.", "3. Cẩn thận từ sửa lại (đổi ý): đáp án thường là thông tin nói sau cùng."] },
+      { n: "Sau khi nghe", c: ["1. Điền đáp án, kiểm tra chính tả, số từ tối đa và dạng từ.", "2. Câu chưa chắc: chọn đáp án hợp lý nhất, không để trống."] }];
+  }
+
+  /* step cards: horizontal swipe strip between My words and the notes box */
+  function stripEl(cards) {
+    var wrap = h("div", { cls: "stp" }), tk = h("div", { cls: "stk" }), dots = h("div", { cls: "std" }), cur = 0;
+    cards.forEach(function (c, i) {
+      var body = h("ul", { cls: "stb" }); c.c.forEach(function (ln) { body.appendChild(h("li", { text: ln.replace(/^\d+\.\s*/, "") })); });
+      tk.appendChild(h("div", { cls: "stc" }, h("div", { cls: "stn", text: "Step " + (i + 1) + ": " + c.n }), body));
+      dots.appendChild(h("span", { cls: "sdot" + (i === 0 ? " on" : "") }));
+    });
+    function go(d) { var w = tk.clientWidth; tk.scrollTo({ left: Math.max(0, Math.min(cards.length - 1, cur + d)) * w, behavior: "smooth" }); }
+    var prev = h("button", { cls: "sta", text: "‹", "aria-label": "Previous step", onclick: function () { go(-1); } }), next = h("button", { cls: "sta", text: "›", "aria-label": "Next step", onclick: function () { go(1); } });
+    tk.addEventListener("scroll", function () {
+      var w = tk.clientWidth || 1; cur = Math.round(tk.scrollLeft / w);
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === cur); });
+      prev.disabled = cur === 0; next.disabled = cur === cards.length - 1;
+    });
+    prev.disabled = true; if (cards.length < 2) next.disabled = true;
+    wrap.appendChild(tk); wrap.appendChild(h("div", { cls: "stf" }, prev, dots, next));
+    function fit() { var m = 0; [].forEach.call(tk.children, function (c) { c.style.height = "auto"; m = Math.max(m, c.offsetHeight); }); if (m) { [].forEach.call(tk.children, function (c) { c.style.height = m + "px"; }); tk.style.height = m + "px"; } }
+    wrap.fit = fit; setTimeout(fit, 0); setTimeout(fit, 200); window.addEventListener("resize", fit);
+    return wrap;
+  }
+  /* ---------- teacher's per-question notes (shared by In-class pages) ---------- */
+  var TNOTES = {}, TNP = {};
+  function tnGet(name, cls, n) { var it = TNOTES[name + "|" + cls + "|q" + n]; return it && it[0] ? (it[0].note || "") : ""; }
+  function tnSet(name, cls, n, note) {
+    var k = name + "|" + cls + "|q" + n; TNP[k] = (TNP[k] || 0) + 1;
+    if (note) TNOTES[k] = [{ note: note }]; else delete TNOTES[k];
+    TN_RPC("teacher_note_save", { p_teacher_code: TN_CODE(), p_assignment_code: TN_ASSIGN(), p_student_name: name, p_class_code: cls, p_ref: "q" + n, p_items: note ? [{ note: note }] : [] })
+      .catch(function () { }).then(function () { TNP[k]--; });
+  }
+  function tnMerge(list) {
+    var seen = {}; (list || []).forEach(function (x) { var k = x.student_name + "|" + x.class_code + "|" + x.ref; seen[k] = 1; if (!TNP[k]) TNOTES[k] = x.items; });
+    Object.keys(TNOTES).forEach(function (k) { if (!seen[k] && !TNP[k]) delete TNOTES[k]; });
+  }
+  function tnBar(name, cls, n, anchor, done) {
+    var old = document.getElementById("nbar"); if (old) old.remove();
+    var cur = tnGet(name, cls, n);
+    var inp = h("input", { type: "text", placeholder: "Note for this question", "aria-label": "Note", autocomplete: "off", value: cur });
+    function close() { var b = document.getElementById("nbar"); if (b) b.remove(); }
+    function save() { tnSet(name, cls, n, inp.value.trim()); close(); if (done) done(); }
+    var row = h("div", { cls: "nrow" }, inp, h("button", { cls: "nb dark", title: "Save note", "aria-label": "Save note", text: "✓", onclick: save }));
+    if (cur) row.appendChild(h("button", { cls: "nb", title: "Delete note", "aria-label": "Delete note", text: "🗑", onclick: function () { inp.value = ""; save(); } }));
+    row.appendChild(h("button", { cls: "nb", title: "Close", "aria-label": "Close", text: "×", onclick: close }));
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
+    var bar = h("div", { id: "nbar" }, h("div", { cls: "nq", text: name + " · Question " + n }), row);
+    document.body.appendChild(bar);
+    var rc = anchor.getBoundingClientRect(), bh = bar.offsetHeight, bw = bar.offsetWidth;
+    var top = rc.bottom + 6; if (top + bh > innerHeight - 8) top = Math.max(8, rc.top - bh - 6);
+    bar.style.top = top + "px"; bar.style.left = Math.min(Math.max(8, rc.left - 40), innerWidth - bw - 8) + "px";
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+
+  function TN_RPC(fn, body) { return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); }); }
+  function TN_CODE() { return ic.pw; }
+  function TN_ASSIGN() { return "IELTS07-Listening"; }
+  function tnFetch(pw) { TN_RPC("teacher_notes_get", { p_teacher_code: pw, p_assignment_code: TN_ASSIGN() }).then(function (r) { tnMerge(r); if (ic.tab === "stu") icPanels(); }).catch(function () { }); }
+
+  function icFetch(pw) {
+    return fetch(D.sb.url + "/rest/v1/rpc/teacher_review", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: pw, p_assignment_code: "IELTS07-Listening" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
+  function icLoad() {
+    ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
+    icFetch(ic.pw || "0000").then(function (res) { icMap(Array.isArray(res) ? res : res.students); icPanels(); })
+      .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
+  }
+  var icBusy = false;
+  function icPoll() {
+    if (icBusy || document.hidden || !ic.pw || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
+    icBusy = true;
+    icFetch(ic.pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
+  }
+  setInterval(icPoll, 10000);
+  function icGate() {
+    var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
+    function go(p, msg) {
+      msg.textContent = "Đang kiểm tra...";
+      icFetch(p).then(function (res) { LK = res.key; ic.pw = p; try { sessionStorage.setItem("gbic_pw", p); } catch (e) { } icMap(res.students); var o = document.getElementById("icgate"); if (o) o.remove(); boot(); })
+        .catch(function () { msg.textContent = "Sai mật khẩu."; });
+    }
+    var ov = document.createElement("div"); ov.id = "icgate";
+    ov.innerHTML = '<div class="icgb"><div class="icgt2">Mật khẩu giáo viên</div><input type="password" id="icpw" autocomplete="off"><button id="icgo" class="icb on">Vào</button><div id="icgm" class="icm"></div></div>';
+    document.body.appendChild(ov);
+    var inp = document.getElementById("icpw"), msg = document.getElementById("icgm");
+    document.getElementById("icgo").onclick = function () { go(inp.value, msg); };
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(inp.value, msg); });
+    if (pw) go(pw, msg); else inp.focus();
+  }
+  function paintHeader() {
+    document.querySelectorAll(".tab").forEach(function (t, i) {
+      var r = state.pres[i]; t.className = "tab" + (i === state.pi ? " on" : ""); t.innerHTML = "";
+      t.appendChild(document.createTextNode(D.parts[i].label)); if (state.lock[i] && r) t.appendChild(h("small", { text: r.score + "/" + r.total }));
+    });
+  }
+  function paintTiles0() {
+    var tl = $("#tl"); tl.innerHTML = ""; tl.appendChild(h("span", { cls: "pl", text: D.parts[state.pi].label }));
+    nums(state.pi).forEach(function (n) {
+      var s = tileState(n), cur = (state.pages[state.pg] || []).some(function (i) { return hasQ(state.units[i], n); });
+      tl.appendChild(h("button", { cls: "t" + (s ? " " + s : "") + (cur ? " cur" : ""), text: String(n), "aria-label": "Question " + n, onclick: function () { state.pg = pageOfQ(n); paintPage(false); paintTiles(); } }));
+    });
+  }
+  function paintTiles() { paintTiles0(); markFq(); }
+  function updateTiles() { paintTiles(); }
+  function paintFooter() {
+    var ft = $("#ft"), pi = state.pi, lk = locked(pi), n = state.pages.length;
+    ft.innerHTML = "";
+    var prev = ibtn("prev", "Previous page", function () { if (state.pg > 0) { state.pg--; paintPage(false); paintTiles(); } }); prev.disabled = state.pg <= 0;
+    var next = ibtn("next", "Next page", function () { if (state.pg < n - 1) { state.pg++; paintPage(false); paintTiles(); } }); next.disabled = state.pg >= n - 1;
+    ft.appendChild(prev); ft.appendChild(h("span", { cls: "pgi", text: (state.pg + 1) + " / " + Math.max(n, 1) })); ft.appendChild(next);
+    ft.appendChild(h("span", { cls: "sp" })); ft.appendChild(h("span", { id: "sv", text: state.svText || "" }));
+    if (lk) {
+      ft.appendChild(ibtn("book", state.review ? "Back to questions" : "Show script and answers", function () { state.review = !state.review; state.pg = 0; paintAll(); }, state.review ? "on" : ""));
+      ft.appendChild(h("button", { cls: "pill ghost", text: "Try again", onclick: function () { retry(pi); } }));
+    } else {
+      ft.appendChild(ibtn("save", "Save progress", function () { saveNow(false); }));
+      if (false) ft.appendChild(h("button", { cls: "pill", onclick: submit }, h("span", { text: "Submit" }), h("span", { cls: "hide-m", text: " Part " + D.parts[pi].id })));
+    }
+  }
+  function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
+  function setSave(t) { state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
+
+  /* ---------- audio ---------- */
+  var au = { a: null, rg: null, speeds: [1, 0.75, 1.25], si: 0 };
+  function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
+  function setAudio(pi) {
+    var a = au.a; var src = D.audioBase + D.parts[pi].audio; if (a.getAttribute("data-s") === src) return;
+    a.pause(); a.setAttribute("data-s", src); a.src = src; au.rg = null; a.playbackRate = au.speeds[au.si]; drawAu();
+  }
+  function drawAu() {
+    var a = au.a, d = a.duration || 0, t = a.currentTime || 0, p = d ? t / d : 0, sk = $("#sk"); if (!sk) return;
+    $(".fl", sk).style.width = (p * 100) + "%"; $(".ph", sk).style.left = (p * 100) + "%";
+    var rg = $(".rg", sk); if (au.rg && d) { rg.style.display = "block"; rg.style.left = (au.rg[0] / d * 100) + "%"; rg.style.width = ((au.rg[1] - au.rg[0]) / d * 100) + "%"; } else rg.style.display = "none";
+    $("#tm").textContent = fmt(t) + " / " + fmt(d);
+    $("#pp").innerHTML = a.paused ? ICON.play : ICON.pause; $("#cl").style.display = au.rg ? "flex" : "none";
+  }
+  function buildAudio() {
+    var box = $("#au"), a = au.a = $("#aud");
+    var pp = ibtn("play", "Play or pause", function () { if (a.paused) { if (au.rg && (a.currentTime < au.rg[0] || a.currentTime >= au.rg[1])) a.currentTime = au.rg[0]; a.play().catch(function () { $("#tm").textContent = "Audio could not be loaded"; }); } else a.pause(); }, "dark", "pp");
+    var b5 = ibtn("b5", "Back 5 seconds", function () { a.currentTime = Math.max(0, a.currentTime - 5); }, "x");
+    var f5 = ibtn("f5", "Forward 5 seconds", function () { a.currentTime = Math.min(a.duration || 1e9, a.currentTime + 5); }, "x");
+    var sk = h("div", { id: "sk" }, h("div", { cls: "trk" }), h("div", { cls: "rg" }), h("div", { cls: "fl" }), h("div", { cls: "ph" }));
+    var tm = h("span", { cls: "tm", id: "tm", text: "0:00 / 0:00" });
+    var sp = h("button", { cls: "spd", id: "spd", text: "1x", title: "Speed", "aria-label": "Playback speed", onclick: function () { au.si = (au.si + 1) % au.speeds.length; a.playbackRate = au.speeds[au.si]; this.textContent = au.speeds[au.si] + "x"; } });
+    var cl = ibtn("x", "Clear selected part", function () { au.rg = null; drawAu(); }, "", "cl"); cl.style.display = "none";
+    [pp, b5, f5, sk, tm, sp, cl].forEach(function (x) { box.appendChild(x); });
+    var down = null;
+    function tAt(e) { var r = sk.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); return x * (a.duration || 0); }
+    sk.addEventListener("pointerdown", function (e) { sk.setPointerCapture(e.pointerId); down = { x: e.clientX, t: tAt(e), drag: false }; });
+    sk.addEventListener("pointermove", function (e) {
+      if (!down) return; if (!down.drag && Math.abs(e.clientX - down.x) > 8) down.drag = true;
+      if (down.drag) { var t = tAt(e); au.rg = [Math.min(down.t, t), Math.max(down.t, t)]; drawAu(); }
+    });
+    sk.addEventListener("pointerup", function (e) {
+      if (!down) return; var t = tAt(e);
+      if (down.drag && au.rg && au.rg[1] - au.rg[0] > 0.5) { a.currentTime = au.rg[0]; a.play().catch(function () { }); } else { au.rg = null; a.currentTime = t; }
+      down = null; drawAu();
+    });
+    ["timeupdate", "loadedmetadata", "play", "pause", "durationchange"].forEach(function (ev) { a.addEventListener(ev, function () { if (ev === "timeupdate" && au.rg && a.currentTime >= au.rg[1]) a.currentTime = au.rg[0]; drawAu(); }); });
+    a.addEventListener("ended", function () { drawAu(); });
+    a.addEventListener("error", function () { $("#tm").textContent = "Audio could not be loaded"; });
+  }
+
+  /* ---------- progress, save, submit ---------- */
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {} }; }
+  function scheduleSave() {
+    if (!state.code || state.loading) return;
+    var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
+    setSave("Saving..."); clearTimeout(state.timer); state.timer = setTimeout(function () { saveNow(false); }, 1200);
+  }
+  function saveNow(keep) {
+    if (!state.code) return Promise.resolve();
+    clearTimeout(state.timer);
+    var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
+    return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function () { setSave("Not saved"); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
+  window.addEventListener("pagehide", function () { saveNow(true); });
+  function loadProgress(pg) {
+    state.loading = true;
+    var d = pg.answers || {}; state.notes = d.notes || {}; state.ans = d.ans || {}; state.open = d.open || [];
+    state.lock = {}; state.byId = {}; state.pres = {};
+    (pg.parts || []).forEach(function (x) {
+      var pi = x.part - 1; if (state.open.indexOf(pi) > -1 || !D.parts[pi]) return;
+      state.lock[pi] = true; state.pres[pi] = x.latest;
+      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
+    });
+    var first = 0; for (var i = 0; i < D.parts.length; i++) { if (!state.lock[i]) { first = i; break; } }
+    state.pi = first; state.pg = 0; state.review = false; setAudio(first);
+    state.saved = JSON.stringify(draftBody()); state.loading = false; paintAll(); setSave("");
+  }
+  function partAnswers(pi) { var a = {}; nums(pi).forEach(function (n) { a["q" + n] = val(n); }); return a; }
+  function submit() {
+    var pi = state.pi; if (locked(pi)) return;
+    var un = nums(pi).filter(function (n) { return val(n) === ""; }).length;
+    modal("Submit Part " + D.parts[pi].id + "?", (un ? un + " question" + (un > 1 ? "s are" : " is") + " still unanswered in this part. " : "") + "You cannot change your answers in this part after submitting.",
+      [{ t: "Keep working", ghost: true }, { t: "Submit", f: function () { doSubmit(pi); } }]);
+  }
+  function doSubmit(pi) {
+    var wait = modal("Submitting...", "Please wait.", []);
+    rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: D.parts[pi].id, p_answers: partAnswers(pi) })
+      .then(function (j) {
+        wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
+        state.open = state.open.filter(function (x) { return x !== pi; });
+        saveNow(false); state.review = false; paintAll(); showResult(pi, j);
+      }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
+  }
+  function showResult(pi, j) {
+    var left = 0; D.parts.forEach(function (P, i) { if (!locked(i)) left++; });
+    var body = h("div", null, h("p", { cls: "score", text: j.score + " / " + j.total }),
+      h("p", { text: j.counts_for_score ? "This is your first attempt at this part, so this score counts." : "This is a retake. Only your first attempt at each part counts for your score." }),
+      j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
+      h("p", { cls: "muted", text: "Green is correct, red is wrong. Open the book icon to see the script and answers." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
+    var next = -1; for (var i = 0; i < D.parts.length; i++) if (!locked(i)) { next = i; break; }
+    var btns = [{ t: "Review", ghost: true, f: function () { state.review = true; state.pg = 0; paintAll(); } }];
+    if (next > -1) btns.push({ t: "Next part", f: function () { goPart(next); } });
+    modal("Part " + D.parts[pi].id + " result", body, btns);
+  }
+  function retry(pi) {
+    nums(pi).forEach(function (n) { delete state.ans[n]; delete state.byId["q" + n]; });
+    state.lock[pi] = false; delete state.pres[pi]; if (state.open.indexOf(pi) < 0) state.open.push(pi);
+    state.review = false; state.pg = 0; saveNow(false); paintAll();
+  }
+  function retakeAll() {
+    var any = false; D.parts.forEach(function (P, i) { if (locked(i)) any = true; });
+    if (!any) { modal("Nothing to retake yet", "Submit at least one part first.", [{ t: "OK" }]); return; }
+    modal("Retake the whole test?", "All your answers will be cleared. Only your first full attempt counts for your score; retakes do not count.",
+      [{ t: "Cancel", ghost: true }, { t: "Retake", f: function () {
+        D.parts.forEach(function (P, pi) { nums(pi).forEach(function (n) { delete state.ans[n]; delete state.byId["q" + n]; }); state.lock[pi] = false; delete state.pres[pi]; if (state.open.indexOf(pi) < 0) state.open.push(pi); });
+        state.review = false; goPart(0); saveNow(false);
+      } }]);
+  }
+  function goPart(pi) { state.pi = pi; state.pg = 0; state.review = false; setAudio(pi); paintAll(); }
+
+  /* ---------- login ---------- */
+  function login() {
+    var qc = ""; try { qc = (new URLSearchParams(location.search).get("s") || decodeURIComponent((location.hash || "").slice(1))).trim(); } catch (e) { }
+    function start(c, ov, msg) {
+      c = String(c || "").trim(); if (!c) { if (msg) msg.textContent = "Please enter your code."; return; }
+      if (msg) msg.textContent = "Checking...";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
+        state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
+          $("#who").textContent = state.sname; loadProgress(pg); if (ov) ov.remove();
+          if (qc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } }
+        });
+      }).catch(function (e) {
+        if (msg) { msg.textContent = errText(e); return; }
+        var err = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { cls: "err", text: errText(e) }),
+          h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Try again", onclick: function () { err.remove(); store("sc", ""); qc = ""; try { history.replaceState(null, "", location.pathname); } catch (x) { } login(); } }))));
+        document.body.appendChild(err);
+      });
+    }
+    if (qc) { start(qc, null, null); return; }
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Student code", "aria-label": "Student code" });
+    inp.value = store("sc") || "";
+    var msg = h("p", { cls: "err", text: "" });
+    var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Enter your student code to start the test." }), inp, msg,
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Start", onclick: function () { start(inp.value, ov, msg); } }))));
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") start(inp.value, ov, msg); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var tabs = h("nav", { cls: "tabs" });
+    D.parts.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab", onclick: function () { goPart(i); } })); });
+    var tools = h("div", { cls: "tools" }, h("span", { id: "who", cls: "who" }), ibtn("reset", "Retake the whole test", retakeAll));
+    $("#hd").appendChild(h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    buildAudio(); setAudio(0); paintAll();
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { var q = null; paintAll(); }, 150); });
+    login();
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+})();
+
+</script>
+</body></html>
