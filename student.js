@@ -91,7 +91,7 @@
           : (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.'))],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
-      const p2 = n => String(n).padStart(2, '0');
+      const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
       const numB = (raw, pad) => `<b><span class="n-raw">${raw}</span><span class="n-pad" aria-hidden="true">${pad}</span></b>`;
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
