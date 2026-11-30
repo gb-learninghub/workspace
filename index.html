@@ -804,37 +804,46 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       }
 
       async function loadOverviewFinance() {
+        // Cùng công thức với tuition.html để số liệu khớp nhau.
         try {
-        const now = new Date(), month = now.getFullYear() + '-' + pad(now.getMonth() + 1), defaultStart = '2026-11';
-        const nextMonth = key => { const [y, m] = key.split('-').map(Number), d = new Date(y, m, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
-        const [sr, lr, rr] = await Promise.all([
-          st.c.from('students').select('id,class_id,student_name,is_active,monthly_tuition'),
-          st.c.from('app_settings').select('value').eq('key', 'tuition_ledger').maybeSingle(),
-          st.c.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle()
-        ]);
-        if (sr.error || lr.error || rr.error) { st.overviewFinance = null; return; }
-        const students = sr.data || [], ledgerValue = lr.data && lr.data.value && typeof lr.data.value === 'object' ? lr.data.value : {}, ledger = Object.assign({ payments: [], expenses: [], start: {}, opening: {} }, ledgerValue), rules = rr.data && rr.data.value && typeof rr.data.value === 'object' ? rr.data.value : {};
-        ledger.payments ||= []; ledger.expenses ||= []; ledger.start ||= {}; ledger.opening ||= {};
-        let firstMonth = defaultStart;
-        students.forEach(s => {
-          const rule = rules[s.id] || {}, dates = [ledger.start[s.id], ...(Array.isArray(rule.history) ? rule.history.map(x => x.from) : [])].filter(Boolean);
-          dates.forEach(x => { if (x < firstMonth) firstMonth = x; });
-        });
-        const sessionsRes = await st.c.from('sessions').select('class_id,session_date,status').gte('session_date', firstMonth + '-01').lt('session_date', nextMonth(month) + '-01');
-        if (sessionsRes.error) { st.overviewFinance = null; return; }
-        const sessionCounts = {};
-        (sessionsRes.data || []).forEach(s => { if (s.class_id && ['done', 'makeup'].includes(s.status)) { const m = s.session_date.slice(0, 7); sessionCounts[m] ||= {}; sessionCounts[m][s.class_id] = (sessionCounts[m][s.class_id] || 0) + 1; } });
-        const monthsBetween = (a, b) => { const out = []; if (!a || a > b) return out; let [y, m] = a.split('-').map(Number), [ey, em] = b.split('-').map(Number); while (y < ey || y === ey && m <= em) { out.push(y + '-' + pad(m)); if (++m > 12) { m = 1; y++; } } return out; };
-        const billingStart = s => ledger.start[s.id] || (Array.isArray((rules[s.id] || {}).history) && rules[s.id].history.length ? rules[s.id].history.slice().sort((a, b) => a.from.localeCompare(b.from))[0].from : defaultStart);
-        const billingRule = (s, m) => { const saved = rules[s.id] || {}; if (Array.isArray(saved.history)) { const row = saved.history.filter(x => x.from <= m).sort((a, b) => a.from.localeCompare(b.from)).pop(); if (row) return row; } return saved.mode ? saved : { mode: 'monthly', amount: Number(s.monthly_tuition || 0) }; };
-        const feeFor = (s, m) => { if (m < billingStart(s)) return 0; const rule = billingRule(s, m); return rule.mode === 'session' ? Number(rule.rate || 0) * Number((sessionCounts[m] || {})[s.class_id] || 0) : Number(rule.amount ?? s.monthly_tuition ?? 0); };
-        const paidFor = (s, m) => (ledger.payments || []).filter(x => Number(x.student_id) === Number(s.id) && x.month === m).reduce((n, x) => n + Number(x.amount || 0), 0);
-        const oldBalance = s => Math.max(0, Number(ledger.opening[s.id] || 0) + monthsBetween(billingStart(s), month).slice(0, -1).reduce((n, m) => n + feeFor(s, m) - paidFor(s, m), 0));
-        const active = students.filter(s => s.is_active), due = active.reduce((n, s) => n + feeFor(s, month), 0), paid = (ledger.payments || []).filter(x => x.month === month).reduce((n, x) => n + Number(x.amount || 0), 0);
-        const debt = active.reduce((n, s) => n + Math.max(0, feeFor(s, month) - paidFor(s, month)), 0), arrears = students.reduce((n, s) => n + oldBalance(s), 0), expenses = (ledger.expenses || []).filter(x => x.month === month).reduce((n, x) => n + Number(x.amount || 0), 0);
-        const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: Math.max(0, feeFor(s, month) - paidFor(s, month)), old: oldBalance(s) }));
-        const spend = (ledger.expenses || []).filter(x => x.month === month);
-        st.overviewFinance = { month, due, paid, debt, arrears, expenses, net: paid - expenses, rows, spend, oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
+          const now = new Date(), month = now.getFullYear() + '-' + pad(now.getMonth() + 1), DEFAULT_START = '2026-10', DEF_MONTHLY = 500000, DEF_RATE = 200000;
+          const nextMonth = key => { const [y, m] = key.split('-').map(Number), d = new Date(y, m, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+          const kv = k => st.c.from('app_settings').select('value').eq('key', k).maybeSingle();
+          const [sr, cr, lr, rr, crr, clr] = await Promise.all([
+            st.c.from('students').select('id,class_id,student_name,is_active,monthly_tuition'),
+            st.c.from('classes').select('id,class_code'),
+            kv('tuition_ledger'), kv('student_tuition_rules'), kv('class_tuition_rules'), kv('tuition_closed_months')
+          ]);
+          if (sr.error || cr.error || lr.error || rr.error) { st.overviewFinance = null; return; }
+          const obj = r => r && r.data && r.data.value && typeof r.data.value === 'object' ? r.data.value : {};
+          const okCls = new Set((cr.data || []).filter(c => c.class_code !== '00.Teacher').map(c => c.id));
+          const students = (sr.data || []).filter(x => okCls.has(x.class_id));
+          const ledger = Object.assign({ payments: [], expenses: [], start: {}, opening: {}, waived: {} }, obj(lr));
+          const rules = obj(rr), classRules = obj(crr), closed = obj(clr);
+          const sres = await st.c.from('sessions').select('class_id,session_date,status').gte('session_date', (month < DEFAULT_START ? month : DEFAULT_START) + '-01').lt('session_date', nextMonth(month) + '-01');
+          if (sres.error) { st.overviewFinance = null; return; }
+          const counts = {};
+          (sres.data || []).forEach(x => { if (x.status !== 'done' || !x.class_id) return; const m = x.session_date.slice(0, 7); counts[m] ||= {}; counts[m][x.class_id] = (counts[m][x.class_id] || 0) + 1; });
+          const sessCount = (m, cid) => { const c = closed[m]; if (c && c[cid] != null) return Number(c[cid]); return Number((counts[m] || {})[cid] || 0); };
+          const monthsBetween = (a, b) => { const out = []; if (!a || a > b) return out; let [y, m] = a.split('-').map(Number); const [ey, em] = b.split('-').map(Number); while (y < ey || (y === ey && m <= em)) { out.push(y + '-' + pad(m)); if (++m > 12) { m = 1; y++; } } return out; };
+          const billingStart = s => ledger.start[s.id] || DEFAULT_START;
+          const billingRule = (s, m) => {
+            const saved = rules[s.id];
+            if (saved && Array.isArray(saved.history) && saved.history.length) { const h = saved.history.slice().sort((a, b) => a.from.localeCompare(b.from)), row = h.filter(x => x.from <= m).pop() || h[0]; if (row) return row; }
+            if (!(saved && saved.mode)) { const c = classRules[s.class_id]; if (c && c.mode === 'session') return { mode: 'session', rate: Number(c.rate || 0) || DEF_RATE }; if (c && c.mode === 'monthly' && Number(c.amount)) return { mode: 'monthly', amount: Number(c.amount) }; }
+            return saved && saved.mode ? saved : { mode: 'monthly', amount: Number(s.monthly_tuition || 0) || DEF_MONTHLY };
+          };
+          const waived = (s, m) => !!(ledger.waived && Array.isArray(ledger.waived[m]) && ledger.waived[m].includes(s.id));
+          const feeFor = (s, m) => { if (m < billingStart(s) || waived(s, m)) return 0; const r = billingRule(s, m); if (r.mode === 'session') return Number(r.rate || DEF_RATE) * sessCount(m, s.class_id); return Number(r.amount ?? (Number(s.monthly_tuition || 0) || DEF_MONTHLY)); };
+          const paidFor = (s, m) => ledger.payments.filter(x => Number(x.student_id) === s.id && x.month === m).reduce((n, x) => n + Number(x.amount || 0), 0);
+          const oldBalance = s => { let b = Number(ledger.opening[s.id] || 0); monthsBetween(billingStart(s), month).slice(0, -1).forEach(k => { b += feeFor(s, k) - paidFor(s, k); }); return Math.max(0, b); };
+          const curDue = s => Math.max(0, (s.is_active ? feeFor(s, month) : 0) - paidFor(s, month));
+          const active = students.filter(s => s.is_active);
+          const due = active.reduce((n, s) => n + feeFor(s, month), 0), paid = ledger.payments.filter(x => x.month === month).reduce((n, x) => n + Number(x.amount || 0), 0);
+          const debt = active.reduce((n, s) => n + curDue(s), 0), arrears = students.reduce((n, s) => n + oldBalance(s), 0);
+          const spend = ledger.expenses.filter(x => x.month === month), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
+          const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: curDue(s), old: oldBalance(s) }));
+          st.overviewFinance = { month, due, paid, debt, arrears, expenses, net: paid - expenses, rows, spend, oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
         } catch (_) { st.overviewFinance = null; }
       }
 
