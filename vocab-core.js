@@ -209,22 +209,35 @@
       return { w: norm(k[0]), p: '', m: norm(k.slice(1).join(' - ')) };
     }).filter(function (f) { return f.w; });
   }
-  /* Hai từ đơn cùng gốc: chung ít nhất 4 chữ cái đầu và gần trùng hết từ ngắn hơn (assume/assumption, know/knowledge).
-     Thử trên 143 từ của kho: 29 cặp đúng, không cặp nào sai. */
-  function famRel(a, b) { var L = 0, n = Math.min(a.length, b.length); while (L < n && a[L] === b[L]) L++; return L >= 4 && L >= n - 2; }
-  /* Tự tìm trong danh sách (sổ hoặc từ điển) các từ cùng gốc với x, ghép theo chuỗi: comparable - compare - comparison */
+  /* Hai từ đơn cùng gốc: bỏ đuôi thường gặp (ion, ment, able, ive, ly, e...) rồi so phần gốc.
+     Cùng gốc khi hai gốc bằng nhau, hoặc gốc ngắn (từ 5 chữ cái) nằm trọn đầu gốc dài (compar/comparis, econom/economic).
+     Không còn đoán theo "chỉ khác một chữ cái" nên invent và invest không bị coi là cùng họ. */
+  var SFX = ['ational', 'ization', 'isation', 'ically', 'ements', 'ations', 'ation', 'ition', 'ement', 'ivity', 'ities', 'ibility', 'ability', 'ously', 'ation', 'ment', 'ness', 'able', 'ible', 'ical', 'ized', 'ised', 'ing', 'ion', 'ive', 'ity', 'ful', 'ous', 'ize', 'ise', 'ant', 'ent', 'ance', 'ence', 'ers', 'er', 'or', 'ly', 'al', 'ed', 'es', 's', 'y', 'e'];
+  function stem(w) {
+    var x = w, hit = true, n = 0;
+    while (hit && n++ < 3) {
+      hit = false;
+      for (var i = 0; i < SFX.length; i++) { var f = SFX[i]; if (x.length - f.length >= 4 && x.slice(-f.length) === f) { x = x.slice(0, -f.length); hit = true; break; } }
+    }
+    return x;
+  }
+  function famRel(a, b) {
+    if (a === b) return false;
+    var x = stem(a), y = stem(b);
+    if (x === y) return x.length >= 4;
+    var s1 = x.length <= y.length ? x : y, s2 = x.length <= y.length ? y : x;
+    return s1.length >= 5 && s2.indexOf(s1) === 0;
+  }
+  /* Tự tìm trong danh sách (sổ hoặc từ điển) các từ cùng gốc với x. Chỉ nhận từ có quan hệ trực tiếp với x, không nối chuỗi. */
   function wordFamily(x, list, wordOf, posOf) {
     var k = key(wordOf(x)); if (!k || /\s/.test(k)) return [];
-    var fam = [k], out = [], seen = {}, grew = true;
+    var out = [], seen = {};
     seen[k + '|' + posShort(posOf(x))] = 1;
-    while (grew) {
-      grew = false;
-      list.forEach(function (y) {
-        var wy = key(wordOf(y)), sk = wy + '|' + posShort(posOf(y));
-        if (y === x || !wy || /\s/.test(wy) || seen[sk]) return;
-        if (fam.some(function (f) { return f === wy || famRel(f, wy); })) { seen[sk] = 1; if (fam.indexOf(wy) < 0) fam.push(wy); out.push(y); grew = true; }
-      });
-    }
+    list.forEach(function (y) {
+      var wy = key(wordOf(y)), sk = wy + '|' + posShort(posOf(y));
+      if (y === x || !wy || /\s/.test(wy) || seen[sk]) return;
+      if (famRel(k, wy)) { seen[sk] = 1; out.push(y); }
+    });
     return out.sort(function (a, b) { return key(wordOf(a)) < key(wordOf(b)) ? -1 : 1; });
   }
   /* find(f) trả về { attr, meaning } nếu dạng từ ghi tay có trong sổ / từ điển: bấm vào sẽ mở từ đó.
