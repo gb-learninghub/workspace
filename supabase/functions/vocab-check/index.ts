@@ -14,7 +14,7 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 // Khoá miễn phí hiện chỉ có hạn mức (20 yêu cầu/ngày, 5/phút mỗi model) ở gemini-3.8-flash và gemini-4-hydrogen; model khác là 0.
-const PREF = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
+const PREF = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
 let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || PREF[0];
 const FIXED = !!Deno.env.get('VOCAB_CHECK_MODEL');
 let CANDS: string[] = PREF.slice(); // chỉ dùng 2 model có hạn mức; model khác là 0 hoặc không phải model viết chữ
@@ -70,12 +70,12 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(items) }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0 },
   });
-  // mỗi lời gọi tối đa 50 giây (Supabase cắt cả hàm ở khoảng 150 giây); quá hạn coi như lỗi và đổi model
+  // mỗi lời gọi tối đa 30 giây (Supabase cắt cả hàm ở khoảng 150 giây); quá hạn coi như lỗi và đổi model
   const t0 = Date.now();
   const call = async (): Promise<Response> => {
     try {
       return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
-        method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: payload, signal: AbortSignal.timeout(50000),
+        method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: payload, signal: AbortSignal.timeout(30000),
       });
     } catch (_e) { return new Response('timeout', { status: 504 }); }
   };
