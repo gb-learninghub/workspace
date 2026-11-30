@@ -1551,10 +1551,3 @@ body.student-list-page table.stack td.cell-main>a{white-space:nowrap;overflow:hi
 body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 .border-b.border-slate-100 h3.font-bold.text-base{font-size:.875rem}
 }
-
-/* Theo tuần, từ 641px: thẻ chương trình đứng cạnh nút cài đặt, thẳng một cột */
-@media(min-width:641px){
-  #grid td.c-name>.flex{position:relative;padding-right:66px}
-  #grid td.c-name .prog-chip{position:absolute;right:44px;top:50%;transform:translateY(-50%);width:58px;justify-content:center;cursor:pointer}
-  #grid td.c-name .prog-chip.none{width:58px;font-size:.75rem;overflow:hidden;text-overflow:ellipsis}
-}
