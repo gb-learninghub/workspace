@@ -1904,7 +1904,6 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       const sw = { shown: new Set(), dismissed: new Set(), busy: false, sig: '', html: '', byId: {} };
       const swDow = s => SW_DOW[new Date(s.session_date + 'T00:00:00').getDay()];
       const swDm = s => s.session_date.slice(8, 10) + '/' + s.session_date.slice(5, 7);
-      const swHide = () => { try { return localStorage.getItem('gb.sw.hide') || ''; } catch (_) { return ''; } };
 
       async function swTick() {
         if (!st.c || sw.busy || document.hidden) return;
@@ -1919,8 +1918,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
           const cut = s => new Date(sessEnd(s) - 5 * 60000);
           const dueEnd = live.filter(s => now >= cut(s));
           const startable = live.filter(s => !sw.dismissed.has('a' + s.id));
-          const hide = swHide();
-          const backlog = list.filter(s => sessEnd(s) < now && s.session_date > hide).sort((a, b) => sessStart(b) - sessStart(a));
+          const backlog = list.filter(s => sessEnd(s) < now).sort((a, b) => sessStart(b) - sessStart(a));
           let taken = new Set();
           if (startable.length) {
             const [a, u] = await Promise.all([
@@ -1948,15 +1946,15 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
             if (k === 'att-later') { sw.dismissed.add('a' + id); if (card) card.remove(); sw.html = ''; }
             else if (k === 'att-open' && s) swOpen(s, 'att');
             else if (k === 'open' && s) swOpen(s, 'full');
-            else if (k === 'toggle' && card) { const open = card.classList.toggle('is-open'); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-            else if (k === 'hide') { try { localStorage.setItem('gb.sw.hide', b.dataset.upto); } catch (_) { /* bỏ qua */ } if (card) card.remove(); sw.html = ''; }
+            else if (k === 'toggle' && card) { const open = card.classList.toggle('is-open'); sw.open = open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+            else if (k === 'hide' && card) { sw.open = false; card.classList.remove('is-open'); const t = card.querySelector('.sw-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
           });
         }
         sw.byId = {}; starts.concat(backlog).forEach(s => { sw.byId[s.id] = s; });
         let h = starts.map(s => `<div class="sw-card"><b>Điểm danh lớp ${esc(classLabel(s.class_id))}</b><p>${swDow(s)}, buổi bắt đầu lúc ${t5(s.start_time)}.</p><div class="sw-btns"><button type="button" data-sw="att-later" data-swid="${s.id}">Để sau</button><button type="button" class="sw-primary" data-sw="att-open" data-swid="${s.id}">Điểm danh</button></div></div>`).join('');
         if (backlog.length) {
           const rows = backlog.map(s => `<div class="sw-row"><span><b>${esc(classLabel(s.class_id))}</b><small>${swDow(s)}, ${swDm(s)} · ${t5(s.start_time)}</small></span><button type="button" data-sw="open" data-swid="${s.id}">Cập nhật</button></div>`).join('');
-          h += `<div class="sw-card sw-fold"><button type="button" class="sw-toggle" data-sw="toggle" aria-expanded="false"><span>${backlog.length} buổi chưa cập nhật</span></button><div class="sw-list">${rows}</div><div class="sw-btns" style="margin-top:8px"><button type="button" data-sw="hide" data-upto="${backlog[0].session_date}">Ẩn danh sách</button></div></div>`;
+          h += `<div class="sw-card sw-fold${sw.open ? ' is-open' : ''}"><button type="button" class="sw-toggle" data-sw="toggle" aria-expanded="${sw.open ? 'true' : 'false'}"><span>${backlog.length} buổi chưa cập nhật</span></button><div class="sw-list">${rows}</div><div class="sw-btns" style="margin-top:8px"><button type="button" data-sw="hide">Ẩn danh sách</button></div></div>`;
         }
         if (h !== sw.html) { sw.html = h; box.innerHTML = h; }
       }
