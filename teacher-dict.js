@@ -35,7 +35,7 @@
     '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 6px}.td-pager .td-btn{min-height:44px;min-width:44px}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569;min-width:150px;text-align:center}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
   var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az', page: 0, sig: '' };
-  var PER = 20; /* số từ mỗi trang */
+  var PER = 10; /* số từ mỗi trang */
 
   function css() { V.uiCss(); if (document.getElementById('td-css')) return; var st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); }
   function icons() { if (w.lucide) w.lucide.createIcons(); }
