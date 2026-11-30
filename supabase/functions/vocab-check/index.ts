@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // Nút "Check" ở Từ điển chung (giáo viên): điền các ô còn trống của vocab_bank.
-// Chỉ điền ô đang trống, không ghi đè. meaning_status giữ nguyên ('empty') cho đến khi giáo viên duyệt.
+// Chỉ quét từ chưa có nghĩa đã duyệt hoặc có học viên tự ghi nghĩa. Chỉ điền ô đang trống, không ghi đè. meaning_status giữ nguyên ('empty') cho đến khi giáo viên duyệt.
 // Khoá AI (Google Gemini) nằm ở secret GEMINI_API_KEY của Supabase (Edge Functions → Secrets), không nằm trong code.
 // Đổi model bằng secret VOCAB_CHECK_MODEL, không cần sửa code.
 
@@ -13,21 +13,25 @@ const cors = {
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || 'gemini-2.5-flash';
-let modelChecked = !!Deno.env.get('VOCAB_CHECK_MODEL');
-// Tên model Google có thể đổi: nếu model mặc định không còn, tự chọn một model "flash" mà khoá này dùng được.
-async function pickModel(key: string) {
-  if (modelChecked) return;
-  modelChecked = true;
+// Khoá miễn phí hiện chỉ có hạn mức (20 yêu cầu/ngày, 5/phút mỗi model) ở gemini-3.8-flash và gemini-4-hydrogen; model khác là 0.
+const PREF = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
+let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || PREF[0];
+const FIXED = !!Deno.env.get('VOCAB_CHECK_MODEL');
+let CANDS: string[] = [];
+const BAD = new Set<string>();
+// Tên model Google hay đổi và có model báo "không còn cho tài khoản mới": hỏi danh sách model của khoá này,
+// rồi khi gặp lỗi 404 thì thử lần lượt model khác (ưu tiên bản ổn định, mới nhất).
+async function loadCands(key: string) {
+  if (CANDS.length) return;
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
   if (!r.ok) return;
   const j = await r.json();
-  const ok = (j.models || []).filter((m: any) => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/lite|image|tts|live|audio|thinking|exp/.test(m.name));
-  const names: string[] = ok.map((m: any) => String(m.name).replace(/^models\//, ''));
-  if (names.includes(MODEL)) return;
+  const names: string[] = (j.models || [])
+    .filter((m: any) => (m.supportedGenerationMethods || []).includes('generateContent') && /^models\/gemini/.test(m.name) && !/lite|image|tts|live|audio|embed|pro|exp|thinking|robotics|computer|vision|learnlm/.test(m.name))
+    .map((m: any) => String(m.name).replace(/^models\//, ''));
   const stable = names.filter((n) => !/preview/.test(n)).sort().reverse();
-  const pick = stable[0] || names.sort().reverse()[0];
-  if (pick) MODEL = pick;
+  const prev = names.filter((n) => /preview/.test(n)).sort().reverse();
+  CANDS = PREF.concat(stable.concat(prev).filter((n) => !PREF.includes(n)));
 }
 const POS_OK = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'interj', 'det', 'n.phr', 'v.phr', 'phrase', 'idiom'];
 const POS_MAP: Record<string, string> = {
@@ -44,7 +48,7 @@ const clip = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').tri
 
 type Row = {
   id: number; word: string; pos: string; kind: string; ipa: string | null; meaning_vi: string | null;
-  definition_en: string | null; example: string | null; level: string | null; note: string | null;
+  definition_en: string | null; example: string | null; level: string | null; note: string | null; word_forms: string | null;
 };
 
 function missing(r: Row): string[] {
@@ -55,6 +59,7 @@ function missing(r: Row): string[] {
   if (blank(r.definition_en)) m.push('definition_en');
   if (blank(r.example)) m.push('example');
   if (blank(r.level)) m.push('level');
+  if (blank(r.word_forms)) m.push('word_forms');
   return m;
 }
 
@@ -63,7 +68,7 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
   const system =
     'You fill an English vocabulary bank for Vietnamese learners of English (IELTS/TOEIC, levels A2-C1). ' +
     'Reply with a JSON array only, no prose. One object per input item, same id. ' +
-    'Either {"id":N,"ok":true,"pos":"..","ipa":"/../","meaning_vi":"..","definition_en":"..","example":"..","level":"B1"} ' +
+    'Either {"id":N,"ok":true,"pos":"..","ipa":"/../","meaning_vi":"..","definition_en":"..","example":"..","level":"B1","word_forms":"thriving (adj) - thịnh vượng\\nthrivingly (adv) - một cách thịnh vượng"} ' +
     'or {"id":N,"ok":false,"reason":".."} where reason is a short Vietnamese phrase (under 80 characters). ' +
     'Rules: (1) Use the headword exactly as given; IPA must be of that exact headword in British English, wrapped in slashes. ' +
     '(2) pos is one of: n, v, adj, adv, prep, conj, pron, interj, det, n.phr, v.phr, phrase, idiom. If pos is given, keep it and describe that sense only. ' +
@@ -71,16 +76,26 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
     'example: one natural sentence under 120 characters that contains the headword. level: CEFR A1 to C2. ' +
     '(4) Return ok:false and do NOT guess when: the headword is an inflected form (verb -ed/-ing/past/participle, or a plural noun) that is not clearly a standalone adjective or noun; ' +
     'pos is not given and the word has several common parts of speech with different meanings; the spelling looks wrong; or you are not sure. ' +
-    '(5) Always include every field in "need" when ok is true.';
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
-    method: 'POST',
-    headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify(items) }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-    }),
+    '(5) word_forms: only when "word_forms" is in need. One related word-family form per line, format "word (pos) - short Vietnamese meaning" (pos is n, v, adj or adv), at most 5 lines and under 350 characters in total. Only common real forms of the same root; never invent rare forms; never repeat the headword itself; if none are common use an empty string. ' +
+    '(6) Always include every field in "need" when ok is true.';
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(items) }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 },
   });
+  const call = () => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
+    method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: payload,
+  });
+  let r = await call();
+  // 503 = model đang quá tải tạm thời: chờ rồi thử lại cùng model trước
+  for (let i = 0; i < 2 && r.status === 503; i++) { await new Promise((ok) => setTimeout(ok, 4000)); r = await call(); }
+  for (let i = 0; i < 6 && [404, 429, 503].includes(r.status) && !FIXED; i++) {
+    await loadCands(key);
+    const bad = MODEL; BAD.add(bad);
+    const next = CANDS.find((n) => !BAD.has(n));
+    if (!next) break;
+    MODEL = next; r = await call();
+  }
   if (!r.ok) throw new Error('ai_failed ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const j = await r.json();
   const txt: string = ((j.candidates || [])[0]?.content?.parts || []).map((c: any) => c.text || '').join('');
@@ -104,15 +119,19 @@ Deno.serve(async (req) => {
     const key = Deno.env.get('GEMINI_API_KEY');
     if (!key) return json({ error: 'no_key' }, 500);
 
-    await pickModel(key);
     const body = await req.json().catch(() => ({}));
     const after = Number(body.after_id) || 0;
-    const limit = Math.min(Math.max(Number(body.limit) || 40, 1), 60);
+    const limit = Math.min(Math.max(Number(body.limit) || 20, 1), 20);
 
     const sb = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    // chỉ quét từ chưa có nghĩa đã duyệt, hoặc có học viên tự ghi nghĩa
+    const { data: own } = await sb.from('vocab_student').select('bank_id').not('own_meaning', 'is', null).limit(20000);
+    const ownIds = Array.from(new Set((own || []).map((x: any) => x.bank_id)));
+    const scope = 'meaning_status.neq.approved' + (ownIds.length ? ',id.in.(' + ownIds.join(',') + ')' : '');
     const { data: rows, error } = await sb.from('vocab_bank')
-      .select('id,word,pos,kind,ipa,meaning_vi,definition_en,example,level,note')
-      .or('meaning_vi.is.null,meaning_vi.eq.,pos.eq.,ipa.is.null,ipa.eq.,definition_en.is.null,definition_en.eq.,example.is.null,example.eq.,level.is.null')
+      .select('id,word,pos,kind,ipa,meaning_vi,definition_en,example,level,note,word_forms')
+      .or(scope)
+      .or('meaning_vi.is.null,meaning_vi.eq.,pos.eq.,ipa.is.null,ipa.eq.,definition_en.is.null,definition_en.eq.,example.is.null,example.eq.,level.is.null,word_forms.is.null,word_forms.eq.')
       .gt('id', after).order('id').limit(limit);
     if (error) return json({ error: 'db_failed', detail: error.message }, 500);
     const list = (rows || []) as Row[];
@@ -135,7 +154,10 @@ Deno.serve(async (req) => {
 
     for (const r of toAsk) {
       const a = ans[r.id];
-      if (!a) { review.push({ id: r.id, word: r.word, reason: aiErr ? 'AI lỗi, chạy lại sau' : 'AI không trả kết quả' }); continue; }
+      // từ chỉ thiếu ô Word form mà AI không có gì để ghi: bỏ qua im lặng, không đưa vào danh sách cần duyệt
+      const nd = missing(r), onlyWf = nd.length === 1 && nd[0] === 'word_forms';
+      if (onlyWf && (!a || a.ok !== true || !String(a.word_forms ?? '').trim())) continue;
+      if (!a) { review.push({ id: r.id, word: r.word, reason: aiErr ? 'AI lỗi (' + MODEL + '): ' + aiErr.slice(0, 160) : 'AI không trả kết quả' }); continue; }
       if (a.ok !== true) { review.push({ id: r.id, word: r.word, reason: clip(a.reason, 120) || 'nhập nhằng' }); continue; }
       // chỉ điền ô đang trống
       const patch: Record<string, string> = {};
@@ -145,6 +167,7 @@ Deno.serve(async (req) => {
       if (need.includes('meaning_vi')) { const v = clip(a.meaning_vi, 300); if (v) patch.meaning_vi = v; }
       if (need.includes('definition_en')) { const v = clip(a.definition_en, 400); if (v) patch.definition_en = v; }
       if (need.includes('example')) { const v = clip(a.example, 400); if (v) patch.example = v; }
+      if (need.includes('word_forms')) { const v = String(a.word_forms ?? '').split(/\r?\n/).map((l: string) => clip(l, 90)).filter(Boolean).slice(0, 5).join('\n').slice(0, 400); if (v) patch.word_forms = v; }
       if (need.includes('level')) { const v = clip(a.level, 2).toUpperCase(); if (LEVELS.includes(v)) patch.level = v; }
       if (!Object.keys(patch).length) { review.push({ id: r.id, word: r.word, reason: 'AI không điền được ô nào' }); continue; }
       const { error: ue } = await sb.from('vocab_bank').update(patch).eq('id', r.id);
