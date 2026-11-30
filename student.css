@@ -1035,14 +1035,14 @@ html body .student-overview-content .g-prog{order:4}
 html body .student-overview-content .g-tuition{order:5}
 html body .student-overview-content .g-week-sched{order:6}
 html body .student-overview-content .g-hero,html body .student-overview-content .g-tuition,html body .student-overview-content .g-prog,html body .student-overview-content .g-week-sched{height:auto!important;min-height:0!important;max-height:none!important}
-html body .student-overview-content .g-info{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:8px!important}
+html body .student-overview-content .g-info{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:5px!important}
 html body .student-overview-view .student-materials{gap:8px;grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important}
 html body .student-overview-content .student-week-materials{height:auto!important}
 html body.student-dashboard-view .student-overview-view .student-materials>.student-week-only{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
 html body .student-overview-view .student-week-only-body{overflow:visible;max-height:none;padding-right:0;margin-top:8px}
-html body .student-overview-content .g-info .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:4px}
+html body .student-overview-content .g-info .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:3px}
 html body .student-overview-content .g-info .stat-grid>.stat{grid-column:auto!important}
-html body .student-overview-content .g-info .stat{flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0!important;padding:8px 0!important;border-radius:14px!important;text-align:center}
+html body .student-overview-content .g-info .stat{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:0!important;padding:8px 0 8px 6px!important;border-radius:14px!important;text-align:left}
 html body .student-overview-content .g-info .stat svg{display:none}
 html body .student-overview-content .g-info .stat span{color:#4B5563}
 html body .student-overview-content .g-info .stat[data-stat="done"]{background:#E7F5EC;border-color:#CBE8D6}
@@ -1057,11 +1057,14 @@ html body .student-overview-content .g-info .stat[data-stat="asg"]{background:#F
 html body .student-overview-content .g-info .stat[data-stat="asg"] b{color:#5B3FB0}
 html body .student-overview-content .g-info .stat.is-zero{background:#F7F8FA;border-color:var(--t-border)}
 html body .student-overview-content .g-info .stat.is-zero b{color:var(--t-ink)}
-html body .student-overview-content .g-info .stat b{font-size:1.125rem}
-html body .student-overview-content .g-info .stat span{display:block;font-size:.75rem;line-height:1.25!important;white-space:normal!important;text-align:center;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
-html body .student-overview-content .g-info .stat .l-full{display:none!important}
-html body .student-overview-content .g-info .stat .l-short{letter-spacing:-.01em;white-space:nowrap!important}
-html body .student-overview-content .g-info .stat>div{min-width:0;width:100%;text-align:center}
+html body .student-overview-content .g-info .stat b{font-size:1rem;white-space:nowrap;letter-spacing:-.01em}
+html body .student-overview-content .g-info .stat span{display:block;font-size:.75rem;line-height:1.25!important;white-space:normal!important;text-align:left;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
+html body .student-overview-content .g-info .stat .l-full,html body .student-overview-content .g-info .stat .n-raw{display:none!important}
+html body .student-overview-content .g-info .stat .n-pad{display:inline!important;font-variant-numeric:tabular-nums;font-size:inherit!important;color:inherit!important;font-weight:inherit!important;line-height:inherit!important;white-space:nowrap!important;overflow-wrap:normal!important}
+html body .student-overview-content .g-info .stat .l-short{letter-spacing:-.02em;white-space:nowrap!important}
+html body .student-overview-content .g-info .stat>div{min-width:0;width:100%;text-align:left}
 }
 
 .g-info .stat .l-short{display:none}
+
+.g-info .stat .n-pad{display:none}

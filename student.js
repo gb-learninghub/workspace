@@ -91,13 +91,15 @@
           : (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.'))],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
+      const p2 = n => String(n).padStart(2, '0');
+      const numB = (raw, pad) => `<b><span class="n-raw">${raw}</span><span class="n-pad" aria-hidden="true">${pad}</span></b>`;
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
-          <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div><b>${doneUp}</b><span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
-          <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div><b>${absentUp}</b><span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
-          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}${monthTotal ? '/' + monthTotal : ''}</b><span class="l-full">Buổi tháng này</span><span class="l-short" aria-hidden="true">Tháng này</span></div></button>
-          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div><b>${owedUp}</b><span class="l-full">Buổi nợ</span><span class="l-short" aria-hidden="true">Nợ</span></div></button>
-          <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div><b>${asgDone}/${asgAll.length}</b><span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
+          <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div>${numB(doneUp, p2(doneUp))}<span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
+          <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div>${numB(absentUp, p2(absentUp))}<span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div>${numB(monthList.length + (monthTotal ? '/' + monthTotal : ''), p2(monthList.length) + (monthTotal ? '/' + p2(monthTotal) : ''))}<span class="l-full">Buổi tháng này</span><span class="l-short" aria-hidden="true">Tháng này</span></div></button>
+          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(owedUp, p2(owedUp))}<span class="l-full">Buổi nợ</span><span class="l-short" aria-hidden="true">Nợ</span></div></button>
+          <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
         </div></section>`;
 
       const [calYear, calMonth] = S.calendarMonth.split('-').map(Number), monthKey = S.calendarMonth;
