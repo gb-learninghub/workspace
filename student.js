@@ -80,19 +80,21 @@
       const gmRow = (s, tag) => `<div class="gm-row"><span class="gm-d">${fmtDay(s.date)}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`;
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
       const doneList = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').slice().reverse();
-      const monthList = sessUp.filter(x => x.status === 'done' && String(x.date).startsWith(selMonth)).slice().reverse();
+      const monthList = sessUp.filter(x => (x.status === 'done' || x.status === 'makeup') && String(x.date).startsWith(selMonth)).slice().reverse();
       const owedList = sessUp.filter(x => x.status === 'cancel').slice().reverse();
       S.statLists = {
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
         absent: ['Buổi vắng', sessUp.filter(x => x.attendance === 'absent').length ? sessUp.filter(x => x.attendance === 'absent').slice().reverse().map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.')],
-        month: [d.tuition_mode === 'session' ? 'Buổi tháng này' : 'Buổi nợ', d.tuition_mode === 'session' ? (monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')) : (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.'))],
+        month: ['Buổi tháng này', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
+        owed: ['Buổi nợ', owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.')],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div><b>${doneUp}</b><span>Buổi đã học</span></div></button>
           <button type="button" class="stat s1" data-stat="absent"><i data-lucide="calendar-x"></i><div><b>${absentUp}</b><span>Buổi vắng</span></div></button>
-          ${d.tuition_mode === 'session' ? `<button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${sessUp.filter(x => x.status === 'done' && String(x.date).startsWith(selMonth)).length}</b><span>Buổi tháng này</span></div></button>` : `<button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${owedUp}</b><span>Buổi nợ</span></div></button>`}
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}</b><span>Buổi tháng này</span></div></button>
+          <button type="button" class="stat s4" data-stat="owed"><i data-lucide="calendar-clock"></i><div><b>${owedUp}</b><span>Buổi nợ</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div><b>${asgDone}/${asgAll.length}</b><span>Bài đã làm</span></div></button>
         </div></section>`;
 

@@ -1013,3 +1013,13 @@ body.student-dashboard-view .student-overview-highlight .week-calendar-head .ove
   .student-overview-view .g-hero .hero-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin:0!important}
   .student-overview-view .g-hero .hero-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;padding:0!important;border-radius:999px!important}
 }
+
+/* Ô thứ năm "Buổi nợ": hai cột thì ô cuối trải hết hàng, bốn cột thì thành năm cột */
+.stat.s4 svg{background:#FFE9E3;color:#B4381C}
+.student-overview-top .g-info .stat.s4>svg{background:#FFE9E3!important;color:#B4381C!important}
+.student-overview-top .g-info .stat-grid>.stat:last-child{grid-column:1/-1}
+@media(min-width:1200px){
+  .student-overview-highlight .g-info .stat-grid,.student-overview-top .g-info .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .student-overview-top .g-info .stat-grid>.stat:last-child{grid-column:auto}
+}
+.student-overview-top .g-info .stat-grid{grid-template-rows:none!important;grid-auto-rows:minmax(78px,1fr)}
