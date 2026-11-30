@@ -934,7 +934,7 @@ button.stat:focus-visible{outline:2px solid #16181D;outline-offset:2px}
 .gm-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .gm-go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:9999px;background:#16181D;color:#fff;font-weight:700;font-size:.875rem;text-decoration:none}
 @media(max-width:520px){
-.gm-row{grid-template-columns:auto auto minmax(0,1fr);gap:6px 12px}
+.gm-row{grid-template-columns:8.5rem 3.25rem minmax(0,1fr);gap:6px 8px}
 .gm-row .gm-t{grid-column:auto;grid-row:auto}
 .gm-row .gm-x{grid-column:auto;grid-row:auto}
 .gm-row.gm-asg{grid-template-columns:minmax(0,1fr) auto}
