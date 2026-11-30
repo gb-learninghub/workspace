@@ -389,6 +389,8 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         <option value="comm">GT</option>
         <option value="all">Tất cả</option>
       </select>
+      <label for="dc-total">Tổng số buổi mỗi tháng (để trống = không áp dụng)</label>
+      <input id="dc-total" type="number" min="1" max="31" inputmode="numeric" class="field" placeholder="Ví dụ 8">
       <label for="dc-state">Trạng thái</label>
       <select id="dc-state" class="field">
         <option value="active">Đang hoạt động</option>
@@ -571,13 +573,15 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         st.meet = v; closeDlgs(); LMS.toast('Đã lưu link lớp online.');
       }
       async function loadClasses() {
-        const [c, cs, s, p] = await Promise.all([
+        const [c, cs, s, p, mt] = await Promise.all([
           st.c.from('classes').select('id,class_code,class_name,is_active,group_code'),
           st.c.from('class_settings').select('class_id,page_url,is_archived'),
           st.c.from('students').select('id,class_id,student_name,monthly_tuition,is_active').eq('is_active', true),
-          st.c.from('app_settings').select('value').eq('key', 'class_programs').maybeSingle()
+          st.c.from('app_settings').select('value').eq('key', 'class_programs').maybeSingle(),
+          st.c.from('app_settings').select('value').eq('key', 'class_month_sessions').maybeSingle()
         ]);
         if (c.error) throw c.error; if (cs.error) throw cs.error; if (s.error) throw s.error; if (p.error) throw p.error;
+        st.monthTotals = mt && mt.data && mt.data.value && typeof mt.data.value === 'object' ? mt.data.value : {};
         st.programs = p.data && p.data.value && typeof p.data.value === 'object' ? p.data.value : {};
         const set = {}; (cs.data || []).forEach(r => { set[r.class_id] = r; });
         st.classes = (c.data || []).map(r => Object.assign({}, r, {
@@ -1712,6 +1716,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         $('dc-group').value = c ? (c.group_code || '') : ''; $('dc-url').value = c ? c.page_url : '';
         $('dc-program').value = c ? (c.program || '') : '';
         $('dc-program').dataset.manual = c && c.program ? '1' : '';
+        $('dc-total').value = c && (st.monthTotals || {})[c.id] ? st.monthTotals[c.id] : '';
         $('dc-state').value = c ? classState(c) : 'active';
         $('dc-title').textContent = c ? 'Sửa lớp' : 'Thêm lớp'; $('dc-del').hidden = !c;
         openDlg('dlg-class'); setTimeout(() => $('dc-code').focus(), 30);
@@ -1730,6 +1735,11 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         else { res = await st.c.from('classes').insert(base).select('id').single(); if (!res.error) cid = res.data.id; }
         if (!res.error) res = await st.c.from('class_settings').upsert(Object.assign({ class_id: cid }, settings));
         if (!res.error) { st.programs[cid] = program; res = await st.c.from('app_settings').upsert({ key: 'class_programs', value: st.programs }); }
+        if (!res.error) {
+          const tot = Math.floor(Number($('dc-total').value)), mts = Object.assign({}, st.monthTotals || {});
+          if (tot > 0) mts[cid] = tot; else delete mts[cid];
+          if (JSON.stringify(mts) !== JSON.stringify(st.monthTotals || {})) res = await st.c.from('app_settings').upsert({ key: 'class_month_sessions', value: mts });
+        }
         st.busy = false;
         if (res.error) { err.textContent = LMS.friendlyError(res.error); return; }
         closeDlgs(); await loadClasses(); await refresh(id ? 'Đã cập nhật lớp.' : 'Đã thêm lớp.');

@@ -75,7 +75,7 @@
 
       const selWk = S.materialWeek || mondayKey(now), selWkEnd = (() => { const x = dOf(selWk); x.setDate(x.getDate() + 6); return ymd(x); })(), selMonth = todayKey.slice(0, 7);
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length, absentUp = sessUp.filter(x => x.attendance === 'absent').length;
-      const owedUp = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
+      const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, owedUp = monthTotal ? Number(mInfo.short || 0) : Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => `<div class="gm-row"><span class="gm-d">${fmtDay(s.date)}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`;
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
@@ -86,14 +86,16 @@
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
         absent: ['Buổi vắng', sessUp.filter(x => x.attendance === 'absent').length ? sessUp.filter(x => x.attendance === 'absent').slice().reverse().map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.')],
         month: ['Buổi tháng này', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
-        owed: ['Buổi nợ', owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.')],
+        owed: ['Buổi nợ', monthTotal
+          ? (owedUp ? `<p class="gm-note">Số buổi nợ = số buổi còn thiếu so với tổng ${monthTotal} buổi mỗi tháng ở các tháng đã qua (${owedUp} buổi).</p>` : gmEmpty('Không thiếu buổi nào.'))
+          : (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.'))],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div><b>${doneUp}</b><span>Buổi đã học</span></div></button>
           <button type="button" class="stat s1" data-stat="absent"><i data-lucide="calendar-x"></i><div><b>${absentUp}</b><span>Buổi vắng</span></div></button>
-          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}</b><span>Buổi tháng này</span></div></button>
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}${monthTotal ? '/' + monthTotal : ''}</b><span>Buổi tháng này</span></div></button>
           <button type="button" class="stat s4" data-stat="owed"><i data-lucide="calendar-clock"></i><div><b>${owedUp}</b><span>Buổi nợ</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div><b>${asgDone}/${asgAll.length}</b><span>Bài đã làm</span></div></button>
         </div></section>`;
@@ -298,7 +300,7 @@
       /* Lịch sử buổi học: thu gọn mặc định, buổi mới nhất trước, không có buổi tương lai */
       const historyRows = past.slice(0, S.historyLimit).map(s => { const st = STATUS[s.status] || STATUS.planned;
         return `<div class="hrow student-history-row" data-sid="${s.id || ''}" data-att="${s.attendance || ''}">${dayCols(s.date)}<span class="text-xs font-semibold text-sky-700">${tmr(s)}</span><span class="hr-tags"><span class="tag ${st[1]}">${st[0]}</span>${attTag(s)}</span></div>`; }).join('');
-      const histHtml = `<section class="card g-hist" id="student-history"><h2><i data-lucide="history"></i>Lịch sử buổi học</h2><p class="text-sm text-slate-600" style="margin:0 0 10px">Tháng ${todayKey.slice(5, 7)}: <b>${done.filter(x => x.date.slice(0, 7) === todayKey.slice(0, 7)).length}</b> buổi đã học</p><div class="att-strip"><div><b>${done.length}</b><span>Đã học</span></div><div><b class="pos">${attP}</b><span>Có mặt</span></div><div><b class="${attA ? 'neg' : ''}">${attA}</b><span>Vắng</span></div><div><b>${attRate !== null ? attRate + '%' : '–'}</b><span>Chuyên cần</span></div></div><div class="student-history-list">${historyRows || '<div class="text-sm text-slate-500">Chưa có buổi học nào.</div>'}</div>${past.length > S.historyLimit ? `<div class="student-history-more"><button type="button" data-history-more>Xem thêm ${Math.min(10, past.length - S.historyLimit)} buổi</button></div>` : ''}</section>`;
+      const histHtml = `<section class="card g-hist" id="student-history"><h2><i data-lucide="history"></i>Lịch sử buổi học</h2><p class="text-sm text-slate-600" style="margin:0 0 10px">Tháng ${todayKey.slice(5, 7)}: <b>${done.filter(x => x.date.slice(0, 7) === todayKey.slice(0, 7)).length}${monthTotal ? '/' + monthTotal : ''}</b> buổi đã học</p><div class="att-strip"><div><b>${done.length}</b><span>Đã học</span></div><div><b class="pos">${attP}</b><span>Có mặt</span></div><div><b class="${attA ? 'neg' : ''}">${attA}</b><span>Vắng</span></div><div><b>${attRate !== null ? attRate + '%' : '–'}</b><span>Chuyên cần</span></div></div><div class="student-history-list">${historyRows || '<div class="text-sm text-slate-500">Chưa có buổi học nào.</div>'}</div>${past.length > S.historyLimit ? `<div class="student-history-more"><button type="button" data-history-more>Xem thêm ${Math.min(10, past.length - S.historyLimit)} buổi</button></div>` : ''}</section>`;
 
       const tuitionHtml = `<section class="card g-tuition" id="student-tuition" data-m="${selMonth}"><div class="tuition-head"><h2 class="font-bold flex items-center gap-2"><i data-lucide="wallet"></i>Học phí tháng ${selMonth.slice(5, 7)}/${selMonth.slice(0, 4)}</h2><span id="tuition-tag"></span></div><div class="text-sm text-slate-500 mt-2" id="tuition-status-text">Đang tải tình trạng…</div></section>`;
       const tuitionHistoryContent = () => S.tuitionHistory === null
@@ -470,7 +472,9 @@
         } else {
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải...</div>';
           const r = await S.c.rpc('student_portal', { p_student_code: S.code });
-          if (r.error) throw r.error; S.data = r.data; renderHome();
+          if (r.error) throw r.error; S.data = r.data;
+          try { const mi = await S.c.rpc('student_month_info', { p_student_code: S.code }); S.data.month_info = mi.error ? null : mi.data; } catch (_) { S.data.month_info = null; }
+          renderHome();
         }
       } catch (e) { showError(errText(e)); }
       window.scrollTo(0, 0);
