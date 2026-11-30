@@ -63,6 +63,30 @@ const POS_MAP: Record<string, string> = {
   'phrasal verb': 'v.phr', 'adjective phrase': 'phrase', 'linking phrase': 'phrase',
 };
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+// Từ nhập nhằng (vừa có thể là tính từ vừa là dạng chia của động từ...): không điền, để giáo viên duyệt.
+const AMB = ['left', 'found', 'saw', 'bound', 'ground', 'established', 'committed', 'estimated', 'manufacturing'];
+const isAmbiguous = (r: Row) => {
+  const k = r.word.trim().toLowerCase();
+  if (/\s/.test(k)) return false;
+  if (AMB.includes(k)) return true;
+  return blank(r.pos) && k.length > 5 && /(ed|ing)$/.test(k);
+};
+// Lọc Word form do AI viết: bỏ dòng lặp lại chính từ đó cùng loại từ, dạng "đang ..." của động từ (-ing/-ed tách riêng), dạng hiếm; tối đa 4 dòng.
+const RARE_FORM = /^(automaton|intuit|absolutism|holism|lessor|lessee)$/i;
+function cleanForms(raw: unknown, word: string, pos: string): string {
+  const w = word.trim().toLowerCase();
+  const out: string[] = [];
+  for (const line of String(raw ?? '').split(/\r?\n/)) {
+    const l = clip(line, 90); if (!l) continue;
+    const head = l.split(/\s+/)[0].toLowerCase();
+    if (head === w && (!pos || l.toLowerCase().includes('(' + pos.toLowerCase() + ')'))) continue;
+    if (/\(v\)\s*-\s*đang\s/i.test(l)) continue;
+    if (/\(v\)/i.test(l) && /(ing|ed)$/.test(head)) continue;
+    if (RARE_FORM.test(head)) continue;
+    out.push(l);
+  }
+  return out.slice(0, 4).join('\n').slice(0, 400);
+}
 const FIELDS = ['meaning_vi', 'pos', 'ipa', 'definition_en', 'example', 'level'] as const;
 
 const blank = (v: unknown) => v == null || String(v).trim() === '';
@@ -171,6 +195,7 @@ Deno.serve(async (req) => {
     for (const r of list) {
       // dòng đã bị gắn cờ khi học sinh thêm từ nhập nhằng: không điền, chuyển cho giáo viên duyệt
       if (/^\s*\[cần duyệt\]/.test(r.note || '')) review.push({ id: r.id, word: r.word, reason: String(r.note).replace(/^\s*\[cần duyệt\]\s*/, '') || 'đã gắn cờ cần duyệt' });
+      else if (isAmbiguous(r)) review.push({ id: r.id, word: r.word, reason: 'nhập nhằng (động từ chia hay tính từ), cần giáo viên chọn loại từ' });
       else toAsk.push(r);
     }
 
@@ -196,7 +221,7 @@ Deno.serve(async (req) => {
       if (need.includes('meaning_vi')) { const v = clip(a.meaning_vi, 300); if (v) patch.meaning_vi = v; }
       if (need.includes('definition_en')) { const v = clip(a.definition_en, 400); if (v) patch.definition_en = v; }
       if (need.includes('example')) { const v = clip(a.example, 400); if (v) patch.example = v; }
-      if (need.includes('word_forms')) { const v = String(a.word_forms ?? '').split(/\r?\n/).map((l: string) => clip(l, 90)).filter(Boolean).slice(0, 5).join('\n').slice(0, 400); if (v) patch.word_forms = v; }
+      if (need.includes('word_forms')) { const v = cleanForms(a.word_forms, r.word, r.pos || patch.pos || ''); if (v) patch.word_forms = v; }
       if (need.includes('level')) { const v = clip(a.level, 2).toUpperCase(); if (LEVELS.includes(v)) patch.level = v; }
       if (!Object.keys(patch).length) { review.push({ id: r.id, word: r.word, reason: 'AI không điền được ô nào' }); continue; }
       const { error: ue } = await sb.from('vocab_bank').update(patch).eq('id', r.id);
