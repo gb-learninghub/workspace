@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Parents | Phụ huynh</title>
+  <title>Phụ huynh | gblearning</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=5">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=6">
   <script src="lms.js?v=7"></script><script src="lms-tiles.js?v=3"></script>
   <style>
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
@@ -63,7 +63,7 @@ table.stack thead{display:none!important}
 
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 student-list-panel" aria-label="Danh sách">
       <div class="students-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
-        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 whitespace-nowrap"><i data-lucide="list" class="w-4 h-4"></i><span>Phụ huynh</span></h3>
+        <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 whitespace-nowrap"><i data-lucide="list" class="w-4 h-4"></i><span>Phụ huynh</span></h3>
         <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
           <input id="search" type="search" class="field m-fold w-full sm:w-56" placeholder="Tìm phụ huynh, học sinh hoặc lớp" aria-label="Tìm phụ huynh">
           <select id="filter-class" class="field m-fold w-full sm:w-52" aria-label="Lọc theo lớp"></select>
@@ -87,7 +87,7 @@ table.stack thead{display:none!important}
 
     <div id="editor" class="edlg" hidden role="dialog" aria-modal="true" aria-labelledby="editor-title">
     <section class="edlg-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6" style="width:min(560px,100%)">
-      <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="users-round" class="w-4 h-4"></i><span id="editor-title">Thêm phụ huynh</span></h3>
+      <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="users-round" class="w-4 h-4"></i><span id="editor-title">Thêm phụ huynh</span></h3>
       <p class="text-xs text-slate-500 mb-3">Phụ huynh có một link riêng (mã 8 số), nối được nhiều con. Mỗi học sinh chỉ thuộc một phụ huynh. Học sinh đã có phụ huynh thì trang học sinh chỉ hiện trạng thái học phí, không hiện số tiền.</p>
       <input id="ph-label" type="text" class="field w-full mb-2" placeholder="Tên gọi (ví dụ: Mẹ bé Khanh)" aria-label="Tên gọi phụ huynh" autocomplete="off" maxlength="60">
       <input id="ph-search" type="text" class="field w-full mb-2" placeholder="Tìm học sinh để nối" aria-label="Tìm học sinh" autocomplete="off">

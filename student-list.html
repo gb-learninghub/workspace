@@ -4,7 +4,7 @@
   <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Student List | Học viên</title>
+  <title>Học viên | gblearning</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=5">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=6">
   <script src="lms.js?v=7"></script><script src="lms-tiles.js?v=3"></script>
   <style>
     html.embed,html.embed body{background:transparent!important}
@@ -51,7 +51,7 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 student-list-panel" aria-label="Danh sách">
       <div class="students-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
-        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 whitespace-nowrap"><i data-lucide="list" class="w-4 h-4"></i><span>Học viên</span></h3>
+        <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 whitespace-nowrap"><i data-lucide="list" class="w-4 h-4"></i><span>Học viên</span></h3>
         <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
           <input id="search" type="search" class="field m-fold w-full sm:w-56" placeholder="Tìm tên, mã hoặc lớp" aria-label="Tìm học viên">
           <select id="filter-class" class="field m-fold w-full sm:w-52" aria-label="Lọc theo lớp"></select>
@@ -78,7 +78,7 @@
 
     <div id="editor" class="edlg" hidden role="dialog" aria-modal="true" aria-labelledby="editor-title">
     <section class="edlg-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-4"><i data-lucide="user-plus" class="w-4 h-4"></i><span id="editor-title">Thêm học viên</span></h3>
+      <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-4"><i data-lucide="user-plus" class="w-4 h-4"></i><span id="editor-title">Thêm học viên</span></h3>
       <form id="student-form" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <input type="hidden" id="student-id">
         <div>
@@ -124,7 +124,7 @@
     </div>
     <div id="targets" class="edlg" hidden role="dialog" aria-modal="true" aria-labelledby="tg-title">
     <section class="edlg-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="target" class="w-4 h-4"></i><span id="tg-title">Mục tiêu điểm</span></h3>
+      <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="target" class="w-4 h-4"></i><span id="tg-title">Mục tiêu điểm</span></h3>
       <p class="text-xs text-slate-500 mb-4" id="tg-sub"></p>
       <div id="tg-rows" class="space-y-2"></div>
       <p class="text-xs text-slate-500 mt-2">Điểm đầu vào để trống thì lấy điểm đầu tiên. ĐGNL (30 câu) và TN THPT (40 câu) tính theo số câu đúng. Điểm hiện tại lấy từ bài practice gần nhất đã gắn kỹ năng khi giao bài. Điểm nhập tay (Writing, Speaking...) thêm ở dưới.</p>
@@ -270,7 +270,7 @@
       function render() {
         fillClassSelects();
         syncStudentColumns();
-        document.querySelectorAll('.sortbtn').forEach(b => { const on = b.dataset.sort === state.sort.key; b.querySelector('.sarr').textContent = on ? (state.sort.dir === 1 ? '↑' : '↓') : '↕'; b.setAttribute('aria-label', 'Sắp xếp theo ' + b.dataset.sort); });
+        document.querySelectorAll('.sortbtn').forEach(b => { const on = b.dataset.sort === state.sort.key; b.querySelector('.sarr').textContent = on ? (state.sort.dir === 1 ? '↑' : '↓') : '↕'; b.setAttribute('aria-label', 'Sắp xếp theo ' + (b.firstChild.textContent || '').trim().toLowerCase()); });
         const all = state.students;
         $('total-count').textContent = all.length;
         $('assigned-count').textContent = all.filter(s => s.class_id).length;
