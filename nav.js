@@ -1,0 +1,36 @@
+/* Danh sách mục menu dùng chung cho các trang quản lý.
+   Thêm, đổi tên hoặc đổi thứ tự mục menu: chỉ sửa mảng ITEMS dưới đây.
+   Mỗi trang giữ <nav id="lms-nav" data-page="..."> (có logo) và gọi file này ngay sau thẻ </nav>.
+   data-page: classes, class, student-list, teacher, parent-list, tuition; riêng index.html ghi "index"
+   (index.js tự tô sáng mục đang xem nên không đánh dấu ở đây). */
+(function () {
+  'use strict';
+  var nav = document.getElementById('lms-nav');
+  if (!nav || nav.querySelector('a')) return;
+  var page = nav.getAttribute('data-page') || '';
+  var isIndex = page === 'index';
+  /* [đường dẫn, nhãn, icon lucide, trang đang xem, id (chỉ index.html dùng)] */
+  var ITEMS = [
+    ['index.html#overview', 'Tổng quan', 'layout-dashboard', '', 'nav-overview'],
+    ['index.html#schedule', 'Lịch tuần', 'calendar-days', '', 'nav-home'],
+    ['classes.html', 'Lớp học', 'book-open-check', 'classes', 'nav-classes'],
+    ['student-list.html', 'Học viên', 'users', 'student-list', ''],
+    ['teacher.html', 'Trang giáo viên', 'presentation', 'teacher', ''],
+    ['parent-list.html', 'Phụ huynh', 'users-round', 'parent-list', ''],
+    ['index.html#lib', 'Học liệu', 'library', '', 'nav-lib'],
+    ['tuition.html', 'Học phí', 'wallet', 'tuition', 'nav-tuition']
+  ];
+  /* Mục Giáo viên hiện nhãn ngắn, nhưng aria-label vẫn là "Trang giáo viên" như cũ */
+  var SHORT = { 'Trang giáo viên': 'Giáo viên' };
+  var html = '';
+  ITEMS.forEach(function (it, i) {
+    var cur = it[3] && it[3] === page ? ' aria-current="page"' : '';
+    var id = isIndex && it[4] ? ' id="' + it[4] + '"' : '';
+    html += '<a href="' + it[0] + '"' + id + cur + ' aria-label="' + it[1] + '"><i data-lucide="' + it[2] + '"></i><span>' + (SHORT[it[1]] || it[1]) + '</span></a>';
+    /* Trang chi tiết lớp có thêm mục "Lớp này" ngay sau Lịch tuần */
+    if (i === 1 && page === 'class') {
+      html += '<a href="#" aria-current="page" aria-label="Lớp này"><i data-lucide="book-open"></i><span>Lớp này</span></a>';
+    }
+  });
+  nav.insertAdjacentHTML('beforeend', html);
+})();

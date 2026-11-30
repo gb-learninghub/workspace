@@ -42,16 +42,8 @@ table.stack thead{display:none!important}
   <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=29">
 <link rel="stylesheet" href="tailwind.css?v=1"></head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative student-list-page">
-  <nav id="lms-nav" aria-label="Điều hướng chính">
-    <div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div>
-    <a href="index.html#overview" aria-label="Tổng quan"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></a>
-    <a href="index.html#schedule" aria-label="Lịch tuần"><i data-lucide="calendar-days"></i><span>Lịch tuần</span></a>
-    <a href="classes.html" aria-label="Lớp học"><i data-lucide="book-open-check"></i><span>Lớp học</span></a>
-    <a href="student-list.html" aria-label="Học viên"><i data-lucide="users"></i><span>Học viên</span></a><a href="teacher.html" aria-label="Trang giáo viên"><i data-lucide="presentation"></i><span>Giáo viên</span></a>
-    <a href="parent-list.html" aria-current="page" aria-label="Phụ huynh"><i data-lucide="users-round"></i><span>Phụ huynh</span></a>
-    <a href="index.html#lib" aria-label="Học liệu"><i data-lucide="library"></i><span>Học liệu</span></a>
-    <a href="tuition.html" aria-label="Học phí"><i data-lucide="wallet"></i><span>Học phí</span></a>
-  </nav>
+  <nav id="lms-nav" data-page="parent-list" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
+  <script src="nav.js?v=1"></script>
 
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 page-title-header">
     <div class="w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-3 flex items-center justify-between">
