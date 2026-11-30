@@ -1109,3 +1109,7 @@ html body .student-overview-top .g-hero .hero-lab{grid-column:1/-1;grid-row:1}
 html body .student-overview-top .g-hero .hero-next-time{grid-column:1;grid-row:2;min-width:0}
 html body .student-overview-top .g-hero .hero-actions{grid-column:2;grid-row:2;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;align-self:end}
 }
+@media(max-width:640px){
+html body .student-overview-highlight .g-prog>.prog-body.two{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html body .student-overview-highlight .g-prog>.prog-body.two>.goal .gl,html body .student-overview-highlight .g-prog>.prog-body.two>.goal .gv,html body .student-overview-highlight .g-prog>.prog-body.two>.goal .gs{white-space:nowrap}
+}
