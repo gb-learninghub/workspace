@@ -19,6 +19,37 @@ let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || PREF[0];
 const FIXED = !!Deno.env.get('VOCAB_CHECK_MODEL');
 let CANDS: string[] = PREF.slice(); // chỉ dùng 2 model có hạn mức; model khác là 0 hoặc không phải model viết chữ
 const BAD = new Set<string>();
+// Nhà cung cấp khác (cùng kiểu API của OpenAI), thử trước Gemini theo thứ tự: Groq (miễn phí, nhanh) rồi OpenAI (trả tiền).
+// Bật bằng secret GROQ_API_KEY / OPENAI_API_KEY. Đổi model bằng secret GROQ_MODEL / OPENAI_MODEL.
+const PROVIDERS = [
+  { name: 'groq', key: Deno.env.get('GROQ_API_KEY'), url: 'https://api.groq.com/openai/v1', model: Deno.env.get('GROQ_MODEL') || 'llama-3.3-70b-versatile' },
+  { name: 'openai', key: Deno.env.get('OPENAI_API_KEY'), url: 'https://api.openai.com/v1', model: Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini' },
+].filter((x) => !!x.key);
+function parseAI(txt: string): Record<number, any> {
+  const a = txt.indexOf('['), b = txt.lastIndexOf(']');
+  if (a < 0 || b < a) throw new Error('ai_bad_output');
+  const arr = JSON.parse(txt.slice(a, b + 1));
+  const out: Record<number, any> = {};
+  for (const o of arr) if (o && typeof o.id === 'number') out[o.id] = o;
+  return out;
+}
+async function viaProvider(pv: (typeof PROVIDERS)[number], system: string, items: unknown): Promise<Record<number, any>> {
+  const body = (model: string) => JSON.stringify({ model, temperature: 0, messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(items) }] });
+  const go = (model: string) => fetch(pv.url + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + pv.key, 'content-type': 'application/json' }, body: body(model), signal: AbortSignal.timeout(25000) });
+  let r = await go(pv.model);
+  if ((r.status === 404 || r.status === 400) && pv.name === 'groq') {
+    // tên model có thể đã đổi: hỏi danh sách rồi chọn một model llama lớn
+    const lr = await fetch(pv.url + '/models', { headers: { Authorization: 'Bearer ' + pv.key } });
+    if (lr.ok) {
+      const ids: string[] = ((await lr.json()).data || []).map((m: any) => String(m.id)).filter((id: string) => /llama/i.test(id) && !/guard|whisper|tts|vision|prompt/i.test(id));
+      const pick = ids.find((id) => /70b|versatile/i.test(id)) || ids[0];
+      if (pick) { pv.model = pick; r = await go(pick); }
+    }
+  }
+  if (!r.ok) throw new Error(pv.name + ' ' + r.status + ' ' + (await r.text()).slice(0, 120));
+  const j = await r.json();
+  return parseAI(String(j.choices?.[0]?.message?.content ?? ''));
+}
 async function loadCands(_key: string) { /* danh sách cố định ở trên */ }
 const POS_OK = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'interj', 'det', 'n.phr', 'v.phr', 'phrase', 'idiom'];
 const POS_MAP: Record<string, string> = {
@@ -70,6 +101,11 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(items) }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0 },
   });
+  const errs: string[] = [];
+  for (const pv of PROVIDERS) {
+    try { const out = await viaProvider(pv, system, items); MODEL = pv.name + ':' + pv.model; return out; }
+    catch (e) { errs.push(String((e as Error).message || e)); }
+  }
   // mỗi lời gọi tối đa 30 giây (Supabase cắt cả hàm ở khoảng 150 giây); quá hạn coi như lỗi và đổi model
   const t0 = Date.now();
   const call = async (): Promise<Response> => {
@@ -89,15 +125,10 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
     if (!next) break;
     MODEL = next; r = await call();
   }
-  if (!r.ok) throw new Error('ai_failed ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  if (!r.ok) throw new Error(errs.join(' | ') + (errs.length ? ' | ' : '') + 'ai_failed ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const j = await r.json();
   const txt: string = ((j.candidates || [])[0]?.content?.parts || []).map((c: any) => c.text || '').join('');
-  const a = txt.indexOf('['), b = txt.lastIndexOf(']');
-  if (a < 0 || b < a) throw new Error('ai_bad_output');
-  const arr = JSON.parse(txt.slice(a, b + 1));
-  const out: Record<number, any> = {};
-  for (const o of arr) if (o && typeof o.id === 'number') out[o.id] = o;
-  return out;
+  return parseAI(txt);
 }
 
 Deno.serve(async (req) => {
@@ -109,8 +140,8 @@ Deno.serve(async (req) => {
     const { data: ok } = await asUser.rpc('is_teacher');
     if (ok !== true) return json({ error: 'forbidden' }, 403);
 
-    const key = Deno.env.get('GEMINI_API_KEY');
-    if (!key) return json({ error: 'no_key' }, 500);
+    const key = Deno.env.get('GEMINI_API_KEY') || '';
+    if (!key && !PROVIDERS.length) return json({ error: 'no_key' }, 500);
 
     const body = await req.json().catch(() => ({}));
     const after = Number(body.after_id) || 0;
