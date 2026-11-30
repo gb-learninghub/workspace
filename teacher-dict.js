@@ -32,7 +32,7 @@
     '.td-pp button.on{background:#16181D;color:#fff;box-shadow:none}' +
     '.td-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #E4E6EA;background:#fff;color:#1B1D22;font-weight:700}.td-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.td-btn.sm{min-height:36px;padding:0 12px;font-size:.8125rem}.td-btn.del{color:#be123c}.td-btn:disabled{opacity:.5;cursor:default}' +
     '.td-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}.td-ck input{width:18px;height:18px}.td-hint{color:#92400E;font-size:.8125rem;min-height:0}.td-hint:empty{display:none}.td-sm{margin-top:4px}.td-sm h3{font-size:.8125rem;font-weight:800;margin:0 0 6px}.td-sr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#F6F7F9;border-radius:14px;margin-bottom:6px}.td-sr .td-acts{justify-content:flex-start}' +
-    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 6px}.td-pager .td-btn{min-height:44px;min-width:44px}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569;min-width:150px;text-align:center}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
+    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 6px}.td-pager .td-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:0}.td-pager .td-btn svg{width:20px;height:20px}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569;min-width:150px;text-align:center}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
   var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az', page: 0, sig: '' };
   var PER = 10; /* số từ mỗi trang */
@@ -132,9 +132,9 @@
     syncPop();
     list.innerHTML = P.length ? '<div class="ve-col">' + P.slice(0, half).map(rowHtml).join('') + '</div><div class="ve-col">' + P.slice(half).map(rowHtml).join('') + '</div>' : '<div class="td-none">Không có từ nào.</div>';
     var pg = r.querySelector('[data-td-pager]');
-    if (pg) pg.innerHTML = pages > 1 ? '<button type="button" class="td-btn" data-td="pg" data-d="-1"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Trang trước"><i data-lucide="chevron-left"></i><span>Trước</span></button>' +
+    if (pg) pg.innerHTML = pages > 1 ? '<button type="button" class="td-btn" data-td="pg" data-d="-1"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Trang trước"><i data-lucide="chevron-left"></i></button>' +
       '<span class="td-pg">Trang ' + (S.page + 1) + ' / ' + pages + ' (' + L.length + ' từ)</span>' +
-      '<button type="button" class="td-btn" data-td="pg" data-d="1"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau"><span>Sau</span><i data-lucide="chevron-right"></i></button>' : '';
+      '<button type="button" class="td-btn" data-td="pg" data-d="1"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau"><i data-lucide="chevron-right"></i></button>' : '';
     icons();
   }
 
