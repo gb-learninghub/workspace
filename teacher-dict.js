@@ -32,7 +32,7 @@
     '.td-pp button.on{background:#16181D;color:#fff;box-shadow:none}' +
     '.td-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #E4E6EA;background:#fff;color:#1B1D22;font-weight:700}.td-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.td-btn.sm{min-height:36px;padding:0 12px;font-size:.8125rem}.td-btn.del{color:#be123c}.td-btn:disabled{opacity:.5;cursor:default}' +
     '.td-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}.td-ck input{width:18px;height:18px}.td-hint{color:#92400E;font-size:.8125rem;min-height:0}.td-hint:empty{display:none}.td-sm{margin-top:4px}.td-sm h3{font-size:.8125rem;font-weight:800;margin:0 0 6px}.td-sr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#F6F7F9;border-radius:14px;margin-bottom:6px}.td-sr .td-acts{justify-content:flex-start}' +
-    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}.td-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 0 2px}@media (max-width:1100px){.td-tb .td-btn span{display:none}.td-tb .td-btn{width:36px;padding:0!important;justify-content:center}}@media (max-width:640px){.td-top{flex-wrap:wrap}}.td-pager .td-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:0}.td-pager .td-btn svg{width:20px;height:20px}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569;min-width:150px;text-align:center}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
+    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}.td-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 0 2px}@media (max-width:1100px){.td-tb .td-btn span{display:none}.td-tb .td-btn{width:36px;padding:0!important;justify-content:center}}@media (max-width:640px){.td-top{flex-wrap:wrap}}.td-pager .td-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:0}.td-pager .td-btn svg{width:20px;height:20px}.td-pager .td-pg{display:inline-flex;align-items:center;gap:6px;min-width:0}.td-pager .td-pg input{width:64px;height:44px;box-sizing:border-box;text-align:center;font-size:16px;font-weight:700;border:1px solid #E4E6EA;border-radius:999px;background:#fff;color:#1B1D22;-moz-appearance:textfield;appearance:textfield}.td-pager .td-pg input::-webkit-outer-spin-button,.td-pager .td-pg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.td-pgn{font-weight:600;color:#64748b}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
   var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az', page: 0, sig: '' };
   var PER = 10; /* số từ mỗi trang */
@@ -40,20 +40,33 @@
   function css() { V.uiCss(); if (document.getElementById('td-css')) return; var st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); }
   function icons() { if (w.lucide) w.lucide.createIcons(); }
 
+  /* Tải hết một bảng theo từng đợt 1000 dòng (máy chủ chỉ trả tối đa 1000 dòng mỗi lần gọi), sắp theo id để các đợt không lệch nhau */
+  function fetchAll(table, cols) {
+    var out = [], from = 0, step = 1000;
+    function next() {
+      return S.c.from(table).select(cols).order('id').range(from, from + step - 1).then(function (r) {
+        if (r.error) return r;
+        var d = r.data || []; out = out.concat(d);
+        if (d.length < step) return { data: out, error: null };
+        from += step; return next();
+      });
+    }
+    return next();
+  }
   function load() {
     S.loading = true; S.err = ''; draw();
     var c = S.c;
     return Promise.all([
-      c.from('vocab_bank').select(COLS).order('word').limit(5000),
-      c.from('vocab_student').select('id,bank_id,student_id,own_meaning').limit(20000),
-      c.from('students').select('id,student_name,class_id').limit(5000),
+      fetchAll('vocab_bank', COLS),
+      fetchAll('vocab_student', 'id,bank_id,student_id,own_meaning'),
+      fetchAll('students', 'id,student_name,class_id'),
       c.from('classes').select('id,class_code,class_name').limit(500)
     ]).then(function (r) {
       r.forEach(function (x) { if (x.error) throw x.error; });
       var cls = {}; r[3].data.forEach(function (x) { cls[x.id] = x.class_code || x.class_name || ''; });
       S.stu = {}; r[2].data.forEach(function (x) { S.stu[x.id] = { name: x.student_name, cls: cls[x.class_id] || '' }; });
       S.links = {}; r[1].data.forEach(function (x) { (S.links[x.bank_id] = S.links[x.bank_id] || []).push(x); });
-      S.bank = r[0].data; S.loaded = true;
+      S.bank = r[0].data; S.loaded = true; S.page = 0;
     }).catch(function (e) { S.err = (w.LMS && LMS.friendlyError) ? LMS.friendlyError(e) : String(e && e.message || e); })
       .then(function () { S.loading = false; draw(); });
   }
@@ -160,9 +173,12 @@
     syncPop();
     list.innerHTML = P.length ? '<div class="ve-col">' + P.slice(0, half).map(rowHtml).join('') + '</div><div class="ve-col">' + P.slice(half).map(rowHtml).join('') + '</div>' : '<div class="td-none">Không có từ nào.</div>';
     var pg = r.querySelector('[data-td-pager]');
-    if (pg) pg.innerHTML = pages > 1 ? '<button type="button" class="td-btn" data-td="pg" data-d="-1"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Trang trước"><i data-lucide="chevron-left"></i></button>' +
-      '<span class="td-pg">Trang ' + (S.page + 1) + ' / ' + pages + ' (' + L.length + ' từ)</span>' +
-      '<button type="button" class="td-btn" data-td="pg" data-d="1"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau"><i data-lucide="chevron-right"></i></button>' : '';
+    if (pg) pg.innerHTML = pages > 1 ?
+      '<button type="button" class="td-btn" data-td="pg" data-d="first"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Về trang đầu"><i data-lucide="chevrons-left"></i></button>' +
+      '<button type="button" class="td-btn" data-td="pg" data-d="-1"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Trang trước"><i data-lucide="chevron-left"></i></button>' +
+      '<span class="td-pg"><input type="number" inputmode="numeric" min="1" max="' + pages + '" value="' + (S.page + 1) + '" data-td-page aria-label="Số trang"> / ' + pages + ' <span class="td-pgn">(' + L.length + ' từ)</span></span>' +
+      '<button type="button" class="td-btn" data-td="pg" data-d="1"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau"><i data-lucide="chevron-right"></i></button>' +
+      '<button type="button" class="td-btn" data-td="pg" data-d="last"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Về trang cuối"><i data-lucide="chevrons-right"></i></button>' : '';
     icons();
   }
 
@@ -264,7 +280,7 @@
       ed.querySelectorAll('[data-td="pos"]').forEach(function (x) { var o = x.dataset.p === pv.value; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o); });
     }
     else if (a === 'reload') { load(); }
-    else if (a === 'pg') { S.page += Number(b.dataset.d) || 0; draw(); var lst = S.root.querySelector('[data-td-list]'); if (lst) lst.scrollTop = 0; }
+    else if (a === 'pg') { var dd = b.dataset.d, np = Math.max(1, Math.ceil(view().length / PER)); S.page = dd === 'first' ? 0 : dd === 'last' ? np - 1 : S.page + (Number(dd) || 0); draw(); var lst = S.root.querySelector('[data-td-list]'); if (lst) lst.scrollTop = 0; }
     else if (a === 'check') { doCheck(b); }
     else if (a === 'approve') {
       busy(b, true, 'Đang duyệt...');
@@ -478,6 +494,7 @@
     if (e.target.matches && e.target.matches('[data-td-q]')) { S.q = e.target.value; S.open = null; draw(); }
   }
   function onChange(e) {
+    if (e.target.matches && e.target.matches('[data-td-page]')) { var pn = Math.max(1, Math.ceil(view().length / PER)); S.page = Math.max(0, Math.min(pn - 1, (parseInt(e.target.value, 10) || 1) - 1)); draw(); return; }
     if (e.target.matches && e.target.matches('[data-td-file]')) { onFile(e.target.files && e.target.files[0]); return; }
     var k = e.target.getAttribute && e.target.getAttribute('data-td-sel'); if (!k) return;
     S[k] = e.target.value; S.open = null; draw();
