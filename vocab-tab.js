@@ -67,7 +67,7 @@
         if (st.kind === 'phrase' && (x.kind || 'word') === 'word') return false;
         if (st.kind === 'word' && (x.kind || 'word') !== 'word') return false;
         if (!V.match(x, st.pos, st.topic, posOf, topicOf)) return false;
-        return !q || V.key(x.word).indexOf(q) > -1 || V.key(x.meaning || '').indexOf(q) > -1 || V.key(x.topic || '').indexOf(q) > -1;
+        return !q || V.key(x.word).indexOf(q) > -1 || V.key(x.meaning || '').indexOf(q) > -1 || V.key(x.topic || '').indexOf(q) > -1 || V.key(x.word_forms || '').indexOf(q) > -1;
       });
       var cmp = st.sort === 'az' ? function (a, b) { return V.key(a.word) < V.key(b.word) ? -1 : 1; }
         : st.sort === 'lv' ? function (a, b) { return (LV[a.level] || 9) - (LV[b.level] || 9) || (V.key(a.word) < V.key(b.word) ? -1 : 1); }

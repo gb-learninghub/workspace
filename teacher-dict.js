@@ -86,7 +86,7 @@
       if (S.kind === 'phrase' && b.kind === 'word') return false;
       if (S.kind === 'word' && b.kind !== 'word') return false;
       if (!V.match(b, S.pos, S.topic, posOf, topicOf)) return false;
-      return !q || key(b.word).indexOf(q) > -1 || key(b.meaning_vi).indexOf(q) > -1 || key(b.topic).indexOf(q) > -1 || groups(b).some(function (g) { return key(g.text).indexOf(q) > -1; });
+      return !q || key(b.word).indexOf(q) > -1 || key(b.meaning_vi).indexOf(q) > -1 || key(b.topic).indexOf(q) > -1 || key(b.word_forms).indexOf(q) > -1 || groups(b).some(function (g) { return key(g.text).indexOf(q) > -1; });
     }).sort(sorter());
   }
 
