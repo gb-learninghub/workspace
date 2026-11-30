@@ -19,11 +19,11 @@ let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || PREF[0];
 const FIXED = !!Deno.env.get('VOCAB_CHECK_MODEL');
 let CANDS: string[] = PREF.slice(); // chỉ dùng 2 model có hạn mức; model khác là 0 hoặc không phải model viết chữ
 const BAD = new Set<string>();
-// Nhà cung cấp khác (cùng kiểu API của OpenAI), thử trước Gemini theo thứ tự: Groq (miễn phí, nhanh) rồi OpenAI (trả tiền).
+// Nhà cung cấp khác (cùng kiểu API của OpenAI), thử trước Gemini theo thứ tự: OpenAI (trả tiền, chất lượng tốt) rồi Groq (miễn phí, nhanh).
 // Bật bằng secret GROQ_API_KEY / OPENAI_API_KEY. Đổi model bằng secret GROQ_MODEL / OPENAI_MODEL.
 const PROVIDERS = [
+  { name: 'openai', key: Deno.env.get('OPENAI_API_KEY'), url: 'https://api.openai.com/v1', model: Deno.env.get('OPENAI_MODEL') || 'gpt-5.4-mini' },
   { name: 'groq', key: Deno.env.get('GROQ_API_KEY'), url: 'https://api.groq.com/openai/v1', model: Deno.env.get('GROQ_MODEL') || 'llama-3.3-70b-versatile' },
-  { name: 'openai', key: Deno.env.get('OPENAI_API_KEY'), url: 'https://api.openai.com/v1', model: Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini' },
 ].filter((x) => !!x.key);
 function parseAI(txt: string): Record<number, any> {
   const a = txt.indexOf('['), b = txt.lastIndexOf(']');
@@ -34,8 +34,8 @@ function parseAI(txt: string): Record<number, any> {
   return out;
 }
 async function viaProvider(pv: (typeof PROVIDERS)[number], system: string, items: unknown): Promise<Record<number, any>> {
-  const body = (model: string) => JSON.stringify({ model, temperature: 0, messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(items) }] });
-  const go = (model: string) => fetch(pv.url + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + pv.key, 'content-type': 'application/json' }, body: body(model), signal: AbortSignal.timeout(25000) });
+  const body = (model: string) => JSON.stringify({ model, ...(pv.name === 'groq' ? { temperature: 0 } : {}), messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(items) }] });
+  const go = (model: string) => fetch(pv.url + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + pv.key, 'content-type': 'application/json' }, body: body(model), signal: AbortSignal.timeout(pv.name === 'openai' ? 60000 : 25000) });
   let r = await go(pv.model);
   let ids: string[] = [];
   if ((r.status === 404 || r.status === 400 || r.status === 429) && pv.name === 'groq') {
