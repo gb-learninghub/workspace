@@ -191,7 +191,7 @@ body.student-list-page table.stack thead th:not(:has(.sortbtn)){display:none!imp
 body.student-list-page table.stack thead .sortbtn{min-height:44px}
 body.student-list-page table.stack thead tr{display:contents!important}
 body.student-list-page table.stack thead th{padding:0!important;font-size:.75rem!important;border:0!important}
-body.student-list-page table.stack tbody tr{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,.85fr) 14px 80px;align-items:center!important;padding:8px 2px!important}
+body.student-list-page table.stack tbody tr{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,.85fr) 14px 106px;align-items:center!important;padding:8px 2px!important}
 body.student-list-page table.stack tbody tr>td{order:0!important;align-self:center!important;min-width:0;font-size:.75rem!important;padding:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.student-list-page table.stack td.cell-main{grid-column:1;flex:none!important;white-space:normal;overflow:visible}
 body.student-list-page table.stack td.cell-main>a{min-height:0!important;display:block!important;justify-content:flex-start!important;font-size:.8125rem;line-height:1.25!important;overflow-wrap:anywhere}
@@ -203,13 +203,16 @@ body.student-list-page table.stack tbody tr>td:nth-child(5){display:none!importa
 body.student-list-page table.stack td.cell-actions{grid-column:5;justify-self:end;overflow:visible}
 body.student-list-page table.stack tbody tr>td[colspan]{grid-column:1/-1;white-space:normal;text-align:center;overflow:visible}
 body.student-list-page table.stack td.cell-actions>div{gap:0;flex-wrap:nowrap}
-body.student-list-page table.stack td.cell-actions .icon-btn{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important}
+body.student-list-page table.stack td.cell-actions .icon-btn{width:32px!important;height:44px!important;min-width:0!important;min-height:0!important}
+body.student-list-page table.stack td.cell-actions .icon-btn.danger{margin-left:4px!important}
 body.student-list-page table.stack tbody tr>td:nth-child(2) a{min-height:0!important;min-width:0!important;display:inline!important}
 body.student-list-page table.stack tbody tr>td:nth-child(4) button{min-height:0!important;min-width:0!important;width:12px;height:12px;padding:0!important;border-radius:50%;font-size:0!important;line-height:0;overflow:hidden;display:block}
 body.student-list-page table.stack tbody tr>td:nth-child(4):not(.cell-actions) button{width:24px;height:44px;margin-left:-5px;border:solid transparent!important;border-width:16px 6px!important;background-clip:padding-box;background-color:#047857!important}
 body.student-list-page table.stack tbody tr>td:nth-child(4):not(.cell-actions) button.bg-amber-50{background-color:#6B7280!important}
 body.student-list-page table.stack tbody tr>td.cell-main .code-chip .icon-btn{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important}
 body.student-list-page table.stack tbody tr>td.cell-main .code-chip .icon-btn svg{width:11px;height:11px}
+body.student-list-page table.stack tbody tr>td.cell-main .code-chip .icon-btn{position:relative}
+body.student-list-page table.stack tbody tr>td.cell-main .code-chip .icon-btn::after{content:"";position:absolute;top:-2px;right:-14px;bottom:-14px;left:-14px}
 body.tuition-page{height:auto!important;min-height:100dvh;overflow:visible!important}
 body.tuition-page>main.tuition-main{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:104px!important}
 body.tuition-page .tuition-main>*{margin:0 0 12px!important}
@@ -1548,7 +1551,7 @@ body.nav-hide>#lms-nav{max-height:0!important;padding-top:0!important;padding-bo
 .overview-stat>small{grid-row:4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .class-stat-strip .stat-tile,.student-stat-strip .stat-tile{padding-left:9px!important;padding-right:8px!important}
 .stat-tile .stat-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.student-list-page table.stack tbody tr{grid-template-columns:minmax(0,1fr) 54px 28px 14px 80px;column-gap:4px}
+body.student-list-page table.stack tbody tr{grid-template-columns:minmax(0,1fr) 54px 28px 14px 106px;column-gap:4px}
 body.student-list-page table.stack td.cell-main>a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 .border-b.border-slate-100 h3.font-bold.text-base{font-size:.875rem}
