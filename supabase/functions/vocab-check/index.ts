@@ -17,22 +17,9 @@ const json = (b: unknown, s = 200) =>
 const PREF = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
 let MODEL = Deno.env.get('VOCAB_CHECK_MODEL') || PREF[0];
 const FIXED = !!Deno.env.get('VOCAB_CHECK_MODEL');
-let CANDS: string[] = [];
+let CANDS: string[] = PREF.slice(); // chỉ dùng 2 model có hạn mức; model khác là 0 hoặc không phải model viết chữ
 const BAD = new Set<string>();
-// Tên model Google hay đổi và có model báo "không còn cho tài khoản mới": hỏi danh sách model của khoá này,
-// rồi khi gặp lỗi 404 thì thử lần lượt model khác (ưu tiên bản ổn định, mới nhất).
-async function loadCands(key: string) {
-  if (CANDS.length) return;
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
-  if (!r.ok) return;
-  const j = await r.json();
-  const names: string[] = (j.models || [])
-    .filter((m: any) => (m.supportedGenerationMethods || []).includes('generateContent') && /^models\/gemini/.test(m.name) && !/lite|image|tts|live|audio|embed|pro|exp|thinking|robotics|computer|vision|learnlm/.test(m.name))
-    .map((m: any) => String(m.name).replace(/^models\//, ''));
-  const stable = names.filter((n) => !/preview/.test(n)).sort().reverse();
-  const prev = names.filter((n) => /preview/.test(n)).sort().reverse();
-  CANDS = PREF.concat(stable.concat(prev).filter((n) => !PREF.includes(n)));
-}
+async function loadCands(_key: string) { /* danh sách cố định ở trên */ }
 const POS_OK = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'interj', 'det', 'n.phr', 'v.phr', 'phrase', 'idiom'];
 const POS_MAP: Record<string, string> = {
   noun: 'n', verb: 'v', adjective: 'adj', adverb: 'adv', preposition: 'prep', conjunction: 'conj', pronoun: 'pron',
