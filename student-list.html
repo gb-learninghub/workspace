@@ -545,6 +545,8 @@
           state.client = client;
           await load();
           render();
+          const ed = new URLSearchParams(location.search).get('edit');
+          if (ed) { history.replaceState(null, '', location.pathname); edit(Number(ed)); }
         } catch (e) {
           $('rows').innerHTML = `<tr><td colspan="6" class="py-6 px-2 text-center text-rose-700 text-sm">${esc(LMS.friendlyError(e))}</td></tr>`;
         }
