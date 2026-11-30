@@ -124,7 +124,7 @@
     }
   </style>
   <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=10">
-  <link rel="stylesheet" href="lms-polish.css?v=27">
+  <link rel="stylesheet" href="lms-polish.css?v=28">
 <link rel="stylesheet" href="tailwind.css?v=1"></head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
   <nav id="lms-nav" aria-label="Điều hướng chính">
@@ -1940,6 +1940,11 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         let box = document.getElementById('sw-box');
         if (!box) {
           box = document.createElement('div'); box.id = 'sw-box'; box.className = 'sw-box'; document.body.appendChild(box);
+          document.addEventListener('click', e => {
+            if (!sw.open || e.target.closest('#sw-box, #dlg-sw')) return;
+            sw.open = false;
+            const c = box.querySelector('.sw-fold'); if (c) { c.classList.remove('is-open'); const t = c.querySelector('.sw-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
+          });
           box.addEventListener('click', e => {
             const b = e.target.closest('[data-sw]'); if (!b) return;
             const k = b.dataset.sw, id = Number(b.dataset.swid), s = sw.byId[id], card = b.closest('.sw-card');
