@@ -37,16 +37,21 @@ async function viaProvider(pv: (typeof PROVIDERS)[number], system: string, items
   const body = (model: string) => JSON.stringify({ model, temperature: 0, messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(items) }] });
   const go = (model: string) => fetch(pv.url + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + pv.key, 'content-type': 'application/json' }, body: body(model), signal: AbortSignal.timeout(25000) });
   let r = await go(pv.model);
+  let ids: string[] = [];
   if ((r.status === 404 || r.status === 400) && pv.name === 'groq') {
-    // tên model có thể đã đổi: hỏi danh sách rồi chọn một model llama lớn
+    // tên model có thể không có trên tài khoản: hỏi danh sách, thử lần lượt các model chat, ưu tiên loại lớn
     const lr = await fetch(pv.url + '/models', { headers: { Authorization: 'Bearer ' + pv.key } });
     if (lr.ok) {
-      const ids: string[] = ((await lr.json()).data || []).map((m: any) => String(m.id)).filter((id: string) => /llama/i.test(id) && !/guard|whisper|tts|vision|prompt/i.test(id));
-      const pick = ids.find((id) => /70b|versatile/i.test(id)) || ids[0];
-      if (pick) { pv.model = pick; r = await go(pick); }
+      ids = ((await lr.json()).data || []).map((m: any) => String(m.id)).filter((id: string) => !/guard|whisper|tts|prompt|embed|safeguard|transcribe|orpheus/i.test(id));
+      const score = (id: string) => (/120b|70b|versatile|large|maverick|scout|qwen|gpt-oss|kimi|llama/i.test(id) ? 0 : 1);
+      const order = ids.slice().sort((x, y) => score(x) - score(y));
+      for (const id of order.slice(0, 4)) {
+        const rr = await go(id);
+        if (rr.ok || (rr.status !== 404 && rr.status !== 400)) { pv.model = id; r = rr; break; }
+      }
     }
   }
-  if (!r.ok) throw new Error(pv.name + ' ' + r.status + ' ' + (await r.text()).slice(0, 120));
+  if (!r.ok) throw new Error(pv.name + ' ' + r.status + (ids.length ? ' [models: ' + ids.slice(0, 12).join(', ') + ']' : '') + ' ' + (await r.text()).slice(0, 80));
   const j = await r.json();
   return parseAI(String(j.choices?.[0]?.message?.content ?? ''));
 }
@@ -181,7 +186,7 @@ Deno.serve(async (req) => {
       // từ chỉ thiếu ô Word form mà AI không có gì để ghi: bỏ qua im lặng, không đưa vào danh sách cần duyệt
       const nd = missing(r), onlyWf = nd.length === 1 && nd[0] === 'word_forms';
       if (onlyWf && (!a || a.ok !== true || !String(a.word_forms ?? '').trim())) continue;
-      if (!a) { review.push({ id: r.id, word: r.word, reason: aiErr ? 'AI lỗi (' + MODEL + '): ' + aiErr.slice(0, 160) : 'AI không trả kết quả' }); continue; }
+      if (!a) { review.push({ id: r.id, word: r.word, reason: aiErr ? 'AI lỗi (' + MODEL + '): ' + aiErr.slice(0, 420) : 'AI không trả kết quả' }); continue; }
       if (a.ok !== true) { review.push({ id: r.id, word: r.word, reason: clip(a.reason, 120) || 'nhập nhằng' }); continue; }
       // chỉ điền ô đang trống
       const patch: Record<string, string> = {};
