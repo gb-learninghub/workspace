@@ -1003,3 +1003,13 @@ body.student-dashboard-view .student-overview-highlight .week-calendar-head .ove
 .student-history-row .c-day{white-space:nowrap;width:auto}
 .att-strip{gap:6px}.att-strip>div{padding:10px 6px}.att-strip span{white-space:nowrap}
 }
+
+/* Mobile: thẻ Buổi học tiếp theo gọn lại. Ngày và giờ bên trái, hai nút icon cùng hàng bên phải, căn giữa theo chiều dọc */
+@media(max-width:640px){
+  .student-overview-view .g-hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:6px 12px!important;height:auto!important;min-height:0!important;padding:14px 16px!important}
+  .student-overview-view .g-hero .hero-lab{grid-column:1/-1!important;grid-row:1!important}
+  .student-overview-view .g-hero .hero-next-time{grid-column:1!important;grid-row:2!important;min-width:0}
+  .student-overview-view .g-hero .hero-next-time .text-sm{margin-top:4px!important}
+  .student-overview-view .g-hero .hero-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin:0!important}
+  .student-overview-view .g-hero .hero-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;padding:0!important;border-radius:999px!important}
+}
