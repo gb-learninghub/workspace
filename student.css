@@ -1100,6 +1100,10 @@ html body .student-overview-content{grid-template-rows:auto 236px 244px!importan
 html body .student-overview-top{height:auto!important;grid-template-rows:auto!important;align-items:stretch!important}
 html body .student-overview-top .g-profile,html body .student-overview-top .g-hero{height:auto!important;min-height:0!important}
 html body .student-overview-top .g-profile .profile-avatar{min-height:0!important}
-html body .student-overview-top .g-info .stat-grid{grid-template-rows:auto!important;height:auto!important;align-self:center}
-html body .student-overview-top .g-info .stat{height:auto!important}
+html body .student-overview-top .g-info .stat-grid{grid-template-rows:minmax(0,1fr)!important;height:100%!important;align-self:stretch}
+html body .student-overview-top .g-info .stat{height:100%!important}
+html body .student-overview-top .g-hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto 1fr!important;align-items:center;gap:8px 12px!important;padding:14px 18px!important}
+html body .student-overview-top .g-hero .hero-lab{grid-column:1/-1;grid-row:1}
+html body .student-overview-top .g-hero .hero-next-time{grid-column:1;grid-row:2;min-width:0}
+html body .student-overview-top .g-hero .hero-actions{grid-column:2;grid-row:2;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;align-self:end}
 }
