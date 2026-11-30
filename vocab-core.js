@@ -135,6 +135,8 @@
   var POS_CLS = { n: 'n', v: 'v', adj: 'adj', adv: 'adv', 'n.phr': 'np', 'v.phr': 'vp' };
   function posShort(p) { var k = key(p); return SHORT[k] || k; }
   function pill(html, cls) { return '<span class="vp' + (cls ? ' vp-' + cls : '') + '">' + html + '</span>'; }
+  /* Chỉ khi hiển thị: động từ đơn (v) thêm "to" phía trước. Trong kho vẫn lưu nguyên mẫu không có "to". */
+  function vword(word, pos) { var n = norm(word); return posShort(pos) === 'v' && /^[A-Za-z][A-Za-z'-]*$/.test(n) && !/^to$/i.test(n) ? 'to ' + n : n; }
   function posPill(p) { var s = posShort(p); return s ? pill(esc(s), POS_CLS[s] || '') : ''; }
   var UI_CSS = '.ve{padding:10px;border-radius:14px;transition:background-color .15s}.ve.on{background:#EEF3FB}.ve.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.ve.tap:hover{background:#F5F7FA}.ve.tap.on:hover{background:#EEF3FB}.ve.tap:focus-visible{outline:2px solid #16181D;outline-offset:2px}.ve-top{display:flex;align-items:center;gap:6px;container-type:inline-size}' +
     '.ve-hb{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.3fr) 4.4em minmax(0,1fr);grid-template-areas:"w p i";column-gap:10px;row-gap:2px;align-items:baseline;align-content:center;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:40px;min-width:0}' +
@@ -174,7 +176,7 @@
   /* dòng 1: từ (loại từ) ipa [chủ đề] ... nút audio. o.btn / o.au: thuộc tính data-* của nút mở và nút audio */
   function entryTop(o) {
     var s = posShort(o.pos);
-    return '<div class="ve-top"><div class="ve-hb"><span class="ve-w">' + esc(o.word) + '</span>' + (s ? '<span class="ve-pos">(' + esc(s) + ')</span>' : '') +
+    return '<div class="ve-top"><div class="ve-hb"><span class="ve-w">' + esc(vword(o.word, o.pos)) + '</span>' + (s ? '<span class="ve-pos">(' + esc(s) + ')</span>' : '') +
       (o.ipa ? '<span class="ve-ipa">' + esc(o.ipa) + '</span>' : '') + '</div>' +
       '<button type="button" class="ve-au" ' + o.au + ' aria-label="Phát âm"><i data-lucide="volume-2"></i></button></div>';
   }
@@ -188,7 +190,7 @@
   /* Bản đầy đủ của một từ trong pop up. o: word, pos, ipa, topic, au (thuộc tính nút nghe), edit (thuộc tính nút sửa, đặt cạnh nút nghe), mean (html), def, ex, forms (html từ formsHtml), note, meta (html), extra (html), actions (html) */
   function fullHtml(o) {
     var s = posShort(o.pos);
-    return '<div class="vm-head"><span class="vm-w">' + esc(o.word) + '</span><span class="vm-tools">' + (o.edit ? '<button type="button" class="ve-au" ' + o.edit + '><i data-lucide="pencil"></i></button>' : '') +
+    return '<div class="vm-head"><span class="vm-w">' + esc(vword(o.word, o.pos)) + '</span><span class="vm-tools">' + (o.edit ? '<button type="button" class="ve-au" ' + o.edit + '><i data-lucide="pencil"></i></button>' : '') +
       '<button type="button" class="ve-au" ' + o.au + ' aria-label="Phát âm"><i data-lucide="volume-2"></i></button></span></div>' +
       '<div class="vm-line">' + (s ? '<span class="ve-pos">(' + esc(s) + ')</span>' : '') + (o.ipa ? '<span class="ve-ipa">' + esc(o.ipa) + '</span>' : '') + (norm(o.topic) ? topicPill(o.topic) : '') + '</div>' +
       '<div class="vm-mean">' + o.mean + '</div>' +
@@ -339,7 +341,7 @@
     return true;
   }
 
-  w.GBVocab = { lower: lower, spell: spell, norm: norm, key: key, esc: esc, dict: dict, speak: speak, api: api, parseList: parseList, rpcClient: rpcClient, POS: POS,
+  w.GBVocab = { vword: vword, lower: lower, spell: spell, norm: norm, key: key, esc: esc, dict: dict, speak: speak, api: api, parseList: parseList, rpcClient: rpcClient, POS: POS,
     posShort: posShort, posPill: posPill, pill: pill, POS_LIST: POS_LIST, uiCss: uiCss,
     entryTop: entryTop, entryRow2: entryRow2, topicPill: topicPill, fullHtml: fullHtml, parseForms: parseForms, formsHtml: formsHtml, findForm: findForm, wordFamily: wordFamily, modal: modal, closeModal: closeModal, modalOpen: function () { return M; }, select: select, filterOpts: filterOpts, match: match };
 })(window);

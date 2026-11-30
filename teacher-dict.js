@@ -58,6 +58,8 @@
   }
 
   function suggested(b) { return b.meaning_status === 'approved' ? norm(b.meaning_vi) : ''; }
+  /* nghĩa nháp: có chữ nhưng giáo viên chưa duyệt (ví dụ nút Check điền). Học viên chưa thấy cho đến khi lưu/duyệt. */
+  function draft(b) { return b.meaning_status === 'approved' ? '' : norm(b.meaning_vi); }
   /* nghĩa học viên tự ghi, khác nghĩa đề xuất, gộp các em ghi giống nhau */
   function groups(b) {
     var sg = key(suggested(b)), out = [], by = {};
@@ -86,7 +88,7 @@
     if (!r.querySelector('.td-head')) {
       r.innerHTML = '<div class="td"><div class="td-head"><h2><i data-lucide="book-a"></i>Từ điển chung</h2><span class="td-b" data-td-count></span></div>' +
         '<div class="td-tb"><label class="td-search"><i data-lucide="search"></i><input type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ hoặc nghĩa" data-td-q autocomplete="off" spellcheck="false"></label>' +
-        '<button type="button" class="td-btn" data-td="add"><i data-lucide="plus"></i><span>Thêm từ</span></button><button type="button" class="td-btn" data-td="imp-pick"><i data-lucide="upload"></i><span>Nhập file</span></button><input type="file" accept=".csv,text/csv,text/plain" hidden data-td-file><button type="button" class="td-btn td-ic" data-td="reload" aria-label="Tải lại" title="Tải lại"><i data-lucide="rotate-cw"></i></button></div>' +
+        '<button type="button" class="td-btn" data-td="add"><i data-lucide="plus"></i><span>Thêm từ</span></button><button type="button" class="td-btn" data-td="imp-pick"><i data-lucide="upload"></i><span>Nhập file</span></button><input type="file" accept=".csv,text/csv,text/plain" hidden data-td-file><button type="button" class="td-btn" data-td="check" title="Điền các ô còn trống bằng AI (không ghi đè ô đã có)"><i data-lucide="scan-search"></i><span>Check</span></button><button type="button" class="td-btn td-ic" data-td="reload" aria-label="Tải lại" title="Tải lại"><i data-lucide="rotate-cw"></i></button></div>' +
         '<div data-td-add></div><div class="vf td-fr" data-td-drops></div><div class="td-list" data-td-list></div></div>';
       r.querySelector('[data-td-q]').value = S.q;
       icons();
@@ -116,7 +118,7 @@
     var sg = suggested(b), g = groups(b), on = S.open === b.id;
     return '<div class="td-row ve tap' + (on ? ' on' : '') + '" data-td="open" data-id="' + b.id + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Xem đầy đủ từ ' + esc(b.word) + '">' +
       V.entryTop({ word: b.word, pos: b.pos, ipa: b.ipa, au: 'data-td="say" data-id="' + b.id + '"' }) +
-      V.entryRow2((sg ? esc(sg) : V.pill('chưa có nghĩa', 'warn')) + (g.length ? ' ' + V.pill(g.length + ' nghĩa HV ghi', 'info') : ''), b.topic) + '</div>';
+      V.entryRow2((sg ? esc(sg) : draft(b) ? esc(draft(b)) + ' ' + V.pill('chờ duyệt', 'warn') : V.pill('chưa có nghĩa', 'warn')) + (g.length ? ' ' + V.pill(g.length + ' nghĩa HV ghi', 'info') : ''), b.topic) + '</div>';
   }
   /* nghĩa học viên tự ghi, có nút dùng làm nghĩa đề xuất hoặc xoá */
   function ownHtml(b) {
@@ -131,10 +133,10 @@
     if (S.editing) return '<div class="td vm-fl"><div class="vm-hd"><div class="vm-w">' + esc(b.word) + '</div></div>' + editor(b, true) + '</div>';
     var sg = suggested(b);
     return '<div class="td">' + V.fullHtml({ word: b.word, pos: b.pos, ipa: b.ipa, topic: b.topic, au: 'data-td="say" data-id="' + b.id + '"',
-      mean: sg ? esc(sg) : V.pill('chưa có nghĩa', 'warn'), def: b.definition_en, ex: b.example,
+      mean: sg ? esc(sg) : draft(b) ? esc(draft(b)) + ' ' + V.pill('chờ duyệt', 'warn') : V.pill('chưa có nghĩa', 'warn'), def: b.definition_en, ex: b.example,
       forms: V.formsHtml(b.word_forms, function (f) { var y = V.findForm(S.bank, f, function (z) { return z.word; }, function (z) { return z.pos; }); return y && y.id !== b.id ? { attr: 'data-td="open" data-id="' + y.id + '"', meaning: suggested(y) } : null; },
         V.wordFamily(b, S.bank, function (z) { return z.word; }, function (z) { return z.pos; }).map(function (y) { return { w: y.word, p: V.posShort(y.pos), m: suggested(y), attr: 'data-td="open" data-id="' + y.id + '"' }; })),
-      note: b.note, meta: b.level ? 'Cấp độ ' + esc(b.level) : '', actions: '<button type="button" class="del" data-td="del" data-id="' + b.id + '"><i data-lucide="trash-2"></i>Xóa từ</button>', edit: 'data-td="edit" data-id="' + b.id + '" aria-label="Sửa từ" title="Sửa"' }) + ownHtml(b) + '</div>';
+      note: b.note, meta: b.level ? 'Cấp độ ' + esc(b.level) : '', actions: (draft(b) ? '<button type="button" class="pri" data-td="approve" data-id="' + b.id + '"><i data-lucide="check"></i>Duyệt nghĩa</button>' : '') + '<button type="button" class="del" data-td="del" data-id="' + b.id + '"><i data-lucide="trash-2"></i>Xóa từ</button>', edit: 'data-td="edit" data-id="' + b.id + '" aria-label="Sửa từ" title="Sửa"' }) + ownHtml(b) + '</div>';
   }
   function syncPop() {
     var m = V.modalOpen();
@@ -167,7 +169,7 @@
     var isNew = !b; b = b || {};
     var dl = '<datalist id="td-tp">' + topicCounts().list.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
     var F = field('word', 'Từ (tự viết thường)', b.word, 'Ví dụ: thrive') + '<label class="td-ck"><input type="checkbox" data-in="proper"' + (b.word && b.word !== b.word.toLowerCase() ? ' checked' : '') + '> Là tên riêng (giữ chữ hoa)</label><div class="td-hint" data-hint></div>' + posPicker(b.pos) + field('ipa', 'Phiên âm', b.ipa, '/θraɪv/') +
-      field('meaning', 'Nghĩa đề xuất', suggested(b), 'Nghĩa tiếng Việt') + field('def', 'Định nghĩa tiếng Anh', b.definition_en, '') +
+      field('meaning', 'Nghĩa đề xuất', suggested(b) || draft(b), 'Nghĩa tiếng Việt') + field('def', 'Định nghĩa tiếng Anh', b.definition_en, '') +
       field('ex', 'Ví dụ', b.example, '') + field('note', 'Cấu trúc / ghi chú', b.note, 'Ví dụ: be expected to do sth') + area('forms', 'Word form (mỗi dòng một dạng)', b.word_forms, 'thriving (adj) - thịnh vượng&#10;thrivingly (adv) - một cách thịnh vượng') + field('topic', 'Chủ đề', b.topic, 'Ví dụ: Environment', 'td-tp');
     var A = '<div class="td-err" data-err></div><div class="td-acts">' + (isNew ? '<button type="button" class="td-btn" data-td="add-cancel">Huỷ</button><button type="button" class="td-btn pri" data-td="create">Thêm vào từ điển</button>'
         : '<button type="button" class="td-btn" data-td="close">Huỷ</button><button type="button" class="td-btn pri" data-td="save" data-id="' + b.id + '">Lưu</button>') + '</div>';
@@ -210,6 +212,11 @@
       ed.querySelectorAll('[data-td="pos"]').forEach(function (x) { var o = x.dataset.p === pv.value; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o); });
     }
     else if (a === 'reload') { load(); }
+    else if (a === 'check') { doCheck(b); }
+    else if (a === 'approve') {
+      busy(b, true, 'Đang duyệt...');
+      updateBank(id, { meaning_status: 'approved' }).then(function () { toast('Đã duyệt nghĩa.'); draw(); }).catch(function (er) { busy(b, false); toast(errMsg(er)); });
+    }
     else if (a === 'imp-pick') { var fi0 = S.root.querySelector('[data-td-file]'); if (fi0) { fi0.value = ''; fi0.click(); } }
     else if (a === 'imp-go') { doImport(b); }
     else if (a === 'add') { S.adding = true; S.open = null; S.editing = false; draw(); var wi = document.querySelector('.vm [data-ed="new"] [data-in="word"]'); if (wi) wi.focus(); }
@@ -271,6 +278,47 @@
         }).catch(function (er) { busy(b, false); setErr(ed, errMsg(er)); });
       }
     }
+  }
+  /* ---------- nút Check: điền ô còn trống bằng Edge Function vocab-check ---------- */
+  function checkErr(r) {
+    var e = r && r.error; if (!e) return '';
+    var ctx = e.context && typeof e.context.json === 'function' ? e.context.json().catch(function () { return null; }) : Promise.resolve(null);
+    return ctx.then(function (j) {
+      var code = (j && j.error) || '';
+      if (code === 'no_key') return 'Chưa cài khoá AI ở phía Supabase (secret GEMINI_API_KEY). Cài xong bấm Check lại.';
+      if (code === 'forbidden') return 'Chỉ giáo viên đã đăng nhập mới dùng được nút Check.';
+      return (j && j.detail) || (w.LMS && LMS.friendlyError ? LMS.friendlyError(e) : String(e.message || e));
+    });
+  }
+  function checkHtml(R) {
+    var rv = R.review.map(function (x) { return '<div class="td-sr"><div class="q">' + esc(x.word) + '</div><div class="who">' + esc(x.reason || '') + '</div></div>'; }).join('');
+    return '<div class="td vm-fl"><div class="vm-hd"><div class="td-new-t">Kết quả Check</div></div><div class="vm-sc">' +
+      (R.err ? '<p class="td-err">' + esc(R.err) + '</p>' : '') +
+      '<p style="font-size:.9375rem"><b>' + R.filled.length + '</b> từ đã điền' + (R.err ? ' trước khi dừng' : '') + ', <b>' + R.review.length + '</b> từ bỏ qua (cần duyệt). Đã quét ' + R.scanned + ' từ còn thiếu ô.</p>' +
+      (R.filled.length ? '<p class="td-hint" style="color:#475569">Nghĩa AI điền ở trạng thái "chờ duyệt": học viên chưa thấy cho đến khi bạn mở từ và bấm Duyệt nghĩa hoặc Lưu.</p>' : '') +
+      (R.review.length ? '<div class="td-sm"><h3>Cần duyệt (' + R.review.length + ')</h3>' + rv + '</div>' : '<div class="td-none">Không có từ nào cần duyệt.</div>') +
+      '</div><div class="vm-ft"><div class="td-acts"><button type="button" class="td-btn pri" data-vm-close>Đóng</button></div></div></div>';
+  }
+  function doCheck(btn) {
+    if (S.checking) return;
+    S.checking = true;
+    var R = { filled: [], review: [], scanned: 0, err: '' }, lab = btn.querySelector('span');
+    btn.disabled = true; if (lab) lab.textContent = 'Đang check...';
+    function step(after) {
+      return S.c.functions.invoke('vocab-check', { body: { after_id: after, limit: 40 } }).then(function (r) {
+        if (r.error) return checkErr(r).then(function (m) { R.err = m; });
+        var d = r.data || {};
+        R.filled = R.filled.concat(d.filled || []); R.review = R.review.concat(d.review || []); R.scanned += d.scanned || 0;
+        if (lab) lab.textContent = 'Đã quét ' + R.scanned;
+        if (d.next_after) return step(d.next_after);
+      });
+    }
+    step(0).catch(function (e) { R.err = (w.LMS && LMS.friendlyError) ? LMS.friendlyError(e) : String(e && e.message || e); })
+      .then(function () {
+        S.checking = false; btn.disabled = false; if (lab) lab.textContent = 'Check';
+        /* tải lại trước, vì draw() đóng mọi pop up đang mở */
+        return (R.filled.length ? load() : Promise.resolve()).then(function () { V.modal(checkHtml(R), { form: true }); icons(); });
+      });
   }
   /* ---------- nhập từ file CSV ---------- */
   var IMP_H = { word: 'word', tu: 'word', pos: 'pos', ipa: 'ipa', meaning_vi: 'meaning', meaning: 'meaning', nghia: 'meaning', definition_en: 'def', definition: 'def', def: 'def', example: 'ex', ex: 'ex', topic: 'topic', note: 'note' };

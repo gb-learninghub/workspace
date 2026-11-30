@@ -414,7 +414,7 @@
     function top(cnt, title) { return '<div class="wotd-top"><h2 class="wotd-pill"><i data-lucide="sparkles"></i>' + (title || 'Từ của hôm nay') + '</h2>' + (cnt ? '<span class="wotd-cnt">' + cnt + '</span>' : '') + '</div>'; }
     function faces(d) {
       var meaning = d.meaning ? '<span class="fc-mean">' + meanHtml(d) + '</span>' : V.pill('chờ nghĩa', 'warn');
-      var front = '<span class="fc-face fc-front"' + (st.show ? ' aria-hidden="true"' : '') + '><span class="fc-w">' + esc(d.word) + '</span><span class="fc-m">' + (d.pos ? V.posPill(d.pos) : '') + (d.ipa ? '<span>' + esc(d.ipa) + '</span>' : '') + '</span><span class="fc-hint">Chạm thẻ để xem nghĩa</span></span>';
+      var front = '<span class="fc-face fc-front"' + (st.show ? ' aria-hidden="true"' : '') + '><span class="fc-w">' + esc(V.vword(d.word, d.pos)) + '</span><span class="fc-m">' + (d.pos ? V.posPill(d.pos) : '') + (d.ipa ? '<span>' + esc(d.ipa) + '</span>' : '') + '</span><span class="fc-hint">Chạm thẻ để xem nghĩa</span></span>';
       var back = '<span class="fc-face fc-back"' + (st.show ? '' : ' aria-hidden="true"') + '>' + meaning + (d.definition ? '<span class="fc-def">' + esc(d.definition) + '</span>' : '') + (d.example ? '<span class="fc-ex">' + esc(d.example) + '</span>' : '') + '<span class="fc-hint">Chạm thẻ để lật lại</span></span>';
       return '<button type="button" class="fc" data-wotd="flip" aria-pressed="' + (st.show ? 'true' : 'false') + '" aria-label="Thẻ từ vựng ' + esc(d.word) + ': chạm để lật"><span class="fc-in' + (st.show ? ' is-flipped' : '') + '">' + front + back + '</span></button>';
     }
