@@ -9,7 +9,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Trang quản lý: `index.html` (tổng quan), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`.
 - Trang học viên: `student.html`, `parent.html`.
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
-- Giao diện học viên và giáo viên: `student.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
+- Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
 - Bài học theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08`, `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tn-11.html`.
 - Menu là `<nav id="lms-nav">`, có ở mọi trang quản lý. Thêm hoặc đổi mục menu phải sửa ở tất cả các trang.
 
@@ -39,7 +39,7 @@ Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targe
 - Sửa nhỏ, giữ nguyên phần đang chạy tốt. Không tạo file hay bản phụ không cần.
 - Sau khi sửa: chạy eslint `no-undef` cho file js đã đổi, rồi báo rõ phần nào chưa kiểm trên trình duyệt thật. Không nói đã kiểm khi chưa kiểm.
 - Cuối mỗi việc, liệt kê file đã đổi và tăng `?v=` nào.
-- `student.css` (146KB) cần tách thành shell, teacher, student. Làm từng bước, commit sau mỗi bước.
+- CSS học viên và giáo viên đã tách xong: `shell.css` (khung chung), `student.css` (chỉ trang học viên), `teacher.css` (chỉ trang giáo viên). Menu các trang quản lý nằm ở `nav.js`; trang giáo viên cũng đọc danh sách mục từ đó. Thêm hoặc đổi mục menu chỉ sửa `nav.js`, rồi tăng `nav.js?v=` ở mọi trang gọi nó.
 - Hai dòng `week_materials` (id 1, id 3) còn dùng link cũ `github.io/workspace`. Link tự chuyển sang `gb-learninghub.com` và mở được, file có trên GitHub. Có thể đổi sang tên miền mới khi rảnh, không gấp.
 - Không bao giờ ghi khoá bí mật (service_role, token Telegram, mật khẩu, khoá API riêng) vào bất kỳ file nào trong repo. Repo này công khai. Chỉ khoá công khai (anon/publishable) của Supabase được nằm trong code. Nếu cần khoá bí mật, hỏi Bảo cách lưu ở phía Supabase, không dán vào file.
 - Thư mục `0. My Tutor` bên ngoài (PDF, mp3, tài liệu) không thuộc repo. Không thêm vào git.
