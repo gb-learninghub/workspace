@@ -5,10 +5,6 @@
    (index.js tự tô sáng mục đang xem nên không đánh dấu ở đây). */
 (function () {
   'use strict';
-  var nav = document.getElementById('lms-nav');
-  if (!nav || nav.querySelector('a')) return;
-  var page = nav.getAttribute('data-page') || '';
-  var isIndex = page === 'index';
   /* [đường dẫn, nhãn, icon lucide, trang đang xem, id (chỉ index.html dùng)] */
   var ITEMS = [
     ['index.html#overview', 'Tổng quan', 'layout-dashboard', '', 'nav-overview'],
@@ -22,6 +18,12 @@
   ];
   /* Mục Giáo viên hiện nhãn ngắn, nhưng aria-label vẫn là "Trang giáo viên" như cũ */
   var SHORT = { 'Trang giáo viên': 'Giáo viên' };
+  /* Trang giáo viên (teacher.js) tự vẽ menu bằng nút trong thanh bên, đọc danh sách từ đây: [đường dẫn, nhãn hiện, icon, trang] */
+  window.LMS_NAV_ITEMS = ITEMS.map(function (it) { return [it[0], SHORT[it[1]] || it[1], it[2], it[3]]; });
+  var nav = document.getElementById('lms-nav');
+  if (!nav || nav.querySelector('a')) return;
+  var page = nav.getAttribute('data-page') || '';
+  var isIndex = page === 'index';
   var html = '';
   ITEMS.forEach(function (it, i) {
     var cur = it[3] && it[3] === page ? ' aria-current="page"' : '';
