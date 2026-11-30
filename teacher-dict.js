@@ -76,6 +76,7 @@
     var az = function (a, b) { var x = key(a.word), y = key(b.word); return x < y ? -1 : x > y ? 1 : 0; };
     if (S.sort === 'za') return function (a, b) { return az(b, a); };
     if (S.sort === 'new') return function (a, b) { return (b.id - a.id); };
+    if (S.sort === 'pos') return function (a, b) { var i = V.POS_LIST.indexOf(V.posShort(a.pos)), j = V.POS_LIST.indexOf(V.posShort(b.pos)); return ((i < 0 ? 99 : i) - (j < 0 ? 99 : j)) || az(a, b); };
     if (S.sort === 'lv') return function (a, b) { return ((LV[a.level] || 9) - (LV[b.level] || 9)) || az(a, b); };
     return az;
   }
@@ -116,7 +117,7 @@
     if (!fo.has('pos', S.pos)) S.pos = '';
     if (!fo.has('topic', S.topic)) S.topic = '';
     var nPh = S.bank.filter(function (b) { return b.kind !== 'word'; }).length;
-    var sortDrop = V.select('data-td-sel="sort" aria-label="Sắp xếp"', 'Sắp xếp', [['az', 'A → Z'], ['za', 'Z → A'], ['new', 'Mới thêm trước'], ['lv', 'Cấp độ A1 → C2']], S.sort);
+    var sortDrop = V.select('data-td-sel="sort" aria-label="Sắp xếp"', 'Sắp xếp', [['az', 'A → Z'], ['za', 'Z → A'], ['new', 'Mới thêm trước'], ['lv', 'Cấp độ A1 → C2'], ['pos', 'Từ loại (n, v, adj…)']], S.sort);
     chips.innerHTML = sortDrop + V.select('data-td-sel="kind" aria-label="Lọc từ đơn hoặc cụm từ"', 'Mục', [['', 'Tất cả', S.bank.length], ['word', 'Từ đơn', S.bank.length - nPh], ['phrase', 'Cụm từ', nPh]], S.kind) + V.select('data-td-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, S.pos) + V.select('data-td-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, S.topic) + chipHtml;
     addBox.innerHTML = '';
     var L = view();
