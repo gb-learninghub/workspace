@@ -389,51 +389,98 @@
     load();
   }
 
-  /* Thẻ "Từ của hôm nay" ở trang tổng quan. Dữ liệu giữ trong bộ nhớ theo mã học viên, vẽ lại không gọi mạng. */
+  /* Thẻ "Từ của hôm nay" ở trang tổng quan, dạng flashcard: chạm thẻ để lật xem nghĩa, "Chưa nhớ" hoặc "Đã thuộc" để sang từ ngẫu nhiên khác.
+     Thẻ đầu tiên là từ hôm nay (như cũ). Danh sách từ chỉ tải khi em bấm sang thẻ kế. Dữ liệu giữ trong bộ nhớ theo mã học viên. */
   var WD = {};
-  var WCSS = '#wotd-root{margin:0}.g-wotd{display:flex;flex-direction:column;gap:8px}.student-main .g-wotd>.wotd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+  var WCSS = '#wotd-root{margin:0}.g-wotd{display:flex;flex-direction:column;gap:10px}.student-main .g-wotd>.wotd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
     '.student-main .g-wotd .wotd-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#F4F5F7;color:#1B1D22;font-size:.875rem;font-weight:700;line-height:1;margin:0}.g-wotd .wotd-pill svg{width:15px;height:15px}' +
-    '.g-wotd .wotd-cnt{font-size:.8125rem;color:var(--t-muted,#818999)}.wotd-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wotd-w{font-size:1.25rem;font-weight:800;line-height:1.25}' +
-    '.wotd-m{font-size:.875rem;color:var(--t-muted,#818999);font-weight:500}.wotd-mean{font-size:.9375rem}.wotd-def{font-size:.8125rem;color:#454B57;line-height:1.5}' +
-    '.wotd-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.wotd-em{font-size:.8125rem;color:#596579;line-height:1.5}';
-  function wcss() { V.uiCss(); if (document.getElementById('wotd-css')) return; var s = document.createElement('style'); s.id = 'wotd-css'; s.textContent = WCSS + '.wotd .vnb-btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--t-border,#D5D8DE);background:#fff;font:inherit;font-size:.875rem;font-weight:600;color:#1B1D22;cursor:pointer}.wotd .vnb-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.wotd .vnb-sm{width:44px;height:44px;border-radius:22px;border:1px solid var(--t-border,#E4E6EA);background:#fff;color:#454B57;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.g-wotd .vnb-sm svg{width:18px;height:18px}'; document.head.appendChild(s); }
+    '.g-wotd .wotd-cnt{font-size:.8125rem;color:var(--t-muted,#818999)}.wotd-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.wotd-em{font-size:.8125rem;color:#596579;line-height:1.5}' +
+    '.fc{display:flex;flex:1 1 auto;width:100%;min-height:150px;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:center;cursor:pointer;perspective:900px;-webkit-tap-highlight-color:transparent}' +
+    '.fc:focus-visible{outline:2px solid #16181D;outline-offset:3px;border-radius:18px}' +
+    '.fc-in{display:grid;flex:1 1 auto;width:100%;transition:transform .45s ease;transform-style:preserve-3d}.fc-in.is-flipped{transform:rotateY(180deg)}' +
+    '.fc-face{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;box-sizing:border-box;min-height:150px;background:#fff;border:1px solid var(--t-border,#E4E6EA);border-radius:16px;box-shadow:0 1px 3px rgba(22,24,29,.06);-webkit-backface-visibility:hidden;backface-visibility:hidden}' +
+    '.fc-back{transform:rotateY(180deg)}' +
+    '.fc-w{font-size:1.625rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.fc-m{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.875rem;color:var(--t-muted,#818999);font-weight:500}' +
+    '.fc-hint{font-size:.75rem;color:var(--t-muted,#818999);margin-top:2px}.fc-mean{font-size:1.125rem;font-weight:700;line-height:1.35}.fc-def{font-size:.8125rem;color:#454B57;line-height:1.5}.fc-ex{font-size:.8125rem;color:#596579;line-height:1.5;font-style:italic}' +
+    '@media (prefers-reduced-motion:reduce){.fc-in{transition:none}}';
+  function wcss() { V.uiCss(); if (document.getElementById('wotd-css')) return; var s = document.createElement('style'); s.id = 'wotd-css'; s.textContent = WCSS + '.wotd .vnb-btn{min-height:44px;padding:0 12px;white-space:nowrap;border-radius:22px;border:1px solid var(--t-border,#D5D8DE);background:#fff;font:inherit;font-size:.875rem;font-weight:600;color:#1B1D22;cursor:pointer}.wotd .vnb-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.wotd .vnb-btn.txt{border-color:transparent;background:transparent;color:#596579;padding:0 6px}.wotd .vnb-sm{width:44px;height:44px;border-radius:22px;border:1px solid var(--t-border,#E4E6EA);background:#fff;color:#454B57;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.g-wotd .vnb-sm svg{width:18px;height:18px}'; document.head.appendChild(s); }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function wotd(root, o) {
     if (!root) return;
     wcss();
-    var st = WD[o.code] || (WD[o.code] = { d: null, show: false, err: false, loading: false }), api = V.api(o.c, o.code);
-    function top(cnt) { return '<div class="wotd-top"><h2 class="wotd-pill"><i data-lucide="sparkles"></i>Từ của hôm nay</h2>' + (cnt ? '<span class="wotd-cnt">' + cnt + '</span>' : '') + '</div>'; }
+    var st = WD[o.code] || (WD[o.code] = { d: null, show: false, err: false, loading: false, n: 0, tot: 0, done: 0, deck: null, all: null, busy: false }), api = V.api(o.c, o.code);
+    function top(cnt, title) { return '<div class="wotd-top"><h2 class="wotd-pill"><i data-lucide="sparkles"></i>' + (title || 'Từ của hôm nay') + '</h2>' + (cnt ? '<span class="wotd-cnt">' + cnt + '</span>' : '') + '</div>'; }
+    function faces(d) {
+      var meaning = d.meaning ? '<span class="fc-mean">' + meanHtml(d) + '</span>' : V.pill('chờ nghĩa', 'warn');
+      var front = '<span class="fc-face fc-front"' + (st.show ? ' aria-hidden="true"' : '') + '><span class="fc-w">' + esc(d.word) + '</span><span class="fc-m">' + (d.pos ? V.posPill(d.pos) : '') + (d.ipa ? '<span>' + esc(d.ipa) + '</span>' : '') + '</span><span class="fc-hint">Chạm thẻ để xem nghĩa</span></span>';
+      var back = '<span class="fc-face fc-back"' + (st.show ? '' : ' aria-hidden="true"') + '>' + meaning + (d.definition ? '<span class="fc-def">' + esc(d.definition) + '</span>' : '') + (d.example ? '<span class="fc-ex">' + esc(d.example) + '</span>' : '') + '<span class="fc-hint">Chạm thẻ để lật lại</span></span>';
+      return '<button type="button" class="fc" data-wotd="flip" aria-pressed="' + (st.show ? 'true' : 'false') + '" aria-label="Thẻ từ vựng ' + esc(d.word) + ': chạm để lật"><span class="fc-in' + (st.show ? ' is-flipped' : '') + '">' + front + back + '</span></button>';
+    }
     function draw() {
       var d = st.d, h;
       if (st.err) h = top('') + '<div class="wotd-em">Chưa tải được từ hôm nay, kiểm tra mạng rồi tải lại trang.</div>';
       else if (!d) h = top('') + '<div class="wotd-em">Đang tải...</div>';
-      else if (d.empty) h = top('') + '<div class="wotd-em">Sổ của em chưa có từ nào. Từ trong bài học sẽ tự vào sổ khi giáo viên giao bài, hoặc em tự thêm ở tab Sổ từ vựng.</div><div class="wotd-act"><button type="button" class="vnb-btn pri" data-wotd="open">Mở sổ từ vựng</button></div>';
+      else if (d.empty) h = top('') + '<div class="wotd-em">Sổ của em chưa có từ nào. Từ trong bài học sẽ tự vào sổ khi giáo viên giao bài, hoặc em tự thêm ở tab Sổ từ vựng.</div><div class="wotd-act"><button type="button" class="vnb-btn" data-wotd="open">Mở sổ</button></div>';
       else {
-        var mean = d.meaning ? (st.show ? meanHtml(d) : '<button type="button" class="vnb-btn" data-wotd="reveal">Chạm để hiện nghĩa</button>') : V.pill('chờ nghĩa', 'warn');
-        h = top(d.done + '/' + d.total + ' từ đã thuộc') +
-          '<div class="wotd-line"><span class="wotd-w">' + esc(d.word) + '</span>' + (d.pos ? V.posPill(d.pos) : '') + (d.ipa ? '<span class="wotd-m">' + esc(d.ipa) + '</span>' : '') + '</div>' +
-          '<div class="wotd-mean">' + mean + '</div>' + (st.show && d.definition ? '<div class="wotd-def">' + esc(d.definition) + '</div>' : '') + (st.show && d.example ? '<div class="wotd-def"><i>' + esc(d.example) + '</i></div>' : '') +
+        h = top(st.done + '/' + st.tot + ' từ đã thuộc', st.n ? 'Ôn từ vựng' : 'Từ của hôm nay') + faces(d) +
           '<div class="wotd-act"><button type="button" class="vnb-sm" data-wotd="say" aria-label="Phát âm"><i data-lucide="volume-2"></i></button>' +
-          '<button type="button" class="vnb-btn' + (d.learned ? '' : ' pri') + '" data-wotd="learn">' + (d.learned ? 'Bỏ đánh dấu thuộc' : 'Đã thuộc') + '</button>' +
-          '<button type="button" class="vnb-btn" data-wotd="open">Mở sổ</button></div>';
+          '<button type="button" class="vnb-btn" data-wotd="next">Chưa nhớ</button>' +
+          (d.learned ? '<button type="button" class="vnb-btn" data-wotd="unlearn">Bỏ đánh dấu thuộc</button>' : '<button type="button" class="vnb-btn pri" data-wotd="learn">Đã thuộc</button>') +
+          '<button type="button" class="vnb-btn txt" data-wotd="open">Mở sổ</button></div>';
       }
       root.innerHTML = '<section class="card g-wotd wotd">' + h + '</section>'; icons();
+    }
+    /* chọn thẻ kế tiếp ngẫu nhiên: ưu tiên từ chưa thuộc và đã có nghĩa, không lặp lại đến khi hết một vòng */
+    function pick() {
+      var curId = st.d && st.d.id;
+      if (!st.deck || !st.deck.length) {
+        var all = (st.all || []).filter(function (x) { return x.id !== curId; });
+        var pool = all.filter(function (x) { return x.meaning && !x.learned; });
+        if (!pool.length) pool = all.filter(function (x) { return x.meaning; });
+        if (!pool.length) pool = all;
+        st.deck = shuffle(pool.slice());
+      }
+      var nx = st.deck.shift();
+      if (!nx) { toast('Chưa có từ khác để ôn'); return; }
+      st.d = nx; st.show = false; st.n++; draw();
+    }
+    function next() {
+      if (st.busy) return;
+      if (st.all) { pick(); return; }
+      st.busy = true;
+      api.list().then(function (items) { st.all = items || []; st.tot = st.all.length; st.done = st.all.filter(function (x) { return x.learned; }).length; st.busy = false; pick(); })
+        .catch(function () { st.busy = false; toast('Chưa tải được danh sách từ, thử lại sau'); });
+    }
+    function flip() {
+      st.show = !st.show;
+      var inn = root.querySelector('.fc-in'), btn = root.querySelector('.fc'); if (!inn || !btn) return;
+      inn.classList.toggle('is-flipped', st.show); btn.setAttribute('aria-pressed', st.show ? 'true' : 'false');
+      var fr = inn.querySelector('.fc-front'), bk = inn.querySelector('.fc-back');
+      if (st.show) { fr.setAttribute('aria-hidden', 'true'); bk.removeAttribute('aria-hidden'); } else { bk.setAttribute('aria-hidden', 'true'); fr.removeAttribute('aria-hidden'); }
     }
     root.onclick = function (e) {
       var b = e.target.closest('[data-wotd]'); if (!b || !st.d) return;
       var a = b.getAttribute('data-wotd');
-      if (a === 'reveal') { st.show = true; draw(); }
+      if (a === 'flip') flip();
+      else if (a === 'next') next();
       else if (a === 'say') { var d0 = st.d; if (d0.audio) V.speak(d0.word, d0.audio); else api.audio(d0.word).then(function (u) { if (u) d0.audio = u; V.speak(d0.word, u || null); }).catch(function () { V.speak(d0.word); }); }
       else if (a === 'open') { var nav = document.querySelector('[data-student-view="vocab"]'); if (nav) nav.click(); }
       else if (a === 'learn') {
-        var prev = st.d.learned; st.d.learned = !prev; st.d.done += prev ? -1 : 1; draw();
-        api.set(st.d.id, { learned: st.d.learned }).catch(function () { st.d.learned = prev; st.d.done += prev ? 1 : -1; draw(); toast('Chưa lưu được, thử lại sau'); });
+        var cur = st.d; cur.learned = true; st.done += 1;
+        api.set(cur.id, { learned: true }).catch(function () { cur.learned = false; st.done -= 1; draw(); toast('Chưa lưu được, thử lại sau'); });
+        next();
+      }
+      else if (a === 'unlearn') {
+        var c2 = st.d; c2.learned = false; st.done -= 1; draw();
+        api.set(c2.id, { learned: false }).catch(function () { c2.learned = true; st.done += 1; draw(); toast('Chưa lưu được, thử lại sau'); });
       }
     };
     draw();
     if (!st.d && !st.loading) {
       st.loading = true;
-      api.today().then(function (d) { st.d = d; st.err = false; st.loading = false; draw(); })
+      api.today().then(function (d) { st.d = d; st.tot = d.total || 0; st.done = d.done || 0; st.err = false; st.loading = false; draw(); })
         .catch(function () { st.err = true; st.loading = false; draw(); });
     }
   }
