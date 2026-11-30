@@ -466,19 +466,29 @@
       if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.view = 'overview'; S.historyLimit = 10; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
+      const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
+      const stale = () => S.code !== myCode || location.hash !== myHash;
       try {
         if (parts[1]) {
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải bài...</div>';
-          const r = await S.c.rpc('student_assignment', { p_student_code: S.code, p_assignment_code: parts[1] });
+          const r = await S.c.rpc('student_assignment', { p_student_code: myCode, p_assignment_code: parts[1] });
+          if (stale()) return;
           if (r.error) throw r.error; S.a = r.data; renderAssignment();
         } else {
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải...</div>';
-          const r = await S.c.rpc('student_portal', { p_student_code: S.code });
-          if (r.error) throw r.error; S.data = r.data;
-          try { const mi = await S.c.rpc('student_month_info', { p_student_code: S.code }); S.data.month_info = mi.error ? null : mi.data; } catch (_) { S.data.month_info = null; }
+          const r = await S.c.rpc('student_portal', { p_student_code: myCode });
+          if (stale()) return;
+          if (r.error) throw r.error;
+          const data = r.data;
+          try { const mi = await S.c.rpc('student_month_info', { p_student_code: myCode }); data.month_info = mi.error ? null : mi.data; } catch (_) { data.month_info = null; }
+          if (stale()) return;
+          $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
+          await new Promise(res => setTimeout(res, 500));
+          if (stale()) return;
+          S.data = data;
           renderHome();
         }
-      } catch (e) { showError(errText(e)); }
+      } catch (e) { if (!stale()) showError(errText(e)); }
       window.scrollTo(0, 0);
     }
 
