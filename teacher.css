@@ -171,7 +171,7 @@ a.t-open:hover span{text-decoration:underline}
 .t-sub-head,.t-sub .t-bar{cursor:pointer}
 .t-sub-body[hidden]{display:none}
 .t-sub-row{display:grid!important;grid-template-columns:minmax(120px,1.3fr) minmax(110px,1fr) 100px minmax(96px,auto)}
-.t-sub-row .t-sub-meta{justify-self:end;display:flex;gap:6px;align-items:center}
+.t-sub-row .t-sub-meta{gap:6px;}
 .t-sr-cls small{display:block;font-size:.75rem;color:var(--t-muted)}
 .t-sr-code{font-variant-numeric:tabular-nums;color:var(--t-muted)}
 .t-sub-cap{font-size:.75rem;font-weight:700;color:var(--t-muted);border-bottom:1px solid var(--t-border);padding-bottom:6px;margin-top:10px}

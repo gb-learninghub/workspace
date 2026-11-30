@@ -275,19 +275,19 @@ body.student-dashboard-view .student-shell *,body.student-dashboard-view .studen
 body.student-dashboard-view .student-shell .card,body.student-dashboard-view .student-shell section.card{background-image:none;border-top-width:1px!important;border:1px solid #E4E6EA!important;border-radius:14px}
 body.student-dashboard-view .student-shell .card::before,body.student-dashboard-view .student-shell .card::after{display:none!important}
 body.student-dashboard-view .student-shell .g-hero{background-image:none}
-body.student-dashboard-view .student-shell>.student-sidebar{box-shadow:none}
+body.student-dashboard-view .student-shell>.student-sidebar{}
 body.student-dashboard-view .student-shell>.student-welcome,body.student-dashboard-view .student-shell>.student-sidebar{background:#16181D}
 body.student-dashboard-view .student-shell .g-hero{background:#16181D!important;border-color:#16181D}
 body.student-dashboard-view .student-shell>.student-welcome{gap:8px 10px!important}
 body.student-dashboard-view .student-welcome-left{display:flex;border-radius:10px;align-items:center}
 body.student-dashboard-view .student-welcome-logo{display:block;width:auto;max-width:none;height:20px;max-height:none}
-body.student-dashboard-view .student-welcome-title{grid-area:title;justify-self:end;text-align:right;align-items:flex-end}
+body.student-dashboard-view .student-welcome-title{justify-self:end;text-align:right;align-items:flex-end}
 body.student-dashboard-view .student-welcome h1{text-align:right}
-body.student-dashboard-view .student-welcome-right{grid-area:right;justify-self:end}
+body.student-dashboard-view .student-welcome-right{justify-self:end}
 body.student-dashboard-view .student-welcome .overview-week-controls,body.student-dashboard-view .student-welcome .overview-week-label b{color:#ffd45e}
 body.student-dashboard-view .student-shell:not(.student-shell-inner-tabs) .student-welcome-right{justify-self:stretch;justify-content:space-between}
 body.student-dashboard-view .student-shell:not(.student-shell-inner-tabs) .student-welcome-actions{flex:1;justify-content:center}
-body.student-dashboard-view .student-nav{display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(60px,1fr);overflow-x:auto;overflow-y:hidden}
+body.student-dashboard-view .student-nav{display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(60px,1fr);overflow-y:hidden}
 body.student-dashboard-view .student-nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:6px 0;font-size:.75rem;letter-spacing:-.01em;border-radius:12px;text-align:center;white-space:nowrap}
 body.student-dashboard-view .student-nav button svg{width:20px;height:20px}
 body.student-dashboard-view,body.student-dashboard-view #app{background:#f5f6f8!important}
@@ -327,7 +327,7 @@ body.student-dashboard-view .student-welcome h1{color:#1B1D22;white-space:nowrap
 body.student-dashboard-view .student-shell>.student-welcome{box-sizing:border-box}
 body.student-dashboard-view .student-shell>.student-sidebar{padding:8px 10px 10px}
 body.student-dashboard-view .student-nav button.active{background:rgba(255,255,255,.16)!important}
-body.student-dashboard-view .student-shell>.student-welcome{align-items:center;align-content:center}
+body.student-dashboard-view .student-shell>.student-welcome{align-content:center}
 body.student-dashboard-view .student-shell>.student-welcome>.student-welcome-title,body.student-dashboard-view .student-shell>.student-welcome>.student-welcome-left{height:auto;min-height:0;align-self:center;display:flex;align-items:center!important;margin:0;padding:0}
 body.student-dashboard-view .student-welcome-title p{display:none}
 body.student-dashboard-view .student-welcome h1{margin:0;line-height:20px;height:20px}
