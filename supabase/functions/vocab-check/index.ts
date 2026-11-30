@@ -38,16 +38,16 @@ async function viaProvider(pv: (typeof PROVIDERS)[number], system: string, items
   const go = (model: string) => fetch(pv.url + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + pv.key, 'content-type': 'application/json' }, body: body(model), signal: AbortSignal.timeout(25000) });
   let r = await go(pv.model);
   let ids: string[] = [];
-  if ((r.status === 404 || r.status === 400) && pv.name === 'groq') {
+  if ((r.status === 404 || r.status === 400 || r.status === 429) && pv.name === 'groq') {
     // tên model có thể không có trên tài khoản: hỏi danh sách, thử lần lượt các model chat, ưu tiên loại lớn
     const lr = await fetch(pv.url + '/models', { headers: { Authorization: 'Bearer ' + pv.key } });
     if (lr.ok) {
       ids = ((await lr.json()).data || []).map((m: any) => String(m.id)).filter((id: string) => !/guard|whisper|tts|prompt|embed|safeguard|transcribe|orpheus/i.test(id));
       const score = (id: string) => (/120b|70b|versatile|large|maverick|scout|qwen|gpt-oss|kimi|llama/i.test(id) ? 0 : 1);
-      const order = ids.slice().sort((x, y) => score(x) - score(y));
+      const order = ids.filter((id) => id !== pv.model).sort((x, y) => score(x) - score(y));
       for (const id of order.slice(0, 4)) {
         const rr = await go(id);
-        if (rr.ok || (rr.status !== 404 && rr.status !== 400)) { pv.model = id; r = rr; break; }
+        if (rr.ok || (rr.status !== 404 && rr.status !== 400 && rr.status !== 429)) { pv.model = id; r = rr; break; }
       }
     }
   }
