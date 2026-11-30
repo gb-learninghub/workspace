@@ -1098,6 +1098,8 @@ html body .student-overview-content .g-info .stat>div{padding:0!important;margin
 html body .student-overview-content .g-info .stat>div>b,html body .student-overview-content .g-info .stat>div>.l-short{flex:none;width:auto;max-width:none}
 html body .student-overview-content{grid-template-rows:auto 236px 244px!important}
 html body .student-overview-top{height:auto!important;grid-template-rows:auto!important;align-items:stretch!important}
+html body .student-overview-top{grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr) minmax(0,1.05fr)!important;gap:14px!important}
+html body .student-overview-top .g-info .stat-grid{gap:14px!important}
 html body .student-overview-top .g-profile,html body .student-overview-top .g-hero{height:auto!important;min-height:0!important}
 html body .student-overview-top .g-profile .profile-avatar{min-height:0!important}
 html body .student-overview-top .g-info .stat-grid{grid-template-rows:minmax(0,1fr)!important;height:100%!important;align-self:stretch}
