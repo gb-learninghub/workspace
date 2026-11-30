@@ -1022,3 +1022,30 @@ html body .student-overview-top .g-info .stat-grid,html body .student-overview-h
 html body .student-overview-top .g-info .stat-grid>.stat:last-child{grid-column:1/-1}
 .student-overview-top .g-info .stat-grid{grid-template-rows:none!important;grid-auto-rows:minmax(78px,1fr)}
 html body .student-overview-top>.g-info,html body .student-overview-highlight>.g-info{height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* ==== mobile-focus: Tổng quan học sinh gọn trên điện thoại, việc cần làm lên đầu ==== */
+@media(max-width:640px){
+html body .student-overview-content{display:flex!important;flex-direction:column;gap:12px!important;grid-template-rows:none!important}
+html body .student-overview-content>.student-overview-top,html body .student-overview-content>.student-overview-highlight,html body .student-overview-content>.student-main-section{display:contents!important}
+html body .student-overview-content .g-profile{order:0}
+html body .student-overview-content .g-hero{order:1}
+html body .student-overview-content .student-week-materials{order:2}
+html body .student-overview-content .g-info{order:3}
+html body .student-overview-content .g-prog{order:4}
+html body .student-overview-content .g-tuition{order:5}
+html body .student-overview-content .g-week-sched{order:6}
+html body .student-overview-content .g-hero,html body .student-overview-content .g-tuition,html body .student-overview-content .g-prog,html body .student-overview-content .g-week-sched{height:auto!important;min-height:0!important;max-height:none!important}
+html body .student-overview-content .g-info{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:10px!important}
+html body .student-overview-view .student-materials{gap:8px;grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important}
+html body .student-overview-content .student-week-materials{height:auto!important}
+html body.student-dashboard-view .student-overview-view .student-materials>.student-week-only{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+html body .student-overview-view .student-week-only-body{overflow:visible;max-height:none;padding-right:0;margin-top:8px}
+html body .student-overview-content .g-info .stat-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:6px}
+html body .student-overview-content .g-info .stat-grid>.stat:nth-child(-n+3){grid-column:span 2!important}
+html body .student-overview-content .g-info .stat-grid>.stat:nth-child(n+4){grid-column:span 3!important}
+html body .student-overview-content .g-info .stat{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:0!important;padding:8px 6px!important}
+html body .student-overview-content .g-info .stat svg{display:none}
+html body .student-overview-content .g-info .stat b{font-size:1.125rem}
+html body .student-overview-content .g-info .stat span{display:block;font-size:.75rem;line-height:1.25!important;white-space:normal!important;text-align:left;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
+html body .student-overview-content .g-info .stat>div{min-width:0;width:100%;text-align:left}
+}
