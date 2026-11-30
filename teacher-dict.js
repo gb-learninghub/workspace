@@ -34,7 +34,7 @@
     '.td-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}.td-ck input{width:18px;height:18px}.td-hint{color:#92400E;font-size:.8125rem;min-height:0}.td-hint:empty{display:none}.td-sm{margin-top:4px}.td-sm h3{font-size:.8125rem;font-weight:800;margin:0 0 6px}.td-sr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#F6F7F9;border-radius:14px;margin-bottom:6px}.td-sr .td-acts{justify-content:flex-start}' +
     '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
-  var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false };
+  var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '' };
 
   function css() { V.uiCss(); if (document.getElementById('td-css')) return; var st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); }
   function icons() { if (w.lucide) w.lucide.createIcons(); }
@@ -75,6 +75,8 @@
     return S.bank.filter(function (b) {
       if (S.f === 'empty' && suggested(b)) return false;
       if (S.f === 'own' && !groups(b).length) return false;
+      if (S.kind === 'phrase' && b.kind === 'word') return false;
+      if (S.kind === 'word' && b.kind !== 'word') return false;
       if (!V.match(b, S.pos, S.topic, posOf, topicOf)) return false;
       return !q || key(b.word).indexOf(q) > -1 || key(b.meaning_vi).indexOf(q) > -1 || key(b.topic).indexOf(q) > -1 || groups(b).some(function (g) { return key(g.text).indexOf(q) > -1; });
     });
@@ -104,7 +106,8 @@
     var fo = V.filterOpts(S.bank, posOf, topicOf);
     if (!fo.has('pos', S.pos)) S.pos = '';
     if (!fo.has('topic', S.topic)) S.topic = '';
-    chips.innerHTML = V.select('data-td-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, S.pos) + V.select('data-td-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, S.topic) + chipHtml;
+    var nPh = S.bank.filter(function (b) { return b.kind !== 'word'; }).length;
+    chips.innerHTML = V.select('data-td-sel="kind" aria-label="Lọc từ đơn hoặc cụm từ"', 'Mục', [['', 'Tất cả', S.bank.length], ['word', 'Từ đơn', S.bank.length - nPh], ['phrase', 'Cụm từ', nPh]], S.kind) + V.select('data-td-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, S.pos) + V.select('data-td-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, S.topic) + chipHtml;
     addBox.innerHTML = '';
     var L = view();
     var half = Math.ceil(L.length / 2);

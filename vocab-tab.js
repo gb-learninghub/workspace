@@ -50,7 +50,7 @@
   function mount(root, o) {
     if (!root) return;
     injectCss();
-    var st = ST[o.code] || (ST[o.code] = { items: null, q: '', f: 'all', pos: '', topic: '', sort: 'new', group: 'week', hide: 'off', reveal: {}, pop: null, edit: null, panel: null, busy: false, msg: '' });
+    var st = ST[o.code] || (ST[o.code] = { items: null, q: '', f: 'all', pos: '', topic: '', kind: '', sort: 'new', group: 'week', hide: 'off', reveal: {}, pop: null, edit: null, panel: null, busy: false, msg: '' });
     var api = V.api(o.c, o.code), hintTimer = null, flipping = false;
 
     root.innerHTML = '<div class="vnb"><div class="vnb-bar"></div><div class="vnb-pn-wrap"></div><div class="vnb-list"></div></div>';
@@ -64,6 +64,8 @@
         if (st.f === 'no' && x.learned) return false;
         if (st.f === 'yes' && !x.learned) return false;
         if (st.f === 'wait' && x.bank_meaning) return false; /* chờ nghĩa = giáo viên chưa có nghĩa đề xuất (nghĩa em tự gõ không tính) */
+        if (st.kind === 'phrase' && (x.kind || 'word') === 'word') return false;
+        if (st.kind === 'word' && (x.kind || 'word') !== 'word') return false;
         if (!V.match(x, st.pos, st.topic, posOf, topicOf)) return false;
         return !q || V.key(x.word).indexOf(q) > -1 || V.key(x.meaning || '').indexOf(q) > -1 || V.key(x.topic || '').indexOf(q) > -1;
       });
@@ -85,7 +87,10 @@
       var fo = V.filterOpts(it, posOf, topicOf);
       if (!fo.has('pos', st.pos)) st.pos = '';
       if (!fo.has('topic', st.topic)) st.topic = '';
-      var drops = V.select('data-vnb-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, st.pos) + V.select('data-vnb-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, st.topic);
+      var nPh = n(function (x) { return (x.kind || 'word') !== 'word'; });
+      if (!nPh) st.kind = '';
+      var kindDrop = nPh ? V.select('data-vnb-sel="kind" aria-label="Lọc từ đơn hoặc cụm từ"', 'Mục', [['', 'Tất cả', it.length], ['word', 'Từ đơn', it.length - nPh], ['phrase', 'Cụm từ', nPh]], st.kind) : '';
+      var drops = kindDrop + V.select('data-vnb-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, st.pos) + V.select('data-vnb-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, st.topic);
       var hideIcon = st.hide === 'off' ? 'eye' : st.hide === 'meaning' ? 'eye-off' : 'languages';
       var focus = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-vnb-q]');
       bar.innerHTML = '<div class="vnb-tb"><label class="vnb-search"><i data-lucide="search"></i><input type="search" data-vnb-q placeholder="Tìm từ hoặc nghĩa" value="' + esc(st.q) + '" aria-label="Tìm từ"></label>' +
@@ -157,7 +162,7 @@
     function steps() { return spread() ? Math.ceil(st.pages.length / 2) : st.pages.length; }
     function drawBook(L) {
       L = L || view();
-      var sig = [st.f, st.pos, st.topic, st.q, st.sort, st.group, perPage(), spread()].join('|');
+      var sig = [st.f, st.pos, st.topic, st.kind, st.q, st.sort, st.group, perPage(), spread()].join('|');
       if (st._sig !== sig) { st._sig = sig; st.page = 0; }
       st.pages = paginate(L);
       var n = steps(); st.page = Math.max(0, Math.min(st.page || 0, n - 1));
