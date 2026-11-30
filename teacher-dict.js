@@ -11,6 +11,9 @@
   var toast = function (m) { if (w.LMS && LMS.toast) LMS.toast(m); };
   var V = w.GBVocab;
   var COLS = 'id,word,pos,kind,ipa,meaning_vi,meaning_status,definition_en,example,note,word_forms,topic,level,updated_at';
+  /* Danh sách chỉ tải cột nhẹ (từ, loại từ, nghĩa, chủ đề...). Phiên âm, định nghĩa, ví dụ, ghi chú chỉ tải khi mở từ (ensureFull). */
+  var LIGHT = 'id,word,pos,kind,meaning_vi,meaning_status,word_forms,topic,level';
+  var HEAVY = 'id,ipa,definition_en,example,note,updated_at';
 
   var CSS = '.td{color:var(--t-ink,#1B1D22)}.td *{box-sizing:border-box}.td button{font:inherit;cursor:pointer}' +
     '.td-main{display:flex;flex-direction:column;min-height:0}.td-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex:none}.td-head{display:flex;align-items:center;gap:8px;flex:none;margin:0}.td-head h2{margin:0!important;font-size:1rem!important;white-space:nowrap}' +
@@ -53,11 +56,27 @@
     }
     return next();
   }
+  function mergeHeavy(b, h) { Object.keys(h).forEach(function (k) { b[k] = h[k]; }); b._full = true; }
+  /* Tải đủ cột nặng của một từ trước khi xem chi tiết hoặc sửa, để lúc lưu không ghi đè nhầm ô chưa tải */
+  function ensureFull(id) {
+    var b = S.bank.filter(function (x) { return x.id === id; })[0];
+    if (!b || b._full) return Promise.resolve(b);
+    return S.c.from('vocab_bank').select(HEAVY).eq('id', id).single().then(function (r) { if (r.error) throw r.error; mergeHeavy(b, r.data); return b; });
+  }
+  /* Nhập file cần so với ô đã có, nên tải đủ cột nặng của cả kho một lần */
+  function ensureAllFull() {
+    if (S.bank.every(function (b) { return b._full; })) return Promise.resolve();
+    return fetchAll('vocab_bank', HEAVY).then(function (r) {
+      if (r.error) throw r.error;
+      var by = {}; (r.data || []).forEach(function (h) { by[h.id] = h; });
+      S.bank.forEach(function (b) { if (by[b.id]) mergeHeavy(b, by[b.id]); });
+    });
+  }
   function load() {
     S.loading = true; S.err = ''; draw();
     var c = S.c;
     return Promise.all([
-      fetchAll('vocab_bank', COLS),
+      fetchAll('vocab_bank', LIGHT),
       fetchAll('vocab_student', 'id,bank_id,student_id,own_meaning'),
       fetchAll('students', 'id,student_name,class_id'),
       c.from('classes').select('id,class_code,class_name').limit(500)
@@ -265,6 +284,7 @@
   function updateBank(id, patch) {
     return S.c.from('vocab_bank').update(patch).eq('id', id).select(COLS).single().then(function (r) {
       if (r.error) throw r.error;
+      r.data._full = true;
       S.bank = S.bank.map(function (b) { return b.id === id ? r.data : b; });
     });
   }
@@ -290,8 +310,8 @@
     else if (a === 'imp-go') { doImport(b); }
     else if (a === 'add') { S.adding = true; S.open = null; S.editing = false; draw(); var wi = document.querySelector('.vm [data-ed="new"] [data-in="word"]'); if (wi) wi.focus(); }
     else if (a === 'add-cancel') { S.adding = false; draw(); }
-    else if (a === 'open') { S.open = id; S.editing = false; draw(); }
-    else if (a === 'edit') { S.editing = true; draw(); var fi = document.querySelector('.vm [data-in="ipa"]'); if (fi) fi.focus(); }
+    else if (a === 'open') { S.open = id; S.editing = false; draw(); ensureFull(id).then(function () { if (S.open === id && !S.editing) draw(); }).catch(function (er) { toast(errMsg(er)); }); }
+    else if (a === 'edit') { ensureFull(id).then(function () { S.editing = true; draw(); var fi = document.querySelector('.vm [data-in="ipa"]'); if (fi) fi.focus(); }).catch(function (er) { toast(errMsg(er)); }); }
     else if (a === 'close') { S.editing = false; draw(); }
     else if (a === 'save') {
       var v = vals(ed); if (!v.word) { setErr(ed, 'Từ không được để trống.'); return; } if (v.word.length > 80) { setErr(ed, 'Từ quá dài.'); return; }
@@ -307,7 +327,7 @@
       busy(b, true, 'Đang thêm...');
       S.c.from('vocab_bank').insert(row).select(COLS).single().then(function (r) {
         if (r.error) throw r.error;
-        S.bank.push(r.data); S.bank.sort(function (x, y) { return key(x.word) < key(y.word) ? -1 : key(x.word) > key(y.word) ? 1 : 0; });
+        r.data._full = true; S.bank.push(r.data); S.bank.sort(function (x, y) { return key(x.word) < key(y.word) ? -1 : key(x.word) > key(y.word) ? 1 : 0; });
         S.adding = false; S.open = r.data.id; S.editing = false; S.q = ''; var qi = S.root.querySelector('[data-td-q]'); if (qi) qi.value = '';
         toast('Đã thêm "' + r.data.word + '" vào từ điển.'); draw();
         var row2 = S.root.querySelector('.td-row[data-id="' + r.data.id + '"]'); if (row2) row2.scrollIntoView({ block: 'center' });
@@ -449,8 +469,10 @@
     if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
-      S.imp = impPlan(rd.result);
-      V.modal(impHtml(S.imp), { form: true, onClick: onClick, onClose: function () { S.imp = null; } });
+      ensureAllFull().then(function () {
+        S.imp = impPlan(rd.result);
+        V.modal(impHtml(S.imp), { form: true, onClick: onClick, onClose: function () { S.imp = null; } });
+      }).catch(function (er) { toast(errMsg(er)); });
     };
     rd.onerror = function () { S.imp = { err: 'Không đọc được file.', news: [], dups: [], bad: [] }; V.modal(impHtml(S.imp), { onClick: onClick }); };
     rd.readAsText(f, 'utf-8');
