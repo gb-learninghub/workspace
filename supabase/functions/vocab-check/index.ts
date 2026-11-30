@@ -83,13 +83,19 @@ async function askAI(rows: Row[], key: string): Promise<Record<number, any>> {
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(items) }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0 },
   });
-  const call = () => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
-    method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: payload,
-  });
+  // mỗi lời gọi tối đa 50 giây (Supabase cắt cả hàm ở khoảng 150 giây); quá hạn coi như lỗi và đổi model
+  const t0 = Date.now();
+  const call = async (): Promise<Response> => {
+    try {
+      return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
+        method: 'POST', headers: { 'x-goog-api-key': key, 'content-type': 'application/json' }, body: payload, signal: AbortSignal.timeout(50000),
+      });
+    } catch (_e) { return new Response('timeout', { status: 504 }); }
+  };
   let r = await call();
   // 503 = model đang quá tải tạm thời: chờ rồi thử lại cùng model trước
-  for (let i = 0; i < 2 && r.status === 503; i++) { await new Promise((ok) => setTimeout(ok, 4000)); r = await call(); }
-  for (let i = 0; i < 6 && [404, 429, 503].includes(r.status) && !FIXED; i++) {
+  for (let i = 0; i < 1 && r.status === 503 && Date.now() - t0 < 60000; i++) { await new Promise((ok) => setTimeout(ok, 3000)); r = await call(); }
+  for (let i = 0; i < 6 && [404, 429, 503, 504].includes(r.status) && !FIXED && Date.now() - t0 < 85000; i++) {
     await loadCands(key);
     const bad = MODEL; BAD.add(bad);
     const next = CANDS.find((n) => !BAD.has(n));
