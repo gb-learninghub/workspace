@@ -1237,7 +1237,8 @@ body.wk-open .wk-drawer{transform:none;visibility:visible;transition:transform .
 #sw-att.hidden{display:none}
 @media(max-width:640px){.sw-box{left:16px;right:16px;bottom:72px;width:auto}}
 /* Danh sách buổi chưa cập nhật: mặc định gọn một dòng, bấm để mở */
-.sw-fold:not(.is-open)>.sw-row,.sw-fold:not(.is-open)>p,.sw-fold:not(.is-open)>.sw-btns{display:none}
+.sw-fold:not(.is-open)>.sw-list,.sw-fold:not(.is-open)>p,.sw-fold:not(.is-open)>.sw-btns{display:none}
+.sw-list{max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sw-fold{padding-top:2px;padding-bottom:2px}
 .sw-fold.is-open{padding-bottom:14px}
 .sw-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:.9375rem;font-weight:800;color:#1B1D22;text-align:left;cursor:pointer}
