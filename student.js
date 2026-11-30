@@ -93,11 +93,11 @@
       };
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
-          <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div><b>${doneUp}</b><span>Buổi đã học</span></div></button>
-          <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div><b>${absentUp}</b><span>Buổi vắng</span></div></button>
-          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}${monthTotal ? '/' + monthTotal : ''}</b><span>Buổi tháng này</span></div></button>
-          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div><b>${owedUp}</b><span>Buổi nợ</span></div></button>
-          <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div><b>${asgDone}/${asgAll.length}</b><span>Bài đã làm</span></div></button>
+          <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div><b>${doneUp}</b><span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
+          <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div><b>${absentUp}</b><span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div><b>${monthList.length}${monthTotal ? '/' + monthTotal : ''}</b><span class="l-full">Buổi tháng này</span><span class="l-short" aria-hidden="true">Tháng này</span></div></button>
+          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div><b>${owedUp}</b><span class="l-full">Buổi nợ</span><span class="l-short" aria-hidden="true">Nợ</span></div></button>
+          <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div><b>${asgDone}/${asgAll.length}</b><span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
         </div></section>`;
 
       const [calYear, calMonth] = S.calendarMonth.split('-').map(Number), monthKey = S.calendarMonth;
