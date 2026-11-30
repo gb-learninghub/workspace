@@ -32,9 +32,10 @@
     '.td-pp button.on{background:#16181D;color:#fff;box-shadow:none}' +
     '.td-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #E4E6EA;background:#fff;color:#1B1D22;font-weight:700}.td-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.td-btn.sm{min-height:36px;padding:0 12px;font-size:.8125rem}.td-btn.del{color:#be123c}.td-btn:disabled{opacity:.5;cursor:default}' +
     '.td-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}.td-ck input{width:18px;height:18px}.td-hint{color:#92400E;font-size:.8125rem;min-height:0}.td-hint:empty{display:none}.td-sm{margin-top:4px}.td-sm h3{font-size:.8125rem;font-weight:800;margin:0 0 6px}.td-sr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#F6F7F9;border-radius:14px;margin-bottom:6px}.td-sr .td-acts{justify-content:flex-start}' +
-    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
+    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 6px}.td-pager .td-btn{min-height:44px;min-width:44px}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569;min-width:150px;text-align:center}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
-  var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az' };
+  var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az', page: 0, sig: '' };
+  var PER = 40; /* số từ mỗi trang */
 
   function css() { V.uiCss(); if (document.getElementById('td-css')) return; var st = document.createElement('style'); st.id = 'td-css'; st.textContent = CSS; document.head.appendChild(st); }
   function icons() { if (w.lucide) w.lucide.createIcons(); }
@@ -99,7 +100,7 @@
       r.innerHTML = '<div class="td"><div class="td-head"><h2><i data-lucide="book-a"></i>Từ điển chung</h2><span class="td-b" data-td-count></span></div>' +
         '<div class="td-tb"><label class="td-search"><i data-lucide="search"></i><input type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ hoặc nghĩa" data-td-q autocomplete="off" spellcheck="false"></label>' +
         '<button type="button" class="td-btn" data-td="add"><i data-lucide="plus"></i><span>Thêm từ</span></button><button type="button" class="td-btn" data-td="imp-pick"><i data-lucide="upload"></i><span>Nhập file</span></button><input type="file" accept=".csv,text/csv,text/plain" hidden data-td-file><button type="button" class="td-btn" data-td="check" title="Điền các ô còn trống bằng AI (không ghi đè ô đã có)"><i data-lucide="scan-search"></i><span>Check</span></button><button type="button" class="td-btn td-ic" data-td="reload" aria-label="Tải lại" title="Tải lại"><i data-lucide="rotate-cw"></i></button></div>' +
-        '<div data-td-add></div><div class="vf td-fr" data-td-drops></div><div class="td-list" data-td-list></div></div>';
+        '<div data-td-add></div><div class="vf td-fr" data-td-drops></div><div class="td-list" data-td-list></div><div class="td-pager" data-td-pager></div></div>';
       r.querySelector('[data-td-q]').value = S.q;
       icons();
     }
@@ -119,10 +120,20 @@
     chips.innerHTML = sortDrop + V.select('data-td-sel="kind" aria-label="Lọc từ đơn hoặc cụm từ"', 'Mục', [['', 'Tất cả', S.bank.length], ['word', 'Từ đơn', S.bank.length - nPh], ['phrase', 'Cụm từ', nPh]], S.kind) + V.select('data-td-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, S.pos) + V.select('data-td-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, S.topic) + chipHtml;
     addBox.innerHTML = '';
     var L = view();
-    var half = Math.ceil(L.length / 2);
-    list.className = 'td-list' + (L.length ? ' ve-2c' : '');
+    /* đổi bộ lọc, tìm kiếm hoặc cách sắp xếp thì về trang đầu */
+    var sig = [S.f, S.pos, S.topic, S.kind, S.sort, S.q].join('|');
+    if (sig !== S.sig) { S.sig = sig; S.page = 0; }
+    var pages = Math.max(1, Math.ceil(L.length / PER));
+    S.page = Math.max(0, Math.min(S.page, pages - 1));
+    var P = L.slice(S.page * PER, S.page * PER + PER);
+    var half = Math.ceil(P.length / 2);
+    list.className = 'td-list' + (P.length ? ' ve-2c' : '');
     syncPop();
-    list.innerHTML = L.length ? '<div class="ve-col">' + L.slice(0, half).map(rowHtml).join('') + '</div><div class="ve-col">' + L.slice(half).map(rowHtml).join('') + '</div>' : '<div class="td-none">Không có từ nào.</div>';
+    list.innerHTML = P.length ? '<div class="ve-col">' + P.slice(0, half).map(rowHtml).join('') + '</div><div class="ve-col">' + P.slice(half).map(rowHtml).join('') + '</div>' : '<div class="td-none">Không có từ nào.</div>';
+    var pg = r.querySelector('[data-td-pager]');
+    if (pg) pg.innerHTML = pages > 1 ? '<button type="button" class="td-btn" data-td="pg" data-d="-1"' + (S.page === 0 ? ' disabled' : '') + ' aria-label="Trang trước"><i data-lucide="chevron-left"></i><span>Trước</span></button>' +
+      '<span class="td-pg">Trang ' + (S.page + 1) + ' / ' + pages + ' (' + L.length + ' từ)</span>' +
+      '<button type="button" class="td-btn" data-td="pg" data-d="1"' + (S.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau"><span>Sau</span><i data-lucide="chevron-right"></i></button>' : '';
     icons();
   }
 
@@ -224,6 +235,7 @@
       ed.querySelectorAll('[data-td="pos"]').forEach(function (x) { var o = x.dataset.p === pv.value; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o); });
     }
     else if (a === 'reload') { load(); }
+    else if (a === 'pg') { S.page += Number(b.dataset.d) || 0; draw(); var tl = S.root.querySelector('.td-head'); if (tl && tl.scrollIntoView) tl.scrollIntoView({ block: 'start' }); }
     else if (a === 'check') { doCheck(b); }
     else if (a === 'approve') {
       busy(b, true, 'Đang duyệt...');
