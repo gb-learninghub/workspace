@@ -1979,11 +1979,13 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         const err = d.querySelector('#sw-err'), box = d.querySelector('#sw-att'), save = d.querySelector('#sw-save');
         const SEGC = { planned: 'on-none', done: 'on-ok', makeup: 'on-bu', cancel: 'on-no', cancel_free: 'on-no' };
         const seg = d.querySelector('#sw-st');
+        let markAll = null;
         if (seg) seg.addEventListener('click', e => {
           const b = e.target.closest('[data-v]'); if (!b) return;
           status = b.dataset.v;
           seg.querySelectorAll('button').forEach(x => { x.className = x === b ? SEGC[status] : ''; });
           box.classList.toggle('hidden', status === 'cancel' || status === 'cancel_free');
+          if (status === 'done' && markAll) markAll();
         });
         const [sr, ar] = await Promise.all([
           st.c.from('students').select('id,student_name').eq('class_id', s.class_id).eq('is_active', true).order('student_name'),
@@ -2002,6 +2004,14 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
           val[g.dataset.stu] = b.dataset.v;
           g.querySelectorAll('button').forEach(x => { x.className = x === b ? AC[b.dataset.v] : ''; });
         });
+        markAll = () => {
+          stu.forEach(u => {
+            if (val[u.id] !== 'none') return;
+            val[u.id] = 'present';
+            const g = box.querySelector('[data-stu="' + u.id + '"]'); if (!g) return;
+            g.querySelectorAll('button').forEach(x => { x.className = x.dataset.v === 'present' ? AC.present : ''; });
+          });
+        };
         save.onclick = async () => {
           save.disabled = true; err.textContent = '';
           try {
