@@ -1030,7 +1030,7 @@ html body .student-overview-content>.student-overview-top,html body .student-ove
 html body .student-overview-content .g-profile{order:0}
 html body .student-overview-content .g-hero{order:1}
 html body .student-overview-content .student-week-materials{order:2}
-html body .student-overview-content .g-info{order:3}
+html body .student-overview-content .g-info{order:0}
 html body .student-overview-content .g-prog{order:4}
 html body .student-overview-content .g-tuition{order:5}
 html body .student-overview-content .g-week-sched{order:6}
