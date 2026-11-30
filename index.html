@@ -587,11 +587,24 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         st.counts = {}; st.roster = {}; st.rosterIds = {}; st.activeStudentCount = (s.data || []).length; st.unassignedCount = 0;
         (s.data || []).forEach(r => { if (r.class_id) { st.counts[r.class_id] = (st.counts[r.class_id] || 0) + 1; (st.roster[r.class_id] = st.roster[r.class_id] || []).push(r.student_name || '');; (st.rosterIds[r.class_id] = st.rosterIds[r.class_id] || []).push({ id: r.id, name: r.student_name || '' }); } else st.unassignedCount += 1; });
       }
+      function openStuEdit(id) {
+        closeDlgs();
+        const f = document.createElement('iframe');
+        f.src = 'student-list.html?embed=1&edit=' + encodeURIComponent(id); f.title = 'Sửa học viên'; f.setAttribute('allowtransparency', 'true');
+        f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:90;color-scheme:normal';
+        const done = async e => {
+          if (e.origin !== location.origin || !e.data || e.data.gbEditStudent !== 'closed') return;
+          window.removeEventListener('message', done); f.remove();
+          try { await loadClasses(); await refresh(); } catch (_) { /* bỏ qua */ }
+        };
+        window.addEventListener('message', done); document.body.appendChild(f);
+      }
+      document.addEventListener('click', e => { const b = e.target.closest('[data-edit-stu]'); if (b) openStuEdit(b.dataset.editStu); });
       function openRoster(id) {
         const c = st.classes.find(x => x.id === Number(id)); if (!c) return;
         const names = (st.rosterIds[c.id] || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'vi'));
         $('dr-title').textContent = c.class_code + ' · ' + names.length + ' học viên';
-        $('dr-list').innerHTML = names.length ? names.map(n => '<li><span style="display:flex;align-items:center;justify-content:space-between;gap:12px">' + esc(n.name) + '<a class="btn-soft" style="width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none" href="student-list.html?edit=' + n.id + '" title="Sửa học viên" aria-label="Sửa học viên ' + esc(n.name) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></a></span></li>').join('') : '<li class="text-slate-400" style="list-style:none">Chưa có học viên.</li>';
+        $('dr-list').innerHTML = names.length ? names.map(n => '<li><span style="display:flex;align-items:center;justify-content:space-between;gap:12px">' + esc(n.name) + '<button type="button" class="btn-soft" data-edit-stu="' + n.id + '" style="width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none" title="Sửa học viên" aria-label="Sửa học viên ' + esc(n.name) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></button></span></li>').join('') : '<li class="text-slate-400" style="list-style:none">Chưa có học viên.</li>';
         openDlg('dlg-roster');
       }
       document.addEventListener('click', e => { const a = e.target.closest('[data-quick-att]'); if (!a) return; e.preventDefault(); if (st.c && window.LMSAtt) LMSAtt.open({ c: st.c, classes: st.classes }); });

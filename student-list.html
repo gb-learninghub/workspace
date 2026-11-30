@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Student List | Học viên</title>
@@ -17,6 +18,9 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=4">
   <script src="lms.js?v=7"></script><script src="lms-tiles.js?v=3"></script>
   <style>
+    html.embed,html.embed body{background:transparent!important}
+    html.embed body>*{visibility:hidden}
+    html.embed #editor,html.embed #editor *{visibility:visible}
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
     .edlg-card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto}
@@ -546,7 +550,12 @@
           await load();
           render();
           const ed = new URLSearchParams(location.search).get('edit');
-          if (ed) { history.replaceState(null, '', location.pathname); edit(Number(ed)); }
+          if (ed) {
+            const emb = document.documentElement.classList.contains('embed');
+            if (!emb) history.replaceState(null, '', location.pathname);
+            edit(Number(ed));
+            if (emb && window.parent !== window) new MutationObserver(() => { if ($('editor').hidden) parent.postMessage({ gbEditStudent: 'closed' }, location.origin); }).observe($('editor'), { attributes: true, attributeFilter: ['hidden'] });
+          }
         } catch (e) {
           $('rows').innerHTML = `<tr><td colspan="6" class="py-6 px-2 text-center text-rose-700 text-sm">${esc(LMS.friendlyError(e))}</td></tr>`;
         }
