@@ -97,11 +97,23 @@
   function topicCounts() { var tc = {}, no = 0; S.bank.forEach(function (b) { var t = norm(b.topic); if (t) tc[t] = (tc[t] || 0) + 1; else no++; }); return { tc: tc, no: no, list: Object.keys(tc).sort(function (a, b) { return key(a) < key(b) ? -1 : 1; }) }; }
   /* Khung cố định theo chiều cao màn hình; số từ mỗi trang tính theo chỗ còn lại để không phải cuộn */
   var FITN = 0, rsT = null;
+  /* Chỗ phải chừa dưới khung: lề, viền và khoảng đệm đáy của các khung bao ngoài (kể cả phần chừa cho thanh menu ở đáy iPad),
+     và mép của khung bao có overflow bị cắt. Cộng lại để cả trang vừa màn hình, không bị cuộn. */
+  function spare(td) {
+    var cs, sp = 14, clip = Infinity, el = td.parentElement;
+    while (el && el !== document.documentElement) {
+      cs = w.getComputedStyle(el);
+      sp += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.marginBottom) || 0);
+      if (el !== document.body && cs.overflowY !== 'visible') clip = Math.min(clip, el.getBoundingClientRect().bottom - (parseFloat(cs.paddingBottom) || 0) - 12);
+      el = el.parentElement;
+    }
+    return Math.max(sp, isFinite(clip) ? w.innerHeight - clip : 0);
+  }
   function fit() {
     for (var n = 0; n < 3; n++) {
       var td = S.root && S.root.querySelector('.td-main'); if (!td) return;
       var top = Math.max(td.getBoundingClientRect().top, 0);
-      td.style.height = Math.max(320, w.innerHeight - top - 12) + 'px';
+      td.style.height = Math.max(320, w.innerHeight - top - spare(td)) + 'px';
       var list = td.querySelector('[data-td-list]'), rows = list ? list.querySelectorAll('.td-row') : [];
       if (!rows.length) return;
       var tot = 0; Array.prototype.forEach.call(rows, function (x) { tot += x.offsetHeight; });
