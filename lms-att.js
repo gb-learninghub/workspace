@@ -43,7 +43,7 @@
 #lms-att .att-btn.on{background:#16181D;border-color:#16181D;color:#fff}\
 #lms-att .att-btn.ic{width:40px;padding:0;justify-content:center}\
 #lms-att .att-btn:disabled{opacity:.5;cursor:default}\
-#lms-att .att-sel{padding-right:28px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23778597\' stroke-width=\'3\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}\
+#lms-att .att-sel{appearance:none;-webkit-appearance:none;}\
 #lms-att .att-wk{min-width:110px;text-align:center;font-weight:800;font-size:.875rem;line-height:1.15}#lms-att .att-wk small{display:block;color:#778597;font-weight:600;font-size:.75rem}\
 #lms-att .att-wrap{flex:1;min-height:0;overflow-x:auto;display:flex;flex-direction:column}\
 #lms-att .att-table{flex:1;min-height:0;min-width:760px;display:flex;flex-direction:column}\

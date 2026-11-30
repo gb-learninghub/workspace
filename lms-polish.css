@@ -552,7 +552,7 @@ body.classes-page .classes-table-scroll td:nth-child(2) .class-roster-trigger{ma
 @media(max-width:640px){
 #view-lib .lib-actions>#lib-tabs .ptab:not([data-ptab=""]){display:none!important}
 #view-lib .lib-actions>#lib-tabs{overflow:visible!important;gap:6px!important}
-#view-lib #lib-psel{display:block;flex:0 1 auto;min-width:0;max-width:140px;height:40px;border:1px solid #E4E6EA;border-radius:999px;background:#fff;color:#475569;font-weight:700;font-size:.8125rem;padding:0 10px;appearance:auto}
+#view-lib #lib-psel{display:block;flex:0 1 auto;min-width:0;max-width:140px;height:40px;border:1px solid #E4E6EA;border-radius:999px;background:#fff;color:#475569;font-weight:700;font-size:.8125rem;padding:0 10px;appearance:none;-webkit-appearance:none}
 #view-lib #lib-psel[data-on="1"]{background:#16181D;color:#fff;border-color:#16181D}
 #m-weekbar{background:transparent!important;border:0!important;box-shadow:none!important}
 #m-weekbar .week-current,#m-weekbar .week-navigation,#m-weekbar .icon-btn,#m-weekbar .week-current-btn{background:transparent!important;border:0!important;box-shadow:none!important}
