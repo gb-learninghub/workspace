@@ -1062,7 +1062,8 @@ html body .student-overview-content .g-info .stat span{display:block;font-size:.
 html body .student-overview-content .g-info .stat .l-full,html body .student-overview-content .g-info .stat .n-raw{display:none!important}
 html body .student-overview-content .g-info .stat .n-pad{display:inline!important;font-variant-numeric:tabular-nums;font-size:inherit!important;color:inherit!important;font-weight:inherit!important;line-height:inherit!important;white-space:nowrap!important;overflow-wrap:normal!important}
 html body .student-overview-content .g-info .stat .l-short{letter-spacing:-.02em;white-space:nowrap!important}
-html body .student-overview-content .g-info .stat>div{min-width:0;width:100%;text-align:center}
+html body .student-overview-content .g-info .stat>div{padding:0!important;margin:0!important;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+html body .student-overview-content .g-info .stat>div>b,html body .student-overview-content .g-info .stat>div>.l-short{flex:none;width:auto;max-width:none}
 }
 
 .g-info .stat .l-short{display:none}
