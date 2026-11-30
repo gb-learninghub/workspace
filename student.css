@@ -1069,3 +1069,37 @@ html body .student-overview-content .g-info .stat>div>b,html body .student-overv
 .g-info .stat .l-short{display:none}
 
 .g-info .stat .n-pad{display:none}
+
+/* ==== desktop-row5: 5 ô thống kê một hàng ngang, khối trên cùng gọn trên máy tính (>=1360px, đủ rộng cho 5 ô) ==== */
+@media(min-width:1360px){
+html body .student-overview-content .g-info .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:8px}
+html body .student-overview-content .g-info .stat-grid>.stat{grid-column:auto!important}
+html body .student-overview-content .g-info .stat{flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0!important;padding:12px 4px!important;border-radius:14px!important;text-align:center}
+html body .student-overview-content .g-info .stat svg{display:none}
+html body .student-overview-content .g-info .stat span{color:#4B5563}
+html body .student-overview-content .g-info .stat[data-stat="done"]{background:#E7F5EC;border-color:#CBE8D6}
+html body .student-overview-content .g-info .stat[data-stat="done"] b{color:#1F6B3F}
+html body .student-overview-content .g-info .stat[data-stat="absent"]{background:#FDECEF;border-color:#F8CDD6}
+html body .student-overview-content .g-info .stat[data-stat="absent"] b{color:#B4233C}
+html body .student-overview-content .g-info .stat[data-stat="month"]{background:#FFF3DD;border-color:#F6DFB0}
+html body .student-overview-content .g-info .stat[data-stat="month"] b{color:#8A5A0B}
+html body .student-overview-content .g-info .stat[data-stat="owed"]{background:#FDEBE3;border-color:#F7CDB9}
+html body .student-overview-content .g-info .stat[data-stat="owed"] b{color:#9A3F1D}
+html body .student-overview-content .g-info .stat[data-stat="asg"]{background:#F0EBFD;border-color:#D9CDF8}
+html body .student-overview-content .g-info .stat[data-stat="asg"] b{color:#5B3FB0}
+html body .student-overview-content .g-info .stat.is-zero{background:#F7F8FA;border-color:var(--t-border)}
+html body .student-overview-content .g-info .stat.is-zero b{color:var(--t-ink)}
+html body .student-overview-content .g-info .stat b{font-size:1.25rem;white-space:nowrap;letter-spacing:-.01em}
+html body .student-overview-content .g-info .stat span{display:block;font-size:.75rem;line-height:1.25!important;white-space:normal!important;text-align:center;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
+html body .student-overview-content .g-info .stat .l-full,html body .student-overview-content .g-info .stat .n-raw{display:none!important}
+html body .student-overview-content .g-info .stat .n-pad{display:inline!important;font-variant-numeric:tabular-nums;font-size:inherit!important;color:inherit!important;font-weight:inherit!important;line-height:inherit!important;white-space:nowrap!important;overflow-wrap:normal!important}
+html body .student-overview-content .g-info .stat .l-short{letter-spacing:-.02em;white-space:nowrap!important}
+html body .student-overview-content .g-info .stat>div{padding:0!important;margin:0!important;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+html body .student-overview-content .g-info .stat>div>b,html body .student-overview-content .g-info .stat>div>.l-short{flex:none;width:auto;max-width:none}
+html body .student-overview-content{grid-template-rows:auto 236px 244px!important}
+html body .student-overview-top{height:auto!important;grid-template-rows:auto!important;align-items:stretch!important}
+html body .student-overview-top .g-profile,html body .student-overview-top .g-hero{height:auto!important;min-height:0!important}
+html body .student-overview-top .g-profile .profile-avatar{min-height:0!important}
+html body .student-overview-top .g-info .stat-grid{grid-template-rows:auto!important;height:auto!important;align-self:center}
+html body .student-overview-top .g-info .stat{height:auto!important}
+}
