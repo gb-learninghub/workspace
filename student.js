@@ -192,7 +192,7 @@
       const LOCKDEMO = /[?&#]lockdemo\b/.test(location.href);
       const isLocked = a => a.kind === 'homework' && /writing/i.test((a.skill || '') + ' ' + (a.name || '')) && (a.lesson_done === false || (LOCKDEMO && a.lesson_done == null));
       window.__gbAsg = window.__gbAsg || {};
-      const asgRow = a => {
+      const asgRow = (a, ie) => {
         window.__gbAsg[a.code] = a;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = isLocked(a) || notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
@@ -207,7 +207,7 @@
           : `<a class="icon-btn" href="${esc(href)}" aria-label="${a.attempts ? 'Làm lại' : 'Làm bài'}" title="${a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
         return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name">${esc(a.name)}</div>${dayTag(a.session_dates)}</div>
-          <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
+          <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
       };
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -225,6 +225,16 @@
       const materialWeekIndex = materialWeeks.indexOf(S.materialWeek);
       const overviewWeekToolbar = `<div class="overview-week-controls" role="group" aria-label="Chọn tuần tổng quan"><button type="button" class="icon-btn" data-material-week-step="1" aria-label="Tuần trước" ${materialWeekIndex < 0 || materialWeekIndex >= materialWeeks.length - 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span class="overview-week-label">${weekOption(S.materialWeek)}</span><button type="button" class="icon-btn" data-material-week-step="-1" aria-label="Tuần sau" ${materialWeekIndex <= 0 ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" class="t-thisweek${S.materialWeek === currentMaterialWeek ? ' on' : ''}" data-material-week-current aria-label="Về tuần hiện tại" title="Tuần hiện tại">Tuần này</button></div>`;
       const materialsToolbar = `<div class="week-materials-toolbar"><div class="materials-week-nav" role="group" aria-label="Chọn tuần học liệu"><button type="button" class="icon-btn" data-material-week-step="1" aria-label="Tuần trước" ${materialWeekIndex < 0 || materialWeekIndex >= materialWeeks.length - 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="w-4 h-4"></i></button><div class="materials-week-current"><div class="materials-week-label">${weekOption(S.materialWeek)}</div></div><button type="button" class="icon-btn" data-material-week-step="-1" aria-label="Tuần sau" ${materialWeekIndex <= 0 ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button></div><button type="button" class="materials-week-now" data-material-week-current>Tuần hiện tại</button></div>`;
+      /* IELTS: ghi chú dưới tiêu đề + 3 hàng cố định Reading / Listening / Writing (nhận kỹ năng từ trường skill, đường dẫn hoặc tên bài) */
+      const IE_SK = [['reading', 'Reading', 'book-open'], ['listening', 'Listening', 'headphones'], ['writing', 'Writing', 'pencil']];
+      const skOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const f = IE_SK.find(x => t.includes(x[0])); return f ? f[0] : ''; };
+      const weekBody = (isLesson, assignments, links, emptyHtml) => {
+        const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
+        if (prog !== 'ielts') return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
+        const note = isLesson ? 'Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.';
+        const slots = IE_SK.map(([k, name, icon]) => { const list = assignments.filter(a => skOf(a) === k); return `<div class="skill-slot"><div class="skill-slot-h"><i data-lucide="${icon}"></i>${name}</div>${list.length ? list.map(a => asgRow(a, true)).join('') : '<div class="skill-slot-empty">Chưa có bài</div>'}</div>`; }).join('');
+        return `<p class="week-note">${note}</p>${slots}${assignments.filter(a => !skOf(a)).map(a => asgRow(a, true)).join('')}${linkHtml}`;
+      };
       const byKind = (kind, label, icon, title, ic, empty, allWeeks = false) => {
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
         let content = '';
@@ -246,7 +256,7 @@
         if (allWeeks) {
           const thisWeekRow = materialMap[currentMaterialWeek] || { lessons: [], homeworks: [], lessonAsg: [], homeworkAsg: [] };
           const thisWeekLinks = (thisWeekRow[linkKey] || []).filter(x => x && (x.url || x.title)), thisWeekAssignments = thisWeekRow[asgKey] || [];
-          const thisWeekContent = thisWeekAssignments.length || thisWeekLinks.length ? `${thisWeekAssignments.map(asgRow).join('')}${linksBlock(thisWeekLinks, label, isLesson ? 'presentation' : 'file-check-2')}` : `<p class="student-week-preview-empty">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</p>`;
+          const thisWeekContent = weekBody(isLesson, thisWeekAssignments, thisWeekLinks, `<p class="student-week-preview-empty">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</p>`);
           return `<div class="student-library-page"><section class="card student-week-preview"><div class="student-week-preview-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><span>${weekOption(currentMaterialWeek)}</span></div><div class="student-week-preview-list">${thisWeekContent}</div></section><section class="card ${ic} student-library-card" id="${isLesson ? 'student-lessons' : 'student-homework'}"><h2><i data-lucide="${icon}"></i>Kho ${isLesson ? 'bài học' : 'bài tập'}</h2><div class="student-library-list">${content}</div></section></div>`;
         }
         return `<section class="card ${ic}" id="${isLesson ? 'student-lessons' : 'student-homework'}"><h2><i data-lucide="${icon}"></i>${title}</h2><div class="student-library-list">${content}</div></section>`;
@@ -258,7 +268,7 @@
         const links = (row[isLesson ? 'lessons' : 'homeworks'] || []).filter(x => x && (x.url || x.title)), assignments = row[isLesson ? 'lessonAsg' : 'homeworkAsg'] || [];
         const start = dOf(currentMaterialWeek), end = new Date(start); end.setDate(end.getDate() + 6);
         const weekNo = 1 + Math.round((new Date(start.getFullYear(), start.getMonth(), start.getDate()) - BASE_MONDAY) / (7 * 864e5));
-        const body = assignments.length || links.length ? `${assignments.map(asgRow).join('')}${linksBlock(links, label, isLesson ? 'presentation' : 'file-check-2')}` : `<div class="text-sm text-slate-500">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</div>`;
+        const body = weekBody(isLesson, assignments, links, `<div class="text-sm text-slate-500">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</div>`);
         return `<section class="card ${ic} student-week-only"><div class="student-week-only-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><div class="student-week-only-date"><b>Tuần ${pad(weekNo)}</b><span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span></div></div><div class="student-week-only-body">${body}</div></section>`;
       };
       const matWeekHtml = weekOnlyPreview('lesson', 'Bài học', 'book-open', 'g-mat');
