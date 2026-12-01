@@ -1352,10 +1352,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var ex = h("div", { cls: "ex icx" }), ns = m.g.kind === "multi" ? [m.g.firstq, m.g.firstq + 1, m.g.firstq + 2] : [n];
       ex.appendChild(h("div", null, h("b", { text: "Answer: " }), h("span", { text: icAnswerText(n) })));
       ex.appendChild(h("div", { cls: "icvr", "data-n": String(n) }));
+      if (m.g.kind === "multi") {
+        /* câu chọn nhiều đáp án: mỗi câu một nút Evidence riêng, chỉ tô vùng của câu đó */
+        for (var qi = 0; qi < (m.g.n || 3); qi++) (function (qn) {
+          if (!ELOC[qn]) return; var k2 = String(qn);
+          ex.appendChild(h("button", { cls: "ib bare ice" + (IC.ev[k2] ? " on" : ""), title: IC.ev[k2] ? "Hide evidence " + qn : "Show evidence " + qn, "aria-label": "Evidence " + qn, html: ICON.evid + "<span>Evidence " + qn + "</span>",
+            onclick: function () { IC.ev[k2] = !IC.ev[k2]; icRefresh(false); if (IC.ev[k2]) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); } } }));
+        })(m.g.firstq + qi);
+      } else
       ex.appendChild(h("button", { cls: "ib bare ice" + (IC.ev[key] ? " on" : ""), title: IC.ev[key] ? "Hide evidence" : "Show evidence", "aria-label": "Evidence", html: ICON.evid + "<span>Evidence</span>",
         onclick: function () { IC.ev[key] = !IC.ev[key]; icRefresh(false); if (IC.ev[key]) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); } } }));
       ex.appendChild(h("button", { cls: "ib bare ice icu", title: "Uncheck", "aria-label": "Uncheck", html: ICON.reset + "<span>Uncheck</span>",
-        onclick: function () { delete IC.chk[key]; delete IC.ev[key]; IC.pop = null; icRefresh(true); } }));
+        onclick: function () { delete IC.chk[key]; delete IC.ev[key]; if (m.g.kind === "multi") for (var qj = 0; qj < (m.g.n || 3); qj++) delete IC.ev[String(m.g.firstq + qj)]; IC.pop = null; icRefresh(true); } }));
       { if (IC.pop === n) { ex.classList.add("icpop"); ex.insertBefore(h("b", { cls: "icn", text: "Q" + n }), ex.firstChild); document.body.appendChild(ex); icPlace(ex, host.querySelector(".icc") || host); } }
     });
     applyQHl(); icVerdicts();
