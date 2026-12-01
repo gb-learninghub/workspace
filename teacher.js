@@ -145,7 +145,7 @@
         if (code.includes('Teacher')) continue;
         const nm = ((a.skill || '') + ' ' + (a.assignment_name || '')).toLowerCase();
         if (/writing/.test(nm)) continue;
-        const skill = /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
+        const ac12 = /^AC12/i.test(code), skill = ac12 ? (/dgnl|đgnl|v-act/.test(nm) ? 'dgnl' : /thpt|tn /.test(nm) ? 'thpt' : (a.skill || '')) : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
         const ielts = /^IE/i.test(code);
         for (const st of D.students.filter(z => z.class_id === x.class_id)) {
           const k = x.assignment_id + '|' + st.id; if (have.has(k) || seen.has(k)) continue;
