@@ -1292,7 +1292,12 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
         tr.appendChild(h("td", { cls: "icq" }, h("button", { text: m.g.kind === "multi" ? m.g.firstq + "–" + (m.g.firstq + m.g.n - 1) : String(n), onclick: (function (n) { return function () { go(n); }; })(n) })));
         cols.forEach(function (s, ci) {
           var v = stuAns(s, n), txt = showVal(v), cls = "ica"; if (tnGet(s.student_name, s.class_code, n)) cls += " hn";
-          if (ck) { var ok = stuOk(n, v); if (ok === true) { cls += " ok"; tot[ci][0]++; } else if (ok === false) cls += (txt ? " bad" : " blank"); if (ok !== null) tot[ci][1]++; }
+          if (ck) {
+            var ok = stuOk(n, v);
+            if (ok === true) cls += " ok"; else if (ok === false) cls += (txt ? " bad" : " blank");
+            if (m.g.kind === "multi" && icK(n)) { var setT = kAns(icK(n)); tot[ci][0] += Array.isArray(v) ? v.filter(function (x) { return setT.indexOf(x) > -1; }).length : 0; tot[ci][1] += setT.length; }
+            else { if (ok === true) tot[ci][0]++; if (ok !== null) tot[ci][1]++; }
+          }
           tr.appendChild(h("td", { cls: cls, title: tnGet(s.student_name, s.class_code, n) || txt, onclick: (function (nq) { return function (ev) { tnBar(s.student_name, s.class_code, nq, ev.currentTarget, renderNotes); }; })(n) }, (function () {
             var sp = h("span", { text: txt || "–" });
             /* câu chọn nhiều đáp án: từng chữ đúng tô xanh, chữ sai tô đỏ */
@@ -1390,10 +1395,11 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     icBusy = false;
   }
   function icVerdict(el) {
-    var n = parseInt(el.getAttribute("data-n"), 10), cols = IC.rows.filter(isOn), okc = 0; el.innerHTML = "";
+    var n = parseInt(el.getAttribute("data-n"), 10), cols = IC.rows.filter(isOn), okc = 0, den = cols.length, isM = QMAP[n].g.kind === "multi" && icK(n); el.innerHTML = "";
+    if (isM) den = cols.length * kAns(icK(n)).length;
     if (!cols.length) { el.appendChild(h("span", { text: "No student answers yet." })); return; }
     cols.forEach(function (s) {
-      var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (ok === true) okc++;
+      var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (isM) okc += Array.isArray(v) ? v.filter(function (x) { return kAns(icK(n)).indexOf(x) > -1; }).length : 0; else if (ok === true) okc++;
       if (txt && QMAP[n].g.kind === "multi" && icK(n)) { var set0 = kAns(icK(n)); part = " (" + v.filter(function (x) { return set0.indexOf(x) > -1; }).length + "/" + set0.length + ")"; }
       var vs = h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.student_name + (txt ? ": " : "") });
       if (txt && QMAP[n].g.kind === "multi" && icK(n) && Array.isArray(v)) {
@@ -1404,7 +1410,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       } else if (txt) vs.appendChild(document.createTextNode(txt + part));
       el.appendChild(vs);
     });
-    el.insertBefore(h("b", { text: okc + "/" + cols.length + " correct" }), el.firstChild);
+    el.insertBefore(h("b", { text: okc + "/" + den + " correct" }), el.firstChild);
   }
   function icState(n) {
     var a = 0, b = 0; IC.rows.filter(isOn).forEach(function (s) { var v = stuAns(s, n), t = showVal(v); if (!t) return; var ok = stuOk(n, v); if (ok === true) a++; else if (ok === false) b++; });
