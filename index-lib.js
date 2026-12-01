@@ -530,7 +530,7 @@ window.GBL_LIB = function (ctx) {
         $('da-file').value = '';
       }
       async function openAsg(code) {
-        st.blk = null; $('dlg-asg').classList.remove('blk-mode'); $('da-title').textContent = 'Giao bài cho nhiều lớp';
+        st.blk = null; $('dlg-asg').classList.remove('blk-mode', 'blk-nodue'); $('da-title').textContent = 'Giao bài cho nhiều lớp';
         $('da-err').textContent = '';
         const r = await st.c.from('assignments').select('id,assignment_code,assignment_name,week_start,due_at,kind,skill').eq('is_active', true).order('assignment_code');
         if (r.error) { $('page-msg').textContent = LMS.friendlyError(r.error); return; }
@@ -564,22 +564,40 @@ window.GBL_LIB = function (ctx) {
           o.m = m; if (!slots[t]) slots[t] = o;
         });
         const list = Object.keys(slots); if (!list.length) return;
-        const first = slots.hw || slots.ls || slots.sl, ids = new Set();
-        list.forEach(t => (slots[t].m.class_ids || []).forEach(c => ids.add(c)));
+        const first = slots.hw || slots.ls || slots.sl;
         const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+lesson\s*$/i, '');
-        st.blk = { stem, slots, name: baseT }; $('da-blk-name').value = baseT;
+        const src = t => { const m = slots[t].m; if (m.asg) return { ids: m.class_ids || [], week: toMon(m.week_start), dates: (m.dates && Object.values(m.dates)[0]) || [], due: (m.dues && Object.values(m.dues)[0]) || m.due_at || null }; return { ids: m.class_ids || [], week: toMon(m.week_start), dates: t === 'sl' ? matDates(m) : [], due: null }; };
+        const fb = list.map(src).find(x => x.ids.length), state = {}, allIds = new Set();
+        list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? toLocalInput(u.due) : '' }; });
+        st.blk = { stem, slots, name: baseT, state, cur: ['ls', 'hw', 'sl'].find(t => slots[t]) }; $('da-blk-name').value = baseT;
         $('dlg-asg').classList.add('blk-mode'); $('da-err').textContent = ''; $('da-title').textContent = 'Giao theo khối · ' + baseT;
         const cls = matClasses();
-        $('da-classes').innerHTML = cls.map(c => `<label class="pickrow"><input type="checkbox" value="${esc(c.class_code)}" data-id="${c.id}"${ids.has(c.id) ? ' checked' : ''}><span>${esc(c.class_code)}</span></label>`).join('');
+        $('da-classes').innerHTML = cls.map(c => `<label class="pickrow"><input type="checkbox" value="${esc(c.class_code)}" data-id="${c.id}"><span>${esc(c.class_code)}</span></label>`).join('');
         quick = quickGroups(); $('da-quick').innerHTML = quickHtml();
-        st.asgHave = ids;
-        const hwm = slots.hw && slots.hw.m, anyM = first.m, wk = toMon(anyM.week_start) || weekKey();
-        $('da-week').value = wk;
-        const dueV = hwm ? ((hwm.dues && Object.values(hwm.dues)[0]) || hwm.due_at) : null;
-        $('da-due').value = toLocalInput(dueV);
-        const dm = anyM.asg ? (anyM.dates && Object.values(anyM.dates)[0]) : matDates(anyM);
-        st.daDates = new Set(dm || []);
-        renderBlkList(); openDlg('dlg-asg'); renderAsgDays();
+        st.asgHave = allIds;
+        renderBlkList(); openDlg('dlg-asg'); blkShow(st.blk.cur);
+      }
+      function blkTabs() {
+        const B = st.blk; if (!B) return;
+        $('da-tabs').innerHTML = ['ls', 'hw', 'sl'].filter(t => B.slots[t]).map(t => `<button type="button" class="blk-tab${t === B.cur ? ' is-on' : ''}" data-blk-tab="${t}">${BLK_L[t]}</button>`).join('') + (Object.keys(B.slots).length > 1 ? '<button type="button" class="blk-same" data-blk-same>Dùng lớp, tuần, ngày này cho mọi loại</button>' : '');
+      }
+      function blkKeep() {
+        const B = st.blk; if (!B || !B.cur) return; const S = B.state[B.cur];
+        S.ids = new Set([...document.querySelectorAll('#da-classes input:checked')].map(i => Number(i.dataset.id)));
+        S.dates = new Set(st.daDates || []); S.week = $('da-week').value || ''; S.due = $('da-due').value;
+      }
+      function blkShow(t) {
+        const B = st.blk, S = B.state[t]; B.cur = t;
+        document.querySelectorAll('#da-classes input').forEach(x => { x.checked = S.ids.has(Number(x.dataset.id)); });
+        $('da-week').value = S.week; $('da-due').value = S.due; st.daDates = new Set(S.dates);
+        $('dlg-asg').classList.toggle('blk-nodue', t !== 'hw');
+        blkTabs(); renderAsgDays();
+      }
+      function blkTab(t) { if (!st.blk || !st.blk.slots[t] || st.blk.cur === t) return; blkKeep(); blkShow(t); }
+      function blkSame() {
+        const B = st.blk; if (!B) return; blkKeep(); const S = B.state[B.cur];
+        Object.keys(B.slots).forEach(t => { if (t === B.cur) return; B.state[t].ids = new Set(S.ids); B.state[t].dates = new Set(S.dates); B.state[t].week = S.week; });
+        $('da-err').textContent = '';
       }
       function renderBlkList() {
         const B = st.blk; if (!B) return;
@@ -623,9 +641,10 @@ window.GBL_LIB = function (ctx) {
       }
       async function saveBlock() {
         const B = st.blk, err = $('da-err'); if (!B) return;
-        const boxes = [...document.querySelectorAll('#da-classes input')];
-        const codes = boxes.filter(i => i.checked).map(i => i.value), ids = boxes.filter(i => i.checked).map(i => Number(i.dataset.id));
-        const drop = boxes.filter(i => !i.checked && st.asgHave && st.asgHave.has(Number(i.dataset.id)) && !/^00\./.test(classLabel(i.dataset.id))).map(i => Number(i.dataset.id));
+        blkKeep();
+        const types = ['ls', 'hw', 'sl'].filter(t => B.slots[t]);
+        const codeOf = id => { const i = document.querySelector('#da-classes input[data-id="' + id + '"]'); return i ? i.value : null; };
+        const dropOf = t => [...B.state[t].have].filter(id => !B.state[t].ids.has(id) && !/^00\./.test(classLabel(id)));
         const newName = ($('da-blk-name').value || '').trim(); let renamed = false;
         if (newName && newName !== B.name) {
           st.busy = true; err.textContent = '';
@@ -641,36 +660,43 @@ window.GBL_LIB = function (ctx) {
           } catch (e) { st.busy = false; err.textContent = LMS.friendlyError(e); return; }
           st.busy = false;
         }
-        if (!codes.length && !drop.length) { closeDlgs(); if (renamed) await refresh('Đã đổi tên thành ' + newName + '.'); return; }
-        const need = ['ls', 'hw'].filter(t => B.slots[t] && !B.slots[t].code);
-        if (codes.length && need.length) { err.textContent = 'Còn thiếu key cho: ' + need.map(t => BLK_L[t]).join(', ') + '. Chọn file có key ở mục trên.'; return; }
-        const wk = $('da-week').value || null, due = $('da-due').value ? new Date($('da-due').value).toISOString() : null;
-        const dts = [...(st.daDates || [])].filter(k => wk && weekDatesFrom(wk).map(ymd).includes(k));
+        const work = types.filter(t => B.state[t].ids.size || dropOf(t).length);
+        if (!work.length) { closeDlgs(); if (renamed) await refresh('Đã đổi tên thành ' + newName + '.'); return; }
+        const need = ['ls', 'hw'].filter(t => B.slots[t] && !B.slots[t].code && B.state[t].ids.size);
+        if (need.length) { err.textContent = 'Còn thiếu key cho: ' + need.map(t => BLK_L[t]).join(', ') + '. Chọn file có key ở mục trên.'; return; }
         st.busy = true; err.textContent = '';
+        const given = new Set();
         try {
           for (const t of ['ls', 'hw']) {
-            const o = B.slots[t]; if (!o || !o.code) continue;
+            const o = B.slots[t], S = B.state[t]; if (!o || !o.code) continue;
+            const ids = [...S.ids], drop = dropOf(t); if (!ids.length && !drop.length) continue;
+            const wk = S.week || null, due = t === 'hw' && S.due ? new Date(S.due).toISOString() : null;
+            const dts = [...S.dates].filter(k => wk && weekDatesFrom(wk).map(ymd).includes(k));
             const ar = await st.c.from('assignments').select('id').eq('assignment_code', o.code).maybeSingle();
             if (ar.error || !ar.data) throw ar.error || new Error('Không tìm thấy bài ' + o.code);
-            if (codes.length) {
-              const rs = await st.c.rpc('assign_assignment_bulk', { p_assignment_code: o.code, p_class_codes: codes, p_class_prefix: null, p_week_start: wk, p_due_at: t === 'hw' ? due : null });
+            if (ids.length) {
+              const rs = await st.c.rpc('assign_assignment_bulk', { p_assignment_code: o.code, p_class_codes: ids.map(codeOf).filter(Boolean), p_class_prefix: null, p_week_start: wk, p_due_at: due });
               if (rs.error) throw rs.error;
               const ud = await saveClassDates(ar.data.id, ids, dts);
               if (ud.error) throw ud.error;
+              ids.forEach(x => given.add(x));
             }
             if (drop.length) { const dr = await st.c.from('assignment_classes').update({ is_active: false }).eq('assignment_id', ar.data.id).in('class_id', drop); if (dr.error) throw dr.error; }
           }
           const sl = B.slots.sl;
-          if (sl) {
+          if (sl && work.includes('sl')) {
+            const S = B.state.sl, ids = [...S.ids], wk = S.week || null;
+            const dts = [...S.dates].filter(k => wk && weekDatesFrom(wk).map(ymd).includes(k));
             const row = { week_start: wk || weekKey(), class_ids: ids, session_dates: dts };
             let r2;
             if (sl.matId) r2 = await st.c.from('week_materials').update(row).eq('id', sl.matId);
             else if (ids.length) r2 = await st.c.from('week_materials').insert(Object.assign({ kind: 'slide', skill: null, title: sl.title, url: sl.url }, row));
             if (r2 && r2.error) throw r2.error;
+            ids.forEach(x => given.add(x));
           }
         } catch (e) { st.busy = false; err.textContent = LMS.friendlyError(e); return; }
         st.busy = false; closeDlgs();
-        await refresh('Đã giao khối ' + B.name + (codes.length ? ' cho ' + codes.length + ' lớp.' : '.') + (drop.length ? ' Đã gỡ khỏi ' + drop.length + ' lớp.' : ''));
+        await refresh('Đã giao khối ' + B.name + (given.size ? ' cho ' + given.size + ' lớp.' : '.'));
       }
       async function asgPick() {
         const a = st.asgList.find(x => x.assignment_code === $('da-code').value);
@@ -715,5 +741,5 @@ window.GBL_LIB = function (ctx) {
         closeDlgs();
         await refresh((given ? 'Đã giao ' + code + ' cho ' + given + ' lớp.' : '') + (drop.length ? (given ? ' ' : '') + 'Đã gỡ khỏi ' + drop.length + ' lớp.' : ''));
       }
-      return { asgPick, blkFile, blkNoKey, deleteAsg, deleteMat, fillAsgCode, fillAsgSkill, headState, libShift, loadLib, loadMats, openAsg, openBlock, openMat, previewAsg, registerAsgFile, removeMat, renameAsg, renderAsgDays, renderDays, renderLib, renderMats, saveAsg, saveBlock, saveMat, setView, toMon, updateSuggest, weekDatesFrom, weekKey, get quick() { return quick; }, get sugUrl() { return sugUrl; } };
+      return { asgPick, blkFile, blkNoKey, deleteAsg, deleteMat, fillAsgCode, fillAsgSkill, headState, libShift, loadLib, loadMats, openAsg, openBlock, blkTab, blkSame, openMat, previewAsg, registerAsgFile, removeMat, renameAsg, renderAsgDays, renderDays, renderLib, renderMats, saveAsg, saveBlock, saveMat, setView, toMon, updateSuggest, weekDatesFrom, weekKey, get quick() { return quick; }, get sugUrl() { return sugUrl; } };
 };

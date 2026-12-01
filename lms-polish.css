@@ -1001,6 +1001,12 @@ main>section.rounded-2xl,main>.bg-white.rounded-2xl,.overview-finance,.overview-
 #da-blk{display:none}
 #dlg-asg.blk-mode #da-blk{display:block;margin-bottom:10px}
 #dlg-asg.blk-mode .sgl{display:none!important}
+.blk-tabs{display:none}
+#dlg-asg.blk-mode .blk-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}
+.blk-tab{height:36px;padding:0 16px;border:1px solid #E4E6EA;border-radius:9999px;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.blk-tab.is-on{background:#1f2328;border-color:#1f2328;color:#fff}
+.blk-same{height:36px;padding:0 4px;border:0;background:none;font:inherit;font-size:13px;color:#5b6270;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#dlg-asg.blk-nodue label[for="da-due"],#dlg-asg.blk-nodue #da-due{display:none}
 .blk-row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #E4E6EA;font-size:14px}
 .mt-tnb{background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left;cursor:pointer;color:inherit;text-decoration:none}
 .mt-sub{font-weight:700;font-size:12px;color:#5b6270;margin:10px 0 4px}

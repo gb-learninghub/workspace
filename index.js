@@ -385,7 +385,7 @@
 
       /* ---------- Bài học theo tuần ---------- */
       const LIB = GBL_LIB({ $, BASE_MONDAY, NOW_WEEK, classLabel: id => classLabel(id), closeDlgs, esc, icons, natural, openDlg, pad, refresh, render, st, weekDates, ymd });
-      const { asgPick, blkFile, blkNoKey, deleteAsg, deleteMat, fillAsgCode, fillAsgSkill, headState, libShift, loadLib, loadMats, openAsg, openBlock, openMat, previewAsg, registerAsgFile, removeMat, renameAsg, renderAsgDays, renderDays, renderLib, renderMats, saveAsg, saveBlock, saveMat, setView, toMon, updateSuggest, weekDatesFrom, weekKey } = LIB;
+      const { asgPick, blkFile, blkNoKey, deleteAsg, deleteMat, fillAsgCode, fillAsgSkill, headState, libShift, loadLib, loadMats, openAsg, openBlock, blkTab, blkSame, openMat, previewAsg, registerAsgFile, removeMat, renameAsg, renderAsgDays, renderDays, renderLib, renderMats, saveAsg, saveBlock, saveMat, setView, toMon, updateSuggest, weekDatesFrom, weekKey } = LIB;
 
       function openDlg(id) { const d = $(id); d.hidden = false; LMS.modal(d, { onClose: () => { d.hidden = true; } }); }
       function closeDlgs() { document.querySelectorAll('.dlg').forEach(d => { if (d._lmsModal) d._lmsModal.close(); else d.hidden = true; }); }
@@ -669,6 +669,7 @@
         $('lib-filter-toggle').addEventListener('click', () => { const v = $('view-lib'), o = v.classList.toggle('filters-open'); $('lib-filter-toggle').setAttribute('aria-expanded', String(o)); if (o) $('lib-search').focus(); });
         $('dlg-asg').querySelector('form').addEventListener('submit', saveAsg);
         $('da-code').addEventListener('change', asgPick);
+        $('da-tabs').addEventListener('click', e => { const b = e.target.closest('[data-blk-tab]'); if (b) return blkTab(b.dataset.blkTab); if (e.target.closest('[data-blk-same]')) blkSame(); });
         $('da-blk-list').addEventListener('click', e => { const b = e.target.closest('[data-blk-nokey]'); if (b) blkNoKey(b.dataset.blkNokey); });
         $('da-blk-list').addEventListener('change', e => { const f = e.target.closest('[data-blk-file]'); if (f && f.files && f.files[0]) blkFile(f.dataset.blkFile, f.files[0]); });
         $('da-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) registerAsgFile(f); });
