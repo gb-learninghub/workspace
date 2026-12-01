@@ -132,6 +132,36 @@
         LMS.toast('Đã lưu điểm'); m.remove();
       };
     }
+    /* Duyệt toàn bộ: ghi điểm tự chấm vào grades cho mọi học viên đã nộp mà chưa có điểm. Không đè điểm đã chấm tay. Writing bỏ qua (cần chấm band). */
+    async function approveAll() {
+      const D = T.sub; if (!D) return;
+      const ids = [...new Set(T.asg.map(x => x.assignment_id))];
+      const ex = await S.c.from('grades').select('student_id,assignment_id').in('assignment_id', ids);
+      if (ex.error) { LMS.toast('Không đọc được điểm: ' + ex.error.message); return; }
+      const have = new Set((ex.data || []).map(r => r.assignment_id + '|' + r.student_id)), rows = [], seen = new Set();
+      for (const x of T.asg) {
+        const a = x.assignments; if (!a) continue;
+        const cls = D.classes.find(c => c.id === x.class_id) || {}, code = cls.class_code || '';
+        if (code.includes('Teacher')) continue;
+        const nm = ((a.skill || '') + ' ' + (a.assignment_name || '')).toLowerCase();
+        if (/writing/.test(nm)) continue;
+        const skill = /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
+        const ielts = /^IE/i.test(code);
+        for (const st of D.students.filter(z => z.class_id === x.class_id)) {
+          const k = x.assignment_id + '|' + st.id; if (have.has(k) || seen.has(k)) continue;
+          const tot = sumFirst(D.subs.filter(r => r.assignment_id === x.assignment_id && r.student_id === st.id)); if (tot == null) continue;
+          seen.add(k);
+          const row = { student_id: st.id, assignment_id: x.assignment_id, week_start: (T.monday || null), skill: skill || null, source: 'manual', score: tot, graded_at: new Date().toISOString() };
+          if (ielts && (skill === 'reading' || skill === 'listening')) row.band = toBand(tot, skill === 'reading' ? BAND_R : BAND_L);
+          rows.push(row);
+        }
+      }
+      if (!rows.length) { LMS.toast('Không có bài nào cần duyệt thêm'); return; }
+      if (!(await LMS.confirm('Duyệt điểm cho ' + rows.length + ' bài nộp chưa có điểm? Điểm đã chấm tay được giữ nguyên.', { ok: 'Duyệt toàn bộ' }))) return;
+      const r = await S.c.from('grades').upsert(rows, { onConflict: 'student_id,assignment_id' });
+      if (r.error) { LMS.toast('Không duyệt được: ' + r.error.message); return; }
+      LMS.toast('Đã duyệt điểm ' + rows.length + ' bài');
+    }
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     function tSubView() {
       const D = T.sub || { students: [], subs: [], writing: [], classes: [] };
@@ -160,7 +190,7 @@
         return `<section class="card t-sub" data-aid="${aid}"><div class="t-sub-head" aria-expanded="${T.subOpen.has(String(aid))}"><div class="t-cls"><b>${esc(g.a.assignment_name)}</b><span>${sub}</span></div><div class="t-sum"><span class="tag ${done.length === all.length && all.length ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${done.length}/${all.length} đã nộp</span>${late ? `<span class="tag bg-rose-50 text-rose-700">${late} nộp trễ</span>` : ''}${avg != null ? `<span class="tag bg-slate-100 text-slate-600">Điểm TB ${num(avg)}</span>` : ''}</div></div>
           <div class="t-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="t-sub-body" ${T.subOpen.has(String(aid)) ? '' : 'hidden'}>${list}</div></section>`;
       });
-      return `<section class="card t-daybar"><h2><i data-lucide="inbox"></i>Bài nộp trong tuần</h2><button type="button" class="t-ic" data-t="sub-refresh" aria-label="Tải lại bài nộp" title="Tải lại"><i data-lucide="refresh-cw"></i></button></section>${cards.join('') || '<section class="card text-center text-sm text-slate-500">Tuần này chưa giao bài online nào.</section>'}`;
+      return `<section class="card t-daybar"><h2><i data-lucide="inbox"></i>Bài nộp trong tuần</h2><button type="button" class="btn-soft" data-t="sub-approve"><i data-lucide="check-check"></i> Duyệt điểm toàn bộ</button><button type="button" class="t-ic" data-t="sub-refresh" aria-label="Tải lại bài nộp" title="Tải lại"><i data-lucide="refresh-cw"></i></button></section>${cards.join('') || '<section class="card text-center text-sm text-slate-500">Tuần này chưa giao bài online nào.</section>'}`;
     }
 
     const matFor = (m, cid, date) => (m.class_ids || []).includes(cid) && (!(m.session_dates || []).length || m.session_dates.includes(date));
@@ -356,6 +386,7 @@
           else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'go') { document.documentElement.classList.add('lms-leaving'); location.href = b.dataset.href; }
           else if (k === 'grade') { await tGrade(Number(b.dataset.aid), Number(b.dataset.stid)); }
+          else if (k === 'sub-approve') await approveAll();
           else if (k === 'sub-refresh') { await loadSubs(); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
           else if (k === 'day') { const d = b.dataset.date; if (T.view !== 'rail') T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
           else if (k === 'wk') { location.hash = '#' + addDays(T.date, Number(b.dataset.step)); }
