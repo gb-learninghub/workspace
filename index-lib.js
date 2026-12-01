@@ -605,7 +605,7 @@ window.GBL_LIB = function (ctx) {
           const o = B.slots[t]; let h;
           if (!o) h = '<span class="text-slate-400">Không có file</span>';
           else if (t === 'sl') h = '<span class="text-emerald-700">Sẵn sàng (không cần key)</span>';
-          else if (o.code) h = '<span class="text-emerald-700">' + (o.noKey ? 'Đã đăng ký (không cần key)' : 'Đã đăng ký') + ' · ' + esc(o.code) + '</span>';
+          else if (o.code) h = '<span class="text-emerald-700">' + (o.noKey ? 'Đã đăng ký (không cần key)' : 'Đã đăng ký') + ' · ' + esc(o.code) + '</span><div style="margin-top:6px"><span class="text-xs text-slate-500">Cập nhật đáp án: chọn lại file có key</span><input type="file" accept=".html,text/html" data-blk-file="' + t + '" class="field" style="margin-top:4px"><div class="text-xs" id="blk-msg-' + t + '"></div></div>';
           else h = '<span class="text-rose-700">Chưa đăng ký: chọn file có khối key, hoặc giao không cần key</span><input type="file" accept=".html,text/html" data-blk-file="' + t + '" class="field" style="margin-top:6px"><button type="button" class="btn-soft" data-blk-nokey="' + t + '" style="margin-top:6px">Giao không cần key</button><div class="text-xs" id="blk-msg-' + t + '"></div>';
           return '<div class="blk-row"><b>' + BLK_L[t] + '</b><div style="min-width:0">' + (o ? '<div class="text-xs text-slate-500" style="overflow-wrap:anywhere">' + esc(o.path || o.url || '') + '</div>' : '') + h + '</div></div>';
         }).join('');
