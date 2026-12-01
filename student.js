@@ -251,7 +251,7 @@
             const start = dOf(k), end = new Date(start); end.setDate(end.getDate() + 6);
             const weekNo = 1 + Math.round((new Date(start.getFullYear(), start.getMonth(), start.getDate()) - BASE_MONDAY) / (7 * 864e5));
             const lk = kind + k, isOpen = S.libOpen.has(lk);
-            return `<div class="student-library-week"><h3 role="button" tabindex="0" data-lib-wk="${lk}" aria-expanded="${isOpen}"><i data-lucide="calendar-days"></i>Tuần ${pad(weekNo)} <span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span><i data-lucide="chevron-down" class="lib-chev"></i></h3><div class="space-y-2" ${isOpen ? '' : 'hidden'}>${assignments.map(asgRow).join('')}${linksBlock(links, label, isLesson ? 'presentation' : 'file-check-2')}</div></div>`;
+            return `<div class="student-library-week"><h3 role="button" tabindex="0" data-lib-wk="${lk}" aria-expanded="${isOpen}"><i data-lucide="calendar-days"></i>Tuần ${pad(weekNo)} <span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span><i data-lucide="chevron-down" class="lib-chev"></i></h3><div class="space-y-2" ${isOpen ? '' : 'hidden'}>${assignments.map(a => asgRow(a, true)).join('')}${linksBlock(links, label, isLesson ? 'presentation' : 'file-check-2')}</div></div>`;
           }).filter(Boolean);
           content = groups.join('') || `<div class="text-sm text-slate-500">${empty}</div>`;
         } else {
