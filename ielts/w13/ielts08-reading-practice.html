@@ -984,7 +984,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   setInterval(evPoll, 5000);
 
   /* ---------- results the teacher opened in class (first Check only) ---------- */
-  var CKS = {}, ckMo = null, ckBusy = false, ckSig = "";
+  var CKS = {}, CKG = {}, ckMo = null, ckBusy = false, ckSig = "";
   function ckDecor() {
     var qs = document.getElementById("qs"); if (!qs || ckBusy) return; ckBusy = true; if (ckMo) ckMo.disconnect();
     [].forEach.call(qs.querySelectorAll(".ckv"), function (e) { e.remove(); });
@@ -992,6 +992,15 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var n = parseInt((t.id || "").slice(1), 10); if (!n || !(n in CKS)) return;
       var host = t.closest(".qt,.hrow,.qcell"); if (!host) return; var c = CKS[n];
       host.appendChild(h("span", { cls: "ckv " + (c === true ? "ok" : c === false ? "bad" : "blank"), title: "Checked in class", text: c === true ? "\u2713" : c === false ? "\u2717" : "\u2013" }));
+      /* câu chọn nhiều đáp án: giáo viên gửi kèm "chữ đã chọn | chữ đúng", tô xanh chữ đúng, đỏ chữ sai */
+      var gv = String(CKG[n] || "").split("|");
+      if (gv.length === 2 && QMAP[n] && QMAP[n].g.kind === "multi") {
+        var good = gv[1].trim().split(/\s+/), grp = t.closest(".qi") || host.parentNode;
+        [].forEach.call(grp.querySelectorAll(".opt.sel"), function (o) {
+          var b = o.querySelector("b"), v = b ? b.textContent.trim() : "";
+          o.classList.remove("right", "wrong"); o.classList.add(good.indexOf(v) > -1 ? "right" : "wrong");
+        });
+      }
     });
     if (!ckMo) ckMo = new MutationObserver(function () { if (ckBusy) return; clearTimeout(ckMo.t); ckMo.t = setTimeout(ckDecor, 30); });
     ckMo.observe(qs, { childList: true, subtree: true });
@@ -1000,8 +1009,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function ckPoll() {
     if (!state.code || document.visibilityState !== "visible") return;
     rpc("student_checks", { p_student_code: state.code, p_assignment_code: D.code }).then(function (r) {
-      var m = {}; (r || []).forEach(function (x) { m[x.q] = x.correct; });
-      var sig = JSON.stringify(m); if (sig === ckSig) return; ckSig = sig; CKS = m; ckDecor();
+      var m = {}, g = {}; (r || []).forEach(function (x) { m[x.q] = x.correct; g[x.q] = x.given; });
+      var sig = JSON.stringify([m, g]); if (sig === ckSig) return; ckSig = sig; CKS = m; CKG = g; ckDecor();
     }).catch(function () { });
   }
   setInterval(ckPoll, 5000);

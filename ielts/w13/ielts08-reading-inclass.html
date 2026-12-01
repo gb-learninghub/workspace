@@ -1422,7 +1422,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
     var q = m.g.kind === "multi" ? m.g.firstq : n; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
-    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
+    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: (m.g.kind === "multi" && txt && icK(n)) ? txt + " | " + kAns(icK(n)).join(" ") : txt, correct: txt ? stuOk(n, v) : null }; });
     rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
   }
   /* gửi cho học viên biết câu nào đang mở Evidence (Practice sẽ tô vùng đó trong bài đọc) */
