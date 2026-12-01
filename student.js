@@ -196,7 +196,7 @@
         window.__gbAsg[a.code] = a;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = isLocked(a) || notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
-        const state = a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : 'Chưa làm';
+        const state = a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
         if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
         if (a.first_score != null) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
