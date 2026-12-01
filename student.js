@@ -243,13 +243,15 @@
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
         let content = '';
         if (allWeeks) {
+          if (!S.libOpen) S.libOpen = new Set();
           const groups = materialWeeks.map(k => {
-            const row = materialMap[k]; if (!row) return '';
+            const row = materialMap[k]; if (!row || k === currentMaterialWeek) return '';
             const links = (row[linkKey] || []).filter(x => x && (x.url || x.title)), assignments = row[asgKey] || [];
             if (!links.length && !assignments.length) return '';
             const start = dOf(k), end = new Date(start); end.setDate(end.getDate() + 6);
             const weekNo = 1 + Math.round((new Date(start.getFullYear(), start.getMonth(), start.getDate()) - BASE_MONDAY) / (7 * 864e5));
-            return `<div class="student-library-week"><h3><i data-lucide="calendar-days"></i>Tuần ${pad(weekNo)} <span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span></h3><div class="space-y-2">${assignments.map(asgRow).join('')}${linksBlock(links, label, isLesson ? 'presentation' : 'file-check-2')}</div></div>`;
+            const lk = kind + k, isOpen = S.libOpen.has(lk);
+            return `<div class="student-library-week"><h3 role="button" tabindex="0" data-lib-wk="${lk}" aria-expanded="${isOpen}"><i data-lucide="calendar-days"></i>Tuần ${pad(weekNo)} <span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span><i data-lucide="chevron-down" class="lib-chev"></i></h3><div class="space-y-2" ${isOpen ? '' : 'hidden'}>${assignments.map(asgRow).join('')}${linksBlock(links, label, isLesson ? 'presentation' : 'file-check-2')}</div></div>`;
           }).filter(Boolean);
           content = groups.join('') || `<div class="text-sm text-slate-500">${empty}</div>`;
         } else {
@@ -545,7 +547,10 @@
         if (e.target.closest('#btn-submit')) submit();
       });
       $('app').addEventListener('input', e => { const i = e.target.closest('[data-fill]'); if (i) S.answers[i.closest('.qbox').dataset.q] = i.value; });
+      $('app').addEventListener('keydown', e => { const h = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-lib-wk]'); if (h) { e.preventDefault(); h.click(); } });
       $('app').addEventListener('click', e => {
+        const lw = e.target.closest('[data-lib-wk]');
+        if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
         const step = e.target.closest('[data-material-week-step]');
         if (step) { const i = S.materialWeeks.indexOf(S.materialWeek), next = i + Number(step.dataset.materialWeekStep); if (S.materialWeeks[next]) { S.materialWeek = S.materialWeeks[next]; renderHome(); } return; }
         if (e.target.closest('[data-material-week-current]')) { S.materialWeek = mondayKey(new Date()); renderHome(); return; }

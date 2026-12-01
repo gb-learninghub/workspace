@@ -1129,3 +1129,8 @@ html body.student-dashboard-view .student-week-only-date span{display:none!impor
 }
 /* Mọi màn hình: bỏ nhãn ngày học dưới từng bài (hệ thống vẫn lưu ngày/giờ để mở bài) */
 .asg-row .asg-top>.tag{display:none!important}
+
+.student-library-week>h3[data-lib-wk]{cursor:pointer;user-select:none}
+.student-library-week>h3 .lib-chev{width:14px;height:14px;margin-left:2px;transition:transform .15s}
+.student-library-week>h3[aria-expanded=true] .lib-chev{transform:rotate(180deg)}
+.student-library-week>.space-y-2[hidden]{display:none}
