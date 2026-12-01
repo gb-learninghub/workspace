@@ -952,7 +952,7 @@ body.student-dashboard-view .student-overview-view .student-materials{height:aut
 .sk-title .wk-mini{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:#475569;white-space:nowrap}
 .sk-title .wk-mini button{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;background:#f1f5f9;border-radius:999px;color:#475569;cursor:pointer;padding:0}
 .sk-title .wk-mini svg{width:13px;height:13px}
-.sk-title .wk-lab{padding:0 4px}
+.sk-title .wk-lab{padding:0 4px;font-variant-numeric:tabular-nums}
 .sk.sk-has{cursor:pointer}
 html body.student-dashboard-view .student-overview-view .student-materials>.student-week-only{height:360px!important;max-height:360px!important;overflow:hidden!important;display:flex;flex-direction:column}
 html body.student-dashboard-view .student-overview-view .student-materials>.student-week-only .student-week-only-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
