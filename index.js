@@ -8,6 +8,14 @@
       const STATUS_TXT = { planned: 'Chưa dạy', done: 'Hoàn thành', cancel: 'Hủy (nợ)', makeup: 'Bù', holiday: 'Nghỉ lễ', cancel_free: 'Hủy (không bù)' };
       const DEF_BLOCKED = ['07:00 - 22:30', '08:00 - 17:00', '08:00 - 17:00', '08:00 - 17:00', '08:00 - 19:00', '20:30 - 22:00', '18:00 - 22:30'];
       const st = { c: null, classes: [], counts: {}, activeStudentCount: 0, unassignedCount: 0, programs: {}, sessions: [], blocked: DEF_BLOCKED.slice(), week: 1, selDay: 0, busy: false, view: 'overview', mats: [], lib: [], libAsg: [], libLoaded: false, libProg: '', libWeek: 'all', libCollapsed: {}, scanAll: [], scanAt: 0, overviewFinance: null };
+      const matGroups = () => {
+        const stemOf = m => { const u = String(m.url || '').split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
+        const nameOf = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+lesson\s*$/i, ''); };
+        const kindOf = m => m.kind === 'slide' ? 'Slide' : m.kind === 'homework' ? 'Bài tập' : 'Bài học';
+        const grp = {}, order = [];
+        st.mats.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
+        return order.map(g => { const L = grp[g], kinds = ['Bài học', 'Bài tập', 'Slide'].filter(k => L.some(m => kindOf(m) === k)); return { name: nameOf(L[0].title, g), sub: kinds.join(' · '), first: L[0], single: L.length === 1 }; });
+      };
       const CLASS_PROGRAM = { gs: 'GS', ac12: 'AC12', ielts: 'IE', toeic: 'TO', comm: 'GT', all: 'Tất cả' };
 
       const pad = n => String(n).padStart(2, '0');
@@ -348,7 +356,7 @@
           { icon: 'book-open-check', label: 'Lớp đang hoạt động', value: activeClasses, note: totalClasses + ' lớp tất cả', href: 'classes.html' },
           { icon: 'users', label: 'Học viên đang học', value: st.activeStudentCount, note: st.unassignedCount + ' chưa xếp lớp', href: 'student-list.html' },
           { icon: 'calendar-check', label: 'Buổi học trong tuần', value: weekSessions.length, note: doneSessions + ' buổi đã hoàn thành', view: 'schedule' },
-          { icon: 'library', label: 'Học liệu tuần này', value: st.mats.length, note: 'bài học và bài tập', href: 'index.html#lib' }
+          { icon: 'library', label: 'Học liệu tuần này', value: matGroups().length, note: 'bài học và bài tập', href: 'index.html#lib' }
         ];
         $('overview-stats').innerHTML = stats.map((x, i) => `<a class="overview-stat overview-stat-${i + 1}" ${x.href ? `href="${x.href}"` : `href="#schedule" data-home-view="schedule"`}><span class="overview-stat-icon"><i data-lucide="${x.icon}"></i></span><span class="overview-stat-label">${x.label}</span><b>${x.value}</b><small>${x.note}</small></a>`).join('');
         if (!window.__statList) { window.__statList = true; document.addEventListener('click', e => {
@@ -359,7 +367,7 @@
           if (n === 1) { const rows = () => ({ title: 'Lớp học', rows: st.classes.filter(c => !c.is_archived).sort((a, b) => (classState(b) === 'active') - (classState(a) === 'active') || natural(a.class_code, b.class_code)).map(c => { const on = classState(c) === 'active', names = (st.roster[c.id] || []).map(x => String(x).trim().split(/\s+/).pop()).filter(Boolean), shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ', ...' : ''); return { name: c.class_code, sub: shown || '–', val: on ? (st.counts[c.id] || 0) + ' HV' : 'Tạm ngưng', href: c.page_url || 'class.html?class=' + encodeURIComponent(c.class_code), acts: [{ icon: on ? 'pause' : 'play', title: on ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: async () => { const u = await st.c.from('classes').update({ is_active: !on }).eq('id', c.id); if (u.error) { LMS.toast(LMS.friendlyError(u.error)); return; } await loadClasses(); await refresh(on ? 'Đã chuyển lớp sang Tạm ngưng.' : 'Đã chuyển lớp sang Đang học.'); } }, { icon: 'settings', title: 'Sửa lớp', close: true, fn: () => openClass(c.id) }] }; }), opt: { unit: 'lớp', cols: '84px minmax(0,1fr) 78px var(--c4)' } }); const x = rows(); e.preventDefault(); LMSTile.show(x.title, x.rows, Object.assign({ reload: rows }, x.opt)); return; }
           else if (n === 2) r = ['Học viên đang học', stuRows(() => true), 'học viên'];
           else if (n === 3) r = ['Buổi học trong tuần', st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)).sort((a, b) => a.session_date.localeCompare(b.session_date) || a.start_time.localeCompare(b.start_time)).map(s => ({ name: code(s.class_id), sub: day(s.session_date) + ' · ' + t5(s.start_time), val: s.status === 'done' || s.status === 'makeup' ? 'Đã học' : '', acts: [{ icon: 'pencil', title: 'Sửa buổi học', close: true, fn: () => openSession(s.id, s.class_id, s.session_date) }] })), 'buổi'];
-          else if (n === 4) r = ['Học liệu tuần này', st.mats.map(m => ({ name: m.title, sub: m.kind === 'slide' ? 'Slide' : m.kind === 'homework' ? 'Bài tập' : 'Bài học', val: '', href: m.url, acts: [{ icon: 'pencil', title: 'Sửa học liệu', close: true, fn: () => openMat(m.id) }] })), 'mục'];
+          else if (n === 4) r = ['Học liệu tuần này', matGroups().map(x => ({ name: x.name, sub: x.sub, val: '', href: x.single ? x.first.url : 'index.html#lib', acts: [{ icon: 'pencil', title: 'Sửa học liệu', close: true, fn: () => openMat(x.first.id) }] })), 'mục'];
           if (!r) return; e.preventDefault(); LMSTile.show(r[0], r[1], { unit: r[2] });
         }); }
         const f = st.overviewFinance;
