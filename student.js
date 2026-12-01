@@ -232,12 +232,12 @@
         ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/]]
       };
       const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const i = (WK_ROWS[prog] || []).findIndex(r => r[2].test(t)); return i; };
+      const weekNote = isLesson => !WK_ROWS[prog] ? '' : `<p class="week-note">${isLesson ? 'Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
       const weekBody = (isLesson, assignments, links, emptyHtml) => {
         const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
         if (!WK_ROWS[prog]) return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
-        const note = isLesson ? 'Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.';
-        const slots = WK_ROWS[prog].map(([name, icon], i) => { const list = assignments.filter(a => rowsOf(a) === i); return `<div class="skill-slot">${list.length ? list.map(a => asgRow(a, icon)).join('') : `<div class="skill-slot-h"><i data-lucide="${icon}"></i>${name}</div><div class="skill-slot-empty">Chưa có bài</div>`}</div>`; }).join('');
-        return `<p class="week-note">${note}</p>${slots}${assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, true)).join('')}${linkHtml}`;
+        const slots = WK_ROWS[prog].map(([name, icon], i) => { const list = assignments.filter(a => rowsOf(a) === i); return `<div class="skill-slot">${list.length ? list.map(a => asgRow(a, icon)).join('') : `<div class="asg-name has-ic skill-empty"><i data-lucide="${icon}"></i><span>${name}</span></div><div class="skill-slot-empty">Chưa có bài</div>`}</div>`; }).join('');
+        return `${slots}${assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, true)).join('')}${linkHtml}`;
       };
       const byKind = (kind, label, icon, title, ic, empty, allWeeks = false) => {
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
@@ -261,7 +261,7 @@
           const thisWeekRow = materialMap[currentMaterialWeek] || { lessons: [], homeworks: [], lessonAsg: [], homeworkAsg: [] };
           const thisWeekLinks = (thisWeekRow[linkKey] || []).filter(x => x && (x.url || x.title)), thisWeekAssignments = thisWeekRow[asgKey] || [];
           const thisWeekContent = weekBody(isLesson, thisWeekAssignments, thisWeekLinks, `<p class="student-week-preview-empty">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</p>`);
-          return `<div class="student-library-page"><section class="card student-week-preview"><div class="student-week-preview-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><span>${weekOption(currentMaterialWeek)}</span></div><div class="student-week-preview-list">${thisWeekContent}</div></section><section class="card ${ic} student-library-card" id="${isLesson ? 'student-lessons' : 'student-homework'}"><h2><i data-lucide="${icon}"></i>Kho ${isLesson ? 'bài học' : 'bài tập'}</h2><div class="student-library-list">${content}</div></section></div>`;
+          return `<div class="student-library-page"><section class="card student-week-preview"><div class="student-week-preview-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><span>${weekOption(currentMaterialWeek)}</span></div>${weekNote(isLesson)}<div class="student-week-preview-list">${thisWeekContent}</div></section><section class="card ${ic} student-library-card" id="${isLesson ? 'student-lessons' : 'student-homework'}"><h2><i data-lucide="${icon}"></i>Kho ${isLesson ? 'bài học' : 'bài tập'}</h2><div class="student-library-list">${content}</div></section></div>`;
         }
         return `<section class="card ${ic}" id="${isLesson ? 'student-lessons' : 'student-homework'}"><h2><i data-lucide="${icon}"></i>${title}</h2><div class="student-library-list">${content}</div></section>`;
       };
@@ -273,7 +273,7 @@
         const start = dOf(currentMaterialWeek), end = new Date(start); end.setDate(end.getDate() + 6);
         const weekNo = 1 + Math.round((new Date(start.getFullYear(), start.getMonth(), start.getDate()) - BASE_MONDAY) / (7 * 864e5));
         const body = weekBody(isLesson, assignments, links, `<div class="text-sm text-slate-500">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</div>`);
-        return `<section class="card ${ic} student-week-only"><div class="student-week-only-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><div class="student-week-only-date"><b>Tuần ${pad(weekNo)}</b><span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span></div></div><div class="student-week-only-body">${body}</div></section>`;
+        return `<section class="card ${ic} student-week-only"><div class="student-week-only-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><div class="student-week-only-date"><b>Tuần ${pad(weekNo)}</b><span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span></div></div>${weekNote(isLesson)}<div class="student-week-only-body">${body}</div></section>`;
       };
       const matWeekHtml = weekOnlyPreview('lesson', 'Bài học', 'book-open', 'g-mat');
       const hwWeekHtml = weekOnlyPreview('homework', 'Bài tập', 'pencil-line', 'g-asg');
