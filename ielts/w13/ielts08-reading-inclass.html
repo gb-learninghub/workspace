@@ -1376,7 +1376,19 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
     rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
   }
-  function icRefresh() { icDecorate(); renderNotes(); renderPassage(); }
+  /* gửi cho học viên biết câu nào đang mở Evidence (Practice sẽ tô vùng đó trong bài đọc) */
+  var evSent = {};
+  function evSync() {
+    if (!IC.code) return; var want = {};
+    Object.keys(IC.ev).forEach(function (key) {
+      if (!IC.ev[key]) return;
+      var ns = key.charAt(0) === "g" ? (function () { var f = parseInt(key.slice(1), 10), c = QMAP[f].g.n || 3, r2 = []; for (var i = 0; i < c; i++) r2.push(f + i); return r2; })() : [parseInt(key, 10)];
+      ns.forEach(function (n) { if (ELOC[n]) want[n] = 1; });
+    });
+    Object.keys(want).forEach(function (n) { if (evSent[n]) return; evSent[n] = 1; rpcNet("teacher_evidence_set", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: +n, p_on: true }).catch(function () { delete evSent[n]; }); });
+    Object.keys(evSent).forEach(function (n) { if (want[n]) return; delete evSent[n]; rpcNet("teacher_evidence_set", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: +n, p_on: false }).catch(function () { evSent[n] = 1; }); });
+  }
+  function icRefresh() { icDecorate(); renderNotes(); renderPassage(); evSync(); }
 
   /* evidence highlight in the passage */
   function nz(s) { return s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").toLowerCase(); }
