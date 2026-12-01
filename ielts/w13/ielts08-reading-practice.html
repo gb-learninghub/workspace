@@ -820,11 +820,70 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   var renderPassage0 = renderPassage;
   renderPassage = function () { renderPassage0(); applyHl(); };
+
+  /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
+  var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";
+  function qNodes() {
+    var root = document.getElementById("qs"), out = [], pos = 0; if (!root) return out;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { var pe = n.parentNode; if (!n.nodeValue || (pe && pe.closest && pe.closest(QSKIP))) continue; out.push({ n: n, s: pos }); pos += n.nodeValue.length; }
+    return out;
+  }
+  function qInfo(rg) {
+    var L = qNodes(), s = -1, e = -1;
+    L.forEach(function (o) {
+      var n = o.n, len = n.nodeValue.length, lo, hi;
+      if (n === rg.startContainer) lo = rg.startOffset; else if (rg.comparePoint(n, 0) === 0) lo = 0; else return;
+      if (n === rg.endContainer) hi = rg.endOffset; else if (rg.comparePoint(n, len) === 0) hi = len; else return;
+      if (hi <= lo) return;
+      if (s < 0) s = o.s + lo; e = o.s + hi;
+    });
+    return s >= 0 && e > s ? { i: "q", s: s, e: e } : null;
+  }
+  var qhBusy = false, qhMo = null;
+  function qActual() {
+    var out = [];
+    qNodes().forEach(function (o) {
+      var pe = o.n.parentNode; if (!(pe && pe.nodeName === "MARK" && pe.className === "hl")) return;
+      var l = out[out.length - 1], s = o.s, e = o.s + o.n.nodeValue.length;
+      if (l && l[1] >= s) l[1] = e; else out.push([s, e]);
+    });
+    return out;
+  }
+  function applyQHl() {
+    var root = document.getElementById("qs"); if (!root || qhBusy) return;
+    var want = ((state.hl[state.p] || {}).q || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+    if (JSON.stringify(want) === JSON.stringify(qActual())) return;
+    qhBusy = true; if (qhMo) qhMo.disconnect();
+    [].forEach.call(root.querySelectorAll("mark.hl"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    if (want.length) {
+      var L = qNodes();
+      for (var k = L.length - 1; k >= 0; k--) {
+        var n = L[k].n, base = L[k].s, len = n.nodeValue.length;
+        for (var j = want.length - 1; j >= 0; j--) {
+          var a = Math.max(want[j][0], base) - base, b = Math.min(want[j][1], base + len) - base;
+          if (b <= a) continue;
+          var rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b);
+          var mk = document.createElement("mark"); mk.className = "hl"; rg.surroundContents(mk);
+          n = mk.previousSibling && mk.previousSibling.nodeType === 3 ? mk.previousSibling : n;
+        }
+      }
+    }
+    qhBusy = false; watchQHl();
+  }
+  function watchQHl() {
+    var root = document.getElementById("qs"); if (!root || !window.MutationObserver) return;
+    if (!qhMo) qhMo = new MutationObserver(function () { if (qhBusy) return; clearTimeout(qhMo.t); qhMo.t = setTimeout(applyQHl, 30); });
+    qhMo.observe(root, { childList: true, subtree: true });
+  }
+  var renderQuestions0 = renderQuestions;
+  renderQuestions = function () { renderQuestions0(); applyQHl(); };
   function ptOf(n) { var e = n && (n.nodeType === 1 ? n : n.parentNode); return e && e.closest ? e.closest(".pt") : null; }
   function offIn(pt, node, off) { var r = document.createRange(); r.selectNodeContents(pt); r.setEnd(node, off); return r.toString().length; }
   function selInfo() {
     var s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
-    var rg = s.getRangeAt(0), a = ptOf(rg.startContainer), b = ptOf(rg.endContainer); if (!a || a !== b) return null;
+    var rg = s.getRangeAt(0), qs = document.getElementById("qs"); if (qs && qs.contains(rg.startContainer) && qs.contains(rg.endContainer)) return qInfo(rg);
+    var a = ptOf(rg.startContainer), b = ptOf(rg.endContainer); if (!a || a !== b) return null;
     var idx = [].indexOf.call(document.querySelectorAll("#passage .pt"), a); if (idx < 0) return null;
     var st = offIn(a, rg.startContainer, rg.startOffset), en = offIn(a, rg.endContainer, rg.endOffset); if (en <= st) return null;
     return { i: idx, s: st, e: en };
@@ -833,14 +892,14 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   state.hlUndo = [];
   ICON.undo = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
   function undoBtn() { var b = document.querySelector('button[title="Undo highlight"]'); if (b) b.classList.toggle("off", !state.hlUndo.length); }
-  function undoHl() { if (!state.hlUndo.length) return; state.hl = JSON.parse(state.hlUndo.pop()); renderPassage(); scheduleSave(); undoBtn(); }
+  function undoHl() { if (!state.hlUndo.length) return; state.hl = JSON.parse(state.hlUndo.pop()); renderPassage(); applyQHl(); scheduleSave(); undoBtn(); }
   document.addEventListener("keydown", function (e) { var a = document.activeElement; if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !(a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT"))) { e.preventDefault(); undoHl(); } });
   function setHl(inf, add) {
     state.hlUndo.push(JSON.stringify(state.hl)); if (state.hlUndo.length > 50) state.hlUndo.shift(); setTimeout(undoBtn, 0);
     var H = hlOf(state.p), L = (H[inf.i] || []).slice(), out = [];
     if (add) { L.push([inf.s, inf.e]); L.sort(function (a, b) { return a[0] - b[0]; }); L.forEach(function (r) { var l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push([r[0], r[1]]); }); }
     else L.forEach(function (r) { if (r[1] <= inf.s || r[0] >= inf.e) out.push(r); else { if (r[0] < inf.s) out.push([r[0], inf.s]); if (r[1] > inf.e) out.push([inf.e, r[1]]); } });
-    H[inf.i] = out; try { window.getSelection().removeAllRanges(); } catch (e) { } if (NOTES) NOTES.hideSel(); renderPassage(); scheduleSave();
+    H[inf.i] = out; try { window.getSelection().removeAllRanges(); } catch (e) { } if (NOTES) NOTES.hideSel(); renderPassage(); applyQHl(); scheduleSave();
   }
 
   /* khung Student's notes + tra từ: dùng chung file ../../student-notes.js */
