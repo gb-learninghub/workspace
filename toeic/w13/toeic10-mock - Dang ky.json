@@ -1,0 +1,421 @@
+{
+ "assignment_code": "TOEIC10-Mock",
+ "assignment_name": "Lesson 10 - Mock test (60 phút)",
+ "kind": "homework",
+ "program": "toeic",
+ "page_path": "toeic/w13/toeic10-mock.html",
+ "week_start": "2026-11-30",
+ "is_active": true,
+ "parts": [
+  {
+   "id": 1,
+   "name": "Cả bài",
+   "qids": [
+    "q101",
+    "q102",
+    "q103",
+    "q104",
+    "q105",
+    "q106",
+    "q107",
+    "q108",
+    "q109",
+    "q110",
+    "q111",
+    "q112",
+    "q113",
+    "q114",
+    "q115",
+    "q116",
+    "q117",
+    "q118",
+    "q119",
+    "q120",
+    "q121",
+    "q122",
+    "q123",
+    "q124",
+    "q125",
+    "q126",
+    "q127",
+    "q128",
+    "q129",
+    "q130",
+    "q131",
+    "q132",
+    "q133",
+    "q134",
+    "q135",
+    "q136",
+    "q137",
+    "q138",
+    "q139",
+    "q140"
+   ]
+  }
+ ],
+ "answer_key": {
+  "q101": {
+   "answer": "A",
+   "explanation": "“Quite” đứng trước tính từ để chỉ mức độ (khá hữu ích). “Enough” đứng sau tính từ; “far” chỉ đi với so sánh hơn; “early” sai nghĩa."
+  },
+  "q102": {
+   "answer": "C",
+   "explanation": "“Survey results” là cụm cố định; “they are evaluated” cũng cần danh từ số nhiều là thứ được đánh giá."
+  },
+  "q103": {
+   "answer": "C",
+   "explanation": "Chỗ trống là chủ ngữ của “help”, nên cần đại từ chủ ngữ “we”."
+  },
+  "q104": {
+   "answer": "A",
+   "explanation": "“Just in time for” = vừa kịp cho. “By” cần mốc thời gian cụ thể."
+  },
+  "q105": {
+   "answer": "C",
+   "explanation": "Chủ ngữ “many graphic designers” cũng là người được “consider”, nên dùng đại từ phản thân số nhiều “themselves”."
+  },
+  "q106": {
+   "answer": "B",
+   "explanation": "“Lead to” = dẫn tới. “Take” cần tân ngữ chỉ người (takes you to)."
+  },
+  "q107": {
+   "answer": "A",
+   "explanation": "Đợt giảm giá được thông báo nên dùng bị động ở quá khứ (yesterday). “Announced” chủ động thì cần tân ngữ."
+  },
+  "q108": {
+   "answer": "B",
+   "explanation": "“Promptly upon pickup” = ngay khi nhận hàng. Các từ còn lại không hợp ngữ cảnh."
+  },
+  "q109": {
+   "answer": "A",
+   "explanation": "“Except on Sundays” = trừ Chủ nhật. “Until” cần mốc thời gian."
+  },
+  "q110": {
+   "answer": "D",
+   "explanation": "“Fall within” = thuộc phạm vi. “Have” và “cover” không đi với “within”."
+  },
+  "q111": {
+   "answer": "C",
+   "explanation": "Chọn trong các mẫu xe nên dùng “which” làm chủ ngữ của “would best suit”. When, why, where là trạng từ."
+  },
+  "q112": {
+   "answer": "D",
+   "explanation": "“Ability to + V” = khả năng làm gì."
+  },
+  "q113": {
+   "answer": "C",
+   "explanation": "“Alternate between A and B” = luân phiên giữa A và B."
+  },
+  "q114": {
+   "answer": "D",
+   "explanation": "“Be accustomed to” = quen với. “Readable” không dùng cho người."
+  },
+  "q115": {
+   "answer": "C",
+   "explanation": "Cần trạng từ bổ nghĩa cho tính từ/phân từ “known”: widely known = được biết đến rộng rãi."
+  },
+  "q116": {
+   "answer": "D",
+   "explanation": "Quan hệ nguyên nhân: giá nhiên liệu cao nên khách mua xe nhỏ. Các cụm còn lại sai nghĩa."
+  },
+  "q117": {
+   "answer": "C",
+   "explanation": "“Over the past ten years” đi với hiện tại hoàn thành; chủ ngữ số ít nên dùng “has hired”."
+  },
+  "q118": {
+   "answer": "A",
+   "explanation": "“Make an attempt to V” = cố gắng làm gì."
+  },
+  "q119": {
+   "answer": "B",
+   "explanation": "“Once” = một khi, nối hai mệnh đề chỉ thời gian."
+  },
+  "q120": {
+   "answer": "D",
+   "explanation": "Cấu trúc “find + tân ngữ + tính từ”, chỗ trống cần tính từ “convenient”."
+  },
+  "q121": {
+   "answer": "D",
+   "explanation": "Quan hệ nhượng bộ: không gian hạn chế nhưng vẫn lắp được. “So that” chỉ mục đích."
+  },
+  "q122": {
+   "answer": "B",
+   "explanation": "“Compile data” = thu thập, tổng hợp dữ liệu."
+  },
+  "q123": {
+   "answer": "D",
+   "explanation": "“Whenever” = mỗi khi, nối mệnh đề thời gian."
+  },
+  "q124": {
+   "answer": "A",
+   "explanation": "“Supplementary materials” = tài liệu bổ trợ."
+  },
+  "q125": {
+   "answer": "C",
+   "explanation": "Hai năm đầu khó khăn, vì câu sau nói khách chưa quen món. “Rewarding” trái nghĩa với “didn’t do well”."
+  },
+  "q126": {
+   "answer": "A",
+   "explanation": "Mệnh đề sau là nguyên nhân của việc làm ăn chưa tốt. “Despite” và “besides” không đi với mệnh đề đầy đủ."
+  },
+  "q127": {
+   "answer": "B",
+   "explanation": "Câu trước nói nhà hàng ngày càng nổi tiếng, nên phải đặt bàn trước một tuần là hệ quả. Câu D mâu thuẫn với việc vừa gia hạn thuê."
+  },
+  "q128": {
+   "answer": "D",
+   "explanation": "“Plan to + V”."
+  },
+  "q129": {
+   "answer": "A",
+   "explanation": "Quy trình sản xuất cần kiểm soát hàng tồn chính xác (câu sau: a precise flow)."
+  },
+  "q130": {
+   "answer": "D",
+   "explanation": "“Only by + V-ing” đứng đầu câu thì đảo ngữ: “are we able to”."
+  },
+  "q131": {
+   "answer": "D",
+   "explanation": "Câu trước nói hàng đúng chỗ thì giao đúng hạn; “However” đối lập: khi thiếu hàng bất ngờ thì không làm được. Câu sau “Therefore” khớp."
+  },
+  "q132": {
+   "answer": "A",
+   "explanation": "“Implement procedures” = thực hiện quy trình."
+  },
+  "q133": {
+   "answer": "D",
+   "explanation": "Sau “recent” và trước “in” cần danh từ: enrollment."
+  },
+  "q134": {
+   "answer": "B",
+   "explanation": "Câu sau nói bảng sao kê gửi điện tử, nên không còn hóa đơn giấy."
+  },
+  "q135": {
+   "answer": "D",
+   "explanation": "Câu sau hướng dẫn nhập tài khoản thay thế, vậy là đổi tài khoản."
+  },
+  "q136": {
+   "answer": "A",
+   "explanation": "“Have difficulties (in) using” = gặp khó khăn khi dùng; “any” đi với “if”."
+  },
+  "q137": {
+   "answer": "A",
+   "explanation": "“Be proud to announce an event” = tự hào thông báo một sự kiện. “Admit” là thừa nhận lỗi."
+  },
+  "q138": {
+   "answer": "C",
+   "explanation": "Câu sau nói “a smaller portion” dùng cho quảng cáo, nên phần lớn tiền dùng cho dự án: primarily. “Entirely” mâu thuẫn."
+  },
+  "q139": {
+   "answer": "B",
+   "explanation": "Chủ ngữ “This event” số ít, hiện tại đơn nên động từ thêm s."
+  },
+  "q140": {
+   "answer": "C",
+   "explanation": "Đây là thư mời, câu cuối là lời mời tham dự."
+  }
+ },
+ "questions": [
+  {
+   "id": "q101",
+   "text": "Question 101",
+   "type": "mcq"
+  },
+  {
+   "id": "q102",
+   "text": "Question 102",
+   "type": "mcq"
+  },
+  {
+   "id": "q103",
+   "text": "Question 103",
+   "type": "mcq"
+  },
+  {
+   "id": "q104",
+   "text": "Question 104",
+   "type": "mcq"
+  },
+  {
+   "id": "q105",
+   "text": "Question 105",
+   "type": "mcq"
+  },
+  {
+   "id": "q106",
+   "text": "Question 106",
+   "type": "mcq"
+  },
+  {
+   "id": "q107",
+   "text": "Question 107",
+   "type": "mcq"
+  },
+  {
+   "id": "q108",
+   "text": "Question 108",
+   "type": "mcq"
+  },
+  {
+   "id": "q109",
+   "text": "Question 109",
+   "type": "mcq"
+  },
+  {
+   "id": "q110",
+   "text": "Question 110",
+   "type": "mcq"
+  },
+  {
+   "id": "q111",
+   "text": "Question 111",
+   "type": "mcq"
+  },
+  {
+   "id": "q112",
+   "text": "Question 112",
+   "type": "mcq"
+  },
+  {
+   "id": "q113",
+   "text": "Question 113",
+   "type": "mcq"
+  },
+  {
+   "id": "q114",
+   "text": "Question 114",
+   "type": "mcq"
+  },
+  {
+   "id": "q115",
+   "text": "Question 115",
+   "type": "mcq"
+  },
+  {
+   "id": "q116",
+   "text": "Question 116",
+   "type": "mcq"
+  },
+  {
+   "id": "q117",
+   "text": "Question 117",
+   "type": "mcq"
+  },
+  {
+   "id": "q118",
+   "text": "Question 118",
+   "type": "mcq"
+  },
+  {
+   "id": "q119",
+   "text": "Question 119",
+   "type": "mcq"
+  },
+  {
+   "id": "q120",
+   "text": "Question 120",
+   "type": "mcq"
+  },
+  {
+   "id": "q121",
+   "text": "Question 121",
+   "type": "mcq"
+  },
+  {
+   "id": "q122",
+   "text": "Question 122",
+   "type": "mcq"
+  },
+  {
+   "id": "q123",
+   "text": "Question 123",
+   "type": "mcq"
+  },
+  {
+   "id": "q124",
+   "text": "Question 124",
+   "type": "mcq"
+  },
+  {
+   "id": "q125",
+   "text": "Question 125",
+   "type": "mcq"
+  },
+  {
+   "id": "q126",
+   "text": "Question 126",
+   "type": "mcq"
+  },
+  {
+   "id": "q127",
+   "text": "Question 127",
+   "type": "mcq"
+  },
+  {
+   "id": "q128",
+   "text": "Question 128",
+   "type": "mcq"
+  },
+  {
+   "id": "q129",
+   "text": "Question 129",
+   "type": "mcq"
+  },
+  {
+   "id": "q130",
+   "text": "Question 130",
+   "type": "mcq"
+  },
+  {
+   "id": "q131",
+   "text": "Question 131",
+   "type": "mcq"
+  },
+  {
+   "id": "q132",
+   "text": "Question 132",
+   "type": "mcq"
+  },
+  {
+   "id": "q133",
+   "text": "Question 133",
+   "type": "mcq"
+  },
+  {
+   "id": "q134",
+   "text": "Question 134",
+   "type": "mcq"
+  },
+  {
+   "id": "q135",
+   "text": "Question 135",
+   "type": "mcq"
+  },
+  {
+   "id": "q136",
+   "text": "Question 136",
+   "type": "mcq"
+  },
+  {
+   "id": "q137",
+   "text": "Question 137",
+   "type": "mcq"
+  },
+  {
+   "id": "q138",
+   "text": "Question 138",
+   "type": "mcq"
+  },
+  {
+   "id": "q139",
+   "text": "Question 139",
+   "type": "mcq"
+  },
+  {
+   "id": "q140",
+   "text": "Question 140",
+   "type": "mcq"
+  }
+ ]
+}
