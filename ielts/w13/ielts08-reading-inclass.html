@@ -151,6 +151,7 @@ mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
 .icchip{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-size:15px}
 .icchip.on{background:#111;border-color:#111;color:#fff}
 .ict{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.ict td span.lt{display:inline;font-weight:700}.ict td span.lt.ok{color:#2e7d4f}.ict td span.lt.bad{color:#a32626}
 .ict th{position:sticky;top:0;background:#fff;text-align:left;padding:6px 8px;border-bottom:1.5px solid #111;font-weight:700}
 .ict th small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .ict td{padding:6px 8px;border-bottom:1px solid var(--line);max-width:150px}
@@ -1292,7 +1293,15 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
         cols.forEach(function (s, ci) {
           var v = stuAns(s, n), txt = showVal(v), cls = "ica"; if (tnGet(s.student_name, s.class_code, n)) cls += " hn";
           if (ck) { var ok = stuOk(n, v); if (ok === true) { cls += " ok"; tot[ci][0]++; } else if (ok === false) cls += (txt ? " bad" : " blank"); if (ok !== null) tot[ci][1]++; }
-          tr.appendChild(h("td", { cls: cls, title: tnGet(s.student_name, s.class_code, n) || txt, onclick: (function (nq) { return function (ev) { tnBar(s.student_name, s.class_code, nq, ev.currentTarget, renderNotes); }; })(n) }, h("span", { text: txt || "–" })));
+          tr.appendChild(h("td", { cls: cls, title: tnGet(s.student_name, s.class_code, n) || txt, onclick: (function (nq) { return function (ev) { tnBar(s.student_name, s.class_code, nq, ev.currentTarget, renderNotes); }; })(n) }, (function () {
+            var sp = h("span", { text: txt || "–" });
+            /* câu chọn nhiều đáp án: từng chữ đúng tô xanh, chữ sai tô đỏ */
+            if (ck && m.g.kind === "multi" && Array.isArray(v) && v.length && icK(n)) {
+              var set = kAns(icK(n)); sp.textContent = "";
+              v.forEach(function (x, i) { if (i) sp.appendChild(document.createTextNode(" ")); sp.appendChild(h("span", { cls: "lt " + (set.indexOf(x) > -1 ? "ok" : "bad"), text: String(x) })); });
+            }
+            return sp;
+          })()));
         });
         tbody.appendChild(tr);
       }
