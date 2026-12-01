@@ -1145,3 +1145,6 @@ html body.student-dashboard-view .student-week-only-date span{display:none!impor
 .student-main .student-library-list .student-library-week>h3[data-lib-wk] span{margin-left:0;font-size:13px;font-weight:500;color:#6B7280}
 .student-main .student-library-list .student-library-week>h3[data-lib-wk] .lib-chev{margin-left:auto;width:18px;height:18px;color:#6B7280}
 .student-main .student-library-list .student-library-week>.space-y-2{padding:4px 4px 16px}
+/* Kho bài: bỏ đường kẻ riêng của từng bài (chỉ nằm nửa chiều rộng), chỉ giữ đường kẻ full-width giữa các tuần */
+.student-main .student-library-list .student-library-week>.space-y-2>.row{border-bottom:0!important;padding:6px 0 10px}
+.student-main .student-library-list>.student-library-week:last-child{border-bottom:1px solid #E4E6EA}
