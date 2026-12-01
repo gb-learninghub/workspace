@@ -829,8 +829,9 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (ws.length && /[A-Za-z'-]$/.test(t)) ws.pop();
     var seen = {}, out = []; ws.forEach(function (w) { w = w.toLowerCase(); if (!seen[w]) { seen[w] = 1; out.push(w); } }); return out;
   }
+  function tchr() { return !state.code || state.code === "0000"; }
   function lookup(w, count) {
-    if (!state.code) {
+    if (tchr()) {
       /* giáo viên (In-class): tra thẳng kho từ chung */
       if (typeof IC === "undefined" || !IC.code) return Promise.resolve([]);
       return rpcNet("teacher_vocab_lookup", { p_teacher_code: IC.code, p_word: w }).then(function (r) {
@@ -957,18 +958,18 @@ body.np-open #tiles .tg{padding:3px 2px}
       var mi = h("input", { type: "text", placeholder: "Meaning", autocomplete: "off", spellcheck: "false", "aria-label": "Meaning of " + w });
       var ps = h("select", { "aria-label": "Part of speech of " + w }); ps.appendChild(h("option", { value: "", text: "Word class" }));
       ["noun", "verb", "adjective", "adverb", "preposition", "pronoun", "conjunction", "phrase"].forEach(function (o) { ps.appendChild(h("option", { value: o, text: o })); });
-      var er = h("div", { cls: "npm", text: "" }), mb = h("button", { cls: "vb", text: state.code ? "Add to notebook" : "Add to word bank" });
+      var er = h("div", { cls: "npm", text: "" }), mb = h("button", { cls: "vb", text: !tchr() ? "Add to notebook" : "Add to word bank" });
       mb.addEventListener("click", function () {
         var m = mi.value.trim(); if (!m) { er.textContent = "Please type a meaning."; return; }
         mb.disabled = true; mb.textContent = "Adding...";
-        (state.code ? rpc("student_vocab_add", { p_student_code: state.code, p_word: w, p_pos: ps.value, p_ipa: null, p_meaning: m, p_file_key: FILEKEY })
+        (!tchr() ? rpc("student_vocab_add", { p_student_code: state.code, p_word: w, p_pos: ps.value, p_ipa: null, p_meaning: m, p_file_key: FILEKEY })
           : rpcNet("teacher_vocab_save", { p_teacher_code: IC.code, p_word: w, p_pos: ps.value, p_meaning: m }))
           .then(function () {
             state.vc[w] = [{ word: w, pos: ps.value, ipa: "", meaning: m, in_notebook: true }]; state.nb = null;
             var L = wlist(), x = L.filter(function (y) { return y.word.toLowerCase() === w; })[0];
             if (x) { x.pos = ps.value; x.meaning = m; } else L.push({ word: w, pos: ps.value, ipa: "", meaning: m });
             scheduleSave(); drawCards();
-          }).catch(function () { mb.disabled = false; mb.textContent = state.code ? "Add to notebook" : "Add to word bank"; er.textContent = "Could not add. Try again."; });
+          }).catch(function () { mb.disabled = false; mb.textContent = !tchr() ? "Add to notebook" : "Add to word bank"; er.textContent = "Could not add. Try again."; });
       });
       mi.addEventListener("keydown", function (e) { if (e.key === "Enter") mb.click(); });
       fcard.appendChild(mi); fcard.appendChild(ps); fcard.appendChild(er); fcard.appendChild(mb);
