@@ -516,7 +516,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var m = String(e && e.message || e);
     if (m.indexOf("student_not_found") > -1) return "Không tìm thấy mã học viên. Em kiểm tra lại mã rồi thử lại.";
     if (m.indexOf("assignment_not_found") > -1) return "Bài này chưa được giao cho lớp của em.";
-    if (m.indexOf("practice_not_open") > -1) return "Bài Practice chưa mở. Bài sẽ mở trước giờ học 10 phút, hoặc sau khi em nộp xong Mock test.";
+    if (m.indexOf("practice_not_open") > -1) return "Bài Practice chưa mở. Bài sẽ mở trước giờ học 10 phút, hoặc sau khi em nộp xong Mock test. Trang sẽ tự mở khi đến giờ, em không cần tải lại.";
     return "Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại.";
   }
   function login() {
@@ -526,16 +526,20 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     inp.value = hc || store("sc") || "";
     var msg = h("p", { cls: "err", text: "" });
     var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Nhập mã học viên để bắt đầu làm bài." }), inp, msg,
-      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Bắt đầu", onclick: go1 }))));
-    function go1() {
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Bắt đầu", onclick: function () { go1(); } }))));
+    var retry = 0;
+    function go1(silent) {
       var c = inp.value.trim(); if (!c) { msg.textContent = "Em chưa nhập mã học viên."; return; }
-      msg.textContent = "Đang kiểm tra...";
+      if (!silent) msg.textContent = "Đang kiểm tra...";
       rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
         });
-      }).catch(function (e) { msg.textContent = errText(e); });
+      }).catch(function (e) {
+        msg.textContent = errText(e);
+        if (String(e && e.message || e).indexOf("practice_not_open") > -1) { clearTimeout(retry); retry = setTimeout(function () { if (document.body.contains(ov)) go1(true); }, 60000); }
+      });
     }
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
     document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
