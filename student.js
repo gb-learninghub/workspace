@@ -206,7 +206,7 @@
           ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành Mock test hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
           : `<a class="icon-btn" href="${esc(href)}" aria-label="${a.attempts ? 'Làm lại' : 'Làm bài'}" title="${a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
-        return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name">${esc(a.name)}</div>${dayTag(a.session_dates)}</div>
+        return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name">${esc(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name)}</div>${dayTag(a.session_dates)}</div>
           <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
       };
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
@@ -225,15 +225,19 @@
       const materialWeekIndex = materialWeeks.indexOf(S.materialWeek);
       const overviewWeekToolbar = `<div class="overview-week-controls" role="group" aria-label="Chọn tuần tổng quan"><button type="button" class="icon-btn" data-material-week-step="1" aria-label="Tuần trước" ${materialWeekIndex < 0 || materialWeekIndex >= materialWeeks.length - 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span class="overview-week-label">${weekOption(S.materialWeek)}</span><button type="button" class="icon-btn" data-material-week-step="-1" aria-label="Tuần sau" ${materialWeekIndex <= 0 ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" class="t-thisweek${S.materialWeek === currentMaterialWeek ? ' on' : ''}" data-material-week-current aria-label="Về tuần hiện tại" title="Tuần hiện tại">Tuần này</button></div>`;
       const materialsToolbar = `<div class="week-materials-toolbar"><div class="materials-week-nav" role="group" aria-label="Chọn tuần học liệu"><button type="button" class="icon-btn" data-material-week-step="1" aria-label="Tuần trước" ${materialWeekIndex < 0 || materialWeekIndex >= materialWeeks.length - 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="w-4 h-4"></i></button><div class="materials-week-current"><div class="materials-week-label">${weekOption(S.materialWeek)}</div></div><button type="button" class="icon-btn" data-material-week-step="-1" aria-label="Tuần sau" ${materialWeekIndex <= 0 ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button></div><button type="button" class="materials-week-now" data-material-week-current>Tuần hiện tại</button></div>`;
-      /* IELTS: ghi chú dưới tiêu đề + 3 hàng cố định Reading / Listening / Writing (nhận kỹ năng từ trường skill, đường dẫn hoặc tên bài) */
-      const IE_SK = [['reading', 'Reading', 'book-open'], ['listening', 'Listening', 'headphones'], ['writing', 'Writing', 'pencil']];
-      const skOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const f = IE_SK.find(x => t.includes(x[0])); return f ? f[0] : ''; };
+      /* IELTS / TOEIC / AC12: ghi chú cố định dưới tiêu đề khung tuần + các hàng cố định theo kỹ năng hoặc loại đề (nhận từ trường skill, đường dẫn hoặc tên bài) */
+      const WK_ROWS = {
+        ielts: [['Reading', 'book-open', /reading/], ['Listening', 'headphones', /listening/], ['Writing', 'pencil', /writing/]],
+        toeic: [['Listening', 'headphones', /listening/], ['Reading', 'book-open', /reading/]],
+        ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/]]
+      };
+      const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const i = (WK_ROWS[prog] || []).findIndex(r => r[2].test(t)); return i; };
       const weekBody = (isLesson, assignments, links, emptyHtml) => {
         const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
-        if (prog !== 'ielts') return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
+        if (!WK_ROWS[prog]) return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
         const note = isLesson ? 'Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.';
-        const slots = IE_SK.map(([k, name, icon]) => { const list = assignments.filter(a => skOf(a) === k); return `<div class="skill-slot"><div class="skill-slot-h"><i data-lucide="${icon}"></i>${name}</div>${list.length ? list.map(a => asgRow(a, true)).join('') : '<div class="skill-slot-empty">Chưa có bài</div>'}</div>`; }).join('');
-        return `<p class="week-note">${note}</p>${slots}${assignments.filter(a => !skOf(a)).map(a => asgRow(a, true)).join('')}${linkHtml}`;
+        const slots = WK_ROWS[prog].map(([name, icon], i) => { const list = assignments.filter(a => rowsOf(a) === i); return `<div class="skill-slot"><div class="skill-slot-h"><i data-lucide="${icon}"></i>${name}</div>${list.length ? list.map(a => asgRow(a, true)).join('') : '<div class="skill-slot-empty">Chưa có bài</div>'}</div>`; }).join('');
+        return `<p class="week-note">${note}</p>${slots}${assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, true)).join('')}${linkHtml}`;
       };
       const byKind = (kind, label, icon, title, ic, empty, allWeeks = false) => {
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
