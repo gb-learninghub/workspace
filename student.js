@@ -402,10 +402,10 @@
           const w = S.gWeek || cur, a = fromKey(w), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), fm = x => P(x.getDate()) + '/' + P(x.getMonth() + 1);
           ttl.innerHTML = `<i data-lucide="bar-chart-3"></i><span>Điểm</span><span class="wk-mini"><button type="button" class="tap-sm" data-wk="-1" aria-label="Tuần trước"><i data-lucide="chevron-left"></i></button><span class="wk-lab">${fm(a)} - ${fm(b)}</span><button type="button" class="tap-sm" data-wk="1" aria-label="Tuần sau"><i data-lucide="chevron-right"></i></button>${w !== cur ? '<button type="button" class="tap-sm" data-wk="0" aria-label="Về tuần hiện tại" title="Tuần hiện tại"><i data-lucide="rotate-ccw"></i></button>' : ''}</span>`;
           root.querySelectorAll('.sk[data-sk]').forEach(tile => {
-            const k = tile.dataset.sk, gs = S.grades.filter(g => g.week_start === w && g.skill === k).sort((x, y) => (y.graded_at > x.graded_at ? 1 : -1)), g = gs[0], sv = tile.querySelector('.sv');
+            const k = tile.dataset.sk, gs = S.grades.filter(g => g.week_start === w && g.skill === k).sort((x, y) => (y.graded_at > x.graded_at ? 1 : -1)), g = gs[0] || S.grades.filter(z => z.skill === k && z.week_start && z.week_start < w).sort((x, y) => (x.week_start !== y.week_start ? (y.week_start > x.week_start ? 1 : -1) : (y.graded_at > x.graded_at ? 1 : -1)))[0], sv = tile.querySelector('.sv');
             if (sv) sv.textContent = g ? show(g) : '–';
             tile.querySelectorAll('.bar,.st').forEach(x => x.style.display = 'none');
-            tile.classList.toggle('sk-has', !!g); tile.dataset.gid = g ? g.id : '';
+            tile.classList.toggle('sk-has', !!g); tile.title = g && !gs.length ? 'Điểm tuần ' + g.week_start.slice(8) + '/' + g.week_start.slice(5, 7) + ' (tuần này chưa có điểm mới)' : ''; tile.dataset.gid = g ? g.id : '';
           });
           if (window.lucide) window.lucide.createIcons();
         };
