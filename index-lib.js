@@ -197,7 +197,7 @@ window.GBL_LIB = function (ctx) {
           return `<div class="mt-tr"><span class="mt-td mt-tn"><button type="button" class="mt-tnb" data-mt-blk="${esc(bkey)}">${esc(dispName(nm.title, g))}</button></span><span class="mt-td" data-l="Chương trình">${esc(progTxt([...cls]))}</span>${cell('ls', 'Lesson & Practice')}${cell('hw', 'Homework')}${cell('sl', 'In-class')}</div>`;
         }).join('') + '</div>' : '';
         const og = {}, oord = []; orphan.filter(m => m.scan).forEach(m => { const g = stemOf(m); if (!og[g]) { og[g] = []; oord.push(g); } og[g].push(m); });
-        const sufT = p => /-(inclass|in-class|present)\.html?$/i.test(p) ? 'Slide' : /-lesson\.html?$/i.test(p) ? 'Bài học' : 'Bài tập';
+        const sufT = p => /-(inclass|in-class|present)\.html?$/i.test(p) ? 'Slide' : /-(lesson|practice)\.html?$/i.test(p) ? 'Bài học' : 'Bài tập';
         const scanRows = oord.map(g => { const L = og[g], nm = L.find(m => sufT(m.path) === 'Bài tập') || L[0], tags = [...new Set(L.map(m => { const r = (st.asgByPath || {})[m.path]; return r ? (r.kind === 'homework' ? 'Bài tập' : 'Bài học') : sufT(m.path); }))]; return `<div class="mat-item"><div class="min-w-0 flex-1"><div style="font-weight:700;color:var(--t-primary);overflow-wrap:anywhere">${esc(baseName(nm.title))}</div><div class="text-xs text-slate-500 mt-1"><span class="text-rose-700">Chưa giao cho lớp nào</span> · ${tags.join(' · ')}</div></div><button type="button" class="icon-btn" data-blk="${esc(g)}" aria-label="Giao cả khối" title="Giao cả khối"><i data-lucide="send" class="w-4 h-4"></i></button></div>`; });
         const restOrph = orphan.filter(m => !m.scan).map(libItem), orphAll = scanRows.concat(restOrph);
         const orph = orphAll.length ? `<div class="mt-class" style="padding:14px 16px"><div class="font-bold text-rose-700 mb-2">Chưa giao cho lớp nào</div><div class="flex flex-col gap-2">${orphAll.join('')}</div></div>` : '';
@@ -543,7 +543,7 @@ window.GBL_LIB = function (ctx) {
       }
 
       const blkStem = m => { let u = m.asg ? (m.page || '') : (m.url || ''); u = String(u).split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
-      const blkSuffix = p => /-(inclass|in-class|present)\.html?$/i.test(p) ? 'sl' : /-lesson\.html?$/i.test(p) ? 'ls' : 'hw';
+      const blkSuffix = p => /-(inclass|in-class|present)\.html?$/i.test(p) ? 'sl' : /-(lesson|practice)\.html?$/i.test(p) ? 'ls' : 'hw';
       const BLK_L = { ls: 'Bài học', hw: 'Bài tập', sl: 'Slide' };
       async function openBlock(stem) {
         const mem = st.lib.concat(st.libAsg).concat(scanItems()).filter(m => blkStem(m) === stem), slots = {};
