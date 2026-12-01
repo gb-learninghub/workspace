@@ -470,7 +470,7 @@ window.GBL_LIB = function (ctx) {
           });
           parts.push({ id: pp.id == null ? i + 1 : pp.id, name: pp.title || ('Part ' + (i + 1)), qids });
         });
-        else if (D.mode !== 'teaching' && P.length && P.some(pp => pp.nop) && P.every(pp => pp.range)) {
+        else if (D.mode !== 'teaching' && !D.split && P.length && P.some(pp => pp.nop) && P.every(pp => pp.range)) {
           const qids = [];
           P.forEach(pp => { for (let n = pp.range[0]; n <= pp.range[1]; n++) { qids.push('q' + n); questions.push({ id: 'q' + n, text: 'Question ' + n, type: fillNums.has(n) ? 'fill' : 'mcq' }); } });
           parts.push({ id: 1, name: 'Cả bài', qids });
