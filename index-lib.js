@@ -494,7 +494,7 @@ window.GBL_LIB = function (ctx) {
           const g = o.group !== undefined ? o.group : o.g; if (g) e.group = g; const qt = o.qtype !== undefined ? o.qtype : o.type; if (qt) e.qtype = String(qt);
           answer_key[q.id] = e;
         }
-        const kind = D.mode === 'teaching' ? 'lesson' : 'homework';
+        const kind = (D.mode === 'teaching' || D.mode === 'practice') ? 'lesson' : 'homework';
         if (opt.expect && kind !== opt.expect) return fail('File này là ' + (kind === 'lesson' ? 'bài học' : 'bài tập') + ', không đúng ô ' + (opt.expect === 'lesson' ? 'Bài học' : 'Bài tập') + '. Chọn lại file.');
         const tn = code + ' ' + name, skill = kind === 'homework' ? (D.skill || (/thpt/i.test(tn) ? 'thpt' : /đgnl|dgnl|vact/i.test(tn) ? 'dgnl' : isListen ? 'listening' : /reading/i.test(tn) ? 'reading' : /writing/i.test(tn) ? 'writing' : null)) : null;
         const program = D.program || (/^ielts/i.test(code) ? 'ielts' : /^toeic/i.test(code) ? 'toeic' : (/^ac12/i.test(code) || /thpt|đgnl|dgnl|vact/i.test(tn)) ? 'ac12' : null);
