@@ -10,7 +10,7 @@
       const st = { c: null, classes: [], counts: {}, activeStudentCount: 0, unassignedCount: 0, programs: {}, sessions: [], blocked: DEF_BLOCKED.slice(), week: 1, selDay: 0, busy: false, view: 'overview', mats: [], lib: [], libAsg: [], libLoaded: false, libProg: '', libWeek: 'all', libCollapsed: {}, scanAll: [], scanAt: 0, overviewFinance: null };
       const matGroups = () => {
         const stemOf = m => { const u = String(m.url || '').split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
-        const nameOf = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+lesson\s*$/i, ''); };
+        const nameOf = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, ''); };
         const kindOf = m => m.kind === 'slide' ? 'Slide' : m.kind === 'homework' ? 'Bài tập' : 'Bài học';
         const grp = {}, order = [];
         st.mats.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });

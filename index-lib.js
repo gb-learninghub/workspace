@@ -181,7 +181,7 @@ window.GBL_LIB = function (ctx) {
         const regKey = m => { row(m); return k + '|m|' + (m.asg ? m.code : m.id); };
         const stemOf = m => { let u = m.asg ? (m.page || '') : (m.url || ''); u = String(u).split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
         const dispName = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : baseName(t); };
-        const baseName = t => String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+lesson\s*$/i, '');
+        const baseName = t => String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
         const typeOf = m => m.kind === 'homework' ? 'hw' : m.kind === 'slide' ? 'sl' : 'ls';
         const grp = {}, order = [];
         given.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
@@ -565,7 +565,7 @@ window.GBL_LIB = function (ctx) {
         });
         const list = Object.keys(slots); if (!list.length) return;
         const first = slots.hw || slots.ls || slots.sl;
-        const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+lesson\s*$/i, '');
+        const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
         const src = t => { const m = slots[t].m; if (m.asg) return { ids: m.class_ids || [], week: toMon(m.week_start), dates: (m.dates && Object.values(m.dates)[0]) || [], due: (m.dues && Object.values(m.dues)[0]) || m.due_at || null }; return { ids: m.class_ids || [], week: toMon(m.week_start), dates: t === 'sl' ? matDates(m) : [], due: null }; };
         const fb = list.map(src).find(x => x.ids.length), state = {}, allIds = new Set();
         list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? toLocalInput(u.due) : '' }; });
@@ -651,7 +651,7 @@ window.GBL_LIB = function (ctx) {
           try {
             for (const t of ['ls', 'hw']) {
               const o = B.slots[t]; if (!o || !o.code) continue;
-              const nm = t === 'ls' ? newName + ' Lesson' : newName;
+              const pth = String(o.path || ''), nm = t === 'ls' ? newName + (/-practice\.html?$/i.test(pth) ? ' Practice' : ' Lesson') : (/-mock\.html?$/i.test(pth) ? newName + ' Mock test' : newName);
               const rn = await st.c.from('assignments').update({ assignment_name: nm }).eq('assignment_code', o.code);
               if (rn.error) throw rn.error;
               o.title = nm;
