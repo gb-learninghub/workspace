@@ -1134,3 +1134,14 @@ html body.student-dashboard-view .student-week-only-date span{display:none!impor
 .student-library-week>h3 .lib-chev{width:14px;height:14px;margin-left:2px;transition:transform .15s}
 .student-library-week>h3[aria-expanded=true] .lib-chev{transform:rotate(180deg)}
 .student-library-week>.space-y-2[hidden]{display:none}
+
+/* Kho bài: danh sách tuần gập mở, mỗi tuần là một hàng đầy chiều rộng */
+.student-main .student-library-list:has(>.student-library-week){gap:0}
+.student-main .student-library-list>.student-library-week{gap:0;border-top:1px solid #E4E6EA}
+.student-main .student-library-list>.student-library-week:first-child{border-top:0}
+.student-main .student-library-list .student-library-week>h3[data-lib-wk]{display:flex;align-items:center;gap:10px;width:100%;max-width:none;align-self:stretch;height:auto;min-height:48px;margin:0;padding:8px 4px;border-radius:10px;background:transparent;font-size:14px;font-weight:700}
+.student-main .student-library-list .student-library-week>h3[data-lib-wk]:hover{background:#F4F5F7}
+.student-main .student-library-list .student-library-week>h3[data-lib-wk]>svg:first-child{color:#6B7280}
+.student-main .student-library-list .student-library-week>h3[data-lib-wk] span{margin-left:0;font-size:13px;font-weight:500;color:#6B7280}
+.student-main .student-library-list .student-library-week>h3[data-lib-wk] .lib-chev{margin-left:auto;width:18px;height:18px;color:#6B7280}
+.student-main .student-library-list .student-library-week>.space-y-2{padding:4px 4px 16px}
