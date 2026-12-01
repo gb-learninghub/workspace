@@ -1120,3 +1120,4 @@ html body .student-overview-highlight .g-prog>.prog-body.two>.goal .gl,html body
 .skill-slot-h{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;font-weight:700;color:#4a5568}
 .skill-slot-h svg{width:16px;height:16px}
 .skill-slot-empty{padding:10px 12px;border:1px dashed #d9dee7;border-radius:12px;font-size:13px;color:#8a94a6}
+.asg-name.has-ic{display:flex;align-items:center;gap:8px}.asg-name.has-ic svg{flex:none;width:18px;height:18px}
