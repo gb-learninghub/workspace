@@ -602,6 +602,20 @@ window.GBL_LIB = function (ctx) {
           await blkFile(t, new File([txt], nm, { type: 'text/html' }), true);
         } catch (e) { if (m) { m.style.color = '#be123c'; m.textContent = 'Không tải được file từ GitHub (đã đẩy lên chưa?). Hoặc chọn file từ máy ở ô trên.'; } }
       }
+      /* Mỗi lớp chỉ lưu những ngày trùng với buổi học thật của lớp đó (không có buổi nào thì để rỗng = cả tuần) */
+      async function saveClassDates(assignmentId, ids, dts) {
+        const per = {}; ids.forEach(id => { per[id] = []; });
+        if (dts.length && ids.length) {
+          const r = await st.c.from('sessions').select('class_id,session_date').in('class_id', ids).in('session_date', dts);
+          if (r.error) return r;
+          (r.data || []).forEach(x => { const a = per[x.class_id]; if (a && !a.includes(x.session_date)) a.push(x.session_date); });
+        }
+        for (const id of ids) {
+          const u = await st.c.from('assignment_classes').update({ session_dates: per[id].sort() }).eq('assignment_id', assignmentId).eq('class_id', id);
+          if (u.error) return u;
+        }
+        return {};
+      }
       async function saveBlock() {
         const B = st.blk, err = $('da-err'); if (!B) return;
         const boxes = [...document.querySelectorAll('#da-classes input')];
@@ -636,7 +650,7 @@ window.GBL_LIB = function (ctx) {
             if (codes.length) {
               const rs = await st.c.rpc('assign_assignment_bulk', { p_assignment_code: o.code, p_class_codes: codes, p_class_prefix: null, p_week_start: wk, p_due_at: t === 'hw' ? due : null });
               if (rs.error) throw rs.error;
-              const ud = await st.c.from('assignment_classes').update({ session_dates: dts }).eq('assignment_id', ar.data.id).in('class_id', ids);
+              const ud = await saveClassDates(ar.data.id, ids, dts);
               if (ud.error) throw ud.error;
             }
             if (drop.length) { const dr = await st.c.from('assignment_classes').update({ is_active: false }).eq('assignment_id', ar.data.id).in('class_id', drop); if (dr.error) throw dr.error; }
@@ -686,7 +700,7 @@ window.GBL_LIB = function (ctx) {
             given = (res.data || []).length;
             const ids = boxes.filter(i => i.checked).map(i => Number(i.dataset.id)), wkk = $('da-week').value;
             const dts = [...(st.daDates || [])].filter(k => wkk && weekDatesFrom(wkk).map(ymd).includes(k));
-            const ud = await st.c.from('assignment_classes').update({ session_dates: dts }).eq('assignment_id', a.id).in('class_id', ids);
+            const ud = await saveClassDates(a.id, ids, dts);
             if (ud.error) res = ud;
           }
         }
