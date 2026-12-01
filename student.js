@@ -232,7 +232,7 @@
         ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/]]
       };
       const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const i = (WK_ROWS[prog] || []).findIndex(r => r[2].test(t)); return i; };
-      const weekNote = isLesson => !WK_ROWS[prog] ? '' : `<p class="week-note">${isLesson ? 'Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
+      const weekNote = isLesson => !WK_ROWS[prog] ? '' : `<p class="week-note">${isLesson ? 'Mở sau khi xong Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
       const weekBody = (isLesson, assignments, links, emptyHtml) => {
         const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
         if (!WK_ROWS[prog]) return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
