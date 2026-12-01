@@ -1121,3 +1121,11 @@ html body .student-overview-highlight .g-prog>.prog-body.two>.goal .gl,html body
 .asg-name.has-ic{display:flex;align-items:center;gap:8px}.asg-name.has-ic svg{flex:none;width:18px;height:18px}
 .skill-empty{margin:0 0 6px;color:#7a8493}
 .student-week-only .week-note,.student-week-preview .week-note{margin-top:8px}
+/* Mobile: số tuần nằm cùng hàng với tiêu đề khung, bỏ nhãn ngày học dưới từng bài */
+@media(max-width:780px){
+html body.student-dashboard-view .student-week-only-head{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+html body.student-dashboard-view .student-week-only-date{display:flex!important;padding-left:0!important}
+html body.student-dashboard-view .student-week-only-date span{display:none!important}
+}
+/* Mọi màn hình: bỏ nhãn ngày học dưới từng bài (hệ thống vẫn lưu ngày/giờ để mở bài) */
+.asg-row .asg-top>.tag{display:none!important}
