@@ -516,6 +516,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var m = String(e && e.message || e);
     if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
     if (m.indexOf("assignment_not_found") > -1) return "This test has not been assigned to your class.";
+    if (m.indexOf("practice_not_open") > -1) return "This practice is not open yet. It opens 10 minutes before your class, or after you finish the Mock test.";
     return "Could not reach the server. Check your internet connection and try again.";
   }
   function login() {
