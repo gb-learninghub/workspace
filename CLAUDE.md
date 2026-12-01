@@ -30,6 +30,14 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Ô nhập trên iPad giữ ít nhất 16px, nếu không Safari tự phóng to trang.
 - Chữ to lên có thể làm tràn khung cố định (`max-width`, `height`, `overflow:hidden`). Sau khi đổi cỡ chữ phải soát các khung này.
 
+## Quy chế giao bài IELTS, TOEIC, AC12 (Mock, Practice, In-class)
+
+- Mỗi bài có 3 file cùng tên gốc: `...-mock` (homework, mã `...-Mock`, có chấm điểm), `...-practice` (lesson, mã `...-Practice`, không tính điểm, cho làm lại), `...-inclass` (slide, chỉ giáo viên, chạy bằng mã `0000`, dùng chung mã với Practice để đọc kết quả Practice). Đặt đúng đuôi, nếu sai thì bảng Học liệu không gom thành một hàng và khóa không chạy.
+- Học viên chỉ mở được Practice khi đã nộp đủ các part Mock, hoặc đang trong buổi học của lớp: từ 10 phút trước `start_time` đến 30 phút sau `end_time` (giờ Việt Nam), bỏ buổi `cancel` và `cancel_free`. Mã `0000` luôn mở. Hàm `practice_open` ở Supabase kiểm tra, được gọi từ `student_assignment` và `get_progress`; `student_portal` trả thêm `is_open` cho từng bài.
+- Ngày buổi học lấy từ `assignment_classes.session_dates`. Giao hàng loạt thì mỗi lớp chỉ lưu ngày trùng buổi học thật của lớp (`saveClassDates` trong `index-lib.js`). Không chọn ngày thì tính mọi buổi học của lớp trong tuần giao. Lớp không có buổi nào trong tuần chỉ mở Practice sau khi nộp Mock.
+- Trang học viên (`student.js`): khung "Bài học tuần này" và "Bài tập tuần này" có dòng ghi chú cố định và các hàng cố định: IELTS gồm Reading, Listening, Writing; TOEIC gồm Listening, Reading; AC12 gồm TN THPT, ĐGNL V-ACT. Bài nhận hàng theo tên hoặc đường dẫn file. Bài Practice chưa mở hiện ổ khóa và chữ "Chưa mở", không hiện nhãn ngày học.
+- Trang Practice chưa mở thì tự kiểm tra lại mỗi 60 giây và tự vào bài đúng giờ.
+
 ## Supabase
 
 Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targets`, `student_scores`, `week_materials`, `assignments`, `assignment_classes`. RPC: `student_portal`, `student_grades`, `submit_assignment`, `is_teacher`. Đổi schema phải hỏi Bảo trước.
