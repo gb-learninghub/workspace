@@ -151,7 +151,7 @@ mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
 .icchip{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-size:15px}
 .icchip.on{background:#111;border-color:#111;color:#fff}
 .ict{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
-.ict td span.lt{display:inline;font-weight:700}.ict td span.lt.ok{color:#2e7d4f}.ict td span.lt.bad{color:#a32626}
+.icvs .lt{font-weight:700}.icvs .lt.ok{color:#2e7d4f}.icvs .lt.bad{color:#a32626}.ict td span.lt{display:inline;font-weight:700}.ict td span.lt.ok{color:#2e7d4f}.ict td span.lt.bad{color:#a32626}
 .ict th{position:sticky;top:0;background:#fff;text-align:left;padding:6px 8px;border-bottom:1.5px solid #111;font-weight:700}
 .ict th small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .ict td{padding:6px 8px;border-bottom:1px solid var(--line);max-width:150px}
@@ -1395,7 +1395,14 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     cols.forEach(function (s) {
       var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (ok === true) okc++;
       if (txt && QMAP[n].g.kind === "multi" && icK(n)) { var set0 = kAns(icK(n)); part = " (" + v.filter(function (x) { return set0.indexOf(x) > -1; }).length + "/" + set0.length + ")"; }
-      el.appendChild(h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.student_name + (txt ? ": " + txt + part : "") }));
+      var vs = h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.student_name + (txt ? ": " : "") });
+      if (txt && QMAP[n].g.kind === "multi" && icK(n) && Array.isArray(v)) {
+        /* câu chọn nhiều đáp án: từng chữ đúng xanh, sai đỏ */
+        var set1 = kAns(icK(n));
+        v.forEach(function (x, i) { if (i) vs.appendChild(document.createTextNode(" ")); vs.appendChild(h("span", { cls: "lt " + (set1.indexOf(x) > -1 ? "ok" : "bad"), text: String(x) })); });
+        vs.appendChild(document.createTextNode(part));
+      } else if (txt) vs.appendChild(document.createTextNode(txt + part));
+      el.appendChild(vs);
     });
     el.insertBefore(h("b", { text: okc + "/" + cols.length + " correct" }), el.firstChild);
   }
