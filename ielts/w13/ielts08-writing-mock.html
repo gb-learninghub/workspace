@@ -22,6 +22,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .ib.dark{background:#111;color:#fff}
 .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;min-width:56px;text-align:center}
 .clock.over{color:var(--badl)}
+.brand.two{display:flex;flex-direction:column;line-height:1.2}.brand.two .bsub{font-size:14px;font-weight:400;color:var(--mut)}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:18px;z-index:60}
 .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .mv{display:none}
 #main{--lw:48%;display:flex;min-height:0}
@@ -99,7 +101,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   "use strict";
   var D = window.DATA;
   var state = { p: 0, text: {}, lock: {}, sub: {}, code: "", sname: "", saved: "", timer: null, loading: false,
-    mins: 60, left: 60 * 60, running: false, tick: null, touched: false };
+    used: 0, started: false, running: false, done: false, bk: 0, touched: false };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function h(tag, a) {
     var e = document.createElement(tag);
@@ -115,18 +117,54 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function T() { return D.tasks[state.p]; }
   function wc(s) { var m = String(s || "").trim().match(/\S+/g); return m ? m.length : 0; }
 
-  /* ---------- timer ---------- */
-  function fmt(s) { var neg = s < 0; s = Math.abs(s); return (neg ? "-" : "") + ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2); }
-  function paintClock() { var c = $("#clock"); c.textContent = fmt(state.left); c.classList.toggle("over", state.left <= 0); }
-  function setMins(m) { state.mins = m; state.left = m * 60; stopClock(); paintClock(); paintTm(); }
-  function stopClock() { state.running = false; clearInterval(state.tick); var b = $("#pp"); if (b) b.innerHTML = ICON.play; }
-  function toggleClock() {
-    if (state.running) { stopClock(); return; }
-    if (state.left <= 0) state.left = state.mins * 60;
-    state.running = true; $("#pp").innerHTML = ICON.pause;
-    state.tick = setInterval(function () { state.left -= 1; paintClock(); if (state.left <= 0) stopClock(); }, 1000);
+  /* ---------- timer: tự chạy, chỉ đếm khi đang ở trang này, lưu cùng bài nháp ---------- */
+  var LIMIT = 3600, lastTick = Date.now(), warned = {};
+  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec / 60), r = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+  function paintClock() { var c = $("#clock"); if (!c) return; var left = LIMIT - state.used; c.textContent = fmt(left); c.classList.toggle("over", left <= 300); }
+  function toast(t) { var e = h("div", { cls: "toast", text: t }); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 4500); }
+  function tick() {
+    var now = Date.now();
+    if (state.running && !state.done && document.visibilityState === "visible") {
+      state.used += Math.min((now - lastTick) / 1000, 2);
+      paintClock();
+      var left = LIMIT - state.used;
+      if (left <= 600 && !warned[600]) { warned[600] = 1; toast("10 minutes left"); }
+      if (left <= 300 && !warned[300]) { warned[300] = 1; toast("5 minutes left"); }
+      if (left <= 0) { state.running = false; autoSubmit(); }
+      else { var bk = Math.floor(state.used / 15); if (bk !== state.bk) { state.bk = bk; scheduleSave(); } }
+    }
+    lastTick = now;
   }
-  function paintTm() { document.querySelectorAll(".tm").forEach(function (b) { b.classList.toggle("on", +b.dataset.m === state.mins); }); }
+  setInterval(tick, 1000);
+  function startMock() { state.started = true; lastTick = Date.now(); state.running = true; saveNow(false); }
+  function lockAll() { var ta = $("#ta"); if (ta) ta.readOnly = true; }
+  function autoSubmit() {
+    var open = D.tasks.filter(function (x) { return !state.sub[x.id]; });
+    if (!open.length) return;
+    var withText = open.filter(function (x) { return wc(state.text[x.id]) > 0; });
+    if (!withText.length) { state.done = true; lockAll(); modal("Time is up", "Time is up and nothing was written, so there is nothing to submit. Please tell your teacher.", [{ t: "OK" }]); return; }
+    doSubmit(withText[0], true);
+  }
+  function mockIntro() {
+    if (state.done) return;
+    if (state.used >= LIMIT) { autoSubmit(); return; }
+    function T(x) { return document.createTextNode(x); }
+    function li(x) { var l = h("li", {}); l.appendChild(T(x)); return l; }
+    var resume = !!state.started, items = [];
+    if (resume) items.push(li("Bạn còn " + fmt(LIMIT - state.used) + " để hoàn thành bài."));
+    items.push(li("Đây là một lượt thi (test attempt) duy nhất và được tính vào kết quả của bạn."));
+    items.push(li("Đồng hồ bắt đầu chạy khi bạn bấm \u201cBắt đầu làm bài\u201d và chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại."));
+    items.push(li("Bài làm được lưu tự động."));
+    items.push(li("Làm xong, bấm nút dấu tick ở góc trên bên phải để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được."));
+    items.push(li("Điểm band và nhận xét sẽ hiện sau khi giáo viên chấm."));
+    var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
+    var ins = h("ul", { cls: "intro" }, li("Viết Task 2, tối thiểu 250 từ."), li("Tổng thời gian làm bài là 60 phút."));
+    var wrap = h("div", null, h("p", { text: "Hướng dẫn làm bài" }), ins, h("p", { text: "Lưu ý khi làm bài" }), ul);
+    wrap.querySelectorAll("p").forEach(function (p) { p.style.fontWeight = "600"; p.style.margin = "6px 0 2px"; });
+    paintClock();
+    var mo = modal(resume ? "Tiếp tục làm bài" : "", wrap, [{ t: resume ? "Tiếp tục" : "Bắt đầu làm bài", f: startMock }]);
+    if (!resume) { var h3 = mo.querySelector("h3"); if (h3) h3.remove(); }
+  }
 
   /* ---------- render ---------- */
   function renderTask() {
@@ -199,7 +237,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (m.indexOf("already_submitted") > -1) return "This task was already submitted.";
     return "Could not reach the server. Check your internet connection and try again.";
   }
-  function draftBody() { var o = {}; D.tasks.forEach(function (t) { if (!state.sub[t.id] && state.text[t.id]) o["t" + t.id] = state.text[t.id]; if (state.notes[t.id]) o["n" + t.id] = state.notes[t.id]; if (state.words && state.words[t.id] && state.words[t.id].length) o["w" + t.id] = state.words[t.id]; }); return o; }
+  function draftBody() { var o = {}; D.tasks.forEach(function (t) { if (!state.sub[t.id] && state.text[t.id]) o["t" + t.id] = state.text[t.id]; if (state.notes[t.id]) o["n" + t.id] = state.notes[t.id]; if (state.words && state.words[t.id] && state.words[t.id].length) o["w" + t.id] = state.words[t.id]; }); o.u = Math.floor(state.used / 15) * 15; o.s = state.started ? 1 : 0; return o; }
   function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (!state.code || state.loading) return;
@@ -220,8 +258,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     D.tasks.forEach(function (t) { state.text[t.id] = d["t" + t.id] || ""; state.notes[t.id] = d["n" + t.id] != null ? d["n" + t.id] : null; state.words = state.words || {}; state.words[t.id] = d["w" + t.id] || []; });
     (pg.parts || []).forEach(function (x) { state.sub[x.part] = x; state.text[x.part] = x.body; });
     var first = 0; for (var i = 0; i < D.tasks.length; i++) { if (!state.sub[D.tasks[i].id]) { first = i; break; } }
-    state.p = first; state.mins = T().mins; state.left = state.mins * 60;
-    state.saved = JSON.stringify(draftBody()); state.loading = false; paint(); paintClock(); paintTm(); pollTn();
+    state.p = first; state.used = d.u || 0; state.started = !!d.s; state.bk = Math.floor(state.used / 15);
+    state.done = D.tasks.every(function (x) { return state.sub[x.id]; });
+    state.saved = JSON.stringify(draftBody()); state.loading = false; paint(); paintClock(); pollTn(); if (state.done) lockAll();
   }
 
   /* ---------- modal, submit ---------- */
@@ -239,20 +278,21 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     modal("Submit " + t.name + "?", (n < t.min ? "Your text has " + n + " words, which is below the minimum of " + t.min + ". " : "") + "You cannot change your answer after submitting.",
       [{ t: "Keep writing", ghost: true }, { t: "Submit", f: function () { doSubmit(t); } }]);
   }
-  function doSubmit(t) {
+  function doSubmit(t, auto) {
     var wait = modal("Submitting...", "Please wait.", []);
-    rpc("submit_writing", { p_student_code: state.code, p_assignment_code: D.code, p_part: t.id, p_text: state.text[t.id] })
+    rpc("submit_writing", { p_student_code: state.code, p_assignment_code: D.code, p_part: t.id, p_text: state.text[t.id], p_duration_seconds: Math.floor(state.used) })
       .then(function (j) {
-        wait.remove(); stopClock();
+        wait.remove(); state.running = false;
         state.sub[t.id] = { part: t.id, body: state.text[t.id], word_count: j.word_count, is_late: j.is_late, feedback: null, band: null };
         saveNow(false); paint();
         var left = D.tasks.filter(function (x) { return !state.sub[x.id]; });
-        modal(t.name + " submitted", j.word_count + " words." + (j.is_late ? " Submitted after the deadline." : "") + (left.length ? " " + left.length + " task left." : " You have submitted the task."),
+        if (!left.length) { state.done = true; lockAll(); paintClock(); }
+        modal(auto ? "Time is up. " + t.name + " was submitted" : t.name + " submitted", j.word_count + " words." + (j.is_late ? " Submitted after the deadline." : "") + (left.length ? " " + left.length + " task left." : " You have submitted the task."),
           [{ t: "OK", ghost: !left.length }].concat(left.length ? [{ t: "Next task", f: function () { switchTo(D.tasks.indexOf(left[0])); } }] : []));
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
   }
   function setView(v) { $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
-  function switchTo(i) { state.p = i; if (!state.running) setMins(D.tasks[i].mins); paint(); }
+  function switchTo(i) { state.p = i; paint(); }
 
   /* ---------- login ---------- */
   function login() {
@@ -265,7 +305,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var c = inp.value.trim(); if (!c) { msg.textContent = "Please enter your code."; return; }
       msg.textContent = "Checking...";
       rpc("get_writing_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
-        state.code = c; state.sname = pg.student_name || ""; store("sc", c); $("#who").textContent = state.sname; loadProgress(pg); ov.remove();
+        state.code = c; state.sname = pg.student_name || ""; store("sc", c); $("#who").textContent = state.sname; loadProgress(pg); ov.remove(); mockIntro();
       }).catch(function (e) { msg.textContent = errText(e); });
     }
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
@@ -289,21 +329,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var tabs = h("nav", { cls: "tabs" });
     D.tasks.forEach(function (t, i) { tabs.appendChild(h("button", { cls: "tab" + (i === 0 ? " on" : ""), text: t.name, onclick: function () { switchTo(i); } })); });
     var tools = h("div", { cls: "tools" }, h("span", { id: "sv", cls: "who2" }), h("span", { id: "who", cls: "who2" }),
-      h("button", { cls: "tm", "data-m": "20", text: "20", title: "20 minutes", onclick: function () { setMins(20); } }),
-      h("button", { cls: "tm", "data-m": "40", text: "40", title: "40 minutes", onclick: function () { setMins(40); } }),
-      h("button", { cls: "tm", "data-m": "60", text: "60", title: "60 minutes", onclick: function () { setMins(60); } }),
       h("span", { id: "clock", cls: "clock", text: "60:00" }),
-      h("button", { id: "pp", cls: "ib", title: "Start or pause the timer", "aria-label": "Start or pause the timer", html: ICON.play, onclick: toggleClock }),
-      ibtn("reset", "Reset the timer", function () { setMins(state.mins); }),
       h("span", { cls: "sep" }),
       h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
       h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }),
       ibtn("full", "Full screen", function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } }, "hide-m"),
       ibtn("tick", "Submit this task", submit, "dark"));
-    $("#hd").appendChild(h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: D.title.replace(/ Mock$/, "") }), h("span", { cls: "bsub", text: "Mock test" }))); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
     var mv = h("div", { cls: "mv" }); [["t", "Prompt"], ["w", "Answer"]].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v[0] === "t" ? " on" : ""), "data-v": v[0], text: v[1], onclick: function () { setView(v[0]); } })); });
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "t");
-    setupSplit(); paint(); paintClock(); paintTm(); login();
+    setupSplit(); paint(); paintClock(); login();
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
