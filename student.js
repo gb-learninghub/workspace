@@ -142,7 +142,7 @@
           const due = a.due_at ? new Date(a.due_at) : null, multi = a.kind === 'homework' && a.parts_total > 1;
           const days = (a.session_dates || []).slice().sort().map(k => { const x = dOf(k); return (x.getDay() === 0 ? 'CN' : 'T' + (x.getDay() + 1)) + ' ' + pad(x.getDate()) + '/' + pad(x.getMonth() + 1); }).join(', ');
           const line = (l, v) => v ? `<div class="gm-kv"><span>${l}</span><b>${v}</b></div>` : '';
-          const locked = a.kind === 'homework' && /writing/i.test((a.skill || '') + ' ' + (a.name || '')) && (a.lesson_done === false || (/[?&#]lockdemo\b/.test(location.href) && a.lesson_done == null));
+          const locked = a.is_open === false;
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           window.__gbModal(a.name, line('Loại', a.kind === 'lesson' ? 'Bài học' : 'Bài tập về nhà') + line('Kỹ năng', a.skill ? esc(a.skill) : '') + line('Nội dung', multi ? `${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : '')) + line('Ngày học', esc(days)) + line('Hạn nộp', due ? esc(due.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })) : '') + line('Trạng thái', a.attempts ? (multi ? `Đã làm ${a.parts_done || 0}/${a.parts_total} phần` : `Đã làm ${a.attempts} lần`) : 'Chưa làm') + line('Điểm lần đầu', a.first_score != null ? `${a.first_score}/${a.first_total || a.question_count}` : '')
             + (locked ? '<p class="gm-note">Bài này mở sau khi bạn hoàn thành bài học Writing của tuần.</p>' : `<div class="gm-foot"><a class="gm-go" href="${esc(href)}">${a.attempts ? 'Làm lại' : 'Bắt đầu làm'}</a></div>`), 'eye');
@@ -189,12 +189,10 @@
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
         });
       }
-      const LOCKDEMO = /[?&#]lockdemo\b/.test(location.href);
-      const isLocked = a => a.kind === 'homework' && /writing/i.test((a.skill || '') + ' ' + (a.name || '')) && (a.lesson_done === false || (LOCKDEMO && a.lesson_done == null));
       window.__gbAsg = window.__gbAsg || {};
       const asgRow = (a, ie) => {
         window.__gbAsg[a.code] = a;
-        const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = isLocked(a) || notYet;
+        const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
         const state = a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
