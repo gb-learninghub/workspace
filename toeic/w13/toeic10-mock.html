@@ -115,6 +115,8 @@ mark.v{background:none;color:inherit}
 ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li{margin:0 0 14px;line-height:2.2}ul.intro li::marker{font-size:1.1em}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.tile.sm{width:24px;height:24px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px;white-space:nowrap;line-height:1.6}
 .tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
 .ckv{margin-left:8px;font-weight:700}.ckv.ok{color:#1f6b3f}.ckv.bad{color:#a32626}.ckv.blank{color:#888}.tnq b{font-weight:800}
+body.mock #np,body.mock #npt,body.mock #fcard{display:none!important}
+body.mock #selb>button:first-child{display:none!important}
 </style><style id="fitfix">
 html,body{max-width:100%;overflow-x:hidden}
 img,svg,video,canvas{max-width:100%}
@@ -543,8 +545,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var ul = h("ul", { cls: "intro" },
       li(T("Đề gồm 40 câu, thời gian 60 phút: Part 5 (câu 101–124) và Part 6 (câu 125–140, bốn bài đọc). Đồng hồ ở góc trên chạy từ lúc bạn bấm Bắt đầu làm bài, hết giờ bài tự nộp. Chuyển phần bằng các tab ở trên.")),
       li(T("Ở Part 6, bài đọc nằm bên trái, câu hỏi bên phải. Kéo thanh ở giữa để đổi kích thước hai khung. Part 5 không có bài đọc nên câu hỏi chiếm cả chiều rộng.")),
-      li(T("Bôi đen chữ để Look up. Trong bài đọc còn có Highlight, dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác highlight.")),
-      li(T("Bấm nút "), I(ibtn("note", "", null, "")), T(" để mở khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(": các bước làm bài đã điền sẵn, bạn có thể ghi chú và tra từ ngay trong đó.")),
+      li(T("Trong bài đọc, bôi đen chữ để Highlight. Dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác highlight.")),
       li(T("Số câu "), I(h("span", { cls: "tile on sm", text: "101" })), T(" chuyển màu khi bạn đã trả lời. Bấm vào số để nhảy tới câu đó.")),
       li(T("Bài làm được lưu tự động.")),
       li(T("Làm xong cả đề, bấm "), I(ibtn("tick", "", null, "dark")), T(" để nộp một lần. Chỉ lần nộp đầu tiên được tính điểm.")));
@@ -929,13 +930,13 @@ body.np-open #tiles .tg{padding:3px 2px}
     } else tools.appendChild(ibtn("tick", "Submit the test", submit, "dark"));
     if (!TEACH) tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll));
     tools.appendChild(ibtn("undo", "Undo highlight", function () { undoHl(); }, "off"));
-    tools.appendChild(ibtn("note", "Student's notes", toggleNotes));
     tools.appendChild(ibtn("full", "Full screen", function () {
       try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { }
     }, "hide-m"));
     $("#hd").appendChild(h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
     var mv = h("div", { cls: "mv" }); ["p", "q"].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v === "p" ? " on" : ""), "data-v": v, text: v === "p" ? "Passage" : "Questions", onclick: function () { setView(v); } })); });
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "p");
+    document.body.classList.add("mock");
     setupSplit(); if (TEACH) setupVocab(); buildNotes();
     paint();
     if (!TEACH) login();
