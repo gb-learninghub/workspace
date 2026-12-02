@@ -456,7 +456,10 @@ window.GBL_LIB = function (ctx) {
         let K = {}; if (km) { try { K = JSON.parse(km[1]); } catch (e) { return fail('Khối key không đọc được (JSON lỗi).'); } }
         const code = String(D.code || '').trim(); if (!code) return fail('Bài chưa có mã (code).');
         const titleMeta = /<meta\b[^>]*name=[\"']assignment-title[\"'][^>]*content=[\"']([^\"']*)[\"']/i.exec(text);
-        const name = String((titleMeta && titleMeta[1]) || D.title || code).trim();
+        /* Tên mặc định IELTS: IELTS08-Reading-Practice thành "Reading Practice 08", IELTS08-Writing-Mock thành "Writing Mock Test 08". Thẻ assignment-title nếu có thì được ưu tiên */
+        const dm2 = /^IELTS(\d+)-(Reading|Listening|Writing|Speaking)-(Mock|Practice)$/i.exec(code);
+        const codeName = dm2 ? dm2[2][0].toUpperCase() + dm2[2].slice(1).toLowerCase() + ' ' + (/^mock$/i.test(dm2[3]) ? 'Mock Test' : 'Practice') + ' ' + dm2[1] : '';
+        const name = String((titleMeta && titleMeta[1]) || codeName || D.title || code).trim();
         const isListen = /listening/i.test(code + ' ' + name);
         const P = D.passages || D.parts || D.sections || [];
         const isNewFormat = Array.isArray(D.sections) && !D.passages && !D.parts;
