@@ -565,7 +565,7 @@ window.GBL_LIB = function (ctx) {
         });
         const list = Object.keys(slots); if (!list.length) return;
         const first = slots.hw || slots.ls || slots.sl;
-        const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
+        const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '').replace(/\s+(practice|mock test)\s+(\d+)\s*$/i, ' $2');
         const src = t => { const m = slots[t].m; if (m.asg) return { ids: m.class_ids || [], week: toMon(m.week_start), dates: (m.dates && Object.values(m.dates)[0]) || [], due: (m.dues && Object.values(m.dues)[0]) || m.due_at || null }; return { ids: m.class_ids || [], week: toMon(m.week_start), dates: t === 'sl' ? matDates(m) : [], due: null }; };
         const fb = list.map(src).find(x => x.ids.length), state = {}, allIds = new Set();
         list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? toLocalInput(u.due) : '' }; });
@@ -652,6 +652,8 @@ window.GBL_LIB = function (ctx) {
         }
         return {};
       }
+      /* Tên theo loại bài: có số cuối thì chèn loại trước số (Reading 08 thành Reading Practice 08), không có số thì thêm cuối */
+      const typed = (base, word) => { const m = /^(.*?)\s+(\d+)$/.exec(base); return m ? m[1] + ' ' + word + ' ' + m[2] : base + ' ' + word; };
       async function saveBlock() {
         const B = st.blk, err = $('da-err'); if (!B) return;
         blkKeep();
@@ -664,7 +666,7 @@ window.GBL_LIB = function (ctx) {
           try {
             for (const t of ['ls', 'hw']) {
               const o = B.slots[t]; if (!o || !o.code) continue;
-              const pth = String(o.path || ''), nm = t === 'ls' ? newName + (/-practice\.html?$/i.test(pth) ? ' Practice' : ' Lesson') : (/-mock\.html?$/i.test(pth) ? newName + ' Mock test' : newName);
+              const pth = String(o.path || ''), nm = t === 'ls' ? typed(newName, /-practice\.html?$/i.test(pth) ? 'Practice' : 'Lesson') : (/-mock\.html?$/i.test(pth) ? typed(newName, 'Mock Test') : newName);
               const rn = await st.c.from('assignments').update({ assignment_name: nm }).eq('assignment_code', o.code);
               if (rn.error) throw rn.error;
               o.title = nm;
