@@ -336,7 +336,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }),
       ibtn("full", "Full screen", function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } }, "hide-m"),
       ibtn("tick", "Submit this task", submit, "dark"));
-    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: D.title.replace(/ Mock$/, "") }), h("span", { cls: "bsub", text: "Mock test" }))); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: D.title.replace(/ Mock$/, "") }), h("span", { cls: "bsub", text: "Mock Test" }))); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
     var mv = h("div", { cls: "mv" }); [["t", "Prompt"], ["w", "Answer"]].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v[0] === "t" ? " on" : ""), "data-v": v[0], text: v[1], onclick: function () { setView(v[0]); } })); });
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "t");
     setupSplit(); paint(); paintClock(); login();
