@@ -618,14 +618,16 @@ window.GBL_LIB = function (ctx) {
         o.code = r.code; o.noKey = !!r.noKey; st.asgByPath = st.asgByPath || {}; st.asgByPath[o.path] = { assignment_code: r.code, assignment_name: o.title, kind: r.kind };
         renderBlkList();
       }
-      /* Bài chưa đăng ký: tự tải file từ GitHub, nếu có khối key thì đăng ký luôn. Không được thì để nguyên ô chọn file */
+      /* Bài chưa đăng ký: tự tải file từ GitHub, nếu có khối key (hoặc là bài Writing, không cần key) thì đăng ký luôn. Không được thì để nguyên ô chọn file */
       async function blkAuto(t) {
         const o = st.blk && st.blk.slots[t]; if (!o || o.code || !o.url || o.auto) return; o.auto = true;
         try {
           const r = await fetch(o.url, { cache: 'no-store' }); if (!r.ok) return;
-          const txt = await r.text(); if (!/<script[^>]*id=["']gb-key["']/.test(txt)) return;
+          const txt = await r.text(), hasKey = /<script[^>]*id=["']gb-key["']/.test(txt);
+          /* Writing mặc định không cần key: tự đăng ký không key */
+          if (!hasKey && !/-writing/i.test(String(o.path || o.url || ''))) return;
           const nm = String(o.path || '').split('/').pop() || 'bai.html';
-          await blkFile(t, new File([txt], nm, { type: 'text/html' }), false);
+          await blkFile(t, new File([txt], nm, { type: 'text/html' }), !hasKey);
         } catch (e) { /* giữ ô chọn file thủ công */ }
       }
       async function blkNoKey(t) {
