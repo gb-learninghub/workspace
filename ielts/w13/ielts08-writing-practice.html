@@ -192,6 +192,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
     if (m.indexOf("assignment_not_found") > -1) return "This task has not been assigned to your class.";
     if (m.indexOf("already_submitted") > -1) return "This task was already submitted.";
+    if (m.indexOf("practice_not_open") > -1) return "Bài Practice chưa mở. Bài sẽ mở trước giờ học 10 phút, hoặc sau khi em nộp xong Mock test. Trang sẽ tự mở khi đến giờ, em không cần tải lại.";
     return "Could not reach the server. Check your internet connection and try again.";
   }
   function draftBody() { var o = {}; D.tasks.forEach(function (t) { if (!state.sub[t.id] && state.text[t.id]) o["t" + t.id] = state.text[t.id]; if (state.notes[t.id]) o["n" + t.id] = state.notes[t.id]; if (state.words && state.words[t.id] && state.words[t.id].length) o["w" + t.id] = state.words[t.id]; }); return o; }
@@ -243,14 +244,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     inp.value = store("sc") || "";
     var msg = h("p", { cls: "err", text: "" });
     var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Enter your student code to start." }), inp, msg,
-      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Start", onclick: go1 }))));
-    function go1() {
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Start", onclick: function () { go1(); } }))));
+    var retry = 0;
+    function go1(silent) {
       var c = inp.value.trim(); if (!c) { msg.textContent = "Please enter your code."; return; }
-      msg.textContent = "Checking...";
+      if (silent !== true) msg.textContent = "Checking...";
       Promise.all([rpc("get_writing_progress", { p_student_code: c, p_assignment_code: D.code }),
         rpc("get_writing_progress", { p_student_code: c, p_assignment_code: D.mockCode }).catch(function () { return null; })]).then(function (rs) {
         var pg = rs[0]; state.code = c; state.sname = pg.student_name || ""; store("sc", c); $("#who").textContent = state.sname; loadProgress(pg, rs[1]); ov.remove();
-      }).catch(function (e) { msg.textContent = errText(e); });
+      }).catch(function (e) {
+        msg.textContent = errText(e);
+        if (String(e && e.message || e).indexOf("practice_not_open") > -1) { clearTimeout(retry); retry = setTimeout(function () { if (document.body.contains(ov)) go1(true); }, 60000); }
+      });
     }
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
     document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
