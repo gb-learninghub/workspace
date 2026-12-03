@@ -407,6 +407,8 @@ window.GBL_LIB = function (ctx) {
 
       /* ---------- Giao bài hàng loạt ---------- */
       const pad2 = n => String(n).padStart(2, '0');
+      /* Hạn nộp mặc định: 23:59 thứ 6 của tuần giao */
+      const defDue = wk => { if (!wk) return ''; const d = new Date(String(wk).slice(0, 10) + 'T00:00'); if (isNaN(d)) return ''; d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 4); d.setHours(23, 59, 0, 0); return toLocalInput(d); };
       const toLocalInput = iso => { if (!iso) return ''; const d = new Date(iso); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
       const ASG_SKILLS = [['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking'], ['grammar', 'Grammar'], ['vocab', 'Vocabulary']];
       function asgGroup(a) {
@@ -571,7 +573,7 @@ window.GBL_LIB = function (ctx) {
         const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '').replace(/\s+(practice|mock test)\s+(\d+)\s*$/i, ' $2');
         const src = t => { const m = slots[t].m; if (m.asg) return { ids: m.class_ids || [], week: toMon(m.week_start), dates: (m.dates && Object.values(m.dates)[0]) || [], due: (m.dues && Object.values(m.dues)[0]) || m.due_at || null }; return { ids: m.class_ids || [], week: toMon(m.week_start), dates: t === 'sl' ? matDates(m) : [], due: null }; };
         const fb = list.map(src).find(x => x.ids.length), state = {}, allIds = new Set();
-        list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? toLocalInput(u.due) : '' }; });
+        list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? (toLocalInput(u.due) || defDue(u.week || weekKey())) : '' }; });
         st.blk = { stem, slots, name: baseT, state, cur: ['ls', 'hw', 'sl'].find(t => slots[t]) }; $('da-blk-name').value = baseT;
         $('dlg-asg').classList.add('blk-mode'); $('da-err').textContent = ''; $('da-title').textContent = 'Giao theo khối · ' + baseT;
         const cls = matClasses();
@@ -724,7 +726,7 @@ window.GBL_LIB = function (ctx) {
         $('da-week').value = (first && first.week_start) || (a && a.week_start) || weekKey();
         $('da-name').value = (a && a.assignment_name) || '';
         $('da-kind').value = (a && a.kind) === 'lesson' ? 'lesson' : 'homework'; $('da-askill').value = (a && a.skill) || '';
-        $('da-due').value = toLocalInput((first && first.due_at) || (a && a.due_at));
+        $('da-due').value = toLocalInput((first && first.due_at) || (a && a.due_at)) || ($('da-kind').value === 'homework' ? defDue($('da-week').value) : '');
         document.querySelectorAll('#da-classes input').forEach(x => { x.checked = have.has(Number(x.dataset.id)); });
         st.daDates = new Set((first && first.session_dates) || []); renderAsgDays();
       }
