@@ -92,15 +92,15 @@
     var p = h("div", { id: "np", hidden: "hidden", role: "dialog", "aria-label": "Student's notes" });
     var tab = h("button", { id: "npt", text: "Student's notes", "aria-label": "Open student's notes", onclick: toggle });
     document.body.appendChild(p); document.body.appendChild(tab);
-    var fixedMQ = cfg.qnotes && cfg.qnotes.fixed && window.matchMedia ? window.matchMedia("(min-width:701px)") : null;
+    var fixedMQ = ((cfg.qnotes && cfg.qnotes.fixed) || cfg.split) && window.matchMedia ? window.matchMedia("(min-width:701px)") : null;
     window.addEventListener("resize", fit);
 
     function mainEl() { return cfg.main ? document.querySelector(cfg.main) : null; }
     function fit() {
       var f = cfg.frame ? cfg.frame() : { top: 56, bottom: 52 }; p.style.top = (f.top || 0) + "px"; p.style.bottom = (f.bottom || 0) + "px";
-      if (!(cfg.qnotes && cfg.qnotes.fixed)) return;
+      if (!((cfg.qnotes && cfg.qnotes.fixed) || cfg.split)) return;
       var m = mainEl(); /* khung cố định: cao hết khoảng giữa thanh trên và thanh dưới, bề ngang 360px (hoặc qnotes.width, vd "50vw") */
-      var w = cfg.qnotes.width || "360px"; if (cfg.qnotes.width) p.style.setProperty("width", w, "important");
+      var wd = (cfg.qnotes && cfg.qnotes.width) || cfg.split, w = wd || "360px"; if (wd) p.style.setProperty("width", w, "important"); /* cfg.split = "50vw": khung đầy đủ (tra từ, từ của tôi) cố định nửa phải */
       if (p.classList.contains("fx")) { if (m) m.style.setProperty("margin-right", w, "important"); }
       else if (m) m.style.removeProperty("margin-right");
     }
@@ -245,10 +245,12 @@
 
     /* ---- vẽ panel ---- */
     var scanTimer = null;
+    /* cfg.qrows: fn → [số câu]; Notes ghi theo từng câu (khóa "q<số>") thay cho một ô lớn của part */
+    function noteText() { if (!cfg.qrows) return notes()[part()]; return (cfg.qrows() || []).map(function (n) { return notes()["q" + n] || ""; }).join(" "); }
     function scanNotes() {
       clearTimeout(scanTimer);
       scanTimer = setTimeout(function () {
-        var ws = tokensOf(notes()[part()]).filter(function (x) { return !has(S.vc, x); }).slice(0, 12);
+        var ws = tokensOf(noteText()).filter(function (x) { return !has(S.vc, x); }).slice(0, 12);
         Promise.all(ws.map(function (x) { return lookup0(x, false); })).then(function () { drawCards(); });
         drawCards();
       }, 700);
@@ -295,10 +297,23 @@
         var cards = cfg.steps ? (cfg.steps() || []) : [];
         if (cards.length) body.appendChild(stripEl(cards));
         body.appendChild(h("div", { cls: "npm", text: cfg.noteLabel ? cfg.noteLabel() : (cfg.label ? cfg.label() + " " : "") + "notes" }));
+        if (cfg.qrows) {
+          var qbox = h("div", { cls: "qbox", style: "flex:1 0 220px;min-height:220px" }), fq0 = cfg.qfocus ? cfg.qfocus() : 0;
+          (cfg.qrows() || []).forEach(function (n) {
+            var k = "q" + n, row = h("div", { "data-n": String(n), style: "min-height:40px", cls: "qr" + (n === fq0 ? " on" : "") + (notes()[k] ? " has" : "") });
+            var qt = h("textarea", { spellcheck: "false", autocapitalize: "off", autocomplete: "off", rows: "1", "aria-label": "Ghi chú câu " + n });
+            var grow = function () { qt.style.height = "0"; var need = qt.scrollHeight; qt.style.height = ""; if (need > qt.clientHeight) qt.style.height = need + "px"; };
+            qt.value = notes()[k] || "";
+            qt.addEventListener("input", function () { notes()[k] = qt.value; row.classList.toggle("has", !!qt.value.trim()); grow(); if (cfg.onNotes) cfg.onNotes(k, qt.value); save(); scanNotes(); });
+            row.appendChild(h("div", { cls: "qk", text: String(n) })); row.appendChild(qt); qbox.appendChild(row); setTimeout(grow, 0);
+          });
+          body.appendChild(qbox);
+        } else {
         var ta = h("textarea", { placeholder: cfg.placeholder || "Write your notes here. Type a word and it appears below if it is in the word bank.", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
         ta.value = notes()[part()] || "";
         ta.addEventListener("input", function () { var pp = part(); notes()[pp] = ta.value; if (cfg.onNotes) cfg.onNotes(pp, ta.value); save(); scanNotes(); });
         body.appendChild(ta);
+        }
         body.appendChild(h("div", { id: "npmiss" }));
         drawWords();
       } else {
