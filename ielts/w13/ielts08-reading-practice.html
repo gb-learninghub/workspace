@@ -960,10 +960,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     while ((nd = w.nextNode())) { var L = nd.nodeValue.length, a = Math.max(s, pos), b = Math.min(e, pos + L); if (a < b) list.push([nd, a - pos, b - pos]); pos += L; }
     list.forEach(function (x) { var r = document.createRange(); r.setStart(x[0], x[1]); r.setEnd(x[0], x[2]); var mk = document.createElement("mark"); mk.className = "evd"; r.surroundContents(mk); });
   }
+  /* chỉ tô bằng chứng ở câu học viên đã làm (đã có đáp án); câu chưa làm thì không tô */
+  function evDone(n) {
+    var m = typeof QMAP !== "undefined" && QMAP[n], v = m && m.g && m.g.kind === "multi" ? state.ans["m" + m.g.firstq] : state.ans[n];
+    return Array.isArray(v) ? v.length > 0 : !!String(v == null ? "" : v).trim();
+  }
+  function evDoneSig() { return Object.keys(EVQ).filter(function (q) { return evDone(+q); }).join(","); }
   function applyEv() {
     var pts = document.querySelectorAll("#passage .pt"), r = D.passages[state.p].range;
     Object.keys(EVQ).forEach(function (k) {
-      var n = +k; if (n < r[0] || n > r[1]) return;
+      var n = +k; if (n < r[0] || n > r[1] || !evDone(n)) return;
       (ELOC[n] || []).forEach(function (L) {
         var pt = pts[L[0]]; if (!pt) return;
         var i = nz(pt.textContent).indexOf(nz(L[1])); if (i > -1) wrapEv(pt, i, i + L[1].length);
@@ -975,10 +981,10 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function evPoll() {
     if (!state.code || document.visibilityState !== "visible") return;
     rpc("student_evidence", { p_student_code: state.code, p_assignment_code: D.code }).then(function (r) {
-      var sig = JSON.stringify(r || []); if (sig === evSig) return; evSig = sig;
       var old = EVQ; EVQ = {}; (r || []).forEach(function (q) { EVQ[q] = 1; });
+      var sig = JSON.stringify(r || []) + "|" + evDoneSig(); if (sig === evSig) return; evSig = sig;
       renderPassage();
-      var fresh = Object.keys(EVQ).filter(function (q) { return !old[q] && ELOC[q]; });
+      var fresh = Object.keys(EVQ).filter(function (q) { return !old[q] && ELOC[q] && evDone(+q); });
       if (fresh.length) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }).catch(function () { });
   }
@@ -994,12 +1000,13 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var host = t.closest(".qt,.hrow,.qcell"); if (!host) return; var c = CKS[n];
       host.appendChild(h("span", { cls: "ckv " + (c === true ? "ok" : c === false ? "bad" : "blank"), title: "Checked in class", text: c === true ? "\u2713" : c === false ? "\u2717" : "\u2013" }));
       /* câu chọn nhiều đáp án: giáo viên gửi kèm "chữ đã chọn | chữ đúng", tô xanh chữ đúng, đỏ chữ sai */
-      var gv = String(CKG[n] || "").split("|");
-      if (gv.length === 2 && QMAP[n] && QMAP[n].g.kind === "multi") {
-        var good = gv[1].trim().split(/\s+/), grp = t.closest(".qi") || host.parentNode;
+      if (QMAP[n] && QMAP[n].g.kind === "multi") {
+        /* câu chọn nhiều đáp án: mỗi số câu giáo viên check chỉ mở đúng một chữ; chữ sai chỉ đỏ khi đã check đủ các số trong nhóm */
+        var g = QMAP[n].g, good = [], rel = 0, grp = t.closest(".qi") || host.parentNode;
+        for (var qi = 0; qi < g.n; qi++) { var q = g.firstq + qi; if (q in CKS) rel++; var pv = String(CKG[q] || "").split("|"); if (pv.length === 2) good.push(pv[1].trim()); }
         [].forEach.call(grp.querySelectorAll(".opt.sel"), function (o) {
           var b = o.querySelector("b"), v = b ? b.textContent.trim() : "";
-          o.classList.remove("right", "wrong"); o.classList.add(good.indexOf(v) > -1 ? "right" : "wrong");
+          o.classList.remove("right", "wrong"); if (good.indexOf(v) > -1) o.classList.add("right"); else if (rel === g.n) o.classList.add("wrong");
         });
       }
     });

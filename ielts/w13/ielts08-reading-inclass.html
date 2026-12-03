@@ -1237,10 +1237,13 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }
     var d = A[n]; return (d !== undefined && d !== "") ? d : subVal(st, n);
   }
-  function chkKey(n) { var m = QMAP[n]; return m.g.kind === "multi" ? "g" + m.g.firstq : n; }
+  function chkKey(n) { return n; }
+  /* câu chọn nhiều đáp án: mỗi số câu ứng với một chữ đúng (xếp theo alphabet); check từng số thì chỉ chữ đó được chấm */
+  function icLets(n) { return kAns(icK(QMAP[n].g.firstq)).map(String).sort(); }
+  function icChkL(n) { var f = QMAP[n].g.firstq, r = []; icLets(n).forEach(function (l, i) { if (IC.chk[f + i]) r.push(l); }); return r; }
   function stuOk(n, v) {
     var m = QMAP[n], K = icK(n); if (!K) return null;
-    if (m.g.kind === "multi") { var set = kAns(K); return Array.isArray(v) && v.length === set.length && v.every(function (x) { return set.indexOf(x) > -1; }); }
+    if (m.g.kind === "multi") { var set = kAns(K).map(String), ckl = icChkL(n); if (!ckl.length) return null; if (!Array.isArray(v)) return false; var all = ckl.length === set.length; return ckl.every(function (x) { return v.indexOf(x) > -1; }) && (!all || (v.length === set.length && v.every(function (x) { return set.indexOf(x) > -1; }))); }
     return icEq(K, v);
   }
   function icCan(x) {
@@ -1288,14 +1291,14 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var tbody = h("tbody"), tot = cols.map(function () { return [0, 0]; });
       for (var n = P.range[0]; n <= P.range[1]; n++) {
         var m = QMAP[n]; if (m.g.kind === "multi" && n !== m.g.firstq) continue;
-        var ck = !!IC.chk[chkKey(n)], tr = h("tr", { cls: ck ? "ck" : "" });
+        var ck = m.g.kind === "multi" ? icChkL(n).length > 0 : !!IC.chk[n], tr = h("tr", { cls: ck ? "ck" : "" });
         tr.appendChild(h("td", { cls: "icq" }, h("button", { text: m.g.kind === "multi" ? m.g.firstq + "–" + (m.g.firstq + m.g.n - 1) : String(n), onclick: (function (n) { return function () { go(n); }; })(n) })));
         cols.forEach(function (s, ci) {
           var v = stuAns(s, n), txt = showVal(v), cls = "ica"; if (tnGet(s.student_name, s.class_code, n)) cls += " hn";
           if (ck) {
             var ok = stuOk(n, v);
             if (ok === true) cls += " ok"; else if (ok === false) cls += (txt ? " bad" : " blank");
-            if (m.g.kind === "multi" && icK(n)) { var setT = kAns(icK(n)); tot[ci][0] += Array.isArray(v) ? v.filter(function (x) { return setT.indexOf(x) > -1; }).length : 0; tot[ci][1] += setT.length; }
+            if (m.g.kind === "multi" && icK(n)) { var setT = icChkL(n); tot[ci][0] += Array.isArray(v) ? v.filter(function (x) { return setT.indexOf(x) > -1; }).length : 0; tot[ci][1] += setT.length; }
             else { if (ok === true) tot[ci][0]++; if (ok !== null) tot[ci][1]++; }
           }
           tr.appendChild(h("td", { cls: cls, title: tnGet(s.student_name, s.class_code, n) || txt, onclick: (function (nq) { return function (ev) { tnBar(s.student_name, s.class_code, nq, ev.currentTarget, renderNotes); }; })(n) }, (function () {
@@ -1327,7 +1330,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var icMo = null, icBusy = false;
   function icAnswerText(n) {
     var m = QMAP[n], K = icK(n); if (!K) return "";
-    if (m.g.kind === "multi") return kAns(K).join(", ") + " (any order)";
+    if (m.g.kind === "multi") return icLets(n)[n - m.g.firstq] || "";
     return kAns(K).join(" / ");
   }
   function icPaint(n, m, host, on) {
@@ -1336,7 +1339,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var K = icK(n); if (!on || !K) return;
     var set = kAns(K).map(icCan);
     if (kind === "multi") {
-      [].forEach.call(root.querySelectorAll(".opt.sel"), function (e) { var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim(); e.classList.add(set.indexOf(icCan(v)) > -1 ? "icr" : "icw"); });
+      var cs = icChkL(n).map(icCan), allD = cs.length === set.length;
+      [].forEach.call(root.querySelectorAll(".opt.sel"), function (e) { var b = e.querySelector("b"), v = icCan((b ? b.textContent : e.textContent).trim()); if (cs.indexOf(v) > -1) e.classList.add("icr"); else if (allD) e.classList.add("icw"); });
     } else if (kind === "tfng" || kind === "para" || kind === "mcq") {
       [].forEach.call(root.querySelectorAll(".chip,.opt"), function (e) {
         var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim().split(/\s\s/)[0];
@@ -1369,7 +1373,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       if (m.g.kind === "multi") {
         /* câu chọn nhiều đáp án: mỗi đáp án đúng (A, C, D...) một nút Evidence riêng, xếp theo thứ tự chữ cái, chỉ tô vùng của đáp án đó */
         var lets = kAns(icK(m.g.firstq)).map(String).sort();
-        for (var qi = 0; qi < (m.g.n || 3); qi++) (function (qn, lt) {
+        for (var qi = n - m.g.firstq; qi <= n - m.g.firstq; qi++) (function (qn, lt) {
           if (!ELOC[qn]) return; var k2 = String(qn);
           ex.appendChild(h("button", { cls: "ib bare ice" + (IC.ev[k2] ? " on" : ""), title: IC.ev[k2] ? "Hide evidence " + lt : "Show evidence " + lt, "aria-label": "Evidence " + lt, html: ICON.evid + "<span>Evidence " + lt + "</span>",
             onclick: function () { IC.ev[k2] = !IC.ev[k2]; icRefresh(false); if (IC.ev[k2]) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); } } }));
@@ -1378,7 +1382,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       ex.appendChild(h("button", { cls: "ib bare ice" + (IC.ev[key] ? " on" : ""), title: IC.ev[key] ? "Hide evidence" : "Show evidence", "aria-label": "Evidence", html: ICON.evid + "<span>Evidence</span>",
         onclick: function () { IC.ev[key] = !IC.ev[key]; icRefresh(false); if (IC.ev[key]) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); } } }));
       ex.appendChild(h("button", { cls: "ib bare ice icu", title: "Uncheck", "aria-label": "Uncheck", html: ICON.reset + "<span>Uncheck</span>",
-        onclick: function () { delete IC.chk[key]; delete IC.ev[key]; if (m.g.kind === "multi") for (var qj = 0; qj < (m.g.n || 3); qj++) delete IC.ev[String(m.g.firstq + qj)]; IC.pop = null; icRefresh(true); } }));
+        onclick: function () { delete IC.chk[key]; delete IC.ev[key]; IC.pop = null; icRefresh(true); } }));
       { if (IC.pop === n) { ex.classList.add("icpop"); ex.insertBefore(h("b", { cls: "icn", text: "Q" + n }), ex.firstChild); document.body.appendChild(ex); icPlace(ex, host.querySelector(".icc") || host); } }
     });
     applyQHl(); icVerdicts();
@@ -1396,16 +1400,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   function icVerdict(el) {
     var n = parseInt(el.getAttribute("data-n"), 10), cols = IC.rows.filter(isOn), okc = 0, den = cols.length, isM = QMAP[n].g.kind === "multi" && icK(n); el.innerHTML = "";
-    if (isM) den = cols.length * kAns(icK(n)).length;
+    var mset = isM ? icChkL(n) : null, mall = isM && mset.length === kAns(icK(n)).length;
+    if (isM) den = cols.length * mset.length;
     if (!cols.length) { el.appendChild(h("span", { text: "No student answers yet." })); return; }
     cols.forEach(function (s) {
-      var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (isM) okc += Array.isArray(v) ? v.filter(function (x) { return kAns(icK(n)).indexOf(x) > -1; }).length : 0; else if (ok === true) okc++;
-      if (txt && QMAP[n].g.kind === "multi" && icK(n)) { var set0 = kAns(icK(n)); part = " (" + v.filter(function (x) { return set0.indexOf(x) > -1; }).length + "/" + set0.length + ")"; }
+      var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (isM) okc += Array.isArray(v) ? v.filter(function (x) { return mset.indexOf(x) > -1; }).length : 0; else if (ok === true) okc++;
+      if (txt && QMAP[n].g.kind === "multi" && icK(n)) { part = " (" + v.filter(function (x) { return mset.indexOf(x) > -1; }).length + "/" + mset.length + ")"; }
       var vs = h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.student_name + (txt ? ": " : "") });
       if (txt && QMAP[n].g.kind === "multi" && icK(n) && Array.isArray(v)) {
         /* câu chọn nhiều đáp án: từng chữ đúng xanh, sai đỏ */
-        var set1 = kAns(icK(n));
-        v.forEach(function (x, i) { if (i) vs.appendChild(document.createTextNode(" ")); vs.appendChild(h("span", { cls: "lt " + (set1.indexOf(x) > -1 ? "ok" : "bad"), text: String(x) })); });
+        v.forEach(function (x, i) { if (i) vs.appendChild(document.createTextNode(" ")); vs.appendChild(h("span", { cls: "lt " + (mset.indexOf(x) > -1 ? "ok" : (mall ? "bad" : "")), text: String(x) })); });
         vs.appendChild(document.createTextNode(part));
       } else if (txt) vs.appendChild(document.createTextNode(txt + part));
       el.appendChild(vs);
@@ -1434,8 +1438,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var icRel = {};
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
-    var q = m.g.kind === "multi" ? m.g.firstq : n; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
-    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: (m.g.kind === "multi" && txt && icK(n)) ? txt + " | " + kAns(icK(n)).join(" ") : txt, correct: txt ? stuOk(n, v) : null }; });
+    var q = n, lt = m.g.kind === "multi" ? icLets(n)[n - m.g.firstq] : ""; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
+    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: (m.g.kind === "multi" && txt && icK(n)) ? txt + " | " + lt : txt, correct: txt ? (m.g.kind === "multi" ? Array.isArray(v) && v.indexOf(lt) > -1 : stuOk(n, v)) : null }; });
     rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
   }
   /* gửi cho học viên biết câu nào đang mở Evidence (Practice sẽ tô vùng đó trong bài đọc) */
