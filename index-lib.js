@@ -180,21 +180,32 @@ window.GBL_LIB = function (ctx) {
         };
         const regKey = m => { row(m); return k + '|m|' + (m.asg ? m.code : m.id); };
         const stemOf = m => { let u = m.asg ? (m.page || '') : (m.url || ''); u = String(u).split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
-        const dispName = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : baseName(t); };
+        /* Tên gọn trong bảng Học liệu: "Kỹ năng + số", không ghi chương trình/tuần/năm. IELTS: Reading 08. TOEIC: Reading T13. AC12: TN THPT T13, ĐGNL T13. GS: Grammar 01 · Unit 05 */
+        const wkOf = m => { const x = /\/w(\d+)\//i.exec(String((m && (m.page || m.url || m.path)) || '')); return x ? Number(x[1]) : (m && m.week_start ? weekNoOf(toMon(m.week_start)) : 0); };
+        const dispName = (t, g, m) => {
+          let q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); if (q) return q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1];
+          q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' T' + Number(q[2]);
+          if (/^toeic\d+$/.test(g)) { const k = /listening|reading/i.exec(t); const w = wkOf(m); if (k && w) return k[0][0].toUpperCase() + k[0].slice(1).toLowerCase() + ' T' + w; }
+          q = /^gs\d+-w\d+-unit(\d+)-grammar$/.exec(g); if (q) { const n = /ngữ pháp\s*(\d+)/i.exec(t); return 'Grammar ' + (n ? n[1] + ' · ' : '· ') + 'Unit ' + q[1]; }
+          return baseName(t);
+        };
+        const rankOf = (g, t) => { let q = /^ielts\d+-(reading|listening|writing|speaking)$/.exec(g); if (q) return ['reading', 'listening', 'writing', 'speaking'].indexOf(q[1]); if (/^toeic\d+$/.test(g)) return 100 + (/listening/i.test(t) ? 0 : 1); q = /^ac12-(tn|dgnl)-/.exec(g); if (q) return 200 + (q[1] === 'tn' ? 0 : 1); return 300; };
         const baseName = t => String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
         const typeOf = m => m.kind === 'homework' ? 'hw' : m.kind === 'slide' ? 'sl' : 'ls';
         const grp = {}, order = [];
         given.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
+        const hwOf = g => grp[g].find(m => m.kind === 'homework') || grp[g][0];
+        order.sort((a, b) => rankOf(a, hwOf(a).title) - rankOf(b, hwOf(b).title) || natural(dispName(hwOf(a).title, a, hwOf(a)), dispName(hwOf(b).title, b, hwOf(b))));
         const out = order.length ? '<div class="mt-tbl"><div class="mt-th"><span>Tên</span><span>Chương trình</span><span>Lesson &amp; Practice</span><span>Homework</span><span>In-class</span></div>' + order.map(g => {
           const L = grp[g], nm = L.find(m => m.kind === 'homework') || L[0], cls = new Set(); L.forEach(m => (m.class_ids || []).forEach(c => cls.add(c)));
-          const progTxt = ids => { const r = [...new Set(ids.map(id => { const c = String(codeOf(id) || '').toUpperCase(); return /^AC12/.test(c) ? 'AC12' : /^IE/.test(c) ? 'IE' : /^TO/.test(c) ? 'TO' : /^GT/.test(c) ? 'GT' : /^(AC|GS)/.test(c) ? 'GS' : ''; }).filter(Boolean))]; return r.length ? r.join(', ') : '—'; };
+          const progTxt = ids => { const r = [...new Set(ids.map(id => { const c = String(codeOf(id) || '').toUpperCase(); return /^AC12/.test(c) ? 'AC12' : /^IE/.test(c) ? 'IELTS' : /^TO/.test(c) ? 'TOEIC' : /^GT/.test(c) ? 'GT' : /^(AC|GS)/.test(c) ? 'GS' : ''; }).filter(Boolean))]; return r.length ? r.join(', ') : '—'; };
           const bkey = k + '|b|' + g, TL = { ls: 'Lesson & Practice', hw: 'Homework', sl: 'In-class' };
           L.forEach(m => regKey(m));
           const infoOf = (m, id) => { const ds = m.asg ? ((m.dates && m.dates[id]) || []) : matDates(m); if (m.kind === 'homework') { const d = dmy((m.dues && m.dues[id]) || m.due_at); return (ds.length ? ds.map(dayName).join(', ') + ' · ' : '') + (d ? 'Hạn ' + d : 'Chưa đặt hạn'); } return ds.length ? ds.map(dayName).join(', ') : 'Cả tuần'; };
           const cellOf = (t, id) => { const m = L.find(x => typeOf(x) === t && (x.class_ids || []).includes(id)); return `<span>${m ? esc(infoOf(m, id)) : '—'}</span>`; };
-          st.mtMap[bkey] = { title: dispName(nm.title, g), blk: g, lines: '<div class="mt-m mt-mh"><span>Lớp</span><span>Lesson &amp; Practice</span><span>Homework</span><span>In-class</span></div>' + [...cls].sort((x, y) => natural(codeOf(x), codeOf(y))).map(id => `<div class="mt-m"><b>${esc(codeOf(id))}</b>${cellOf('ls', id)}${cellOf('hw', id)}${cellOf('sl', id)}</div>`).join('') };
+          st.mtMap[bkey] = { title: dispName(nm.title, g, nm), blk: g, lines: '<div class="mt-m mt-mh"><span>Lớp</span><span>Lesson &amp; Practice</span><span>Homework</span><span>In-class</span></div>' + [...cls].sort((x, y) => natural(codeOf(x), codeOf(y))).map(id => `<div class="mt-m"><b>${esc(codeOf(id))}</b>${cellOf('ls', id)}${cellOf('hw', id)}${cellOf('sl', id)}</div>`).join('') };
           const cell = (t, lab) => { const xs = L.filter(m => typeOf(m) === t); return `<span class="mt-td" data-l="${lab}">${xs.length ? xs.map(m => m.asg ? `<button type="button" class="mt-link" data-prev-asg="${esc(m.code)}">Link</button>` : (isHttp(m.url) ? `<a class="mt-link" href="${esc(m.url)}" target="_blank" rel="noopener">Link</a>` : '—')).join(' ') : '—'}</span>`; };
-          return `<div class="mt-tr"><span class="mt-td mt-tn"><button type="button" class="mt-tnb" data-mt-blk="${esc(bkey)}">${esc(dispName(nm.title, g))}</button></span><span class="mt-td" data-l="Chương trình">${esc(progTxt([...cls]))}</span>${cell('ls', 'Lesson & Practice')}${cell('hw', 'Homework')}${cell('sl', 'In-class')}</div>`;
+          return `<div class="mt-tr"><span class="mt-td mt-tn"><button type="button" class="mt-tnb" data-mt-blk="${esc(bkey)}">${esc(dispName(nm.title, g, nm))}</button></span><span class="mt-td" data-l="Chương trình">${esc(progTxt([...cls]))}</span>${cell('ls', 'Lesson & Practice')}${cell('hw', 'Homework')}${cell('sl', 'In-class')}</div>`;
         }).join('') + '</div>' : '';
         const og = {}, oord = []; orphan.filter(m => m.scan).forEach(m => { const g = stemOf(m); if (!og[g]) { og[g] = []; oord.push(g); } og[g].push(m); });
         const sufT = p => /-(inclass|in-class|present)\.html?$/i.test(p) ? 'Slide' : /-(lesson|practice)\.html?$/i.test(p) ? 'Bài học' : 'Bài tập';
