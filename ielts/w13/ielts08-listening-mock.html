@@ -36,8 +36,8 @@ svg{display:block}
 .pill{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--pri);background:var(--pri);color:#fff;font-size:16px;font-weight:600;white-space:nowrap}
 .pill.ghost{background:#fff;color:var(--pri);border-color:var(--line)}
 .spd{height:44px;min-width:56px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px}
-#tl{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);overflow:hidden}
-.t{min-width:36px;height:34px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;flex:none;line-height:1}
+#tl{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}#tl::-webkit-scrollbar{display:none}
+.t{width:36px;min-width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;flex:none;line-height:1}
 .t.on{border-color:var(--pri);background:var(--panel)}
 .t.ok{background:var(--ok);border-color:var(--okl);color:var(--okl)}
 .t.bad{background:var(--bad);border-color:var(--badl);color:var(--badl)}
@@ -118,13 +118,13 @@ table.tb{table-layout:fixed}table.tb td{vertical-align:middle;overflow-wrap:brea
  .tabs{flex:1 1 100%;order:3}.tab{flex:1;padding:0 6px}.tab small{display:none}
  .who{display:none}
  #au{padding:6px 10px;gap:6px}.tm{min-width:0;font-size:13px}
- #tl{padding:6px 10px;gap:4px}.t{min-width:0;flex:1;padding:0}
+ #tl{gap:4px}
  #pg{padding:10px}
  #ft{padding-left:10px;padding-right:10px}
  .hide-m{display:none}
  .brand{display:none}.tabs{flex:1 1 auto;order:0}
  table.tb thead{display:none}table.tb,table.tb tbody{display:block}table.tb tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 10px;margin-bottom:6px}table.tb td{display:block;padding:0;background:none;border-radius:0!important}table.tb td .qi{flex:1 1 100%}table.tb td:has(.qi){flex:1 1 100%}
- .t{height:30px}
+ .t{width:32px;min-width:32px;height:32px}
  #au .ib.x{display:none}
  .frm{grid-template-columns:42% 1fr}
  table.tb td{padding:5px 6px;font-size:15px}
@@ -132,7 +132,7 @@ table.tb{table-layout:fixed}table.tb td{vertical-align:middle;overflow-wrap:brea
  input.gap{height:40px;font-size:16px}.frm{gap:4px 10px}.frm .lb{font-size:15px}.gp{height:32px}.gi{font-size:15px}.opt{min-height:36px;padding:3px 12px 3px 6px;font-size:15px}.opt b{width:26px;height:26px;font-size:13px}.stem{font-size:15px}.opts{gap:4px}.mq{gap:4px}.qn{min-width:26px;height:26px;font-size:13px}.cb{width:38px;height:38px;font-size:14px}.ch{gap:4px}.mrow{gap:4px 8px}.lst{font-size:14px;padding:6px 10px}#tl{padding:4px 10px}#pg{padding:8px 10px;gap:8px}.gn{font-size:13px}.gi{font-size:14px}
 }
 @media (max-width:420px){.spd{min-width:48px;padding:0 8px}}
-.cg{display:block;column-count:2;column-gap:22px}.cg>*{break-inside:avoid;margin:0 0 10px}.gc{display:flex;flex-direction:column;gap:6px;min-width:0}#pw.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}#pw.two .cg{column-count:1}@media(max-width:820px){.cg{column-count:1}#pw.two{display:flex}}#pw.sm{font-size:14px}#pw.sm .frm .lb,#pw.sm .pre,#pw.sm .post,#pw.sm td,#pw.sm th,#pw.sm .gt{font-size:14px}#pw.sm input.gap{min-width:150px;flex:1 1 150px;height:36px;font-size:16px}.qi.fq,.mq.fq{outline:2px solid #e5c16b;outline-offset:2px;border-radius:12px;background:#fbf4de}.t.fq{background:#16181D;color:#fff;border-color:#16181D}.opts.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt.pic{flex-direction:column;align-items:center;gap:6px;height:auto;min-height:0;padding:8px 8px 10px;border-radius:16px}.opt.pic img{max-width:100%;height:auto;max-height:120px;object-fit:contain;background:#fff}.opt.pic b{align-self:center}.mq.fq .opt.pic{background:#fff}.t{border-radius:8px;height:38px}@media(min-width:701px){.t{min-width:46px}}.t.cur{outline:none}.t.on{background:#efe3bd;border-color:#d4b968}.t.fq{background:#16181D;color:#fff;border-color:#16181D}#hd{background:#16181D;border:0;color:#fff;padding:8px 14px}#hd .tab{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}#hd .tab.on{background:#fff;color:#16181D;border-color:#fff}#hd,#hd *{--mut:#c9ccd2}#hd .ib{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}#tl{order:4;border-top:2px solid #d3d8e0;border-bottom:0;background:#fff;padding:8px 14px;gap:6px;align-items:center}#ft{order:5;border-top:1px solid #e4e6ea}#tl .pl{font-weight:700;font-size:15px;margin-right:6px;white-space:nowrap}.t{border-radius:4px;height:34px;min-width:38px;font-weight:700}.t.on{background:#f3e6bd;border-color:#c89a3a}#pg{padding:14px 18px}.gh{display:block!important;background:none!important;padding:0!important;margin:2px 0 8px}.gh .gp{background:none!important;padding:0!important;height:auto;font-size:18px}.gh .gp svg{display:none}.gh .gi{font-style:italic;font-size:16px;margin-left:8px}.gh .gn{font-size:14px;color:#59616f}#pw .gc{gap:0}#pw .cg{background:#fff;border:1px solid #d3d8e0;border-radius:8px;padding:2px 14px}#pw .cg>*{margin:0!important;break-inside:avoid}#pw .frm,#pw .tb tr,#pw .mq{background:transparent!important;border-radius:0!important;border:0!important;border-bottom:1px solid #e4e6ea!important;padding:10px 0!important}#pw .cg>*:last-child,#pw .tb tr:last-child{border-bottom:0!important}#pw .tb td{background:transparent!important}#pw .qn{background:#fff!important;color:#16181D!important;border:2px solid #16181D!important;border-radius:4px!important;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}#pw input.gap{background:#fff!important;border:2px solid #cfd3da!important;border-radius:4px!important;flex:1 1 140px;min-width:140px}#pw input.gap:focus{border-color:#16181D!important}#pw .opt{border:1px solid #d3d8e0!important;border-radius:6px!important;background:#fff!important}#pw .opt b{border-radius:4px!important}#pw .opt.sel{border-color:#16181D!important;background:#f4f5f7!important}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:2px solid #c89a3a!important;outline-offset:2px;border-radius:6px!important;background:#fff8e6!important;box-shadow:none!important}#pw .opts.pics .opt.pic{background:#fff!important}.t.fq{background:#16181D;color:#fff;border-color:#16181D}body *{font-size:16px!important}#pw .gh .gp,#pw .gh .gi,#pw .gh .gn{font-size:16px!important}#pw.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#pw .gc,#pw .cg{min-width:0}#pw .tb,#pw .tb tbody{display:block;width:100%}#pw input.gap{min-width:100px!important;flex:1 1 100px!important}#pw .tb tr{max-width:100%}#pw .tb tr{width:100%;box-sizing:border-box}#pw .tb td,#pw .qi,#pw .pre,#pw .post{min-width:0!important}#pw .qi{flex-wrap:wrap}#pw .tb td:has(.qi){flex:1 1 0!important}#pw .tb td:first-child{flex:0 0 22%!important}#pw .tb tr:has(td:nth-child(2)) td:not(.x):not(.y):not(.z){flex:1 1 100%!important}#pw .tb tr:has(td:nth-child(2)) td:first-child{font-weight:700}#pw .tb td:empty{display:none}#pw .qi{flex-wrap:wrap}#pw.two{display:flex!important;flex-direction:column;gap:16px}.cg{column-count:1!important}#pw .gc,#pw .cg{width:100%;box-sizing:border-box}#pw .cg .blk,#pw .cg table{width:100%}#pg{overflow:hidden!important;padding:12px 14px!important}#sp{display:flex;gap:16px;height:100%}#pw.lq{flex:1 1 0;min-width:0;overflow-y:auto;height:100%;padding-right:4px}.nt{flex:0 0 38%;min-width:0;display:flex;flex-direction:column;border:1px solid #d3d8e0;border-radius:8px;background:#fff;overflow:hidden}.nth{font-weight:700;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#f4f5f7}.nta{flex:1;border:0;outline:0;resize:none;padding:12px 14px;font-family:inherit;line-height:1.7;background:#fff;color:#1B1D22}@media(max-width:820px){#sp{flex-direction:column}.nt{flex:0 0 150px}}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro li{margin:0 0 14px;line-height:2.2}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.in.ib{width:30px;height:30px;min-width:30px}.in.ib svg{width:15px;height:15px}.in.ib.sp{width:auto;min-width:40px;padding:0 10px;border-radius:999px;justify-content:center;font-size:14px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px!important;white-space:nowrap;line-height:1.6}.t.sm{min-width:24px!important;height:24px!important;padding:0 6px!important;font-size:13px!important;line-height:1;border-radius:4px;align-items:center;justify-content:center}.pill.sm{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:13px!important;line-height:1;border-radius:999px;display:inline-flex;align-items:center}#pw input.gap{flex:0 0 220px!important;width:220px!important;min-width:0!important;max-width:100%}@media(max-width:820px){#pw input.gap{flex:0 0 150px!important;width:150px!important;min-width:150px!important}}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:none!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#16181D!important;color:#fff!important}#pw .opt,#pw .opts.pics .opt.pic{border:0!important;background:transparent!important}#pw .opts.pics .opt.pic{background:#f4f5f7!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:#e9ebef!important;border:0!important}#pw .opt.ok{background:var(--ok)!important}#pw .opt.bad{background:var(--bad)!important}#pw .opt.pic img{mix-blend-mode:multiply;background:transparent!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:transparent!important}#pw .opt.sel b{background:#efe3bd!important;border:1px solid #c89a3a!important;color:#16181D!important}#pw .opts.pics .opt.pic.sel{outline:2px solid #c89a3a;outline-offset:-2px;border-radius:12px!important}#pw .mq.fq{background:transparent!important}#pw .mq.fq .stem{background:#f8efcf;border-radius:6px;padding:6px 8px;margin:-6px -8px 4px}#pw .cg{border:0!important;padding:0!important;background:transparent!important}#pw .frm,#pw .tb tr,#pw .mq{border:0!important;padding:8px 0!important}#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important;padding:2px 4px!important}#pw input.gap:focus{border-bottom-color:#c89a3a!important}#pw input.gap.ok{background:var(--ok)!important}#pw input.gap.bad{background:var(--bad)!important}#pw .qn{border:0!important;background:transparent!important;color:#16181D!important;min-width:28px;height:28px;padding:0 4px;border-radius:6px!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#e5c16b!important;color:#16181D!important}.nt .snh{display:flex;align-items:center;gap:6px;padding:6px 10px;font-weight:400}.snb{border:0;background:none;padding:6px 12px;border-radius:16px;font-size:15px;color:var(--mut);font-family:inherit}.snb.on{background:#fff;color:var(--ink);font-weight:700}.snbody{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;min-height:0}.snbody.nn{overflow:hidden}.snbody .nta{flex:1;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:none}.snbody .lk{display:flex;gap:6px;margin:0 0 8px;flex:none}.snbody .lk input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}.vlb{height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--pri);color:#fff;font:600 15px inherit;font-family:inherit}#npmiss{flex:none}#npmiss input{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px}#npc{flex:none;max-height:42%;overflow:auto}.vc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.45}.vc .vw{font-weight:700;font-size:16px}.vc .vp{color:var(--mut);margin:0 6px}.vb{margin-top:6px;border:0;border-radius:16px;background:var(--pri);color:#fff;height:34px;padding:0 14px;font-size:14px;font-family:inherit}.vb[disabled]{background:var(--panel);color:var(--mut)}.npm{color:var(--mut);font-size:14px;margin:6px 0}
+.cg{display:block;column-count:2;column-gap:22px}.cg>*{break-inside:avoid;margin:0 0 10px}.gc{display:flex;flex-direction:column;gap:6px;min-width:0}#pw.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}#pw.two .cg{column-count:1}@media(max-width:820px){.cg{column-count:1}#pw.two{display:flex}}#pw.sm{font-size:14px}#pw.sm .frm .lb,#pw.sm .pre,#pw.sm .post,#pw.sm td,#pw.sm th,#pw.sm .gt{font-size:14px}#pw.sm input.gap{min-width:150px;flex:1 1 150px;height:36px;font-size:16px}.qi.fq,.mq.fq{outline:2px solid #e5c16b;outline-offset:2px;border-radius:12px;background:#fbf4de}.t.fq{background:#16181D;color:#fff;border-color:#16181D}.opts.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt.pic{flex-direction:column;align-items:center;gap:6px;height:auto;min-height:0;padding:8px 8px 10px;border-radius:16px}.opt.pic img{max-width:100%;height:auto;max-height:120px;object-fit:contain;background:#fff}.opt.pic b{align-self:center}.mq.fq .opt.pic{background:#fff}.t{border-radius:8px;height:38px}@media(min-width:701px){.t{min-width:46px}}.t.cur{outline:none}.t.on{background:#efe3bd;border-color:#d4b968}.t.fq{background:#16181D;color:#fff;border-color:#16181D}#hd{background:#16181D;border:0;color:#fff;padding:8px 14px}#hd .tab{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}#hd .tab.on{background:#fff;color:#16181D;border-color:#fff}#hd,#hd *{--mut:#c9ccd2}#hd .ib{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}#tl{order:4;border-top:2px solid #d3d8e0;border-bottom:0;background:#fff;padding:8px 14px;gap:6px;align-items:center}#ft{order:5;border-top:1px solid #e4e6ea}#tl .pl{font-weight:700;font-size:15px;margin-right:6px;white-space:nowrap}.t{border-radius:4px;height:34px;min-width:38px;font-weight:700}.t.on{background:#f3e6bd;border-color:#c89a3a}#pg{padding:14px 18px}.gh{display:block!important;background:none!important;padding:0!important;margin:2px 0 8px}.gh .gp{background:none!important;padding:0!important;height:auto;font-size:18px}.gh .gp svg{display:none}.gh .gi{font-style:italic;font-size:16px;margin-left:8px}.gh .gn{font-size:14px;color:#59616f}#pw .gc{gap:0}#pw .cg{background:#fff;border:1px solid #d3d8e0;border-radius:8px;padding:2px 14px}#pw .cg>*{margin:0!important;break-inside:avoid}#pw .frm,#pw .tb tr,#pw .mq{background:transparent!important;border-radius:0!important;border:0!important;border-bottom:1px solid #e4e6ea!important;padding:10px 0!important}#pw .cg>*:last-child,#pw .tb tr:last-child{border-bottom:0!important}#pw .tb td{background:transparent!important}#pw .qn{background:#fff!important;color:#16181D!important;border:2px solid #16181D!important;border-radius:4px!important;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}#pw input.gap{background:#fff!important;border:2px solid #cfd3da!important;border-radius:4px!important;flex:1 1 140px;min-width:140px}#pw input.gap:focus{border-color:#16181D!important}#pw .opt{border:1px solid #d3d8e0!important;border-radius:6px!important;background:#fff!important}#pw .opt b{border-radius:4px!important}#pw .opt.sel{border-color:#16181D!important;background:#f4f5f7!important}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:2px solid #c89a3a!important;outline-offset:2px;border-radius:6px!important;background:#fff8e6!important;box-shadow:none!important}#pw .opts.pics .opt.pic{background:#fff!important}.t.fq{background:#16181D;color:#fff;border-color:#16181D}body *{font-size:16px!important}#pw .gh .gp,#pw .gh .gi,#pw .gh .gn{font-size:16px!important}#pw.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#pw .gc,#pw .cg{min-width:0}#pw .tb,#pw .tb tbody{display:block;width:100%}#pw input.gap{min-width:100px!important;flex:1 1 100px!important}#pw .tb tr{max-width:100%}#pw .tb tr{width:100%;box-sizing:border-box}#pw .tb td,#pw .qi,#pw .pre,#pw .post{min-width:0!important}#pw .qi{flex-wrap:wrap}#pw .tb td:has(.qi){flex:1 1 0!important}#pw .tb td:first-child{flex:0 0 22%!important}#pw .tb tr:has(td:nth-child(2)) td:not(.x):not(.y):not(.z){flex:1 1 100%!important}#pw .tb tr:has(td:nth-child(2)) td:first-child{font-weight:700}#pw .tb td:empty{display:none}#pw table.tb td:empty{display:table-cell!important}#pw .qi{flex-wrap:wrap}#pw.two{display:flex!important;flex-direction:column;gap:16px}.cg{column-count:1!important}#pw .gc,#pw .cg{width:100%;box-sizing:border-box}#pw .cg .blk,#pw .cg table{width:100%}#pg{overflow:hidden!important;padding:12px 14px!important}#sp{display:flex;gap:16px;height:100%}#pw.lq{flex:1 1 0;min-width:0;overflow-y:auto;height:100%;padding-right:4px}.nt{flex:0 0 38%;min-width:0;display:flex;flex-direction:column;border:1px solid #d3d8e0;border-radius:8px;background:#fff;overflow:hidden}.nth{font-weight:700;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#f4f5f7}.nta{flex:1;border:0;outline:0;resize:none;padding:12px 14px;font-family:inherit;line-height:1.7;background:#fff;color:#1B1D22}@media(max-width:820px){#sp{flex-direction:column}.nt{flex:0 0 150px}}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro li{margin:0 0 14px;line-height:2.2}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.in.ib{width:30px;height:30px;min-width:30px}.in.ib svg{width:15px;height:15px}.in.ib.sp{width:auto;min-width:40px;padding:0 10px;border-radius:999px;justify-content:center;font-size:14px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px!important;white-space:nowrap;line-height:1.6}.t.sm{min-width:24px!important;height:24px!important;padding:0 6px!important;font-size:13px!important;line-height:1;border-radius:4px;align-items:center;justify-content:center}.pill.sm{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:13px!important;line-height:1;border-radius:999px;display:inline-flex;align-items:center}#pw input.gap{flex:0 0 220px!important;width:220px!important;min-width:0!important;max-width:100%}@media(max-width:820px){#pw input.gap{flex:0 0 150px!important;width:150px!important;min-width:150px!important}}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:none!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#16181D!important;color:#fff!important}#pw .opt,#pw .opts.pics .opt.pic{border:0!important;background:transparent!important}#pw .opts.pics .opt.pic{background:#f4f5f7!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:#e9ebef!important;border:0!important}#pw .opt.ok{background:var(--ok)!important}#pw .opt.bad{background:var(--bad)!important}#pw .opt.pic img{mix-blend-mode:multiply;background:transparent!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:transparent!important}#pw .opt.sel b{background:#efe3bd!important;border:1px solid #c89a3a!important;color:#16181D!important}#pw .opts.pics .opt.pic.sel{outline:2px solid #c89a3a;outline-offset:-2px;border-radius:12px!important}#pw .mq.fq{background:transparent!important}#pw .mq.fq .stem{background:#f8efcf;border-radius:6px;padding:6px 8px;margin:-6px -8px 4px}#pw .cg{border:0!important;padding:0!important;background:transparent!important}#pw .frm,#pw .tb tr,#pw .mq{border:0!important;padding:8px 0!important}#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important;padding:2px 4px!important}#pw input.gap:focus{border-bottom-color:#c89a3a!important}#pw input.gap.ok{background:var(--ok)!important}#pw input.gap.bad{background:var(--bad)!important}#pw .qn{border:0!important;background:transparent!important;color:#16181D!important;min-width:28px;height:28px;padding:0 4px;border-radius:6px!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#e5c16b!important;color:#16181D!important}.nt .snh{display:flex;align-items:center;gap:6px;padding:6px 10px;font-weight:400}.snb{border:0;background:none;padding:6px 12px;border-radius:16px;font-size:15px;color:var(--mut);font-family:inherit}.snb.on{background:#fff;color:var(--ink);font-weight:700}.snbody{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;min-height:0}.snbody.nn{overflow:hidden}.snbody .nta{flex:1;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:none}.snbody .lk{display:flex;gap:6px;margin:0 0 8px;flex:none}.snbody .lk input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}.vlb{height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--pri);color:#fff;font:600 15px inherit;font-family:inherit}#npmiss{flex:none}#npmiss input{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px}#npc{flex:none;max-height:42%;overflow:auto}.vc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.45}.vc .vw{font-weight:700;font-size:16px}.vc .vp{color:var(--mut);margin:0 6px}.vb{margin-top:6px;border:0;border-radius:16px;background:var(--pri);color:#fff;height:34px;padding:0 14px;font-size:14px;font-family:inherit}.vb[disabled]{background:var(--panel);color:var(--mut)}.npm{color:var(--mut);font-size:14px;margin:6px 0}
 .tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}.tnq b{font-weight:800}
 </style><style id="fitfix">
 html,body{max-width:100%;overflow-x:hidden}
@@ -149,7 +149,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 #tiles .tg{flex:1 1 0;min-width:0;gap:3px;padding:3px 4px}
 #tiles .tile{flex:1 1 0;min-width:0;width:auto;max-width:34px;height:30px}
 @media (max-width:700px){#tiles .tg:not(.cur){display:none}#tiles .tg.cur{flex:1 1 100%}#tiles .tile{height:28px;font-size:12px;max-width:none}}
-#tl .t{min-width:0;flex:1 1 0;padding:0}
+#tl .t{flex:none;padding:0}#tl .pl{flex:none;font-weight:700;font-size:15px;margin-right:4px;white-space:nowrap}
 #hd{height:auto;min-height:52px;flex-wrap:wrap;row-gap:4px}
 #hd .tools{flex-wrap:wrap}
 #app{grid-template-columns:minmax(0,1fr);max-width:100vw}
@@ -157,6 +157,68 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 .qcell{white-space:normal}
 #pw table.tb{display:table;width:100%;table-layout:fixed}#pw table.tb thead{display:table-header-group}#pw table.tb tbody{display:table-row-group}#pw table.tb tr{display:table-row;width:auto}#pw table.tb td,#pw table.tb th{display:table-cell;padding:8px 10px}
 .blk:has(>table.tb){overflow-x:auto}.cg:has(table.tb){column-count:1}
+#pw .qn{border-radius:50%!important;min-width:30px;height:30px;padding:0!important}
+#ft{gap:12px}#ft .fl{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-width:0}
+#ft .seq{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}#ft .seq::-webkit-scrollbar{display:none}
+#ft .tab{flex:none;height:36px;min-width:82px;padding:0 12px;font-size:15px;text-align:center}#ft .fl .ib{flex:none}#ft #tl .t{width:36px;min-width:36px!important;height:36px;padding:0;border-radius:50%!important}
+#pw .stem{align-items:flex-start}#pw .stem>span:not(.qn){line-height:30px}
+#pw table.tb{border-collapse:collapse;border-spacing:0;border:1.5px solid #16181D}
+#pw table.tb th,#pw table.tb td{border:1px solid #c3c7ce;padding:10px 14px;background:transparent;border-radius:0!important;vertical-align:middle}
+#pw table.tb th{background:#f3f4f6;color:#16181D;font-size:15px;font-weight:700;border-bottom:1.5px solid #16181D}
+#pw table.tb tr{border:0!important}
+#pw .mq{container-type:inline-size;padding:8px 10px!important;margin:0 -10px;border-radius:8px!important}
+/* vừa khung, không cuộn: thu khoảng cách, rồi chia hai cột, rồi thu nhẹ tỉ lệ (do fitNoScroll quyết định) */
+#pw.lq.cmp{gap:6px!important}#pw.cmp .gh{margin:0 0 4px!important}#pw.cmp .mq{padding:4px 10px!important}#pw.cmp .opts.h3 .opt{min-height:30px!important}
+#pw.cmp .frm,#pw.cmp .qi,#pw.cmp .sentr{padding-top:2px!important;padding-bottom:2px!important;margin-top:0!important;margin-bottom:0!important}
+#pw.cmp table.tb th,#pw.cmp table.tb td{padding:5px 12px!important}#pw.cmp input.gap{height:34px!important}
+#pw.lq.cols{display:block!important;column-count:2;column-gap:32px;column-fill:balance}#pw.cols .gc{break-inside:avoid;margin-bottom:8px}
+#pw table.tb{border-collapse:separate!important;border-spacing:0;border:1.5px solid #c3c7ce!important;border-radius:12px;overflow:hidden;background:#fafafa}
+#pw table.tb th,#pw table.tb td{border:0!important;border-bottom:1px solid #c3c7ce!important;border-right:0!important}
+#pw table.tb th{background:#fafafa;font-size:16px;text-align:left}
+#pw table.tb tr>*:last-child{border-right:0!important}#pw table.tb tbody tr:last-child>*{border-bottom:0!important}
+#pw .qn{background:#eef0f3!important;border-radius:50%!important;min-width:26px!important;width:26px;height:26px!important;font-size:13px!important;padding:0!important}
+/* câu điền từ: chữ, ô số, ô gạch chân và phần chữ sau nằm chung một dòng chữ, xuống dòng tự nhiên, không nhảy */
+#pw .sentr{display:block!important;line-height:1.5;margin:14px 0}
+#pw .sentr .qi{display:contents}
+#pw .sentr{position:relative;padding-left:22px!important;text-align:justify;text-justify:inter-word}#pw .sentr::before{content:"–";position:absolute;left:4px;top:0;font-weight:700}
+#pw .sentr .pre,#pw .sentr .post{display:inline}
+#pw .sentr .qn{display:inline-flex;vertical-align:middle;margin:0 8px 0 4px}
+#pw .sentr input.gap{display:inline-block;vertical-align:middle;flex:none;width:180px!important;min-width:0!important;height:34px!important;margin:0 6px 0 0}
+#pw .opts.h4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;padding-left:0}#pw .opts.h4 .opt{min-width:0;min-height:36px;padding-top:0;padding-bottom:0;align-items:center;text-align:left}
+#pw .sentr.qa{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center;text-align:left;line-height:1.5;padding-left:18px!important;align-content:start;grid-template-rows:auto auto}#pw .sentr.qa::before{content:none!important}
+#pw .sentr.qa .qi{display:contents}#pw .sentr.qa .qn{grid-column:1;grid-row:1;margin:0}#pw .sentr.qa .pre{grid-column:2;grid-row:1;display:block;margin:0}
+#pw .sentr.qa input.gap{grid-column:2;grid-row:2;justify-self:start;align-self:start;margin:0!important;height:34px!important}
+#pw .cg>.mq,#pw .cg.side>.mq{margin-left:-10px!important;margin-right:-10px!important}
+#pw .opts.h3.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 20px;padding-left:0;align-items:start}#pw .opts.h3.c3 .opt{min-width:0;height:auto;align-items:flex-start;padding-top:4px;padding-bottom:4px}
+#pw .opts.h3.c3 .opt,#pw .opts.h4 .opt{align-items:flex-start!important}#pw .opts.h3.c3 .opt b,#pw .opts.h4 .opt b{align-self:flex-start;margin:0;flex:none}#pw .opts.h3.c3 .opt span,#pw .opts.h4 .opt span{line-height:26px;padding:0;margin:0}
+#pw.p4 .sentr{margin:6px 0!important;line-height:1.4}
+#pw .sentr.qa:not(.row){margin:8px 0!important;row-gap:2px;line-height:1.4}#pw .sentr.qa:not(.row) input.gap{height:32px!important}#pw.p4 .sentr input.gap{height:32px!important}
+#pw .cg.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}#pw .cg.side>*{margin:0}
+#pw .cg>*{margin:0 0 20px}#pw .sentr{margin:20px 0!important}#pw .mq{padding-top:12px!important;padding-bottom:12px!important}
+#pw table.tb.t4{width:100%;max-width:none;min-width:780px!important;margin:0;table-layout:auto!important;overflow:visible!important}#pw table.tb.t4 col{width:auto!important}
+#pw table.tb.t4 th,#pw table.tb.t4 td{padding:14px 18px!important;font-size:15px;box-shadow:inset -1px 0 0 #c3c7ce}#pw table.tb.t4 tr>*:last-child{box-shadow:none}#pw table.tb.t4 tr>th,#pw table.tb.t4 tr>td{height:1px}
+#pw table.tb.t4 td{vertical-align:top!important;line-height:32px}#pw table.tb.t4 td .qi .pre,#pw table.tb.t4 td .qi .post{line-height:32px}#pw table.tb.t4 td .qi{flex-wrap:nowrap!important}#pw table.tb.t4 td .qi .pre,#pw table.tb.t4 td .qi .post{flex:none;white-space:nowrap}#pw table.tb.t4 td .qi input.gap{flex:1 1 90px!important;width:auto!important;max-width:200px}#pw table.tb.t4 td .qi{align-items:flex-start;gap:6px;line-height:32px}#pw table.tb.t4 td .qi .qn{margin-top:3px}
+#pw table.tb.t4 td .qi{gap:6px}#pw table.tb.t4 td .qi input.gap{height:32px!important;min-width:110px!important;font-size:15px}
+#pw table.tb.nar{width:100%;margin:0}
+#pw table.tb.nar td{padding:8px 14px!important}
+#pw table.tb.nar td .qi{flex-wrap:nowrap!important;gap:8px}#pw table.tb.nar td .qi input.gap{flex:1 1 90px!important;width:auto!important;min-width:60px!important;max-width:240px}#pw table.tb.nar td .qi .pre,#pw table.tb.nar td .qi .post{flex:none;white-space:nowrap}
+#pw.p1{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:10px;align-items:start}#pw.p1>.gc:first-child{grid-column:1/-1}
+#pw table.tb.nar th{text-align:center}#pw table.tb.nar td:first-child{text-align:right}#pw table.tb.nar td:last-child{text-align:left}
+#pw .sentr.qa.row{max-width:820px;margin:6px 0!important;row-gap:0;line-height:1.4;grid-template-columns:auto minmax(0,1fr) 200px;column-gap:14px;align-items:start}
+#pw .sentr.qa.row .qn{margin-top:3px}#pw .sentr.qa.row .pre{padding-top:2px}
+#pw .sentr.qa.row input.gap{grid-column:3;grid-row:1;width:200px!important}
+#pw .exb{flex:0 0 calc(100% - 28px);box-sizing:border-box;margin:0 28px 6px 0;padding:12px 10px;border:1.5px solid #c3c7ce;border-radius:12px;background:#fafafa}
+#pw .exb .stem{padding:0!important;margin:0 0 4px!important;background:transparent!important}
+#pw .exb .qn{background:#eef0f3!important;color:var(--mut)!important;font-size:13px}#pw .exb .opt{pointer-events:none}
+#pw .exb .exa{margin:6px 0 0 38px;font-size:15px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}#pw .exb .exa b{color:#16181D}
+#pw .mq .stem{padding:6px 8px!important;margin:-6px -8px 4px!important;border-radius:6px;background:transparent}#pw .mq.fq .stem{background:#f8efcf!important}
+
+#pw .opts.h3{padding-left:30px}
+#pw .opts.h3{display:flex;flex-direction:column;gap:6px}#pw .opts.h3 .opt{min-height:36px;padding-top:0;padding-bottom:0;align-items:center;text-align:left}
+#ft .t:not(.on):not(.fq):not(.ok):not(.bad){background:transparent;border-color:transparent}#ft .t.cur{outline:0}#ft .t.fq{background:#16181D;color:#fff;border-color:#16181D}
+#ft .pcap{display:flex;align-items:center;gap:8px;flex:none}#ft #tl{display:flex;align-items:center;gap:6px;flex:none;overflow:visible;order:0;border:0;background:none;padding:0}
+#ft .fr{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;width:360px;align-self:stretch;margin:-8px -14px -8px 0;padding:8px 14px 8px 16px;border-left:1.5px solid #111}#ft .fr #sv{width:68px;text-align:right}
+@media(max-width:700px){#ft{flex-wrap:wrap}#ft .fl{flex:1 1 100%}#ft .fr{width:auto;flex:1 1 100%;margin:0;padding:0;border-left:0}}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 </style>
 <style id="mockcss">
@@ -174,12 +236,11 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <div id="app">
  <div id="hd"></div>
  <div id="au"></div>
- <div id="tl"></div>
  <main id="pg"></main>
  <div id="ft"></div>
 </div>
 <audio id="aud" preload="metadata"></audio>
-<script>window.DATA={"mode":"mock","title":"Test 08 - Listening (Mock Test)","code":"IELTS08-Listening-Mock","sb":{"url":"https://bumaiagvgpewhvczgwio.supabase.co","key":"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening.mp3","dur":[427.075918, 358.034286, 387.030204, 562.99102],"audioBase":"https://bumaiagvgpewhvczgwio.supabase.co/storage/v1/object/public/audio/","parts":[{"id":1,"label":"Part 1","range":[1,10],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%201.mp3","blocks":[{"gid":"g1","kind":"mcq","qs":[1],"q":1,"stem":"The travel agent:","opts":["thinks Europe is a good destination","can personally recommend Vancouver","does not think America is a good choice."],"gh":"Questions 1–2","gi":"Choose the correct letter, A–C.","gn":"Example: The customer went to South Africa (A last month, B last week, C last year). Answer: C."},{"gid":"g1","kind":"mcq","qs":[2],"q":2,"stem":"The customer:","opts":["is going to Europe next year","knows people living in Canada","wants to go to the warmest place."]},{"gid":"g2","kind":"table","qs":[3,4,5,6],"head":["The Travel Depot","Flight reservations"],"gh":"Questions 3–6","gi":"Complete the form below.","gn":"Write no more than two words or a number for each answer.","rows":[["Customer's name:",{"q":3,"pre":"Jim"}],["Address","10 Allen Road, Oldham"],["Destination","Vancouver, Canada"],["Contact number:",{"q":4,"pre":"0151","post":"(home number)"}],["Flight number",{"q":5}],["Length of stay (nights):",{"q":6}]]},{"gid":"g3","kind":"sent","qs":[7,8,9,10],"gh":"Questions 7–10","gi":"Complete the sentences below.","gn":"Write no more than two words or a number for each answer.","items":[{"q":7,"pre":"The travel agent recommends some form of","post":"cover for peace of mind."},{"q":8,"pre":"There are two types of cover, but the best cover is offered with the","post":"Star policy."},{"q":9,"pre":"The client can see a play at the theatre for $"},{"q":10,"pre":"The flight and the insurance together cost £"}]}]},{"id":2,"label":"Part 2","range":[11,20],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%202.mp3","blocks":[{"gid":"g4","kind":"mcq","qs":[11],"q":11,"stem":"Who is the speaker addressing?","opts":["Property agents","People selling houses","People in the countryside","People buying second homes"],"gh":"Questions 11–15","gi":"Select the correct answers, A–D."},{"gid":"g4","kind":"mcq","qs":[12],"q":12,"stem":"Rental property in the city…","opts":["is very easy to find","is becoming more difficult to find","is an investment opportunity","is often the only option"]},{"gid":"g4","kind":"mcq","qs":[13],"q":13,"stem":"Lisa Brown believes…","opts":["most people will own their own home at some time","there is a psychological factor involved in owning your own home","fewer people are interested in owning a house","most young people need a deposit before they can buy a house."]},{"gid":"g4","kind":"mcq","qs":[14],"q":14,"stem":"Property in the countryside is becoming more popular because…","opts":["people want to get away from the city","some parts of the city are becoming overcrowded","the concept of the home office means that some people don't need to go into work","public transport is beginning to serve outlying areas."]},{"gid":"g4","kind":"mcq","qs":[15],"q":15,"stem":"What kind of properties does the speaker specialise in?","opts":["Commercial","Investment","First homes","Rural"]},{"gid":"g5","kind":"sent","qs":[16,17,18,19,20],"gh":"Questions 16–20","gi":"Answer the following questions.","gn":"Write no more than three words or a number for each answer.","items":[{"q":16,"pre":"What end of the market are the properties?"},{"q":17,"pre":"What does the speaker compare buying houses with?"},{"q":18,"pre":"What kind of equity can be the result of buying a property when the market is high?"},{"q":19,"pre":"How does she describe the feeling of successful property investment?"},{"q":20,"pre":"How can you ask the speaker a question?"}]}]},{"id":3,"label":"Part 3","range":[21,30],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%203.mp3","blocks":[{"gid":"g6","kind":"sent","qs":[21,22,23,24],"gh":"Questions 21–24","gi":"Answer the following questions.","gn":"Write no more than three words and/or a number for each answer.","items":[{"q":21,"pre":"How long is the radio show?"},{"q":22,"pre":"What is the general focus of the programme?"},{"q":23,"pre":"Where is Professor Ripley from?"},{"q":24,"pre":"According to Professor Ripley, what animals do people most associate with the African bush?"}]},{"gid":"g7","kind":"table","qs":[25,26,27,28],"head":["","Threats","Natural habitat","Population"],"gh":"Questions 25–28","gi":"Complete the table below.","gn":"Write no more than three words or a number for each answer.","rows":[["African lions","","bush",{"q":25,"pre":"Estimated to be"}],["Tigers",{"q":26},"forests and plains",{"q":27,"pre":"fewer than"}],["Snow leopards",{"q":28,"pre":"Expansion of"},"high-altitude pastures",""]]},{"gid":"g8","kind":"mcq","qs":[29],"q":29,"stem":"Where is the WWF currently funding projects to help the snow leopard?","opts":["Nepal, Pakistan and Bhutan","Nepal and Pakistan","Bhutan and Nepal","Pakistan and Bhutan"],"gh":"Questions 29–30","gi":"Choose the correct letter, A–D."},{"gid":"g8","kind":"mcq","qs":[30],"q":30,"stem":"Listeners should telephone","opts":["immediately if they want to put forward an opinion","during the commercial break","in 10 minutes if they have anything they want to ask the professor","if they have any information regarding pumas or jaguars."]}]},{"id":4,"label":"Part 4","range":[31,40],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%204.mp3","blocks":[{"gid":"g9","kind":"mcq","qs":[31],"q":31,"stem":"The students are expecting","opts":["to hear a lecture on overpopulation","Mr Mackenzie","a guest speaker"],"gh":"Question 31","gi":"Choose the correct letter, A–C."},{"gid":"g10","kind":"sent","qs":[32,33,34],"gh":"Questions 32–36","gi":"Complete the table below.","gn":"Write two words or a number for each answer.","items":[{"q":32,"pre":"42 million adults"},{"q":33,"pre":"50 million adults have the reading ability of a","post":"year-old."},{"q":34,"pre":"Increasing by around","post":"and a quarter million per year."}]},{"gid":"g10","kind":"table","qs":[35,36],"head":["Illiteracy costs","Unemployment","Unrealised earnings","Literacy programmes"],"rows":[["cost (in billions of US dollars)",{"q":35,"pre":"$"},"237",{"q":36,"pre":"$"}]]},{"gid":"g11","kind":"mcq","qs":[37],"q":37,"stem":"Illiteracy is increasing because many young learners are","opts":["not being taught how to break words into sounds","given word lists which are too long","not challenged enough in the classroom."],"gh":"Question 37","gi":"Choose the correct letter, A–C."},{"gid":"g12","kind":"sent","qs":[38,39,40],"gh":"Questions 38–40","gi":"Complete the summary below.","gn":"Write no more than two words for each answer.","items":[{"q":38,"pre":"English is made up of 26 letters, with 44"},{"q":39,"pre":"and 70 ways of"},{"q":40,"pre":"Unsuccessful teaching practices persist, however, because reading is"}]}]}]};</script>
+<script>window.DATA={"mode":"mock","title":"Test 08 - Listening (Mock Test)","code":"IELTS08-Listening-Mock","sb":{"url":"https://bumaiagvgpewhvczgwio.supabase.co","key":"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening.mp3","dur":[427.075918, 358.034286, 387.030204, 562.99102],"audioBase":"https://bumaiagvgpewhvczgwio.supabase.co/storage/v1/object/public/audio/","parts":[{"id":1,"label":"Part 1","range":[1,10],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%201.mp3","blocks":[{"gid":"g1","kind":"mcq","qs":[1],"q":1,"stem":"The travel agent:","opts":["thinks Europe is a good destination","can personally recommend Vancouver","does not think America is a good choice."],"gh":"Questions 1–2","gi":"Choose the correct letter, A–C.","gn":"Example: The customer went to South Africa (A last month, B last week, C last year). Answer: C.","gx":"The customer says he went to South Africa last year."},{"gid":"g1","kind":"mcq","qs":[2],"q":2,"stem":"The customer:","opts":["is going to Europe next year","knows people living in Canada","wants to go to the warmest place."]},{"gid":"g2","kind":"table","qs":[3,4,5,6],"head":["Flight reservations"],"gh":"Questions 3–6","gi":"Complete the form below.","gn":"Write no more than two words or a number for each answer.","rows":[["Customer's name:",{"q":3,"pre":"Jim"}],["Address","10 Allen Road, Oldham"],["Destination","Vancouver, Canada"],["Contact number:",{"q":4,"pre":"0151","post":"(home number)"}],["Flight number",{"q":5}],["Length of stay (nights):",{"q":6}]]},{"gid":"g3","kind":"sent","qs":[7,8,9,10],"gh":"Questions 7–10","gi":"Complete the sentences below.","gn":"Write no more than two words or a number for each answer.","items":[{"q":7,"pre":"The travel agent recommends some form of","post":"cover for peace of mind."},{"q":8,"pre":"There are two types of cover, but the best cover is offered with the","post":"Star policy."},{"q":9,"pre":"The client can see a play at the theatre for $"},{"q":10,"pre":"The flight and the insurance together cost £"}]}]},{"id":2,"label":"Part 2","range":[11,20],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%202.mp3","blocks":[{"gid":"g4","kind":"mcq","qs":[11],"q":11,"stem":"Who is the speaker addressing?","opts":["Property agents","People selling houses","People in the countryside","People buying second homes"],"gh":"Questions 11–15","gi":"Select the correct answers, A–D."},{"gid":"g4","kind":"mcq","qs":[12],"q":12,"stem":"Rental property in the city…","opts":["is very easy to find","is becoming more difficult to find","is an investment opportunity","is often the only option"]},{"gid":"g4","kind":"mcq","qs":[13],"q":13,"stem":"Lisa Brown believes…","opts":["most people will own their own home at some time","there is a psychological factor involved in owning your own home","fewer people are interested in owning a house","most young people need a deposit before they can buy a house."]},{"gid":"g4","kind":"mcq","qs":[14],"q":14,"stem":"Property in the countryside is becoming more popular because…","opts":["people want to get away from the city","some parts of the city are becoming overcrowded","the concept of the home office means that some people don't need to go into work","public transport is beginning to serve outlying areas."]},{"gid":"g4","kind":"mcq","qs":[15],"q":15,"stem":"What kind of properties does the speaker specialise in?","opts":["Commercial","Investment","First homes","Rural"]},{"gid":"g5","kind":"sent","qs":[16,17,18,19,20],"gh":"Questions 16–20","gi":"Answer the following questions.","gn":"Write no more than three words or a number for each answer.","items":[{"q":16,"pre":"What end of the market are the properties?"},{"q":17,"pre":"What does the speaker compare buying houses with?"},{"q":18,"pre":"What kind of equity can be the result of buying a property when the market is high?"},{"q":19,"pre":"How does she describe the feeling of successful property investment?"},{"q":20,"pre":"How can you ask the speaker a question?"}]}]},{"id":3,"label":"Part 3","range":[21,30],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%203.mp3","blocks":[{"gid":"g6","kind":"sent","qs":[21,22,23,24],"gh":"Questions 21–24","gi":"Answer the following questions.","gn":"Write no more than three words and/or a number for each answer.","items":[{"q":21,"pre":"How long is the radio show?"},{"q":22,"pre":"What is the general focus of the programme?"},{"q":23,"pre":"Where is Professor Ripley from?"},{"q":24,"pre":"According to Professor Ripley, what animals do people most associate with the African bush?"}]},{"gid":"g7","kind":"table","qs":[25,26,27,28],"head":["","Threats","Natural habitat","Population"],"gh":"Questions 25–28","gi":"Complete the table below.","gn":"Write no more than three words or a number for each answer.","rows":[["African lions","","bush",{"q":25,"pre":"Estimated to be"}],["Tigers",{"q":26},"forests and plains",{"q":27,"pre":"fewer than"}],["Snow leopards",{"q":28,"pre":"Expansion of"},"high-altitude pastures",""]]},{"gid":"g8","kind":"mcq","qs":[29],"q":29,"stem":"Where is the WWF currently funding projects to help the snow leopard?","opts":["Nepal, Pakistan and Bhutan","Nepal and Pakistan","Bhutan and Nepal","Pakistan and Bhutan"],"gh":"Questions 29–30","gi":"Choose the correct letter, A–D."},{"gid":"g8","kind":"mcq","qs":[30],"q":30,"stem":"Listeners should telephone","opts":["immediately if they want to put forward an opinion","during the commercial break","in 10 minutes if they have anything they want to ask the professor","if they have any information regarding pumas or jaguars."]}]},{"id":4,"label":"Part 4","range":[31,40],"audio":"ielts/Practice%20Test%2008/Practice%20Test%2008%20-%20Listening%20-%20Part%204.mp3","blocks":[{"gid":"g9","kind":"mcq","qs":[31],"q":31,"stem":"The students are expecting","opts":["to hear a lecture on overpopulation","Mr Mackenzie","a guest speaker"],"gh":"Question 31","gi":"Choose the correct letter, A–C."},{"gid":"g10","kind":"sent","qs":[32,33,34],"gh":"Questions 32–36","gi":"Complete the table below.","gn":"Write two words or a number for each answer.","items":[{"q":32,"pre":"42 million adults"},{"q":33,"pre":"50 million adults have the reading ability of a","post":"year-old."},{"q":34,"pre":"Increasing by around","post":"and a quarter million per year."}]},{"gid":"g10","kind":"table","qs":[35,36],"head":["Illiteracy costs","Unemployment","Unrealised earnings","Literacy programmes"],"rows":[["cost (in billions of US dollars)",{"q":35,"pre":"$"},"237",{"q":36,"pre":"$"}]]},{"gid":"g11","kind":"mcq","qs":[37],"q":37,"stem":"Illiteracy is increasing because many young learners are","opts":["not being taught how to break words into sounds","given word lists which are too long","not challenged enough in the classroom."],"gh":"Question 37","gi":"Choose the correct letter, A–C."},{"gid":"g12","kind":"sent","qs":[38,39,40],"gh":"Questions 38–40","gi":"Complete the summary below.","gn":"Write no more than two words for each answer.","items":[{"q":38,"pre":"English is made up of 26 letters, with 44"},{"q":39,"pre":"and 70 ways of"},{"q":40,"pre":"Unsuccessful teaching practices persist, however, because reading is"}]}]}]};</script>
 <script>
 (function () {
   "use strict";
@@ -277,7 +338,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   function mcqEl(b) {
     var q = b.q, lk = lockq(q), st = tileState(q), v = val(q);
-    var opts = h("div", { cls: "opts" + (b.imgs ? " pics" : "") });
+    var opts = h("div", { cls: "opts" + (b.imgs ? " pics" : "") + (!b.imgs && b.opts.length === 3 ? " h3" + (state.pi === 3 ? " c3" : "") : "") + (!b.imgs && (state.pi === 1 || state.pi === 2) && b.opts.length === 4 ? " h4" : "") });
     b.opts.forEach(function (t, i) {
       var L = "ABCD"[i], cls = "opt";
       if (st === "ok" || st === "bad") { if (v === L) cls += st === "ok" ? " ok" : " bad"; } else if (v === L) cls += " sel";
@@ -295,14 +356,14 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       b.rows.forEach(function (r) { g.appendChild(h("div", { cls: "lb", text: r[0] })); g.appendChild(typeof r[1] === "string" ? h("div", { cls: "st", text: r[1] }) : inputFor(r[1].q)); });
       el.appendChild(g);
     } else if (b.kind === "table") {
-      var t = h("table", { cls: "tb" }), tr = h("tr");
-      b.head.forEach(function (x) { tr.appendChild(h("th", { text: x })); }); var cg = h("colgroup"); b.head.forEach(function () { var c = h("col"); c.style.width = (100 / b.head.length) + "%"; cg.appendChild(c); }); t.appendChild(cg); t.appendChild(h("thead", null, tr));
+      var t = h("table", { cls: "tb" + (state.pi === 0 && b.head.length === 1 ? " nar" : "") + (b.head.length > 2 ? " t4" : "") }), tr = h("tr");
+      var nc = Math.max(b.head.length, b.rows[0].length); b.head.forEach(function (x) { var th = h("th", { text: x }); if (b.head.length < nc) th.colSpan = nc; tr.appendChild(th); }); var cg = h("colgroup"); for (var ci = 0; ci < nc; ci++) { var c = h("col"); c.style.width = (nc === 2 && b.head.length === 1 && state.pi === 0 ? (ci ? 62 : 38) : 100 / nc) + "%"; cg.appendChild(c); } t.appendChild(cg); t.appendChild(h("thead", null, tr));
       var tb = h("tbody"); b.rows.forEach(function (r) { var row = h("tr"); r.forEach(function (c) { row.appendChild(h("td", null, cellEl(c))); }); tb.appendChild(row); });
-      if (b.head.length > 2) t.style.minWidth = (b.head.length * 150) + "px";
+      if (nc > 2) t.style.minWidth = (nc * 150) + "px";
       t.appendChild(tb); el.appendChild(t);
     } else if (b.kind === "mcq") return mcqEl(b);
     else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
-    else if (b.kind === "sent") b.items.forEach(function (it) { el.appendChild(h("div", { cls: "sentr" }, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "sent") b.items.forEach(function (it) { el.appendChild(h("div", { cls: "sentr" + (!it.post && /\?\s*$/.test(it.pre) ? " qa" + (state.pi === 1 || state.pi === 2 ? " row" : "") : "") }, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
     else if (b.kind === "match") {
       var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
       if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
@@ -320,8 +381,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   function gHead(b, compact) {
     var d = h("div", { cls: "gh" }, h("span", { cls: "gp", html: ICON.head }, h("span", { text: b.gh || ("Questions " + b.qs[0] + "–" + b.qs[b.qs.length - 1]) })), compact ? null : h("span", { cls: "gi", text: b.gi || "" }));
-    if (b.gn && !compact) d.appendChild(h("div", { cls: "gn", text: b.gn }));
+    var ex = b.gn && !compact ? /^Example:\s*(.+?)\s*\((.+)\)\.\s*Answer:\s*([A-D])\.?$/.exec(b.gn) : null;
+    if (ex) d.insertBefore(exampleEl(ex, b.gx), d.firstChild); else if (b.gn && !compact) d.appendChild(h("div", { cls: "gn", text: b.gn }));
     return d;
+  }
+  /* ví dụ mẫu của đề (Part 1): khung riêng, câu trắc nghiệm làm sẵn kèm đáp án và giải thích, không bấm được */
+  function exampleEl(m, gx) {
+    var opts = h("div", { cls: "opts h3" });
+    m[2].split(/,\s*(?=[A-D]\s)/).forEach(function (x) {
+      var L = x.charAt(0); opts.appendChild(h("button", { cls: "opt" + (L === m[3] ? " sel" : ""), disabled: "disabled", tabindex: "-1" }, h("b", { text: L }), h("span", { text: x.slice(2).trim() })));
+    });
+    var ans = h("div", { cls: "exa" }, h("b", { text: "Answer: " + m[3] })); if (gx) ans.appendChild(h("span", { text: gx }));
+    return h("div", { cls: "exb" }, h("div", { cls: "stem" }, h("span", { cls: "qn", text: "Ex" }), h("span", { text: m[1] })), opts, ans);
   }
   function groupInfo(P, b) { // the block that carries the group heading
     for (var i = 0; i < P.blocks.length; i++) if (P.blocks[i].gid === b.gid && P.blocks[i].gh) return P.blocks[i];
@@ -394,28 +465,44 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     (state.pages[state.pg] || []).forEach(function (i) {
       var b = state.units[i];
       if (state.review) { wrap.appendChild(revEl(b)); return; }
-      if (b.gid !== lastG) { gc = h("div", { cls: "gc" }); wrap.appendChild(gc); gc.appendChild(gHead(groupInfo(P, b), seenBefore(b.gid))); cg = h("div", { cls: "cg" }); gc.appendChild(cg); }
+      if (b.gid !== lastG) { gc = h("div", { cls: "gc" }); wrap.appendChild(gc); gc.appendChild(gHead(groupInfo(P, b), seenBefore(b.gid))); cg = h("div", { cls: "cg" + (state.pi === 0 && b.kind === "mcq" && !b.imgs && b.opts.length === 3 ? " side" : "") }); gc.appendChild(cg); }
       lastG = b.gid; cg.appendChild(buildBlock(b));
     });
-    if (!state.review && wrap.children.length === 2) wrap.className += " two";
-    if (!state.review && state.pi === 2) wrap.className += " sm";
+    
+    
+    if (!state.review && state.pi === 0 && wrap.children.length === 3) wrap.className += " p1";
+    if (!state.review && state.pi === 3) wrap.className += " p4";
     var st = pg.scrollTop; var oldW = document.getElementById("pw"), sct = (state.lastPi === state.pi && oldW && oldW.classList.contains("lq")) ? oldW.scrollTop : 0; pg.innerHTML = ""; if (state.review) pg.appendChild(wrap); else { var row = h("div", { id: "sp" }); wrap.className += " lq"; row.appendChild(wrap); pg.appendChild(row); wrap.scrollTop = sct; } state.lastPi = state.pi; pg.className = ""; syncNotes();
     if (false) { // enlarge to fill the page
       var z = 1; while (z < 1.5) { wrap.style.zoom = z + 0.05; if (pg.scrollHeight > pg.clientHeight + 1) break; z += 0.05; } wrap.style.zoom = z > 1 ? z : "";
     }
     if (pg.scrollHeight > pg.clientHeight + 2) pg.className = "sc";
     pg.scrollTop = st; paintFooter(); markFq();
+    fitNoScroll();
   }
+  /* ép vừa khung, không cuộn: gọn khoảng cách, chia 2 cột (màn rộng), cuối cùng thu nhẹ tỉ lệ (không nhỏ hơn 0.8) */
+  function fitNoScroll() {
+    var pw = $("#pw"); if (!pw || state.review || !pw.classList.contains("lq")) return;
+    function zoom(z) { [].forEach.call(pw.querySelectorAll(".gc"), function (g) { g.style.zoom = z === 1 ? "" : z; }); }
+    function fits() { return pw.scrollHeight <= pw.clientHeight + 1 && pw.scrollWidth <= pw.clientWidth + 1; }
+    pw.classList.remove("cmp", "cols"); zoom(1);
+    if (fits()) return;
+    /* không thu nhỏ chữ: part nào vẫn dài thì cho cuộn, giữ nguyên cỡ chữ */
+  }
+  if (window.ResizeObserver) document.addEventListener("DOMContentLoaded", function () { var pg = $("#pg"); if (pg) new ResizeObserver(function () { fitNoScroll(); }).observe(pg); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitNoScroll(); });
 
   /* ---------- chrome ---------- */
 
   function markFq() {
+    var pq = document.getElementById("qprev"), nq = document.getElementById("qnext"), cq = state.fq || (nums(state.pi) || [1])[0]; if (pq) pq.disabled = cq <= 1; if (nq) nq.disabled = cq >= 40;
     document.querySelectorAll(".fq").forEach(function (e) { e.classList.remove("fq"); });
     var n = state.fq; if (!n || state.review) return;
     var i = document.querySelector('#pw input.gap[data-q="' + n + '"]');
     if (i) { var c = i.closest(".qi"); if (c) c.classList.add("fq"); }
     else document.querySelectorAll("#pw .mq").forEach(function (m) { var q = m.querySelector(".qn"); if (q && q.textContent === String(n)) m.classList.add("fq"); });
     document.querySelectorAll("#tl .t").forEach(function (t) { if (t.textContent === String(n)) t.classList.add("fq"); });
+    if (NOTES && NOTES.mark) NOTES.mark(n);
   }
   document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute("data-q") && t.closest("#pw")) { state.fq = +t.getAttribute("data-q"); markFq(); } });
   document.addEventListener("click", function (e) { var m = e.target.closest && e.target.closest("#pw .mq"); if (m) { var q = m.querySelector(".qn"); if (q) { state.fq = +q.textContent; setTimeout(markFq, 0); } } }, true);
@@ -439,7 +526,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       frame: function () { var g = document.getElementById("pg"); if (!g) return { top: 0, bottom: 0 }; var r = g.getBoundingClientRect(); return { top: r.top, bottom: Math.max(0, window.innerHeight - r.bottom) }; },
       main: "#pg",
       selRoots: function () { return [document.getElementById("pg")]; },
-      qnotes: { list: function () { var r = D.parts[state.pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return state.fq; } },
+      qnotes: { fixed: true, hint: function () { return D.parts[state.pi].label + ": ghi nhanh từ khóa và thông tin nghe được ở từng câu để điền đáp án và soát lại sau khi nghe."; }, list: function () { var r = D.parts[state.pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return state.fq; } },
       onNotes: function (k, text) { try { localStorage.setItem("gbnote_" + D.code + "_" + k, text); } catch (e) { } }
     });
   }
@@ -466,7 +553,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     items.push(li(T("Audio và đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì dừng, mở lại sẽ nghe tiếp từ chỗ đã dừng.")));
     items.push(li(T("Hết audio, bạn có 10 phút để kiểm tra đáp án. Hết giờ bài tự nộp.")));
     items.push(li(T("Bài làm được lưu tự động.")));
-    items.push(li(T("Khung Student's notes (tab bên phải) cho bạn ghi chú theo từng câu. Mock Test không có tra từ.")));
+    items.push(li(T("Khung Student's notes nằm cố định bên phải màn hình, mỗi câu một hàng để bạn ghi nhanh từ khóa. Mock Test không có tra từ.")));
     items.push(li(T("Làm xong, bấm nút Submit test ở phía dưới để nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
@@ -484,25 +571,50 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     });
   }
   function paintTiles0() {
-    var tl = $("#tl"); tl.innerHTML = ""; tl.appendChild(h("span", { cls: "pl", text: D.parts[state.pi].label }));
+    var tl = $("#tl"); tl.innerHTML = "";
     nums(state.pi).forEach(function (n) {
       var s = tileState(n), cur = (state.pages[state.pg] || []).some(function (i) { return hasQ(state.units[i], n); });
-      tl.appendChild(h("button", { cls: "t" + (s ? " " + s : "") + (cur ? " cur" : ""), text: String(n), "aria-label": "Question " + n, onclick: function () { state.pg = pageOfQ(n); paintPage(false); paintTiles(); } }));
+      tl.appendChild(h("button", { cls: "t" + (s ? " " + s : "") + (cur ? " cur" : ""), text: String(n), "aria-label": "Question " + n, onclick: function () { goQ(n); } }));
     });
+  }
+  /* bấm số câu: nhảy tới câu đó, tô khung câu hỏi và tô vàng hàng ghi chú tương ứng */
+  function goQ(n) {
+    state.fq = n; var pgi = pageOfQ(n); if (pgi !== state.pg) { state.pg = pgi; paintPage(false); }
+    paintTiles();
+    var el = document.querySelector('#pw input.gap[data-q="' + n + '"]');
+    if (!el) document.querySelectorAll("#pw .mq").forEach(function (m) { var q = m.querySelector(".qn"); if (q && q.textContent === String(n)) el = m; });
+    if (el) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { } if (el.tagName === "INPUT" && !state.review) { try { el.focus({ preventScroll: true }); } catch (e) { } } }
+  }
+  /* nút lùi/tiến theo số câu: qua hết part này thì sang part kế */
+  function curQ() { return state.fq || nums(state.pi)[0]; }
+  function stepQ(d) {
+    var n = curQ() + d; if (n < 1 || n > 40) return;
+    var pi = state.pi; D.parts.forEach(function (P, i) { if (n >= P.range[0] && n <= P.range[1]) pi = i; });
+    if (pi !== state.pi) { state.fq = n; goPart(pi); }
+    goQ(n);
   }
   function paintTiles() { paintTiles0(); markFq(); }
   function updateTiles() { paintTiles(); }
   function paintFooter() {
-    var ft = $("#ft"), n = state.pages.length; ft.innerHTML = "";
-    var prev = ibtn("prev", "Previous page", function () { if (state.pg > 0) { state.pg--; paintPage(false); paintTiles(); } }); prev.disabled = state.pg <= 0;
-    var next = ibtn("next", "Next page", function () { if (state.pg < n - 1) { state.pg++; paintPage(false); paintTiles(); } }); next.disabled = state.pg >= n - 1;
-    ft.appendChild(prev); ft.appendChild(h("span", { cls: "pgi", text: (state.pg + 1) + " / " + Math.max(n, 1) })); ft.appendChild(next);
-    ft.appendChild(h("span", { cls: "sp" })); ft.appendChild(h("span", { id: "sv", text: state.svText || "" }));
-    if (state.done) ft.appendChild(h("span", { cls: "pgi", text: "Submitted" }));
+    var ft = $("#ft"); ft.innerHTML = "";
+    var np = D.parts.length, seq = h("div", { cls: "seq" }), curTab = null;
+    var prev = ibtn("prev", "Previous question", function () { stepQ(-1); }, "", "qprev");
+    var next = ibtn("next", "Next question", function () { stepQ(1); }, "", "qnext");
+    D.parts.forEach(function (P, i) {
+      var t = h("button", { cls: "tab", onclick: function () { goPart(i); } });
+      if (i === state.pi) { curTab = t; seq.appendChild(h("div", { cls: "pcap" }, t, h("div", { id: "tl" }))); }
+      else seq.appendChild(t);
+    });
+    ft.appendChild(h("div", { cls: "fl" }, prev, seq, next));
+    var fr = h("div", { cls: "fr" }, h("span", { id: "sv", text: state.svText || "" }));
+    if (state.done) fr.appendChild(h("span", { cls: "pgi", text: "Submitted" }));
     else {
-      ft.appendChild(ibtn("save", "Save progress", function () { saveNow(false); }));
-      ft.appendChild(h("button", { cls: "pill", text: "Submit test", onclick: function () { submitAll(false); } }));
+      fr.appendChild(ibtn("save", "Save progress", function () { saveNow(false); }));
+      fr.appendChild(h("button", { cls: "pill", text: "Submit test", onclick: function () { submitAll(false); } }));
     }
+    ft.appendChild(fr);
+    paintHeader(); paintTiles();
+    if (curTab) seq.scrollLeft = Math.max(0, curTab.parentNode.offsetLeft - 48);
   }
   function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
   function setSave(t) { state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
@@ -765,7 +877,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var tabs = h("nav", { cls: "tabs" });
     D.parts.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab", onclick: function () { goPart(i); } })); });
     var tools = h("div", { cls: "tools" }, h("span", { id: "who", cls: "who" }));
-    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: "Test 08 - Listening" }), h("span", { cls: "bsub", text: "Mock Test" }))); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: "Test 08 - Listening" }), h("span", { cls: "bsub", text: "Mock Test" }))); state.tabsEl = tabs; $("#hd").appendChild(tools);
     buildMockBar(); paintAll();
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { var q = null; paintAll(); }, 150); });
     login();
@@ -773,5 +885,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   document.addEventListener("DOMContentLoaded", boot);
 })();
 
-</script><script src="../../student-notes.js?v=7"></script>
+</script><script src="../../student-notes.js?v=14"></script>
 </body></html>

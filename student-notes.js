@@ -18,7 +18,7 @@
      onNotes: function (part, text) {},                  // không bắt buộc
      qnotes: { list: fn → [số câu] (hoặc rows: fn → [{n, k, tag, ph, min}]), hint: fn, focus: fn → số câu }  // không bắt buộc: chế độ Mock, ghi chú theo từng câu, không tra từ, không sổ từ
    });
-   N.toggle(), N.render() (khi đổi passage/part), N.fit(), N.isOpen(), N.el, N.hideSel() */
+   N.toggle(), N.render() (khi đổi passage/part), N.fit(), N.isOpen(), N.el, N.hideSel(), N.mark(số câu) (chế độ qnotes: tô vàng hàng của câu đó) */
 (function (w) {
   'use strict';
   var CSS = '#np,#npt,#fcard,#selb{--line:#dcdcdc;--mut:#6b6b6b;--soft:#f3f3f3;--ink:#111}' +
@@ -49,7 +49,14 @@
     '#np .vmb{flex:none;width:40px;height:40px;border:1.5px solid var(--line);border-radius:20px;background:#fff;color:inherit;display:grid;place-items:center;padding:0}#np .vmb.on{background:#111;color:#fff;border-color:#111}' +
     '#npmf{flex:none;display:grid;gap:6px;margin:0 0 8px}#npmf input,#npmf select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0;background:#fff;width:100%;height:44px;color:inherit}#npmf .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#npmf .r3{display:flex;gap:6px;justify-content:flex-end}#npmf .pill{height:40px;padding:0 18px}' +
     '#np .npe,#fcard .npe{color:#b42b2b;font-size:14px}#np .npe:empty,#fcard .npe:empty{display:none}' +
-    '#np .qh{font-weight:700;font-size:16px;margin:0}#np .qm{color:var(--mut);font-size:14px;margin:4px 0 0}#np .qb{flex:1;overflow:auto;padding:4px 12px 12px}#np .qr{padding:10px 0;border-bottom:1px solid var(--line)}#np .qr.on .qk{background:#e5c16b}#np .qk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;background:var(--soft);font-weight:700;font-size:14px;margin-bottom:6px}#np .qr textarea{min-height:44px;overflow:hidden}' +
+    '#np .qh{font-weight:700;font-size:18px;margin:0}#np .qm{color:var(--mut);font-size:14px;margin:0 0 10px}#np .qb{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 12px 14px}' +
+    '#np .qbox{flex:1;min-height:0;overflow:auto;border:1.5px solid #111;border-radius:14px;background:#fff;display:flex;flex-direction:column}' +
+    '#np .qr{flex:1 0 auto;display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--line)}#np .qr:last-child{border-bottom:0}#np .qr:focus-within{background:#fbf6e6}' +
+    '#np .qk{display:flex;align-items:flex-start;justify-content:center;padding-top:10px;background:var(--soft);border-right:1px solid var(--line);color:var(--mut);font-weight:700;font-size:14px}' +
+    '#np .qr.has .qk{background:#f6ecd0;color:var(--ink)}#np .qr.on .qk,#np .qr:focus-within .qk{background:#e5c16b;color:#111}#np .qr.on{background:#fbf6e6}' +
+    '#np .qr.long{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#np .qr.long .qk{justify-content:flex-start;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}' +
+    '#np .qr textarea{display:block;width:100%;height:100%;min-height:40px;overflow:hidden;border:0;border-radius:0;background:transparent;padding:10px 12px;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);resize:none}#np .qr textarea:focus{outline:none}' +
+    '#np.fx .nph .ib{display:none}' +
     '@media (max-width:700px){#np{left:0;width:auto}}';
   var SPK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -85,11 +92,20 @@
     var p = h("div", { id: "np", hidden: "hidden", role: "dialog", "aria-label": "Student's notes" });
     var tab = h("button", { id: "npt", text: "Student's notes", "aria-label": "Open student's notes", onclick: toggle });
     document.body.appendChild(p); document.body.appendChild(tab);
+    var fixedMQ = cfg.qnotes && cfg.qnotes.fixed && window.matchMedia ? window.matchMedia("(min-width:701px)") : null;
     window.addEventListener("resize", fit);
 
-    function fit() { var f = cfg.frame ? cfg.frame() : { top: 56, bottom: 52 }; p.style.top = (f.top || 0) + "px"; p.style.bottom = (f.bottom || 0) + "px"; }
+    function mainEl() { return cfg.main ? document.querySelector(cfg.main) : null; }
+    function fit() {
+      var f = cfg.frame ? cfg.frame() : { top: 56, bottom: 52 }; p.style.top = (f.top || 0) + "px"; p.style.bottom = (f.bottom || 0) + "px";
+      if (!(cfg.qnotes && cfg.qnotes.fixed)) return;
+      var m = mainEl(); /* khung cố định: cao hết khoảng giữa thanh trên và thanh dưới, bề ngang 360px */
+      if (p.classList.contains("fx")) { if (m) m.style.setProperty("margin-right", "360px", "important"); }
+      else if (m) m.style.removeProperty("margin-right");
+    }
     function isOpen() { return !p.hasAttribute("hidden"); }
     function toggle() {
+      if (fixedMQ && fixedMQ.matches) return; /* khung cố định: không đóng */
       var open = !isOpen();
       if (!open && cfg.locked && cfg.locked()) return; /* khung đang bị khoá mở (bài tính giờ): không cho đóng */
       if (open) { p.removeAttribute("hidden"); fit(); render(); } else p.setAttribute("hidden", "hidden");
@@ -241,15 +257,16 @@
       var head = h("div", { cls: "nph" }, h("span", { cls: "qh", text: "Student's notes" }), h("span", { cls: "sp" }), h("button", { cls: "ib bare", text: "×", title: "Close", "aria-label": "Close", onclick: toggle }));
       p.appendChild(head);
       var body = h("div", { cls: "qb" }), fq = cfg.qnotes.focus ? cfg.qnotes.focus() : 0, hit = null; p.appendChild(body);
-      var rows = cfg.qnotes.rows ? cfg.qnotes.rows() : cfg.qnotes.list().map(function (n) { return { n: n, k: "q" + n, tag: String(n), ph: "Note for question " + n }; });
-      body.appendChild(h("div", { cls: "qm", text: cfg.qnotes.hint ? cfg.qnotes.hint() : (cfg.label ? cfg.label() + ". " : "") + "Write a note for each question." }));
+      var rows = cfg.qnotes.rows ? cfg.qnotes.rows() : cfg.qnotes.list().map(function (n) { return { n: n, k: "q" + n, tag: String(n), aria: "Ghi chú câu " + n }; });
+      body.appendChild(h("div", { cls: "qm", text: cfg.qnotes.hint ? cfg.qnotes.hint() : (cfg.label ? cfg.label() + ": ghi lại từ khóa và thông tin quan trọng của từng câu để làm bài và soát lại." : "Ghi lại từ khóa và thông tin quan trọng của từng câu để làm bài và soát lại.") }));
+      var box = h("div", { cls: "qbox" }); body.appendChild(box);
       rows.forEach(function (rw) {
-        var n = rw.n, k = rw.k, row = h("div", { cls: "qr" + (n === fq ? " on" : "") });
-        var ta = h("textarea", { placeholder: rw.ph, spellcheck: "false", autocapitalize: "off", autocomplete: "off", rows: "1", "aria-label": rw.ph });
-        function grow() { ta.style.height = "auto"; ta.style.height = Math.max(rw.min || 44, ta.scrollHeight + 2) + "px"; }
+        var n = rw.n, k = rw.k, row = h("div", { "data-n": String(n), style: "min-height:" + (rw.min || 40) + "px", cls: "qr" + (n === fq ? " on" : "") + (String(rw.tag).length > 2 ? " long" : "") + (notes()[k] ? " has" : "") });
+        var ta = h("textarea", { placeholder: rw.ph || "", spellcheck: "false", autocapitalize: "off", autocomplete: "off", rows: "1", "aria-label": rw.aria || rw.ph || "Ghi chú" });
+        function grow() { ta.style.height = "0"; var need = ta.scrollHeight; ta.style.height = ""; if (need > ta.clientHeight) ta.style.height = need + "px"; }
         ta.value = notes()[k] || "";
-        ta.addEventListener("input", function () { notes()[k] = ta.value; grow(); if (cfg.onNotes) cfg.onNotes(k, ta.value); save(); });
-        row.appendChild(h("div", { cls: "qk", text: rw.tag })); row.appendChild(ta); body.appendChild(row);
+        ta.addEventListener("input", function () { notes()[k] = ta.value; row.classList.toggle("has", !!ta.value.trim()); grow(); if (cfg.onNotes) cfg.onNotes(k, ta.value); save(); });
+        row.appendChild(h("div", { cls: "qk", text: rw.tag })); row.appendChild(ta); box.appendChild(row);
         if (n === fq) hit = row; setTimeout(grow, 0);
       });
       if (hit) setTimeout(function () { hit.scrollIntoView({ block: "nearest" }); }, 30);
@@ -451,7 +468,20 @@
     bh.addEventListener("click", function () { var i = selHl; hideSel(); if (i) cfg.hl.set(i, true); });
     bc.addEventListener("click", function () { var i = selHl; hideSel(); if (i) cfg.hl.set(i, false); });
 
-    return { el: p, tab: tab, toggle: toggle, render: function () { if (isOpen()) render(); }, fit: fit, isOpen: isOpen, hideSel: hideSel };
+    /* qnotes.fixed: màn hình rộng thì khung luôn mở, không có nút đóng và tab; màn hình hẹp vẫn mở/đóng được */
+    function applyFixed() {
+      if (!fixedMQ) return;
+      if (fixedMQ.matches) { p.classList.add("fx"); p.removeAttribute("hidden"); document.body.classList.add("np-open"); tab.hidden = true; fit(); render(); }
+      else if (p.classList.contains("fx")) { p.classList.remove("fx"); p.setAttribute("hidden", "hidden"); document.body.classList.remove("np-open"); tab.hidden = false; fit(); }
+    }
+    if (fixedMQ) { if (fixedMQ.addEventListener) fixedMQ.addEventListener("change", applyFixed); else if (fixedMQ.addListener) fixedMQ.addListener(applyFixed); applyFixed(); }
+
+    /* tô vàng hàng ghi chú của câu n (không dựng lại khung, giữ nguyên chỗ đang gõ) */
+    function mark(n) {
+      [].forEach.call(p.querySelectorAll(".qr"), function (r) { r.classList.toggle("on", String(n) === r.getAttribute("data-n")); });
+      var r = p.querySelector('.qr[data-n="' + n + '"]'); if (r && r.scrollIntoView) r.scrollIntoView({ block: "nearest" });
+    }
+    return { mark: mark, el: p, tab: tab, toggle: toggle, render: function () { if (isOpen()) render(); }, fit: fit, isOpen: isOpen, hideSel: hideSel };
   }
 
   w.GBNotes = { mount: mount };
