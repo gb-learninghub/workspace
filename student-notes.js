@@ -99,8 +99,9 @@
     function fit() {
       var f = cfg.frame ? cfg.frame() : { top: 56, bottom: 52 }; p.style.top = (f.top || 0) + "px"; p.style.bottom = (f.bottom || 0) + "px";
       if (!(cfg.qnotes && cfg.qnotes.fixed)) return;
-      var m = mainEl(); /* khung cố định: cao hết khoảng giữa thanh trên và thanh dưới, bề ngang 360px */
-      if (p.classList.contains("fx")) { if (m) m.style.setProperty("margin-right", "360px", "important"); }
+      var m = mainEl(); /* khung cố định: cao hết khoảng giữa thanh trên và thanh dưới, bề ngang 360px (hoặc qnotes.width, vd "50vw") */
+      var w = cfg.qnotes.width || "360px"; if (cfg.qnotes.width) p.style.setProperty("width", w, "important");
+      if (p.classList.contains("fx")) { if (m) m.style.setProperty("margin-right", w, "important"); }
       else if (m) m.style.removeProperty("margin-right");
     }
     function isOpen() { return !p.hasAttribute("hidden"); }
