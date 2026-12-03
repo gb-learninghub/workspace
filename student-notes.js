@@ -115,6 +115,10 @@
 
     /* ---- tra từ ---- */
     function lookup0(x, count) {
+      if (cfg.teacher) { /* trang In-class của giáo viên: tra thẳng kho từ chung, không ghi vào sổ từ */
+        if (has(S.vc, x)) return Promise.resolve(S.vc[x]);
+        return rpc("teacher_vocab_lookup", { p_teacher_code: cfg.teacher() || "0000", p_word: x }).then(function (r) { S.vc[x] = (Array.isArray(r) ? r : []).map(function (e) { e.in_notebook = true; e.tb = true; return e; }); return S.vc[x]; }).catch(function () { return []; });
+      }
       if (!code()) return Promise.resolve([]);
       if (!count && has(S.vc, x)) return Promise.resolve(S.vc[x]);
       return rpc("student_vocab_lookup", { p_student_code: code(), p_word: x, p_count: !!count }).then(function (r) { S.vc[x] = Array.isArray(r) ? r : []; return S.vc[x]; }).catch(function () { return []; });
