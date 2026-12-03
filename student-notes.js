@@ -15,7 +15,8 @@
      hl: { info: fn, overlaps: fn(inf), set: fn(inf, add) },     // không bắt buộc: thêm Highlight/Clear
      locked: function () { return false; },              // không bắt buộc: true thì không cho đóng panel
      placeholder: "Write your notes here...",
-     onNotes: function (part, text) {}                   // không bắt buộc
+     onNotes: function (part, text) {},                  // không bắt buộc
+     qnotes: { list: fn → [số câu] (hoặc rows: fn → [{n, k, tag, ph, min}]), hint: fn, focus: fn → số câu }  // không bắt buộc: chế độ Mock, ghi chú theo từng câu, không tra từ, không sổ từ
    });
    N.toggle(), N.render() (khi đổi passage/part), N.fit(), N.isOpen(), N.el, N.hideSel() */
 (function (w) {
@@ -48,6 +49,7 @@
     '#np .vmb{flex:none;width:40px;height:40px;border:1.5px solid var(--line);border-radius:20px;background:#fff;color:inherit;display:grid;place-items:center;padding:0}#np .vmb.on{background:#111;color:#fff;border-color:#111}' +
     '#npmf{flex:none;display:grid;gap:6px;margin:0 0 8px}#npmf input,#npmf select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0;background:#fff;width:100%;height:44px;color:inherit}#npmf .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#npmf .r3{display:flex;gap:6px;justify-content:flex-end}#npmf .pill{height:40px;padding:0 18px}' +
     '#np .npe,#fcard .npe{color:#b42b2b;font-size:14px}#np .npe:empty,#fcard .npe:empty{display:none}' +
+    '#np .qh{font-weight:700;font-size:16px;margin:0}#np .qm{color:var(--mut);font-size:14px;margin:4px 0 0}#np .qb{flex:1;overflow:auto;padding:4px 12px 12px}#np .qr{padding:10px 0;border-bottom:1px solid var(--line)}#np .qr.on .qk{background:#e5c16b}#np .qk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;background:var(--soft);font-weight:700;font-size:14px;margin-bottom:6px}#np .qr textarea{min-height:44px;overflow:hidden}' +
     '@media (max-width:700px){#np{left:0;width:auto}}';
   var SPK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -234,7 +236,26 @@
         drawCards();
       }, 700);
     }
+    function renderQ() {
+      p.innerHTML = "";
+      var head = h("div", { cls: "nph" }, h("span", { cls: "qh", text: "Student's notes" }), h("span", { cls: "sp" }), h("button", { cls: "ib bare", text: "×", title: "Close", "aria-label": "Close", onclick: toggle }));
+      p.appendChild(head);
+      var body = h("div", { cls: "qb" }), fq = cfg.qnotes.focus ? cfg.qnotes.focus() : 0, hit = null; p.appendChild(body);
+      var rows = cfg.qnotes.rows ? cfg.qnotes.rows() : cfg.qnotes.list().map(function (n) { return { n: n, k: "q" + n, tag: String(n), ph: "Note for question " + n }; });
+      body.appendChild(h("div", { cls: "qm", text: cfg.qnotes.hint ? cfg.qnotes.hint() : (cfg.label ? cfg.label() + ". " : "") + "Write a note for each question." }));
+      rows.forEach(function (rw) {
+        var n = rw.n, k = rw.k, row = h("div", { cls: "qr" + (n === fq ? " on" : "") });
+        var ta = h("textarea", { placeholder: rw.ph, spellcheck: "false", autocapitalize: "off", autocomplete: "off", rows: "1", "aria-label": rw.ph });
+        function grow() { ta.style.height = "auto"; ta.style.height = Math.max(rw.min || 44, ta.scrollHeight + 2) + "px"; }
+        ta.value = notes()[k] || "";
+        ta.addEventListener("input", function () { notes()[k] = ta.value; grow(); if (cfg.onNotes) cfg.onNotes(k, ta.value); save(); });
+        row.appendChild(h("div", { cls: "qk", text: rw.tag })); row.appendChild(ta); body.appendChild(row);
+        if (n === fq) hit = row; setTimeout(grow, 0);
+      });
+      if (hit) setTimeout(function () { hit.scrollIntoView({ block: "nearest" }); }, 30);
+    }
     function render() {
+      if (cfg.qnotes) { renderQ(); return; }
       p.innerHTML = "";
       var head = h("div", { cls: "nph" });
       [["notes", "Notes"], ["nb", "Notebook"]].forEach(function (v) { head.appendChild(h("button", { cls: "nt" + (S.view === v[0] ? " on" : ""), text: v[1], onclick: function () { S.view = v[0]; render(); } })); });
@@ -368,7 +389,7 @@
         var s = window.getSelection(); if (s && s.rangeCount && !s.isCollapsed && inRoots(s.anchorNode)) { t = s.toString(); rect = s.getRangeAt(0).getBoundingClientRect(); inf = cfg.hl ? cfg.hl.info() : null; }
       }
       t = String(t).replace(/\s+/g, " ").trim();
-      var word = /^[A-Za-z][A-Za-z' -]{1,38}$/.test(t) && t.split(" ").length <= 3;
+      var word = !cfg.qnotes && /^[A-Za-z][A-Za-z' -]{1,38}$/.test(t) && t.split(" ").length <= 3;
       if (!rect || (!word && !inf)) return;
       selWord = word ? t.toLowerCase() : ""; selRect = rect; selHl = inf;
       bl.style.display = word ? "" : "none"; bh.style.display = inf ? "" : "none"; bc.style.display = inf && cfg.hl.overlaps(inf) ? "" : "none";
@@ -408,6 +429,7 @@
       return { w: wd.replace(/\u2019/g, "'").toLowerCase(), rect: rg.getBoundingClientRect() };
     }
     function dbl(x, y) {
+      if (cfg.qnotes) return false;
       var hit = wordAt(x, y); if (!hit) return false;
       noSel = Date.now() + 400; hideSel(); showLookup(hit.w, hit.rect); return true;
     }

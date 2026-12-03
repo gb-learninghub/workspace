@@ -101,7 +101,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <script>(function () {
   "use strict";
   var D = window.DATA;
-  var state = { p: 0, text: {}, lock: {}, sub: {}, code: "", sname: "", saved: "", timer: null, loading: false,
+  var state = { p: 0, notes: {}, words: {}, text: {}, lock: {}, sub: {}, code: "", sname: "", saved: "", timer: null, loading: false,
     used: 0, started: false, running: false, done: false, bk: 0, touched: false };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function h(tag, a) {
@@ -113,6 +113,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
   var I = function (p, w) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var ICON = { tick: I('<path d="M4 12.5l5 5L20 6.5"/>', 2.4), full: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    note: I('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'),
     play: I('<path d="M7 4.5v15l12-7.5z"/>'), pause: I('<path d="M8 5v14M16 5v14"/>', 2.6), reset: I('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>') };
   function ibtn(name, title, fn, cls) { return h("button", { cls: "ib " + (cls || ""), title: title, "aria-label": title, html: ICON[name], onclick: fn }); }
   function T() { return D.tasks[state.p]; }
@@ -156,6 +157,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     items.push(li("Đây là một lượt thi (test attempt) duy nhất và được tính vào kết quả của bạn."));
     items.push(li("Đồng hồ bắt đầu chạy khi bạn bấm \u201cBắt đầu làm bài\u201d và chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại."));
     items.push(li("Bài làm được lưu tự động."));
+    items.push(li("Khung Student's notes (nút ghi chú ở góc trên hoặc tab bên phải) cho bạn lập dàn ý. Mock Test không có tra từ."));
     items.push(li("Làm xong, bấm nút dấu tick ở góc trên bên phải để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được."));
     items.push(li("Điểm band và nhận xét sẽ hiện sau khi giáo viên chấm."));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
@@ -227,7 +229,17 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function paint() { paintTabs(); renderTask(); renderWork(); }
 
   /* ---------- server ---------- */
+  /* mã 0000 (giáo viên xem thử): không hỏi server bài đã giao chưa, không nộp thật */
+  var LOCAL = {
+    get_writing_progress: function () { return { student_name: "Teacher (preview)", draft: state.ld || {}, parts: [] }; },
+    save_draft: function (b) { state.ld = b.p_answers; return {}; },
+    student_notes: function () { return []; }
+  };
   function rpc(fn, body, keep) {
+    if (String(body && body.p_student_code || "").trim() === "0000") {
+      if (fn === "submit_writing") return Promise.reject(new Error("preview_only"));
+      if (LOCAL[fn]) return Promise.resolve(LOCAL[fn](body));
+    }
     return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
   }
@@ -235,6 +247,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var m = String(e && e.message || e);
     if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
     if (m.indexOf("assignment_not_found") > -1) return "This task has not been assigned to your class.";
+    if (m.indexOf("preview_only") > -1) return "Code 0000 is preview only, so nothing was submitted.";
     if (m.indexOf("already_submitted") > -1) return "This task was already submitted.";
     return "Could not reach the server. Check your internet connection and try again.";
   }
@@ -293,7 +306,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
   }
   function setView(v) { $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
-  function switchTo(i) { state.p = i; paint(); }
+  function switchTo(i) { state.p = i; paint(); if (NOTES) NOTES.render(); }
 
   /* ---------- login ---------- */
   function login() {
@@ -314,8 +327,22 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
 
 
-  /* Mock: không có Student's notes */
-  state.notes = {}; state.words = {};
+  /* ---------- Student's notes (Mock: ghi chú theo task, không tra từ) ---------- */
+  var NOTES = null;
+  function buildNotes() {
+    NOTES = GBNotes.mount({
+      rpc: rpc, code: function () { return state.code; }, fileKey: "ielts/w13/ielts08-writing-mock.html", store: state,
+      part: function () { return T().id; },
+      label: function () { return T().name; },
+      save: scheduleSave,
+      frame: function () { var hd = $("#hd"); return { top: hd ? hd.offsetHeight : 56, bottom: 0 }; },
+      main: "#main",
+      qnotes: { hint: function () { return "Plan your essay here. Notes are saved with your test and are not marked."; },
+        rows: function () { var t = T(); return [{ n: 0, k: t.id, tag: t.name, ph: "Your plan for " + t.name, min: 220 }]; }, focus: function () { return -1; } }
+    });
+    var ro = window.ResizeObserver ? new ResizeObserver(NOTES.fit) : null; if (ro && $("#hd")) ro.observe($("#hd"));
+  }
+  function toggleNotes() { if (NOTES) NOTES.toggle(); }
 
   /* ---------- chrome ---------- */
   function fontStep(d) { var cur = parseFloat(store("fs") || "18"); cur = Math.max(14, Math.min(30, cur + d)); store("fs", String(cur)); document.documentElement.style.setProperty("--fs", cur + "px"); }
@@ -335,13 +362,14 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
       h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }),
       ibtn("full", "Full screen", function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } }, "hide-m"),
+      ibtn("note", "Student's notes", toggleNotes),
       ibtn("tick", "Submit this task", submit, "dark"));
     $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: D.title.replace(/ Mock$/, "") }), h("span", { cls: "bsub", text: "Mock Test" }))); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
     var mv = h("div", { cls: "mv" }); [["t", "Prompt"], ["w", "Answer"]].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v[0] === "t" ? " on" : ""), "data-v": v[0], text: v[1], onclick: function () { setView(v[0]); } })); });
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "t");
-    setupSplit(); paint(); paintClock(); login();
+    setupSplit(); buildNotes(); paint(); paintClock(); login();
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script>
+</script><script src="../../student-notes.js?v=7"></script>
 </body></html>

@@ -532,6 +532,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var m = String(e && e.message || e);
     if (m.indexOf("student_not_found") > -1) return "Không tìm thấy mã học viên. Em kiểm tra lại mã rồi thử lại.";
     if (m.indexOf("assignment_not_found") > -1) return "Bài này chưa được giao cho lớp của em.";
+    if (m.indexOf("preview_no_key") > -1) return "Mã 0000 chỉ để xem thử, file này không có đáp án nên không chấm được ở đây.";
     return "Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại.";
   }
   function login() {
@@ -774,7 +775,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     draw(); w.appendChild(box); return w;
   }
 
-  /* ---------- local grading (only for the file that still has the key + code 0000) ---------- */
+  /* ---------- code 0000: không hỏi server bài đã giao chưa; chỉ chấm được khi file còn khối key ---------- */
   var KEYEL = document.getElementById("gb-key"), KEY = null;
   try { KEY = KEYEL ? JSON.parse(KEYEL.textContent) : null; } catch (e) { KEY = null; }
   function keyOk(k, v) {
@@ -795,7 +796,10 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }
   };
   function rpc(fn, body, keep) {
-    if (KEY && String(body && body.p_student_code || "").trim() === "0000" && LOCAL[fn]) return Promise.resolve(LOCAL[fn](body));
+    if (String(body && body.p_student_code || "").trim() === "0000" && LOCAL[fn]) {
+      if (!KEY && fn === "submit_assignment_part") return Promise.reject(new Error("preview_no_key"));
+      return Promise.resolve(LOCAL[fn](body));
+    }
     return rpcNet(fn, body, keep);
   }
 
@@ -923,6 +927,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       rpc: rpc, code: function () { return state.code; }, fileKey: FILEKEY, store: state,
       part: function () { return state.p; },
       label: function () { return "Passage " + D.passages[state.p].id; },
+      qnotes: MOCK ? { list: function () { var r = pr(state.p), a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return 0; } } : null,
       steps: function () { return stepCards(state.p); },
       save: scheduleSave,
       frame: function () { var hd = $("#hd"), ft = $("#tiles"); return { top: hd ? hd.offsetHeight : 56, bottom: ft ? ft.offsetHeight : 52 }; },
@@ -1029,6 +1034,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     items.push(li(T("Bài thi thử gồm 3 passage, 40 câu, thời gian 60 phút. Chuyển qua lại giữa các passage tự do.")));
     items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
     items.push(li(T("Bài làm được lưu tự động.")));
+    items.push(li(T("Khung Student's notes (nút "), I(ibtn("note", "", null, "")), T(" hoặc tab bên phải) cho bạn ghi chú theo từng câu. Mock Test không có tra từ.")));
     items.push(li(T("Bôi đen chữ trong passage để Highlight. Dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác.")));
     items.push(li(T("Làm xong, bấm nút Submit test ở cuối khung câu hỏi để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
@@ -1098,7 +1104,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     } else if (!MOCK) tools.appendChild(ibtn("tick", "Submit this passage", submit, "dark"));
     if (!TEACH && !MOCK) tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll));
     tools.appendChild(ibtn("undo", "Undo highlight", function () { undoHl(); }, "off"));
-    if (!MOCK) tools.appendChild(ibtn("note", "Student's notes", toggleNotes));
+    tools.appendChild(ibtn("note", "Student's notes", toggleNotes));
     tools.appendChild(ibtn("full", "Full screen", function () {
       try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { }
     }, "hide-m"));
@@ -1112,5 +1118,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../student-notes.js?v=5"></script><script src="../../back-to-portal.js"></script>
+</script><script src="../../student-notes.js?v=7"></script><script src="../../back-to-portal.js"></script>
 </body></html>
