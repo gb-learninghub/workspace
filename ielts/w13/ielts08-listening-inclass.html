@@ -253,6 +253,37 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 #pw .sentr::before,#pw .sentr:not(.qa)::before{content:none!important;display:none!important}#pw .sentr,#pw .sentr:not(.qa){padding-left:0!important}
 #sp .nt{flex:0 0 50%!important}</style>
 
+<style id="lreskin">
+/* Giao diện Listening mới: nền kem, mỗi nhóm câu là một thẻ trắng bo góc, số câu tròn cam, đáp án có vòng chọn */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#pg{background:var(--cream)}
+#pw .gc{background:#fff;border:1px solid var(--cl);border-radius:20px;padding:22px 26px!important;margin:0 0 18px!important;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+#pw .gc:last-child{margin-bottom:0!important}
+.gp{background:none;padding:0;height:auto;font-size:20px;font-weight:700}
+.gp svg{display:none}
+.qn{background:var(--acl);color:var(--ac);font-weight:700}
+.opt{border-radius:10px;border-color:var(--cl);padding:7px 14px 7px 12px}
+.opt:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #b9b2a4;background:#fff}
+.opt b{width:auto;height:auto;background:none;color:var(--ac);font-size:16px;font-weight:800;min-width:16px}
+.opt:hover{border-color:var(--ac)}
+.opt.sel{border-color:var(--ac);background:#fdf1ec}
+.opt.sel b{background:none;color:var(--ac)}
+.opt.sel:before{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 0 4px,#fff 5px)}
+.opt.ok{background:var(--ok);border-color:var(--okl)}.opt.ok b{background:none;color:var(--okl)}
+.opt.bad{background:var(--bad);border-color:var(--badl)}.opt.bad b{background:none;color:var(--badl)}
+input.gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0}
+input.gap::placeholder{color:#aaa}
+input.gap:focus{background:var(--acl);border-bottom:2px solid var(--ac)}
+input.gap.ok{background:var(--ok);border-bottom:2px solid var(--okl)}
+input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
+.cb.sel{background:var(--ac);border-color:var(--ac)}
+.t.cur{outline-color:var(--ac)}
+.t.on{border-color:var(--ac);background:var(--acl)}
+.pill{background:var(--ac);border-color:var(--ac)}
+.pill.ghost{background:#fff;color:#111;border-color:var(--cl)}
+table.tb td{background:#faf8f4}
+.lst{background:#faf8f4}
+</style>
 </head>
 <body>
 <div id="app">
