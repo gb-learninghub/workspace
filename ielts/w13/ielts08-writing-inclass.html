@@ -87,6 +87,24 @@ h2{margin:0 0 8px;font-size:20px;line-height:1.25}
 @media (max-width:900px){#main{flex-direction:column;overflow:auto}#lcol{width:100%;flex:none;height:70vh}#side{flex:none;height:60vh;border-top:1px solid var(--line)}#split{display:none}.brand{display:none}}
 @media (max-width:700px){#hd{padding:6px 10px;gap:4px 8px}.tabs{order:3;flex:1 0 100%;margin:0}.tab{flex:1;padding:8px 6px}.tools{margin-left:auto}.hide-m{display:none}}
 </style>
+<style id="wreskin">
+/* Giao diện Writing mới: cùng theme với Reading/Listening (nền kem, nhãn chữ hoa gạch cam, thẻ bo góc) */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#split{background:var(--cream);width:8px}#split:after{background:#d8d2c6}
+.ptag{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;border-bottom:1px solid var(--cl);line-height:20px}
+.ptag:before{content:"";width:20px;height:2px;background:var(--ac);flex:none}
+#task h2{display:none}
+.tp{line-height:1.9}
+.tp.q{background:#fff;border:1px solid var(--cl);border-radius:14px;padding:12px 16px}
+#fig{border-color:var(--cl);border-radius:14px}
+.banner{border:1px solid var(--cl);border-radius:14px}
+.banner.fb{background:#fff}
+#wc.ok{color:var(--okl)}
+#task{background:#fff;padding:16px 24px 12px}
+#task .ptag{margin:0 0 14px;padding:0 0 12px}
+#side{background:var(--cream)}
+.pill{background:var(--ac)}
+</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="lcol"><div id="task"></div><div id="essay"></div></div><div id="split" title="Drag to resize"></div><aside id="side"><div id="sbox"><div class="sh"><span>Students</span><span id="cnt"></span></div><div id="slist"></div></div><div id="pn"></div></aside></div></div>
@@ -191,6 +209,7 @@ h2{margin:0 0 8px;font-size:20px;line-height:1.25}
   /* ---------- đề bài ---------- */
   function renderTask() {
     var t = T(), box = $("#task"); box.innerHTML = "";
+    box.appendChild(h("div", { cls: "ptag", text: "Writing " + t.name }));
     box.appendChild(h("h2", { text: t.name }));
     t.lines.forEach(function (l) { box.appendChild(h("p", { cls: "tp" + (l.q ? " q" : ""), text: l.t })); });
     if (t.fig) box.appendChild(h("img", { id: "fig", src: t.fig, alt: "Task 1 chart" }));

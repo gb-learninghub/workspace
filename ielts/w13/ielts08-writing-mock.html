@@ -94,6 +94,29 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 #app>*{min-width:0}
 .qcell{white-space:normal}
 </style>
+<style id="wreskin">
+/* Giao diện Writing mới: cùng theme với Reading/Listening (nền kem, nhãn chữ hoa gạch cam, thẻ bo góc) */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#split{background:var(--cream);width:8px}#split:after{background:#d8d2c6}
+.ptag{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;border-bottom:1px solid var(--cl);line-height:20px}
+.ptag:before{content:"";width:20px;height:2px;background:var(--ac);flex:none}
+#task h2{display:none}
+.tp{line-height:1.9}
+.tp.q{background:#fff;border:1px solid var(--cl);border-radius:14px;padding:12px 16px}
+#fig{border-color:var(--cl);border-radius:14px}
+.banner{border:1px solid var(--cl);border-radius:14px}
+.banner.fb{background:#fff}
+#wc.ok{color:var(--okl)}
+#task{background:#fff}
+#task .ptag{position:sticky;top:-24px;z-index:6;background:#fff;margin:-24px -28px 20px;padding:24px 28px 14px}
+#work{background:var(--cream)}
+#work .ptag{margin:-24px -28px 20px;padding:24px 28px 14px}
+#ta{background:#fff;border:1px solid var(--cl);border-radius:14px;box-shadow:0 1px 2px rgba(60,40,20,.04);line-height:1.8}
+#ta:focus{border-color:var(--ac)}
+#ta[readonly]{background:#f6f3ed}
+.pill{background:var(--ac)}
+@media (max-width:700px){#task .ptag{top:-16px}}
+</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="task"></div><div id="split" title="Drag to resize"></div><div id="work"></div></div></div>
@@ -181,7 +204,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     box.scrollTop = 0;
   }
   function renderWork() {
-    var t = T(), id = t.id, box = $("#work"); box.innerHTML = "";
+    var t = T(), id = t.id, box = $("#work"); box.innerHTML = ""; box.appendChild(h("div", { cls: "ptag", text: "Your answer" }));
     var sub = state.sub[id];
     if (sub) {
       box.appendChild(h("div", { cls: "banner" }, h("b", { text: "Submitted. " }), h("span", { text: sub.word_count + " words" + (sub.is_late ? " · submitted after the deadline" : "") + ". Your teacher will review it." })));
