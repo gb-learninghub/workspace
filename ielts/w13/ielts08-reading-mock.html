@@ -229,6 +229,15 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 .ptag{position:sticky;top:-28px;z-index:6}
 #passage .ptag{background:#fff;margin:-28px -36px 20px;padding:28px 36px 14px}
 #qs .ptag{background:var(--cream);margin:-28px -32px 20px;padding:28px 32px 14px}
+/* Khung điền từ: hàng phẳng, số xám đầu hàng, huy hiệu cam trước ô điền, gạch đứt phân cách */
+.qi:has(.rn){background:none;border:0;border-bottom:1.5px dashed #e3dfcf;border-radius:0;box-shadow:none;padding:14px 4px;margin:0}
+.rn{display:inline-block;min-width:26px;margin-right:10px;color:#8a8577;font-weight:700;font-size:18px}
+.qi:has(.rn) .qt{font-size:18px}
+.qi:has(.rn) .qn{min-width:24px;height:24px;font-size:13px;margin:0 8px}
+.qi:has(.rn) .gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0;font-size:18px;width:240px}
+.qi:has(.rn) .gap:focus{background:#f8eee9;border-bottom:2px solid var(--ac)}
+.qi:has(.rn) .gap.right{background:var(--ok);border-bottom:2px solid var(--okl)}
+.qi:has(.rn) .gap.wrong{background:var(--bad);border-bottom:2px solid var(--badl)}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
@@ -415,7 +424,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
         slot.innerHTML = "";
         var n = it[0];
         if (g.kind === "fill") {
-          var parts = it[1].split("{}"), line = h("div", { cls: "qt" }, numTile(n), h("span", { text: parts[0] }));
+          var parts = it[1].split("{}"), line = h("div", { cls: "qt" }, h("span", { cls: "rn", text: String(n) }), h("span", { text: parts[0] }), numTile(n));
           var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
           inp.value = state.ans[n] || "";
           if (!TEACH && locked(n)) inp.disabled = true;

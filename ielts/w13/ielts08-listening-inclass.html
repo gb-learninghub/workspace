@@ -283,6 +283,19 @@ input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
 .pill.ghost{background:#fff;color:#111;border-color:var(--cl)}
 table.tb td{background:#faf8f4}
 .lst{background:#faf8f4}
+/* Khung điền từ: hàng phẳng, số xám đầu hàng, huy hiệu cam trước ô điền, gạch đứt phân cách */
+#pw .sentr:not(.qa){display:flex!important;align-items:center;gap:10px!important;padding:14px 0!important;border-bottom:1.5px dashed #e3dfcf}
+#pw .sentr:not(.qa) .rn{flex:none;min-width:26px;color:#8a8577;font-weight:700;font-size:18px}
+#pw .sentr:not(.qa) .pre{font-size:18px}
+#pw .sentr:not(.qa) .qn{min-width:24px;height:24px;font-size:13px}
+#pw .sentr:not(.qa) input.gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0;font-size:18px}
+#pw .sentr:not(.qa) input.gap:focus{background:#f8eee9;border-bottom:2px solid var(--ac)}
+#pw .sentr:not(.qa) input.gap.ok{background:var(--ok);border-bottom:2px solid var(--okl)}
+#pw .sentr:not(.qa) input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
+#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px dotted #b8bcc8!important;border-radius:0!important}
+#pw input.gap:focus{background:#f8eee9!important;border-bottom:2px solid #c8452d!important}
+#pw input.gap.ok{background:var(--ok)!important;border-bottom:2px solid var(--okl)!important}
+#pw input.gap.bad{background:var(--bad)!important;border-bottom:2px solid var(--badl)!important}
 </style>
 </head>
 <body>
@@ -411,7 +424,7 @@ table.tb td{background:#faf8f4}
       t.appendChild(tb); el.appendChild(t);
     } else if (b.kind === "mcq") return mcqEl(b);
     else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
-    else if (b.kind === "sent") b.items.forEach(function (it) { el.appendChild(h("div", { cls: "sentr" }, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "sent") b.items.forEach(function (it) { el.appendChild(h("div", { cls: "sentr" }, h("span", { cls: "rn", text: String(it.q) }), h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
     else if (b.kind === "match") {
       var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
       if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
