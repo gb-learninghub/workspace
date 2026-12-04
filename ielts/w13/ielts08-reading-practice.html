@@ -168,6 +168,59 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 #app>*{min-width:0}
 .qcell{white-space:normal}
 </style>
+<style id="reskin">
+/* Giao diện Reading mới: bài đọc trái, câu hỏi phải nền kem, thẻ câu bo góc */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#passage{background:#fff;padding:28px 36px 60px}
+#qs{background:var(--cream);padding:28px 32px 80px}
+#split{background:var(--cream);width:8px}
+#split:after{background:#d8d2c6}
+.ptag{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--cl)}
+.ptag:before,.gh b:before{content:"";width:20px;height:2px;background:var(--ac);flex:none}
+.ptag .pcount{margin-left:auto;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mut)}
+#passage h2{display:none}
+.pt{line-height:1.9}
+.pl{width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;background:linear-gradient(135deg,#4a3f8f,#c8452d);color:#fff;font-size:16px;margin-top:3px}
+.para{gap:16px;margin:0 0 18px}
+.grp{margin:0 0 26px}
+.gh{margin:0 0 4px}
+.gh b{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;margin-bottom:6px}
+.gh i{display:block;font-size:15px;color:#4b4b4b}
+.gl{margin:0 0 6px;font-size:15px;color:#4b4b4b}
+.gl:first-of-type{margin-top:0}
+.gh+.gl,.gh+.legend{margin-top:0}
+.legend{background:#fff;border:1px solid var(--cl);border-radius:12px}
+.qi{background:#fff;border:1px solid var(--cl);border-radius:14px;padding:14px 18px;margin:0 0 12px;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+.qt{line-height:1.8}
+.qn{min-width:28px;height:28px;border-radius:50%;background:var(--acl);color:var(--ac);font-size:13px}
+.qn.wide{border-radius:14px}
+.qt .qn{margin-right:12px}
+.chips{margin-left:40px}
+.chip{border-radius:10px;height:38px;border-color:var(--cl);background:#fff}
+.chip:hover,.opt:hover{border-color:var(--ac)}
+.chip.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.opts{margin-left:40px;gap:8px}
+.opt{align-items:center;border-radius:10px;border-color:var(--cl);padding:9px 14px}
+.opt:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #b9b2a4;background:#fff}
+.qi:has(.muted) .opt:before{border-radius:5px}
+.opt b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#f1ede6;font-size:13px}
+.opt.sel{background:#fdf1ec;border-color:var(--ac)}
+.opt.sel:before{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 0 4px,#fff 5px)}
+.chip.right,.opt.right{background:var(--ok);border-color:var(--okl);color:var(--ink)}
+.chip.wrong,.opt.wrong{background:var(--bad);border-color:var(--badl);color:var(--ink)}
+.opt.right:before{border-color:var(--okl)}.opt.wrong:before{border-color:var(--badl)}
+.gap{border:0;border-bottom:2px solid #d6d0c4;background:#f6f3ed;border-radius:6px 6px 0 0}
+.gap::placeholder{color:#aaa}
+.gap:focus{background:#fff;border-bottom-color:var(--ac)}
+.gap.right{background:var(--ok);border-bottom-color:var(--okl)}
+.gap.wrong{background:var(--bad);border-bottom-color:var(--badl)}
+.gap.big{border:1.5px solid var(--cl)}
+.ex{margin-left:40px}
+.sbar{background:var(--cream);border-top:1px solid var(--cl)}
+.pill{background:var(--ac)}
+.pill.ghost{background:#efeae1;color:#111}
+@media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
+</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -247,7 +300,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   function renderPassage() {
     var P = D.passages[state.p], box = $("#passage"); box.innerHTML = "";
-    box.appendChild(h("div", { cls: "ptag", text: "Reading passage " + P.id }));
+    box.appendChild(h("div", { cls: "ptag", text: "Reading passage" }));
     box.appendChild(h("h2", { text: P.title }));
     P.paras.forEach(function (pr, i) {
       var L = pr[0], T = pr[1], name = null;
@@ -283,7 +336,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 
   function renderGroup(g) {
     var w = h("section", { cls: "grp" });
-    var head = h("p", { cls: "gh" }, h("b", { text: g.title + ". " }), h("i", { text: g.lines[0] }));
+    var head = h("p", { cls: "gh" }, h("b", { text: g.title }), h("i", { text: g.lines[0] }));
     w.appendChild(head);
     for (var i = 1; i < g.lines.length; i++) w.appendChild(h("p", { cls: "gl", text: g.lines[i] }));
     if (g.kind === "tfng") {
@@ -431,7 +484,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 
   function renderQuestions() {
     var P = D.passages[state.p], box = $("#qs"), top = box.scrollTop; box.innerHTML = "";
-    box.appendChild(h("div", { cls: "ptag", text: "Questions " + P.range[0] + "–" + P.range[1] }));
+    box.appendChild(h("div", { cls: "ptag" }, h("span", { text: "Questions" }), h("span", { cls: "pcount", text: (P.range[1] - P.range[0] + 1) + " questions" })));
     P.groups.forEach(function (g) { box.appendChild(renderGroup(g)); });
     if (!TEACH) {
       var pi = state.p, bar = h("div", { cls: "sbar" });
