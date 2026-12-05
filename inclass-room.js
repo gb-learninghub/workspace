@@ -4,7 +4,7 @@
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
   var ME = Math.random().toString(36).slice(2), SEQ = 0, SEEN = {}, ch = null, ok = 0, bc = null, tries = 0;
-  var api = null, last = "", ts = 0, pend = null, dot = null;
+  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, scMsgs = {}, scT = {};
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function send(m) {
@@ -17,12 +17,14 @@
     if (!pend || typing()) return;
     var s = pend; pend = null;
     try { api.apply(s); } catch (e) { }
-    last = JSON.stringify(api.get());
+    last = JSON.stringify(api.get()); muteUntil = Date.now() + 900;
+    [0, 150, 700].forEach(function (d) { setTimeout(function () { for (var k in scMsgs) applySc(+k); }, d); });
   }
   function recv(m) {
     if (!m || m.src === ME) return;
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
     if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); return; }
+    if (m.t === "sc") { scMsgs[m.k] = m; applySc(m.k); return; }
     if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; tryApply(); }
   }
   function connect(D) {
@@ -58,6 +60,26 @@
     };
     document.body.appendChild(p);
   }
+  /* cuộn: neo theo phần tử đầu tiên đang thấy (chỉ số + tỉ lệ), nên TV và điện thoại khác cỡ màn hình vẫn tới đúng câu/đoạn */
+  function sc() { return api && api.scrollers || []; }
+  function box(k) { return document.querySelector(sc()[k].el); }
+  function anchors(k) { return [].slice.call(document.querySelectorAll(sc()[k].at)); }
+  function sendSc(k) {
+    var c = box(k); if (!c) return; var cr = c.getBoundingClientRect(), A = anchors(k), i, r;
+    for (i = 0; i < A.length; i++) { r = A[i].getBoundingClientRect(); if (r.bottom > cr.top + 2) break; }
+    if (i >= A.length) return; r = A[i].getBoundingClientRect();
+    send({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(0, Math.min(1, (cr.top - r.top) / Math.max(1, r.height))) });
+  }
+  function applySc(k) {
+    var m = scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
+    var c = box(k), A = anchors(k); if (!c || !A[m.i]) return;
+    var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect();
+    muteUntil = Date.now() + 700; c.scrollTop += (r.top - cr.top) + m.f * r.height;
+  }
+  document.addEventListener("scroll", function (e) {
+    if (!api || Date.now() < muteUntil || !e.target || !e.target.matches) return;
+    sc().forEach(function (x, k) { if (e.target.matches(x.el)) { clearTimeout(scT[k]); scT[k] = setTimeout(function () { sendSc(k); }, 120); } });
+  }, true);
   /* api.get() trả trạng thái dùng chung (object thuần); api.apply(s) áp trạng thái đó lên trang */
   function mount(D, a) {
     api = a; last = JSON.stringify(api.get()); pill(); connect(D);
