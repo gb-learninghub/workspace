@@ -1160,6 +1160,8 @@ body.np-open #tiles .tg{padding:3px 2px}
     /* chữ chưa tô: tô luôn chữ đó và nhớ làm mốc cho lần click kế tiếp */
     setHl(inf.q ? { q: 1, s: inf.s, e: inf.e } : { i: inf.i, s: inf.s, e: inf.e }, true);
     state.hs = { p: state.p, q: inf.q, i: inf.i, s: inf.s, e: inf.e };
+    /* mốc chỉ tạm thời: sau 5 giây không click chữ thứ hai thì chữ đó chỉ là một highlight riêng */
+    clearTimeout(state.hsT); state.hsT = setTimeout(function () { state.hs = null; }, 5000);
   }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;
