@@ -1,0 +1,27 @@
+---
+name: inclass-room-sync
+description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/listening-inclass, ac12-tn/dgnl-NN-inclass, toeicNN-inclass...) của LMS gblearning, để có chạm đáp án tô ngay và room đồng bộ nhiều thiết bị (laptop/TV, iPad, điện thoại) theo bản cập nhật 12/2026.
+---
+
+# In-class bản cập nhật: tô đáp án ngay và Room
+
+Áp dụng cho mọi file `...-inclass` có câu hỏi và nút Check. Writing in-class (không câu hỏi) không cần. Không tạo giao diện Remote riêng.
+
+## 1. Chạm đáp án là tô ngay
+- Đúng xanh (`icr`, Listening `ok`), sai đỏ (`icw`, `bad`), chọn lại được, không cần bấm Check.
+- Chưa Check: chỉ tô đáp án đang chọn, không lộ đáp án đúng khi chọn sai. Trong `icPaint` dùng `live = !on`. Sau Check đáp án đúng luôn tô xanh.
+- Nút Check giữ nguyên cho giải thích, Evidence, kết quả cả lớp. Ô điền từ vẫn tô khi Enter hoặc Check.
+
+## 2. Room (`inclass-room.js`, thư mục gốc repo)
+- Nạp `<script src="../../inclass-room.js?v=N"></script>` ngay trước script chính. Cuối `boot()` gọi `GBRoom.mount(D, { scrollers, get, apply })`.
+- `get()` trả trạng thái dùng chung (object thuần), `apply(s)` áp lên trang. Kênh Supabase Realtime broadcast `icr-<D.code>`, không dùng bảng, không đổi schema. Máy mới vào tự lấy lại trạng thái.
+- Reading, TN, TOEIC, ĐGNL: `get` gồm `p, ans, chk, ev, pop, hl, fc, sel`. Listening: `p, fq, ans, chk, pop` (không có highlight/tra từ).
+- `scrollers`: Reading/TN/TOEIC/ĐGNL `[{el:"#qs",at:"#qs .qn"},{el:"#passage",at:"#passage .para"}]`; Listening `[{el:"#pw",at:"#pw .qn"}]`. Neo theo phần tử đầu tiên đang thấy nên khác cỡ màn hình vẫn tới đúng câu/đoạn.
+- Đồng bộ dữ liệu, không đồng bộ thao tác: máy nhận chỉ vẽ lại, không bấm nút, không tạo vùng chọn trình duyệt (tránh menu iOS), không thêm sổ từ (chỉ máy bấm Look up làm). Máy nhận đang bôi đen hoặc đang gõ thì hoãn áp (tối đa 3 giây).
+- Highlight = `state.hl`. Thẻ tra từ = `fc` (từ đang hiện; máy nhận `lookup(w,false)` rồi `drawCards`, đặt thẻ ở vị trí cố định). Vùng bôi đen = `sel` từ `selHl`, máy nhận hiện `mark.selm` xanh nhạt (`applySelm`).
+- Nút "Room" góc trái dưới để lấy link (`?s=0000`). Điện thoại (<=700px) chỉ còn chấm tròn ở lề trái.
+- Cảm ứng: thanh Look up/Highlight đặt dưới vùng chọn để không đè menu iOS.
+
+## Sau khi sửa
+- Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.
+- Kiểm bằng Playwright hai cửa sổ cùng context (BroadcastChannel). Listening cần server nên chưa kiểm được trong sandbox. Báo rõ phần chưa thử: thiết bị thật, Supabase Realtime thật, eslint `no-undef`.
