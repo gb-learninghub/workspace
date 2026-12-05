@@ -713,6 +713,7 @@ table.tb td{background:#faf8f4}
       if (!ic.stu) { p2.appendChild(h("div", { cls: "icm", text: ic.stuMsg || "Đang tải dữ liệu học sinh..." })); }
       else {
         var ctl2 = h("div", { cls: "icc" });
+        ctl2.appendChild(h("button", { cls: "icb", text: "Tải lại trang", title: "Tải lại cứng, bỏ bộ nhớ đệm", onclick: function () { try { var u = new URL(location.href); u.searchParams.set("_", Date.now()); location.replace(u.toString()); } catch (er) { location.reload(); } } }));
         ctl2.appendChild(h("button", { cls: "icb" + (ic.ov ? " on" : ""), text: "Đối chiếu ghi chú với script", onclick: function () { ic.ov = !ic.ov; ic.tab = ic.ov ? "script" : "stu"; icPanels(); } }));
         var cs = h("select", { cls: "icb" }); (ic.cl || []).forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; if (c === ic.cls) o.selected = true; cs.appendChild(o); });
         cs.onchange = function () { ic.cls = cs.value; try { sessionStorage.setItem("gbic_cls", ic.cls); } catch (e) { } icFilter(); icPanels(); };
@@ -835,7 +836,7 @@ table.tb td{background:#faf8f4}
     icBusy = true;
     icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; var sg = JSON.stringify(Array.isArray(res) ? res : res.students); if (sg === ic.sig) return; var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest("#sp")) return; ic.sig = sg; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
-  setInterval(icPoll, 5000);
+  setInterval(icPoll, 2000);
   /* phím tắt: Space phát/dừng audio, Enter Check câu chưa check kế tiếp (đang gõ trong ô thì bỏ qua) */
   document.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
