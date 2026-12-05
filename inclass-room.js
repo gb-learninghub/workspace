@@ -60,6 +60,8 @@
       var x = el("button", "", "Đóng"); x.type = "button"; x.style.cssText = "font:600 14px system-ui,sans-serif;padding:6px 14px;border-radius:8px;border:1.5px solid #d6dae3;background:#fff";
       x.onclick = function () { c.remove(); }; c.appendChild(b); c.appendChild(x); document.body.appendChild(c);
     };
+    /* điện thoại: chỉ còn chấm tròn, nằm ở lề trái trống để không che ô số câu */
+    if (window.innerWidth <= 700) { p.style.left = "6px"; p.style.bottom = "70px"; p.style.padding = "7px"; p.lastChild.textContent = ""; p.setAttribute("aria-label", "Room"); }
     document.body.appendChild(p);
   }
   /* cuộn: neo theo phần tử đầu tiên đang thấy (chỉ số + tỉ lệ), nên TV và điện thoại khác cỡ màn hình vẫn tới đúng câu/đoạn */
