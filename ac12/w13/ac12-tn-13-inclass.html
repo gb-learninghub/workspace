@@ -1082,17 +1082,48 @@ body.np-open #tiles .tg{padding:3px 2px}
     var f = a.i < b.i ? a : b, l = a.i < b.i ? b : a, P = document.querySelectorAll("#passage .pt");
     for (var i = f.i; i <= l.i; i++) setHl({ i: i, s: i === f.i ? f.s : 0, e: i === l.i ? l.e : P[i].textContent.length, nu: i > f.i }, true);
   }
-  document.addEventListener("click", function (e) {
-    var t = e.target; if (!t || !t.closest) return;
-    if (t.closest("button,input,select,textarea,a,label,.chip,.opt,.icc,.icx,.icpop,.ib,.hchip,.hslot,.gap,.ov,#selb,#fcard,#np,mark.v")) return;
-    var sl = window.getSelection(); if (sl && !sl.isCollapsed) return;
-    if (!$("#passage").contains(t) && !($("#qs") && $("#qs").contains(t))) return;
-    var w = wordAt(e.clientX, e.clientY), inf = w && infOf(w); if (!inf) return;
+  var lastClk = null, clkTimer = 0;
+  function showSelbAt(rect) {
+    selb.removeAttribute("hidden");
+    selb.style.left = Math.max(8, Math.min(innerWidth - 270, rect.left)) + "px";
+    selb.style.top = ((window.matchMedia && matchMedia("(pointer:coarse)").matches) ? Math.min(innerHeight - 100, rect.bottom + 34) : Math.max(60, rect.top - 44)) + "px";
+  }
+  /* double click / double tap vào một chữ = tra từ (thẻ nghĩa hiện cạnh chữ), không cần bôi đen rồi bấm Look up */
+  function dblLookup(w, inf, rect) {
+    var word = w.n.textContent.slice(w.a, w.b).replace(/^['\u2019-]+|['\u2019-]+$/g, "").toLowerCase();
+    if (!/^[a-z][a-z'\u2019-]{1,38}$/.test(word)) return;
+    state.fa = inf.q ? { q: 1, s: inf.s, e: inf.e } : { i: inf.i, s: inf.s, e: inf.e };
+    hideSel(); [0, 40, 300].forEach(function (ms) { setTimeout(function () { try { window.getSelection().removeAllRanges(); } catch (e) { } hideSel(); }, ms); });
+    delete state.dis[word]; lookup(word, true).then(function (r) { autoAdd(r); showCard(word, rect); });
+  }
+  /* click một lần: chữ đã được highlight thì hiện nút Clear; còn lại là click đầu rồi click cuối để tô */
+  function oneClick(inf, rect) {
     var hs = state.hs;
+    if (!hs) {
+      var L = inf.q ? (state.hl["q" + state.p] || []) : ((state.hl[state.p] || {})[inf.i] || []), r = null;
+      L.forEach(function (x) { if (!r && x[0] < inf.e && x[1] > inf.s) r = x; });
+      if (r) {
+        selWord = ""; selRect = rect; selHl = inf.q ? { q: 1, s: r[0], e: r[1] } : { i: inf.i, s: r[0], e: r[1] };
+        bl.style.display = "none"; bh.style.display = "none"; bc.style.display = ""; showSelbAt(rect); return;
+      }
+    }
     if (!hs || hs.p !== state.p || !!hs.q !== !!inf.q) { state.hs = { p: state.p, q: inf.q, i: inf.i, s: inf.s, e: inf.e }; applySelm(); return; }
     if (inf.s >= hs.s && inf.e <= hs.e) { state.hs = null; applySelm(); return; }
     state.hs = null; hlBetween(hs, inf);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("button,input,select,textarea,a,label,.chip,.opt,.icc,.icx,.icpop,.ib,.hchip,.hslot,.gap,.ov,#selb,#fcard,#np,mark.v")) return;
+    if (!$("#passage").contains(t) && !($("#qs") && $("#qs").contains(t))) return;
+    var w = wordAt(e.clientX, e.clientY), inf = w && infOf(w); if (!inf) { lastClk = null; return; }
+    var rg = document.createRange(); rg.setStart(w.n, w.a); rg.setEnd(w.n, w.b); var q = rg.getBoundingClientRect(), rect = { left: q.left, top: q.top, bottom: q.bottom };
+    var now = Date.now(), key = (inf.q ? "q" : "p" + inf.i) + ":" + inf.s;
+    if (lastClk && now - lastClk.t < 350 && lastClk.k === key) { clearTimeout(clkTimer); lastClk = null; dblLookup(w, inf, rect); return; }
+    lastClk = { t: now, k: key };
+    var sl = window.getSelection(); if (sl && !sl.isCollapsed) return;
+    clearTimeout(clkTimer); clkTimer = setTimeout(function () { oneClick(inf, rect); }, 240);
   });
+  (function () { var st = document.createElement("style"); st.textContent = "#passage,#qs{touch-action:manipulation}"; document.head.appendChild(st); })();
   /* each explicit look-up also adds a row to "My words" (pos, ipa, meaning, pronunciation) */
   ICON.spk = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   state.words = {};
