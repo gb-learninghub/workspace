@@ -20,7 +20,8 @@ description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/li
 - Đồng bộ dữ liệu, không đồng bộ thao tác: máy nhận chỉ vẽ lại, không bấm nút, không tạo vùng chọn trình duyệt (tránh menu iOS), không thêm sổ từ (chỉ máy bấm Look up làm). Máy nhận đang bôi đen hoặc đang gõ thì hoãn áp (tối đa 3 giây).
 - Highlight = `state.hl`. Thẻ tra từ = `fc` (từ đang hiện; máy nhận `lookup(w,false)` rồi `drawCards`, đặt thẻ ở vị trí cố định). Vùng bôi đen = `sel` từ `selHl`, máy nhận hiện `mark.selm` xanh nhạt (`applySelm`).
 - Nút "Room" góc trái dưới để lấy link (`?s=0000`). Điện thoại (<=700px) chỉ còn chấm tròn ở lề trái.
-- Cảm ứng: thanh Look up/Highlight đặt dưới vùng chọn để không đè menu iOS.
+- Cảm ứng: thanh Look up đặt dưới vùng chọn để không đè menu iOS.
+- Highlight bằng click: click chữ đầu rồi chữ cuối thì tô cả vùng (`wordAt`/`infOf`/`hlBetween`, chữ đầu hiện `mark.selm`, đồng bộ qua `sel`); click lại chữ đầu thì huỷ; không có nút Highlight, Clear chỉ hiện khi chạm highlight cũ. Thẻ tra từ ở máy nhận đặt cạnh đúng chữ nhờ `fa` (`rectOf`).
 
 ## Sau khi sửa
 - Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.
