@@ -70,13 +70,18 @@
   function anchors(k) { return [].slice.call(document.querySelectorAll(sc()[k].at)); }
   function sendSc(k) {
     var c = box(k); if (!c) return; var cr = c.getBoundingClientRect(), A = anchors(k), i, r;
+    /* sát đầu hoặc sát cuối thì gửi "đầu"/"cuối" để máy kia cũng về đúng mép, dù cỡ màn hình khác nhau */
+    if (c.scrollTop <= 2) { send({ t: "sc", k: k, p: api.get().p, top: 1 }); return; }
+    if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { send({ t: "sc", k: k, p: api.get().p, bot: 1 }); return; }
     for (i = 0; i < A.length; i++) { r = A[i].getBoundingClientRect(); if (r.bottom > cr.top + 2) break; }
     if (i >= A.length) return; r = A[i].getBoundingClientRect();
     send({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(0, Math.min(1, (cr.top - r.top) / Math.max(1, r.height))) });
   }
   function applySc(k) {
     var m = scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
-    var c = box(k), A = anchors(k); if (!c || !A[m.i]) return;
+    var c = box(k), A = anchors(k); if (!c) return;
+    if (m.top || m.bot) { muteUntil = Date.now() + 250; c.scrollTop = m.top ? 0 : c.scrollHeight; return; }
+    if (!A[m.i]) return;
     var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect();
     muteUntil = Date.now() + 250; c.scrollTop += (r.top - cr.top) + m.f * r.height;
   }
