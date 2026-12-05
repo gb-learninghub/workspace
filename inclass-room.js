@@ -4,7 +4,7 @@
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
   var ME = Math.random().toString(36).slice(2), SEQ = 0, SEEN = {}, ch = null, ok = 0, bc = null, tries = 0;
-  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, scMsgs = {}, scT = {};
+  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, scMsgs = {}, scT = {}, scD = {};
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function send(m) {
@@ -31,7 +31,7 @@
     try { if (window.BroadcastChannel) { bc = new BroadcastChannel("icr-" + D.code); bc.onmessage = function (e) { try { recv(JSON.parse(e.data)); } catch (x) { } }; } } catch (e) { }
     function go() {
       try {
-        var cli = window.supabase.createClient(D.sb.url, D.sb.key);
+        var cli = window.supabase.createClient(D.sb.url, D.sb.key, { realtime: { params: { eventsPerSecond: 30 } } });
         ch = cli.channel("icr-" + D.code, { config: { broadcast: { self: false } } });
         ch.on("broadcast", { event: "icr" }, function (p) { if (p && p.payload) recv(p.payload); });
         ch.subscribe(function (s) {
@@ -74,11 +74,16 @@
     var m = scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
     var c = box(k), A = anchors(k); if (!c || !A[m.i]) return;
     var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect();
-    muteUntil = Date.now() + 700; c.scrollTop += (r.top - cr.top) + m.f * r.height;
+    muteUntil = Date.now() + 250; c.scrollTop += (r.top - cr.top) + m.f * r.height;
   }
   document.addEventListener("scroll", function (e) {
     if (!api || Date.now() < muteUntil || !e.target || !e.target.matches) return;
-    sc().forEach(function (x, k) { if (e.target.matches(x.el)) { clearTimeout(scT[k]); scT[k] = setTimeout(function () { sendSc(k); }, 120); } });
+    sc().forEach(function (x, k) {
+      if (!e.target.matches(x.el)) return;
+      /* gửi ngay lần đầu, rồi tối đa mỗi 50ms; cú cuộn cuối luôn được gửi */
+      if (scT[k]) { scD[k] = 1; return; }
+      sendSc(k); scT[k] = setTimeout(function tick() { if (scD[k]) { scD[k] = 0; sendSc(k); scT[k] = setTimeout(tick, 50); } else scT[k] = 0; }, 50);
+    });
   }, true);
   /* api.get() trả trạng thái dùng chung (object thuần); api.apply(s) áp trạng thái đó lên trang */
   function mount(D, a) {
