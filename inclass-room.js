@@ -73,17 +73,19 @@
     /* sát đầu hoặc sát cuối thì gửi "đầu"/"cuối" để máy kia cũng về đúng mép, dù cỡ màn hình khác nhau */
     if (c.scrollTop <= 2) { send({ t: "sc", k: k, p: api.get().p, top: 1 }); return; }
     if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { send({ t: "sc", k: k, p: api.get().p, bot: 1 }); return; }
-    for (i = 0; i < A.length; i++) { r = A[i].getBoundingClientRect(); if (r.bottom > cr.top + 2) break; }
-    if (i >= A.length) return; r = A[i].getBoundingClientRect();
-    send({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(0, Math.min(1, (cr.top - r.top) / Math.max(1, r.height))) });
+    /* neo theo vạch giữa khung: phần tử cuối cùng có mép trên nằm trên vạch giữa, và khoảng cách từ mép đó tới vạch (theo tỉ lệ chiều cao phần tử) */
+    var y = cr.top + c.clientHeight / 2; if (!A.length || !cr.height) return;
+    for (i = A.length - 1; i > 0; i--) { if (A[i].getBoundingClientRect().top <= y) break; }
+    r = A[i].getBoundingClientRect();
+    send({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(-50, Math.min(50, (y - r.top) / Math.max(1, r.height))) });
   }
   function applySc(k) {
     var m = scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
     var c = box(k), A = anchors(k); if (!c) return;
     if (m.top || m.bot) { muteUntil = Date.now() + 250; c.scrollTop = m.top ? 0 : c.scrollHeight; return; }
     if (!A[m.i]) return;
-    var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect();
-    muteUntil = Date.now() + 250; c.scrollTop += (r.top - cr.top) + m.f * r.height;
+    var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect(); if (!cr.height) return;
+    muteUntil = Date.now() + 250; c.scrollTop += (r.top + m.f * r.height) - (cr.top + c.clientHeight / 2);
   }
   /* khung đang ẩn (điện thoại chỉ hiện Passage hoặc Questions) không cuộn được: khi đổi khung thì áp lại vị trí cuối cùng máy kia gửi */
   document.addEventListener("click", function (e) {

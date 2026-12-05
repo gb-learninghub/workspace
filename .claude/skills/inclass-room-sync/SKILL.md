@@ -16,7 +16,7 @@ description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/li
 - Nạp `<script src="../../inclass-room.js?v=N"></script>` ngay trước script chính. Cuối `boot()` gọi `GBRoom.mount(D, { scrollers, get, apply })`.
 - `get()` trả trạng thái dùng chung (object thuần), `apply(s)` áp lên trang. Kênh Supabase Realtime broadcast `icr-<D.code>`, không dùng bảng, không đổi schema. Máy mới vào tự lấy lại trạng thái.
 - Reading, TN, TOEIC, ĐGNL: `get` gồm `p, ans, chk, ev, pop, hl, fc, sel`. Listening: `p, fq, ans, chk, pop` (không có highlight/tra từ).
-- `scrollers`: Reading/TN/TOEIC/ĐGNL `[{el:"#qs",at:"#qs .qn"},{el:"#passage",at:"#passage .para"}]`; Listening `[{el:"#pw",at:"#pw .qn"}]`. Neo theo phần tử đầu tiên đang thấy nên khác cỡ màn hình vẫn tới đúng câu/đoạn; sát đầu/cuối thì gửi cờ top/bot; khung đang ẩn thì áp lại khi bấm đổi khung.
+- `scrollers`: Reading/TN/TOEIC/ĐGNL `[{el:"#qs",at:"#qs .qn"},{el:"#passage",at:"#passage .para"}]`; Listening `[{el:"#pw",at:"#pw .qn"}]`. Neo theo vạch giữa khung nên câu đang ở giữa màn hình này cũng ở giữa màn hình kia, khác cỡ màn hình vẫn đúng câu/đoạn; sát đầu/cuối thì gửi cờ top/bot; khung đang ẩn thì áp lại khi bấm đổi khung.
 - Đồng bộ dữ liệu, không đồng bộ thao tác: máy nhận chỉ vẽ lại, không bấm nút, không tạo vùng chọn trình duyệt (tránh menu iOS), không thêm sổ từ (chỉ máy bấm Look up làm). Máy nhận đang bôi đen hoặc đang gõ thì hoãn áp (tối đa 3 giây).
 - Highlight = `state.hl`. Thẻ tra từ = `fc` (từ đang hiện; máy nhận `lookup(w,false)` rồi `drawCards`, đặt thẻ ở vị trí cố định). Vùng bôi đen = `sel` từ `selHl`, máy nhận hiện `mark.selm` xanh nhạt (`applySelm`).
 - Nút "Room" góc trái dưới để lấy link (`?s=0000`). Điện thoại (<=700px) chỉ còn chấm tròn ở lề trái.
