@@ -25,7 +25,7 @@
   function recv(m) {
     if (!m || m.src === ME) return;
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
-    if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); return; }
+    if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); sc().forEach(function (x, k) { sendSc(k); }); return; }
     if (m.t === "sc") { scMsgs[m.k] = m; applySc(m.k); return; }
     if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; pendAt = Date.now(); tryApply(); }
   }
@@ -85,6 +85,11 @@
     var cr = c.getBoundingClientRect(), r = A[m.i].getBoundingClientRect();
     muteUntil = Date.now() + 250; c.scrollTop += (r.top - cr.top) + m.f * r.height;
   }
+  /* khung đang ẩn (điện thoại chỉ hiện Passage hoặc Questions) không cuộn được: khi đổi khung thì áp lại vị trí cuối cùng máy kia gửi */
+  document.addEventListener("click", function (e) {
+    if (!api || !e.target || !e.target.closest || !e.target.closest(".mvb")) return;
+    [60, 250].forEach(function (d) { setTimeout(function () { for (var k in scMsgs) applySc(+k); }, d); });
+  }, true);
   document.addEventListener("scroll", function (e) {
     if (!api || Date.now() < muteUntil || !e.target || !e.target.matches) return;
     sc().forEach(function (x, k) {

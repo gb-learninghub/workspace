@@ -16,12 +16,12 @@ description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/li
 - Nạp `<script src="../../inclass-room.js?v=N"></script>` ngay trước script chính. Cuối `boot()` gọi `GBRoom.mount(D, { scrollers, get, apply })`.
 - `get()` trả trạng thái dùng chung (object thuần), `apply(s)` áp lên trang. Kênh Supabase Realtime broadcast `icr-<D.code>`, không dùng bảng, không đổi schema. Máy mới vào tự lấy lại trạng thái.
 - Reading, TN, TOEIC, ĐGNL: `get` gồm `p, ans, chk, ev, pop, hl, fc, sel`. Listening: `p, fq, ans, chk, pop` (không có highlight/tra từ).
-- `scrollers`: Reading/TN/TOEIC/ĐGNL `[{el:"#qs",at:"#qs .qn"},{el:"#passage",at:"#passage .para"}]`; Listening `[{el:"#pw",at:"#pw .qn"}]`. Neo theo phần tử đầu tiên đang thấy nên khác cỡ màn hình vẫn tới đúng câu/đoạn.
+- `scrollers`: Reading/TN/TOEIC/ĐGNL `[{el:"#qs",at:"#qs .qn"},{el:"#passage",at:"#passage .para"}]`; Listening `[{el:"#pw",at:"#pw .qn"}]`. Neo theo phần tử đầu tiên đang thấy nên khác cỡ màn hình vẫn tới đúng câu/đoạn; sát đầu/cuối thì gửi cờ top/bot; khung đang ẩn thì áp lại khi bấm đổi khung.
 - Đồng bộ dữ liệu, không đồng bộ thao tác: máy nhận chỉ vẽ lại, không bấm nút, không tạo vùng chọn trình duyệt (tránh menu iOS), không thêm sổ từ (chỉ máy bấm Look up làm). Máy nhận đang bôi đen hoặc đang gõ thì hoãn áp (tối đa 3 giây).
 - Highlight = `state.hl`. Thẻ tra từ = `fc` (từ đang hiện; máy nhận `lookup(w,false)` rồi `drawCards`, đặt thẻ ở vị trí cố định). Vùng bôi đen = `sel` từ `selHl`, máy nhận hiện `mark.selm` xanh nhạt (`applySelm`).
 - Nút "Room" góc trái dưới để lấy link (`?s=0000`). Điện thoại (<=700px) chỉ còn chấm tròn ở lề trái.
 - Cảm ứng: thanh Look up đặt dưới vùng chọn để không đè menu iOS.
-- Highlight bằng click: click chữ đầu rồi chữ cuối thì tô cả vùng (`wordAt`/`infOf`/`hlBetween`, chữ đầu hiện `mark.selm`, đồng bộ qua `sel`); click lại chữ đầu thì huỷ; không có nút Highlight, Click vào chữ đã highlight thì hiện nút Clear; double click/tap vào chữ là tra từ ngay (`dblLookup`, click đơn trễ 240ms để phân biệt). Chỉ áp dụng file in-class, không đổi Practice/Mock. Thẻ tra từ ở máy nhận đặt cạnh đúng chữ nhờ `fa` (`rectOf`).
+- Highlight bằng click (`oneClick`): click một chữ thì tô luôn chữ đó và nhớ làm mốc; click chữ khác thì tô cả vùng từ mốc tới chữ đó; click vào chữ đã tô thì hiện nút Clear sát chữ. Double click/tap vào chữ là tra từ ngay (`dblLookup`, click đơn trễ 240ms để phân biệt). Không có nút Highlight. Thẻ tra từ ở máy nhận đặt cạnh đúng chữ nhờ `fa` (`rectOf`). Chỉ áp dụng file in-class, không đổi Practice/Mock.
 
 ## Sau khi sửa
 - Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.
