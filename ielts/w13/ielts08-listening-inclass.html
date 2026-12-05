@@ -836,6 +836,18 @@ table.tb td{background:#faf8f4}
     icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; var sg = JSON.stringify(Array.isArray(res) ? res : res.students); if (sg === ic.sig) return; var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest("#sp")) return; ic.sig = sg; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 5000);
+  /* phím tắt: Space phát/dừng audio, Enter Check câu chưa check kế tiếp (đang gõ trong ô thì bỏ qua) */
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key !== " " && e.key !== "Enter") return;
+    var t = e.target, tg = t && t.tagName;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tg) || (t && t.isContentEditable)) return;
+    if (document.querySelector("#icgate,.ov")) return;
+    if (tg === "BUTTON") t.blur();
+    e.preventDefault();
+    if (e.key === " ") { var pb = document.getElementById("pp"); if (pb) pb.click(); }
+    else { var nb = document.querySelector("#pw .ick:not(.on)"); if (nb) { nb.click(); try { nb.scrollIntoView({ block: "nearest" }); } catch (x) { } } }
+  });
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {
