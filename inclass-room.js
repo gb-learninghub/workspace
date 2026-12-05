@@ -4,7 +4,7 @@
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
   var ME = Math.random().toString(36).slice(2), SEQ = 0, SEEN = {}, ch = null, ok = 0, bc = null, tries = 0;
-  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, scMsgs = {}, scT = {}, scD = {};
+  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, pendAt = 0, scMsgs = {}, scT = {}, scD = {};
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function send(m) {
@@ -15,6 +15,8 @@
   function typing() { var a = document.activeElement; return !!(a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type || "")))); }
   function tryApply() {
     if (!pend || typing()) return;
+    /* đang bôi đen chữ (giữ để chọn): hoãn tối đa 3 giây để không làm mất vùng chọn */
+    try { var sl = window.getSelection(); if (sl && sl.rangeCount && !sl.isCollapsed && Date.now() - pendAt < 3000) return; } catch (e) { }
     var s = pend; pend = null;
     try { api.apply(s); } catch (e) { }
     last = JSON.stringify(api.get()); muteUntil = Date.now() + 900;
@@ -25,7 +27,7 @@
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
     if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); return; }
     if (m.t === "sc") { scMsgs[m.k] = m; applySc(m.k); return; }
-    if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; tryApply(); }
+    if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; pendAt = Date.now(); tryApply(); }
   }
   function connect(D) {
     try { if (window.BroadcastChannel) { bc = new BroadcastChannel("icr-" + D.code); bc.onmessage = function (e) { try { recv(JSON.parse(e.data)); } catch (x) { } }; } } catch (e) { }
