@@ -669,9 +669,10 @@ table.tb td{background:#faf8f4}
         var cb = h("b", { text: okc + "/" + ic.stu.length + " đúng", title: "Bấm để xem tên", onclick: function () { vr.classList.toggle("shown"); } }); cb.style.cursor = "pointer"; vr.insertBefore(cb, vr.firstChild); vh.appendChild(vr);
       }
       if (box2) [].forEach.call(box2.querySelectorAll(".opt,.cb"), function (o) {
-        o.classList.remove("ok", "bad"); if (!on || !want) return;
-        var t = lnorm((o.querySelector("b") ? o.querySelector("b").textContent : o.textContent).trim().split(/\s\s/)[0]);
-        if (t === want) o.classList.add("ok"); else if (o.classList.contains("sel")) o.classList.add("bad");
+        o.classList.remove("ok", "bad"); if (!want) return;
+        var t = lnorm((o.querySelector("b") ? o.querySelector("b").textContent : o.textContent).trim().split(/\s\s/)[0]), sel = o.classList.contains("sel");
+        /* chưa Check: chạm đáp án là tô xanh/đỏ ngay (không lộ đáp án đúng); đã Check: luôn tô đáp án đúng */
+        if (t === want && (on || sel)) o.classList.add("ok"); else if (sel) o.classList.add("bad");
       });
     });
     icPanels();
