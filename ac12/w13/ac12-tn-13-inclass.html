@@ -1182,14 +1182,14 @@ body.np-open #tiles .tg{padding:3px 2px}
   function icPaint(n, m, host, on) {
     var kind = m.g.kind, root = host.classList.contains("hrow") ? host : host.parentNode;
     [].forEach.call(root.querySelectorAll(".chip,.opt,.hslot"), function (e) { e.classList.remove("icr", "icw"); });
-    var K = icK(n); if (!on || !K) return;
+    var K = icK(n); if (!K) return; var live = !on; /* chưa Check: chạm đáp án là tô xanh/đỏ ngay, không lộ đáp án đúng */
     var set = kAns(K).map(icCan);
     if (kind === "multi") {
       [].forEach.call(root.querySelectorAll(".opt.sel"), function (e) { var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim(); e.classList.add(set.indexOf(icCan(v)) > -1 ? "icr" : "icw"); });
     } else if (kind === "tfng" || kind === "para" || kind === "mcq") {
       [].forEach.call(root.querySelectorAll(".chip,.opt"), function (e) {
         var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim().split(/\s\s/)[0];
-        if (set.indexOf(icCan(v)) > -1) e.classList.add("icr"); else if (e.classList.contains("sel")) e.classList.add("icw");
+        if (set.indexOf(icCan(v)) > -1 && (!live || e.classList.contains("sel"))) e.classList.add("icr"); else if (e.classList.contains("sel")) e.classList.add("icw");
       });
     } else if (kind === "head") {
       var sl = root.querySelector(".hslot.fill"); if (sl) { var b2 = sl.querySelector("b"); sl.classList.add(b2 && set.indexOf(icCan(b2.textContent)) > -1 ? "icr" : "icw"); }
