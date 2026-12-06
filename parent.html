@@ -39,7 +39,7 @@ h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
 .c-ok{background:var(--ok-bg);color:var(--ok)}.c-bad{background:var(--bad-bg);color:var(--bad)}.c-warn{background:var(--warn-bg);color:var(--warn)}.c-mut{background:var(--panel);color:var(--mut)}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:var(--gold);color:#fff;white-space:nowrap}
 .rt{display:flex;align-items:center;gap:6px;flex:none}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .stat{border-radius:14px;padding:10px 6px;text-align:center}
 .stat.s-p{background:var(--ok-bg);color:var(--ok)}.stat.s-a{background:var(--bad-bg);color:var(--bad)}.stat.s-l{background:var(--warn-bg);color:var(--warn)}.stat.s-e{background:var(--blue);color:var(--blue-t)}
 .stat b{display:block;font-size:1.25rem;line-height:1.2}.stat span{font-size:.8125rem;font-weight:600;opacity:.85}
@@ -121,8 +121,8 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     D = r.data; idx = 0; render();
   }
 
-  var LAB = { present: 'Có mặt', absent: 'Vắng', late: 'Trễ', excused: 'Có phép' };
-  var ACLS = { present: ['p', '✓', 'c-ok'], absent: ['a', '×', 'c-bad'], late: ['l', 'T', 'c-warn'], excused: ['e', 'P', 'c-mut'] };
+  var LAB = { present: 'Có mặt', absent: 'Vắng', late: 'Trễ', excused: 'Vắng' };
+  var ACLS = { present: ['p', '✓', 'c-ok'], absent: ['a', '×', 'c-bad'], late: ['l', 'T', 'c-warn'], excused: ['a', '×', 'c-bad'] };
   function weekRange() {
     var t = new Date(), d = (t.getDay() + 6) % 7, mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - d), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
     return [ymd(mon), ymd(sun)];
@@ -165,13 +165,13 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   }
   var ATT = { present: ['Các buổi có mặt', 'pl-p'], absent: ['Các buổi vắng', 'pl-a'], late: ['Các buổi trễ', 'pl-l'], excused: ['Các buổi có phép', 'pl-e'] };
   function attListHtml(ch, key) {
-    var l = (ch.sessions || []).filter(function (x) { return x.attendance === key; }).sort(function (p, q) { return p.date < q.date ? 1 : -1; });
+    var l = (ch.sessions || []).filter(function (x) { return key === 'absent' ? (x.attendance === 'absent' || x.attendance === 'excused') : x.attendance === key; }).sort(function (p, q) { return p.date < q.date ? 1 : -1; });
     return l.length ? byWeek(l, function (x) { return x.date; }, sessLine) : '<div class="sub">Không có buổi nào.</div>';
   }
 
   function attendanceHtml(ch) {
     var a = ch.attendance || {}, t = ch.tuition || {}, owed = t.mode !== 'session' ? Number(t.owed_sessions) || 0 : null;
-    return '<div class="stats"><button type="button" class="stat s-p" data-att="present" aria-haspopup="dialog"><b>' + (a.present || 0) + '</b><span>Có mặt</span></button><button type="button" class="stat s-a" data-att="absent" aria-haspopup="dialog"><b>' + (a.absent || 0) + '</b><span>Vắng</span></button><button type="button" class="stat s-l" data-att="late" aria-haspopup="dialog"><b>' + (a.late || 0) + '</b><span>Trễ</span></button><button type="button" class="stat s-e" data-att="excused" aria-haspopup="dialog"><b>' + (a.excused || 0) + '</b><span>Có phép</span></button></div>' +
+    return '<div class="stats"><button type="button" class="stat s-p" data-att="present" aria-haspopup="dialog"><b>' + (a.present || 0) + '</b><span>Có mặt</span></button><button type="button" class="stat s-a" data-att="absent" aria-haspopup="dialog"><b>' + ((a.absent || 0) + (a.excused || 0)) + '</b><span>Vắng</span></button><button type="button" class="stat s-l" data-att="late" aria-haspopup="dialog"><b>' + (a.late || 0) + '</b><span>Trễ</span></button></div>' +
       (owed === null ? '' : '<div class="owed"><span>Số buổi nghỉ chưa học bù</span><b>' + owed + '</b></div>');
   }
 
