@@ -23,6 +23,10 @@
       const t5 = v => (v || '').slice(0, 5);
       const toMin = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
       const fmt = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+      /* Một buổi học mặc định dài 90 phút. Mọi chỗ tự tính giờ kết thúc đều gọi endFor. */
+      const SESSION_MIN = 90;
+      const endFor = (startMin, capMin) => Math.min(startMin + SESSION_MIN, capMin == null ? 24 * 60 - 1 : capMin);
+      function setTimes(startMin, endMin) { $('ds-start').value = fmt(startMin); $('ds-end').value = fmt(endMin == null ? endFor(startMin) : endMin); }
       const natural = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true });
 
       function weekOfToday() {
@@ -551,8 +555,8 @@
         const cl = visibleClasses().filter(c => classState(c) === 'active'); if (!cl.length) return;
         openSession(null, cl[0].id, date);
         const pk = $('ds-pick'); pk.innerHTML = cl.map(c => `<option value="${c.id}">${esc(c.class_code)}</option>`).join(''); pk.hidden = false; $('ds-info').hidden = true;
-        const m0 = Math.max(0, Math.min(23 * 60, Math.round(min / 30) * 30)), m1 = Math.min(24 * 60 - 1, m0 + 90);
-        $('ds-start').value = fmt(m0); $('ds-end').value = fmt(m1); $('ds-class').value = cl[0].id; showFree();
+        const m0 = Math.max(0, Math.min(23 * 60, Math.round(min / 30) * 30));
+        setTimes(m0); $('ds-class').value = cl[0].id; showFree();
       }
       function openBlocked(i) {
         $('db-err').textContent = ''; $('db-info').textContent = DAY[i] + ' hằng tuần. Giờ này được tính là bận khi tìm lịch rảnh.';
@@ -618,11 +622,11 @@
         $('sv-seg').addEventListener('click', svClick); $('sv-class').addEventListener('click', svClick); $('sv-day').addEventListener('click', svClick);
         setInterval(() => { if (st.sv === 'd' && !document.hidden && st.svArgs) drawDayView(...st.svArgs); }, 60000);
         $('ds-date').addEventListener('change', showFree);
-        $('ds-start').addEventListener('change', () => { const m = toMin($('ds-start').value); if (m != null) $('ds-end').value = fmt(Math.min(m + 90, 1439)); });
+        $('ds-start').addEventListener('change', () => { const m = toMin($('ds-start').value); if (m != null) setTimes(m); });
         $('ds-free').addEventListener('click', e => {
           const b = e.target.closest('[data-free]'); if (!b) return;
           const [a, z] = b.dataset.free.split(' - ').map(toMin);
-          $('ds-start').value = fmt(a); $('ds-end').value = fmt(Math.min(z, a + 90));
+          setTimes(a, endFor(a, z));
         });
         $('dlg-meet').querySelector('form').addEventListener('submit', saveMeet);
         $('dlg-class').querySelector('form').addEventListener('submit', saveClass);
