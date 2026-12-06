@@ -823,7 +823,7 @@
         const stu = sr.data || [], cur = {}, val = {};
         (ar.data || []).forEach(x => { cur[x.student_id] = x.status; });
         stu.forEach(u => { val[u.id] = cur[u.id] || 'none'; });
-        const AC = { none: 'on-none', present: 'on-ok', late: 'on-yel', absent: 'on-no', excused: 'on-late' }, AT = { none: 'Chưa điểm danh', present: 'Có mặt', late: 'Trễ', absent: 'Vắng không phép', excused: 'Vắng có phép' }, AS = { none: 'Chưa', present: 'Có mặt', late: 'Trễ', excused: 'Có phép', absent: 'Không phép' };
+        const AC = { none: 'on-none', present: 'on-ok', late: 'on-yel', absent: 'on-no', excused: 'on-late' }, AT = { none: 'Chưa điểm danh', present: 'Có mặt', late: 'Trễ', absent: 'Vắng không phép', excused: 'Vắng có phép' }, AS = { none: 'Chưa', present: 'Có mặt', late: 'Trễ', excused: 'Có phép', absent: 'Ko phép' };
         const ic = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
         const AI = { none: ic('<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'), present: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), late: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'), excused: ic('<path d="M8 19V5h5a4 4 0 0 1 0 8H8"/>'), absent: ic('<path d="M6 6l12 12M18 6L6 18"/>') };
         box.innerHTML = stu.length
