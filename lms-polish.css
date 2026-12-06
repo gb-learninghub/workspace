@@ -1572,3 +1572,4 @@ body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 .sw-dlg #sw-att.hidden{display:none}
 .sw-dlg .sw-seg,.sw-dlg .sw-err,.sw-dlg .sw-foot,.sw-dlg h2,.sw-dlg>.sw-sub{flex:none}
 .sw-dlg .sw-foot{padding-top:12px;border-top:1px solid #eef0f3}
+.sw-dlg h2{margin-bottom:2px}.sw-dlg .sw-when{flex:none;font-size:.9375rem;font-weight:700;color:#1B1D22;margin:0 0 14px}
