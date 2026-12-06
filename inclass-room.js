@@ -4,6 +4,7 @@
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
   var ME = Math.random().toString(36).slice(2), SEQ = 0, SEEN = {}, ch = null, ok = 0, bc = null, tries = 0;
+  var DD = null, armed = false, KEEP_MS = 24 * 3600 * 1000;
   var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, pendAt = 0, scMsgs = {}, scT = {}, scD = {};
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
@@ -100,14 +101,26 @@
     });
   }, true);
   /* api.get() trả trạng thái dùng chung (object thuần); api.apply(s) áp trạng thái đó lên trang */
+  /* a.persist = true: nhớ trạng thái trên máy này (localStorage, 24 giờ) để mở lại không bị reset.
+     Trang gọi GBRoom.restore() khi đã tải xong dữ liệu ban đầu; chưa gọi thì chờ tối đa 5 giây rồi mới bắt đầu lưu. */
+  function skey() { return "icst_" + DD.code; }
+  function restore() {
+    if (armed || !api || !api.persist) return; armed = true;
+    try {
+      var o = JSON.parse(localStorage.getItem(skey()) || "null");
+      if (o && o.s && Date.now() - o.at < KEEP_MS && ts === 0 && !pend) { api.apply(o.s); ts = o.at; last = JSON.stringify(api.get()); }
+    } catch (e) { }
+  }
   function mount(D, a) {
-    api = a; last = JSON.stringify(api.get()); pill(); connect(D);
+    api = a; DD = D; last = JSON.stringify(api.get()); pill(); connect(D);
+    if (api.persist) setTimeout(restore, 5000);
     setInterval(function () {
       if (pend) tryApply();
       var k = JSON.stringify(api.get());
       if (k !== last) { last = k; ts = Date.now(); send({ t: "st", ts: ts, s: JSON.parse(k) }); }
+      if (api.persist && armed) { try { localStorage.setItem(skey(), JSON.stringify({ at: ts || Date.now(), s: JSON.parse(k) })); } catch (e) { } }
     }, 400);
     setInterval(function () { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); }, 6000);
   }
-  window.GBRoom = { mount: mount };
+  window.GBRoom = { mount: mount, restore: restore };
 })();
