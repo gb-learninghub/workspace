@@ -799,10 +799,11 @@
         const d = document.createElement('div'); d.id = 'dlg-sw'; d.className = 'dlg';
         d.innerHTML = `<div class="card sw-dlg" role="dialog" aria-modal="true"><h2>${esc(classLabel(s.class_id))} · ${swDow(s)}, ${t5(s.start_time)} đến ${t5(s.end_time)}</h2><p class="sw-sub">${full ? 'Buổi này diễn ra thế nào?' : 'Điểm danh đầu buổi'}</p>`
           + ('<div class="sw-seg" id="sw-st"><button type="button" data-v="planned"' + (full ? ' class="on-none"' : '') + '>Chưa cập nhật</button><button type="button" data-v="done">Hoàn thành</button><button type="button" data-v="makeup">Bù</button><button type="button" data-v="cancel">Hủy (nợ)</button><button type="button" data-v="cancel_free">Hủy (không bù)</button></div>')
-          + '<div id="sw-att"><p class="sw-sub">Đang tải học viên…</p></div><p class="sw-err" id="sw-err" role="alert"></p><div class="sw-foot"><button type="button" id="sw-later">Để sau</button><button type="button" id="sw-save" class="sw-primary">Lưu</button></div></div>';
+          + '<div id="sw-att"><p class="sw-sub">Đang tải học viên…</p></div><p class="sw-err" id="sw-err" role="alert"></p><div class="sw-foot"><button type="button" id="sw-detail">Cập nhật chi tiết</button><button type="button" id="sw-later">Để sau</button><button type="button" id="sw-save" class="sw-primary">Lưu</button></div></div>';
         document.body.appendChild(d); LMS.modal(d, { onClose: () => d.remove() });
         d.addEventListener('click', e => { if (e.target === d) closeSw(); });
         d.querySelector('#sw-later').onclick = closeSw;
+        d.querySelector('#sw-detail').onclick = () => { closeSw(); openSession(s.id, s.class_id, s.session_date); };
         const err = d.querySelector('#sw-err'), box = d.querySelector('#sw-att'), save = d.querySelector('#sw-save');
         const SEGC = { planned: 'on-none', done: 'on-ok', makeup: 'on-bu', cancel: 'on-no', cancel_free: 'on-no' };
         const seg = d.querySelector('#sw-st');
@@ -822,9 +823,9 @@
         const stu = sr.data || [], cur = {}, val = {};
         (ar.data || []).forEach(x => { cur[x.student_id] = x.status; });
         stu.forEach(u => { val[u.id] = cur[u.id] || 'none'; });
-        const AC = { none: 'on-none', present: 'on-ok', late: 'on-late', absent: 'on-no', excused: 'on-late' }, AT = { none: 'Chưa điểm danh', present: 'Có mặt', late: 'Trễ', absent: 'Vắng', excused: 'Phép' };
+        const AC = { none: 'on-none', present: 'on-ok', late: 'on-late', absent: 'on-no', excused: 'on-late' }, AT = { none: 'Chưa điểm danh', present: 'Có mặt', late: 'Trễ', absent: 'Vắng không phép', excused: 'Vắng có phép' };
         box.innerHTML = stu.length
-          ? '<p class="sw-sub">Chạm để chọn từng học viên.</p>' + stu.map(u => `<div class="sw-row"><span>${esc(u.student_name)}</span><div class="sw-chips" data-stu="${u.id}">${['none', 'present', 'late', 'absent'].concat(cur[u.id] === 'excused' ? ['excused'] : []).map(k => `<button type="button" data-v="${k}" class="${val[u.id] === k ? AC[k] : ''}">${AT[k]}</button>`).join('')}</div></div>`).join('')
+          ? '<p class="sw-sub">Chạm để chọn từng học viên.</p>' + stu.map(u => `<div class="sw-row"><span>${esc(u.student_name)}</span><div class="sw-chips" data-stu="${u.id}">${['none', 'present', 'late', 'excused', 'absent'].map(k => `<button type="button" data-v="${k}" class="${val[u.id] === k ? AC[k] : ''}">${AT[k]}</button>`).join('')}</div></div>`).join('')
           : '<p class="sw-sub">Lớp chưa có học viên.</p>';
         box.addEventListener('click', e => {
           const b = e.target.closest('[data-v]'), g = b && b.parentNode; if (!g || !g.dataset.stu) return;

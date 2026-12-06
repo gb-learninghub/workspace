@@ -64,17 +64,18 @@
 .dat-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F4F5F7}
 .dat-name{flex:1;min-width:0;font-weight:600;font-size:.9375rem;color:#1B1D22}
 .dat-b{width:44px;height:44px;border-radius:9999px;border:1.5px solid #cbd5e1;background:#fff;color:#94a3b8;font-size:1.125rem;font-weight:800;cursor:pointer}
-.dat-b.on-p{background:#7dc943;border-color:#7dc943;color:#fff}.dat-b.on-l{background:#f5b942;border-color:#f5b942;color:#fff}.dat-b.on-a{background:#f44858;border-color:#f44858;color:#fff}
+.dat-b.on-p{background:#7dc943;border-color:#7dc943;color:#fff}.dat-b.on-l{background:#f5b942;border-color:#f5b942;color:#fff}.dat-b.on-a{background:#f44858;border-color:#f44858;color:#fff}.dat-b.on-e{background:#3b82f6;border-color:#3b82f6;color:#fff}
 .srow-att,.h-acts{display:none}.h-mat{width:34px;height:34px;border:0;background:transparent;color:#1B1D22;display:inline-flex;align-items:center;justify-content:center}.h-acts{align-items:center;gap:4px}
 .att-opt{min-height:56px;border-radius:14px;border:1.5px solid var(--t-line,#cbd5e1);background:#fff;color:var(--t-ink,#1B1D22);font-weight:800;font-size:1rem;cursor:pointer}
 #da-present[aria-pressed="true"]{background:#dcfce7;border-color:#86efac;color:#166534}
 #da-late[aria-pressed="true"]{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+#da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 .hrow{display:grid;grid-template-columns:64px 56px 150px 130px 110px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #F4F5F7}
 .hrow .h-st{display:block;text-align:center;padding:3px 8px;border-radius:9999px;font-size:.75rem;font-weight:600}
 @media(max-width:760px){.hrow{grid-template-columns:auto auto 1fr}.hrow .h-st{min-width:8rem}.hrow .h-note{grid-column:1/-1}}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=36">
+  <link rel="stylesheet" href="lms-polish.css?v=39">
   <script src="lms-mode.js?v=1"></script>
 <link rel="stylesheet" href="tailwind.css?v=1"></head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
@@ -213,10 +214,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <h2 id="da-title">Điểm danh</h2>
       <div class="text-sm text-slate-600" id="da-info"></div>
       <input type="hidden" id="da-key">
-      <div class="grid grid-cols-3 gap-3" style="margin-top:14px">
+      <div class="grid grid-cols-2 gap-3" style="margin-top:14px">
         <button type="button" id="da-present" class="att-opt" aria-pressed="false">✓ Có mặt</button>
         <button type="button" id="da-late" class="att-opt" aria-pressed="false">◔ Trễ</button>
-        <button type="button" id="da-absent" class="att-opt" aria-pressed="false">✕ Vắng</button>
+        <button type="button" id="da-excused" class="att-opt" aria-pressed="false">P Vắng có phép</button>
+        <button type="button" id="da-absent" class="att-opt" aria-pressed="false">✕ Vắng không phép</button>
       </div>
       <div class="acts"><button type="button" id="da-clear" class="btn-soft">Bỏ chọn</button><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </div>
@@ -459,7 +461,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     /* ---------- Thời khóa biểu tuần ---------- */
     function attBtn(s, cls) {
       const n = S.students.length; if (!n || s.status === 'cancel' || s.status === 'holiday' || s.status === 'cancel_free') return '';
-      const p = S.students.filter(st => (S.att[s.id + '|' + st.id] || '') && S.att[s.id + '|' + st.id] !== 'absent').length, m = S.students.filter(st => S.att[s.id + '|' + st.id]).length;
+      const p = S.students.filter(st => (S.att[s.id + '|' + st.id] || '') && S.att[s.id + '|' + st.id] !== 'absent' && S.att[s.id + '|' + st.id] !== 'excused').length, m = S.students.filter(st => S.att[s.id + '|' + st.id]).length;
       return `<button type="button" data-atts="${s.id}" class="${cls} att-btn ${m === 0 ? 'a0' : m < n ? 'a1' : 'a2'}" aria-label="Điểm danh ${sessionLabel(s)}"><i data-lucide="user-check" class="w-4 h-4"></i><span>${p}/${n}</span></button>`;
     }
     function renderAttDlg() {
@@ -469,7 +471,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         return `<div class="dat-row"><span class="dat-name">${esc(st.student_name)}</span>
           <button type="button" data-a="${st.id}|present" class="dat-b ${v === 'present' ? 'on-p' : ''}" aria-label="Có mặt: ${esc(st.student_name)}">✓</button>
           <button type="button" data-a="${st.id}|late" class="dat-b ${v === 'late' ? 'on-l' : ''}" aria-label="Trễ: ${esc(st.student_name)}">T</button>
-          <button type="button" data-a="${st.id}|absent" class="dat-b ${v === 'absent' ? 'on-a' : ''}" aria-label="Vắng: ${esc(st.student_name)}">✕</button></div>`; }).join('');
+          <button type="button" data-a="${st.id}|excused" class="dat-b ${v === 'excused' ? 'on-e' : ''}" aria-label="Vắng có phép: ${esc(st.student_name)}">P</button>
+          <button type="button" data-a="${st.id}|absent" class="dat-b ${v === 'absent' ? 'on-a' : ''}" aria-label="Vắng không phép: ${esc(st.student_name)}">✕</button></div>`; }).join('');
     }
     async function openAddStu() {
       $('dad-err').textContent = ''; $('dad-q').value = ''; $('dad-list').innerHTML = '<div class="text-sm text-slate-400 p-3">Đang tải...</div>'; $('dad-info').textContent = '';
@@ -579,12 +582,13 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('att-head').innerHTML = 'Điểm danh' + (sess.length > 1 ? '<div class="att-hl">' + sess.map(x => `<span>${sessionLabel(x).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</span>`).join('') + '</div>' : '');
       body.innerHTML = S.students.map(st => {
         const att = sess.length ? '<div class="att-row">' + sess.map(s => {
-          const v = S.att[s.id + '|' + st.id] || '', cls = v === 'absent' ? 'absent' : v === 'late' ? 'late' : (v ? 'present' : ''), lb = sessionLabel(s);
-          const ic = v === 'absent' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f44858"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#8c1818" stroke-width="2.6" stroke-linecap="round"/></svg>'
+          const v = S.att[s.id + '|' + st.id] || '', cls = v === 'absent' ? 'absent' : v === 'excused' ? 'excused' : v === 'late' ? 'late' : (v ? 'present' : ''), lb = sessionLabel(s);
+          const ic = v === 'excused' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3b82f6"/><path d="M9 17.5V6.5h3.4a2.8 2.8 0 0 1 0 5.6H9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : v === 'absent' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f44858"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#8c1818" stroke-width="2.6" stroke-linecap="round"/></svg>'
             : v === 'late' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f5b942"/><path d="M12 6.5V12l3.4 2" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             : (v ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7dc943"/><path d="M6.8 12.6l3.6 3.6 6.8-7" fill="none" stroke="#3f7a1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/></svg>');
-          return `<button type="button" data-att="${s.id}|${st.id}" class="att-sq ${cls}" aria-label="${esc(st.student_name)}, ${lb}: ${v === 'absent' ? 'Vắng' : v === 'late' ? 'Trễ' : v ? 'Có mặt' : 'Chưa điểm danh'}">${ic}</button>`;
+          return `<button type="button" data-att="${s.id}|${st.id}" class="att-sq ${cls}" aria-label="${esc(st.student_name)}, ${lb}: ${v === 'absent' ? 'Vắng không phép' : v === 'excused' ? 'Vắng có phép' : v === 'late' ? 'Trễ' : v ? 'Có mặt' : 'Chưa điểm danh'}">${ic}</button>`;
         }).join('') + '</div>' : '<span class="text-slate-300">–</span>';
         return `<tr class="hover:bg-slate-50">
           <td class="py-3 px-3 font-semibold text-slate-800"><span class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>${esc(st.student_name)}</span></td>
@@ -598,7 +602,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('da-info').textContent = sessionLabel(se) + ' · ' + shortDate(dateOf(se.session_date)) + ' · ' + t5(se.start_time) + ' - ' + t5(se.end_time);
       $('da-key').value = sid + '|' + stid;
       const v = S.att[sid + '|' + stid] || '';
-      $('da-present').setAttribute('aria-pressed', String(v === 'present' || v === 'excused')); $('da-late').setAttribute('aria-pressed', String(v === 'late')); $('da-absent').setAttribute('aria-pressed', String(v === 'absent'));
+      $('da-present').setAttribute('aria-pressed', String(v === 'present')); $('da-late').setAttribute('aria-pressed', String(v === 'late')); $('da-excused').setAttribute('aria-pressed', String(v === 'excused')); $('da-absent').setAttribute('aria-pressed', String(v === 'absent'));
       $('da-clear').style.display = v ? '' : 'none';
       openDlg('dlg-att');
     }
@@ -654,7 +658,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('student-list-body').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('student.html#' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
       $('student-list-body').addEventListener('click', e => { const b = e.target.closest('[data-att]'); if (b) { const [a, c] = b.dataset.att.split('|'); openAtt(a, c); } });
-      ['da-present', 'da-late', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
+      ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const mt = e.target.closest('button[data-mat]'); if (mt) { e.preventDefault(); return openMat(mt.dataset.mat); } const q = e.target.closest('button[data-atts]'); if (q) { e.preventDefault(); return openAtts(q.dataset.atts); } const b = e.target.closest('[data-week]'); if (!b) return; e.preventDefault(); S.offset = Number(b.dataset.week); renderAll(); $('week-indicator').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       $('add-lesson-link').addEventListener('click', () => openLinksDlg('lesson'));
       $('add-hw-link').addEventListener('click', () => openLinksDlg('hw'));

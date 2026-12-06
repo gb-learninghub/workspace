@@ -11,10 +11,11 @@
   var ICON = {
     present: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
     late: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    excused: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V5h6a4 4 0 0 1 0 8H7"/></svg>',
     absent: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
   };
-  var NEXT = { '': 'present', present: 'late', late: 'absent', absent: '' };
-  var LABEL = { present: 'Có mặt', late: 'Trễ', absent: 'Vắng' };
+  var NEXT = { '': 'present', present: 'late', late: 'excused', excused: 'absent', absent: '' };
+  var LABEL = { present: 'Có mặt', late: 'Trễ', excused: 'Vắng có phép', absent: 'Vắng không phép' };
 
   var box, S = null;
 
@@ -64,6 +65,7 @@
 #lms-att .att-c:active{transform:scale(.88)}\
 #lms-att .att-c[data-st=present]{background:#e7f6ec;border-color:#9bd3ad;color:#1d7a3e}\
 #lms-att .att-c[data-st=late]{background:#fdf3dc;border-color:#e6c46f;color:#8a6410}\
+#lms-att .att-c[data-st=excused]{background:#e3edfb;border-color:#9db9e8;color:#1e4fa3}\
 #lms-att .att-c[data-st=absent]{background:#fde8e6;border-color:#eba39d;color:#b42318}\
 #lms-att .att-c:disabled{opacity:.4;cursor:default;background:#f4f5f7}\
 #lms-att .att-c.lmt-busy{animation:attPulse .7s ease infinite}\
@@ -140,7 +142,7 @@
       at = ra.data || [];
     }
     S.byClass = {}; S.sess = {}; ses.forEach(function (s) { (S.byClass[s.class_id] = S.byClass[s.class_id] || []).push(s); S.sess[s.id] = s; });
-    S.att = {}; at.forEach(function (a) { S.att[a.session_id + ':' + a.student_id] = a.status === 'excused' ? 'present' : a.status; });
+    S.att = {}; at.forEach(function (a) { S.att[a.session_id + ':' + a.student_id] = a.status; });
     S.stu = rs.data || [];
     S.cmap = {}; active.forEach(function (c) { S.cmap[c.id] = c; });
     S.loading = false;
@@ -196,12 +198,12 @@
   var IC_NONE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
   function sum(rows) {
     rows = rows || visible();
-    var p = 0, l = 0, a = 0;
-    rows.forEach(function (s) { daySes(s.class_id).forEach(function (x) { var v = S.att[x.id + ':' + s.id]; if (v === 'present') p++; else if (v === 'late') l++; else if (v === 'absent') a++; }); });
+    var p = 0, l = 0, e = 0, a = 0;
+    rows.forEach(function (s) { daySes(s.class_id).forEach(function (x) { var v = S.att[x.id + ':' + s.id]; if (v === 'present') p++; else if (v === 'late') l++; else if (v === 'excused') e++; else if (v === 'absent') a++; }); });
     var tg = document.getElementById('att-tg'), am = allMarked(), cells = dayCells(rows);
     tg.innerHTML = am ? IC_NONE : IC_ALL; tg.classList.toggle('undo', am); tg.disabled = !cells.length;
     tg.title = tg.ariaLabel = am ? 'Hủy điểm danh tất cả' : 'Điểm danh tất cả';
-    document.getElementById('att-sum').textContent = rows.length + ' học viên · ' + p + ' có mặt · ' + l + ' trễ · ' + a + ' vắng';
+    document.getElementById('att-sum').textContent = rows.length + ' học viên · ' + p + ' có mặt · ' + l + ' trễ · ' + e + ' vắng có phép · ' + a + ' vắng không phép';
   }
 
   function setCell(sid, uid, v) {
