@@ -618,6 +618,7 @@
         $('sv-seg').addEventListener('click', svClick); $('sv-class').addEventListener('click', svClick); $('sv-day').addEventListener('click', svClick);
         setInterval(() => { if (st.sv === 'd' && !document.hidden && st.svArgs) drawDayView(...st.svArgs); }, 60000);
         $('ds-date').addEventListener('change', showFree);
+        $('ds-start').addEventListener('change', () => { const m = toMin($('ds-start').value); if (m != null) $('ds-end').value = fmt(Math.min(m + 90, 1439)); });
         $('ds-free').addEventListener('click', e => {
           const b = e.target.closest('[data-free]'); if (!b) return;
           const [a, z] = b.dataset.free.split(' - ').map(toMin);
