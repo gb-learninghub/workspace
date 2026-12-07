@@ -29,7 +29,7 @@
   .class-stu{display:block;max-width:100%;margin-top:4px;padding:0;border:0;background:transparent;color:#1B1D22;font:inherit;font-size:.875rem;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.class-stu em{color:#778392;font-style:normal;font-weight:700}.class-stu.none{color:#94a3b8;cursor:default}.class-stu:hover:not(.none){text-decoration:underline;text-underline-offset:3px}
   @media(max-width:640px){.class-edit-btn,.class-stu,.class-cell .prog-chip{display:none}}
 
-  @media(min-width:641px){.classes-list-panel table{table-layout:fixed}.classes-list-panel th:nth-child(1){width:22%}.classes-list-panel th:nth-child(n+2):nth-child(-n+6){width:11%}.classes-list-panel th:nth-child(n+2):nth-child(-n+6),#rows td:nth-child(n+2):nth-child(-n+6){text-align:center}#rows td:nth-child(n+2):nth-child(-n+6) input,#rows td:nth-child(n+2):nth-child(-n+6) select{text-align:center;text-align-last:center}}
+  @media(min-width:641px){.classes-list-panel table{table-layout:fixed}.classes-list-panel th:nth-child(1){width:22%}.classes-list-panel th:nth-child(n+2):nth-child(-n+7){width:13%}.classes-list-panel th:nth-child(n+2):nth-child(-n+7),#rows td:nth-child(n+2):nth-child(-n+7){text-align:center}#rows td:nth-child(n+2):nth-child(-n+7) input,#rows td:nth-child(n+2):nth-child(-n+7) select{text-align:center;text-align-last:center}}
   #rows td.dim-f input{opacity:.35}
   </style>
 <style id="tbl-text">@media(min-width:641px){
@@ -53,7 +53,7 @@
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
       <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold">Danh sách lớp<span id="tile-chip" class="tile-chip" hidden></span></h2><p class="text-xs text-slate-500">Chương trình, trạng thái, số buổi và ghi chú của từng lớp. Lớp đã kết thúc thì chuyển sang Lưu trữ, không xóa.</p></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="inactive">Tạm ngưng</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
       <select id="class-pick" class="field class-pick" aria-label="Chọn lớp"></select>
-      <div class="overflow-x-auto classes-table-scroll"><table class="w-full text-sm text-left"><thead><tr class="text-xs text-slate-500 border-b"><th class="py-3 px-2">Lớp</th><th class="py-3 px-2">Học viên</th><th class="py-3 px-2">Chương trình</th><th class="py-3 px-2">Trạng thái</th><th class="py-3 px-2">Buổi/tháng</th><th class="py-3 px-2">Buổi/tuần</th><th class="py-3 px-2">Ghi chú</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="py-8 text-center text-slate-400">Đang tải…</td></tr></tbody></table></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
+      <div class="overflow-x-auto classes-table-scroll"><table class="w-full text-sm text-left"><thead><tr class="text-xs text-slate-500 border-b"><th class="py-3 px-2">Lớp</th><th class="py-3 px-2">Học viên</th><th class="py-3 px-2">Chương trình</th><th class="py-3 px-2">Trạng thái</th><th class="py-3 px-2">Buổi/tháng</th><th class="py-3 px-2">Buổi/tuần</th><th class="py-3 px-2">Học phí</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="py-8 text-center text-slate-400">Đang tải…</td></tr></tbody></table></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
   </main>
   <div id="class-dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="class-dlg-title"><form id="class-form" class="card" novalidate><h2 id="class-dlg-title">Thêm lớp</h2><input type="hidden" id="class-eid"><label for="new-code">Mã lớp</label><input id="new-code" class="field" required><label for="new-name">Tên lớp</label><input id="new-name" class="field"><label for="new-group">Nhóm (không bắt buộc)</label><input id="new-group" class="field" autocomplete="off"><label for="new-program">Chương trình</label><select id="new-program" class="field"><option value="">Chưa gắn chương trình</option><option value="gs">Global Success</option><option value="ac12">Ôn thi THPT / ĐGNL</option><option value="ielts">IELTS</option><option value="toeic">TOEIC</option><option value="comm">Speaking</option></select><div class="err" id="class-err" role="alert"></div><div class="acts"><button class="btn-primary" type="submit">Lưu lớp</button><button class="btn-soft" type="button" id="class-cancel">Hủy</button></div></form></div>
@@ -63,21 +63,23 @@
   (()=>{'use strict';
     const $=id=>document.getElementById(id), esc=LMS.esc;
     const PROGRAM={gs:'GS',ac12:'AC12',ielts:'IE',toeic:'TO',comm:'GT',all:'Tất cả'};
-    let c,classes=[],students=[],counts={},classNotes={},weekSess={};
+    let c,classes=[],students=[],counts={},classNotes={},weekSess={},feeRules={};
     const state=x=>x.is_archived?'archived':x.is_active?'active':'inactive';
     const classHref=x=>x.page_url||'class.html?class='+encodeURIComponent(x.class_code);
     async function load(){
-      const [a,b,d,p,n,mt,wk]=await Promise.all([
+      const [a,b,d,p,n,mt,wk,fr]=await Promise.all([
         c.from('classes').select('id,class_code,class_name,is_active,group_code'),
         c.from('class_settings').select('class_id,is_archived,page_url'),
         c.from('students').select('id,student_code,student_name,class_id,is_active').order('student_name'),
         c.from('app_settings').select('value').eq('key','class_programs').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_notes').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_month_sessions').maybeSingle(),
-        c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle()
+        c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle(),
+        c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle()
       ]);
-      for(const r of [a,b,d,p,n,mt,wk])if(r.error)throw r.error;
+      for(const r of [a,b,d,p,n,mt,wk,fr])if(r.error)throw r.error;
       monthTotals=mt.data&&mt.data.value&&typeof mt.data.value==='object'?mt.data.value:{};
+      feeRules=fr.data&&fr.data.value&&typeof fr.data.value==='object'?fr.data.value:{};
       weekSess=wk.data&&wk.data.value&&typeof wk.data.value==='object'?wk.data.value:{};
       const settings={};(b.data||[]).forEach(x=>settings[x.class_id]=x);
       const programs=p.data&&p.data.value&&typeof p.data.value==='object'?p.data.value:{};
@@ -92,6 +94,7 @@
     const isDemoCls=x=>/^00\./.test((x&&x.class_code)||''),isDemoId=id=>isDemoCls(classes.find(y=>y.id===id));
     const TILE_LABEL={active:'Lớp đang học',students:'Lớp có học viên',program:'Lớp đã gắn chương trình',noprogram:'Lớp cần rà soát chương trình'};
     const tileOk=x=>!tile||!MOB()||(tile==='active'?state(x)==='active':tile==='students'?(counts[x.id]||0)>0:tile==='program'?!!x.program:!x.program);
+    const isSes=x=>(feeRules[x.id]||{}).mode==='session';
     const stuNames=id=>{const n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean),more=n.length>3?n.length-3:0;return n.length?`<button type="button" class="class-stu" data-show-students="${id}">${esc(n.slice(0,3).join(', '))}${more?` <em>+${more}</em>`:''}</button>`:'<span class="class-stu none">Chưa có học viên</span>'};
     function openEditClass(id){const x=classes.find(y=>y.id===Number(id));if(!x)return;$('class-form').reset();$('class-err').textContent='';$('class-eid').value=x.id;$('new-code').value=x.class_code;$('new-name').value=x.class_name||'';$('new-group').value=x.group_code||'';$('new-program').value=x.program||'';$('class-dlg-title').textContent='Sửa lớp';$('class-dlg').hidden=false;$('new-code').focus()}
     function render(){
@@ -110,9 +113,9 @@
         <td class="py-3 px-2"><button type="button" class="class-roster-trigger" data-show-students="${x.id}" aria-label="Xem danh sách ${counts[x.id]||0} học viên lớp ${esc(x.class_code)}"><b>${counts[x.id]||0}</b></button><a class="m-ro m-open" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}" title="Mở trang lớp"><i data-lucide="external-link" class="w-4 h-4"></i></a></td>
         <td class="py-3 px-2"><select class="field" data-program="${x.id}" aria-label="Chương trình ${esc(x.class_code)}"><option value="">Chưa gắn chương trình</option>${Object.entries(PROGRAM).map(([k,v])=>`<option value="${k}" ${x.program===k?'selected':''}>${v}</option>`).join('')}</select><span class="m-ro">${esc(PROGRAM[x.program]||'Chưa gắn chương trình')}</span></td>
         <td class="py-3 px-2"><select class="field" data-state="${x.id}" aria-label="Trạng thái ${esc(x.class_code)}"><option value="active" ${state(x)==='active'?'selected':''}>Đang học</option><option value="inactive" ${state(x)==='inactive'?'selected':''}>Tạm ngưng</option><option value="archived" ${state(x)==='archived'?'selected':''}>Lưu trữ</option></select><span class="m-ro">${({active:'Đang học',inactive:'Tạm ngưng',archived:'Lưu trữ'})[state(x)]||''}</span></td>
-      <td class="py-3 px-2${weekSess[x.id]&&!monthTotals[x.id]?' dim-f':''}"><input type="number" min="1" max="31" inputmode="numeric" class="class-note-field" data-total="${x.id}"${weekSess[x.id]&&!monthTotals[x.id]?' disabled':''} value="${monthTotals[x.id]||''}" placeholder="–" aria-label="Tổng số buổi mỗi tháng lớp ${esc(x.class_code)}">${monthTotals[x.id]?`<span class="m-ro">${monthTotals[x.id]} buổi/tháng</span>`:''}</td>
-      <td class="py-3 px-2${monthTotals[x.id]?' dim-f':''}"><input type="number" min="1" max="7" inputmode="numeric" class="class-note-field" data-week="${x.id}"${monthTotals[x.id]?' disabled':''} value="${weekSess[x.id]||''}" placeholder="–" aria-label="Số buổi mỗi tuần lớp ${esc(x.class_code)}">${weekSess[x.id]?`<span class="m-ro">${weekSess[x.id]} buổi/tuần</span>`:''}</td>
-        <td class="py-3 px-2"><input type="text" class="class-note-field" data-note="${x.id}" value="${esc(classNotes[x.id]||'')}" placeholder="Thêm ghi chú" aria-label="Ghi chú lớp ${esc(x.class_code)}">${classNotes[x.id]?`<span class="m-ro">${esc(classNotes[x.id])}</span>`:''}</td>
+      <td class="py-3 px-2${isSes(x)||(weekSess[x.id]&&!monthTotals[x.id])?' dim-f':''}"><input type="number" min="1" max="31" inputmode="numeric" class="class-note-field" data-total="${x.id}"${isSes(x)||(weekSess[x.id]&&!monthTotals[x.id])?' disabled':''} value="${monthTotals[x.id]||''}" placeholder="–" aria-label="Tổng số buổi mỗi tháng lớp ${esc(x.class_code)}">${monthTotals[x.id]?`<span class="m-ro">${monthTotals[x.id]} buổi/tháng</span>`:''}</td>
+      <td class="py-3 px-2${isSes(x)||monthTotals[x.id]?' dim-f':''}"><input type="number" min="1" max="7" inputmode="numeric" class="class-note-field" data-week="${x.id}"${isSes(x)||monthTotals[x.id]?' disabled':''} value="${weekSess[x.id]||''}" placeholder="–" aria-label="Số buổi mỗi tuần lớp ${esc(x.class_code)}">${weekSess[x.id]?`<span class="m-ro">${weekSess[x.id]} buổi/tuần</span>`:''}</td>
+      <td class="py-3 px-2"><select class="field" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly" ${isSes(x)?'':'selected'}>Theo tháng</option><option value="session" ${isSes(x)?'selected':''}>Theo buổi</option></select><span class="m-ro">${isSes(x)?'Theo buổi':'Theo tháng'}</span></td>
       </tr>`).join(''):'<tr><td colspan="6" class="py-8 text-center text-slate-400">Không có lớp phù hợp.</td></tr>';
       if(tileKind)renderTile();
       lucide.createIcons();
@@ -150,6 +153,7 @@
       }catch(err){input.value=previous;$('msg').textContent=LMS.friendlyError(err)}
       finally{input.disabled=false}
     }
+    async function saveFee(id,mode){const r=await c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle();if(r.error)throw r.error;const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};const old=saved[id]||{};if(mode==='session')saved[id]=Object.assign({},old,{mode:'session',rate:old.rate||200000});else if(old.mode==='session'){if(old.amount)saved[id]=Object.assign({},old,{mode:'monthly'});else saved[id]={mode:'monthly',rate:old.rate}}const w=await c.from('app_settings').upsert({key:'class_tuition_rules',value:saved});if(w.error)throw w.error;feeRules=saved}
     async function saveWeek(id,v){const n=Math.floor(Number(v)),r=await c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle();if(r.error)throw r.error;const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};if(n>0)saved[id]=n;else delete saved[id];const w=await c.from('app_settings').upsert({key:'class_week_sessions',value:saved});if(w.error)throw w.error;weekSess=saved}
     async function saveTotal(input){
       const id=Number(input.dataset.total),n=Math.floor(Number(input.value)),prev=monthTotals[id]||'';input.disabled=true;$('msg').textContent='';
@@ -177,7 +181,7 @@
     $('tile-body').addEventListener('change',async e=>{try{if(e.target.dataset.note)return await saveNote(e.target);if(e.target.dataset.program)await updateProgram(e.target.dataset.program,e.target.value);if(e.target.dataset.state)await updateState(e.target.dataset.state,e.target.value)}catch(err){$('msg').textContent=LMS.friendlyError(err);load().catch(()=>{})}});
     $('q').addEventListener('input',render);$('f').addEventListener('change',render);
     $('rows').addEventListener('click',e=>{const ed=e.target.closest('[data-edit-class]');if(ed)return openEditClass(ed.dataset.editClass);const b=e.target.closest('[data-show-students]');if(b)return openRoster(b.dataset.showStudents);});
-    $('rows').addEventListener('change',async e=>{try{if(e.target.dataset.note)return await saveNote(e.target);if(e.target.dataset.total){await saveTotal(e.target);return render()}if(e.target.dataset.week){const i=e.target;i.disabled=true;try{await saveWeek(Number(i.dataset.week),i.value);LMS.toast(Number(i.value)>0?'Đã lưu số buổi mỗi tuần.':'Đã bỏ số buổi mỗi tuần.');render()}catch(er){$('msg').textContent=LMS.friendlyError(er);i.value=weekSess[i.dataset.week]||''}finally{i.disabled=false}return}if(e.target.dataset.program)await updateProgram(e.target.dataset.program,e.target.value);if(e.target.dataset.state)await updateState(e.target.dataset.state,e.target.value)}catch(err){$('msg').textContent=LMS.friendlyError(err);load().catch(()=>{})}});
+    $('rows').addEventListener('change',async e=>{try{if(e.target.dataset.note)return await saveNote(e.target);if(e.target.dataset.fee){await saveFee(e.target.dataset.fee,e.target.value);LMS.toast('Đã lưu cách thu học phí.');return render()}if(e.target.dataset.total){await saveTotal(e.target);return render()}if(e.target.dataset.week){const i=e.target;i.disabled=true;try{await saveWeek(Number(i.dataset.week),i.value);LMS.toast(Number(i.value)>0?'Đã lưu số buổi mỗi tuần.':'Đã bỏ số buổi mỗi tuần.');render()}catch(er){$('msg').textContent=LMS.friendlyError(er);i.value=weekSess[i.dataset.week]||''}finally{i.disabled=false}return}if(e.target.dataset.program)await updateProgram(e.target.dataset.program,e.target.value);if(e.target.dataset.state)await updateState(e.target.dataset.state,e.target.value)}catch(err){$('msg').textContent=LMS.friendlyError(err);load().catch(()=>{})}});
     $('student-dlg-close').addEventListener('click',()=>$('student-dlg').hidden=true);
     $('student-dlg').addEventListener('click',e=>{if(e.target===$('student-dlg'))$('student-dlg').hidden=true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('student-dlg').hidden=true;$('class-dlg').hidden=true;closeTile()}});
