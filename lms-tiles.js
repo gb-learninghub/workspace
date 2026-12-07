@@ -61,7 +61,7 @@
     const row = (r, i) => {
       const nm = r.href ? `<a class="lmt-name" href="${esc(r.href)}">${esc(r.name)}</a>` : `<b class="lmt-name">${esc(r.name)}</b>`;
       const acts = maxActs ? `<span class="lmt-acts-cell">${(r.acts || []).map((a, k) => a.options ? `<select class="lmt-sel" data-r="${i}" data-a="${k}" title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}" style="width:${a.w || 96}px">${a.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(a.value) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<button type="button" class="lmt-act" data-r="${i}" data-a="${k}"${a.state != null ? ` data-st="${esc(a.state)}"` : ''} title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}">${a.icon ? `<i data-lucide="${esc(a.icon)}"></i>` : esc(a.text || '')}</button>`).join('')}</span>` : '';
-      return `<div class="lmt-row${animate ? ' lmt-in' : ''}" style="--i:${Math.min(i, 14)}" data-i="${i}"${r.go ? ' data-go' : ''}>${nm}<small class="lmt-sub">${esc(r.sub || '')}</small><span class="lmt-val">${esc(r.val || '')}</span>${acts}</div>`;
+      return `<div class="lmt-row${animate ? ' lmt-in' : ''}" style="--i:${Math.min(i, 14)}" data-i="${i}"${r.go ? ' data-go' : ''}>${nm}<small class="lmt-sub">${esc(r.sub || '')}</small>${r.sub2 != null ? `<small class="lmt-sub">${esc(r.sub2)}</small>` : ''}<span class="lmt-val">${esc(r.val || '')}</span>${acts}</div>`;
     };
     let h = rows.length ? rows.map(row).join('') : '<div class="lmt-empty">Chưa có mục nào.</div>';
     if (rows.length && opt.total != null) h += `<div class="lmt-row lmt-total"><b>Tổng · ${rows.length} ${esc(opt.unit || 'mục')}</b><small></small><span class="lmt-val">${esc(opt.total)}</span>${maxActs ? '<span></span>' : ''}</div>`;
