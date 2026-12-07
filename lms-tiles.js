@@ -17,7 +17,7 @@
 #lms-tile-dlg .lmt-list{overflow:auto;flex:1;min-height:0;--c2:96px;--c3:112px;--c4:0px}
 #lms-tile-dlg .lmt-row{display:grid;grid-template-columns:var(--cols,minmax(0,1fr) var(--c2) var(--c3) var(--c4));gap:10px;align-items:center;min-height:48px;padding:6px 4px;border:0;border-top:1px solid #eceef2;border-radius:0;box-shadow:none;background:transparent;font-size:.875rem;color:#1B1D22;text-decoration:none}
 #lms-tile-dlg .lmt-list>.lmt-row:first-child{border-top:0}
-#lms-tile-dlg .lmt-grp{position:sticky;top:0;z-index:1;margin:16px 0 2px;padding:9px 12px;border-radius:10px;background:#1B1D22;color:#fff;font-size:.875rem;font-weight:700;letter-spacing:.01em}#lms-tile-dlg .lmt-list>.lmt-grp:first-child{margin-top:0}#lms-tile-dlg .lmt-grp+.lmt-row{border-top:0}
+#lms-tile-dlg .lmt-grp{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 4px;padding:8px 12px 8px 14px;border-radius:10px;background:#F6F1E4;box-shadow:inset 3px 0 0 #D4A73C;color:#1B1D22;font-size:.875rem;font-weight:700}#lms-tile-dlg .lmt-grp small{font-size:.75rem;font-weight:600;color:#8a6414}#lms-tile-dlg .lmt-list>.lmt-grp:first-child{margin-top:0}#lms-tile-dlg .lmt-slot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;border-top:1px solid #eceef2}#lms-tile-dlg .lmt-slot>.lmt-row{border-top:0;grid-template-columns:minmax(0,1fr) auto auto auto}#lms-tile-dlg .lmt-grp+.lmt-slot,#lms-tile-dlg .lmt-grp+.lmt-row{border-top:0}
 #lms-tile-dlg .lmt-row.lmt-in{animation:lmtRow .28s ease both;animation-delay:calc(var(--i,0)*28ms)}
 #lms-tile-dlg .lmt-row>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lms-tile-dlg a.lmt-row{transition:background-color .15s ease}#lms-tile-dlg a.lmt-row:hover,#lms-tile-dlg .lmt-row:hover{background:#f7f8fa}
@@ -60,12 +60,14 @@
     list.style.setProperty('--c4', maxW + 'px');
     const scroll = list.scrollTop;
     const row = (r, i) => {
-      if (r.head) return `<div class="lmt-grp">${esc(r.head)}</div>`;
+      if (r.head) return `<div class="lmt-grp"><span>${esc(r.head)}</span>${r.headR ? `<small>${esc(r.headR)}</small>` : ''}</div>`;
       const nm = r.href ? `<a class="lmt-name" href="${esc(r.href)}">${esc(r.name)}</a>` : `<b class="lmt-name">${esc(r.name)}</b>`;
       const acts = maxActs ? `<span class="lmt-acts-cell">${(r.acts || []).map((a, k) => a.options ? `<select class="lmt-sel" data-r="${i}" data-a="${k}" title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}" style="width:${a.w || 96}px">${a.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(a.value) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<button type="button" class="lmt-act" data-r="${i}" data-a="${k}"${a.state != null ? ` data-st="${esc(a.state)}"` : ''} title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}">${a.icon ? `<i data-lucide="${esc(a.icon)}"></i>` : esc(a.text || '')}</button>`).join('')}</span>` : '';
       return `<div class="lmt-row${animate ? ' lmt-in' : ''}" style="--i:${Math.min(i, 14)}" data-i="${i}"${r.go ? ' data-go' : ''}>${nm}<small class="lmt-sub">${esc(r.sub || '')}</small>${r.sub2 != null ? `<small class="lmt-sub">${esc(r.sub2)}</small>` : ''}<span class="lmt-val">${esc(r.val || '')}</span>${acts}</div>`;
     };
-    let h = rows.length ? rows.map(row).join('') : '<div class="lmt-empty">Chưa có mục nào.</div>';
+    let h = '';
+    for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (r.slot && rows[i + 1] && rows[i + 1].slot === r.slot) { let j = i; const g = []; while (j < rows.length && rows[j].slot === r.slot) { g.push(row(rows[j], j)); j++; } h += `<div class="lmt-slot">${g.join('')}</div>`; i = j - 1; } else h += row(r, i); }
+    if (!rows.length) h = '<div class="lmt-empty">Chưa có mục nào.</div>';
     if (rows.length && opt.total != null) h += `<div class="lmt-row lmt-total"><b>Tổng · ${rows.length} ${esc(opt.unit || 'mục')}</b><small></small><span class="lmt-val">${esc(opt.total)}</span>${maxActs ? '<span></span>' : ''}</div>`;
     list.innerHTML = h; list.scrollTop = scroll;
     if (window.lucide) lucide.createIcons();
