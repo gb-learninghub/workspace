@@ -601,6 +601,8 @@
 .student-history-row .hr-tags{gap:10px;flex-wrap:nowrap}
 .student-history-row .tag,.month-session-meta .tag{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:6px 14px;font-size:.8125rem;line-height:1.2;white-space:nowrap}
 .student-history-row .tag svg,.month-session-meta .tag svg{flex:none}
+.student-history-row .tag>span{display:inline-grid;justify-items:center}
+.student-history-row .tag>span::after{content:"Không phép";visibility:hidden;height:0;overflow:hidden}
 .month-session-meta{gap:8px}
 .student-history-row{padding-top:14px;padding-bottom:14px}
 .g-week-sched .week-calendar-head .overview-week-controls .t-thisweek.on{cursor:default}
