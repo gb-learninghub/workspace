@@ -725,7 +725,7 @@
           catch (_) { $('dm-url').value = LIB.sugUrl; LMS.toast('Đã điền vào ô Link.'); }
         });
         document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeDlgs));
-        document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) closeDlgs(); }));
+        document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) { document.querySelectorAll('.dlg').forEach(x => { x._back = null; }); closeDlgs(); } }));
       }
 
       /* ---------- Màu theo thời gian và popup xác nhận buổi học ---------- */
