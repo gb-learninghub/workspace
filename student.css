@@ -1221,3 +1221,8 @@ html body .student-rail .g-info .stat .l-short{display:inline!important;white-sp
 html body .student-rail .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
 html body .student-rail .stat-mo .mo-t{flex:none;width:64px}
 html body .student-rail .stat-mo .mo-r{flex:1}
+/* Sidebar: thẻ tháng tiêu đề ở trên, hai ô con xếp dọc giống ba thẻ trên */
+html body .student-rail .g-info .stat-grid>.stat-mo{flex-direction:column;align-items:stretch;gap:6px}
+html body .student-rail .stat-mo .mo-t{width:auto;text-align:center}
+html body .student-rail .stat-mo .mo-r>.stat{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px 4px!important}
+html body .student-rail .stat-mo .mo-r>.stat>div{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0!important}
