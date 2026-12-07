@@ -1172,3 +1172,4 @@ html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E
 .gm-box:has(.gm-pills){height:min(85dvh,720px);animation:none}
 .gm-box:has(.gm-pills) .gm-pills~*{min-height:0}
 .gm-row.gm-3,.gm-row.gm-3:is(*){grid-template-columns:repeat(3,minmax(0,1fr)) 7.5rem}
+.gm-pill-all{background:#EDEEF1;color:#3b4150}
