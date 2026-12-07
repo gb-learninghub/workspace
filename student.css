@@ -1194,3 +1194,10 @@ html body .student-overview-highlight .g-tuition #tuition-status-text .tuition-b
 .gr-tbl th{padding:8px 6px;font-size:.75rem;font-weight:600;color:#6B7280;text-align:center;border-bottom:1px solid #E4E6EA;white-space:nowrap}
 .gr-tbl td{padding:10px 6px;text-align:center;font-weight:700;color:#1B1D22;border-bottom:1px solid #E4E6EA}
 .gr-tbl th:first-child,.gr-tbl td:first-child{text-align:left;padding-left:0;font-weight:500;color:#334155}
+/* Lịch sử buổi học: hàng tiêu đề, tách pill buổi học và điểm danh */
+html body .student-history-row .hr-tags{gap:20px}
+html body .student-history-row .hr-tags>.tag:first-child{min-width:6.5em;justify-content:center}
+html body .student-history-row.hr-head{border-color:transparent!important;background:transparent!important;box-shadow:none!important;padding-top:0!important;padding-bottom:0!important;min-height:0!important}
+html body .student-history-row.hr-head>*,html body .student-history-row.hr-head .tag{font-size:.75rem!important;font-weight:600!important;color:#6B7280!important;background:transparent!important}
+html body .student-history-row.hr-head .tag{padding-top:0;padding-bottom:0}
+.hh-ic{display:inline-block;width:14px;height:14px;flex:none}
