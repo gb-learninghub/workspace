@@ -1150,7 +1150,7 @@ html body.student-dashboard-view .student-week-only-date span{display:none!impor
 .student-main .student-library-list>.student-library-week:last-child{border-bottom:1px solid #E4E6EA}
 
 /* Nhóm Tháng N: hai thẻ Hoàn thành và Còn lại */
-html body .stat-grid>.stat-mo{grid-column:span 2!important;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:transparent;box-shadow:none;min-width:0}
+html body .stat-grid>.stat-mo{grid-column:span 2!important;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:17px;border:0;background:#EEF0F4;box-shadow:none;min-width:0}
 html body .stat-mo .mo-t{font-size:.875rem;font-weight:700;color:var(--t-ink);text-align:center}
 html body .stat-mo .mo-r{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
 html body .stat-mo .mo-r>.stat{grid-column:auto!important;min-height:0;height:100%}
