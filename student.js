@@ -109,11 +109,11 @@
       const infoHtml = `<section class="card g-info"><h2><i data-lucide="bar-chart-3"></i>Thông tin học tập</h2>
         <div class="stat-grid">
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div>${numB(doneUp, p2(doneUp))}<span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
-          <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div>${numB(absentUp, p2(absentUp))}<span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
+          <button type="button" class="stat s1${Number(owedBase) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-x"></i><div>${numB(owedBase, p2(owedBase))}<span class="l-full">Nợ tích lũy</span><span class="l-short" aria-hidden="true">Nợ tích lũy</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
           <div class="stat-mo"><span class="mo-t">Tháng ${Number(selMonth.slice(5))}</span><div class="mo-r">
             <button type="button" class="stat s2" data-stat="month"><i data-lucide="calendar-check"></i><div>${numB(monthList.length, p2(monthList.length))}<span class="l-full">Buổi hoàn thành</span><span class="l-short" aria-hidden="true">Hoàn thành</span></div></button>
-            <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(owedUp, p2(owedUp))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
+            <button type="button" class="stat s4${Number(curLeft) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(curLeft, p2(curLeft))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
           </div></div>
         </div></section>`;
 
