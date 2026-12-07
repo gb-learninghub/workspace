@@ -229,3 +229,5 @@ html body .t-rail .week-calendar-day.week-calendar-day.selected.today{box-shadow
 html body .t-rail .week-calendar-day.week-calendar-day.today:not(.selected){box-shadow:inset 0 0 0 2px #1B1D22!important}
 html body .t-rail .week-calendar-day.week-calendar-day.today:not(.selected) b,html body .t-rail .week-calendar-day.week-calendar-day.today:not(.selected) span{color:#1B1D22!important}
 html body .t-rail .week-calendar-day.week-calendar-day.selected.today{box-shadow:none!important}
+html body .t-rail .week-calendar-day.week-calendar-day.today:not(.selected){box-shadow:inset 0 0 0 2px #e5c16b!important}
+html body .t-rail .week-calendar-day.week-calendar-day.selected.today{box-shadow:inset 0 0 0 2px #e5c16b!important}
