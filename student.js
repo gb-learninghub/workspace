@@ -96,12 +96,13 @@
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
       const doneList = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').slice().reverse();
       const monthList = sessUp.filter(x => (x.status === 'done' || x.status === 'makeup') && String(x.date).startsWith(selMonth)).slice().reverse();
+      const monthGoal = newRule && selMonth >= RULE_FROM ? monthStat(selMonth).need : monthTotal > 0 ? monthTotal : sess.filter(x => x.date.startsWith(selMonth) && ['done', 'makeup', 'planned', 'cancel'].includes(x.status)).length;
       const owedList = sessUp.filter(x => x.status === 'cancel').slice().reverse();
       S.statLists = {
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
         absent: ['Buổi vắng', sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length ? sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').slice().reverse().map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.')],
-        month: ['Buổi tháng này', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
-        owed: ['Buổi nợ', `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ tích lũy</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
+        month: ['Buổi đã học trong tháng', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
+        owed: ['Buổi còn lại', `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ tích lũy</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
@@ -110,8 +111,8 @@
         <div class="stat-grid">
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div>${numB(doneUp, p2(doneUp))}<span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
           <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div>${numB(absentUp, p2(absentUp))}<span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
-          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div>${numB(monthList.length + (monthTotal ? '/' + monthTotal : ''), p2(monthList.length) + (monthTotal ? '/' + p2(monthTotal) : ''))}<span class="l-full">Buổi tháng này</span><span class="l-short" aria-hidden="true">Tháng này</span></div></button>
-          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(owedUp, p2(owedUp))}<span class="l-full">Buổi nợ</span><span class="l-short" aria-hidden="true">Nợ</span></div></button>
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div>${numB(monthList.length + '/' + monthGoal, p2(monthList.length) + '/' + p2(monthGoal))}<span class="l-full">Buổi đã học trong tháng</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
+          <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(owedUp, p2(owedUp))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
         </div></section>`;
 
