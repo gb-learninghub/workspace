@@ -76,6 +76,7 @@
           page_url: (set[r.id] || {}).page_url || '', is_archived: !!(set[r.id] || {}).is_archived,
           program: st.programs[r.id] || (/^00\./.test(r.class_code || '') ? 'all' : LMS.score.programOf(r.class_code))
         }));
+        if (st.sessions) { const arch = new Set(st.classes.filter(c => c.is_archived).map(c => c.id)); st.sessions = st.sessions.filter(x => !arch.has(x.class_id)); }
         st.counts = {}; st.roster = {}; st.rosterIds = {}; const demoIds = new Set(st.classes.filter(x => /^00\./.test(x.class_code || '')).map(x => x.id)); st.activeStudentCount = (s.data || []).filter(r => !demoIds.has(r.class_id)).length; st.unassignedCount = 0;
         (s.data || []).forEach(r => { if (r.class_id) { st.counts[r.class_id] = (st.counts[r.class_id] || 0) + 1; (st.roster[r.class_id] = st.roster[r.class_id] || []).push(r.student_name || '');; (st.rosterIds[r.class_id] = st.rosterIds[r.class_id] || []).push({ id: r.id, name: r.student_name || '' }); } else st.unassignedCount += 1; });
       }
