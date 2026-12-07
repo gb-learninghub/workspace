@@ -129,6 +129,8 @@
 
       /* ---------- Hiển thị ---------- */
       const classState = c => c.is_archived ? 'archived' : (c.is_active ? 'active' : 'inactive');
+      const LOCK_MSG = 'Lớp đang tạm ngưng hoặc lưu trữ nên không cập nhật lịch. Mở lại lớp thì mới cập nhật được.';
+      const lockedClass = id => { const c = st.classes.find(x => x.id === Number(id)); return !!c && classState(c) !== 'active'; };
       const sessionsOf = (cid, date) => st.sessions.filter(s => s.class_id === cid && s.session_date === date);
 
       function freeTimes(date, dayIdx, src) {
@@ -415,6 +417,7 @@
         const cur = document.getElementById('qs-menu'), same = cur && cur.dataset.sid === String(s.id);
         document.querySelectorAll('.qs-menu.out').forEach(x => x.remove());
         closeQs(); if (same) return;
+        if (lockedClass(s.class_id)) { LMS.toast(LOCK_MSG); return; }
         const m = document.createElement('div'); m.id = 'qs-menu'; m.className = 'qs-menu'; m.dataset.sid = s.id; m.setAttribute('role', 'menu');
         m.innerHTML = [['planned', 'Chưa dạy'], ['done', 'Hoàn thành'], ['makeup', 'Bù'], ['cancel', 'Hủy (nợ)'], ['holiday', 'Nghỉ lễ'], ['cancel_free', 'Hủy (không bù)']].map(([k, t]) => `<button type="button" data-q="${k}" class="${s.status === k ? 'on' : ''}">${t}</button>`).join('') + '<hr><button type="button" data-q="edit">Sửa chi tiết</button><button type="button" data-q="del" class="dl">Xóa buổi</button>';
         document.body.appendChild(m);
@@ -435,6 +438,7 @@
       document.addEventListener('click', e => { if (!e.target.closest('#qs-menu') && !e.target.closest('[data-sid]')) closeQs(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQs(); });
       function openSession(sid, classId, date) {
+        { const cid = sid ? (st.sessions.find(x => x.id === Number(sid)) || {}).class_id : classId; if (cid && lockedClass(cid)) { LMS.toast(LOCK_MSG); return; } }
         $('ds-err').textContent = ''; $('dlg-session').classList.remove('resched'); $('ds-resched').textContent = 'Đổi giờ'; $('ds-pick').hidden = true; $('ds-info').hidden = false;
         if (sid) {
           const s = st.sessions.find(x => x.id === Number(sid)); if (!s) return;
@@ -489,6 +493,7 @@
         if (!date) { err.textContent = 'Chọn ngày.'; return; }
         if (a == null || b == null) { err.textContent = 'Nhập giờ bắt đầu và kết thúc.'; return; }
         if (b <= a) { err.textContent = 'Giờ kết thúc phải sau giờ bắt đầu.'; return; }
+        if (lockedClass(classId)) { err.textContent = LOCK_MSG; return; }
         const status = $('ds-status').value;
         if (status !== 'cancel' && status !== 'holiday' && status !== 'cancel_free') {
           const cf = conflictsFor(classId, date, a, b, id ? Number(id) : null);
@@ -593,7 +598,7 @@
         const rows = [];
         mine.forEach(s => {
           const di = dates.map(ymd).indexOf(s.session_date), d2 = nd[di], key = s.class_id + '|' + d2;
-          if (di < 0 || have.has(key) || s.status === 'cancel') return;
+          if (di < 0 || have.has(key) || s.status === 'cancel' || lockedClass(s.class_id)) return;
           rows.push({ class_id: s.class_id, session_date: d2, start_time: s.start_time, end_time: s.end_time, status: 'planned', mode: s.mode || defMode(s.class_id) });
         });
         if (!rows.length) { LMS.toast('Tuần sau đã có đủ lịch.'); return; }
