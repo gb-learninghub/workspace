@@ -754,7 +754,7 @@
           const r = await st.c.from('sessions').select('id,class_id,session_date,start_time,end_time,status,mode')
             .gte('session_date', from).lte('session_date', today).eq('status', 'planned');
           if (r.error) return;
-          const list = (r.data || []).filter(s => sessStart(s) <= now);
+          const list = (r.data || []).filter(s => sessStart(s) <= now && classState(st.classes.find(c => c.id === s.class_id) || {}) === 'active');
           const live = list.filter(s => sessEnd(s) >= now);
           const cut = s => new Date(sessEnd(s) - 5 * 60000);
           const dueEnd = live.filter(s => now >= cut(s));
