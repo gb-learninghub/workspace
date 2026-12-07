@@ -75,10 +75,10 @@
 
       const selWk = S.materialWeek || mondayKey(now), selWkEnd = (() => { const x = dOf(selWk); x.setDate(x.getDate() + 6); return ymd(x); })(), selMonth = todayKey.slice(0, 7);
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length, absentUp = sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length;
-      const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, bySession = d.tuition_mode === 'session', perWeek = Number(mInfo.per_week) > 0 ? Number(mInfo.per_week) : 0, newRule = perWeek > 0 && !bySession, RULE_FROM = '2026-12';
-      /* Quy tắc mức theo tuần (từ tháng 12/2026): mức tháng = buổi/tuần × số thứ Năm trong tháng, trừ buổi nghỉ lễ và hủy không bù. Tháng đã qua: mức trừ số buổi đã học, tháng dư thì bù trừ; tháng đầu của lớp bỏ qua. Các tháng trước đó vẫn tính hủy trừ bù. */
+      const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, bySession = d.tuition_mode === 'session', perWeek = Number(mInfo.per_week) > 0 ? Number(mInfo.per_week) : 0, newRule = (monthTotal > 0 || perWeek > 0) && !bySession, RULE_FROM = '2026-12';
+      /* Quy tắc mức theo tháng (từ tháng 12/2026): mức tháng = Buổi/tháng nếu lớp có nhập; không thì Buổi/tuần × số thứ Năm trong tháng, trừ buổi nghỉ lễ và hủy không bù. Tháng đã qua: mức trừ số buổi đã học, tháng dư thì bù trừ; tháng đầu của lớp bỏ qua. Các tháng trước đó vẫn tính hủy trừ bù. */
       const thuIn = (y, m0) => { let n = 0; for (let i = 1, dim = new Date(y, m0 + 1, 0).getDate(); i <= dim; i++) if (new Date(y, m0, i).getDay() === 4) n++; return n; };
-      const monthStat = mk => { let held = 0, exempt = 0; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, need: Math.max(0, perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1) - exempt) }; };
+      const monthStat = mk => { let held = 0, exempt = 0; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, need: Math.max(0, (monthTotal > 0 ? monthTotal : perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1)) - exempt) }; };
       const nextMonth = mk => { let y = Number(mk.slice(0, 4)), m = Number(mk.slice(5)) + 1; if (m > 12) { m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); };
       const ruleCur = todayKey.slice(0, 7);
       let owedBase;
