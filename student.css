@@ -1169,3 +1169,6 @@ html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E
 .gm-row.gm-3,.gm-row.gm-3:is(*){grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px 8px}
 .gm-row.gm-3 .gm-dt{font-weight:600}
 .gm-row.gm-3 .gm-d,.gm-row.gm-3 .gm-dt,.gm-row.gm-3 .gm-t{text-align:left;white-space:nowrap}
+.gm-box:has(.gm-pills){height:min(85dvh,720px);animation:none}
+.gm-box:has(.gm-pills) .gm-pills~*{min-height:0}
+.gm-row.gm-3,.gm-row.gm-3:is(*){grid-template-columns:repeat(3,minmax(0,1fr)) 7.5rem}
