@@ -77,11 +77,11 @@
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length, absentUp = sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length;
       const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
       /* Tháng đã qua còn thiếu so với mức buổi/tháng thì cộng dồn vào nợ; buổi hủy đã tính trong nợ nên không đếm trùng. */
-      let owedExtra = 0;
+      let owedExtra = 0; const owedMonths = [];
       if (monthTotal && sess.length) {
         const cm = todayKey.slice(0, 7), by = {}; let first = null;
-        sess.forEach(x => { const m = x.date.slice(0, 7); if (!first || m < first) first = m; const o = by[m] || (by[m] = { n: 0 }); if (x.status === 'done' || x.status === 'makeup' || x.status === 'cancel') o.n++; });
-        for (let m = first; m && m < cm;) { owedExtra += Math.max(0, monthTotal - ((by[m] || {}).n || 0)); let y = Number(m.slice(0, 4)), mo = Number(m.slice(5)) + 1; if (mo > 12) { mo = 1; y++; } m = y + '-' + String(mo).padStart(2, '0'); }
+        sess.forEach(x => { const m = x.date.slice(0, 7); if (!first || m < first) first = m; const o = by[m] || (by[m] = { h: 0, c: 0 }); if (x.status === 'done' || x.status === 'makeup') o.h++; else if (x.status === 'cancel') o.c++; });
+        for (let m = first; m && m < cm;) { const o = by[m] || { h: 0, c: 0 }, sh = Math.max(0, monthTotal - o.h - o.c); if (sh) { owedExtra += sh; owedMonths.push({ m, h: o.h, c: o.c, sh }); } let y = Number(m.slice(0, 4)), mo = Number(m.slice(5)) + 1; if (mo > 12) { mo = 1; y++; } m = y + '-' + String(mo).padStart(2, '0'); }
       }
       const owedUp = owedBase + owedExtra;
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
@@ -94,7 +94,8 @@
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
         absent: ['Buổi vắng', sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length ? sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').slice().reverse().map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.')],
         month: ['Buổi tháng này', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
-        owed: ['Buổi nợ', (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') : '') + (owedUp ? `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedBase} buổi)${owedExtra ? ` + buổi còn thiếu so với ${monthTotal} buổi mỗi tháng ở các tháng đã qua (${owedExtra} buổi)` : ''}.</p>` : gmEmpty('Không có buổi hủy nào.'))],
+        owed: ['Buổi nợ', `<p class="gm-note" style="font-weight:700;color:#1B1D22;margin-top:0">Buổi nợ (${owedBase} buổi)</p>` + (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Buổi hủy chưa được học bù.</p>` : gmEmpty('Không có buổi hủy nào.'))
+          + (monthTotal ? `<p class="gm-note" style="font-weight:700;color:#1B1D22;margin-top:16px">Còn thiếu trong tháng (${owedExtra} buổi)</p>` + (owedMonths.length ? owedMonths.map(o => `<div class="gm-row"><span class="gm-d">Tháng ${Number(o.m.slice(5))}/${o.m.slice(0, 4)}</span><span class="gm-t"></span><span class="gm-x">Đã học ${o.h}${o.c ? ' + ' + o.c + ' hủy' : ''} / ${monthTotal} · <b>thiếu ${o.sh}</b></span></div>`).join('') + `<p class="gm-note">Các tháng đã qua học chưa đủ ${monthTotal} buổi. Buổi hủy đã tính ở phần Buổi nợ nên không đếm lại.</p>` : gmEmpty('Không thiếu buổi nào so với ' + monthTotal + ' buổi mỗi tháng.')) : '')],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
