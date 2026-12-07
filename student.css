@@ -1236,3 +1236,10 @@ html body .student-rail .g-info .stat-grid .stat{display:grid!important;grid-tem
 html body .student-rail .g-info .stat-grid .stat>svg{justify-self:center;width:26px!important;height:26px!important;padding:5px!important;margin:0!important}
 html body .student-rail .g-info .stat-grid .stat>div{align-items:flex-start!important;padding:0 0 0 4px!important}
 html body .student-rail .g-info .stat .l-short{font-size:.75rem!important;letter-spacing:-.02em}
+/* Sidebar: icon cao bằng ô, thẻ tháng không nền màu */
+html body .student-rail .g-info .stat-grid .stat>svg{align-self:stretch;width:auto!important;height:auto!important;min-height:34px;aspect-ratio:1;max-width:100%;padding:8px!important;box-sizing:border-box;border-radius:9px}
+html body .student-rail .g-info .stat-grid>.stat-mo{background:transparent!important}
+html body .student-rail .g-info .stat-grid .stat{grid-template-columns:36px minmax(0,1fr)!important;column-gap:6px!important}
+html body .student-rail .g-info .stat-grid .stat>svg{width:36px!important;aspect-ratio:auto;min-height:40px;padding:0 9px!important}
+html body .student-rail .g-info .stat-grid .stat{column-gap:5px!important;padding:7px 5px!important}
+html body .student-rail .g-info .stat-grid .stat>div{padding:0!important}
