@@ -746,7 +746,10 @@ body.student-dashboard-view .student-week-only-date{display:none}
 }
 /* ==== att-css ==== */
 .att-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.att-strip>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #E4E6EA;border-radius:12px;background:#fff}
+.att-strip>button{font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.att-strip>button:hover{border-color:#C9CDD4}
+.att-strip>button[aria-pressed=true]{border-color:#2563EB;background:#EFF6FF;box-shadow:inset 0 0 0 1px #2563EB}
+.att-strip>div,.att-strip>button{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #E4E6EA;border-radius:12px;background:#fff}
 .att-strip b{font-size:1.125rem;font-weight:800;color:#1B1D22;line-height:1.1}
 .att-strip b.pos{color:#157347}
 .att-strip b.neg{color:#be123c}
@@ -1003,7 +1006,7 @@ html body.student-dashboard-view .student-overview-content{grid-template-rows:au
 body.student-dashboard-view .student-overview-highlight .week-calendar-head{flex-wrap:wrap!important;overflow:visible;row-gap:6px;height:auto!important;margin-bottom:10px!important}
 body.student-dashboard-view .student-overview-highlight .week-calendar-head .overview-week-controls{width:100%;justify-content:space-between}
 .student-history-row .c-day{white-space:nowrap;width:auto}
-.att-strip{gap:6px}.att-strip>div{padding:10px 6px}.att-strip span{white-space:nowrap}
+.att-strip{gap:6px}.att-strip>div,.att-strip>button{padding:10px 6px}.att-strip span{white-space:nowrap}
 }
 
 /* Mobile: thẻ Buổi học tiếp theo gọn lại. Ngày và giờ bên trái, hai nút icon cùng hàng bên phải, căn giữa theo chiều dọc */

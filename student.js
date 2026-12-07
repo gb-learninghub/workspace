@@ -14,7 +14,7 @@
     const isHttp = u => /^https?:\/\//i.test(u || '');
     const tmr = s => (matchMedia('(min-width:1200px)').matches && s.end) ? s.start + ' – ' + s.end : s.start;
     const sessState = (s, n) => { const k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes()); if (s.date < k || (s.date === k && h >= s.end)) return 'past'; if (s.date === k && h >= s.start) return 'live'; return 'soon'; };
-    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: 'overview', historyLimit: 10, tuitionHistory: null, tuitionHistoryLoading: false };
+    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: 'overview', historyLimit: 10, histF: '', tuitionHistory: null, tuitionHistoryLoading: false };
 
     function mondayKey(d) { const dow = d.getDay() === 0 ? 6 : d.getDay() - 1; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow)); }
     function errText(e) {
@@ -333,9 +333,10 @@
       const progHtml = `<section class="card g-prog" id="student-overview"><div class="prog-head"><h2><i data-lucide="bar-chart-3"></i>Tiến độ học tập</h2><span class="prog-pill">Chương trình: ${isAll ? `<select class="field" style="min-height:36px;width:auto;padding:0 10px;font-weight:700" aria-label="Chọn chương trình" onchange="window.__demoProg(this.value)">${Object.keys(PNAME).map(k => `<option value="${k}"${k === prog ? ' selected' : ''}>${PNAME[k]}</option>`).join('')}</select>` : `<b>${esc(PNAME[prog] || '')}</b>`}</span></div>${progBody}</section>`;
 
       /* Lịch sử buổi học: thu gọn mặc định, buổi mới nhất trước, không có buổi tương lai */
-      const historyRows = past.slice(0, S.historyLimit).map(s => { const st = STATUS[s.status] || STATUS.planned;
+      const HF = { done: x => x.status === 'done' || x.status === 'makeup', present: x => x.attendance === 'present' || x.attendance === 'late', absent: x => x.attendance === 'absent' }, pastF = HF[S.histF] ? past.filter(HF[S.histF]) : past;
+      const historyRows = pastF.slice(0, S.historyLimit).map(s => { const st = STATUS[s.status] || STATUS.planned;
         return `<div class="hrow student-history-row" data-sid="${s.id || ''}" data-att="${s.attendance || ''}">${dayCols(s.date)}<span class="text-xs font-semibold text-sky-700">${tmr(s)}</span><span class="hr-tags"><span class="tag ${st[1]}">${st[0]}</span>${attTag(s)}</span></div>`; }).join('');
-      const histHtml = `<section class="card g-hist" id="student-history"><h2><i data-lucide="history"></i>Lịch sử buổi học</h2><p class="text-sm text-slate-600" style="margin:0 0 10px">Tháng ${todayKey.slice(5, 7)}: <b>${done.filter(x => x.date.slice(0, 7) === todayKey.slice(0, 7)).length}${monthTotal ? '/' + monthTotal : ''}</b> buổi đã học</p><div class="att-strip"><div><b>${done.length}</b><span>Đã học</span></div><div><b class="pos">${attP}</b><span>Có mặt</span></div><div><b class="${attA ? 'neg' : ''}">${attA}</b><span>Vắng</span></div><div><b>${attRate !== null ? attRate + '%' : '–'}</b><span>Chuyên cần</span></div></div><div class="student-history-list">${historyRows || '<div class="text-sm text-slate-500">Chưa có buổi học nào.</div>'}</div>${past.length > S.historyLimit ? `<div class="student-history-more"><button type="button" data-history-more>Xem thêm ${Math.min(10, past.length - S.historyLimit)} buổi</button></div>` : ''}</section>`;
+      const histHtml = `<section class="card g-hist" id="student-history"><h2><i data-lucide="history"></i>Lịch sử buổi học</h2><p class="text-sm text-slate-600" style="margin:0 0 10px">Tháng ${todayKey.slice(5, 7)}: <b>${done.filter(x => x.date.slice(0, 7) === todayKey.slice(0, 7)).length}${monthTotal ? '/' + monthTotal : ''}</b> buổi đã học</p><div class="att-strip"><button type="button" data-hist-f="done" aria-pressed="${S.histF === 'done'}"><b>${done.length}</b><span>Đã học</span></button><button type="button" data-hist-f="present" aria-pressed="${S.histF === 'present'}"><b class="pos">${attP}</b><span>Có mặt</span></button><button type="button" data-hist-f="absent" aria-pressed="${S.histF === 'absent'}"><b class="${attA ? 'neg' : ''}">${attA}</b><span>Vắng</span></button><div><b>${attRate !== null ? attRate + '%' : '–'}</b><span>Chuyên cần</span></div></div><div class="student-history-list">${historyRows || '<div class="text-sm text-slate-500">Chưa có buổi học nào.</div>'}</div>${pastF.length > S.historyLimit ? `<div class="student-history-more"><button type="button" data-history-more>Xem thêm ${Math.min(10, pastF.length - S.historyLimit)} buổi</button></div>` : ''}</section>`;
 
       const tuitionHtml = `<section class="card g-tuition" id="student-tuition" data-m="${selMonth}"><div class="tuition-head"><h2 class="font-bold flex items-center gap-2"><i data-lucide="wallet"></i>Học phí tháng ${selMonth.slice(5, 7)}/${selMonth.slice(0, 4)}</h2><span id="tuition-tag"></span></div><div class="text-sm text-slate-500 mt-2" id="tuition-status-text">Đang tải tình trạng…</div></section>`;
       const tuitionHistoryContent = () => S.tuitionHistory === null
@@ -496,7 +497,7 @@
       const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
-      if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.view = 'overview'; S.historyLimit = 10; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
+      if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
       const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
@@ -556,6 +557,7 @@
         if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const nav = e.target.closest('[data-student-view]');
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
+        const hfb = e.target.closest('[data-hist-f]'); if (hfb) { S.histF = S.histF === hfb.dataset.histF ? '' : hfb.dataset.histF; S.historyLimit = 10; renderHome(); return; }
         if (e.target.closest('[data-history-more]')) { S.historyLimit += 10; renderHome(); return; }
       });
       $('app').addEventListener('click', e => {
