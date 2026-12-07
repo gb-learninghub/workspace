@@ -17,6 +17,7 @@
 #lms-tile-dlg .lmt-list{overflow:auto;flex:1;min-height:0;--c2:96px;--c3:112px;--c4:0px}
 #lms-tile-dlg .lmt-row{display:grid;grid-template-columns:var(--cols,minmax(0,1fr) var(--c2) var(--c3) var(--c4));gap:10px;align-items:center;min-height:48px;padding:6px 4px;border:0;border-top:1px solid #eceef2;border-radius:0;box-shadow:none;background:transparent;font-size:.875rem;color:#1B1D22;text-decoration:none}
 #lms-tile-dlg .lmt-list>.lmt-row:first-child{border-top:0}
+#lms-tile-dlg .lmt-grp{padding:14px 4px 6px;font-size:.8125rem;font-weight:700;color:#6B7280}#lms-tile-dlg .lmt-list>.lmt-grp:first-child{padding-top:2px}#lms-tile-dlg .lmt-grp+.lmt-row{border-top:0}
 #lms-tile-dlg .lmt-row.lmt-in{animation:lmtRow .28s ease both;animation-delay:calc(var(--i,0)*28ms)}
 #lms-tile-dlg .lmt-row>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lms-tile-dlg a.lmt-row{transition:background-color .15s ease}#lms-tile-dlg a.lmt-row:hover,#lms-tile-dlg .lmt-row:hover{background:#f7f8fa}
@@ -59,6 +60,7 @@
     list.style.setProperty('--c4', maxW + 'px');
     const scroll = list.scrollTop;
     const row = (r, i) => {
+      if (r.head) return `<div class="lmt-grp">${esc(r.head)}</div>`;
       const nm = r.href ? `<a class="lmt-name" href="${esc(r.href)}">${esc(r.name)}</a>` : `<b class="lmt-name">${esc(r.name)}</b>`;
       const acts = maxActs ? `<span class="lmt-acts-cell">${(r.acts || []).map((a, k) => a.options ? `<select class="lmt-sel" data-r="${i}" data-a="${k}" title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}" style="width:${a.w || 96}px">${a.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(a.value) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<button type="button" class="lmt-act" data-r="${i}" data-a="${k}"${a.state != null ? ` data-st="${esc(a.state)}"` : ''} title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}">${a.icon ? `<i data-lucide="${esc(a.icon)}"></i>` : esc(a.text || '')}</button>`).join('')}</span>` : '';
       return `<div class="lmt-row${animate ? ' lmt-in' : ''}" style="--i:${Math.min(i, 14)}" data-i="${i}"${r.go ? ' data-go' : ''}>${nm}<small class="lmt-sub">${esc(r.sub || '')}</small>${r.sub2 != null ? `<small class="lmt-sub">${esc(r.sub2)}</small>` : ''}<span class="lmt-val">${esc(r.val || '')}</span>${acts}</div>`;
