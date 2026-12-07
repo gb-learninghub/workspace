@@ -1164,3 +1164,4 @@ html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E
 .gm-pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:0;border-radius:9999px;font-size:.8125rem;font-weight:700;cursor:pointer}
 .gm-pill-bad{background:#FDE8EC;color:#B4233F}
 .gm-pill-ok{background:#E3F3E8;color:#1F6B3A}
+.gm-pill{opacity:.55}.gm-pill.is-on{opacity:1}
