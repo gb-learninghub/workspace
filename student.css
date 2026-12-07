@@ -1205,3 +1205,10 @@ html body .student-history-row.hr-head .tag{padding-top:0;padding-bottom:0}
 html body .student-history-list{max-height:560px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
 html body .student-history-row.hr-head{position:sticky;top:0;z-index:2;background:#fff!important;padding-top:4px!important;padding-bottom:6px!important}
 html body .student-history-row.hr-head .tag{background:transparent!important}
+/* Mobile: thẻ tháng xuống hàng riêng, đủ rộng cho Hoàn thành / Còn lại */
+@media (max-width:640px){
+html body .student-overview-content .g-info .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html body .student-overview-content .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
+html body .student-overview-content .stat-mo .mo-t{flex:none;width:68px;font-size:.875rem}
+html body .student-overview-content .stat-mo .mo-r{flex:1;min-height:64px}
+}
