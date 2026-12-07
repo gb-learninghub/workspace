@@ -187,7 +187,7 @@
         const txt = names.length ? esc(names.slice(0, 3).join(', ')) + (more ? ` <em>+${more}</em>` : '') : '–';
         return names.length ? `<button type="button" class="stu-btn" data-roster="${c.id}" aria-label="Xem danh sách học viên lớp ${esc(c.class_code)}">${txt}</button>` : '<span class="s-none">Chưa có học viên</span>';
       }
-      function pillHtml(x, label, tip) { return `<button type="button" class="chip pl ${modeCls(x)}${sessCls(x)} ${x.status}" data-sid="${x.id}" title="${esc(tip || '')}"><span class="c-t">${modeIc(x)}${label}</span></button>`; }
+      function pillHtml(x, label, tip) { return `<button type="button" class="chip pl ${modeCls(x)}${sessCls(x)} ${x.status}${st.clash && st.clash.has(x.id) ? ' clash' : ''}" data-sid="${x.id}" title="${esc(tip || '')}"><span class="c-t">${modeIc(x)}${label}</span></button>`; }
       function pillTip(x, withClass) { return [withClass ? classLabel(x.class_id) : '', STATUS_TXT[x.status] || '', lessonOf(x) || '', x.note || ''].filter(Boolean).join(' · '); }
       function getSv() { if (!st.sv) { let v = 'w'; try { v = localStorage.getItem('gb.sv') || 'w'; } catch (e) {} st.sv = ['w', 'c', 'd'].includes(v) ? v : 'w'; } return st.sv; }
       function classInfoHtml(c) {
@@ -205,6 +205,8 @@
         if (v === 'c') drawClassView(list, dates, keys, todayKey); else if (v === 'd') drawDayView(list, dates, keys, todayKey);
       }
       function drawClassView(list, dates, keys, todayKey) {
+        const live = st.sessions.filter(x => !['cancel', 'holiday', 'cancel_free'].includes(x.status) && toMin(x.start_time) != null && toMin(x.end_time) != null && (st.classes.find(c => c.id === x.class_id) || {}).is_active);
+        st.clash = new Set(); live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (a.class_id !== b.class_id && a.session_date === b.session_date && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); } } });
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
           return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;

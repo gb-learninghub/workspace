@@ -1575,3 +1575,4 @@ body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 .sw-dlg h2{margin-bottom:2px}.sw-dlg .sw-when{flex:none;font-size:.9375rem;font-weight:700;color:#1B1D22;margin:0 0 14px}
 
 .sv-pills .sv-add{display:block;width:100%;max-width:138px;height:40px;border:0;background:transparent;cursor:pointer}.sv-pills .sv-add svg{display:none}
+.sv-pills .chip.pl.clash{background:#fee2e2!important;color:#b91c1c!important;box-shadow:inset 0 0 0 1.5px #f87171}
