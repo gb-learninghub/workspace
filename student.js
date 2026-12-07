@@ -92,7 +92,7 @@
       const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone) : curList.filter(x => x.status === 'planned').length, showRem = (monthTotal || newRule) && !bySession;
       const owedUp = owedBase + (showRem ? curLeft : 0);
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
-      const gmRow = (s, tag) => `<div class="gm-row"><span class="gm-d">${fmtDay(s.date)}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`;
+      const gmRow = (s, tag) => { const fd = fmtDay(s.date).split(', '); return `<div class="gm-row gm-3"><span class="gm-d">${fd[0]}</span><span class="gm-dt">${fd[1]}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`; };
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
       const doneList = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').slice().reverse();
       const monthList = sessUp.filter(x => (x.status === 'done' || x.status === 'makeup') && String(x.date).startsWith(selMonth)).slice().reverse();

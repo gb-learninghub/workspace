@@ -1165,3 +1165,7 @@ html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E
 .gm-pill-bad{background:#FDE8EC;color:#B4233F}
 .gm-pill-ok{background:#E3F3E8;color:#1F6B3A}
 .gm-pill{opacity:.55}.gm-pill.is-on{opacity:1}
+
+.gm-row.gm-3,.gm-row.gm-3:is(*){grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px 8px}
+.gm-row.gm-3 .gm-dt{font-weight:600}
+.gm-row.gm-3 .gm-d,.gm-row.gm-3 .gm-dt,.gm-row.gm-3 .gm-t{text-align:left;white-space:nowrap}
