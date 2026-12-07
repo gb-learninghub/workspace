@@ -107,18 +107,28 @@
   }
   /* ---------- Hộp thoại dùng chung: bẫy Tab, Esc đóng hộp trên cùng, trả focus ---------- */
   var modalStack = [];
+  /* Nút Back của trình duyệt: đóng hộp/popup đang mở thay vì rời trang */
+  var backStack = [], backSkip = 0;
+  function pushBack(fn) { backStack.push(fn); try { history.pushState({ lmsBack: 1 }, ''); } catch (e) {} }
+  function popBack(fn) { var i = backStack.indexOf(fn); if (i < 0) return; backStack.splice(i, 1); backSkip++; history.back(); }
+  window.addEventListener('popstate', function (e) {
+    if (backSkip) { backSkip--; e.stopImmediatePropagation(); return; }
+    if (backStack.length) { var f = backStack.pop(); e.stopImmediatePropagation(); f(); }
+  }, true);
   function modal(el, opt) {
     if (!el) return null;
     if (el._lmsModal) return el._lmsModal;
     var h = { el: el, prev: document.activeElement, onClose: opt && opt.onClose };
+    h.back = function () { h.popped = true; h.close(); };
     h.close = function () {
       var i = modalStack.indexOf(h);
       if (i < 0) return;
       modalStack.splice(i, 1); el._lmsModal = null;
+      if (!h.popped) popBack(h.back);
       if (h.onClose) h.onClose();
       if (h.prev && h.prev.focus && document.contains(h.prev)) { try { h.prev.focus(); } catch (e) {} }
     };
-    el._lmsModal = h; modalStack.push(h);
+    el._lmsModal = h; modalStack.push(h); pushBack(h.back);
     return h;
   }
   function modalFocusables(el) {
@@ -528,6 +538,7 @@
   }
 
   window.LMS = {
+    pushBack: pushBack, popBack: popBack,
     score: { KINDS: KINDS, KIND_LABEL: KIND_LABEL, KIND_SHORT: KIND_SHORT, convert: convert, fmt: fmtScore, targets: targets, progress: progress, contentProgress: contentProgress, programOf: programOf },
     isTeacherNow: isTeacherNow, siteBase: SITE_BASE, slug: slug, withStudent: withStudent, studentGate: studentGate,
     client: client, requireTeacher: requireTeacher, signOut: signOut,

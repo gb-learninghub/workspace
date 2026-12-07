@@ -50,7 +50,8 @@
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('.lmt-close')) hide(); if (e.target.closest('.lmt-backb')) { if (cur && cur.opt && cur.opt.back) cur.opt.back(); return; } const nx = e.target.closest('.lmt-nx'); if (nx) { const cg = nx.parentNode.querySelector('.lmt-cg'); if (cg.scrollLeft + cg.clientWidth >= cg.scrollWidth - 4) cg.scrollTo({ left: 0, behavior: 'smooth' }); else cg.scrollBy({ left: (cg.clientWidth + 8) / 3, behavior: 'smooth' }); return; } const b = e.target.closest('.lmt-act'); if (b) { run(b); return; } const tg = e.target.closest('.lmt-tog'); if (tg) { const rw0 = tg.closest('.lmt-row'), was = rw0.classList.contains('lmt-open'); box.querySelectorAll('.lmt-row.lmt-open').forEach(x => x.classList.remove('lmt-open')); if (!was) rw0.classList.add('lmt-open'); return; } const rw = e.target.closest('.lmt-row[data-go]'); if (rw && !e.target.closest('a,.lmt-sel') && cur) { const rr = cur.rows[+rw.dataset.i]; if (rr && rr.go) rr.go(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) hide(); });
   }
-  function hide() { if (!box || box.hidden) return; box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 150); }
+  let popped = false; const tileBack = () => { popped = true; hide(); };
+  function hide() { if (!box || box.hidden) return; if (!popped && window.LMS && LMS.popBack) LMS.popBack(tileBack); popped = false; box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 150); }
   function paint(title, rows, opt, animate) {
     cur = { title, rows, opt };
     const bb = box.querySelector('.lmt-backb'); if (bb) bb.hidden = !opt.back;
@@ -86,7 +87,7 @@
     show(title, rows, opt) {
       if (!box) build();
       opt = opt || {};
-      if (box.hidden) { box.classList.remove('out'); box.hidden = false; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
+      if (box.hidden) { if (window.LMS && LMS.pushBack) LMS.pushBack(tileBack); box.classList.remove('out'); box.hidden = false; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
       paint(title, rows, opt, true);
     },
     bind(map) {
