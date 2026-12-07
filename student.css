@@ -1159,3 +1159,8 @@ html body .stat-mo .mo-r>.stat{padding-left:4px!important;padding-right:4px!impo
 html body .stat-mo .mo-r>.stat.s2{background:#E4EEFC!important;border-color:#C9DBF7!important}
 html body .stat-mo .mo-r>.stat.s2 b,html body .stat-mo .mo-r>.stat.s2 b span{color:#1F4E9E!important}
 html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E!important}
+
+.gm-pills{display:flex;gap:8px;margin:2px 0 6px}
+.gm-pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:0;border-radius:9999px;font-size:.8125rem;font-weight:700;cursor:pointer}
+.gm-pill-bad{background:#FDE8EC;color:#B4233F}
+.gm-pill-ok{background:#E3F3E8;color:#1F6B3A}
