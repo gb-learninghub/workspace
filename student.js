@@ -96,7 +96,6 @@
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
       const doneList = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').slice().reverse();
       const monthList = sessUp.filter(x => (x.status === 'done' || x.status === 'makeup') && String(x.date).startsWith(selMonth)).slice().reverse();
-      const monthGoal = newRule && selMonth >= RULE_FROM ? monthStat(selMonth).need : monthTotal > 0 ? monthTotal : sess.filter(x => x.date.startsWith(selMonth) && ['done', 'makeup', 'planned', 'cancel'].includes(x.status)).length;
       const owedList = sessUp.filter(x => x.status === 'cancel').slice().reverse();
       S.statLists = {
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
@@ -111,7 +110,7 @@
         <div class="stat-grid">
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div>${numB(doneUp, p2(doneUp))}<span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
           <button type="button" class="stat s1${Number(absentUp) ? '' : ' is-zero'}" data-stat="absent"><i data-lucide="calendar-x"></i><div>${numB(absentUp, p2(absentUp))}<span class="l-full">Buổi vắng</span><span class="l-short" aria-hidden="true">Vắng</span></div></button>
-          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div>${numB(monthList.length + '/' + monthGoal, p2(monthList.length) + '/' + p2(monthGoal))}<span class="l-full">Buổi học tháng ${Number(selMonth.slice(5))}</span><span class="l-short" aria-hidden="true">Tháng ${Number(selMonth.slice(5))}</span></div></button>
+          <button type="button" class="stat s2" data-stat="month"><i data-lucide="clock"></i><div>${numB(monthList.length, p2(monthList.length))}<span class="l-full">Buổi học tháng ${Number(selMonth.slice(5))}</span><span class="l-short" aria-hidden="true">Tháng ${Number(selMonth.slice(5))}</span></div></button>
           <button type="button" class="stat s4${Number(owedUp) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(owedUp, p2(owedUp))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
         </div></section>`;
