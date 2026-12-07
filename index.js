@@ -109,7 +109,8 @@
         const r = await st.c.from('sessions').select('id,class_id,session_no,session_date,start_time,end_time,status,lesson,note,mode')
           .gte('session_date', ymd(d[0])).lte('session_date', ymd(d[6])).order('start_time');
         if (r.error) throw r.error;
-        st.sessions = r.data || [];
+        const arch = new Set((st.classes || []).filter(c => c.is_archived).map(c => c.id));
+        st.sessions = (r.data || []).filter(x => !arch.has(x.class_id));
         /* Buổi học sắp tới luôn theo tuần hiện tại, không đổi theo thanh chuyển tuần */
         if (st.week === NOW_WEEK) st.nowSessions = st.sessions;
         else {
