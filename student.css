@@ -1156,3 +1156,6 @@ html body .stat-mo .mo-r{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8
 html body .stat-mo .mo-r>.stat{grid-column:auto!important;min-height:0;height:100%}
 html body .stat-mo .mo-r>.stat>div .l-short{font-size:.75rem!important;letter-spacing:-.03em;white-space:nowrap}
 html body .stat-mo .mo-r>.stat{padding-left:4px!important;padding-right:4px!important}
+html body .stat-mo .mo-r>.stat.s2{background:#E4EEFC!important;border-color:#C9DBF7!important}
+html body .stat-mo .mo-r>.stat.s2 b,html body .stat-mo .mo-r>.stat.s2 b span{color:#1F4E9E!important}
+html body .stat-mo .mo-r>.stat.s2>svg{background:#D3E3FA!important;color:#1F4E9E!important}
