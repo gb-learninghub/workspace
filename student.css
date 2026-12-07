@@ -1149,11 +1149,10 @@ html body.student-dashboard-view .student-week-only-date span{display:none!impor
 .student-main .student-library-list .student-library-week>.space-y-2>.row{border-bottom:0!important;padding:6px 0 10px}
 .student-main .student-library-list>.student-library-week:last-child{border-bottom:1px solid #E4E6EA}
 
-/* Ô gộp Tháng N: Hoàn thành + Còn lại */
-html body .stat.stat-mo{grid-column:span 2}
-html body .stat.stat-mo>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px;width:100%}
-html body .stat.stat-mo .mo-t{font-size:.875rem;font-weight:700;color:var(--t-ink)}
-html body .stat.stat-mo .mo-r{display:flex;justify-content:center;gap:28px}
-html body .stat.stat-mo .mo-c{display:flex;flex-direction:column;align-items:center;gap:2px}
-html body .stat.stat-mo .mo-c>b{display:block!important;font-size:1.25rem}
-html body .stat.stat-mo .mo-c>span{display:block!important;font-size:.75rem;color:var(--t-muted)}
+/* Nhóm Tháng N: hai thẻ Hoàn thành và Còn lại */
+html body .stat-grid>.stat-mo{grid-column:span 2!important;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:17px;border:1px solid var(--t-border);background:#fff;min-width:0}
+html body .stat-mo .mo-t{font-size:.875rem;font-weight:700;color:var(--t-ink);text-align:center}
+html body .stat-mo .mo-r{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+html body .stat-mo .mo-r>.stat{grid-column:auto!important;min-height:0;height:100%}
+html body .stat-mo .mo-r>.stat>div .l-short{font-size:.75rem!important;letter-spacing:-.03em;white-space:nowrap}
+html body .stat-mo .mo-r>.stat{padding-left:4px!important;padding-right:4px!important}
