@@ -1231,3 +1231,8 @@ html body .student-rail .g-info .stat-grid .stat{min-height:0!important;height:a
 html body .student-rail .g-info .stat-grid>.stat-mo{padding:6px 6px 6px!important;gap:4px!important}
 html body .student-rail .stat-mo .mo-t{font-size:.8125rem!important;line-height:1.3}
 html body .student-rail .stat-mo .mo-r{gap:6px!important;min-height:0!important}
+/* Sidebar: mỗi ô chia 3 phần, 1 phần icon, 2 phần dữ liệu */
+html body .student-rail .g-info .stat-grid .stat{display:grid!important;grid-template-columns:1fr 2fr;align-items:center;justify-items:stretch;text-align:left;gap:0!important;padding:8px 6px!important}
+html body .student-rail .g-info .stat-grid .stat>svg{justify-self:center;width:26px!important;height:26px!important;padding:5px!important;margin:0!important}
+html body .student-rail .g-info .stat-grid .stat>div{align-items:flex-start!important;padding:0 0 0 4px!important}
+html body .student-rail .g-info .stat .l-short{font-size:.75rem!important;letter-spacing:-.02em}
