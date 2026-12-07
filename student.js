@@ -85,7 +85,7 @@
         owedBase2 = Math.max(0, net);
       }
       const owedUp = owedBase2;
-      const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = curList.filter(x => x.status === 'planned').length;
+      const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = monthTotal ? Math.max(0, monthTotal - curDone) : curList.filter(x => x.status === 'planned').length;
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => `<div class="gm-row"><span class="gm-d">${fmtDay(s.date)}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`;
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
