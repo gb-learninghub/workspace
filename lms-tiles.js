@@ -17,7 +17,7 @@
 #lms-tile-dlg .lmt-list{overflow:auto;flex:1;min-height:0;--c2:96px;--c3:112px;--c4:0px}
 #lms-tile-dlg .lmt-row{display:grid;grid-template-columns:var(--cols,minmax(0,1fr) var(--c2) var(--c3) var(--c4));gap:10px;align-items:center;min-height:48px;padding:6px 4px;border:0;border-top:1px solid #eceef2;border-radius:0;box-shadow:none;background:transparent;font-size:.875rem;color:#1B1D22;text-decoration:none}
 #lms-tile-dlg .lmt-list>.lmt-row:first-child{border-top:0}
-#lms-tile-dlg .lmt-grp{padding:14px 4px 6px;font-size:.8125rem;font-weight:700;color:#6B7280}#lms-tile-dlg .lmt-list>.lmt-grp:first-child{padding-top:2px}#lms-tile-dlg .lmt-grp+.lmt-row{border-top:0}
+#lms-tile-dlg .lmt-grp{position:sticky;top:0;z-index:1;margin:16px 0 2px;padding:9px 12px;border-radius:10px;background:#1B1D22;color:#fff;font-size:.875rem;font-weight:700;letter-spacing:.01em}#lms-tile-dlg .lmt-list>.lmt-grp:first-child{margin-top:0}#lms-tile-dlg .lmt-grp+.lmt-row{border-top:0}
 #lms-tile-dlg .lmt-row.lmt-in{animation:lmtRow .28s ease both;animation-delay:calc(var(--i,0)*28ms)}
 #lms-tile-dlg .lmt-row>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lms-tile-dlg a.lmt-row{transition:background-color .15s ease}#lms-tile-dlg a.lmt-row:hover,#lms-tile-dlg .lmt-row:hover{background:#f7f8fa}
