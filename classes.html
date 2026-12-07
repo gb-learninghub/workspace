@@ -92,7 +92,7 @@
     function openEditClass(id){const x=classes.find(y=>y.id===Number(id));if(!x)return;$('class-form').reset();$('class-err').textContent='';$('class-eid').value=x.id;$('new-code').value=x.class_code;$('new-name').value=x.class_name||'';$('new-group').value=x.group_code||'';$('new-program').value=x.program||'';$('class-dlg-title').textContent='Sửa lớp';$('class-dlg').hidden=false;$('new-code').focus()}
     function render(){
       const q=$('q').value.toLowerCase(),f=$('f').value;
-      const shown=classes.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'||state(x)===f)&&tileOk(x)).sort((a,b)=>(MOB()?(!b.program-!a.program):0)||a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
+      const shown=classes.filter(x=>!isDemoCls(x)&&(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'||state(x)===f)&&tileOk(x)).sort((a,b)=>(MOB()?(!b.program-!a.program):0)||a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
       $('n-active').textContent=classes.filter(x=>!isDemoCls(x)&&state(x)==='active').length;
       $('n-students').textContent=classes.filter(x=>!isDemoCls(x)).reduce((a,x)=>a+(counts[x.id]||0),0);
       const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('n-unassigned').textContent=nun;$('tile-unassigned').hidden=!nun||!MOB();
