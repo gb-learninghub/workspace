@@ -1212,3 +1212,12 @@ html body .student-overview-content .g-info .stat-grid>.stat-mo{grid-column:1/-1
 html body .student-overview-content .stat-mo .mo-t{flex:none;width:68px;font-size:.875rem}
 html body .student-overview-content .stat-mo .mo-r{flex:1;min-height:64px}
 }
+/* Sidebar: ba thẻ một hàng, thẻ tháng hàng riêng */
+html body .student-rail .g-info .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .student-rail .g-info .stat-grid>.stat{grid-column:auto!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+html body .student-rail .g-info .stat>div{display:flex;flex-direction:column;align-items:center;min-width:0}
+html body .student-rail .g-info .stat .l-full{display:none!important}
+html body .student-rail .g-info .stat .l-short{display:inline!important;white-space:nowrap}
+html body .student-rail .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
+html body .student-rail .stat-mo .mo-t{flex:none;width:64px}
+html body .student-rail .stat-mo .mo-r{flex:1}
