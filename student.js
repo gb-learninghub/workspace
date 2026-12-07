@@ -75,7 +75,15 @@
 
       const selWk = S.materialWeek || mondayKey(now), selWkEnd = (() => { const x = dOf(selWk); x.setDate(x.getDate() + 6); return ymd(x); })(), selMonth = todayKey.slice(0, 7);
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length, absentUp = sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length;
-      const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, owedUp = monthTotal ? Number(mInfo.short || 0) : Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
+      const mInfo = d.month_info || {}, monthTotal = Number(mInfo.total) > 0 ? Number(mInfo.total) : 0, owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
+      /* Tháng đã qua còn thiếu so với mức buổi/tháng thì cộng dồn vào nợ; buổi hủy đã tính trong nợ nên không đếm trùng. */
+      let owedExtra = 0;
+      if (monthTotal && sess.length) {
+        const cm = todayKey.slice(0, 7), by = {}; let first = null;
+        sess.forEach(x => { const m = x.date.slice(0, 7); if (!first || m < first) first = m; const o = by[m] || (by[m] = { n: 0 }); if (x.status === 'done' || x.status === 'makeup' || x.status === 'cancel') o.n++; });
+        for (let m = first; m && m < cm;) { owedExtra += Math.max(0, monthTotal - ((by[m] || {}).n || 0)); let y = Number(m.slice(0, 4)), mo = Number(m.slice(5)) + 1; if (mo > 12) { mo = 1; y++; } m = y + '-' + String(mo).padStart(2, '0'); }
+      }
+      const owedUp = owedBase + owedExtra;
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => `<div class="gm-row"><span class="gm-d">${fmtDay(s.date)}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`;
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
@@ -86,9 +94,7 @@
         done: ['Buổi đã học', doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.')],
         absent: ['Buổi vắng', sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').length ? sessUp.filter(x => x.attendance === 'absent' || x.attendance === 'excused').slice().reverse().map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.')],
         month: ['Buổi tháng này', monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
-        owed: ['Buổi nợ', monthTotal
-          ? (owedUp ? `<p class="gm-note">Số buổi nợ = số buổi còn thiếu so với tổng ${monthTotal} buổi mỗi tháng ở các tháng đã qua (${owedUp} buổi).</p>` : gmEmpty('Không thiếu buổi nào.'))
-          : (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') + `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedUp} buổi).</p>` : gmEmpty('Không có buổi hủy nào.'))],
+        owed: ['Buổi nợ', (owedList.length ? owedList.map(x => gmRow(x, `<span class="tag ${(STATUS[x.status] || STATUS.planned)[1]}">${(STATUS[x.status] || STATUS.planned)[0]}</span>`)).join('') : '') + (owedUp ? `<p class="gm-note">Số buổi nợ = buổi hủy chưa được học bù (${owedBase} buổi)${owedExtra ? ` + buổi còn thiếu so với ${monthTotal} buổi mỗi tháng ở các tháng đã qua (${owedExtra} buổi)` : ''}.</p>` : gmEmpty('Không có buổi hủy nào.'))],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
