@@ -119,7 +119,11 @@
         }
       }
       async function refresh(msg) {
-        try { await Promise.all([loadWeek(), loadMats(), st.view === 'lib' ? loadLib(true) : null]); render(); if (msg) LMS.toast(msg); }
+        try {
+          const SEL = ['.sv-list', '.sched-main .overflow-auto', '.dv-wrap', '.dv-scroll'], keep = SEL.map(q => { const el = document.querySelector(q); return el ? el.scrollTop : 0; }), wy = window.scrollY;
+          await Promise.all([loadWeek(), loadMats(), st.view === 'lib' ? loadLib(true) : null]); render();
+          SEL.forEach((q, i) => { const el = document.querySelector(q); if (el && keep[i]) el.scrollTop = keep[i]; }); if (window.scrollY !== wy) window.scrollTo(0, wy);
+          if (msg) LMS.toast(msg); }
         catch (e) { $('page-msg').textContent = LMS.friendlyError(e); }
       }
 
