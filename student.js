@@ -309,7 +309,7 @@
       if (prog === 'ielts' || prog === 'toeic' || prog === 'ac12') {
         const rows = SC.targets(prog, d.targets, d.scores), F = (k, v) => SC.fmt(prog, k, v);
         const big = r => `${F(r.kind, r.current)} <em>/ ${F(r.kind, r.target)}</em>`;
-        const popRows = rr => rr.map(r => `<div class="gr-bd"><span>${esc(r.label)}</span><b>Đầu vào ${F(r.kind, r.baseline)} · Hiện tại ${F(r.kind, r.current)} · Mục tiêu ${F(r.kind, r.target)}${r.pct != null ? ' · ' + r.pct + '%' : ''}</b></div>`).join('');
+        const popRows = rr => { const hp = rr.some(r => r.pct != null); return `<table class="gr-tbl"><thead><tr><th></th><th>Đầu vào</th><th>Hiện tại</th><th>Mục tiêu</th>${hp ? '<th>Tiến độ</th>' : ''}</tr></thead><tbody>${rr.map(r => `<tr><td>${esc(r.label)}</td><td>${F(r.kind, r.baseline)}</td><td>${F(r.kind, r.current)}</td><td>${F(r.kind, r.target)}</td>${hp ? `<td>${r.pct != null ? r.pct + '%' : '–'}</td>` : ''}</tr>`).join('')}</tbody></table>`; };
         S.goalPop.main = ['Mục tiêu điểm', popRows(rows) + '<p class="gr-note" style="margin-top:10px">Điểm đầu vào là điểm lúc bắt đầu học. Tiến độ tính từ điểm đầu vào đến mục tiêu.</p>'];
         if (prog === 'ac12') {
           progBody = `<div class="goal-pair">${rows.map(r => goalBox('Mục tiêu ' + r.label, 'target', big(r), 'Số câu đúng: hiện tại / mục tiêu (' + (r.kind === 'thpt' ? 40 : 30) + ' câu)', r.pct, '', false, 'main')).join('')}</div>`;
