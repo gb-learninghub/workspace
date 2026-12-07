@@ -365,6 +365,13 @@
           return;
         }
         const savedId = Number(id || (res.data && res.data.id));
+        if (!id && savedId) {
+          /* Học viên mới: tạo từ ngày 15 trở đi thì không thu tháng này, bắt đầu thu từ tháng sau */
+          const vn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' })), st0 = new Date(vn.getFullYear(), vn.getMonth() + (vn.getDate() >= 15 ? 1 : 0), 1);
+          const startM = st0.getFullYear() + '-' + String(st0.getMonth() + 1).padStart(2, '0');
+          const lg = await state.client.from('app_settings').select('value').eq('key', 'tuition_ledger').maybeSingle();
+          if (!lg.error) { const v = (lg.data && lg.data.value) || {}; v.start = v.start || {}; v.start[savedId] = startM; const w = await state.client.from('app_settings').upsert({ key: 'tuition_ledger', value: v }); if (w.error) console.error(w.error); }
+        }
         const oldRule = existing ? tuitionRuleFor(existing, monthKeyNow()) : { mode: 'monthly', amount: 0 };
         const stored = state.tuitionRules[savedId] || {};
         const history = Array.isArray(stored.history) ? stored.history.slice() : [{ from: existing ? DEFAULT_TUITION_START : monthKeyNow(), mode: oldRule.mode || 'monthly', amount: Number(oldRule.amount ?? existing?.monthly_tuition ?? 0), rate: Number(oldRule.rate || 0) }];
