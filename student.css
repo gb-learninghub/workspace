@@ -1243,3 +1243,4 @@ html body .student-rail .g-info .stat-grid .stat{grid-template-columns:36px minm
 html body .student-rail .g-info .stat-grid .stat>svg{width:36px!important;aspect-ratio:auto;min-height:40px;padding:0 9px!important}
 html body .student-rail .g-info .stat-grid .stat{column-gap:5px!important;padding:7px 5px!important}
 html body .student-rail .g-info .stat-grid .stat>div{padding:0!important}
+html body .student-rail .stat-mo .mo-r>.stat.s2{background:#fff!important;border-color:#E4E6EA!important}
