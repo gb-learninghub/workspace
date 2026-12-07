@@ -1201,3 +1201,7 @@ html body .student-history-row.hr-head{border-color:transparent!important;backgr
 html body .student-history-row.hr-head>*,html body .student-history-row.hr-head .tag{font-size:.75rem!important;font-weight:600!important;color:#6B7280!important;background:transparent!important}
 html body .student-history-row.hr-head .tag{padding-top:0;padding-bottom:0}
 .hh-ic{display:inline-block;width:14px;height:14px;flex:none}
+/* Lịch sử buổi học: chỉ vùng dữ liệu cuộn, hàng tiêu đề đứng yên */
+html body .student-history-list{max-height:560px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+html body .student-history-row.hr-head{position:sticky;top:0;z-index:2;background:#fff!important;padding-top:4px!important;padding-bottom:6px!important}
+html body .student-history-row.hr-head .tag{background:transparent!important}
