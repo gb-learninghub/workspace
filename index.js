@@ -203,7 +203,7 @@
       function drawClassView(list, dates, keys, todayKey) {
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
-          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.length ? ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('') : '<span class="s-none">Tuần này chưa có buổi</span>'}</div></div>`;
+          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
         }).join('') || '<div class="p-6 text-center text-slate-400 text-sm">Không có lớp phù hợp.</div>';
         const fb = keys.map((k, i) => {
           const f = freeTimes(k, i), b = parseRanges(st.blocked[i]);
@@ -240,6 +240,7 @@
         const vt = e.target.closest('[data-dvt]'); if (vt) { st.dvShow[vt.dataset.dvt] = !st.dvShow[vt.dataset.dvt]; return drawDayView(...st.svArgs); }
         const dt = e.target.closest('[data-svday]'); if (dt) { st.selDay = Number(dt.dataset.svday); return render(); }
         const pc = e.target.closest('[data-pc]'); if (pc && matchMedia('(max-width:640px)').matches) return openClass(pc.dataset.pc);
+        const as = e.target.closest('[data-addsess]'); if (as) { const cid = Number(as.dataset.addsess), ks = weekDates(st.week).map(ymd), last = st.sessions.filter(x => x.class_id === cid).map(x => x.session_date).sort().pop(), i = last ? ks.indexOf(last) : -1; return openSession(null, cid, ks[Math.min(i + 1, 6)]); }
         const ec = e.target.closest('[data-edit-class]'); if (ec) return openClass(ec.dataset.editClass);
         const rb = e.target.closest('[data-roster]'); if (rb) return openRoster(rb.dataset.roster);
         const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
@@ -609,7 +610,8 @@
         $('day-tabs').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { st.selDay = Number(b.dataset.day); render(); } });
         $('grid-body').addEventListener('click', e => {
           const pc = e.target.closest('[data-pc]'); if (pc && matchMedia('(max-width:640px)').matches) return openClass(pc.dataset.pc);
-          const ec = e.target.closest('[data-edit-class]'); if (ec) return openClass(ec.dataset.editClass);
+          const as = e.target.closest('[data-addsess]'); if (as) { const cid = Number(as.dataset.addsess), ks = weekDates(st.week).map(ymd), last = st.sessions.filter(x => x.class_id === cid).map(x => x.session_date).sort().pop(), i = last ? ks.indexOf(last) : -1; return openSession(null, cid, ks[Math.min(i + 1, 6)]); }
+        const ec = e.target.closest('[data-edit-class]'); if (ec) return openClass(ec.dataset.editClass);
           const rb = e.target.closest('[data-roster]'); if (rb) return openRoster(rb.dataset.roster);
           const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
           const bl = e.target.closest('[data-blocked]'); if (bl) return openBlocked(Number(bl.dataset.blocked));
