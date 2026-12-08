@@ -100,6 +100,9 @@ mark.v{background:none;color:inherit}
 .hrow .hl{font-size:16px;min-width:110px}
 .hslot{flex:1;min-width:220px;min-height:44px;border:1.5px dashed #9a9a9a;border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:var(--soft);cursor:pointer}
 .hslot.over{border-color:#111;background:var(--on)}
+.hslot.in{display:inline-flex;flex:none;min-width:0;max-width:100%;min-height:34px;padding:3px 10px;margin:2px 4px;vertical-align:middle;line-height:1.4}
+.hslot.in .hx{min-width:24px;height:24px;font-size:16px}
+.hrow.tx{align-items:flex-start;flex-wrap:nowrap}.htx{flex:1;min-width:0;font-size:16px;line-height:2.1}
 .hslot.fill{border-style:solid;border-color:#111;background:#fff}
 .hslot .hx{margin-left:auto;border:0;background:none;font-size:18px;min-width:30px;height:30px;color:var(--mut)}
 .hex{font-style:italic;margin:0 0 12px;font-size:16px}
@@ -819,6 +822,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 
   /* ---------- matching headings: one shared bank, drag or tap ---------- */
   function renderHead(g, w) {
+    var inl = /____/.test(g.items[0][1] || ""); /* câu có chỗ trống ____: ô thả nằm ngay trong câu */
     var box = h("div", { cls: "qi" }), pick = null, lockedAll = locked(g.items[0][0]);
     function place(n, val) {
       if (lockedAll || !val) return;
@@ -828,7 +832,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     function draw() {
       box.innerHTML = "";
       var used = {}; g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
-      var lg = h("div", { cls: "legend" }, h("b", { text: "List of headings" }));
+      var lg = h("div", { cls: "legend" }, h("b", { text: g.bankTitle || "List of headings" }));
       var bank = h("div", { cls: "bank" });
       g.bank.forEach(function (b) {
         var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
@@ -839,18 +843,23 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       lg.appendChild(bank); box.appendChild(lg);
       if (g.example) box.appendChild(h("div", { cls: "hex", text: "Example:  " + g.example[0] + "    Answer: " + g.example[1] }));
       g.items.forEach(function (it) {
-        var n = it[0], v = state.ans[n], row = h("div", { cls: "hrow" });
-        var slot = h("div", { cls: "hslot" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Heading for " + it[1] });
+        var n = it[0], v = state.ans[n], row = h("div", { cls: "hrow" + (inl ? " tx" : "") });
+        var slot = h("div", { cls: "hslot" + (inl ? " in" : "") + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Heading for " + it[1] });
         if (v) {
           var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
           slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
           if (!lockedAll) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; draw(); updateTiles(); } }));
-        } else slot.appendChild(h("span", { cls: "muted", text: "Drop a heading here" }));
+        } else slot.appendChild(h("span", { cls: "muted", text: g.dropText || "Drop a heading here" }));
         slot.addEventListener("dragover", function (e) { e.preventDefault(); slot.classList.add("over"); });
         slot.addEventListener("dragleave", function () { slot.classList.remove("over"); });
         slot.addEventListener("drop", function (e) { e.preventDefault(); slot.classList.remove("over"); place(n, e.dataTransfer.getData("text/plain")); });
         slot.addEventListener("click", function () { if (pick) place(n, pick); });
-        row.appendChild(numTile(n)); row.appendChild(h("span", { cls: "hl", text: it[1] })); row.appendChild(slot); box.appendChild(row);
+        if (inl) {
+          var parts = it[1].split("____"), line = h("div", { cls: "htx" });
+          line.appendChild(document.createTextNode(parts[0])); line.appendChild(slot); line.appendChild(document.createTextNode(parts[1] || ""));
+          row.appendChild(numTile(n)); row.appendChild(line);
+        } else { row.appendChild(numTile(n)); row.appendChild(h("span", { cls: "hl", text: it[1] })); row.appendChild(slot); }
+        box.appendChild(row);
       });
     }
     draw(); w.appendChild(box); return w;

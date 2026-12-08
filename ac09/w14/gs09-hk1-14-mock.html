@@ -45,6 +45,9 @@ mark.v{background:none;color:inherit}
 .lr{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:15px;padding:2px 0}
 @media (max-width:700px){#tiles .tg:not(.cur){display:none!important}#tiles .tg.cur{flex:1 1 auto!important}#tiles .tile{max-width:44px!important;height:34px!important;font-size:14px!important}}
 @media (min-width:701px){#tiles{flex-wrap:wrap!important;justify-content:center!important;row-gap:4px!important;gap:6px!important;padding:6px 8px!important}#tiles .tg{display:flex!important;flex:0 0 auto!important;padding:3px 2px!important;gap:1px!important}#tiles .tile{flex:0 0 auto!important;width:min(30px,calc((100vw - 190px)/40))!important;min-width:0!important;max-width:none!important;height:32px!important;font-size:min(13px,calc((100vw - 190px)/40*.55))!important;padding:0!important}#tiles .sbar{flex:1 1 100%!important;margin:0!important;padding:0!important;justify-content:flex-end;order:2}}
+.hwbank{position:sticky;top:-1px;z-index:2;background:#fff;border:1px solid #111;border-radius:12px;padding:10px 14px 2px;margin:0 0 18px}.hwbank .bank{margin:8px 0 8px}
+.bl.bslot{display:inline-block;min-width:96px;padding:0 10px;margin:0 2px;border:1.5px dashed #9a9a9a;border-radius:10px;background:var(--soft);cursor:pointer;line-height:1.5;text-align:center;white-space:nowrap}.bl.bslot.over,.bl.bslot.ready{border-color:#111;background:var(--on)}.bl.bslot.fill{border-style:solid;border-color:#111;background:#fff;font-weight:700}.bslot .hx{border:0;background:none;font-size:16px;color:var(--mut);padding:0 0 0 8px;cursor:pointer}
+@media (min-width:701px) and (max-width:900px){.hwbank{position:static}}
 .bl{border-radius:4px}.bl.cur{background:#f8efcf;font-weight:700}@media (max-width:700px){.bl{background:#eef0f3;padding:0 3px}.bl.cur{background:#f3e6bd}}
 #qnp{position:fixed;right:0;top:104px;bottom:64px;width:260px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);z-index:6}
 #qnp .qh{padding:12px 16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--line);flex:none}
@@ -324,6 +327,49 @@ body.np-open #tiles .tg{padding:3px 2px}
       box.appendChild(row);
     });
     if (TEACH && state.vocab) box.classList.add("vh"); else box.classList.remove("vh");
+    var wg = wordGroup(P);
+    if (wg) {
+      HW.pick = null;
+      [].forEach.call(box.querySelectorAll(".pt"), function (pt) { pt.innerHTML = pt.innerHTML.replace(/<b>\((\d+)\)<\/b> ______/g, '<span class="bl" data-b="$1">($1) ______</span>'); });
+      var bk = h("div", { cls: "hwbank" }); var first = box.querySelector(".para"); box.insertBefore(bk, first);
+      drawWords(wg);
+    }
+  }
+  /* ---------- word box: drop the words straight into the blanks of the passage ---------- */
+  var HW = { pick: null };
+  function wordGroup(P) { var r = null; (P.groups || []).forEach(function (g) { if (g.kind === "head" && g.word) r = g; }); return r; }
+  function placeWord(g, n, val) {
+    if (!val || locked(g.items[0][0])) return;
+    g.items.forEach(function (it) { if (state.ans[it[0]] === val) delete state.ans[it[0]]; });
+    state.ans[n] = val; HW.pick = null; drawWords(g); updateTiles();
+  }
+  function drawWords(g) {
+    var box = $("#passage"), bk = box.querySelector(".hwbank"); if (!bk) return;
+    var lockedAll = locked(g.items[0][0]), used = {};
+    g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
+    bk.innerHTML = ""; bk.appendChild(h("b", { text: "Words in the box" }));
+    var bank = h("div", { cls: "bank" });
+    g.bank.forEach(function (b) {
+      var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (HW.pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }));
+      c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", b[0]); });
+      c.addEventListener("click", function () { if (lockedAll) return; HW.pick = HW.pick === b[0] ? null : b[0]; drawWords(g); });
+      bank.appendChild(c);
+    });
+    bk.appendChild(bank);
+    [].forEach.call(box.querySelectorAll(".bl"), function (sp) {
+      var n = parseInt(sp.getAttribute("data-b"), 10), v = state.ans[n];
+      sp.className = "bl bslot" + (v ? " fill" : "") + (HW.pick && !lockedAll ? " ready" : ""); sp.innerHTML = "";
+      sp.setAttribute("role", "button"); sp.setAttribute("tabindex", "0"); sp.setAttribute("aria-label", "Blank " + n);
+      sp.appendChild(h("b", { text: "(" + n + ")" })); sp.appendChild(document.createTextNode(" "));
+      if (v) {
+        sp.appendChild(h("span", { text: v }));
+        if (!lockedAll) sp.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; drawWords(g); updateTiles(); } }));
+      } else sp.appendChild(document.createTextNode("______"));
+      sp.ondragover = function (e) { e.preventDefault(); sp.classList.add("over"); };
+      sp.ondragleave = function () { sp.classList.remove("over"); };
+      sp.ondrop = function (e) { e.preventDefault(); sp.classList.remove("over"); placeWord(g, n, e.dataTransfer.getData("text/plain")); };
+      sp.onclick = function () { if (HW.pick) placeWord(g, n, HW.pick); };
+    });
   }
 
   /* ---------- questions ---------- */
@@ -514,11 +560,15 @@ body.np-open #tiles .tg{padding:3px 2px}
     var pr = ps.getBoundingClientRect(), er = e.getBoundingClientRect(), vis = Math.min(qs.getBoundingClientRect().top, pr.bottom) - pr.top;
     ps.scrollTop += (er.top - pr.top) - Math.max(24, (vis - er.height) / 2);
   }
-  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#passage .bl"); if (!b || !isMob()) return; var n = parseInt(b.getAttribute("data-b"), 10); if (QMAP[n]) go(n); });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#passage .bl"); if (!b || b.classList.contains("bslot") || !isMob()) return; var n = parseInt(b.getAttribute("data-b"), 10); if (QMAP[n]) go(n); });
   function setView(v) { if (v === "q") closePop(); $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
   function go(n) {
     var m = QMAP[n];
     if (isMob() && !D.passages[m.pi].nop && m.g.kind === "mcq") { if (POP.n === n && $("#qs").classList.contains("single") && !(typeof ordMode === "function" && ordMode())) { closePop(); return; } if (m.pi !== state.p) { state.p = m.pi; paint(); } setView("p"); POP.n = n; renderQuestions(); return; }
+    if (m.g.kind === "head" && m.g.word) {
+      if (m.pi !== state.p) { state.p = m.pi; paint(); } setView("p");
+      var bs = document.querySelector('#passage .bl[data-b="' + n + '"]'); if (bs) bs.scrollIntoView({ block: "center", behavior: "smooth" }); return;
+    }
     setView("q");
     if (m.pi !== state.p) { state.p = m.pi; paint(); }
     var id = m.g.kind === "multi" ? m.g.firstq : n, e = document.getElementById("q" + id);
@@ -737,6 +787,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   /* ---------- matching headings: one shared bank, drag or tap ---------- */
   function renderHead(g, w) {
+    if (g.word) { w.appendChild(h("p", { cls: "gv", text: "Kéo từ trong khung vào chỗ trống ngay trong đoạn văn (hoặc chạm một từ rồi chạm chỗ trống). Trên điện thoại: mở tab Passage." })); return w; }
     var box = h("div", { cls: "qi" }), pick = null, lockedAll = locked(g.items[0][0]);
     function place(n, val) {
       if (lockedAll || !val) return;
