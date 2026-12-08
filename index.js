@@ -210,8 +210,9 @@
       }
       function drawClassView(list, dates, keys, todayKey) {
         const live = st.sessions.filter(x => !['cancel', 'holiday', 'cancel_free'].includes(x.status) && toMin(x.start_time) != null && toMin(x.end_time) != null && (st.classes.find(c => c.id === x.class_id) || {}).is_active);
-        const grp = id => { const c = st.classes.find(x => x.id === id) || {}; return c.group_code ? 'g:' + c.group_code : 'c:' + id; };
-        st.clash = new Set(); live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (grp(a.class_id) !== grp(b.class_id) && a.session_date === b.session_date && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); } } });
+        let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (e) {}
+        st.clash = new Set(); st.clashWith = {};
+        live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (a.session_date === b.session_date && !keep.includes(Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id)) && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); (st.clashWith[a.id] = st.clashWith[a.id] || []).push(b); (st.clashWith[b.id] = st.clashWith[b.id] || []).push(a); } } });
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
           return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
@@ -254,7 +255,7 @@
         const as = e.target.closest('[data-addsess]'); if (as) { const cid = Number(as.dataset.addsess), ks = weekDates(st.week).map(ymd), last = st.sessions.filter(x => x.class_id === cid).map(x => x.session_date).sort().pop(), i = last ? ks.indexOf(last) : -1; return openSession(null, cid, ks[Math.min(i + 1, 6)]); }
         const ec = e.target.closest('[data-edit-class]'); if (ec) return openClass(ec.dataset.editClass);
         const rb = e.target.closest('[data-roster]'); if (rb) return openRoster(rb.dataset.roster);
-        const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
+        const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && st.clash && st.clash.has(ss.id)) return openClash(ch, ss); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
         const bl = e.target.closest('[data-blocked]'); if (bl) return openBlocked(Number(bl.dataset.blocked));
         const db = e.target.closest('.dv-body'); if (db && !e.target.closest('.dv-b')) { const r = db.getBoundingClientRect(); return openSessionAt(db.dataset.dayDate, Number(db.dataset.a) + (e.clientY - r.top) / Number(db.dataset.h) * 60 - 30); }
       }
@@ -435,6 +436,28 @@
           const res = await st.c.from('sessions').update({ status: q, updated_at: new Date().toISOString() }).eq('id', s.id);
           if (res.error) { LMS.toast(LMS.friendlyError(res.error)); return; }
           await refresh('Đã chuyển sang: ' + STATUS_TXT[q] + '.');
+        });
+      }
+      function openClash(chip, s) {
+        const cur = document.getElementById('qs-menu'), same = cur && cur.dataset.sid === String(s.id);
+        document.querySelectorAll('.qs-menu.out').forEach(x => x.remove());
+        closeQs(); if (same) return;
+        if (lockedClass(s.class_id)) { LMS.toast(LOCK_MSG); return; }
+        const others = st.clashWith[s.id] || [];
+        const m = document.createElement('div'); m.id = 'qs-menu'; m.className = 'qs-menu'; m.dataset.sid = s.id; m.setAttribute('role', 'menu');
+        m.innerHTML = `<div style="padding:6px 12px;font-size:13px;max-width:240px">Trùng lịch với ${others.map(o => esc(classLabel(o.class_id)) + ' ' + t5(o.start_time) + '-' + t5(o.end_time)).join(', ')}</div><hr><button type="button" data-q="keep">Giữ lịch</button><button type="button" data-q="edit">Đổi lịch</button>`;
+        document.body.appendChild(m);
+        const r = chip.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+        m.style.top = (r.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+        m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+        m.addEventListener('click', e => {
+          const b = e.target.closest('[data-q]'); if (!b) return;
+          closeQs();
+          if (b.dataset.q === 'edit') return openSession(s.id);
+          let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (x) {}
+          others.forEach(o => { const k = Math.min(s.id, o.id) + '-' + Math.max(s.id, o.id); if (!keep.includes(k)) keep.push(k); });
+          try { localStorage.setItem('gb.clashKeep', JSON.stringify(keep)); } catch (x) {}
+          render();
         });
       }
       document.addEventListener('click', e => { if (!e.target.closest('#qs-menu') && !e.target.closest('[data-sid]')) closeQs(); });
@@ -627,7 +650,7 @@
           const as = e.target.closest('[data-addsess]'); if (as) { const cid = Number(as.dataset.addsess), ks = weekDates(st.week).map(ymd), last = st.sessions.filter(x => x.class_id === cid).map(x => x.session_date).sort().pop(), i = last ? ks.indexOf(last) : -1; return openSession(null, cid, ks[Math.min(i + 1, 6)]); }
         const ec = e.target.closest('[data-edit-class]'); if (ec) return openClass(ec.dataset.editClass);
           const rb = e.target.closest('[data-roster]'); if (rb) return openRoster(rb.dataset.roster);
-          const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
+          const ch = e.target.closest('[data-sid]'); if (ch) { const ss = st.sessions.find(x => x.id === Number(ch.dataset.sid)); if (ss && st.clash && st.clash.has(ss.id)) return openClash(ch, ss); if (ss && ss.session_date <= ymd(new Date())) return openQs(ch, ss); return openSession(ch.dataset.sid); }
           const bl = e.target.closest('[data-blocked]'); if (bl) return openBlocked(Number(bl.dataset.blocked));
           const td = e.target.closest('td.day'); if (td) openSession(null, td.dataset.class, td.dataset.date);
         });
