@@ -883,12 +883,22 @@ body.np-open #tiles .tg{padding:3px 2px}
       var list = (H[i] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
       var ul = (P.paras && P.paras[i] && P.paras[i][2]) || [];
       if (!list.length && !ul.length) return;
-      var t = pt.textContent, cuts = [0, t.length];
+      var t = pt.textContent, cuts = [0, t.length], fm = { b: [], i: [] };
+      (function () { /* giữ chữ đậm/nghiêng gốc: đọc vị trí từ văn bản nguồn */
+        var raw = (P.paras[i] && P.paras[i][1]) || "", pos = 0, open = {}, m, re = /<(\/?)(b|i)>|[^<]+|</g;
+        while ((m = re.exec(raw))) {
+          if (m[2]) { if (m[1]) { if (open[m[2]] != null) fm[m[2]].push([open[m[2]], pos]); open[m[2]] = null; } else open[m[2]] = pos; }
+          else pos += m[0].length;
+        }
+        fm.b.concat(fm.i).forEach(function (r) { cuts.push(r[0], r[1]); });
+      })();
       list.concat(ul).forEach(function (r) { cuts.push(r[0], r[1]); });
       cuts = cuts.filter(function (x, k, a) { return x >= 0 && x <= t.length && a.indexOf(x) === k; }).sort(function (a, b) { return a - b; });
       var html = "";
       for (var k = 0; k < cuts.length - 1; k++) {
         var s = cuts[k], e = cuts[k + 1], seg = esc(t.slice(s, e));
+        if (fm.b.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<b>" + seg + "</b>";
+        if (fm.i.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<i>" + seg + "</i>";
         if (ul.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<u>" + seg + "</u>";
         if (list.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = '<mark class="hl">' + seg + "</mark>";
         html += seg;
