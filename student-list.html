@@ -167,6 +167,15 @@
       const classOf = s => state.classes.find(c => c.id === s.class_id);
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
       const find = id => state.students.find(s => s.id === Number(id));
+      /* Lần vào trang học viên gần nhất (giờ máy), và số ngày có vào trong 7 ngày */
+      function visitLine(s) {
+        const v = (state.visits || {})[s.id];
+        if (!v || !v.last_at) return '<div class="text-xs text-slate-400 mt-0.5">Chưa vào trang học viên</div>';
+        const d = new Date(v.last_at), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+        const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+        return `<div class="text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="Số ngày có vào trang trong 7 ngày qua">Vào trang: ${when} · ${Number(v.days7 || 0)}/7 ngày</div>`;
+      }
       const icons = () => { if (window.lucide) lucide.createIcons(); };
 
       function setMsg(t) { $('form-msg').textContent = t || ''; }
@@ -188,6 +197,7 @@
         state.classes = (c.data || []).slice().sort((a, b) => natural(a.class_code, b.class_code));
         state.tuitionRules = tr.data && tr.data.value && typeof tr.data.value === 'object' ? tr.data.value : {};
         state.students = (s.data || []).map(r => Object.assign({}, r, { monthly_tuition: Number(r.monthly_tuition || 0) }));
+        try { const v = await state.client.rpc('teacher_portal_last'); state.visits = {}; (v.data || []).forEach(x => { state.visits[x.student_id] = x; }); } catch (_) { state.visits = {}; }
         await loadParents();
       }
 
@@ -291,7 +301,7 @@
               <a href="student.html#${encodeURIComponent(s.student_code)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(s.student_name)}</a>${hasParent(s.id) ? ' <a href="parent-list.html" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}
               <div class="code-chip mt-0.5"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-              </div>
+              </div>${visitLine(s)}
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
