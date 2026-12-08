@@ -494,7 +494,10 @@
 
     /* Ghi lượt vào trang (âm thầm, học viên không thấy). Giáo viên mở trang học viên thì không ghi. */
     let visitLogged = '';
+    /* Link "Xem bài làm" trong tin Telegram có ?tv=1: giáo viên mở từ Telegram, cả phiên này không ghi lượt vào */
+    try { if (/[?&]tv=1\b/.test(location.search)) { sessionStorage.setItem('gb_tv', '1'); history.replaceState(null, '', location.pathname + location.hash); } } catch (_) { }
     function logVisit(code) {
+      try { if (sessionStorage.getItem('gb_tv') === '1') return; } catch (_) { }
       if (!code || visitLogged === code) return; visitLogged = code;
       const ua = navigator.userAgent || '', touch = (navigator.maxTouchPoints || 0) > 1;
       const dev = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Điện thoại Android' : 'Máy tính bảng Android') : /Windows/.test(ua) ? 'Máy tính Windows' : /Macintosh/.test(ua) ? 'Máy Mac' : 'Thiết bị khác';
