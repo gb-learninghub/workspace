@@ -434,7 +434,7 @@
 
       async function copyLink(id) {
         const s = find(id); if (!s) return;
-        const url = new URL('student.html#' + encodeURIComponent(s.student_code), location.href).href;
+        const url = new URL('student.html?s=' + encodeURIComponent(s.student_code), location.href).href;
         try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link của ' + s.student_name); }
         catch (e) { LMS.toast('Không sao chép được. Link: ' + url); }
       }

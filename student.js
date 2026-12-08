@@ -495,7 +495,7 @@
     /* Ghi lượt vào trang (âm thầm, học viên không thấy). Giáo viên mở trang học viên thì không ghi. */
     let visitLogged = '';
     /* Link "Xem bài làm" trong tin Telegram có ?tv=1: giáo viên mở từ Telegram, cả phiên này không ghi lượt vào */
-    try { if (/[?&]tv=1\b/.test(location.search)) { sessionStorage.setItem('gb_tv', '1'); history.replaceState(null, '', location.pathname + location.hash); } } catch (_) { }
+    try { if (/[?&]tv=1\b/.test(location.search)) { sessionStorage.setItem('gb_tv', '1'); const u = new URL(location.href); u.searchParams.delete('tv'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (_) { }
     function logVisit(code) {
       try { if (sessionStorage.getItem('gb_tv') === '1') return; } catch (_) { }
       if (!code || visitLogged === code) return; visitLogged = code;
@@ -507,6 +507,8 @@
     /* ---------- Điều hướng bằng # ---------- */
     async function route() {
       const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+      /* Link gửi qua Zalo dạng student.html?s=mã (Zalo có thể bỏ qua phần sau #). Không có #mã thì lấy mã từ ?s=. */
+      if (!(parts[0] || '').trim()) parts[0] = (new URLSearchParams(location.search).get('s') || '').trim();
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
       if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
