@@ -329,6 +329,11 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   /* ---------- questions ---------- */
   function numTile(n) { return h("span", { cls: "qn", id: "q" + n, text: String(n) }); }
+  function rev(n) { var it = !TEACH && state.res && (state.res.items || []).filter(function (x) { return x.id === "q" + n; })[0]; return it && it.answer != null ? it : null; }
+  function revBox(n, R) {
+    var a = Array.isArray(R.answer) ? R.answer[0] : R.answer, given = qValue(n), ok = R.correct === true;
+    return h("div", { cls: "ex " + (ok ? "ok" : "bad") }, h("b", { text: (ok ? "Đúng. " : given === "" ? "Chưa trả lời. " : "Chưa đúng. ") + "Đáp án: " + a + ". " }), h("span", { text: R.explanation || "" }));
+  }
   function expl(text, ok) { return h("div", { cls: "ex " + (ok ? "ok" : "bad") }, h("b", { text: ok ? "Correct. " : "Not quite. " }), h("span", { text: text })); }
 
   function chips(it, opts, kind, rerender) {
@@ -395,10 +400,12 @@ body.np-open #tiles .tg{padding:3px 2px}
               onclick: pick, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } } },
               h("b", { text: o[0] }), h("span", o[1].indexOf("<u>") >= 0 ? { html: o[1] } : { text: o[1] }));
             if (TEACH && state.chk[n]) { if (o[0] === it[3]) b.classList.add("right"); else if (state.ans[n] === o[0]) b.classList.add("wrong"); }
+            var RV = rev(n); if (RV) { var ra = Array.isArray(RV.answer) ? RV.answer : [RV.answer]; if (ra.indexOf(o[0]) > -1) b.classList.add("right"); else if (state.ans[n] === o[0]) b.classList.add("wrong"); }
             col.appendChild(b);
           });
           slot.appendChild(col);
           if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[3] + ". " + it[4], correctOf(n)));
+          if (rev(n)) slot.appendChild(revBox(n, rev(n)));
         }
       }
       draw(); itemsBox.appendChild(slot);
@@ -603,7 +610,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var x = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; });
     if (x && !state.open.length) {
       state.res = x.latest; lockAll();
-      if (!MOCK) (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
+      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
     }
     state.used = d.t || 0; state.started = !!d.s; if (window.GBTrack) GBTrack.load(d.trk);
     state.p = 0; state.saved = sig(); state.loading = false; if (MOCK) mockLoaded();
@@ -632,7 +639,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], c = 0, tot = P.range[1] - P.range[0] + 1;
       if (isSubmitted()) for (var n = P.range[0]; n <= P.range[1]; n++) if (state.byId["q" + n] === true) c++;
-      var sc = isSubmitted() && !MOCK ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
+      var sc = isSubmitted() ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
     });
   }
   function packAll() { var pa = partAnswers(); if (MOCK && window.GBTrack) { var pk = GBTrack.pack(pa); return { a: pk.answers, s: pk.seconds }; } return { a: pa, s: null }; }
@@ -648,7 +655,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var pk = packAll(); rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: pk.a, p_duration_seconds: pk.s })
       .then(function (j) {
         wait.remove(); lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
-        if (!MOCK) j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
+        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = [];
         saveNow(false); paint(); tabMarks(); if (MOCK) { state.done = true; state.total = { score: j.score, total: j.total }; state.running = false; paintTimer(); showMockResult(); } else showResult(j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
@@ -1040,6 +1047,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var pk = packAll(); rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: pk.a, p_duration_seconds: pk.s })
       .then(function (j) {
         wait.remove(); state.busy = false; lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        (j.items || []).forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = []; state.done = true; state.total = { score: j.score, total: j.total };
         saveNow(false); paint(); tabMarks(); showMockResult();
       }).catch(function (e) { state.busy = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm đã được lưu. Hãy thử lại.", [{ t: "OK", f: autoSubmit }]); });
@@ -1057,7 +1065,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
     items.push(li(T("Bài làm được lưu tự động.")));
     items.push(li(T("Làm xong, bấm nút Submit test ở cuối khung câu hỏi để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
-    items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
+    items.push(li(T("Nộp xong sẽ hiện điểm, đáp án và giải thích từng câu để bạn tự xem lại.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
     var ins = h("ul", { cls: "intro" }, li(T("Làm cả 50 câu.")), li(T("Đề gồm 4 phần: Vocabulary (1–10), Grammar (11–20), Reading (21–35) và Writing (36–50).")), li(T("Tổng thời gian làm bài là 60 phút. Không tra từ vựng. Khung Student's note bên phải có một ô cho mỗi câu.")));
     var wrap = h("div", null, h("p", { text: "Hướng dẫn làm bài" }), ins, h("p", { text: "Lưu ý khi làm bài" }), ul);
@@ -1068,8 +1076,8 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   function showMockResult() {
     var body = h("div", null, h("p", { cls: "score", text: state.total.score + " / " + state.total.total }),
-      h("p", { cls: "muted", text: "Đáp án đúng sai sẽ mở sau hạn làm bài." }));
-    modal("Kết quả bài thi thử", body, [{ t: "Đóng" }]);
+      h("p", { cls: "muted", text: "Số câu xanh là đúng, đỏ là sai. Mỗi câu có đáp án và giải thích ngay bên dưới. Bấm số câu để nhảy tới câu đó." }));
+    modal("Kết quả bài thi thử", body, [{ t: "Xem đáp án" }]);
   }
 
   /* ---------- boot ---------- */
