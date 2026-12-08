@@ -209,13 +209,6 @@
         if (v === 'c') drawClassView(list, dates, keys, todayKey); else if (v === 'd') drawDayView(list, dates, keys, todayKey);
       }
       function drawClassView(list, dates, keys, todayKey) {
-        const live = st.sessions.filter(x => !['cancel', 'holiday', 'cancel_free'].includes(x.status) && toMin(x.start_time) != null && toMin(x.end_time) != null && (st.classes.find(c => c.id === x.class_id) || {}).is_active);
-        let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (e) {}
-        st.clash = new Set(); st.clashWith = {};
-        live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (a.session_date === b.session_date && !keep.includes(Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id)) && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); (st.clashWith[a.id] = st.clashWith[a.id] || []).push(b); (st.clashWith[b.id] = st.clashWith[b.id] || []).push(a); } } });
-        st.busyWith = {};
-        live.forEach(x => { const di = keys.indexOf(x.session_date); if (di < 0) return; const r = { s: toMin(x.start_time), e: toMin(x.end_time) };
-          parseRanges(st.blocked[di]).forEach(b => { const k = 'b' + x.id + '-' + b.s + '-' + b.e; if (overlap(r, b) && !(b.s <= 7 * 60 && b.e >= 22 * 60) && !keep.includes(k)) { st.clash.add(x.id); (st.busyWith[x.id] = st.busyWith[x.id] || []).push({ k, txt: 'lịch bận ' + fmt(b.s) + '-' + fmt(b.e) }); } }); });
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
           return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
@@ -263,8 +256,18 @@
         const db = e.target.closest('.dv-body'); if (db && !e.target.closest('.dv-b')) { const r = db.getBoundingClientRect(); return openSessionAt(db.dataset.dayDate, Number(db.dataset.a) + (e.clientY - r.top) / Number(db.dataset.h) * 60 - 30); }
       }
 
+      function computeClash(keys) {
+        const live = st.sessions.filter(x => !['cancel', 'holiday', 'cancel_free'].includes(x.status) && toMin(x.start_time) != null && toMin(x.end_time) != null && (st.classes.find(c => c.id === x.class_id) || {}).is_active);
+        let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (e) {}
+        st.clash = new Set(); st.clashWith = {};
+        live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (a.session_date === b.session_date && !keep.includes(Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id)) && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); (st.clashWith[a.id] = st.clashWith[a.id] || []).push(b); (st.clashWith[b.id] = st.clashWith[b.id] || []).push(a); } } });
+        st.busyWith = {};
+        live.forEach(x => { const di = keys.indexOf(x.session_date); if (di < 0) return; const r = { s: toMin(x.start_time), e: toMin(x.end_time) };
+          parseRanges(st.blocked[di]).forEach(b => { const k = 'b' + x.id + '-' + b.s + '-' + b.e; if (overlap(r, b) && !(b.s <= 7 * 60 && b.e >= 22 * 60) && !keep.includes(k)) { st.clash.add(x.id); (st.busyWith[x.id] = st.busyWith[x.id] || []).push({ k, txt: 'lịch bận ' + fmt(b.s) + '-' + fmt(b.e) }); } }); });
+      }
       function render() {
         const dates = weekDates(st.week), keys = dates.map(ymd), todayKey = ymd(new Date());
+        computeClash(keys);
         $('week-label').textContent = 'Tuần ' + pad(st.week);
         $('current-week-number').textContent = pad(st.week);
         $('week-range').textContent = `${pad(dates[0].getDate())}.${pad(dates[0].getMonth() + 1)}.${dates[0].getFullYear()} – ${pad(dates[6].getDate())}.${pad(dates[6].getMonth() + 1)}.${dates[6].getFullYear()}`;
