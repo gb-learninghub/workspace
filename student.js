@@ -492,6 +492,15 @@
       rs.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    /* Ghi lượt vào trang (âm thầm, học viên không thấy). Giáo viên mở trang học viên thì không ghi. */
+    let visitLogged = '';
+    function logVisit(code) {
+      if (!code || visitLogged === code) return; visitLogged = code;
+      const ua = navigator.userAgent || '', touch = (navigator.maxTouchPoints || 0) > 1;
+      const dev = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Điện thoại Android' : 'Máy tính bảng Android') : /Windows/.test(ua) ? 'Máy tính Windows' : /Macintosh/.test(ua) ? 'Máy Mac' : 'Thiết bị khác';
+      (LMS.isTeacherNow ? LMS.isTeacherNow() : Promise.resolve(false)).then(t => { if (!t) return S.c.rpc('log_portal_visit', { p_student_code: code, p_device: dev }); }).catch(() => {});
+    }
+
     /* ---------- Điều hướng bằng # ---------- */
     async function route() {
       const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
@@ -507,7 +516,7 @@
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải bài...</div>';
           const r = await S.c.rpc('student_assignment', { p_student_code: myCode, p_assignment_code: parts[1] });
           if (stale()) return;
-          if (r.error) throw r.error; S.a = r.data; renderAssignment();
+          if (r.error) throw r.error; S.a = r.data; renderAssignment(); logVisit(myCode);
         } else {
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải...</div>';
           const r = await S.c.rpc('student_portal', { p_student_code: myCode });
@@ -520,7 +529,7 @@
           await new Promise(res => setTimeout(res, 500));
           if (stale()) return;
           S.data = data;
-          renderHome();
+          renderHome(); logVisit(myCode);
         }
       } catch (e) { if (!stale()) showError(errText(e)); }
       window.scrollTo(0, 0);
