@@ -213,6 +213,9 @@
         let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (e) {}
         st.clash = new Set(); st.clashWith = {};
         live.forEach((a, i) => { for (let j = i + 1; j < live.length; j++) { const b = live[j]; if (a.session_date === b.session_date && !keep.includes(Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id)) && overlap({ s: toMin(a.start_time), e: toMin(a.end_time) }, { s: toMin(b.start_time), e: toMin(b.end_time) })) { st.clash.add(a.id); st.clash.add(b.id); (st.clashWith[a.id] = st.clashWith[a.id] || []).push(b); (st.clashWith[b.id] = st.clashWith[b.id] || []).push(a); } } });
+        st.busyWith = {};
+        live.forEach(x => { const di = keys.indexOf(x.session_date); if (di < 0) return; const r = { s: toMin(x.start_time), e: toMin(x.end_time) };
+          parseRanges(st.blocked[di]).forEach(b => { const k = 'b' + x.id + '-' + b.s + '-' + b.e; if (overlap(r, b) && !(b.s <= 7 * 60 && b.e >= 22 * 60) && !keep.includes(k)) { st.clash.add(x.id); (st.busyWith[x.id] = st.busyWith[x.id] || []).push({ k, txt: 'lịch bận ' + fmt(b.s) + '-' + fmt(b.e) }); } }); });
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
           return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
@@ -443,9 +446,9 @@
         document.querySelectorAll('.qs-menu.out').forEach(x => x.remove());
         closeQs(); if (same) return;
         if (lockedClass(s.class_id)) { LMS.toast(LOCK_MSG); return; }
-        const others = st.clashWith[s.id] || [];
+        const others = st.clashWith[s.id] || [], busy = (st.busyWith || {})[s.id] || [];
         const m = document.createElement('div'); m.id = 'qs-menu'; m.className = 'qs-menu'; m.dataset.sid = s.id; m.setAttribute('role', 'menu');
-        m.innerHTML = `<div style="padding:6px 12px;font-size:13px;max-width:240px">Trùng lịch với ${others.map(o => esc(classLabel(o.class_id)) + ' ' + t5(o.start_time) + '-' + t5(o.end_time)).join(', ')}</div><hr><button type="button" data-q="keep">Giữ lịch</button><button type="button" data-q="edit">Đổi lịch</button>`;
+        m.innerHTML = `<div style="padding:6px 12px;font-size:13px;max-width:240px">Trùng lịch với ${others.map(o => esc(classLabel(o.class_id)) + ' ' + t5(o.start_time) + '-' + t5(o.end_time)).concat(busy.map(b => b.txt)).join(', ')}</div><hr><button type="button" data-q="keep">Giữ lịch</button><button type="button" data-q="edit">Đổi lịch</button>`;
         document.body.appendChild(m);
         const r = chip.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
         m.style.top = (r.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -456,6 +459,7 @@
           if (b.dataset.q === 'edit') return openSession(s.id);
           let keep = []; try { keep = JSON.parse(localStorage.getItem('gb.clashKeep') || '[]'); } catch (x) {}
           others.forEach(o => { const k = Math.min(s.id, o.id) + '-' + Math.max(s.id, o.id); if (!keep.includes(k)) keep.push(k); });
+          busy.forEach(b => { if (!keep.includes(b.k)) keep.push(b.k); });
           try { localStorage.setItem('gb.clashKeep', JSON.stringify(keep)); } catch (x) {}
           render();
         });
