@@ -114,6 +114,22 @@
       } else {
         body = `<div class="gr-grid">${inp('gr-score', 'Số câu đúng', g.score != null ? g.score : (first ? first.score : ''), 'step="1" min="0"')}${inp('gr-total', 'Tổng số câu', g.total, 'step="1" min="0"')}</div>`;
       }
+      /* Cách làm bài (mock-track.js): chỉ để giáo viên xem, học viên không thấy */
+      if (skill !== 'writing' && window.GBTrack) {
+        try {
+          const rt = await S.c.from('submissions').select('part,attempt_no,duration_seconds,trk:answers->trk').eq('student_id', stid).eq('assignment_id', aid).eq('counts_for_score', true);
+          const rows = (rt && rt.data) || [];
+          if (rows.length) {
+            const q = {}, ev = []; let secs = 0, tab = 0, away = 0, notes = 0, hl = 0, any = false;
+            rows.forEach(x => { secs += x.duration_seconds || 0; const t = x.trk; if (!t) return; any = true; Object.assign(q, t.q || {}); ev.push(...(t.ev || [])); tab = Math.max(tab, t.tab || 0); away = Math.max(away, t.away || 0); notes = Math.max(notes, t.notes || 0); hl = Math.max(hl, t.hl || 0); });
+            const v = window.GBTrack.review(any ? { q, ev, tab, away, notes, hl, secs } : null, secs);
+            const lab = { ok: 'Bình thường', watch: 'Cần xem', warn: 'Nghi ngờ', none: 'Chưa có số liệu' }[v.level] || '';
+            const fl = v.flags.length ? '<ul>' + v.flags.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+            const nums = v.mins == null ? '' : `<p>${v.mins} phút làm bài${v.avg != null ? ' · ' + v.avg + ' giây mỗi câu' : ''}${v.changes != null ? ' · đổi đáp án ' + v.changes + ' lần' : ''}${v.tabs != null ? ' · rời tab ' + v.tabs + ' lần' : ''}${v.notes != null ? ' · ' + v.notes + ' ghi chú' : ''}</p>`;
+            body += `<div class="gr-trk gr-trk-${v.level}"><b>Cách làm bài: ${lab}</b>${nums}${fl}</div>`;
+          }
+        } catch (e) { /* không có số liệu thì bỏ qua */ }
+      }
       body += `<label class="gr-f"><span>Nhận xét</span><textarea id="gr-fb" rows="4">${esc(g.feedback || '')}</textarea></label><div class="gr-act"><button type="button" class="btn-soft" id="gr-save">Lưu điểm</button></div>`;
       const old2 = document.getElementById('gm-modal'); if (old2) old2.remove();
       const m = document.createElement('div'); m.id = 'gm-modal';

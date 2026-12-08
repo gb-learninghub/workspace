@@ -223,3 +223,9 @@ body.student-dashboard-view .t-sub-row{grid-template-columns:minmax(0,1.2fr) min
 /* Sidebar giáo viên: chữ ngày chọn và hôm nay màu đen */
 html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.selected b,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.selected span,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today b,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today span,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.selected b,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.selected span,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today b,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today span{color:#1B1D22!important}
 html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today{box-shadow:inset 0 0 0 2px #e5c16b!important}
+
+.gr-trk{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f1f5f9;font-size:13px;color:#334155}
+.gr-trk p{margin:4px 0 0}
+.gr-trk ul{margin:4px 0 0;padding-left:18px}
+.gr-trk-watch{background:#fef9c3}
+.gr-trk-warn{background:#fee2e2}
