@@ -95,8 +95,25 @@
     /* Tổng điểm = lần nộp đầu tiên của từng part cộng lại */
     const sumFirst = rows => { const m = new Map(); rows.filter(r => r.score != null).forEach(r => { const k = r.part == null ? 0 : r.part, o = m.get(k); if (!o || (r.attempt_no || 1) < (o.attempt_no || 1)) m.set(k, r); }); return m.size ? [...m.values()].reduce((t, r) => t + Number(r.score), 0) : null; };
     async function tGrade(aid, stid) {
-      const xs = T.asg.find(x => x.assignment_id === aid), a = xs && xs.assignments, D = T.sub;
-      const st = D.students.find(z => z.id === stid), cls = D.classes.find(c => c.id === st.class_id) || {}, code = cls.class_code || '';
+      const xs = T.asg.find(x => x.assignment_id === aid);
+      let a = xs && xs.assignments, D = T.sub, st = D && D.students.find(z => z.id === stid), wk = T.monday || null;
+      /* Mở từ link Telegram (teacher.html#grade/<bài>/<học viên>): bài có thể không thuộc tuần đang xem, nên tự tải */
+      if (!a || !st) {
+        const [ra, rs, rb] = await Promise.all([
+          S.c.from('assignments').select('assignment_name,assignment_code,kind,page_path,skill').eq('id', aid).maybeSingle(),
+          S.c.from('students').select('id,student_name,student_code,class_id').eq('id', stid).maybeSingle(),
+          S.c.from('submissions').select('assignment_id,student_id,score,submitted_at,is_late,attempt_no,counts_for_score,part').eq('assignment_id', aid).eq('student_id', stid)
+        ]);
+        if (!ra.data || !rs.data) { LMS.toast('Không tìm thấy bài hoặc học viên.'); return; }
+        a = ra.data; st = rs.data;
+        const [rc, rw] = await Promise.all([
+          S.c.from('classes').select('id,class_code,class_name').eq('id', st.class_id).maybeSingle(),
+          S.c.from('assignment_classes').select('week_start').eq('assignment_id', aid).eq('class_id', st.class_id).order('week_start', { ascending: false }).limit(1)
+        ]);
+        D = { students: [st], subs: rb.data || [], writing: [], classes: rc.data ? [rc.data] : [] };
+        if (rw.data && rw.data[0]) wk = rw.data[0].week_start;
+      }
+      const cls = D.classes.find(c => c.id === st.class_id) || {}, code = cls.class_code || '';
       const nm = ((a.skill || '') + ' ' + (a.assignment_name || '')).toLowerCase();
       const prog = /^IE/i.test(code) ? 'ielts' : /^AC12/i.test(code) ? 'ac12' : /^TO/i.test(code) ? 'toeic' : 'gs';
       const skill = /writing/.test(nm) ? 'writing' : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
@@ -140,7 +157,7 @@
       if ($g('gr-conv')) $g('gr-conv').onclick = () => { const n = val('gr-score'); if (n == null) return; $g('gr-band').value = toBand(n, skill === 'reading' ? BAND_R : BAND_L); };
       ['gr-tr', 'gr-cc', 'gr-lr', 'gr-gra'].forEach(id => { if ($g(id)) $g(id).oninput = () => { const v = ['gr-tr', 'gr-cc', 'gr-lr', 'gr-gra'].map(val); if (v.every(x => x != null)) $g('gr-band').value = Math.round(v.reduce((p, q) => p + q, 0) / 4 * 2) / 2; }; });
       $g('gr-save').onclick = async () => {
-        const row = { student_id: stid, assignment_id: aid, week_start: (T.monday || null), skill: skill || null, source: 'manual', feedback: ($g('gr-fb').value || '').trim() || null, graded_at: new Date().toISOString() };
+        const row = { student_id: stid, assignment_id: aid, week_start: wk, skill: skill || null, source: 'manual', feedback: ($g('gr-fb').value || '').trim() || null, graded_at: new Date().toISOString() };
         if ($g('gr-score')) row.score = val('gr-score'); if ($g('gr-total')) row.total = val('gr-total'); if ($g('gr-band')) row.band = val('gr-band');
         if ($g('gr-tr')) row.criteria = { tr: val('gr-tr'), cc: val('gr-cc'), lr: val('gr-lr'), gra: val('gr-gra') };
         const r = await S.c.from('grades').upsert(row, { onConflict: 'student_id,assignment_id' });
@@ -450,8 +467,16 @@
       });
     }
 
-    function route() {
+    async function route() {
       const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+      if (parts[0] === 'grade') {
+        /* Link "Xem bài làm" trong tin Telegram: mở trang giáo viên rồi bật hộp chấm điểm của bài đó */
+        const aid = Number(parts[1]), stid = Number(parts[2]);
+        history.replaceState(null, '', location.pathname);
+        await renderTeacher('');
+        if (T.authed && aid && stid) { try { await tGrade(aid, stid); } catch (e) { LMS.toast(errText(e)); } }
+        return;
+      }
       return renderTeacher(parts[0] === 'teacher' ? parts[1] : parts[0]);
     }
     function boot() {
