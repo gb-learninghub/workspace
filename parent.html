@@ -26,6 +26,7 @@ h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
 .kids{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-bottom:4px;margin-bottom:14px}
 .kid{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
 .kid[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.kid-one{display:inline-flex;align-items:center;background:var(--dark);border-color:var(--dark);color:#fff;cursor:default}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column}}
 .col{display:contents}
@@ -240,7 +241,9 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     var h = '<div class="bar"><div class="in"><div class="logo">gb</div><h1>Cổng phụ huynh</h1></div></div>';
     if (!ch) { app.innerHTML = h + '<div class="wrap"><div class="msg"><b>Chưa có thông tin học sinh</b>Vui lòng liên hệ giáo viên.</div></div>'; return; }
     h += '<div class="wrap">';
-    if (kids.length > 1) h += '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>';
+    /* Một học sinh: vẫn hiện tên (không phải nút chọn); nhiều học sinh: hàng nút chọn */
+    if (kids.length === 1) h += '<div class="kids"><span class="kid kid-one">Học sinh: ' + esc(ch.name) + '</span></div>';
+    else h += '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>';
     h += '<div class="cols"><div class="col">' +
       '<div class="card"><h3 class="pill pl-att">Tổng quan chuyên cần</h3>' + attendanceHtml(ch) + '</div>' +
       '<div class="card"><div class="ph"><h3 class="pill pl-week">Lịch tuần này</h3><button type="button" class="pill pb" data-pop="hist" aria-haspopup="dialog">Lịch sử buổi học</button></div>' + weekHtml(ch) + '</div>' +
@@ -258,7 +261,7 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     Array.prototype.forEach.call(app.querySelectorAll('[data-att]'), function (b) { b.addEventListener('click', function () {
       var k = b.getAttribute('data-att'); openPop(ATT[k][0], ATT[k][1], attListHtml(ch, k));
     }); });
-    Array.prototype.forEach.call(app.querySelectorAll('.kid'), function (b) { b.addEventListener('click', function () { idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }); });
+    Array.prototype.forEach.call(app.querySelectorAll('button.kid'), function (b) { b.addEventListener('click', function () { idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }); });
   }
 
   window.addEventListener('hashchange', load);
