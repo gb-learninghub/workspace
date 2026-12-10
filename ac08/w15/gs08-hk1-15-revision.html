@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revision for the 1st term test – Grade 8</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+h2{font-size:20px;margin:0 0 6px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 12px;font-style:italic}
+ul.th{margin:0;padding-left:20px;font-size:15px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:9999px;background:#eef0f3;font-size:13px;font-weight:600;margin-right:8px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.opt b{margin-right:6px}
+.opt.sel{border-color:var(--pri);background:#eff6ff}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+.err u{position:relative}
+.err sub{font-size:12px;font-weight:700;color:var(--mut)}
+.pass{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.gap{display:inline-block;min-width:36px;border-bottom:2px solid var(--pri);text-align:center;font-weight:600;color:var(--pri)}
+input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
+.show .key{display:block}
+.ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
+.show .ex{display:block}
+.wc{font-size:13px;color:var(--mut);text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:#eef0f3;color:var(--ink)}
+#score{font-size:18px;font-weight:700}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
+</style></head>
+<body><div class="wrap">
+<h1>Revision for the 1st term test</h1>
+<p class="sub">Grade 8 · Global Success · Units 4–6</p>
+
+<div class="card">
+<h2>I. Nội dung ôn tập</h2>
+<ul class="th">
+<li><b>Vocabulary:</b> Ethnic groups of Viet Nam · Our customs and traditions · Lifestyles</li>
+<li><b>Grammar:</b> Yes/No and Wh-questions · Countable and uncountable nouns · many / much, a few / a little, a / an · Zero article · Future simple · First conditional</li>
+</ul></div>
+
+<div id="app"></div>
+</div>
+<div class="bar"><button class="btn btn-primary" id="chk">Kiểm tra</button><span id="score"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
+
+<script>
+(function(){
+var L="ABCD";
+function mc(stem,opts,ans){return{t:"mc",stem:stem,opts:opts,ans:ans}}
+var S=[
+{h:"Phonetics",d:"Chọn từ có phần gạch chân phát âm khác với các từ còn lại.",q:[
+mc("",["thi<u>n</u>","la<u>n</u>d","traditio<u>n</u>","thi<u>n</u>g"],3),
+mc("",["pi<u>n</u>k","tha<u>n</u>k","bri<u>n</u>g","lo<u>n</u>gevity"],3),
+mc("",["l<u>a</u>ntern","inv<u>a</u>der","n<u>a</u>tion","r<u>a</u>ce"],0),
+mc("",["<u>c</u>arrot","<u>c</u>ity","<u>c</u>ake","<u>c</u>lass"],1),
+mc("",["a<u>g</u>e","<u>g</u>ive","<u>g</u>arden","<u>g</u>uitar"],0)]},
+{h:"II. Multiple choice",d:"Chọn đáp án đúng nhất.",q:[
+mc("How ____ ethnic groups in Viet Nam do you know?",["much","often","many","tall"],2),
+mc("____ stilt houses stand on wood, bamboo, and ____?",["Do – leaf","Does – leaves","Does – leaf","Do – leaves"],3),
+mc("____ your grandmother like folk ____?",["Do – music","Do – musics","Does – music","Is – music"],2),
+mc("____ there 54 ethnic groups in Viet Nam?",["Are","Is","Do","Does"],0),
+mc("____ does it cost to visit this bamboo village?",["How many","How much","How often","How"],1),
+mc("A: ____ do you play tennis? &nbsp;B: For exercise.",["Why","When","How","What"],0),
+mc("____ picture do you prefer, this one or that one?",["Which","Where","Why","How"],0),
+mc("How many people were there at the family ____ last weekend?",["unit","united","union","reunion"],3),
+mc("My uncle works in ____ coffee plantation in Dak Lak.",["a","an","some","much"],0),
+mc("____ people in remote areas travel on foot.",["Much","Many","A","A little"],1),
+mc("Don’t wear ____ hat when you go into a temple or a pagoda.",["the","a","an","x"],1),
+mc("____ sugar is not good for your health.",["a","an","x","the"],2),
+mc("Thank you. That was ____ lovely gift.",["an","x","the","a"],3),
+mc("The Ok Om Bok festival takes place in ____ October.",["the","a","an","x"],3),
+mc("Ba: Will online learning improve our IT skills? &nbsp;Nam: ____",["Yes, it will.","Yes, it won’t.","Yes, it does.","Yes, it is."],0),
+mc("He will have sore eyes if he ____ too much time on the computer.",["spend","spends","spent","spending"],1),
+mc("Joe broke with ____ when he went to an art college.",["culture","habit","tradition","custom"],2),
+mc("If he (eat) ____ this cake, he (be) ____ sick.",["eats / is","eat / will be","eats / will be","eat / be"],2),
+mc("What (you/do) ____ if she refuses your invitation?",["will you do","do you do","are you do","did you do"],0),
+mc("If we meet at 9:00, we ____ plenty of time to talk.",["have","is having","will have","had"],2),
+mc("Linh and Quan have similar ____ about online learning.",["problem","ideas","idea","ideal"],1),
+mc("What do people do to ____ traditional lifestyles?",["maintain","stay","carry","serve"],0),
+mc("It was ____ best film I had ever seen.",["an","a","x","the"],3),
+mc("If I get up early, I ____ to school on time.",["went","am going","will go","go"],2),
+mc("In many cultures, knocking on wood is a way to chase ____ bad spirits.",["away","of","to","at"],0)]},
+{h:"Error identification",d:"Chọn phần gạch chân cần sửa lại cho đúng.",err:1,q:[
+mc("<u>How many</u><sub>A</sub> <u>cheese</u><sub>B</sub> do you need <u>to make</u><sub>C</sub> three <u>pizzas</u><sub>D</sub>?",["How many","cheese","to make","pizzas"],0),
+mc("If <u>we</u><sub>A</sub> <u>travel</u><sub>B</sub> <u>to</u><sub>C</sub> London, we <u>visit</u><sub>D</sub> the museums.",["we","travel","to","visit"],3),
+mc("<u>We</u><sub>A</sub> went <u>to</u><sub>B</sub> Ha Noi <u>by</u><sub>C</sub> <u>the</u><sub>D</sub> plane.",["We","to","by","the"],3),
+mc("<u>You</u><sub>A</sub> <u>will fail</u><sub>B</sub> the test unless you <u>don’t study</u><sub>C</sub> <u>harder</u><sub>D</sub>.",["You","will fail","don’t study","harder"],2),
+mc("It <u>takes</u><sub>A</sub> more than <u>a</u><sub>B</sub> hour <u>to</u><sub>C</sub> <u>drive</u><sub>D</sub> to Ho Chi Minh City.",["takes","a","to","drive"],1)]},
+{h:"III. Reading A",d:"Đọc đoạn văn và chọn từ đúng điền vào mỗi chỗ trống.",p:"Tet holiday is celebrated on <span class='gap'>(1)</span> first day of the Lunar New Year in Viet Nam. Several weeks before the New Year, the Vietnamese clean their houses and paint the walls. New clothes are bought for the occasion. One or two days before the festival, people make Banh Chung, <span class='gap'>(2)</span> is the traditional cake, and kinds of jam. On New Year’s Eve, the whole family gets together for a <span class='gap'>(3)</span> dinner. On New Year morning, the young members of the family pay their respects <span class='gap'>(4)</span> the elders. And the children receive lucky money wrapped in tiny red envelopes. Then people go to visit their neighbours, friends and relatives.",q:[
+mc("Gap (1)",["a","an","x","the"],3),mc("Gap (2)",["which","when","where","why"],0),
+mc("Gap (3)",["reunited","union","reunite","reunion"],3),mc("Gap (4)",["at","to","about","in"],1)]},
+{h:"Reading B",d:"Đọc đoạn văn và trả lời câu hỏi.",p:"Last week Nick and some of his classmates went to visit a farm of Nick’s uncle in the countryside. They left early in the morning and went there by bus. Nick’s uncle, Mr. Brown, met them at the bus stop and took them to his farm. On the way, uncle Brown showed them the field of wheat and vegetables where some tractors were running up and down, ploughing and breaking soil, distributing manure and planting potatoes.<br><br>After lunch, they all went for a walk. In the large yard of the farm, they saw some farm machines. Among them is the biggest machine which is called a combine harvester. In the afternoon, they went to the place where cattle such as horses, sheep and cows were raised. They were very excited to see how cows were milked by the workers there. Uncle Brown also spoke about many interesting things in the countryside. After having some fruits and cakes, they said goodbye and went home.",q:[
+mc("How did Nick and his classmates go to uncle Brown’s farm?",["by bus","by car","by taxi","on foot"],0),
+mc("Where did Nick and his classmates meet uncle Brown?",["at an office","at the market","at the bus stop","at a coffee shop"],2),
+mc("What does his uncle grow on his farm?",["wheat","vegetables","potatoes","All are correct"],3),
+mc("What did they do after lunch?",["went swimming","went climbing","went for a walk","went cycling"],2)]},
+{h:"Reading C",d:"Đọc đoạn văn và chọn từ đúng điền vào mỗi chỗ trống.",p:"Viet Nam is a multi-nationality country with 54 ethnic <span class='gap'>(1)</span>. The Viet (Kinh) people account <span class='gap'>(2)</span> 87% of the country’s population and mainly inhabit the Red River delta, the central coastal delta, the Mekong delta and major cities.<br><br>A number of ethnic minorities had mastered some farming techniques. <span class='gap'>(3)</span> grew rice plants in swamped paddy fields and carried out irrigation. Others <span class='gap'>(4)</span> hunting, fishing, collecting and lived a semi-nomadic life. Each group has its own culture, diverse and special. Beliefs and religions of the Vietnamese ethnic minority groups were also disparate from each other.",q:[
+mc("Gap (1)",["groups","team","minorities","majorities"],0),mc("Gap (2)",["in","for","of","at"],1),
+mc("Gap (3)",["They","We","I","You"],0),mc("Gap (4)",["did","made","went","used"],0)]},
+{h:"Reading D",d:"Đọc đoạn văn và trả lời câu hỏi.",two:1,p:"In Viet Nam, a market is a trading place, but many markets are not only about buying and selling things. They reflect the life of the community. A traditional market is a social gathering point for people of all ages and it is a new and exciting experience for children, a trading place for local craftsmen, and a chance for young people to meet. People go to the traditional market not only to buy and sell things but also to eat, drink, play games, and socialize. For example, if you go to Sa Pa Market, which is in the highlands in the north of Viet Nam, you can see people wearing their nicest clothes and spending all day long at the market. They buy things, play the flute, dance, and sing. This is also a time to meet, make friends or look for lovers. That is why this kind of gathering is also called “Love Market”. Some other countryside markets in the Mekong Delta are held on boats. Most of the goods are sold at a floating market. The most exciting time is in the early morning when boats arrive loaded up with agricultural products.",q:[
+mc("In Viet Nam, all markets are ____.",["only trading places","only about buying things","only about selling things","not only about buying and selling things"],3),
+mc("What can people do at the traditional market?",["Sell and buy things only.","Buy and sell things, eat, drink and play games.","Buy things and eat.","Buy and sell things, eat, drink, play games and socialize."],3),
+mc("Some of the markets in the Mekong Delta which are held ____ are called floating markets.",["along the roads","on the paddy fields","on boats","in the morning"],2),
+mc("At the floating markets, the most exciting time is ____.",["at night","in the morning","in the afternoon","in the evening"],1)]},
+{h:"IV. Do as directed",d:"Viết câu trả lời, rồi bấm Kiểm tra để so với đáp án mẫu.",q:[
+{t:"tx",stem:"<u>Yes</u>. I attended the Khmer’s Moon Worship festival last year. <i>(Đặt câu hỏi cho phần gạch chân)</i>",ans:["Did you attend the Khmer's Moon Worship festival last year?"]},
+{t:"tx",stem:"It took us <u>about half an hour</u> to get to work. <i>(Đặt câu hỏi cho phần gạch chân)</i>",ans:["How long did it take you to get to work?"]},
+{t:"tx",stem:"He travelled to Mexico <u>by train</u>. <i>(Đặt câu hỏi cho phần gạch chân)</i>",ans:["How did he travel to Mexico?"]},
+{t:"tx",stem:"He plays volleyball <u>three times a week</u>. <i>(Đặt câu hỏi cho phần gạch chân)</i>",ans:["How often does he play volleyball?"]},
+{t:"tx",stem:"first-term / soon / our / exams / take / We / will / very <i>(Sắp xếp thành câu đúng)</i>",ans:["We will take our first-term exams very soon."]},
+{t:"tx",stem:"if / to / will / I / I / go / Ha Noi / summer / come / this / see / to / you <i>(Sắp xếp thành câu đúng)</i>",ans:["I will come to see you if I go to Ha Noi this summer.","If I go to Ha Noi this summer, I will come to see you."]},
+{t:"tx",stem:"semester / learning / choose / in / online / I / won’t / the / second <i>(Sắp xếp thành câu đúng)</i>",ans:["I won't choose online learning in the second semester."]},
+{t:"tx",stem:"You should bring a compass; otherwise, you will be lost in the forest. <i>(Viết lại câu dùng IF)</i>",ans:["If you don't bring a compass, you will be lost in the forest.","You will be lost in the forest if you don't bring a compass."]},
+{t:"tx",stem:"If Tom doesn’t finish his homework, his mother won’t let him watch TV. <i>(Viết lại câu dùng UNLESS)</i>",ans:["Unless Tom finishes his homework, his mother won't let him watch TV.","His mother won't let Tom watch TV unless he finishes his homework."]},
+{t:"tx",stem:"We will cancel the picnic. The weather will be really bad. <i>(Viết lại câu dùng IF)</i>",ans:["If the weather is really bad, we will cancel the picnic.","We will cancel the picnic if the weather is really bad."]}]},
+{h:"Writing (khoảng 70 từ)",d:"Chọn MỘT đề. Phần này giáo viên chấm.",q:[{t:"wr",stem:"1. Write a passage about what you often do at home to help your parents.<br>2. Write a passage about one of your family celebrations."}]}
+];
+var EX=["<b>thing</b> đọc /ŋ/ (n đứng trước g), các từ còn lại đọc /n/.", "<b>longevity</b> đọc /n/ (/lɒnˈdʒevəti/), các từ còn lại đọc /ŋ/ (n đứng trước k, g).", "<b>lantern</b> đọc /æ/, các từ còn lại đọc /eɪ/.", "<b>city</b>: c đứng trước i đọc /s/, các từ còn lại đọc /k/.", "<b>age</b>: g đọc /dʒ/, các từ còn lại đọc /g/.", "ethnic groups là danh từ đếm được số nhiều nên hỏi số lượng dùng <b>How many</b>.", "Chủ ngữ stilt houses số nhiều nên dùng <b>Do</b>. Sau and cần danh từ số nhiều, leaf đổi thành <b>leaves</b>.", "Chủ ngữ your grandmother số ít nên dùng <b>Does</b>. music không đếm được, không thêm s.", "Sau there là 54 ethnic groups (số nhiều) nên dùng <b>Are</b>.", "Hỏi giá tiền: <b>How much</b> does it cost...?", "B trả lời For exercise (để tập thể dục), tức là nói lý do, nên hỏi bằng <b>Why</b>.", "Hỏi chọn giữa hai thứ (this one or that one) dùng <b>Which</b>.", "family <b>reunion</b>: buổi họp mặt gia đình.", "coffee plantation là danh từ đếm được số ít, bắt đầu bằng phụ âm /k/ nên dùng <b>a</b>.", "people là danh từ số nhiều đếm được nên dùng <b>Many</b>.", "hat đếm được số ít, nhắc đến lần đầu và bắt đầu bằng phụ âm nên dùng <b>a</b>.", "sugar không đếm được, nói chung chung nên không dùng mạo từ (<b>x</b>).", "lovely bắt đầu bằng phụ âm /l/, gift đếm được số ít nên dùng <b>a</b>.", "Trước tên tháng (in October) không dùng mạo từ (<b>x</b>).", "Câu hỏi Will... ? trả lời ngắn khẳng định là <b>Yes, it will.</b>", "Câu điều kiện loại 1: mệnh đề if dùng hiện tại đơn. Chủ ngữ he nên dùng <b>spends</b>.", "break with <b>tradition</b>: phá bỏ truyền thống, làm khác lệ thường.", "Câu điều kiện loại 1: If + hiện tại đơn (<b>eats</b>), mệnh đề chính will + V (<b>will be</b>).", "Câu điều kiện loại 1, mệnh đề chính là câu hỏi: What <b>will you do</b> if...?", "Câu điều kiện loại 1: If + hiện tại đơn, mệnh đề chính dùng <b>will have</b>.", "have similar <b>ideas</b>: có những ý kiến giống nhau. similar đi với danh từ số nhiều.", "<b>maintain</b> traditional lifestyles: duy trì lối sống truyền thống.", "Trước so sánh nhất (best) phải dùng <b>the</b>.", "Câu điều kiện loại 1: If + hiện tại đơn, mệnh đề chính dùng <b>will go</b>.", "chase <b>away</b>: xua đuổi.", "cheese không đếm được nên phải dùng How much. Sửa: <b>How many → How much</b>.", "Câu điều kiện loại 1: mệnh đề chính phải dùng will + V. Sửa: <b>visit → will visit</b>.", "Nói phương tiện đi lại dùng by + danh từ, không có mạo từ. Sửa: <b>by the plane → by plane</b>.", "unless đã có nghĩa là if... not nên không dùng thêm not. Sửa: <b>don’t study → study</b>.", "hour bắt đầu bằng âm câm h, đọc bằng nguyên âm /aʊ/. Sửa: <b>a → an</b> (an hour).", "Lunar New Year là ngày xác định, chỉ có một: <b>the</b> first day.", "Đại từ quan hệ thay cho vật (Banh Chung) dùng <b>which</b>.", "Cần danh từ đứng sau a: <b>reunion</b> dinner (bữa cơm đoàn tụ).", "pay respects <b>to</b> sb: bày tỏ lòng kính trọng với ai.", "Câu trong bài: <i>“went there by bus”</i>.", "Câu trong bài: <i>“met them at the bus stop”</i>.", "Bài nhắc đến field of wheat and vegetables và planting potatoes, nên cả ba đều đúng: <b>All are correct</b>.", "Câu trong bài: <i>“After lunch, they all went for a walk.”</i>", "54 ethnic <b>groups</b>: 54 dân tộc.", "account <b>for</b>: chiếm (bao nhiêu phần trăm).", "Chỉ các dân tộc thiểu số vừa nhắc ở câu trước, ngôi thứ ba số nhiều nên dùng <b>They</b>.", "Others ... hunting, fishing, collecting: dùng <b>did</b> + V-ing để chỉ làm một công việc (did hunting = đi săn).", "Câu trong bài: <i>“many markets are not only about buying and selling things”</i>.", "Câu trong bài: <i>“not only to buy and sell things but also to eat, drink, play games, and socialize”</i>.", "Câu trong bài: <i>“markets in the Mekong Delta are held on boats”</i>.", "Câu trong bài: <i>“The most exciting time is in the early morning”</i>.", "Phần gạch chân là Yes, nên đặt câu hỏi Yes/No ở quá khứ đơn: <b>Did you</b> + V?", "Hỏi khoảng thời gian: How long did it take + sb + to V?", "Hỏi phương tiện (by train): <b>How</b> did he travel...? Sau did, động từ về nguyên mẫu.", "Hỏi mức độ thường xuyên (three times a week): <b>How often</b> does he play...?", "Tương lai đơn: S + will + V. very soon đặt cuối câu.", "Câu điều kiện loại 1: If + hiện tại đơn, S + will + V. come to see you: đến thăm bạn.", "Phủ định tương lai đơn: S + won’t + V. in the second semester đặt cuối câu.", "otherwise (nếu không thì) chuyển sang If + phủ định: If you don’t bring a compass, ...", "Unless = If ... not. Bỏ not và chia lại động từ: doesn’t finish → <b>finishes</b>.", "Câu 2 là điều kiện, câu 1 là kết quả. Mệnh đề If dùng hiện tại đơn: will be → <b>is</b>."];
+var KEY="gs08-hk1-15-revision",st=JSON.parse(localStorage.getItem(KEY)||"{}"),app=document.getElementById("app"),checked=false,no=0;
+function norm(s){return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/\s+/g," ").trim()}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+S.forEach(function(sec,si){
+  var c=document.createElement("div");c.className="card";
+  c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.p?"<div class='pass'>"+sec.p+"</div>":"");
+  sec.q.forEach(function(q,qi){
+    var id=si+"_"+qi,d=document.createElement("div");d.className="q"+(sec.err?" err":"");q.id=id;
+    if(q.t!=="wr")no++;
+    var stem=(q.t!=="wr"?"<span class='n'>"+no+"</span>":"")+q.stem;
+    if(q.t==="mc"){
+      d.innerHTML=(q.stem||!sec.q[0].stem?"<p class='stem'>"+(q.stem?stem:"<span class='n'>"+no+"</span>")+"</p>":"");
+      var o=document.createElement("div");o.className="opts"+(sec.two?" two":"");
+      q.opts.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.innerHTML="<b>"+L[k]+".</b>"+t;
+        b.onclick=function(){if(checked)return;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
+      d.appendChild(o);
+    }else if(q.t==="tx"){
+      d.innerHTML="<p class='stem'>"+stem+"</p><input class='t' autocomplete='off' autocapitalize='sentences'><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;save()};q.inp=inp;
+    }else{
+      d.innerHTML="<p class='stem'>"+q.stem+"</p><textarea placeholder='Viết bài ở đây...'></textarea><div class='wc'>0 từ</div>";
+      var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";
+      var cnt=function(){var n=(ta.value.trim().match(/\S+/g)||[]).length;wc.textContent=n+" từ"};cnt();
+      ta.oninput=function(){st[id]=ta.value;save();cnt()};
+    }
+    if(q.t!=="wr"&&EX[no-1]){var ex=document.createElement("div");ex.className="ex";ex.innerHTML="<b>Giải thích:</b> "+EX[no-1];d.appendChild(ex)}
+    q.el=d;c.appendChild(d);
+  });
+  app.appendChild(c);
+});
+function paint(){
+  var ok=0,tot=0;
+  S.forEach(function(sec){sec.q.forEach(function(q){
+    if(q.t==="mc"){tot++;var v=st[q.id];q.el.classList.toggle("show",checked);
+      q.opts.forEach(function(_,k){var b=q["b"+k];b.className="opt";
+        if(checked){if(k===q.ans)b.classList.add("ok");else if(k===v)b.classList.add("bad")}
+        else if(k===v)b.classList.add("sel")});
+      if(v===q.ans)ok++;
+    }else if(q.t==="tx"){tot++;q.el.classList.toggle("show",checked);
+      var g=q.ans.some(function(a){return norm(a)===norm(q.inp.value)});
+      if(g)ok++;q.inp.style.borderColor=checked?(g?"var(--ok)":"var(--bad)"):"";q.inp.readOnly=checked;}
+  })});
+  document.getElementById("score").textContent=checked?ok+" / "+tot:"";
+}
+document.getElementById("chk").onclick=function(){checked=true;paint();window.scrollTo({top:0,behavior:"smooth"})};
+document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={};save();checked=false;
+  document.querySelectorAll("input.t,textarea").forEach(function(e){e.value=""});paint()};
+paint();
+})();
+</script>
+</body></html>
