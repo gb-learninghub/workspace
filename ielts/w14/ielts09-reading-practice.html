@@ -244,6 +244,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
+<script src="../../class-hl.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -964,6 +965,11 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   var renderPassage0 = renderPassage;
   renderPassage = function () { renderPassage0(); applyHl(); };
+  /* highlight của giáo viên (In-class gửi qua kênh ichl-<mã bài>): màu riêng, gắn "Teacher", học viên không xóa được */
+  var TCH = {}, tchWait = 0;
+  renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], true); }; })(renderPassage);
+  function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
+  if (window.GBClassHl) GBClassHl.student(D, function (hl) { TCH = hl || {}; tchApply(); });
 
   /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
   var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";

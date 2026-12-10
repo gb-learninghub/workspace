@@ -270,6 +270,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:15px 10px 13px;font-size:15px;white-space:nowrap;flex:none}
 </style>
+<script src="../../class-hl.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1273,7 +1274,7 @@ body.np-open #tiles .tg{padding:3px 2px}
       var chips = h("div", { cls: "icchips" });
       IC.rows.forEach(function (s) {
         var on = isOn(s);
-        chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); } }));
+        chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); stuHlRefresh(); } }));
       });
       body.appendChild(chips);
     } else if (!IC.err && IC.t) body.appendChild(h("div", { cls: "npm", text: "No student has started this test yet." }));
@@ -1432,6 +1433,12 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   var renderPassage1 = renderPassage;
   renderPassage = function () { renderPassage1(); applyEv(); };
+  /* highlight hai chiều (class-hl.js): vẽ highlight của học viên đang bật (bản nháp Practice), mỗi người một màu, từ 2 người trở lên gắn tên; gửi highlight của giáo viên sang Practice */
+  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[out.length % GBClassHl.COLORS.length] }); }); return out; }
+  function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [x.name, x.H]; })); }
+  renderPassage = (function (f) { return function () { f(); var L = stuHlList(); state.shSig = stuHlSig(); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, L.length > 1); }; })(renderPassage);
+  function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return state.hl; });
   var paint1 = paint;
   paint = function () { paint1(); icDecorate(); };
 
@@ -1440,7 +1447,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      renderNotes(); icVerdicts(); return first;
+      renderNotes(); icVerdicts(); stuHlRefresh(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";

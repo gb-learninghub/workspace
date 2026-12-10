@@ -307,6 +307,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
+<script src="../../class-hl.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1663,38 +1664,13 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     });
   }
   var renderPassage1 = renderPassage;
-  renderPassage = function () { renderPassage1(); applyEv(); applyStuHl(); };
-  /* highlight của học viên (lấy từ bản nháp Practice, hl[passage][đoạn]): mỗi học viên một màu, từ 2 học viên trở lên thì gắn tên ở đầu vùng tô */
-  var SHC = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#cfd8ff", "#c8eef0", "#e8d8ff"];
-  (function () { var st = document.createElement("style"); st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:var(--shc,#555);border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}"; document.head.appendChild(st); })();
-  function stuHlList() {
-    var out = [];
-    IC.rows.filter(isOn).forEach(function (s, k) {
-      var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (!H) return;
-      var any = Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); if (any) out.push({ s: s, H: H, c: SHC[out.length % SHC.length] });
-    });
-    return out;
-  }
-  function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [sKey(x.s), x.H]; })); }
-  function applyStuHl() {
-    var L = stuHlList(), pts = document.querySelectorAll("#passage .pt"), named = L.length > 1;
-    state.shSig = stuHlSig();
-    L.forEach(function (x) {
-      Object.keys(x.H).forEach(function (i) {
-        var pt = pts[+i]; if (!pt || !/^\d+$/.test(i)) return;
-        (x.H[i] || []).forEach(function (r) {
-          var w = document.createTreeWalker(pt, NodeFilter.SHOW_TEXT), pos = 0, list = [], nd;
-          while ((nd = w.nextNode())) { var n = nd.nodeValue.length, a = Math.max(r[0], pos), b = Math.min(r[1], pos + n); if (a < b) list.push([nd, a - pos, b - pos]); pos += n; }
-          list.forEach(function (y, j) {
-            var rg = document.createRange(); rg.setStart(y[0], y[1]); rg.setEnd(y[0], y[2]);
-            var mk = document.createElement("mark"); mk.className = "shl"; mk.style.background = x.c; mk.title = x.s.student_name; rg.surroundContents(mk);
-            if (named && j === 0) mk.setAttribute("data-n", x.s.student_name);
-          });
-        });
-      });
-    });
-  }
+  renderPassage = function () { renderPassage1(); applyEv(); };
+  /* highlight hai chiều (class-hl.js): vẽ highlight của học viên đang bật (bản nháp Practice), mỗi người một màu, từ 2 người trở lên gắn tên; gửi highlight của giáo viên sang Practice */
+  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[out.length % GBClassHl.COLORS.length] }); }); return out; }
+  function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [x.name, x.H]; })); }
+  renderPassage = (function (f) { return function () { f(); var L = stuHlList(); state.shSig = stuHlSig(); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, L.length > 1); }; })(renderPassage);
   function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return state.hl; });
   var paint1 = paint;
   paint = function () { paint1(); icDecorate(); };
 
