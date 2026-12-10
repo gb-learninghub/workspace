@@ -26,8 +26,9 @@
     td.cell-main .cv-row{display:flex;align-items:center;gap:10px;white-space:nowrap;margin-top:3px}
     td.cell-main .cv-row>.code-chip{margin-top:0!important}
     td.cell-main .cv-row>.vis{margin:0}
+    td.cell-main .vl-short{display:none}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
-    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}td.cell-main .cv-row{display:block;white-space:normal}td.cell-main .cv-row>.vis{margin-top:2px}}
+    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}td.cell-main .cv-row{display:block}td.cell-main .cv-row>.vis{margin-top:2px;overflow:hidden;text-overflow:ellipsis}td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}}
     html.embed,html.embed body{background:transparent!important}
     html.embed body>*{visibility:hidden}
     html.embed #editor,html.embed #editor *{visibility:visible}
@@ -188,11 +189,13 @@
       }
       function visitLine(s) {
         const v = (state.visits || {})[s.id];
-        if (!v || !v.last_at) return '<div class="vis text-xs text-slate-400 mt-0.5">Chưa vào trang học viên</div>';
+        if (!v || !v.last_at) return '<div class="vis text-xs text-slate-400 mt-0.5"><span class="vl-full">Chưa vào trang học viên</span><span class="vl-short">Chưa vào</span></div>';
         const d = new Date(v.last_at), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
         const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-        return `<div class="vis text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="Số ngày có vào trang trong 7 ngày qua">${visitText(s)}</div>`;
+        /* Điện thoại: bản ngắn một dòng, bỏ giờ và chữ "Vào trang" */
+        const short = (diff === 0 ? 'hôm nay' : diff === 1 ? 'hôm qua' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')) + ' · ' + Number(v.days7 || 0) + '/7';
+        return `<div class="vis text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="${visitText(s)} (số ngày có vào trang trong 7 ngày qua)"><span class="vl-full">${visitText(s)}</span><span class="vl-short">${short}</span></div>`;
       }
       const icons = () => { if (window.lucide) lucide.createIcons(); };
 
