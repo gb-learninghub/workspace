@@ -1463,7 +1463,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var chips = h("div", { cls: "icchips" });
       IC.rows.forEach(function (s) {
         var on = isOn(s);
-        chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); } }));
+        chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); stuHlRefresh(); } }));
       });
       body.appendChild(chips);
     } else if (!IC.err && IC.t) body.appendChild(h("div", { cls: "npm", text: "No student has started this test yet." }));
@@ -1663,7 +1663,38 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     });
   }
   var renderPassage1 = renderPassage;
-  renderPassage = function () { renderPassage1(); applyEv(); };
+  renderPassage = function () { renderPassage1(); applyEv(); applyStuHl(); };
+  /* highlight của học viên (lấy từ bản nháp Practice, hl[passage][đoạn]): mỗi học viên một màu, từ 2 học viên trở lên thì gắn tên ở đầu vùng tô */
+  var SHC = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#cfd8ff", "#c8eef0", "#e8d8ff"];
+  (function () { var st = document.createElement("style"); st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:var(--shc,#555);border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}"; document.head.appendChild(st); })();
+  function stuHlList() {
+    var out = [];
+    IC.rows.filter(isOn).forEach(function (s, k) {
+      var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (!H) return;
+      var any = Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); if (any) out.push({ s: s, H: H, c: SHC[out.length % SHC.length] });
+    });
+    return out;
+  }
+  function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [sKey(x.s), x.H]; })); }
+  function applyStuHl() {
+    var L = stuHlList(), pts = document.querySelectorAll("#passage .pt"), named = L.length > 1;
+    state.shSig = stuHlSig();
+    L.forEach(function (x) {
+      Object.keys(x.H).forEach(function (i) {
+        var pt = pts[+i]; if (!pt || !/^\d+$/.test(i)) return;
+        (x.H[i] || []).forEach(function (r) {
+          var w = document.createTreeWalker(pt, NodeFilter.SHOW_TEXT), pos = 0, list = [], nd;
+          while ((nd = w.nextNode())) { var n = nd.nodeValue.length, a = Math.max(r[0], pos), b = Math.min(r[1], pos + n); if (a < b) list.push([nd, a - pos, b - pos]); pos += n; }
+          list.forEach(function (y, j) {
+            var rg = document.createRange(); rg.setStart(y[0], y[1]); rg.setEnd(y[0], y[2]);
+            var mk = document.createElement("mark"); mk.className = "shl"; mk.style.background = x.c; mk.title = x.s.student_name; rg.surroundContents(mk);
+            if (named && j === 0) mk.setAttribute("data-n", x.s.student_name);
+          });
+        });
+      });
+    });
+  }
+  function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
   var paint1 = paint;
   paint = function () { paint1(); icDecorate(); };
 
@@ -1672,7 +1703,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      renderNotes(); icVerdicts(); return first;
+      renderNotes(); icVerdicts(); stuHlRefresh(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";
