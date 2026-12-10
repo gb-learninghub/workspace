@@ -590,6 +590,15 @@
       async function deleteClass() {
         const id = Number($('dc-id').value), c = st.classes.find(x => x.id === id); if (!c) return;
         if ((st.counts[id] || 0) > 0) { $('dc-err').textContent = 'Lớp còn học viên đang học. Chuyển lớp sang Lưu trữ thay vì xóa.'; return; }
+        /* Xóa lớp sẽ xóa theo buổi học và điểm danh (kể cả của học viên đã chuyển lớp). Lớp đã có điểm danh thì chỉ cho Lưu trữ. */
+        const ss = await st.c.from('sessions').select('id').eq('class_id', id);
+        if (ss.error) { $('dc-err').textContent = LMS.friendlyError(ss.error); return; }
+        const sids = (ss.data || []).map(x => x.id);
+        if (sids.length) {
+          const at = await st.c.from('attendance').select('session_id', { count: 'exact', head: true }).in('session_id', sids);
+          if (at.error) { $('dc-err').textContent = LMS.friendlyError(at.error); return; }
+          if (at.count > 0) { $('dc-err').textContent = 'Lớp đã có ' + at.count + ' lượt điểm danh. Xóa lớp sẽ mất luôn lịch sử điểm danh của học viên, kể cả em đã chuyển lớp. Chuyển lớp sang Lưu trữ thay vì xóa.'; return; }
+        }
         if (!(await LMS.confirm('Xóa lớp "' + c.class_code + '" cùng toàn bộ buổi học và điểm danh của lớp?', { ok: 'Xóa', danger: true }))) return;
         const res = await st.c.from('classes').delete().eq('id', id);
         if (res.error) { $('dc-err').textContent = res.error.code === '23503' ? 'Lớp đã có bài tập hoặc bài nộp nên không xóa được. Chuyển sang Lưu trữ.' : LMS.friendlyError(res.error); return; }
