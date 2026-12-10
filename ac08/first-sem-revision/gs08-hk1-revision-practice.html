@@ -33,6 +33,8 @@ input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid
 textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
 .show .key{display:block}
+.hint{display:none;margin-top:8px;padding:8px 12px;background:#eff6ff;border-left:3px solid var(--pri);border-radius:8px;font-size:15px}.hint.on{display:block}
+@media(max-width:640px){.trow{flex-wrap:wrap}.trow input{flex:1 1 100%}}
 .trow{display:flex;gap:8px}.trow input{flex:1;min-width:0}.tchk{white-space:nowrap;padding:8px 14px}
 .ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
 .show .ex{display:block}
@@ -157,10 +159,10 @@ S.forEach(function(sec,si){
         b.onclick=function(){if(checked)return;var F=FA();if(!(id in F))F[id]=k;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
       d.appendChild(o);
     }else if(q.t==="tx"){
-      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='sentences'><button class='btn btn-soft tchk'>Kiểm tra câu</button></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='sentences'><button class='btn btn-soft thint'>Gợi ý</button><button class='btn btn-soft tchk'>Kiểm tra câu</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
       var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
       var tc=function(){if(checked||!inp.value.trim())return;var F=FA();if(!(id in F))F[id]=inp.value;st.T=st.T||{};st.T[id]=1;save();paint()};
-      d.querySelector(".tchk").onclick=tc;inp.onkeydown=function(e){if(e.key==="Enter")tc()};
+      d.querySelector(".tchk").onclick=tc;var hb=d.querySelector(".hint");hb.innerHTML=String(EX[no-1]||"").split("<br>")[0];d.querySelector(".thint").onclick=function(){hb.classList.toggle("on")};inp.onkeydown=function(e){if(e.key==="Enter")tc()};
     }else{
       d.innerHTML="<p class='stem'>"+q.stem+"</p><textarea placeholder='Viết bài ở đây...'></textarea><div class='wc'>0 từ</div>";
       var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";q.ta=ta;
