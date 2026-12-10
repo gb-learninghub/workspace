@@ -31,7 +31,26 @@
     /* Nút tạo trang phụ huynh: máy tính ở cột Thao tác, điện thoại là nút nhỏ dưới tên (cột Thao tác điện thoại hẹp) */
     td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
     @media(max-width:640px){td.cell-main .nm-row>button.pp-add{display:inline-block}td.cell-actions .mk-desk{display:none!important}}
-    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}td.cell-main .cv-row{display:block}td.cell-main .cv-row>.vis{margin-top:2px;overflow:hidden;text-overflow:ellipsis}td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}}
+    /* Điện thoại: thẻ 2 hàng, vị trí cố định. Hàng 1: tên, tag phụ huynh, lớp, học phí (cuối hàng).
+       Hàng 2: mã, lần vào, trạng thái, nút (cột nút rộng cố định 4 nút, canh phải, có hay không có nút Mục tiêu đều không xê dịch) */
+    @media(max-width:640px){
+      html body.student-list-page table.stack tbody tr{--nmc:min(var(--nmw,90px),24vw);grid-template-columns:minmax(0,1fr) 14px 112px;grid-template-rows:auto auto;column-gap:4px;row-gap:0}
+      html body.student-list-page table.stack tbody tr>td.cell-main{display:contents}
+      td.cell-main .nm-row{grid-column:1/-1;grid-row:1;justify-self:start;width:max-content;max-width:100%}
+      html body.student-list-page table.stack tbody tr>td:nth-child(2){grid-column:1/-1;grid-row:1;justify-self:start;margin-left:calc(var(--nmc) + 94px);max-width:calc(100% - var(--nmc) - 150px);overflow:hidden;text-overflow:ellipsis}
+      html body.student-list-page table.stack tbody tr>td:nth-child(3){grid-column:1/-1;grid-row:1;justify-self:end;text-align:right;max-width:60px}
+      td.cell-main .cv-row{grid-column:1;grid-row:2;min-width:0;margin-top:0;gap:6px;overflow:hidden}
+      td.cell-main .cv-row>.code-chip{flex:none;margin:0!important}
+      td.cell-main .cv-row>.vis{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      html body.student-list-page table.stack tbody tr>td:nth-child(4){grid-column:2;grid-row:2}
+      html body.student-list-page table.stack tbody tr>td.cell-actions{grid-column:3;grid-row:2;justify-self:stretch}
+      html body.student-list-page table.stack td.cell-actions>div{justify-content:flex-end}
+      html body.student-list-page table.stack td.cell-actions .icon-btn{width:28px!important}
+      html body.student-list-page table.stack td.cell-actions .icon-btn.danger{margin-left:0!important}
+      td.cell-main .nm-row>a.nm{flex:none;width:var(--nmc)}
+      td.cell-main .nm-row>a.pp-tag,td.cell-main .nm-row>button.pp-add{width:80px;padding-left:4px!important;padding-right:4px!important;text-align:center;box-sizing:border-box}
+      td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
+    }
     /* Hộp Sửa học viên: tên trang phụ huynh dạng pill, bấm để mở trang */
     #ph-box .ph-pill{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 14px;border-radius:9999px;background:#f1f5f9;color:#0369a1;font-weight:600;font-size:14px;line-height:1.4;text-decoration:none}
     #ph-box .ph-pill:hover{background:#e0f2fe;text-decoration:underline}
@@ -279,6 +298,10 @@
         const table = $('rows').closest('table');
         const cols = [...$('student-columns').querySelectorAll('col')];
         if (window.matchMedia('(max-width: 640px)').matches) {
+          /* điện thoại: tên cùng một độ rộng để tag Phụ huynh thẳng cột */
+          const c2 = document.createElement('canvas').getContext('2d');
+          c2.font = `600 15px ${getComputedStyle(table).fontFamily || 'Arial, sans-serif'}`;
+          table.style.setProperty('--nmw', Math.ceil(state.students.reduce((m, s) => Math.max(m, c2.measureText(s.student_name || '').width), 0)) + 2 + 'px');
           table.style.width = ''; table.style.tableLayout = '';
           cols.forEach(c => c.style.width = '');
           return;
