@@ -40,6 +40,12 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12
 .btn{border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .btn-primary{background:var(--pri);color:#fff}.btn-soft{background:#eef0f3;color:var(--ink)}
 #score{font-size:18px;font-weight:700}
+#who{font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
 </style></head>
 <body><div class="wrap">
@@ -55,7 +61,7 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12
 
 <div id="app"></div>
 </div>
-<div class="bar"><button class="btn btn-primary" id="chk">Kiểm tra</button><span id="score"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
+<div class="bar"><button class="btn btn-primary" id="chk">Kiểm tra</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
 
 <script>
 (function(){
@@ -131,14 +137,15 @@ mc("At the floating markets, the most exciting time is ____.",["at night","in th
 ];
 var EX=["<b>thing</b> đọc /ŋ/ (n đứng trước g), các từ còn lại đọc /n/.", "<b>longevity</b> đọc /n/ (/lɒnˈdʒevəti/), các từ còn lại đọc /ŋ/ (n đứng trước k, g).", "<b>lantern</b> đọc /æ/, các từ còn lại đọc /eɪ/.", "<b>city</b>: c đứng trước i đọc /s/, các từ còn lại đọc /k/.", "<b>age</b>: g đọc /dʒ/, các từ còn lại đọc /g/.", "ethnic groups là danh từ đếm được số nhiều nên hỏi số lượng dùng <b>How many</b>.", "Chủ ngữ stilt houses số nhiều nên dùng <b>Do</b>. Sau and cần danh từ số nhiều, leaf đổi thành <b>leaves</b>.", "Chủ ngữ your grandmother số ít nên dùng <b>Does</b>. music không đếm được, không thêm s.", "Sau there là 54 ethnic groups (số nhiều) nên dùng <b>Are</b>.", "Hỏi giá tiền: <b>How much</b> does it cost...?", "B trả lời For exercise (để tập thể dục), tức là nói lý do, nên hỏi bằng <b>Why</b>.", "Hỏi chọn giữa hai thứ (this one or that one) dùng <b>Which</b>.", "family <b>reunion</b>: buổi họp mặt gia đình.", "coffee plantation là danh từ đếm được số ít, bắt đầu bằng phụ âm /k/ nên dùng <b>a</b>.", "people là danh từ số nhiều đếm được nên dùng <b>Many</b>.", "hat đếm được số ít, nhắc đến lần đầu và bắt đầu bằng phụ âm nên dùng <b>a</b>.", "sugar không đếm được, nói chung chung nên không dùng mạo từ (<b>x</b>).", "lovely bắt đầu bằng phụ âm /l/, gift đếm được số ít nên dùng <b>a</b>.", "Trước tên tháng (in October) không dùng mạo từ (<b>x</b>).", "Câu hỏi Will... ? trả lời ngắn khẳng định là <b>Yes, it will.</b>", "Câu điều kiện loại 1: mệnh đề if dùng hiện tại đơn. Chủ ngữ he nên dùng <b>spends</b>.", "break with <b>tradition</b>: phá bỏ truyền thống, làm khác lệ thường.", "Câu điều kiện loại 1: If + hiện tại đơn (<b>eats</b>), mệnh đề chính will + V (<b>will be</b>).", "Câu điều kiện loại 1, mệnh đề chính là câu hỏi: What <b>will you do</b> if...?", "Câu điều kiện loại 1: If + hiện tại đơn, mệnh đề chính dùng <b>will have</b>.", "have similar <b>ideas</b>: có những ý kiến giống nhau. similar đi với danh từ số nhiều.", "<b>maintain</b> traditional lifestyles: duy trì lối sống truyền thống.", "Trước so sánh nhất (best) phải dùng <b>the</b>.", "Câu điều kiện loại 1: If + hiện tại đơn, mệnh đề chính dùng <b>will go</b>.", "chase <b>away</b>: xua đuổi.", "cheese không đếm được nên phải dùng How much. Sửa: <b>How many → How much</b>.", "Câu điều kiện loại 1: mệnh đề chính phải dùng will + V. Sửa: <b>visit → will visit</b>.", "Nói phương tiện đi lại dùng by + danh từ, không có mạo từ. Sửa: <b>by the plane → by plane</b>.", "unless đã có nghĩa là if... not nên không dùng thêm not. Sửa: <b>don’t study → study</b>.", "hour bắt đầu bằng âm câm h, đọc bằng nguyên âm /aʊ/. Sửa: <b>a → an</b> (an hour).", "Lunar New Year là ngày xác định, chỉ có một: <b>the</b> first day.", "Đại từ quan hệ thay cho vật (Banh Chung) dùng <b>which</b>.", "Cần danh từ đứng sau a: <b>reunion</b> dinner (bữa cơm đoàn tụ).", "pay respects <b>to</b> sb: bày tỏ lòng kính trọng với ai.", "Câu trong bài: <i>“went there by bus”</i>.", "Câu trong bài: <i>“met them at the bus stop”</i>.", "Bài nhắc đến field of wheat and vegetables và planting potatoes, nên cả ba đều đúng: <b>All are correct</b>.", "Câu trong bài: <i>“After lunch, they all went for a walk.”</i>", "54 ethnic <b>groups</b>: 54 dân tộc.", "account <b>for</b>: chiếm (bao nhiêu phần trăm).", "Chỉ các dân tộc thiểu số vừa nhắc ở câu trước, ngôi thứ ba số nhiều nên dùng <b>They</b>.", "Others ... hunting, fishing, collecting: dùng <b>did</b> + V-ing để chỉ làm một công việc (did hunting = đi săn).", "Câu trong bài: <i>“many markets are not only about buying and selling things”</i>.", "Câu trong bài: <i>“not only to buy and sell things but also to eat, drink, play games, and socialize”</i>.", "Câu trong bài: <i>“markets in the Mekong Delta are held on boats”</i>.", "Câu trong bài: <i>“The most exciting time is in the early morning”</i>.", "Phần gạch chân là Yes, nên đặt câu hỏi Yes/No ở quá khứ đơn: <b>Did you</b> + V?", "Hỏi khoảng thời gian: How long did it take + sb + to V?", "Hỏi phương tiện (by train): <b>How</b> did he travel...? Sau did, động từ về nguyên mẫu.", "Hỏi mức độ thường xuyên (three times a week): <b>How often</b> does he play...?", "Tương lai đơn: S + will + V. very soon đặt cuối câu.", "Câu điều kiện loại 1: If + hiện tại đơn, S + will + V. come to see you: đến thăm bạn.", "Phủ định tương lai đơn: S + won’t + V. in the second semester đặt cuối câu.", "otherwise (nếu không thì) chuyển sang If + phủ định: If you don’t bring a compass, ...", "Unless = If ... not. Bỏ not và chia lại động từ: doesn’t finish → <b>finishes</b>.", "Câu 2 là điều kiện, câu 1 là kết quả. Mệnh đề If dùng hiện tại đơn: will be → <b>is</b>."];
 var KEY="gs08-hk1-15-revision",st=JSON.parse(localStorage.getItem(KEY)||"{}"),app=document.getElementById("app"),checked=false,no=0;
-function norm(s){return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/\s+/g," ").trim()}
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","they'll":"they will","it'll":"it will"};
+function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ").replace(/'/g,"").replace(/\bhanoi\b/g,"ha noi")}
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
 S.forEach(function(sec,si){
   var c=document.createElement("div");c.className="card";
   c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.p?"<div class='pass'>"+sec.p+"</div>":"");
   sec.q.forEach(function(q,qi){
     var id=si+"_"+qi,d=document.createElement("div");d.className="q"+(sec.err?" err":"");q.id=id;
-    if(q.t!=="wr")no++;
+    if(q.t!=="wr")no++;q.no=no;
     var stem=(q.t!=="wr"?"<span class='n'>"+no+"</span>":"")+q.stem;
     if(q.t==="mc"){
       d.innerHTML=(q.stem||!sec.q[0].stem?"<p class='stem'>"+(q.stem?stem:"<span class='n'>"+no+"</span>")+"</p>":"");
@@ -151,7 +158,7 @@ S.forEach(function(sec,si){
       var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;save()};q.inp=inp;
     }else{
       d.innerHTML="<p class='stem'>"+q.stem+"</p><textarea placeholder='Viết bài ở đây...'></textarea><div class='wc'>0 từ</div>";
-      var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";
+      var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";q.ta=ta;
       var cnt=function(){var n=(ta.value.trim().match(/\S+/g)||[]).length;wc.textContent=n+" từ"};cnt();
       ta.oninput=function(){st[id]=ta.value;save();cnt()};
     }
@@ -174,10 +181,37 @@ function paint(){
   })});
   document.getElementById("score").textContent=checked?ok+" / "+tot:"";
 }
-document.getElementById("chk").onclick=function(){checked=true;paint();window.scrollTo({top:0,behavior:"smooth"})};
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs08-hk1-Revision",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của bạn.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+var _save=save;save=function(){_save();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)};
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q,i){var n=q.no;if(q.t==="mc"){var v=st[q.id];a["q"+n]=v===undefined?"":L[v]}else if(q.t==="tx")a["q"+n]=norm(st[q.id]||"");else a.writing=st[q.id]||""})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=document.createElement("button");e.className="btn "+(x.p?"btn-primary":"btn-soft");e.textContent=x.t;e.onclick=function(){o.remove();if(x.f)x.f()};b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+  if(me==="0000"){checked=true;st.__sub=1;_save();paint();return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. Điểm: "+document.getElementById("score").textContent)}
+  var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+  rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){
+    w.remove();checked=true;st.__sub=1;save();paint();window.scrollTo({top:0,behavior:"smooth"});
+    modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu.")+" Kéo xuống để xem đáp án và giải thích.")
+  }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích. Phần Writing giáo viên sẽ đọc sau.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Revision for the 1st term test</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
+  function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+    rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+      me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+      if(c!=="0000"&&pg.answers&&pg.answers.st){st=pg.answers.st;_save();refill()}
+      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){msg.textContent=errText(e)})}
+  o.querySelector("button").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};
+  document.body.appendChild(o);if(hc){try{history.replaceState(null,"",location.pathname)}catch(e){}go()}}
+function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.inp.value=st[q.id]||"";if(q.ta){q.ta.value=st[q.id]||"";q.ta.oninput()}})})}
+login();
 document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={};save();checked=false;
   document.querySelectorAll("input.t,textarea").forEach(function(e){e.value=""});paint()};
 paint();
 })();
 </script>
+<script src="../../back-to-portal.js?v=2"></script>
 </body></html>
