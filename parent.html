@@ -242,7 +242,7 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     if (!ch) { app.innerHTML = h + '<div class="wrap"><div class="msg"><b>Chưa có thông tin học sinh</b>Vui lòng liên hệ giáo viên.</div></div>'; return; }
     h += '<div class="wrap">';
     /* Một học sinh: vẫn hiện tên (không phải nút chọn); nhiều học sinh: hàng nút chọn */
-    if (kids.length === 1) h += '<div class="kids"><span class="kid kid-one">Học sinh: ' + esc(ch.name) + '</span></div>';
+    if (kids.length === 1) h += '<div class="kids"><span class="kid kid-one">' + esc(ch.name) + '</span></div>';
     else h += '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>';
     h += '<div class="cols"><div class="col">' +
       '<div class="card"><h3 class="pill pl-att">Tổng quan chuyên cần</h3>' + attendanceHtml(ch) + '</div>' +
