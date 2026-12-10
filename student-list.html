@@ -361,14 +361,37 @@
         $('code-row').classList.add('hidden'); $('ph-row').classList.add('hidden'); setMsg('');
       }
       /* Hộp Sửa học viên: trang phụ huynh của em (mở, sao chép link) hoặc nút tạo mới */
-      function renderPhBox(s) {
-        const p = parentOf(s.id);
-        $('ph-box').innerHTML = p
-          ? `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
-             <button type="button" class="icon-btn" data-ph="copy" data-id="${s.id}" aria-label="Sao chép link ${esc(p.label)}" title="Sao chép link trang phụ huynh"><i data-lucide="link" class="w-4 h-4"></i></button></div>`
-          : `<button type="button" class="btn-soft" data-ph="create" data-id="${s.id}"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Tạo trang phụ huynh</span></button>
-             <span class="text-xs text-slate-500">Anh chị em dùng chung một phụ huynh thì gắn ở trang Phụ huynh.</span>`;
+      /* Hộp Sửa học viên, mục Trang phụ huynh. mode: view | rename (đổi tên gọi) | merge (dùng chung với anh chị em) */
+      function renderPhBox(s, mode) {
+        const p = parentOf(s.id), sid = s.id;
+        const ib = (act, icon, label) => `<button type="button" class="icon-btn" data-ph="${act}" data-id="${sid}" aria-label="${label}" title="${label}"><i data-lucide="${icon}" class="w-4 h-4"></i></button>`;
+        let h;
+        if (mode === 'rename' && p) {
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><input id="ph-name" type="text" class="field" style="flex:1;min-width:0;font-size:16px" maxlength="60" value="${esc(p.label)}" aria-label="Tên gọi trang phụ huynh">
+             ${ib('rename-ok', 'check', 'Lưu tên gọi')}${ib('cancel', 'x', 'Hủy')}</div>`;
+        } else if (mode === 'merge') {
+          const kidsOf = pid => state.links.filter(x => x.parent_id === pid).map(x => (find(x.student_id) || {}).student_name).filter(Boolean);
+          const opts = (state.parents || []).filter(x => !p || x.id !== p.id).map(x => ({ x, k: kidsOf(x.id) })).filter(o => o.k.length)
+            .sort((a, b) => a.k[0].localeCompare(b.k[0], 'vi')).map(o => `<option value="${o.x.id}">${esc(o.k.join(', '))} (${esc(o.x.label)})</option>`).join('');
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><select id="ph-merge" class="field" style="flex:1;min-width:0" aria-label="Dùng chung trang phụ huynh với"><option value="">Dùng chung với…</option>${opts}</select>
+             ${ib('merge-ok', 'check', 'Dùng chung trang này')}${ib('cancel', 'x', 'Hủy')}</div>`;
+        } else if (p) {
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
+             ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}${ib('rename', 'pencil', 'Đổi tên gọi')}${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
+        } else {
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><button type="button" class="btn-soft" data-ph="create" data-id="${sid}"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Tạo trang phụ huynh</span></button>
+             ${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
+        }
+        $('ph-box').innerHTML = h;
         $('ph-row').classList.remove('hidden'); icons();
+        const inp = $('ph-name'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); phAction($('ph-box').querySelector('[data-ph="rename-ok"]')); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); renderPhBox(s); } }); }
+      }
+      /* Tạo trang "Phụ huynh <tên>" và gắn với em (mã trang do Supabase tự tạo) */
+      async function createParentFor(sid, name) {
+        const c = state.client;
+        const i = await c.from('parents').insert({ label: 'Phụ huynh ' + name }).select('id,code').single(); if (i.error) throw i.error;
+        const l = await c.from('parent_students').insert({ parent_id: i.data.id, student_id: sid }); if (l.error) throw l.error;
+        return i.data;
       }
       async function phAction(btn) {
         const s = find(btn.dataset.id); if (!s) return;
@@ -378,12 +401,42 @@
           try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link phụ huynh của ' + s.student_name); } catch (e) { LMS.toast('Không sao chép được. Link: ' + url); }
           return;
         }
-        if (parentOf(s.id)) return renderPhBox(s);
+        const act = btn.dataset.ph, p = parentOf(s.id);
+        if (act === 'rename' || act === 'merge') return renderPhBox(s, act);
+        if (act === 'cancel') return renderPhBox(s);
+        if (act === 'rename-ok') {
+          const label = ($('ph-name').value || '').trim();
+          if (!p) return renderPhBox(s);
+          if (!label) { setMsg('Nhập tên gọi trang phụ huynh.'); return; }
+          if (label === p.label) return renderPhBox(s);
+          btn.disabled = true;
+          const u = await state.client.from('parents').update({ label }).eq('id', p.id);
+          if (u.error) { setMsg(LMS.friendlyError(u.error)); btn.disabled = false; return; }
+          setMsg(''); await loadParents(); render(); renderPhBox(s); LMS.toast('Đã đổi tên gọi thành ' + label);
+          return;
+        }
+        if (act === 'merge-ok') {
+          const to = (state.parents || []).find(x => x.id === Number($('ph-merge').value));
+          if (!to) { setMsg('Chọn anh chị em để dùng chung trang.'); return; }
+          const left = p ? state.links.filter(x => x.parent_id === p.id && x.student_id !== s.id).length : 0;
+          const msg = 'Cho ' + s.student_name + ' dùng chung trang "' + to.label + '"?' + (p ? (left ? ' Em sẽ được bỏ khỏi trang "' + p.label + '".' : ' Trang cũ "' + p.label + '" sẽ bị xóa, link cũ không mở được nữa.') : '');
+          if (!(await LMS.confirm(msg, { ok: 'Dùng chung' }))) return;
+          btn.disabled = true;
+          try {
+            const c = state.client;
+            if (!state.links.some(x => x.parent_id === to.id && x.student_id === s.id)) { const i = await c.from('parent_students').insert({ parent_id: to.id, student_id: s.id }); if (i.error) throw i.error; }
+            if (p) {
+              const d = await c.from('parent_students').delete().eq('parent_id', p.id).eq('student_id', s.id); if (d.error) throw d.error;
+              if (!left) { const r = await c.from('parents').delete().eq('id', p.id); if (r.error) throw r.error; }
+            }
+            setMsg(''); await loadParents(); render(); renderPhBox(s); LMS.toast(s.student_name + ' đã dùng chung trang ' + to.label);
+          } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
+          return;
+        }
+        if (p) return renderPhBox(s);
         btn.disabled = true;
         try {
-          const c = state.client, label = 'Phụ huynh ' + s.student_name;
-          const i = await c.from('parents').insert({ label }).select('id,code').single(); if (i.error) throw i.error;
-          const l = await c.from('parent_students').insert({ parent_id: i.data.id, student_id: s.id }); if (l.error) throw l.error;
+          await createParentFor(s.id, s.student_name);
           await loadParents(); render(); renderPhBox(s);
           LMS.toast('Đã tạo trang phụ huynh cho ' + s.student_name + '. Bấm Sao chép link để gửi.');
         } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
@@ -436,13 +489,15 @@
           setMsg(res.error.code === '23505' ? 'Học viên này đã có trong lớp đã chọn.' : LMS.friendlyError(res.error));
           return;
         }
-        const savedId = Number(id || (res.data && res.data.id));
+        const savedId = Number(id || (res.data && res.data.id)); let parentFail = false;
         if (!id && savedId) {
           /* Học viên mới: tạo từ ngày 15 trở đi thì không thu tháng này, bắt đầu thu từ tháng sau */
           const vn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' })), st0 = new Date(vn.getFullYear(), vn.getMonth() + (vn.getDate() >= 15 ? 1 : 0), 1);
           const startM = st0.getFullYear() + '-' + String(st0.getMonth() + 1).padStart(2, '0');
           const lg = await state.client.from('app_settings').select('value').eq('key', 'tuition_ledger').maybeSingle();
           if (!lg.error) { const v = (lg.data && lg.data.value) || {}; v.start = v.start || {}; v.start[savedId] = startM; const w = await state.client.from('app_settings').upsert({ key: 'tuition_ledger', value: v }); if (w.error) console.error(w.error); }
+          /* Học viên mới: tự tạo trang phụ huynh; lỗi thì vẫn lưu học viên, tạo lại sau ở hộp Sửa */
+          try { await createParentFor(savedId, name); } catch (e) { console.error(e); parentFail = true; }
         }
         const oldRule = existing ? tuitionRuleFor(existing, monthKeyNow()) : { mode: 'monthly', amount: 0 };
         const stored = state.tuitionRules[savedId] || {};
@@ -456,7 +511,7 @@
         const ruleSave = await state.client.from('app_settings').upsert({ key: 'student_tuition_rules', value: state.tuitionRules });
         if (ruleSave.error) { if (!id) $('student-id').value = savedId; setMsg(LMS.friendlyError(ruleSave.error)); return; }
         closeEditor();
-        await reload(id ? 'Đã cập nhật học viên.' : 'Đã thêm học viên.');
+        await reload(id ? 'Đã cập nhật học viên.' : parentFail ? 'Đã thêm học viên. Chưa tạo được trang phụ huynh, bấm Sửa để tạo lại.' : 'Đã thêm học viên và trang phụ huynh.');
       }
 
       async function toggleStatus(id) {
