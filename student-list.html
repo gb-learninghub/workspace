@@ -18,6 +18,12 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=7">
   <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=14"></script>
   <style>
+    /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
+    td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
+    td.cell-main .nm-row>a.nm{display:block!important;min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    td.cell-main .nm-row>a.pp-tag{display:inline-block!important;min-width:0!important;min-height:0!important;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;background:#f1f5f9;color:#475569;white-space:nowrap;text-decoration:none}
+    /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên */
+    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}}
     html.embed,html.embed body{background:transparent!important}
     html.embed body>*{visibility:hidden}
     html.embed #editor,html.embed #editor *{visibility:visible}
@@ -257,7 +263,8 @@
         };
         const maxText = (items, weight, size, mono = false) => items.reduce((max, x) => Math.max(max, measure(x, weight, size, mono)), 0);
         const students = state.students, classes = state.classes;
-        const names = maxText(students.map(s => s.student_name), 600, 14);
+        const tagW = measure('Phụ huynh', 400, 12) + 22; /* tag Phụ huynh cùng hàng với tên */
+        const names = students.reduce((max, s) => Math.max(max, measure(s.student_name, 600, 15) + (hasParent(s.id) ? tagW : 0)), 0);
         const codes = maxText(students.map(s => s.student_code), 400, 13, true) + 48;
         const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
@@ -298,7 +305,7 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <a href="student.html?s=${encodeURIComponent(s.student_code)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(s.student_name)}</a>${hasParent(s.id) ? ' <a href="parent-list.html" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}
+              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? '<a href="parent-list.html" class="pp-tag" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}</div>
               <div class="code-chip mt-0.5"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>${visitLine(s)}
