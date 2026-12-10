@@ -1,13 +1,13 @@
 /* back-to-portal.js - gắn nút "Về trang học viên" vào header của mọi trang bài học / bài tập.
-   Cách dùng: thêm <script src="đường-dẫn-tương-đối/back-to-portal.js"></script> cuối <body>.
-   Mã học viên lấy từ ?s=mã (hoặc #mã). Không có mã thì không hiện nút. Nút trỏ về student.html cùng thư mục với file này. */
+   Cách dùng: thêm <script src="đường-dẫn-tương-đối/back-to-portal.js?v=2"></script> cuối <body>.
+   Mã học viên lấy từ ?s=mã (hoặc #mã). Không có mã thì không hiện nút. Nút trỏ về student.html?s=mã cùng thư mục với file này. */
 (function () {
   'use strict';
   var sc = document.currentScript; if (!sc) return;
   var base = new URL('.', sc.src).href;
   var code = new URLSearchParams(location.search).get('s') || decodeURIComponent((location.hash || '').slice(1)).split('/')[0];
   if (!code) return;
-  var href = base + 'student.html#' + encodeURIComponent(code);
+  var href = base + 'student.html?s=' + encodeURIComponent(code);
   function make() {
     var a = document.createElement('a');
     a.className = 'gb-back'; a.href = href; a.title = 'Về trang học viên'; a.setAttribute('aria-label', 'Về trang học viên');

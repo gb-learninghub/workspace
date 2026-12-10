@@ -286,7 +286,7 @@
         $('total-count').textContent = all.length;
         $('assigned-count').textContent = all.filter(s => s.class_id).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
-        if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html#' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { icon: 'pencil', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
+        if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html?s=' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { icon: 'pencil', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
           LMSTile.bind({ 'total-count': () => ({ title: 'Tổng học viên', rows: rowsOf(s => !isDemo(s)), opt: { unit: 'học viên' } }), 'assigned-count': () => ({ title: 'Đã xếp lớp', rows: rowsOf(s => s.class_id && !isDemo(s)), opt: { unit: 'học viên' } }), 'unassigned-count': () => ({ title: 'Chưa xếp lớp', rows: rowsOf(s => !s.class_id), opt: { unit: 'học viên' } }) }); }
         const list = visible();
         if (!list.length) {
@@ -298,7 +298,7 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <a href="student.html#${encodeURIComponent(s.student_code)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(s.student_name)}</a>${hasParent(s.id) ? ' <a href="parent-list.html" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}
+              <a href="student.html?s=${encodeURIComponent(s.student_code)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(s.student_name)}</a>${hasParent(s.id) ? ' <a href="parent-list.html" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}
               <div class="code-chip mt-0.5"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>${visitLine(s)}
