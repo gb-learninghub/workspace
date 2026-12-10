@@ -125,6 +125,10 @@
           <textarea id="student-note" class="field w-full"></textarea>
         </div>
         <div id="code-row" class="sm:col-span-2 hidden text-xs text-slate-500">Mã học viên: <span id="code-view" class="code-chip"></span></div>
+        <div id="ph-row" class="sm:col-span-2 hidden">
+          <span class="field-label">Trang phụ huynh</span>
+          <div id="ph-box" class="flex flex-wrap items-center gap-2 text-sm text-slate-700"></div>
+        </div>
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button type="submit" id="btn-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
           <button type="button" id="btn-cancel" class="btn-soft">Hủy</button>
@@ -351,7 +355,36 @@
         $('student-form').reset();
         $('student-id').value = ''; $('student-tuition').value = ''; $('student-session-rate').value = ''; $('student-tuition-mode').value = 'monthly'; updateTuitionFields();
         $('editor-title').textContent = 'Thêm học viên';
-        $('code-row').classList.add('hidden'); setMsg('');
+        $('code-row').classList.add('hidden'); $('ph-row').classList.add('hidden'); setMsg('');
+      }
+      /* Hộp Sửa học viên: trang phụ huynh của em (mở, sao chép link) hoặc nút tạo mới */
+      function renderPhBox(s) {
+        const p = parentOf(s.id);
+        $('ph-box').innerHTML = p
+          ? `<span class="font-semibold">${esc(p.label)}</span>
+             <a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="btn-soft"><i data-lucide="external-link" class="w-4 h-4"></i><span>Mở trang</span></a>
+             <button type="button" class="btn-soft" data-ph="copy" data-id="${s.id}"><i data-lucide="link" class="w-4 h-4"></i><span>Sao chép link</span></button>`
+          : `<button type="button" class="btn-soft" data-ph="create" data-id="${s.id}"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Tạo trang phụ huynh</span></button>
+             <span class="text-xs text-slate-500">Anh chị em dùng chung một phụ huynh thì gắn ở trang Phụ huynh.</span>`;
+        $('ph-row').classList.remove('hidden'); icons();
+      }
+      async function phAction(btn) {
+        const s = find(btn.dataset.id); if (!s) return;
+        if (btn.dataset.ph === 'copy') {
+          const p = parentOf(s.id); if (!p) return;
+          const url = new URL('parent.html#' + encodeURIComponent(p.code), location.href).href;
+          try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link phụ huynh của ' + s.student_name); } catch (e) { LMS.toast('Không sao chép được. Link: ' + url); }
+          return;
+        }
+        if (parentOf(s.id)) return renderPhBox(s);
+        btn.disabled = true;
+        try {
+          const c = state.client, label = 'Phụ huynh ' + s.student_name;
+          const i = await c.from('parents').insert({ label }).select('id,code').single(); if (i.error) throw i.error;
+          const l = await c.from('parent_students').insert({ parent_id: i.data.id, student_id: s.id }); if (l.error) throw l.error;
+          await loadParents(); render(); renderPhBox(s);
+          LMS.toast('Đã tạo trang phụ huynh cho ' + s.student_name + '. Bấm Sao chép link để gửi.');
+        } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
       }
       function openEditor() { $('editor').hidden = false; LMS.modal($('editor'), { onClose: () => { resetForm(); $('editor').hidden = true; } }); setTimeout(() => $('student-name').focus(), 30); }
       function closeEditor() { const m = $('editor')._lmsModal; if (m) m.close(); else { resetForm(); $('editor').hidden = true; } }
@@ -366,7 +399,7 @@
         $('student-tuition').value = Number(s.monthly_tuition || 0).toLocaleString('en-US');
         const rule = tuitionRuleFor(s, monthKeyNow()); $('student-tuition-mode').value = rule.mode || 'monthly'; $('student-tuition').value = Number(rule.amount ?? s.monthly_tuition ?? 0).toLocaleString('en-US'); $('student-session-rate').value = rule.rate ? Number(rule.rate).toLocaleString('en-US') : ''; updateTuitionFields();
         $('editor-title').textContent = 'Sửa học viên';
-        $('code-view').textContent = s.student_code; $('code-row').classList.remove('hidden'); setMsg('');
+        $('code-view').textContent = s.student_code; $('code-row').classList.remove('hidden'); renderPhBox(s); setMsg('');
         openEditor();
       }
 
@@ -559,6 +592,7 @@
         $('filter-class').addEventListener('change', render);
         $('btn-add').addEventListener('click', () => { resetForm(); openEditor(); });
         $('btn-cancel').addEventListener('click', closeEditor);
+        $('ph-box').addEventListener('click', e => { const b = e.target.closest('button[data-ph]'); if (b) phAction(b); });
         $('editor').addEventListener('mousedown', e => { if (e.target === $('editor')) closeEditor(); });
         $('student-form').addEventListener('submit', onSubmit);
         $('tg-save').addEventListener('click', saveTargets); $('tg-madd').addEventListener('click', addManual); $('tg-close').addEventListener('click', () => { $('targets').hidden = true; });
