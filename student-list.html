@@ -107,6 +107,10 @@
             <option value="inactive">Tạm ngưng</option>
           </select>
         </div>
+        <div id="ph-row" class="hidden">
+          <span class="field-label">Trang phụ huynh</span>
+          <div id="ph-box" class="flex flex-wrap items-center gap-2 text-sm text-slate-700"></div>
+        </div>
         <div class="sm:col-span-2">
           <input id="student-tuition-mode" type="hidden" value="monthly">
           <span class="field-label">Cách tính học phí</span>
@@ -125,10 +129,6 @@
           <textarea id="student-note" class="field w-full"></textarea>
         </div>
         <div id="code-row" class="sm:col-span-2 hidden text-xs text-slate-500">Mã học viên: <span id="code-view" class="code-chip"></span></div>
-        <div id="ph-row" class="sm:col-span-2 hidden">
-          <span class="field-label">Trang phụ huynh</span>
-          <div id="ph-box" class="flex flex-wrap items-center gap-2 text-sm text-slate-700"></div>
-        </div>
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button type="submit" id="btn-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
           <button type="button" id="btn-cancel" class="btn-soft">Hủy</button>
