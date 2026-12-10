@@ -103,10 +103,11 @@ mark.v{background:none;color:inherit}
 .hslot.over{border-color:#111;background:var(--on)}
 .hslot.fill{border-style:solid;border-color:#111;background:#fff}
 .hps{display:flex;align-items:center;gap:10px;margin:0 0 6px}
-.hslot.in{display:inline-flex;flex:none;min-width:0;max-width:100%;min-height:34px;padding:3px 10px;margin:2px 4px;vertical-align:middle;line-height:1.4}
-.hps .hslot.in{margin:0;flex:1}
-.hslot.in .hx{min-width:24px;height:24px;font-size:16px}
+.hslot.hin{display:inline-flex;flex:none;min-width:0;max-width:100%;min-height:34px;padding:3px 10px;margin:2px 4px;vertical-align:middle;line-height:1.4}
+.hps .hslot.hin{margin:0;flex:1}
+.hslot.hin .hx{min-width:24px;height:24px;font-size:16px}
 .hrow.tx{align-items:flex-start;flex-wrap:nowrap}.htx{flex:1;min-width:0;font-size:16px;line-height:2.1}.hnote{font-style:italic;margin:0 0 12px;font-size:16px}
+.hchip{touch-action:pan-y;-webkit-user-select:none;-webkit-touch-callout:none}.hchip.dragging{opacity:.4}.hghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);margin:0;background:#fff}body.hdragging,body.hdragging *{cursor:grabbing!important;user-select:none!important}
 .hmenu{position:fixed;z-index:60;background:#fff;border:1px solid #111;border-radius:12px;padding:6px;max-width:min(520px,calc(100vw - 16px));max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .hmi{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:16px;cursor:pointer}.hmi:hover{background:var(--on)}.hmi b{min-width:26px}
 .hslot.right{background:var(--ok);border-color:var(--okl)}
@@ -613,18 +614,55 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     state.ans[n] = val; HP.pick = null; if (HP.redraw) HP.redraw(); updateTiles(); autoCheck(n);
   }
   function hpSlot(g, it) {
-    var n = it[0], v = state.ans[n], slot = h("div", { cls: "hslot in" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Answer " + n });
+    var n = it[0], v = state.ans[n], slot = h("div", { cls: "hslot hin" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Answer " + n });
     if (v) {
       mark(slot, n);
       var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
       slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
       if (!locked(n)) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; if (HP.redraw) HP.redraw(); updateTiles(); } }));
     } else slot.appendChild(h("span", { cls: "muted", text: g.dropText || "Drop a heading here" }));
-    slot.addEventListener("dragover", function (e) { e.preventDefault(); slot.classList.add("over"); });
-    slot.addEventListener("dragleave", function () { slot.classList.remove("over"); });
-    slot.addEventListener("drop", function (e) { e.preventDefault(); slot.classList.remove("over"); hpPlace(g, n, e.dataTransfer.getData("text/plain")); });
+    slot._hp = n;
     slot.addEventListener("click", function () { if (HP.pick) hpPlace(g, n, HP.pick); else if (!locked(n)) hpMenu(g, n, slot); });
     return slot;
+  }
+  /* kéo bằng pointer (chuột, ngón tay, Apple Pencil): kéo ngang để bắt đầu, vuốt dọc vẫn cuộn; tới mép khung thì tự cuộn */
+  function hpDrag(c, g, val) {
+    var st = null;
+    function slotAt(x, y) { var e = document.elementFromPoint(x, y); e = e && e.closest(".hslot.hin"); return e && e._hp != null ? e : null; }
+    function edge(y, x) {
+      ["passage", "qs"].forEach(function (id) {
+        var el = document.getElementById(id); if (!el || !el.offsetParent) return; var r = el.getBoundingClientRect();
+        if (x < r.left || x > r.right) return;
+        if (y < r.top + 60) el.scrollTop -= 14; else if (y > r.bottom - 60) el.scrollTop += 14;
+      });
+    }
+    function tick() { if (!st || !st.on) return; edge(st.y, st.x); var s2 = slotAt(st.x, st.y); if (s2 !== st.over) { if (st.over) st.over.classList.remove("over"); st.over = s2; if (s2) s2.classList.add("over"); } st.raf = requestAnimationFrame(tick); }
+    c.addEventListener("pointerdown", function (e) { if (e.button > 0) return; st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: null, touch: e.pointerType === "touch" }; });
+    c.addEventListener("pointermove", function (e) {
+      if (!st || e.pointerId !== st.id) return; st.x = e.clientX; st.y = e.clientY;
+      var dx = Math.abs(e.clientX - st.x0), dy = Math.abs(e.clientY - st.y0);
+      if (!st.on) {
+        if (dx < 8 && dy < 8) return;
+        if (st.touch && dy > dx) { st = null; return; }
+        st.on = true; try { c.setPointerCapture(e.pointerId); } catch (er) { }
+        var r = c.getBoundingClientRect(); st.dx = e.clientX - r.left; st.dy = e.clientY - r.top;
+        st.gh = c.cloneNode(true); st.gh.className = "hchip hghost"; st.gh.style.width = r.width + "px"; document.body.appendChild(st.gh);
+        c.classList.add("dragging"); document.body.classList.add("hdragging"); hpMenuClose(); tick();
+      }
+      e.preventDefault();
+      st.gh.style.left = (e.clientX - st.dx) + "px"; st.gh.style.top = (e.clientY - st.dy) + "px";
+    });
+    function end(e, drop) {
+      if (!st || e.pointerId !== st.id) return; var s = st; st = null;
+      if (!s.on) return;
+      cancelAnimationFrame(s.raf); s.gh.remove(); c.classList.remove("dragging"); document.body.classList.remove("hdragging");
+      if (s.over) s.over.classList.remove("over");
+      HP.justDragged = true; setTimeout(function () { HP.justDragged = false; }, 50);
+      var t = drop ? slotAt(e.clientX, e.clientY) : null; if (t) hpPlace(g, t._hp, val);
+    }
+    c.addEventListener("pointerup", function (e) { end(e, true); });
+    c.addEventListener("pointercancel", function (e) { end(e, false); });
+    c.addEventListener("dragstart", function (e) { e.preventDefault(); });
   }
   function hpPaint(g) {
     [].forEach.call(document.querySelectorAll("#passage .hps"), function (box) {
@@ -642,9 +680,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var lg = h("div", { cls: "legend" }, h("b", { text: g.bankTitle || "List of headings" }));
       var bank = h("div", { cls: "bank" });
       g.bank.forEach(function (b) {
-        var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (HP.pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
-        c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", b[0]); });
-        c.addEventListener("click", function () { if (lockedAll) return; HP.pick = HP.pick === b[0] ? null : b[0]; draw(); });
+        var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (HP.pick === b[0] ? " pick" : ""), role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
+        if (!lockedAll) hpDrag(c, g, b[0]);
+        c.addEventListener("click", function () { if (HP.justDragged || lockedAll) return; HP.pick = HP.pick === b[0] ? null : b[0]; draw(); });
         bank.appendChild(c);
       });
       lg.appendChild(bank); box.appendChild(lg);
