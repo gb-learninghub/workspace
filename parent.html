@@ -55,8 +55,9 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 form.code{display:flex;gap:8px;max-width:360px;margin:18px auto 0}
 form.code input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center}
 form.code button{height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--dark);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-/*hw*/.hw{display:grid;grid-template-columns:minmax(0,1fr) auto 86px;gap:10px}.hw b{overflow-wrap:anywhere}.hw .due{color:var(--mut);font-size:.8125rem;white-space:nowrap}.hw .chip{justify-self:end;text-align:center}
-@media(max-width:520px){.hw b{font-size:.9375rem}.hw{grid-template-columns:minmax(0,1fr) auto 76px;gap:8px}.stat b{font-size:1.25rem}}
+/*hw*/.hw{display:grid;grid-template-columns:minmax(0,1fr) 7.6em 86px;gap:10px}.hw b{overflow-wrap:anywhere}.hw .due{color:var(--mut);font-size:.8125rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hw-list{max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;margin-right:-6px}.hw-list>.mh2:first-child{margin-top:4px}.hw .chip{justify-self:end;text-align:center}
+@media(max-width:520px){.hw b{font-size:.9375rem}.hw{grid-template-columns:minmax(0,1fr) 7.6em 76px;gap:8px}.stat b{font-size:1.25rem}}
 .pill{display:inline-block;padding:6px 14px;border-radius:999px;font-family:inherit;font-size:.9375rem;font-weight:700;line-height:1.5;border:0;margin:0}
 .card>h3.pill{margin:0 0 12px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.ph .pill{margin:0;white-space:nowrap}
@@ -184,7 +185,8 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   }
   function homeworkHtml(ch) {
     var w = weekRange()[0], l = (ch.homework || []).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; });
-    return l.length ? l.map(hwRow).join('') : '<div class="sub">Chưa có bài về nhà.</div>';
+    /* Chia theo tuần học (tuần mới ở trên), danh sách dài thì cuộn trong khung */
+    return l.length ? '<div class="hw-list">' + byWeek(l, hwWeek, hwRow) + '</div>' : '<div class="sub">Chưa có bài về nhà.</div>';
   }
   function homeworkHistoryHtml(ch) {
     var l = (ch.homework || []).slice().sort(function (p, q) { return (q.due_at || '') < (p.due_at || '') ? -1 : 1; });
