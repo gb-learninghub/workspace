@@ -195,12 +195,70 @@ body:not(.tp) #bRev{display:none}.fimg{width:190px;height:190px;border-radius:18
 .pg:not(.pt) .qt{text-align:center}.pg:not(.pt) .qimg{width:260px;height:260px;margin:0 auto}
 .alt{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--blk);color:var(--ink);text-decoration:none;font-weight:600;font-size:18px;white-space:nowrap}
 .chk{display:none!important}
+.gm{max-width:none;display:flex;flex-direction:column;gap:16px;min-height:100%;padding:24px 24px 32px}
+.gtop{display:flex;align-items:center;gap:16px;flex:none}
+.gtop .gt{font-size:28px;font-weight:700;white-space:nowrap}
+.gscore{flex:1;display:flex;align-items:center;gap:14px;background:var(--lemon);border-radius:24px;padding:8px 20px;min-height:56px}
+.gscore b{font-size:28px;white-space:nowrap}
+.gscore .gbar{flex:1;height:16px;border-radius:8px;background:#fff;overflow:hidden}
+.gscore .gbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:8px;transition:width .4s}
+.gstage{flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.gmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.gcard{border:0;border-radius:22px;padding:28px 24px;text-align:left;min-height:220px;display:flex;flex-direction:column;gap:10px}
+.gcard strong{font-size:32px;line-height:1.2}
+.gcard span{font-size:20px;color:#374151}
+.gcard em{font-style:normal;font-size:18px;color:var(--mut);margin-top:auto}
+.grule{background:var(--sky);border-radius:22px;padding:32px;font-size:28px;line-height:1.5;display:flex;flex-direction:column;gap:18px}
+.grule h3{margin:0;font-size:36px}
+.gbtn{min-height:60px;border-radius:30px;border:2px solid var(--blk);background:#fff;padding:0 28px;font-size:24px;font-weight:700;align-self:flex-start}
+.gbtn.pri{background:var(--blk);color:#fff}
+.gbtn.sm{min-height:48px;font-size:18px;padding:0 18px}
+.gbtn:disabled{opacity:.4}
+.ginfo{font-size:28px;text-align:center}
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mc{border:0;border-radius:18px;background:var(--sky);font-size:32px;font-weight:700;min-height:120px;padding:10px;line-height:1.2;display:grid;place-items:center}
+.mc.q{background:var(--blk);color:#fff;font-size:48px}
+.mc.up{background:var(--lemon)}
+.mc.vi{background:var(--peach)}
+.mc.ok{background:var(--okbg);color:var(--ok)}
+.mc.bad{background:var(--badbg);color:var(--bad)}
+.hang{display:flex;flex-direction:column;align-items:center;gap:18px;flex:1}
+.hang .hint{font-size:32px;text-align:center}
+.hang img{max-height:200px;max-width:100%;border-radius:18px}
+.hword{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hword i{font-style:normal;width:56px;height:76px;border-bottom:5px solid var(--blk);font-size:48px;font-weight:700;text-align:center;line-height:76px}
+.hlives{font-size:36px;letter-spacing:6px;color:#d6457a}
+.hkeys{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:960px}
+.hkeys button{width:68px;height:68px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:700;text-transform:uppercase}
+.hkeys button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.hkeys button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.hkeys button:disabled{cursor:default}
+.qz{display:flex;flex-direction:column;gap:16px;flex:1}
+.qz .qp{font-size:36px;font-weight:700;text-align:center}
+.qz .qp img{display:block;margin:0 auto 12px;max-height:200px;max-width:100%;border-radius:18px}
+.qz .tm{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.qz .tm i{display:block;height:100%;width:100%;background:var(--ok);transition:width 1s linear}
+.qz .qo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qz .qo button{min-height:96px;border-radius:18px;border:2px solid var(--line);background:#fff;font-size:32px;font-weight:600;padding:10px 16px;line-height:1.25}
+.qz .qo button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.qz .qo button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.qz .qe{font-size:28px;text-align:center;min-height:42px}
+.confetti{position:fixed;top:-20px;width:14px;height:22px;z-index:99;pointer-events:none;animation:cf 2.6s ease-in forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.tsc{display:flex;gap:16px;flex:none}
+.tm2{flex:1;display:flex;justify-content:space-between;align-items:center;border-radius:22px;padding:12px 24px;font-size:28px;font-weight:700}
+.tm2 b{font-size:40px}.tm2.a{background:var(--sky)}.tm2.b{background:var(--peach)}.tm2.on{outline:4px solid var(--blk)}
+.bgrid{grid-template-columns:repeat(8,1fr);gap:10px}
+.bc{border:0;border-radius:14px;background:var(--lemon);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bc i{font-style:normal;font-size:32px;font-weight:700;line-height:1.1}.bc small{font-size:20px;color:var(--mut)}
+.bc.ok{background:var(--okbg);color:var(--ok)}.bc.bad{background:var(--badbg);color:var(--bad)}.bc:disabled{opacity:.75}
+@media (max-width:900px){.qz .qo{grid-template-columns:1fr}.mc{font-size:28px;min-height:96px}.gtop .gt{display:none}}
 </style>
 </head>
 <body>
 <header>
  <div class="ttl">Unit 5 - Vocabulary - Lesson<small>Our customs and traditions</small></div>
- <nav class="tabs"><button class="tab on" data-t="vocab">Lesson</button><button class="tab" data-t="practice">Practice</button></nav>
+ <nav class="tabs"><button class="tab on" data-t="vocab">Lesson</button><button class="tab" data-t="practice">Practice</button><button class="tab" data-t="game">Game</button></nav>
  <div class="sp"></div>
  <a class="alt" href="https://claude.ai/artifact/BPA7ajhz6HqGVB5saakBys" target="_blank" rel="noopener">Phone version</a>
  <button class="ib" id="bRev" aria-label="Show answers"></button>
@@ -210,6 +268,7 @@ body:not(.tp) #bRev{display:none}.fimg{width:190px;height:190px;border-radius:18
 <main id="pVocab" class="panel"><div class="inner" id="iVocab"></div></main>
 <main id="pWf" class="panel hide"><div class="inner" id="iWf"></div></main>
 <main id="pPractice" class="panel hide"><div class="inner" id="iPractice"></div></main>
+<main id="pGame" class="panel hide"><div class="inner gm" id="iGame"></div></main>
 <script>
 const D={"vocab": [{"n": "1", "w": "custom", "t": "(n)", "ipa": "/ˈkʌstəm/", "vi": "phong tục"}, {"n": "2", "w": "tradition", "t": "(n)", "ipa": "/trəˈdɪʃn/", "vi": "truyền thống"}, {"n": "3", "w": "decoration", "t": "(n)", "ipa": "/ˌdekəˈreɪʃn/", "vi": "sự trang trí"}, {"n": "4", "w": "decorate", "t": "(v)", "ipa": "/ˈdekəreɪt/", "vi": "trang trí"}, {"n": "5", "w": "decorative", "t": "(adj)", "ipa": "/ˈdekərətɪv/", "vi": "có tính trang trí, để trang trí"}, {"n": "6", "w": "decorative items", "t": "(n)", "ipa": "/ˈdekərətɪv ˈaɪtəm/", "vi": "đồ trang trí"}, {"n": "7", "w": "kumquat", "t": "(n)", "ipa": "/ˈkʌmkwɒt/", "vi": "quả cam quất"}, {"n": "8", "w": "kumquat tree", "t": "(n)", "ipa": "/ˈkʌmkwɒt triː /", "vi": "cây cam quất"}, {"n": "9", "w": "peach", "t": "(n)", "ipa": "/piːtʃ/", "vi": "quả đào"}, {"n": "10", "w": "peach blossoms", "t": "(n)", "ipa": "/piːtʃ ˈblɒsəmz/", "vi": "hoa đào"}, {"n": "11", "w": "pole", "t": "(n)", "ipa": "/pəʊl/", "vi": "cây sào"}, {"n": "12", "w": "bamboo pole", "t": "", "ipa": "/ˌbæmˈbuː pəʊl/", "vi": "cây nêu"}, {"n": "13", "w": "ornamental tree", "t": "", "ipa": "/ˌɔːnəˈmentl triː /", "vi": "cây cảnh"}, {"n": "14", "w": "bell", "t": "(n)", "ipa": "/bel/", "vi": "chuông, cái chuông"}, {"n": "15", "w": "lantern", "t": "(n)", "ipa": "/ˈlæntən/", "vi": "lồng đèn"}, {"n": "16", "w": "carp", "t": "(n)", "ipa": "/kɑːp/", "vi": "cá chép"}, {"n": "17", "w": "offering", "t": "(n)", "ipa": "/ˈɔːfərɪŋ/", "vi": "đồ thờ cúng"}, {"n": "18", "w": "admire", "t": "(v)", "ipa": "/ədˈmaɪər/", "vi": "khâm phục, ngưỡng mộ"}, {"n": "19", "w": "chase", "t": "(v)", "ipa": "/tʃeɪs/", "vi": "đuổi, theo đuổi"}, {"n": "20", "w": "chase away", "t": "", "ipa": "/tʃeɪs əˈweɪ/", "vi": "xua đuổi"}, {"n": "21", "w": "pray", "t": "(v)", "ipa": "/preɪ/", "vi": "cầu nguyện"}, {"n": "22", "w": "place", "t": "(v)", "ipa": "/pleɪs/", "vi": "đặt, để"}, {"n": "23", "w": "hang", "t": "(v)", "ipa": "/hæŋ/", "vi": "treo"}, {"n": "24", "w": "release", "t": "(v)", "ipa": "/rɪˈliːs/", "vi": "thả, phóng thích"}, {"n": "25", "w": "lucky", "t": "(adj)", "ipa": "/ˈlʌki/", "vi": "may mắn"}, {"n": "26", "w": "luck", "t": "(n)", "ipa": "/lʌk/", "vi": "sự may mắn"}, {"n": "27", "w": "bad luck", "t": "", "ipa": "/bæd lʌk/", "vi": "vận xui, điều không may"}, {"n": "28", "w": "bad spirit", "t": "", "ipa": "/bæd ˈspɪrɪt/", "vi": "điều xấu xa, tà ma"}, {"n": "29", "w": "longevity", "t": "(n)", "ipa": "/lɒnˈdʒevəti/", "vi": "sự sống lâu, tuổi thọ"}, {"n": "30", "w": "ceremony", "t": "(n)", "ipa": "/ˈserəməni/", "vi": "nghi lễ, buổi lễ"}, {"n": "31", "w": "bonding", "t": "(n)", "ipa": "/ˈbɒndɪŋ/", "vi": "sự gắn kết"}, {"n": "32", "w": "family bonding", "t": "", "ipa": "/ ˈfæməli ˈbɒndɪŋ/", "vi": "sự gắn kết tình cảm gia đình"}, {"n": "33", "w": "reunion", "t": "(n)", "ipa": "/ˌriːˈjuːniən/", "vi": "sự sum họp, đoàn tụ"}, {"n": "34", "w": "festival", "t": "(n)", "ipa": "/ˈfestɪvl/", "vi": "lễ hội"}, {"n": "35", "w": "festival goer", "t": "", "ipa": "/ˈfestɪvl ˈɡəʊər/", "vi": "người đi xem lễ hội"}, {"n": "36", "w": "monk", "t": "(n)", "ipa": "/mʌŋk/", "vi": "nhà sư"}, {"n": "37", "w": "martial arts", "t": "", "ipa": "/ˌmɑːʃl ˈɑːts/", "vi": "võ thuật"}, {"n": "38", "w": "manner", "t": "(n)", "ipa": "/ˈmænər/", "vi": "cách, lối"}, {"n": "39", "w": "table manners", "t": "", "ipa": "/ˈteɪbl mænərz/", "vi": "phép tắc ăn uống"}, {"n": "40", "w": "flower village", "t": "", "ipa": "/ˈflaʊə(r) ˈvɪlɪdʒ/", "vi": "làng hoa"}, {"n": "41", "w": "Sa Dec flower village", "t": "", "ipa": "", "vi": "làng hoa Sa Đéc"}, {"n": "42", "w": "worship", "t": "(n, v)", "ipa": "/ˈwɜːʃɪp/", "vi": "sự thờ cúng; thờ phụng, tôn kính"}, {"n": "43", "w": "maintain", "t": "(v)", "ipa": "/meɪnˈteɪn/", "vi": "giữ gìn, duy trì"}, {"n": "44", "w": "maintain tradition", "t": "", "ipa": "/meɪnˈteɪn trəˈdɪʃn /", "vi": "duy trì truyền thống"}, {"n": "45", "w": "lion dance", "t": "", "ipa": "/ˈlaɪən dɑːns/", "vi": "múa sư tử"}, {"n": "46", "w": "unicorn dance", "t": "", "ipa": "/ˈjuːnɪkɔːn dɑːns/", "vi": "múa lân"}], "wf": [[["–"], ["acrobatics", "acrobat"], ["acrobatic"], ["acrobatically"]], [["accept"], ["acceptance", "acceptability"], ["acceptable"], ["acceptably"]], [["admire"], ["admiration", "admirer"], ["admirable"], ["admirably"]], [["contest"], ["contest", "contestant"], ["–"], ["–"]], [["decorate"], ["decoration", "decorator"], ["decorative"], ["decoratively"]], [["oblige"], ["obligation"], ["obligatory"], ["–"]], [["socialise"], ["society", "sociability"], ["social", "sociable"], ["socially", "sociably"]], [["–"], ["custom"], ["customary"], ["customarily"]], [["–"], ["luck"], ["lucky"], ["luckily"]]], "ex": [{"n": 1, "t": "mcq", "title": "Choose the correct meaning (A, B or C) of each word/ phrase.", "items": [{"q": "<u>custom<\/u>", "o": ["a way of behaving or a belief that has been established for a long time", "a behaviour that is considered to be polite in a particular society", "a ceremony that includes a series of formal or traditional actions"], "a": 0, "e": "custom: phong tục – cách cư xử lâu đời"}, {"q": "<u>luck<\/u>", "o": ["something that you offer to someone", "good things that happen to you by chance", "a special relationship with somebody"], "a": 1, "e": "luck: điều may mắn đến tình cờ"}, {"q": "<u>longevity<\/u>", "o": ["living for a long time", "working for a long time", "being happy for a long time"], "a": 0, "e": "longevity: sống lâu"}, {"q": "<u>decoration<\/u>", "o": ["performing folk dances", "competing with each other to find out who is the best", "making something look more attractive by putting things on it or around it"], "a": 2, "e": "decoration: sự trang trí"}, {"q": "<u>ornamental tree<\/u>", "o": ["a tree that is cut down and burned", "a tree that is placed in a house for decoration", "a tree that is planted in the back yard of a house"], "a": 1, "e": "ornamental tree: cây cảnh trong nhà"}, {"q": "<u>family reunion<\/u>", "o": ["an occasion for members of a family to get together", "an occasion for members of a club to get together", "an occasion for everyone in a village to get together"], "a": 0, "e": "family reunion: sum họp gia đình"}]}, {"n": 2, "t": "match", "title": "Match the English words/ phrases (1–8) with their Vietnamese meanings (A–H).", "bank": ["xua đuổi", "đồ cúng", "hoa đào", "thờ cúng, tôn kính", "lồng đèn", "phép tắc ăn uống", "cây quất", "sự sống lâu, tuổi thọ"], "items": [{"q": "offering", "a": "đồ cúng"}, {"q": "longevity", "a": "sự sống lâu, tuổi thọ"}, {"q": "lantern", "a": "lồng đèn"}, {"q": "peach blossoms", "a": "hoa đào"}, {"q": "kumquat tree", "a": "cây quất"}, {"q": "table manners", "a": "phép tắc ăn uống"}, {"q": "chase away", "a": "xua đuổi"}, {"q": "worship", "a": "thờ cúng, tôn kính"}]}, {"n": 3, "t": "gap", "title": "Complete the sentences with the words/ phrases in the box. Change the form if necessary.", "bank": ["pray", "reunion", "hang", "admire", "decorate", "offerings", "chase away", "place", "release", "maintain"], "items": [{"q": "Before Tet, we ………………… our house with flowers and red lanterns.", "a": "decorate", "e": "decorate sth with sth: trang trí"}, {"q": "People ………………… small bells and lanterns on the bamboo pole.", "a": "hang", "e": "treo"}, {"q": "On the 23rd of the last lunar month, people ………………… carps into rivers.", "a": "release", "e": "thả cá chép"}, {"q": "Many people go to the pagoda to ………………… for good luck.", "a": "pray", "e": "cầu nguyện"}, {"q": "Organising festivals helps us ………………… our traditions.", "a": "maintain", "e": "duy trì"}, {"q": "Tourists ………………… the beautiful peach blossoms in Nhat Tan village every spring.", "a": "admire", "e": "chiêm ngưỡng"}, {"q": "They ………………… a tray of five fruits on the altar.", "a": "place", "e": "đặt"}, {"q": "In the past, firecrackers were used to ………………… bad spirits.", "a": "chase away", "e": "xua đuổi"}, {"q": "Vietnamese families prepare ………………… to worship their ancestors.", "a": "offerings", "e": "đồ cúng"}, {"q": "Tet is a time for family ………………….", "a": "reunion", "e": "family reunion: sum họp gia đình"}]}, {"n": 4, "t": "mcq", "title": "Choose the word/ phrase (A, B, C or D) that best fits the space in each sentence.", "items": [{"q": "People _______ bamboo poles with small bells and lanterns.", "o": ["maintain", "cook", "decorate", "hang"], "a": 2, "e": "decorate sth with sth: trang trí"}, {"q": "We visit pagodas to bow to Buddha and _______ for a lucky new year.", "o": ["pray", "build", "place", "dance"], "a": 0, "e": "pray for a lucky new year: cầu may"}, {"q": "The Japanese perform _______ during New Year celebrations.", "o": ["lion dance", "bamboo dance", "flower village", "festival goer"], "a": 0, "e": "lion dance: múa sư tử"}, {"q": "People in Hanoi _______ to give Ong Cong Ong Tao a ride to Heaven.", "o": ["release lanterns", "unicorn dance", "release carps", "bad spirit"], "a": 2, "e": "release carps: thả cá chép (tiễn ông Công ông Táo)"}, {"q": "Many people visit _______ to take pictures with the blooming flowers.", "o": ["Buddhist temples", "flower villages", "ornamental tree", "kumquat tree"], "a": 1, "e": "flower villages: làng hoa"}, {"q": "Her acrobatics were greeted with loud _______.", "o": ["applause", "offering", "longevity", "festival"], "a": 0, "e": "loud applause: tràng pháo tay"}, {"q": "The _______ opened with a fanfare of trumpets.", "o": ["monk", "lantern", "ceremony", "decorative items"], "a": 2, "e": "ceremony: buổi lễ"}, {"q": "Thousands of _______ come here every year.", "o": ["flower villages", "lion dances", "bamboo dances", "festival goers"], "a": 3, "e": "festival goers: người đi trẩy hội"}, {"q": "We have a _______ every New Year's Day.", "o": ["family reunion", "martial arts", "chase away", "table manners"], "a": 0, "e": "family reunion: sum họp gia đình"}, {"q": "The Vietnamese often prepare _______ to worship their ancestors during Tet holiday.", "o": ["lanterns", "offerings", "longevities", "customs"], "a": 1, "e": "prepare offerings: chuẩn bị đồ cúng"}, {"q": "The traditional Thai New Year is celebrated _______ April each year.", "o": ["in", "on", "of", "for"], "a": 0, "e": "in + tháng"}, {"q": "In Japan, take _______ your shoes at the entrance to all homes and most hotels.", "o": ["in", "to", "at", "off"], "a": 3, "e": "take off your shoes: cởi giày"}, {"q": "Shaking hands is the most popular way _______ greeting in Britain.", "o": ["to", "of", "against", "at"], "a": 1, "e": "way of + V-ing"}, {"q": "It’s considered good manners _______ younger generations in the family to invite elders to eat before starting a meal.", "o": ["on", "for", "at", "up"], "a": 1, "e": "It’s good manners for sb to V"}, {"q": "The Vietnamese New Year _______ from the first day of the first month of the Lunar calendar for at least three days.", "o": ["takes up", "takes after", "takes off", "takes place"], "a": 3, "e": "take place: diễn ra"}, {"q": "They _______ presents under the Christmas trees on Christmas day.", "o": ["pray", "maintain", "place", "release"], "a": 2, "e": "place presents: đặt quà"}, {"q": "I put a bag of red beans under my pillow to _______ away bad luck.", "o": ["give", "bring", "admire", "chase"], "a": 3, "e": "chase away bad luck: xua đuổi vận xui"}, {"q": "Organising the festivals is one way for us to _______ our traditions.", "o": ["break", "maintain", "release", "pray"], "a": 1, "e": "maintain traditions: duy trì truyền thống"}, {"q": "Kung Fu and Karate are my favorite _______.", "o": ["table manners", "martial arts", "flower village", "lion dance"], "a": 1, "e": "martial arts: võ thuật"}, {"q": "How many people were there at the family _______ last weekend?", "o": ["unit", "united", "union", "reunion"], "a": 3, "e": "family reunion"}, {"q": "We should _______ children’s awareness of our customs and traditions.", "o": ["rise", "raise", "boost", "improve"], "a": 1, "e": "raise awareness: nâng cao nhận thức"}, {"q": "Joe broke with _______ when he went to an art college.", "o": ["culture", "habit", "tradition", "custom"], "a": 2, "e": "break with tradition: phá vỡ truyền thống"}, {"q": "We _______ the Spring Festival on the 15th of January in the lunar calendar.", "o": ["happen", "occur", "hold", "take place"], "a": 2, "e": "hold a festival: tổ chức lễ hội"}, {"q": "Festivals are important because they keep some village traditions _______.", "o": ["alive", "live", "living", "lively"], "a": 0, "e": "keep sth alive: giữ cho tồn tại"}, {"q": "It’s the _______ in that country for women to get married in white.", "o": ["hobby", "habit", "custom", "costume"], "a": 2, "e": "It’s the custom (for sb) to V: phong tục"}, {"q": "Many young people don’t _______ the tradition of living with their parents when they are eighteen.", "o": ["try", "follow", "obey", "take"], "a": 1, "e": "follow the tradition: theo truyền thống"}, {"q": "Whether you have meals at home or in a restaurant, some basic table _______ should never be forgotten.", "o": ["ways", "styles", "aspects", "manners"], "a": 3, "e": "table manners: phép tắc ăn uống"}]}, {"n": 5, "t": "mcq", "title": "Choose the letter A, B, C or D to indicate the word(s) closest in meaning to the underlined word(s).", "items": [{"q": "A custom is something that has become an <u>accepted<\/u> way of doing things.", "o": ["agreed", "rejected", "denied", "refused"], "a": 0, "e": "accepted = agreed: được chấp nhận"}, {"q": "My grandparents always try their best to find ways to preserve our family <u>unity<\/u>.", "o": ["consistency", "difference", "union", "distance"], "a": 2, "e": "unity ≈ union: sự đoàn kết, gắn bó"}, {"q": "People shouldn’t wear short shorts and tank tops. This is <u>disrespectful<\/u>.", "o": ["respectful", "deferential", "impolite", "polite"], "a": 2, "e": "disrespectful = impolite: bất lịch sự"}, {"q": "Many young people do not <u>follow<\/u> the tradition of living with their parents.", "o": ["break", "pursue", "shatter", "sever"], "a": 1, "e": "follow ≈ pursue: theo đuổi, làm theo"}, {"q": "In my family, all the traditions of our ancestors are <u>strictly<\/u> followed.", "o": ["gently", "kindly", "softly", "severely"], "a": 3, "e": "strictly ≈ severely: nghiêm ngặt"}]}, {"n": 6, "t": "mcq", "title": "Choose the letter A, B, C or D to indicate the word(s) opposite in meaning to the underlined word(s).", "items": [{"q": "He is the <u>offspring<\/u> of a chemist and a nurse. His intelligence is inherited from them.", "o": ["partner", "friend", "ancestor", "neighbor"], "a": 2, "e": "offspring (con cháu) >< ancestor (tổ tiên)"}, {"q": "Anna <u>broke with<\/u> the family tradition and chose to be a singer instead of being a teacher.", "o": ["united", "followed", "connected", "joined"], "a": 1, "e": "broke with (phá bỏ) >< followed (tuân theo)"}, {"q": "People in some far-away mountainous regions still keep their <u>traditional<\/u> way of life.", "o": ["modern", "usual", "established", "accepted"], "a": 0, "e": "traditional >< modern"}, {"q": "A tradition is something <u>special<\/u> and is passed down through the generations.", "o": ["unusual", "unique", "common", "exceptional"], "a": 2, "e": "special >< common"}, {"q": "When we have <u>finished<\/u> eating, we place our chopsticks on top of our rice bowl.", "o": ["ended", "stopped", "closed", "started"], "a": 3, "e": "finished >< started"}]}, {"n": 7, "t": "mcq", "title": "Choose the correct word form (A, B, C or D) to complete each sentence.", "items": [{"q": "Tet’s _______ is the longest holiday which may last up to seven to nine days.", "o": ["celebrate", "celebrated", "celebratory", "celebration"], "a": 3, "e": "Tet’s + N: celebration (lễ kỷ niệm)"}, {"q": "We should buy some _______ for the house before Tet.", "o": ["decorations", "decorative", "decorate", "decoratively"], "a": 0, "e": "some + N số nhiều: decorations"}, {"q": "As the _______ dress of the Vietnamese, the ao dai is worn by both men and women.", "o": ["tradition", "traditional", "traditionally", "traditionalist"], "a": 1, "e": "the + adj + N: traditional dress"}, {"q": "On New Year’s Eve, the young often go out to watch the firework _______.", "o": ["perform", "performer", "performing", "performance"], "a": 3, "e": "firework + N: performance (màn trình diễn)"}, {"q": "You are under no _______ to buy any stuff here.", "o": ["oblige", "obliged", "obligatory", "obligation"], "a": 3, "e": "under no obligation: không bắt buộc"}, {"q": "Taking care of the family is _______ considered women’s duty in many Eastern countries.", "o": ["tradition", "traditional", "traditionally", "traditionalism"], "a": 2, "e": "adv bổ nghĩa cho “considered”: traditionally"}, {"q": "In Maori culture, it’s the _______ for people to press their noses when it comes to greeting.", "o": ["custom", "customary", "customer", "customize"], "a": 0, "e": "it’s the custom for sb to V"}, {"q": "Linda fell in love with Peter without knowing about his real _______ status.", "o": ["social", "sociable", "society", "sociability"], "a": 0, "e": "his real + adj + N: social status (địa vị xã hội)"}]}, {"n": 8, "t": "type", "title": "Write the correct form of the words in brackets.", "items": [{"q": "The performers did many ………………… tricks at the festival.", "a": "acrobatic", "e": "many + adj + N: nhào lộn", "h": "acrobat"}, {"q": "Wearing shorts in a pagoda is not ………………….", "a": "acceptable", "e": "be not + adj: chấp nhận được", "h": "accept"}, {"q": "We have great ………………… for our grandparents’ hard work.", "a": "admiration", "e": "great + N: sự ngưỡng mộ", "h": "admire"}, {"q": "There were twenty ………………… in the banh chung cooking contest.", "a": "contestants", "e": "twenty + N chỉ người số nhiều: thí sinh", "h": "contest"}, {"q": "The colourful ………………… made our house look beautiful for Tet.", "a": "decorations", "e": "the colourful + N số nhiều: đồ trang trí", "h": "decorate"}, {"q": "In Japan, it is ………………… to take off your shoes before entering a house.", "a": "obligatory", "e": "be + adj: bắt buộc", "h": "oblige"}, {"q": "My brother is very …………………; he loves meeting new people.", "a": "sociable", "e": "be very + adj: hoà đồng", "h": "society"}, {"q": "It is ………………… for Vietnamese people to visit relatives during Tet.", "a": "customary", "e": "It is + adj + for sb to V: theo phong tục", "h": "custom"}]}, {"n": 9, "t": "mcq", "title": "Read the passage and choose the correct answer (A, B, C or D) for each numbered blank.", "passage": "Tet is the most important (1) _______ in Viet Nam. Before Tet, people clean and (2) _______ their houses. In the north, people buy peach (3) _______, while in the south, people prefer apricot blossoms. On New Year’s Eve, families gather for a big (4) _______ and prepare (5) _______ to worship their ancestors. During Tet, children receive lucky money and wishes for good health and (6) _______. Today, although life is changing, most Vietnamese families still try to (7) _______ these traditions.", "items": [{"q": "", "o": ["festival", "ceremony", "custom", "manner"], "a": 0, "e": "the most important festival: lễ hội quan trọng nhất"}, {"q": "", "o": ["admire", "decorate", "release", "worship"], "a": 1, "e": "clean and decorate: dọn dẹp và trang trí"}, {"q": "", "o": ["trees", "poles", "blossoms", "lanterns"], "a": 2, "e": "peach blossoms: hoa đào (song song với apricot blossoms)"}, {"q": "", "o": ["union", "unity", "meeting", "reunion"], "a": 3, "e": "family reunion: sum họp"}, {"q": "", "o": ["offerings", "lanterns", "poles", "bells"], "a": 0, "e": "prepare offerings: chuẩn bị đồ cúng"}, {"q": "", "o": ["luck", "longevity", "offering", "bonding"], "a": 1, "e": "good health and longevity: sức khoẻ và sống lâu"}, {"q": "", "o": ["break", "maintain", "place", "hang"], "a": 1, "e": "maintain traditions: giữ gìn truyền thống"}]}, {"n": 10, "t": "rewrite", "title": "Rewrite the sentences using the words in brackets. Do not change the meaning.", "items": [{"q": "It’s the custom for Vietnamese people to visit pagodas on the first day of the year.", "h": "have", "a": "Vietnamese people have the custom of visiting pagodas on the first day of the year."}, {"q": "According to tradition, the bride wears a red ao dai.", "h": "traditionally", "a": "Traditionally, the bride wears a red ao dai."}, {"q": "We must keep our traditions.", "h": "maintain", "a": "We must maintain our traditions."}, {"q": "All the members of my family get together at Tet.", "h": "reunion", "a": "My family has a reunion at Tet."}, {"q": "People believe that kumquat trees bring good luck.", "h": "lucky", "a": "People believe that kumquat trees are lucky."}, {"q": "Anna didn’t follow the family tradition and became a singer.", "h": "broke with", "a": "Anna broke with the family tradition and became a singer."}]}]};
 const IC={
@@ -231,7 +290,7 @@ $('#bRev').innerHTML=IC.eye;$('#bPen').innerHTML=IC.pen;
 const S={tab:'vocab',ex:1,st:{},hide:false};
 let pick=null;
 const ink={on:false,tool:'pen',strokes:{},cur:null};
-const PN={vocab:['#pVocab','#iVocab'],wf:['#pWf','#iWf'],practice:['#pPractice','#iPractice']};
+const PN={vocab:['#pVocab','#iVocab'],wf:['#pWf','#iWf'],practice:['#pPractice','#iPractice'],game:['#pGame','#iGame']};
 function panelInfo(){const k=S.tab;return{inner:$(PN[k][1]),key:k==='practice'?'p'+S.ex:k}}
 function getCanvas(inner){let c=inner.querySelector('canvas.ink');if(!c){c=h('canvas','ink');inner.append(c)}return c}
 function fit(){const p=panelInfo(),c=getCanvas(p.inner),d=window.devicePixelRatio||1,w=p.inner.clientWidth,hh=p.inner.clientHeight;
@@ -465,6 +524,125 @@ function flipEx(r,ex,st,upd){
     else{lock=true;[x,y].forEach(z=>z.b.className='ft up bad');setTimeout(()=>{[x,y].forEach(z=>{z.hide();z.b.className='ft'});open=[];lock=false},1000)}}};
   g.append(b);return b});
 }
+(function game(){
+const root=$('#iGame');
+const POOL=[["custom","phong tục",1],["tradition","truyền thống",2],["kumquat","quả cam quất",7],["peach","quả đào",9],["pole","cây sào",11],["bell","cái chuông",14],["lantern","lồng đèn",15],["carp","cá chép",16],["offering","đồ thờ cúng",17],["admire","ngưỡng mộ",18],["chase","đuổi, theo đuổi",19],["pray","cầu nguyện",21],["hang","treo",23],["release","thả, phóng thích",24],["lucky","may mắn",25],["longevity","sự sống lâu",29],["ceremony","nghi lễ",30],["reunion","sự sum họp, đoàn tụ",33],["festival","lễ hội",34],["monk","nhà sư",36],["worship","thờ cúng",42],["maintain","giữ gìn, duy trì",43]];
+const HW=POOL.filter(p=>/^[a-z]+$/.test(p[0])&&p[0].length<=9);
+const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const G={score:0,target:100,mute:false,won:false,timer:null};
+let ac;const beep=(f,d,t)=>{if(G.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const sOK=()=>{beep(660,.12);setTimeout(()=>beep(880,.18),110)};const sBAD=()=>beep(200,.3,'square');
+function confetti(){const c=['#ff6b6b','#ffd166','#06d6a0','#4dabf7','#b197fc','#ff9f43'];for(let i=0;i<60;i++){const d=h('i','confetti');d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.8+'s';document.body.append(d);setTimeout(()=>d.remove(),3800)}}
+const top=h('div','gtop');
+const back=h('button','gbtn sm','Menu');const ttl=h('div','gt','Game');
+const sc=h('div','gscore');const scT=h('b','','Điểm lớp: 0 / '+G.target);const scB=h('div','gbar','<i></i>');sc.append(scT,scB);
+const mt=h('button','gbtn sm','Tiếng: bật');const fs=h('button','gbtn sm','Toàn màn hình');const rs=h('button','gbtn sm','Đặt lại điểm');
+top.append(back,ttl,sc,mt,fs,rs);
+const stage=h('div','gstage');root.append(top,stage);
+function addScore(n){G.score+=n;scT.textContent='Điểm lớp: '+G.score+' / '+G.target;scB.firstChild.style.width=Math.min(100,G.score/G.target*100)+'%';if(G.score>=G.target&&!G.won){G.won=true;confetti();setTimeout(sOK,0);scT.textContent='Cả lớp đạt mục tiêu! '+G.score+' điểm'}}
+mt.onclick=()=>{G.mute=!G.mute;mt.textContent='Tiếng: '+(G.mute?'tắt':'bật')};
+rs.onclick=()=>{G.score=0;G.won=false;addScore(0)};
+fs.onclick=()=>{const p=$('#pGame');if(document.fullscreenElement)document.exitFullscreen();else if(p.requestFullscreen)p.requestFullscreen();else if(p.webkitRequestFullscreen)p.webkitRequestFullscreen()};
+back.onclick=()=>menu();
+function clr(){clearInterval(G.timer);stage.innerHTML='';stage.scrollTop=0}
+const GAMES=[
+ {id:'memory',name:'Lật thẻ tìm cặp',desc:'Nối từ tiếng Anh với nghĩa tiếng Việt. 8 cặp, 16 thẻ.',time:'5–7 phút · mỗi cặp +10',rule:'Một bạn đọc số thẻ muốn lật, giáo viên bấm. Lật 2 thẻ: trùng cặp thì giữ lại và lật tiếp, không trùng thì úp lại và đổi bạn khác.',run:memory},
+ {id:'hangman',name:'Đoán chữ',desc:'Đoán từ qua gợi ý nghĩa và hình. 5 từ, mỗi từ có 6 bông hoa.',time:'6–8 phút · đúng chữ +5, đúng từ +20',rule:'Từ hiện thành các ô trống. Từng bạn đọc một chữ cái, giáo viên bấm. Đúng thì chữ hiện ra, sai thì cả lớp mất một bông hoa. Hết hoa thì sang từ mới.',run:hangman},
+ {id:'quiz',name:'Quiz cả lớp',desc:'Trắc nghiệm 4 đáp án, có hình. 10 câu, mỗi câu 20 giây.',time:'8–10 phút · mỗi câu đúng +10',rule:'Mỗi bạn nhận một câu, trả lời bằng miệng. Giáo viên bấm đáp án bạn chọn. Hết 20 giây thì hiện đáp án. Vòng sau đổi thứ tự để ai cũng có lượt.',run:quiz},
+ {id:'board',name:'Chọn ô 2 đội',desc:'40 ô câu hỏi, chia 2 đội chơi luân phiên. Ô điểm càng cao, thời gian càng ngắn.',time:'25–30 phút · ô 10 đến 50 điểm, sai bị trừ',rule:'Hai đội thay phiên chọn ô, cả đội bàn bạc rồi trả lời. Ô càng nhiều điểm thì càng khó và thời gian càng ngắn: 10 điểm 25 giây, 20 điểm 20 giây, 30 điểm 15 giây, 40 điểm 12 giây, 50 điểm 10 giây. Đúng thì cộng đủ điểm, sai hoặc hết giờ thì bị trừ một nửa, điểm có thể âm. Hết 40 ô, đội nhiều điểm hơn thắng.',note:'Điểm tính riêng cho từng đội, không cộng vào điểm lớp.',run:board}
+];
+function menu(){clr();ttl.textContent='Game';back.style.visibility='hidden';
+ const m=h('div','gmenu');const cols=['t-n','t-v','t-adj','t-x'];
+ GAMES.forEach((g,i)=>{const b=h('button','gcard '+cols[i],'<strong>'+g.name+'</strong><span>'+g.desc+'</span><em>'+g.time+'</em>');b.onclick=()=>rules(g);m.append(b)});
+ stage.append(h('div','ginfo','Cả lớp cùng chơi, chung một bảng điểm. Chọn một trò.'),m)}
+function rules(g){clr();ttl.textContent=g.name;back.style.visibility='visible';
+ const r=h('div','grule','<h3>Luật chơi</h3><div>'+g.rule+'</div><div>'+(g.note||'Đúng được cộng điểm cho cả lớp, sai không bị trừ. Bạn nào chưa sẵn sàng thì được bỏ qua lượt.')+'</div>');
+ const b=h('button','gbtn pri','Bắt đầu');b.onclick=()=>{clr();g.run()};r.append(b);stage.append(r)}
+function end(g,msg){clr();const r=h('div','grule','<h3>Xong rồi!</h3><div>'+msg+'</div>');
+ const a=h('button','gbtn pri','Chơi lại');a.onclick=()=>{clr();g.run()};const b=h('button','gbtn','Về menu');b.onclick=menu;
+ const row=h('div');row.style.cssText='display:flex;gap:16px';row.append(a,b);r.append(row);stage.append(r)}
+function memory(){const g=GAMES[0];const pick=shuf(POOL).slice(0,8);
+ const cards=shuf(pick.flatMap(p=>[{k:p[0],t:p[0],c:'en'},{k:p[0],t:p[1],c:'vi'}]));
+ const info=h('div','ginfo');const grid=h('div','mgrid');stage.append(info,grid);
+ let open=[],lock=false,found=0,turn=1;const upd=()=>info.textContent='Lượt của bạn thứ '+turn+' · đã tìm '+found+' / 8 cặp';upd();
+ cards.forEach(c=>{const b=h('button','mc q','?');b.setAttribute('aria-label','Thẻ');c.b=b;
+  b.onclick=()=>{if(lock||c.done||open.includes(c))return;b.className='mc up '+(c.c==='vi'?'vi':'');b.textContent=c.t;open.push(c);if(c.c==='en')say(c.t);
+   if(open.length===2){const[x,y]=open;
+    if(x.k===y.k){lock=true;setTimeout(()=>{[x,y].forEach(z=>{z.done=true;z.b.className='mc ok'});open=[];found++;lock=false;sOK();addScore(10);upd();if(found===8)setTimeout(()=>end(g,'Cả lớp tìm đủ 8 cặp. Điểm lớp: '+G.score),900)},350)}
+    else{lock=true;setTimeout(()=>{sBAD();[x,y].forEach(z=>z.b.className='mc bad')},250);setTimeout(()=>{[x,y].forEach(z=>{z.b.className='mc q';z.b.textContent='?'});open=[];lock=false;turn++;upd()},1400)}}};
+  grid.append(b)})}
+function hangman(){const g=GAMES[1];const ws=shuf(HW).slice(0,5);let i=0;
+ const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];
+ function word(){clr();const[w,vi,n]=ws[i];let lives=6;const got=new Set();let over=false;
+  const wrap=h('div','hang');const hint=h('div','hint','Gợi ý: <b>'+esc(vi)+'</b> · '+w.length+' chữ cái · từ '+(i+1)+' / '+ws.length);wrap.append(hint);
+  if(IMG[n]){const im=h('img');im.src=IMG[n];im.alt='';wrap.append(im)}
+  const wd=h('div','hword');const slots=[...w].map(()=>{const s=h('i','','');wd.append(s);return s});
+  const lv=h('div','hlives');const fb=h('div','ginfo');const nx=h('button','gbtn pri','Từ tiếp theo');nx.style.display='none';
+  const kb=h('div','hkeys');const keys={};
+  const paintL=()=>lv.textContent='✿'.repeat(lives)+'✧'.repeat(6-lives);paintL();
+  const fin=ok=>{over=true;Object.values(keys).forEach(k=>k.disabled=true);[...w].forEach((ch,k)=>slots[k].textContent=ch);fb.textContent=ok?'Đúng rồi! '+w+' = '+vi:'Hết hoa. Đáp án: '+w+' = '+vi;say(w);nx.style.display='';nx.textContent=i===ws.length-1?'Kết thúc':'Từ tiếp theo'};
+  [...rows.join('')].forEach(ch=>{});
+  rows.forEach(r=>{[...r].forEach(ch=>{const b=h('button','',ch);b.onclick=()=>{if(over||got.has(ch))return;got.add(ch);b.disabled=true;
+   if(w.includes(ch)){b.className='ok';sOK();addScore(5);[...w].forEach((c2,k)=>{if(c2===ch)slots[k].textContent=c2});if([...w].every(c2=>got.has(c2))){addScore(20);fin(true)}}
+   else{b.className='bad';sBAD();lives--;paintL();if(lives===0)fin(false)}};keys[ch]=b;kb.append(b)})});
+  nx.onclick=()=>{i++;if(i>=ws.length)end(g,'Cả lớp đã đoán xong 5 từ. Điểm lớp: '+G.score);else word()};
+  wrap.append(wd,lv,kb,fb,nx);stage.append(wrap)}
+ word()}
+function quiz(){const g=GAMES[2];const qs=shuf(POOL).slice(0,10);let i=0;
+ function ask(){clr();const[w,vi,n]=qs[i];const kind=i%3===0&&IMG[n]?'img':(i%3===1?'vi2en':'en2vi');const useImg=kind==='img';
+  const others=shuf(POOL.filter(p=>p[0]!==w)).slice(0,3);
+  let prompt,opts;
+  if(kind==='en2vi'){prompt='“'+esc(w)+'” nghĩa là gì?';opts=[[vi,true],...others.map(o=>[o[1],false])];say(w)}
+  else{prompt=useImg?'':'Từ nào có nghĩa là “'+esc(vi)+'”?';opts=[[w,true],...others.map(o=>[o[0],false])]}
+  opts=shuf(opts);
+  const wrap=h('div','qz');const info=h('div','ginfo','Câu '+(i+1)+' / '+qs.length);
+  const tm=h('div','tm','<i></i>');
+  const qp=h('div','qp',(useImg?'<img src="'+IMG[n]+'" alt="">Đây là gì?':prompt));
+  const qo=h('div','qo');const qe=h('div','qe');const nx=h('button','gbtn pri',i===qs.length-1?'Kết thúc':'Câu tiếp theo');nx.style.display='none';
+  let done=false;const reveal=pickIdx=>{if(done)return;done=true;clearInterval(G.timer);const bs=[...qo.children];
+   bs.forEach((b,k)=>{b.disabled=true;if(opts[k][1])b.classList.add('ok');else if(k===pickIdx)b.classList.add('bad')});
+   const right=pickIdx>=0&&opts[pickIdx][1];if(right){sOK();addScore(10)}else sBAD();
+   qe.textContent=(pickIdx<0?'Hết giờ. ':'')+w+' = '+vi;nx.style.display=''};
+  opts.forEach((o,k)=>{const b=h('button','',esc(o[0]));b.onclick=()=>reveal(k);qo.append(b)});
+  nx.onclick=()=>{i++;if(i>=qs.length)end(g,'Cả lớp đã trả lời xong 10 câu. Điểm lớp: '+G.score);else ask()};
+  let t=20;const bar=tm.firstChild;G.timer=setInterval(()=>{t--;bar.style.width=(t/20*100)+'%';if(t<=5)bar.style.background='var(--bad)';if(t<=0)reveal(-1)},1000);
+  wrap.append(info,tm,qp,qo,qe,nx);stage.append(wrap)}
+ ask()}
+function board(){const g=GAMES[3];const V=D.vocab;const teams=['Đội A','Đội B'];const sc=[0,0];let turn=0,opened=0;
+ const sim=(a,b)=>a.w.includes(b.w)||b.w.includes(a.w)||a.w.slice(0,5)===b.w.slice(0,5);
+ const mk=v=>{const oth=shuf(V.filter(o=>o!==v&&!sim(o,v)&&o.vi!==v.vi)).slice(0,3);
+  const ex=EXS[v.n];let cz=null;if(ex){const re=new RegExp(v.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');if(re.test(ex))cz=ex.replace(re,'_____')}
+  const r=Math.random(),wo=()=>shuf([[v.w,1],...oth.map(o=>[o.w,0])]),vo=()=>shuf([[v.vi,1],...oth.map(o=>[o.vi,0])]),key=v.w+' = '+v.vi;
+  const lw=v.w.toLowerCase(),row=D.wf.find(rw=>rw.slice(0,4).some(cl=>cl.some(x=>x.toLowerCase()===lw)));
+  const fam=row?[...new Set(row.slice(0,4).flat().map(x=>x.toLowerCase()).filter(x=>x!=='–'&&x!==lw&&!/\s/.test(x)))]:[];
+  if(cz&&fam.length>=3&&r<.35)return{v,key,done:null,pts:50,p:'Chọn đúng dạng của từ:<br>'+esc(cz),o:shuf([[v.w,1],...shuf(fam).slice(0,3).map(x=>[x,0])])};
+  if(cz&&r<.6)return{v,key,done:null,pts:40,p:'Điền từ vào chỗ trống:<br>'+esc(cz),o:wo()};
+  if(IMG[v.n]&&Math.random()<.5)return{v,key,done:null,pts:20,img:IMG[v.n],p:'Đây là gì?',o:wo()};
+  if(Math.random()<.5)return{v,key,done:null,pts:10,p:'“'+esc(v.w)+'” nghĩa là gì?',o:vo()};
+  return{v,key,done:null,pts:30,p:'Từ nào có nghĩa là “'+esc(v.vi)+'”?',o:wo()}};
+ const Q=shuf(V).slice(0,40).map(mk);
+ const fmt=n=>n<0?'−'+(-n):''+n;
+ const score=()=>{const w=h('div','tsc');teams.forEach((t,i)=>w.append(h('div','tm2 '+(i?'b':'a')+(i===turn?' on':''),'<span>'+t+'</span><b>'+fmt(sc[i])+'</b>')));return w};
+ const TM={10:25,20:20,30:15,40:12,50:10};
+ function show(){clr();stage.append(score(),h('div','ginfo',teams[turn]+' chọn ô · còn '+(40-opened)+' ô · 10 điểm: 25 giây … 50 điểm: 10 giây'));
+  const grid=h('div','mgrid bgrid');Q.forEach((q,i)=>{const b=h('button','bc'+(q.done?' '+q.done:''),'<i>'+(i+1)+'</i><small>'+q.pts+'</small>');b.disabled=!!q.done;b.onclick=()=>ask(i);grid.append(b)});stage.append(grid)}
+ function finish(){const a=sc[0],b=sc[1];const m=a===b?'Hai đội hoà nhau':(a>b?teams[0]:teams[1])+' thắng';if(a!==b){confetti();sOK()}
+  end(g,teams[0]+': '+fmt(a)+' điểm · '+teams[1]+': '+fmt(b)+' điểm. '+m+'.')}
+ function ask(i){const q=Q[i];clr();const t=TM[q.pts];let sb=score();stage.append(sb);
+  const wrap=h('div','qz');const tm=h('div','tm','<i></i>');const qo=h('div','qo');const qe=h('div','qe');
+  const qp=h('div','qp',(q.img?'<img src="'+q.img+'" alt="">':'')+q.p);
+  const nx=h('button','gbtn pri','');nx.style.display='none';let done=false;
+  const reveal=pk=>{if(done)return;done=true;clearInterval(G.timer);[...qo.children].forEach((b,k)=>{b.disabled=true;if(q.o[k][1])b.classList.add('ok');else if(k===pk)b.classList.add('bad')});
+   const right=pk>=0&&q.o[pk][1];const d=right?q.pts:-q.pts/2;sc[turn]+=d;opened++;q.done=right?'ok':'bad';if(right)sOK();else sBAD();
+   qe.textContent=(pk<0?'Hết giờ. ':'')+(right?'Đúng! ':'Sai. ')+(d>0?'+':'−')+Math.abs(d)+' điểm cho '+teams[turn]+' · '+q.key;say(q.v.w);
+   const n=score();sb.replaceWith(n);sb=n;nx.textContent=opened>=40?'Xem kết quả':'Quay lại bảng';nx.style.display=''};
+  q.o.forEach((o,k)=>{const b=h('button','',esc(o[0]));b.onclick=()=>reveal(k);qo.append(b)});
+  nx.onclick=()=>{turn=1-turn;if(opened>=40)finish();else show()};
+  let left=t;const bar=tm.firstChild;G.timer=setInterval(()=>{left--;bar.style.width=(left/t*100)+'%';if(left<=5)bar.style.background='var(--bad)';if(left<=0)reveal(-1)},1000);
+  wrap.append(h('div','ginfo',teams[turn]+' trả lời · ô '+(i+1)+' · '+q.pts+' điểm · '+t+' giây'),tm,qp,qo,qe,nx);stage.append(wrap)}
+ show()}
+menu();
+})();
 </script>
 </body>
 </html>
