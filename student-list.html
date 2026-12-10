@@ -361,9 +361,9 @@
       function renderPhBox(s) {
         const p = parentOf(s.id);
         $('ph-box').innerHTML = p
-          ? `<span class="font-semibold">${esc(p.label)}</span>
-             <a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="btn-soft"><i data-lucide="external-link" class="w-4 h-4"></i><span>Mở trang</span></a>
-             <button type="button" class="btn-soft" data-ph="copy" data-id="${s.id}"><i data-lucide="link" class="w-4 h-4"></i><span>Sao chép link</span></button>`
+          ? `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="font-semibold truncate" style="flex:1;min-width:0" title="${esc(p.label)}">${esc(p.label)}</span>
+             <a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="icon-btn" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a>
+             <button type="button" class="icon-btn" data-ph="copy" data-id="${s.id}" aria-label="Sao chép link ${esc(p.label)}" title="Sao chép link trang phụ huynh"><i data-lucide="link" class="w-4 h-4"></i></button></div>`
           : `<button type="button" class="btn-soft" data-ph="create" data-id="${s.id}"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Tạo trang phụ huynh</span></button>
              <span class="text-xs text-slate-500">Anh chị em dùng chung một phụ huynh thì gắn ở trang Phụ huynh.</span>`;
         $('ph-row').classList.remove('hidden'); icons();
