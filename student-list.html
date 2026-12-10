@@ -28,6 +28,9 @@
     td.cell-main .cv-row>.vis{margin:0}
     td.cell-main .vl-short{display:none}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
+    /* Nút tạo trang phụ huynh: máy tính ở cột Thao tác, điện thoại là nút nhỏ dưới tên (cột Thao tác điện thoại hẹp) */
+    td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
+    @media(max-width:640px){td.cell-main .nm-row>button.pp-add{display:inline-block}td.cell-actions .mk-desk{display:none!important}}
     @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}td.cell-main .cv-row{display:block}td.cell-main .cv-row>.vis{margin-top:2px;overflow:hidden;text-overflow:ellipsis}td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}}
     /* Hộp Sửa học viên: tên trang phụ huynh dạng pill, bấm để mở trang */
     #ph-box .ph-pill{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 14px;border-radius:9999px;background:#f1f5f9;color:#0369a1;font-weight:600;font-size:14px;line-height:1.4;text-decoration:none}
@@ -303,7 +306,7 @@
           Math.min(210, Math.max(130, Math.ceil(Math.max(fees, measure('Học phí', 700, 13)) + 30))),
           Math.max(122, Math.ceil(measure('Tạm ngưng', 600, 12) + 30)),
           Math.min(360, Math.max(170, Math.ceil(Math.max(notes, measure('Ghi chú', 700, 13)) + 30))),
-          targets ? 156 : 108
+          (targets ? 156 : 108) + (students.some(s => !hasParent(s.id)) ? 48 : 0)
         ];
         const tableAvailable = table.parentElement.clientWidth;
         widths[4] += Math.max(0, tableAvailable - widths.reduce((a, b) => a + b, 0));
@@ -332,7 +335,7 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : ''}</div>
+              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
               <div class="cv-row"><div class="code-chip"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>${visitLine(s)}</div>
@@ -342,6 +345,7 @@
             <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="text-[11px] px-2 py-1 rounded-full cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}" style="border:0;min-height:28px">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
             <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}">${esc(s.note || '—')}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
+              ${hasParent(s.id) ? '' : `<button type="button" class="icon-btn mk-desk" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Tạo trang phụ huynh"><i data-lucide="user-plus" class="w-4 h-4"></i></button>`}
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
               ${SCORE.KINDS[SCORE.programOf(cls && cls.class_code)] ? `<button type="button" class="icon-btn" data-act="target" data-id="${s.id}" aria-label="Mục tiêu điểm ${esc(s.student_name)}"><i data-lucide="target" class="w-4 h-4"></i></button>` : ''}
               <button type="button" class="icon-btn" data-act="edit" data-id="${s.id}" aria-label="Sửa ${esc(s.student_name)}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
@@ -379,7 +383,7 @@
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
              ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}${ib('rename', 'pencil', 'Đổi tên gọi')}${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
         } else {
-          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><button type="button" class="btn-soft" data-ph="create" data-id="${sid}"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Tạo trang phụ huynh</span></button>
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="text-slate-500" style="flex:1;min-width:0">Chưa có. Tạo ở cột Thao tác.</span>
              ${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
         }
         $('ph-box').innerHTML = h;
@@ -433,13 +437,16 @@
           } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
           return;
         }
-        if (p) return renderPhBox(s);
-        btn.disabled = true;
+        renderPhBox(s);
+      }
+      /* Nút ở cột Thao tác: tạo trang phụ huynh cho em chưa có */
+      async function mkParent(id, btn) {
+        const s = find(id); if (!s || hasParent(s.id)) return;
+        if (btn) btn.disabled = true;
         try {
           await createParentFor(s.id, s.student_name);
-          await loadParents(); render(); renderPhBox(s);
-          LMS.toast('Đã tạo trang phụ huynh cho ' + s.student_name + '. Bấm Sao chép link để gửi.');
-        } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
+          await reload('Đã tạo trang phụ huynh cho ' + s.student_name + '.');
+        } catch (e) { LMS.toast(LMS.friendlyError(e)); if (btn) btn.disabled = false; }
       }
       function openEditor() { $('editor').hidden = false; LMS.modal($('editor'), { onClose: () => { resetForm(); $('editor').hidden = true; } }); setTimeout(() => $('student-name').focus(), 30); }
       function closeEditor() { const m = $('editor')._lmsModal; if (m) m.close(); else { resetForm(); $('editor').hidden = true; } }
@@ -665,7 +672,7 @@
         $('rows').addEventListener('click', e => {
           const b = e.target.closest('[data-act]'); if (!b) return;
           const act = b.dataset.act, id = b.dataset.id;
-          if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'status') toggleStatus(id);
+          if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b); else if (act === 'status') toggleStatus(id);
         });
       }
 
