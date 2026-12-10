@@ -161,6 +161,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         <div><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-sky-600"></i><span>Danh sách học sinh</span></h3></div>
         <div class="teacher-feature hidden flex items-center gap-2" style="flex-direction:row">
           <button type="button" id="btn-obj" class="tb-ic px-3 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Mục tiêu nội dung" aria-label="Mục tiêu nội dung"><i data-lucide="target" class="w-3.5 h-3.5"></i><span class="t-full">Mục tiêu nội dung</span><span class="t-short">Mục tiêu</span></button>
+          <button type="button" id="btn-movestu" class="tb-ic px-3 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Chuyển học viên sang lớp khác" aria-label="Chuyển học viên sang lớp khác"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i><span class="t-full">Chuyển lớp</span><span class="t-short">Chuyển</span></button>
           <button type="button" id="btn-addstu" class="tb-ic px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Thêm học viên vào lớp" aria-label="Thêm học viên vào lớp"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Thêm</span></button>
         </div>
       </div>
@@ -242,6 +243,18 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="err" id="dad-err" role="alert"></div>
       <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </div>
+  </div>
+
+  <div id="dlg-move" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dmv-title">
+    <form class="card" style="width:min(420px,100%)" novalidate>
+      <h2 id="dmv-title">Chuyển lớp</h2>
+      <div class="text-sm text-slate-600">Chọn học viên và lớp mới. Điểm danh, bài đã nộp vẫn giữ trong lịch sử của em.</div>
+      <label class="dat-row" style="display:flex;cursor:pointer;margin:10px 0 0;font-size:15px"><input type="checkbox" id="dmv-all" style="width:20px;height:20px;flex:none;margin:0"><span class="dat-name">Chọn tất cả</span></label>
+      <div id="dmv-list" style="max-height:40vh;overflow:auto"></div>
+      <label for="dmv-to">Chuyển sang lớp</label><select id="dmv-to" class="field"></select>
+      <div class="err" id="dmv-err" role="alert"></div>
+      <div class="acts"><button type="submit" class="btn-primary" id="dmv-go">Chuyển</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
+    </form>
   </div>
 
   <div id="dlg-links" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dl-title">
@@ -357,6 +370,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (!code) throw new Error('Thiếu mã lớp. Mở lớp từ trang Tổng quan.');
       const cl = await S.c.from('classes').select('id,class_code,class_name,is_active');
       if (cl.error) throw cl.error;
+      S.allClasses = cl.data || [];
       const low = code.toLowerCase();
       S.cls = (cl.data || []).find(c => c.class_code.toLowerCase() === low) || (cl.data || []).find(c => c.class_name.toLowerCase() === low);
       if (!S.cls) throw new Error('Lớp "' + code + '" chưa có trong hệ thống.');
@@ -491,6 +505,35 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const r = await S.c.from('students').update({ class_id: S.cls.id }).eq('id', x.id);
       if (r.error) { $('dad-err').textContent = LMS.friendlyError(r.error); return; }
       S.free = S.free.filter(v => v !== x); S.students.push(x); refresh(); renderAddStu(); toast('Đã thêm ' + x.student_name + ' vào lớp.');
+    }
+    /* Chuyển lớp (gộp lớp = chuyển hết rồi Lưu trữ lớp cũ; tách lớp = chuyển vài em sang lớp mới). Chỉ đổi students.class_id, không xóa dữ liệu. */
+    function openMoveStu() {
+      $('dmv-err').textContent = '';
+      const to = (S.allClasses || []).filter(c => c.is_active && c.id !== S.cls.id).sort((a, b) => String(a.class_code).localeCompare(String(b.class_code), 'vi', { numeric: true }));
+      $('dmv-to').innerHTML = '<option value="">Chọn lớp...</option>' + to.map(c => `<option value="${c.id}">${esc(c.class_code)}${c.class_name && c.class_name !== c.class_code ? ' · ' + esc(c.class_name) : ''}</option>`).join('');
+      $('dmv-list').innerHTML = S.students.length ? S.students.map(x => `<label class="dat-row" style="display:flex;cursor:pointer;margin:0;font-size:15px"><input type="checkbox" data-mv="${x.id}" style="width:20px;height:20px;flex:none;margin:0"><span class="dat-name">${esc(x.student_name)}</span></label>`).join('') : '<div class="text-sm text-slate-400 p-3">Lớp chưa có học viên.</div>';
+      syncMove(); openDlg('dlg-move');
+    }
+    function syncMove() {
+      const all = [...$('dmv-list').querySelectorAll('[data-mv]')], n = all.filter(i => i.checked).length;
+      $('dmv-all').checked = all.length > 0 && n === all.length; $('dmv-all').indeterminate = n > 0 && n < all.length;
+      $('dmv-go').textContent = n ? 'Chuyển ' + n + ' học viên' : 'Chuyển';
+    }
+    async function moveStu(e) {
+      e.preventDefault(); if (S.moving) return; $('dmv-err').textContent = '';
+      const ids = [...$('dmv-list').querySelectorAll('[data-mv]:checked')].map(i => Number(i.dataset.mv)), toId = Number($('dmv-to').value), to = (S.allClasses || []).find(c => c.id === toId);
+      if (!ids.length) { $('dmv-err').textContent = 'Chọn ít nhất một học viên.'; return; }
+      if (!to) { $('dmv-err').textContent = 'Chọn lớp muốn chuyển sang.'; return; }
+      const names = S.students.filter(x => ids.includes(x.id)).map(x => x.student_name);
+      if (!(await LMS.confirm('Chuyển ' + names.join(', ') + ' từ ' + S.cls.class_code + ' sang ' + to.class_code + '? Điểm danh và bài đã nộp vẫn giữ trong lịch sử của em.', { ok: 'Chuyển' }))) return;
+      S.moving = true; $('dmv-go').disabled = true;
+      const r = await S.c.from('students').update({ class_id: toId }).in('id', ids).eq('class_id', S.cls.id).select('id');
+      S.moving = false; $('dmv-go').disabled = false;
+      if (r.error) { $('dmv-err').textContent = LMS.friendlyError(r.error); return; }
+      const moved = (r.data || []).map(x => x.id);
+      S.students = S.students.filter(x => !moved.includes(x.id)); closeDlgs(); refresh();
+      toast('Đã chuyển ' + moved.length + ' học viên sang ' + to.class_code + '.');
+      if (!S.students.length && S.cls.is_active && await LMS.confirm('Lớp ' + S.cls.class_code + ' không còn học viên. Chuyển lớp này sang Lưu trữ? Lịch sử buổi học và điểm danh vẫn được giữ.', { ok: 'Lưu trữ' })) setClassState('archived');
     }
     function openAtts(sid) { S.attSid = Number(sid); renderAttDlg(); openDlg('dlg-atts'); }
     function renderSchedule() {
@@ -654,6 +697,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('schedule-grid').addEventListener('click', e => { const q = e.target.closest('button[data-atts]'); if (q) return openAtts(q.dataset.atts); const m = e.target.closest('button[data-mat]'); if (m) return openMat(m.dataset.mat); const b = e.target.closest('button[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
       $('edit-links').addEventListener('click', openHeroDlg); $('dlg-hero').querySelector('form').addEventListener('submit', saveHeroDlg); $('class-state').addEventListener('click', () => { [...document.querySelectorAll('#dst-opts [data-st]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === classState()))); openDlg('dlg-state'); }); $('dst-opts').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; closeDlgs(); setClassState(b.dataset.st); });
       $('dat-list').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const [st, v] = b.dataset.a.split('|'), cur = S.att[S.attSid + '|' + st] || ''; setAtt(S.attSid, st, cur === v ? null : v); });
+      $('btn-movestu').addEventListener('click', openMoveStu); $('dmv-list').addEventListener('change', syncMove); $('dlg-move').querySelector('form').addEventListener('submit', moveStu);
+      $('dmv-all').addEventListener('change', e => { $('dmv-list').querySelectorAll('[data-mv]').forEach(i => { i.checked = e.target.checked; }); syncMove(); });
       $('btn-addstu').addEventListener('click', openAddStu); $('dad-q').addEventListener('input', renderAddStu); $('dad-list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addStu(b.dataset.add); });
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('student-list-body').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('student.html?s=' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
