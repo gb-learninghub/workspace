@@ -20,10 +20,14 @@
   <style>
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
-    td.cell-main .nm-row>a.nm{display:block!important;min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    td.cell-main .nm-row>a.nm{display:block!important;flex:0 1 var(--nmw,auto);min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     td.cell-main .nm-row>a.pp-tag{display:inline-block!important;min-width:0!important;min-height:0!important;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;background:#f1f5f9;color:#475569;white-space:nowrap;text-decoration:none}
-    /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên */
-    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}}
+    /* Mã và dòng vào trang nằm ngang một hàng */
+    td.cell-main .cv-row{display:flex;align-items:center;gap:10px;white-space:nowrap;margin-top:3px}
+    td.cell-main .cv-row>.code-chip{margin-top:0!important}
+    td.cell-main .cv-row>.vis{margin:0}
+    /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
+    @media(max-width:640px){td.cell-main .nm-row{flex-wrap:wrap;row-gap:3px}td.cell-main .nm-row>a.nm{flex:1 1 100%}td.cell-main .cv-row{display:block;white-space:normal}td.cell-main .cv-row>.vis{margin-top:2px}}
     html.embed,html.embed body{background:transparent!important}
     html.embed body>*{visibility:hidden}
     html.embed #editor,html.embed #editor *{visibility:visible}
@@ -174,13 +178,21 @@
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
       const find = id => state.students.find(s => s.id === Number(id));
       /* Lần vào trang học viên gần nhất (giờ máy), và số ngày có vào trong 7 ngày */
-      function visitLine(s) {
+      function visitText(s) {
         const v = (state.visits || {})[s.id];
-        if (!v || !v.last_at) return '<div class="text-xs text-slate-400 mt-0.5">Chưa vào trang học viên</div>';
+        if (!v || !v.last_at) return 'Chưa vào trang học viên';
         const d = new Date(v.last_at), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
         const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-        return `<div class="text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="Số ngày có vào trang trong 7 ngày qua">Vào trang: ${when} · ${Number(v.days7 || 0)}/7 ngày</div>`;
+        return 'Vào trang: ' + when + ' · ' + Number(v.days7 || 0) + '/7 ngày';
+      }
+      function visitLine(s) {
+        const v = (state.visits || {})[s.id];
+        if (!v || !v.last_at) return '<div class="vis text-xs text-slate-400 mt-0.5">Chưa vào trang học viên</div>';
+        const d = new Date(v.last_at), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+        const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+        return `<div class="vis text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="Số ngày có vào trang trong 7 ngày qua">${visitText(s)}</div>`;
       }
       const icons = () => { if (window.lucide) lucide.createIcons(); };
 
@@ -216,6 +228,9 @@
         state.links = l.error ? [] : (l.data || []);
       }
       const hasParent = sid => state.links.some(x => x.student_id === sid);
+      /* Trang phụ huynh của em (phụ huynh đầu tiên nếu có nhiều) */
+      const parentOf = sid => { const l = state.links.find(x => x.student_id === sid); return l && (state.parents || []).find(p => p.id === l.parent_id); };
+      const parentHref = sid => { const p = parentOf(sid); return p && p.code ? 'parent.html#' + encodeURIComponent(p.code) : 'parent-list.html'; };
 
       function fillClassSelects() {
         const opts = state.classes.map(c => `<option value="${c.id}">${esc(c.class_name)}</option>`).join('');
@@ -264,8 +279,10 @@
         const maxText = (items, weight, size, mono = false) => items.reduce((max, x) => Math.max(max, measure(x, weight, size, mono)), 0);
         const students = state.students, classes = state.classes;
         const tagW = measure('Phụ huynh', 400, 12) + 22; /* tag Phụ huynh cùng hàng với tên */
-        const names = students.reduce((max, s) => Math.max(max, measure(s.student_name, 600, 15) + (hasParent(s.id) ? tagW : 0)), 0);
-        const codes = maxText(students.map(s => s.student_code), 400, 13, true) + 48;
+        const nameW = Math.ceil(maxText(students.map(s => s.student_name), 600, 15)) + 2;
+        table.style.setProperty('--nmw', nameW + 'px'); /* tag Phụ huynh thẳng một cột */
+        const names = nameW + (students.some(s => hasParent(s.id)) ? tagW + 6 : 0);
+        const codes = students.reduce((max, s) => Math.max(max, measure(s.student_code, 400, 13, true) + 48 + 10 + measure(visitText(s), 400, 12)), 0);
         const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
         const notes = maxText(students.map(s => s.note || '—'), 400, 13);
@@ -305,10 +322,10 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? '<a href="parent-list.html" class="pp-tag" title="Đã có trang phụ huynh">Phụ huynh</a>' : ''}</div>
-              <div class="code-chip mt-0.5"><span>${esc(s.student_code)}</span>
+              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : ''}</div>
+              <div class="cv-row"><div class="code-chip"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-              </div>${visitLine(s)}
+              </div>${visitLine(s)}</div>
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
