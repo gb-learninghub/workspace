@@ -181,7 +181,7 @@ function paint(){
       if(F[q.id]===q.ans)ok++;
     }else if(q.t==="tx"){tot++;q.el.classList.toggle("show",checked);
       var F=FA(),T=st.T||{},g=q.ans.some(function(a){return norm(a)===norm(q.inp.value)}),f0=(q.id in F)&&q.ans.some(function(a){return norm(a)===norm(F[q.id])});
-      if(f0)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",checked||(tried&&g));q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
+      if(f0)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",!!(checked||(tried&&g)));q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
   })});
   document.getElementById("score").textContent=checked?ok+" / "+tot:"";
 }
