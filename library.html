@@ -16,8 +16,10 @@
     .dlg .row2{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
     .dlg .hint{font-size:12px;color:#64748b;margin-top:4px}
     .src-seg{display:flex;gap:16px;font-size:14px;margin-top:8px}.src-seg label{display:flex;gap:6px;align-items:center}
-    #kho-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-    #kho-tabs button{border:1px solid #E4E6EA;background:#fff;border-radius:9999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}
+    .kho-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+    #kho-tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:76px}
+    #kho-tabs button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid #E4E6EA;background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}
+    @media(max-width:640px){.kho-wrap{grid-template-columns:1fr}#kho-tabs{flex-direction:row;overflow-x:auto;position:static}#kho-tabs button{width:auto;flex:none;gap:6px}}
     #kho-tabs button span{color:#778392;font-weight:600;margin-left:4px}
     #kho-tabs button[aria-selected=true]{background:#1B1D22;color:#fff;border-color:#1B1D22}#kho-tabs button[aria-selected=true] span{color:#cbd2da}
     .kho-group{border:1px solid #E4E6EA;border-radius:16px;background:#fff;margin-bottom:10px}
@@ -54,8 +56,8 @@
         <div><h2 class="font-bold">Kho học liệu</h2><p class="text-xs text-slate-500">Chương trình → Unit, Đề hoặc Chủ đề → từng bài. Bài cũ chưa vào kho xem ở <a href="index.html#lib" style="text-decoration:underline">Học liệu theo tuần (cũ)</a>.</p></div>
         <button id="btn-add" type="button" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm vào kho</span></button>
       </div>
-      <div id="kho-tabs" role="tablist" aria-label="Chương trình"></div>
-      <div id="kho-list"><p class="kho-empty">Đang tải…</p></div>
+      <div class="kho-wrap"><div id="kho-tabs" role="tablist" aria-label="Chương trình" aria-orientation="vertical"></div>
+      <div id="kho-list"><p class="kho-empty">Đang tải…</p></div></div>
       <p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
   </main>
