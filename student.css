@@ -1310,3 +1310,6 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lb-old{margin-top:14px}.lb-old>summary{cursor:pointer;font-size:14px;font-weight:600;color:#475467;padding:8px 0}
 @media (max-width:640px){.lb-ph{grid-template-columns:minmax(0,1fr) auto 20px}.lb-pt{grid-column:1/2;grid-row:2}}
 .student-lib-page .lb-head h2.lb-title{font-size:20px;display:flex;align-items:center;gap:8px}
+.lb-due{font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#FFF4E0;color:#B54708;white-space:nowrap}
+.lb-due.late{background:#FEE4E2;color:#B42318}
+.lb-ps .lb-due{margin-right:8px}
