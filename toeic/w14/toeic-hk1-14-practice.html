@@ -212,7 +212,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 @media (max-width:700px){#main{position:relative}#main[data-v="p"] #qs.single{display:block!important;position:absolute;left:0;right:0;bottom:0;width:100%;flex:none;height:auto;max-height:55%;overflow:auto;background:#fff;border-top:1px solid #d8d8d8;padding:0 14px 10px!important;z-index:20}#qs.single .grp{margin-bottom:0!important}#qs.single .qi{margin-bottom:0!important}#qs.single .grp>.gh,#qs.single .grp>.gl,#qs.single .qi,#qs.single .ptag{display:none}#qs.single .qi.pn{display:block}#qs.single .qi.pn .qt .qn{display:none}#qs.single .qi.nostem.pn{display:block}#qs.single .qi.nostem .qt{display:none}.popbar{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -14px 2px;padding:0 44px 0 6px;z-index:2;font-weight:600}.popbar .x{order:-1}.popbar button{width:44px;height:44px;border:0;background:none;font-size:24px;color:#111}#main.popon #passage{padding-bottom:60vh}}
 @media (max-width:700px){.qt,.opt{font-size:16px}.opt{padding:8px 12px}.qt{line-height:1.6}}
 </style>
-<script src="../../class-hl.js?v=1"></script>
+<script src="../../class-hl.js?v=2"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -598,7 +598,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   function lockAll() { D.passages.forEach(function (P, i) { state.lock[i] = true; }); }
   function loadProgress(pg) {
     state.loading = true;
-    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; state.qn = d.qn || {};
+    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; QQ = d.qq || {}; state.qn = d.qn || {};
     state.lock = {}; state.byId = {}; state.pres = {}; state.res = null;
     var x = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; });
     if (x && !state.open.length) {
@@ -611,7 +611,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   function sig() { return JSON.stringify(draftBody()) + "|" + Math.floor((state.used || 0) / 15) + (state.started ? "s" : ""); }
   function fullBody() { var b = draftBody(); if (MOCK) { b.t = Math.floor(state.used || 0); b.s = state.started ? 1 : 0; } return b; }
-  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qn: state.qn || {} }; }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qn: state.qn || {}, qq: QQ }; }
   function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (TEACH || !state.code || state.loading) return;
@@ -855,7 +855,18 @@ body.np-open #tiles .tg{padding:3px 2px}
   var TCH = {}, tchWait = 0;
   renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], true); }; })(renderPassage);
   function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
-  if (window.GBClassHl) GBClassHl.student(D, function (hl) { TCH = hl || {}; tchApply(); });
+  /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
+  var QQ = {}, TQQ = {};
+  function qqNodes() { return qNodes().map(function (o) { return o.n; }); }
+  setInterval(function () {
+    if (!window.GBClassHl || state.loading) return;
+    var R = (state.hl[state.p] || {}).q || [], k = R.length ? GBClassHl.quotes(qqNodes(), R) : null, old = JSON.stringify(QQ[state.p] || null);
+    if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
+  }, 1000);
+  if (window.GBClassHl) {
+    GBClassHl.student(D, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); });
+    GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });
+  }
 
   /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
   var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";

@@ -244,7 +244,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=1"></script>
+<script src="../../class-hl.js?v=2"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -846,7 +846,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function modeStart() { login(); }
   function loadProgress(pg) {
     state.loading = true;
-    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; modeLoad(d);
+    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; QQ = d.qq || {}; modeLoad(d);
     state.lock = {}; state.byId = {}; state.given = {}; state.first = {}; state.pres = {};
     (pg.parts || []).forEach(function (x) {
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1) return;
@@ -858,7 +858,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     state.p = first; state.saved = sig(); state.loading = false; modeLoaded();
     paint(); tabMarks(); setSave(""); renderNotes(); tnPoll();
   }
-  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {} }; }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qq: QQ }; }
   function scheduleSave() {
     if (!state.code || state.loading) return;
     var cur = sig(); if (cur === state.saved) return;
@@ -969,7 +969,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var TCH = {}, tchWait = 0;
   renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], true); }; })(renderPassage);
   function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
-  if (window.GBClassHl) GBClassHl.student(D, function (hl) { TCH = hl || {}; tchApply(); });
+  /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
+  var QQ = {}, TQQ = {};
+  function qqNodes() { return qNodes().map(function (o) { return o.n; }); }
+  setInterval(function () {
+    if (!window.GBClassHl || state.loading) return;
+    var R = (state.hl[state.p] || {}).q || [], k = R.length ? GBClassHl.quotes(qqNodes(), R) : null, old = JSON.stringify(QQ[state.p] || null);
+    if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
+  }, 1000);
+  if (window.GBClassHl) {
+    GBClassHl.student(D, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); });
+    GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });
+  }
 
   /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
   var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";

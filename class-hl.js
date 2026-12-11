@@ -37,6 +37,53 @@
       });
     });
   }
+  /* khung câu hỏi: hai trang có khung câu hỏi khác nhau, nên không dùng vị trí ký tự mà dùng đoạn chữ được tô kèm 30 ký tự trước và sau để tìm lại.
+     nodesFn() trả danh sách text node của khung theo thứ tự (mỗi trang tự lọc phần bỏ qua). */
+  function qText(nodes) { return nodes.map(function (n) { return n.nodeValue; }).join(""); }
+  function quotes(nodes, ranges) {
+    var t = qText(nodes);
+    return (ranges || []).map(function (r) { return { t: t.slice(r[0], r[1]), a: t.slice(Math.max(0, r[0] - 30), r[0]), b: t.slice(r[1], r[1] + 30) }; }).filter(function (q) { return q.t.trim(); });
+  }
+  function find(t, q) {
+    var best = -1, score = -1, i = t.indexOf(q.t);
+    while (i > -1) {
+      var sc = 0, a = t.slice(0, i), b = t.slice(i + q.t.length), k;
+      for (k = 1; k <= q.a.length && a.charAt(a.length - k) === q.a.charAt(q.a.length - k); k++) sc++;
+      for (k = 0; k < q.b.length && b.charAt(k) === q.b.charAt(k); k++) sc++;
+      if (sc > score) { score = sc; best = i; }
+      i = t.indexOf(q.t, i + 1);
+    }
+    return best < 0 ? null : [best, best + q.t.length];
+  }
+  function wrap(nodes, s, e, x, label) {
+    var pos = 0, segs = [];
+    nodes.forEach(function (n) { var L = n.nodeValue.length, a = Math.max(s, pos), b = Math.min(e, pos + L); if (a < b) segs.push([n, a - pos, b - pos]); pos += L; });
+    segs.forEach(function (y, j) {
+      try {
+        var rg = document.createRange(); rg.setStart(y[0], y[1]); rg.setEnd(y[0], y[2]);
+        var mk = document.createElement("mark"); mk.className = "shl" + (x.cls ? " " + x.cls : ""); mk.style.background = x.color; mk.title = x.name;
+        rg.surroundContents(mk); if (label && j === 0) mk.setAttribute("data-n", x.name);
+      } catch (er) { }
+    });
+  }
+  function unwrapQ(root) { [].forEach.call(root.querySelectorAll("mark.shl"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); }); }
+  /* list = [{name, color, cls, Q: [quote]}]; mỗi vùng tô lấy lại text node mới vì lần bọc trước đã tách node */
+  function qPaint(root, nodesFn, list, named) {
+    unwrapQ(root); var n = 0;
+    list.forEach(function (x) { (x.Q || []).forEach(function (q) { var nodes = nodesFn(), r = find(qText(nodes), q); if (r) { wrap(nodes, r[0], r[1], x, named || x.cls === "tch"); n++; } }); });
+    return n;
+  }
+  /* giữ vùng tô khi khung câu hỏi vẽ lại: kiểm mỗi 700ms, vẽ lại khi danh sách đổi hoặc mark bị mất; không vẽ khi đang bôi đen chữ */
+  function qKeep(sel, nodesFn, listFn) {
+    var sig = "", want = 0;
+    setInterval(function () {
+      var root = document.querySelector(sel); if (!root) return;
+      var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) return;
+      var L = listFn() || [], k = JSON.stringify(L.map(function (x) { return [x.name, x.Q]; })), has = root.querySelectorAll("mark.shl").length;
+      if (k === sig && (want === 0 || has > 0)) return;
+      sig = k; want = qPaint(root, nodesFn, L, L.length > 1);
+    }, 700);
+  }
   function hasAny(H) { return !!H && Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); }
 
   function client(D, cb) {
@@ -58,10 +105,10 @@
   }
 
   /* giáo viên: get() trả state.hl; gửi khi đổi, trả lời máy mới vào, gửi lại mỗi 10 giây */
-  function teacher(D, get) {
+  function teacher(D, get, getQ) {
     var ch = null, last = "", ts = 0;
-    function snap() { var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return o; }
-    function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, hl: JSON.parse(last || "{}") } }); } catch (e) { } }
+    function snap() { var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return { hl: o, qq: getQ ? getQ() : {} }; }
+    function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, v: 2, hl: (JSON.parse(last || "{}").hl) || {}, qq: (JSON.parse(last || "{}").qq) || {} } }); } catch (e) { } }
     client(D, { ready: function (c) { ch = c; send(); }, recv: function (m) { if (m.t === "hello") send(); } });
     setInterval(function () { var k = JSON.stringify(snap()); if (k !== last) { last = k; ts = Date.now(); send(); } }, 600);
     setInterval(send, 10000);
@@ -74,10 +121,10 @@
       ready: function (c) { try { c.send({ type: "broadcast", event: "hl", payload: { t: "hello" } }); } catch (e) { } },
       recv: function (m) {
         if (m.t !== "hl" || !m.hl || m.ts < ts) return; ts = m.ts;
-        var k = JSON.stringify(m.hl); if (k === last) return; last = k; apply(m.hl);
+        var k = JSON.stringify([m.hl, m.qq]); if (k === last) return; last = k; apply(m.hl, m.qq || {});
       }
     });
   }
 
-  window.GBClassHl = { paint: paint, hasAny: hasAny, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
+  window.GBClassHl = { paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
 })();

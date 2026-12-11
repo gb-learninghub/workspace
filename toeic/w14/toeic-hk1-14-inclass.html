@@ -270,7 +270,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:15px 10px 13px;font-size:15px;white-space:nowrap;flex:none}
 </style>
-<script src="../../class-hl.js?v=1"></script>
+<script src="../../class-hl.js?v=2"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1434,11 +1434,17 @@ body.np-open #tiles .tg{padding:3px 2px}
   var renderPassage1 = renderPassage;
   renderPassage = function () { renderPassage1(); applyEv(); };
   /* highlight hai chiều (class-hl.js): vẽ highlight của học viên đang bật (bản nháp Practice), mỗi người một màu, từ 2 người trở lên gắn tên; gửi highlight của giáo viên sang Practice */
-  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[out.length % GBClassHl.COLORS.length] }); }); return out; }
+  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s, i) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }
   function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [x.name, x.H]; })); }
   renderPassage = (function (f) { return function () { f(); var L = stuHlList(); state.shSig = stuHlSig(); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, L.length > 1); }; })(renderPassage);
   function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
-  if (window.GBClassHl) GBClassHl.teacher(D, function () { return state.hl; });
+  /* khung câu hỏi: gửi đoạn chữ giáo viên đã tô (theo từng passage), vẽ đoạn chữ học viên đã tô (draft.qq) */
+  var TQQ = {};
+  setInterval(function () { if (!window.GBClassHl) return; var R = state.hl["q" + state.p] || []; if (R.length) TQQ[state.p] = GBClassHl.quotes(qWalk(), R); else delete TQQ[state.p]; }, 600);
+  if (window.GBClassHl) {
+    GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; });
+    GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (Q && Q.length) out.push({ name: s.student_name, Q: Q, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; });
+  }
   var paint1 = paint;
   paint = function () { paint1(); icDecorate(); };
 
