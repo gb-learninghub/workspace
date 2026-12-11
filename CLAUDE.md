@@ -11,7 +11,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
 - Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
 - Bài học theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08`, `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tn-11.html`.
-- Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: `ielts/deNN/`, `toeic/deNN/`, `ac12/tnNN/`, `ac12/dgnlNN/`, `gsNN/uNN/` (GT vẫn theo tuần). File cũ giữ nguyên chỗ, không dời (đường dẫn nằm trong Supabase và `FILEKEY` của ghi chú). Đăng ký bài ở `index-lib.js` tự gợi ý thư mục bằng `setDir(tên file)`.
+- Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: `ielts/deNN/`, `toeic/deNN/`, `ac12/tnNN/`, `ac12/dgnlNN/`, `gsNN/uNN/`, `gt/topicNN/` (Giao tiếp theo chủ đề). File cũ giữ nguyên chỗ, không dời (đường dẫn nằm trong Supabase và `FILEKEY` của ghi chú). Đăng ký bài ở `index-lib.js` tự gợi ý thư mục bằng `setDir(tên file)`.
 - Menu là `<nav id="lms-nav">`, có ở mọi trang quản lý. Thêm hoặc đổi mục menu phải sửa ở tất cả các trang.
 
 ## Quy tắc không được phá

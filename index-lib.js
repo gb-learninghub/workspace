@@ -7,6 +7,7 @@ function setDir(f) {
   if ((m = /^ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return 'ac12/' + m[1] + p2(m[2]);
   if ((m = /^toeic(?:-hk1-)?0*(\d+)/.exec(t))) return 'toeic/de' + p2(m[1]);
   if ((m = /^(?:gs|ac)0*(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(t))) return 'gs' + p2(m[1]) + '/u' + p2(m[2]);
+  if ((m = /^(?:gt|topic)[\s_-]*0*(\d+)/.exec(t))) return 'gt/topic' + p2(m[1]);
   return '';
 }
 window.GBL_LIB = function (ctx) {
