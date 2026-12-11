@@ -88,7 +88,7 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 </style></head>
 <body><header id="hd"><div class="in"><div id="brand">First-term revision<small>English 12 · Bộ 01</small></div><div id="gt"></div><nav id="tabs" aria-label="Phần của unit"></nav></div></header>
 <div class="lay"><aside id="side" aria-label="Danh sách unit"></aside><main id="main"><div id="seg" role="tablist" aria-label="Lý thuyết hoặc bài tập"></div><div class="wrap">
-<p class="sub lead">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Mỗi unit chia <b>Từ vựng</b>, <b>Ngữ pháp</b>, <b>Kỹ năng</b>; phần nào cũng có hai thẻ <b>Lý thuyết</b> và <b>Bài tập</b>.</p>
+<p class="sub lead">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Mỗi unit chia <b>Từ vựng</b>, <b>Ngữ pháp</b>, <b>Nghe</b>, <b>Đọc</b>, <b>Sắp xếp</b>, <b>Viết</b>; phần nào cũng có hai thẻ <b>Lý thuyết</b> và <b>Bài tập</b>.</p>
 <div id="app"></div>
 </div></main></div>
 <div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
@@ -430,22 +430,23 @@ S.forEach(function(sec,si){sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.qi=qi;q
 function clean(h){return h.replace(/^Task \d · Unit \d · .*/,"Listening").replace(/^Unit \d · .*/,"Vocabulary & grammar").replace(/ \(Units? [^)]*\)/,"").replace(/^(Cloze test|Passage) \d/,"$1").replace(/^Exercise [\d.]+ · /,"Writing · ")}
 /* Viết: mỗi bài lấy 1 câu đầu của unit đó đưa vào Unit (tối đa 4 câu/unit), phần còn lại gộp vào Viết tổng hợp, xáo trộn cố định */
 var PICK={},REST=[];S.filter(isW).forEach(function(sec){var seen={};sec.q.forEach(function(q){var u=q.u;PICK[u]=PICK[u]||0;
-  if(!seen[u]&&PICK[u]<4){seen[u]=1;PICK[u]++;q.pick=1}else{q.dl=sec.d;REST.push(q)}})});
+  if(!seen[u]&&PICK[u]<4){seen[u]=1;PICK[u]++;q.pick=1}else{q.dl=sec.d;q.ar=/^Exercise [123] /.test(sec.h);REST.push(q)}})});
 var seed=12;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
 for(var ri=REST.length-1;ri>0;ri--){var rj=Math.floor(rnd()*(ri+1)),rt=REST[ri];REST[ri]=REST[rj];REST[rj]=rt}
 var VG={"1":"VVVVVVVGGG","2":"GGGGGGGGGG","3":"GGGGGGVGGV","4":"VVGGGVGGGV","5":"VVVVVVGGGG"};
 var GROUPS=[];["1","2","3","4","5"].forEach(function(u){var th=THU[Number(u)-1],k=th.indexOf("<h3>Grammar");
-  var vo={name:"Từ vựng",th:th.slice(0,k)+"</div>",secs:[]},gr={name:"Ngữ pháp",th:"<div class='card'>"+th.slice(k),secs:[]},sk={name:"Kỹ năng",th:null,secs:[]};
-  var g={name:"Unit "+u,sub:th.match(/<h2>Unit \d · ([^<]*)/)[1],parts:[vo,gr,sk]};
+  var vo={name:"Từ vựng",th:th.slice(0,k)+"</div>",secs:[]},gr={name:"Ngữ pháp",th:"<div class='card'>"+th.slice(k),secs:[]},ls={name:"Nghe",th:th,secs:[]},rd={name:"Đọc",th:th,secs:[]},ar={name:"Sắp xếp",th:th,secs:[]},wr={name:"Viết",th:"<div class='card'>"+th.slice(k),secs:[]};
+  var g={name:"Unit "+u,sub:th.match(/<h2>Unit \d · ([^<]*)/)[1],parts:[vo,gr,ls,rd,ar,wr]};
   S.forEach(function(sec){var qs=sec.q.filter(function(q){return q.u===u&&(!isW(sec)||q.pick)});if(!qs.length)return;
     if(/^Unit \d · /.test(sec.h)){var v=qs.filter(function(q){return VG[u].charAt(q.qi)==="V"}),gq=qs.filter(function(q){return VG[u].charAt(q.qi)==="G"});
       if(v.length)vo.secs.push({h:"Vocabulary",d:sec.d,q:v});if(gq.length)gr.secs.push({h:"Grammar",d:sec.d,q:gq});return}
-    sk.secs.push({h:clean(sec.h),d:sec.d,p:sec.p,au:sec.au,pre:sec.pre,q:qs})});
+    (sec.au?ls:/^Exercise [123] /.test(sec.h)?ar:isW(sec)?wr:rd).secs.push({h:clean(sec.h),d:sec.d,p:sec.p,au:sec.au,pre:sec.pre,q:qs})});
   if(!vo.secs.length)vo.secs.push({h:"Vocabulary",d:"Phần từ vựng của unit này được luyện trong tab Kỹ năng (điền từ, bài đọc).",q:[]});
-  sk.th=th;GROUPS.push(g)});
+  g.parts=g.parts.filter(function(P){return P.secs.length});GROUPS.push(g)});
 var GG={name:"Làm chung",sub:"Chia động từ · Dạng từ",parts:[{name:"Bài tập",th:THU.map(function(x){var k=x.indexOf("<h3>Grammar");return "<div class='card'>"+x.match(/<h2>[^<]*<\/h2>/)[0]+x.slice(k)}).join("")+TIPS,secs:[]}]};S.forEach(function(sec){var qs=sec.q.filter(function(q){return q.u==="G"});if(!qs.length)return;
   var n={h:sec.h.replace(/^[IV]+\. /,""),d:sec.d,q:qs};if(/^II\. Give the appropriate/.test(sec.h))n.pre=TIPS.replace(/^<div class='card'><h2>([^<]*)<\/h2>/,"<p class='tt'>$1</p>").replace(/<\/div>$/,"");GG.parts[0].secs.push(n)});GROUPS.push(GG);
-GROUPS.push({name:"Viết tổng hợp",sub:"Mixed writing practice",parts:[{name:"Bài tập",th:GG.parts[0].th.replace(TIPS,""),secs:[{h:"Mixed writing practice",d:"Các dạng bài Viết trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST}]}]});
+var GTH=GG.parts[0].th.replace(TIPS,"");GROUPS.push({name:"Sắp xếp tổng hợp",sub:"Hội thoại · Đoạn văn · Lá thư",parts:[{name:"Bài tập",th:GTH,secs:[{h:"Arrange the sentences – mixed",d:"Các dạng sắp xếp hội thoại, đoạn văn, lá thư trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST.filter(function(q){return q.ar})}]}]});
+GROUPS.push({name:"Viết tổng hợp",sub:"Viết lại câu · Nối câu",parts:[{name:"Bài tập",th:GTH,secs:[{h:"Mixed writing practice",d:"Viết lại câu và nối câu trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST.filter(function(q){return !q.ar})}]}]});
 S=[];GROUPS.forEach(function(g){g.secs=[];g.parts.forEach(function(P){P.secs.forEach(function(s){S.push(s);g.secs.push(s)})})});
 GROUPS.forEach(function(g){g.parts.forEach(function(P){P.ex=document.createElement("div");P.ex.className="sub";
   if(P.th){P.thel=document.createElement("div");P.thel.className="sub th";P.thel.innerHTML=P.th;app.appendChild(P.thel)}app.appendChild(P.ex);
