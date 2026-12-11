@@ -14,7 +14,7 @@
     st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       "mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:#555;border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}" +
       "mark.shl.tch[data-n]::before{background:#1f6fb2}" +
-      ".shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
+      ".shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:2px 4px;margin:0;border-radius:6px;font:inherit;color:inherit;letter-spacing:0;text-transform:none;cursor:pointer}.shlc:hover{background:rgba(0,0,0,.06)}.shlc.off{opacity:.45;text-decoration:line-through}.shlc.off i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #999}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       ".shtip{position:fixed;z-index:80;display:none;pointer-events:none;background:#111;color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;white-space:nowrap}";
     document.head.appendChild(st);
   })();
@@ -87,12 +87,16 @@
     }, 700);
   }
   /* chú thích màu ở dải tiêu đề: items = [[tên, màu]] */
-  function legend(tag, items) {
+  function legend(tag, items, onToggle) {
     var old = document.querySelector(".shleg"), k = JSON.stringify(items);
     if (old && old.parentNode === tag && old._k === k) return;
     if (old) old.remove(); if (!tag || !items.length) return;
     var w = document.createElement("span"); w.className = "shleg"; w._k = k;
-    items.forEach(function (x) { var c = document.createElement("span"); c.className = "shlc"; var d = document.createElement("i"); d.style.background = x[1]; c.appendChild(d); c.appendChild(document.createTextNode(x[0])); w.appendChild(c); });
+    items.forEach(function (x) {
+      var c = document.createElement("button"); c.type = "button"; c.className = "shlc" + (x[2] ? " off" : ""); c.title = x[2] ? "Hiện highlight của " + x[0] : "Ẩn highlight của " + x[0]; c.setAttribute("aria-pressed", x[2] ? "false" : "true");
+      var d = document.createElement("i"); d.style.background = x[1]; c.appendChild(d); c.appendChild(document.createTextNode(x[0]));
+      c.addEventListener("click", function (e) { e.stopPropagation(); if (onToggle) onToggle(x[3]); }); w.appendChild(c);
+    });
     tag.appendChild(w);
   }
   /* rê chuột vào vùng tô thì hiện tên ngay (không đợi tooltip của trình duyệt) */

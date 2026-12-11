@@ -307,7 +307,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=3"></script>
+<script src="../../class-hl.js?v=4"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1677,14 +1677,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var renderPassage1 = renderPassage;
   renderPassage = function () { renderPassage1(); applyEv(); };
   /* highlight hai chiều (class-hl.js): vẽ highlight của học viên đang bật (bản nháp Practice), mỗi người một màu, từ 2 người trở lên gắn tên; gửi highlight của giáo viên sang Practice */
-  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s, i) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }
+  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s, i) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (!HLOFF[sKey(s)] && GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }
   function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [x.name, x.H]; })); }
   renderPassage = (function (f) { return function () { f(); var L = stuHlList(); state.shSig = stuHlSig(); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, false); stuLegend(); }; })(renderPassage);
   /* chú thích màu: học viên đang bật có tô (bài đọc hoặc khung câu hỏi), đặt ở dải tiêu đề của bài đọc (phần không có bài đọc thì ở khung câu hỏi) */
+  /* bấm tên trong chú thích để ẩn/hiện highlight của học viên đó (nhớ trên máy này) */
+  var HLOFF = {}; try { HLOFF = JSON.parse(store("ic_hloff") || "{}") || {}; } catch (e) { HLOFF = {}; }
   function stuLegend() {
     if (!window.GBClassHl) return;
-    var items = []; IC.rows.filter(isOn).forEach(function (s, i) { var d = s.draft || {}, H = d.hl && d.hl[state.p], Q = d.qq && d.qq[state.p]; if (GBClassHl.hasAny(H) || (Q && Q.length)) items.push([s.student_name, GBClassHl.COLORS[i % GBClassHl.COLORS.length]]); });
-    var tag = document.querySelector("#passage .ptag") || document.querySelector("#qs .ptag"); GBClassHl.legend(tag, items);
+    var items = []; IC.rows.filter(isOn).forEach(function (s, i) { var d = s.draft || {}, H = d.hl && d.hl[state.p], Q = d.qq && d.qq[state.p]; if (GBClassHl.hasAny(H) || (Q && Q.length)) items.push([s.student_name, GBClassHl.COLORS[i % GBClassHl.COLORS.length], !!HLOFF[sKey(s)], sKey(s)]); });
+    var tag = document.querySelector("#passage .ptag") || document.querySelector("#qs .ptag"); GBClassHl.legend(tag, items, function (k) { if (HLOFF[k]) delete HLOFF[k]; else HLOFF[k] = 1; store("ic_hloff", JSON.stringify(HLOFF)); stuHlRefresh(); stuLegend(); });
   }
   function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
   /* khung câu hỏi: gửi đoạn chữ giáo viên đã tô (theo từng passage), vẽ đoạn chữ học viên đã tô (draft.qq) */
@@ -1692,7 +1694,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   setInterval(function () { if (!window.GBClassHl) return; var R = state.hl["q" + state.p] || []; if (R.length) TQQ[state.p] = GBClassHl.quotes(qWalk(), R); else delete TQQ[state.p]; }, 600);
   if (window.GBClassHl) {
     GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; });
-    GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (Q && Q.length) out.push({ name: s.student_name, Q: Q, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }, false);
+    GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (!HLOFF[sKey(s)] && Q && Q.length) out.push({ name: s.student_name, Q: Q, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }, false);
     setInterval(stuLegend, 1000);
   }
   var paint1 = paint;
