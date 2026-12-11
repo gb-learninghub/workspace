@@ -1692,8 +1692,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function stuLegend() {
     if (!window.GBClassHl) return;
     var items = []; IC.rows.filter(isOn).forEach(function (s, i) { var d = s.draft || {}, H = d.hl && d.hl[state.p], Q = d.qq && d.qq[state.p]; if (IC.online[sKey(s)] && (GBClassHl.hasAny(H) || (Q && Q.length))) items.push([s.student_name, stuColor(s), !!HLOFF[sKey(s)], sKey(s)]); });
-    var th = Object.keys(state.hl || {}).some(function (p) { return GBClassHl.hasAny(state.hl[p]) || (/^q\d+$/.test(p) && (state.hl[p] || []).length); });
-    if (th || items.length) items.unshift(["Giáo viên", "#ffe066", !!TOFF, "__t"]);
+    items.unshift(["Giáo viên", "#ffe066", !!TOFF, "__t"]);
     document.body.classList.toggle("tchoff", !!TOFF);
     var tag = document.querySelector("#passage .ptag") || document.querySelector("#qs .ptag"); GBClassHl.legend(tag, items, function (k) {
       if (k === "__t") { TOFF = !TOFF; store("ic_toff", TOFF ? "1" : ""); stuLegend(); return; }
