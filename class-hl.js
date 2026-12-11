@@ -13,7 +13,9 @@
     var st = document.createElement("style");
     st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       "mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:#555;border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}" +
-      "mark.shl.tch[data-n]::before{background:#1f6fb2}";
+      "mark.shl.tch[data-n]::before{background:#1f6fb2}" +
+      ".shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
+      ".shtip{position:fixed;z-index:80;display:none;pointer-events:none;background:#111;color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;white-space:nowrap}";
     document.head.appendChild(st);
   })();
 
@@ -28,7 +30,7 @@
           segs.forEach(function (y, j) {
             try {
               var rg = document.createRange(); rg.setStart(y[0], y[1]); rg.setEnd(y[0], y[2]);
-              var mk = document.createElement("mark"); mk.className = "shl" + (x.cls ? " " + x.cls : ""); mk.style.background = x.color; mk.title = x.name;
+              var mk = document.createElement("mark"); mk.className = "shl" + (x.cls ? " " + x.cls : ""); mk.style.background = x.color; mk.setAttribute("data-who", x.name);
               rg.surroundContents(mk);
               if (named && j === 0) mk.setAttribute("data-n", x.name);
             } catch (e) { }
@@ -61,7 +63,7 @@
     segs.forEach(function (y, j) {
       try {
         var rg = document.createRange(); rg.setStart(y[0], y[1]); rg.setEnd(y[0], y[2]);
-        var mk = document.createElement("mark"); mk.className = "shl" + (x.cls ? " " + x.cls : ""); mk.style.background = x.color; mk.title = x.name;
+        var mk = document.createElement("mark"); mk.className = "shl" + (x.cls ? " " + x.cls : ""); mk.style.background = x.color; mk.setAttribute("data-who", x.name);
         rg.surroundContents(mk); if (label && j === 0) mk.setAttribute("data-n", x.name);
       } catch (er) { }
     });
@@ -74,16 +76,36 @@
     return n;
   }
   /* giữ vùng tô khi khung câu hỏi vẽ lại: kiểm mỗi 700ms, vẽ lại khi danh sách đổi hoặc mark bị mất; không vẽ khi đang bôi đen chữ */
-  function qKeep(sel, nodesFn, listFn) {
+  function qKeep(sel, nodesFn, listFn, named) {
     var sig = "", want = 0;
     setInterval(function () {
       var root = document.querySelector(sel); if (!root) return;
       var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) return;
       var L = listFn() || [], k = JSON.stringify(L.map(function (x) { return [x.name, x.Q]; })), has = root.querySelectorAll("mark.shl").length;
       if (k === sig && (want === 0 || has > 0)) return;
-      sig = k; want = qPaint(root, nodesFn, L, L.length > 1);
+      sig = k; want = qPaint(root, nodesFn, L, named === undefined ? L.length > 1 : named);
     }, 700);
   }
+  /* chú thích màu ở dải tiêu đề: items = [[tên, màu]] */
+  function legend(tag, items) {
+    var old = document.querySelector(".shleg"), k = JSON.stringify(items);
+    if (old && old.parentNode === tag && old._k === k) return;
+    if (old) old.remove(); if (!tag || !items.length) return;
+    var w = document.createElement("span"); w.className = "shleg"; w._k = k;
+    items.forEach(function (x) { var c = document.createElement("span"); c.className = "shlc"; var d = document.createElement("i"); d.style.background = x[1]; c.appendChild(d); c.appendChild(document.createTextNode(x[0])); w.appendChild(c); });
+    tag.appendChild(w);
+  }
+  /* rê chuột vào vùng tô thì hiện tên ngay (không đợi tooltip của trình duyệt) */
+  (function () {
+    var tip = null;
+    document.addEventListener("mouseover", function (e) {
+      var m = e.target && e.target.closest && e.target.closest("mark.shl"); if (!m) { if (tip) tip.style.display = "none"; return; }
+      if (!tip) { tip = document.createElement("div"); tip.className = "shtip"; document.body.appendChild(tip); }
+      tip.textContent = m.getAttribute("data-who") || ""; var r = m.getBoundingClientRect();
+      tip.style.display = "block"; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left)) + "px"; tip.style.top = Math.max(8, r.top - tip.offsetHeight - 6) + "px";
+    });
+    document.addEventListener("scroll", function () { if (tip) tip.style.display = "none"; }, true);
+  })();
   function hasAny(H) { return !!H && Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); }
 
   function client(D, cb) {
@@ -126,5 +148,5 @@
     });
   }
 
-  window.GBClassHl = { paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
+  window.GBClassHl = { legend: legend, paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
 })();
