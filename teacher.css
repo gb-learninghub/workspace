@@ -263,3 +263,10 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-cls .t-ic-file small{display:none}
 .t-ic-cls .t-none{font-size:13px;color:#9AA3B2}
 @media (max-width:780px){.t-ic-cls{grid-template-columns:56px minmax(0,1fr) auto}.t-ic-cls .t-ic-files{grid-column:1/-1}}
+.t-ic-clsbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:1px solid #F0F1F3;margin-bottom:4px}
+.t-ic-clsbar label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#475467}
+.t-ic-clsbar select{min-height:36px;border:1px solid #E4E6EA;border-radius:10px;padding:0 10px;font-size:14px;background:#fff}
+.t-ic-rand{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:9999px;border:0;background:#1B1D22;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.t-ic-rand svg{width:16px;height:16px}
+.t-ic-ph em{font-style:normal;font-weight:600}.t-ic-ph em.none{color:#067647}.t-ic-ph em.has{color:#B54708}
+.t-ic-pack.picked{background:#FFF8E6;border-radius:12px;padding-left:12px;padding-right:12px;box-shadow:0 0 0 2px #E8B53A inset}

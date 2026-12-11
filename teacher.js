@@ -198,16 +198,26 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b, cs, cl] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active')]);
+      const [a, b, cs, cl] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code')]);
       /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ, bỏ buổi của lớp lưu trữ ở tab Dạy tuần này */
       const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
       T.icArch = arch;
+      T.icDone = {}; T.icAllCls = (cl.data || []).filter(x => x.is_active && !arch.has(x.id)).map(x => ({ class_id: x.id, classes: { class_code: x.class_code } }));
       const seen = {}, out = [], lib = b.data || [];
       a.data = (a.data || []).filter(x => !(x.class_ids || []).length || (x.class_ids || []).some(id => !arch.has(id)));
       T.libPos = {}; lib.forEach(x => { if (x.assignment_id) T.libPos[x.assignment_id] = { prog: x.program, group: x.group_label }; });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
       T.ic = out;
     }
+    /* Số học sinh của lớp đã làm bài (Mock hoặc Practice) thuộc từng Đề/Unit trong kho: để chọn đề dạy chưa ai làm */
+    async function loadIcDone(cid) {
+      const stu = (await loadStudents()).filter(x => x.class_id === cid), ids = stu.map(x => x.id), key = String(cid);
+      if (!ids.length) { T.icDone[key] = { n: 0, g: {} }; return; }
+      const [a, b] = await Promise.all([S.c.from('submissions').select('assignment_id,student_id').in('student_id', ids), S.c.from('writing_submissions').select('assignment_id,student_id').in('student_id', ids)]);
+      const g = {}; (a.data || []).concat(b.data || []).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p) return; const k = p.prog + '|' + p.group; (g[k] = g[k] || new Set()).add(r.student_id); });
+      T.icDone[key] = { n: ids.length, g: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.size])) };
+    }
+    const icProgsOf = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? (+m[1] === 12 ? ['GS12', 'TN', 'DGNL'] : ['GS' + +m[1]]) : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
     function icPlace(u, x) {
       const t = decodeURIComponent(u).toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
       const sk = (/(reading|listening|writing|speaking)/.exec(t) || [])[1];
@@ -231,6 +241,12 @@
       const pc = progs.includes(T.icProg) ? T.icProg : progs[0];
       const groups = {}; T.ic.filter(x => x.prog === pc).forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.order, list: [] }).list.push(x); });
       const gs = Object.values(groups).sort((a, b) => b.order - a.order);
+      /* Lớp đang xem (đúng chương trình, không lưu trữ) để đếm số em đã làm từng đề */
+      const arch2 = T.icArch || new Set(), clsOf = [...new Map(T.sess.concat(T.icAllCls || []).filter(x => x.classes && !arch2.has(x.class_id)).map(x => [x.class_id, x.classes.class_code])).entries()].filter(([, code]) => icProgsOf(code).includes(pc));
+      const cid = clsOf.some(([id]) => String(id) === String(T.icCls)) ? T.icCls : (clsOf[0] ? clsOf[0][0] : null), dn = cid != null ? T.icDone[String(cid)] : null;
+      const doneOf = g => dn ? (dn.g[pc + '|' + g.label] || 0) : null;
+      const clsBar = clsOf.length ? `<div class="t-ic-clsbar"><label>Lớp <select data-t="iccls">${clsOf.map(([id, code]) => `<option value="${id}" ${String(id) === String(cid) ? 'selected' : ''}>${esc(code)}</option>`).join('')}</select></label><button type="button" class="t-ic-rand" data-t="icrand"><i data-lucide="shuffle"></i>Chọn ngẫu nhiên đề chưa ai làm</button>${dn ? '' : '<span class="t-none">Đang đếm...</span>'}</div>` : '';
+      if (cid != null && !dn && !T.icLoading) { T.icLoading = true; loadIcDone(cid).catch(() => { T.icDone[String(cid)] = { n: 0, g: {} }; }).then(() => { T.icLoading = false; drawTeacher(); }); }
       /* Phần trên: buổi dạy trong tuần, mỗi lớp hiện In-class của Đề/Unit lớp đang học (vị trí lấy từ bài đã giao tuần này, theo kho hoặc tên file) và slide đã giao */
       const tdy = ymd(new Date()), arch = T.icArch || new Set(), sess = [...T.sess].filter(x => !['cancel', 'cancel_free', 'holiday'].includes(x.status) && !arch.has(x.class_id)).sort((a, b) => (a.session_date + hhmm(a.start_time)).localeCompare(b.session_date + hhmm(b.start_time)));
       const filesFor = x => { const id = x.class_id, seen = {}, out = [];
@@ -244,7 +260,7 @@
       const tabs = `<div class="t-ic-tabs" role="tablist"><button type="button" role="tab" class="${T.icTab !== 'all' ? 'on' : ''}" aria-selected="${T.icTab !== 'all'}" data-t="ictab" data-tab="week"><i data-lucide="calendar-days"></i>Dạy tuần này</button><button type="button" role="tab" class="${T.icTab === 'all' ? 'on' : ''}" aria-selected="${T.icTab === 'all'}" data-t="ictab" data-tab="all"><i data-lucide="library"></i>Tất cả In-class</button></div>`;
       if (T.icTab !== 'all') return tabs + weekHtml;
       return tabs + `<section class="card t-ic-head"><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div></section>
-        <section class="card t-ic-list">${gs.map(g => `<div class="t-ic-pack"><div class="t-ic-ph"><b>${esc(g.label)}</b><span>${g.list.length} file</span></div><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(link).join('')}</div></div>`).join('')}</section>`;
+        <section class="card t-ic-list">${clsBar}${gs.map(g => `<div class="t-ic-pack${T.icPick === pc + '|' + g.label ? ' picked' : ''}" data-ic-g="${esc(pc + '|' + g.label)}"><div class="t-ic-ph"><b>${esc(g.label)}</b><span>${dn ? `<em class="${doneOf(g) ? 'has' : 'none'}">${doneOf(g)}/${dn.n} em đã làm</em> · ` : ''}${g.list.length} file</span></div><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(link).join('')}</div></div>`).join('')}</section>`;
     }
     function tSubView() {
       const D = T.sub || { students: [], subs: [], writing: [], classes: [] };
@@ -467,6 +483,11 @@
           else if (k === 'pick-open') { T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'ictab') { T.icTab = b.dataset.tab; drawTeacher(); }
+          else if (k === 'icrand') {
+            const box = b.closest('.t-ic-list'), packs = [...box.querySelectorAll('.t-ic-pack')].filter(el => el.querySelector('em.none'));
+            if (!packs.length) { LMS.toast('Lớp này đã làm hết các đề có In-class.'); }
+            else { T.icPick = packs[Math.floor(Math.random() * packs.length)].dataset.icG; drawTeacher(); const el = document.querySelector('.t-ic-pack.picked'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          }
           else if (k === 'icprog') { T.icProg = b.dataset.prog; drawTeacher(); }
           else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'inclass' && !T.ic) { drawTeacher(); try { await loadInclass(); } catch (_) { T.ic = []; } } if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'go') { document.documentElement.classList.add('lms-leaving'); location.href = b.dataset.href; }
@@ -499,6 +520,7 @@
         } catch (err) { LMS.alert(errText(err)); }
       });
       app.addEventListener('change', async e => {
+        const icc = e.target.closest('[data-t="iccls"]'); if (icc) { T.icCls = icc.value; T.icPick = null; drawTeacher(); return; }
         const sel = T.on && e.target.closest('select[data-f="status"]'); if (!sel) return;
         try {
           if (!sel.value) return;
