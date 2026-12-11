@@ -256,8 +256,9 @@
         if (!WK_ROWS[prog]) return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
         const slots = WK_ROWS[prog].map(([name, icon], i) => { const list = assignments.filter(a => rowsOf(a) === i); return `<div class="skill-slot">${list.length ? list.map(a => asgRow(a, icon)).join('') : `<div class="asg-name has-ic skill-empty"><i data-lucide="${icon}"></i><span>${name}</span></div><div class="skill-slot-empty">Chưa có bài</div>`}</div>`; }).join('');
         const rest = assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, prog === 'gs' ? undefined : true)).join('');
-        /* GS: bài thường lên trước, ô Ôn thi Học kì ở dưới */
-        return prog === 'gs' ? `${rest}${linkHtml}${slots}` : `${slots}${rest}${linkHtml}`;
+        /* GS: ô Ôn thi Học kì trước, dưới là vùng Bài học theo tuần (bài thường và link) */
+        if (prog === 'gs') return `${slots}<div class="skill-slot"><div class="asg-name has-ic skill-empty"><i data-lucide="calendar-days"></i><span>Bài học theo tuần</span></div>${rest || linkHtml ? rest + linkHtml : '<div class="skill-slot-empty">Chưa có bài</div>'}</div>`;
+        return `${slots}${rest}${linkHtml}`;
       };
       const byKind = (kind, label, icon, title, ic, empty, allWeeks = false) => {
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
