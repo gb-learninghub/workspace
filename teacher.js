@@ -198,8 +198,12 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b] = await Promise.all([S.c.from('week_materials').select('title,url,week_start').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id')]);
+      const [a, b, cs, cl] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active')]);
+      /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ, bỏ buổi của lớp lưu trữ ở tab Dạy tuần này */
+      const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
+      T.icArch = arch;
       const seen = {}, out = [], lib = b.data || [];
+      a.data = (a.data || []).filter(x => !(x.class_ids || []).length || (x.class_ids || []).some(id => !arch.has(id)));
       T.libPos = {}; lib.forEach(x => { if (x.assignment_id) T.libPos[x.assignment_id] = { prog: x.program, group: x.group_label }; });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
       T.ic = out;
@@ -228,7 +232,7 @@
       const groups = {}; T.ic.filter(x => x.prog === pc).forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.order, list: [] }).list.push(x); });
       const gs = Object.values(groups).sort((a, b) => b.order - a.order);
       /* Phần trên: buổi dạy trong tuần, mỗi lớp hiện In-class của Đề/Unit lớp đang học (vị trí lấy từ bài đã giao tuần này, theo kho hoặc tên file) và slide đã giao */
-      const tdy = ymd(new Date()), sess = [...T.sess].filter(x => !['cancel', 'cancel_free', 'holiday'].includes(x.status)).sort((a, b) => (a.session_date + hhmm(a.start_time)).localeCompare(b.session_date + hhmm(b.start_time)));
+      const tdy = ymd(new Date()), arch = T.icArch || new Set(), sess = [...T.sess].filter(x => !['cancel', 'cancel_free', 'holiday'].includes(x.status) && !arch.has(x.class_id)).sort((a, b) => (a.session_date + hhmm(a.start_time)).localeCompare(b.session_date + hhmm(b.start_time)));
       const filesFor = x => { const id = x.class_id, seen = {}, out = [];
         const pos = T.asg.filter(z => z.class_id === id && z.assignments).map(z => T.libPos[z.assignment_id] || icPlace(String(z.assignments.page_path || ''), {})).filter(p => p.prog !== 'Khác');
         T.ic.filter(f => pos.some(p => p.prog === f.prog && p.group === f.group)).forEach(f => { if (!seen[f.url]) { seen[f.url] = 1; out.push(f); } });
