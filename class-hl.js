@@ -131,23 +131,26 @@
   }
 
   /* giáo viên: get() trả state.hl; gửi khi đổi, trả lời máy mới vào, gửi lại mỗi 10 giây */
-  function teacher(D, get, getQ) {
+  function teacher(D, get, getQ, getCls) {
     var ch = null, last = "", ts = 0;
-    function snap() { var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return { hl: o, qq: getQ ? getQ() : {} }; }
-    function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, v: 2, hl: (JSON.parse(last || "{}").hl) || {}, qq: (JSON.parse(last || "{}").qq) || {} } }); } catch (e) { } }
+    function snap() { var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return { hl: o, qq: getQ ? getQ() : {}, cls: getCls ? getCls() : [] }; }
+    function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, v: 2, hl: (JSON.parse(last || "{}").hl) || {}, qq: (JSON.parse(last || "{}").qq) || {}, cls: (JSON.parse(last || "{}").cls) || [] } }); } catch (e) { } }
     client(D, { ready: function (c) { ch = c; send(); }, recv: function (m) { if (m.t === "hello") send(); } });
     setInterval(function () { var k = JSON.stringify(snap()); if (k !== last) { last = k; ts = Date.now(); send(); } }, 600);
     setInterval(send, 10000);
   }
 
   /* học viên: apply(hl) được gọi khi có highlight mới của giáo viên */
-  function student(D, apply) {
+  /* myCls() trả mã lớp của học viên; giáo viên chọn lớp (cls) mà không có lớp này thì coi như không có highlight */
+  function student(D, myCls, apply) {
     var ts = 0, last = "";
     client(D, {
       ready: function (c) { try { c.send({ type: "broadcast", event: "hl", payload: { t: "hello" } }); } catch (e) { } },
       recv: function (m) {
         if (m.t !== "hl" || !m.hl || m.ts < ts) return; ts = m.ts;
-        var k = JSON.stringify([m.hl, m.qq]); if (k === last) return; last = k; apply(m.hl, m.qq || {});
+        var hl = m.hl, qq = m.qq || {}, c = myCls ? myCls() : "";
+        if (m.cls && m.cls.length && c && m.cls.indexOf(c) < 0) { hl = {}; qq = {}; }
+        var k = JSON.stringify([hl, qq]); if (k === last) return; last = k; apply(hl, qq);
       }
     });
   }
