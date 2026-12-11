@@ -195,7 +195,8 @@ window.GBL_LIB = function (ctx) {
         const grp = {}, order = [];
         given.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
         const hwOf = g => grp[g].find(m => m.kind === 'homework') || grp[g][0];
-        order.sort((a, b) => rankOf(a, hwOf(a).title) - rankOf(b, hwOf(b).title) || natural(dispName(hwOf(a).title, a, hwOf(a)), dispName(hwOf(b).title, b, hwOf(b))));
+        const progRank = g => { let r = 9e3; grp[g].forEach(m => (m.class_ids || []).forEach(id => { const c = String(codeOf(id) || '').toUpperCase(), n = Number((/^(?:AC|GS)(\d+)/.exec(c) || [])[1]) || 0; r = Math.min(r, /^IE/.test(c) ? 0 : /^TO/.test(c) ? 1e3 : /^AC12/.test(c) ? 2e3 : /^(AC|GS)\d/.test(c) ? 3e3 + n * 10 : /^GT/.test(c) ? 4e3 : 8e3); })); return r; };
+        order.sort((a, b) => progRank(a) - progRank(b) || rankOf(a, hwOf(a).title) - rankOf(b, hwOf(b).title) || natural(dispName(hwOf(a).title, a, hwOf(a)), dispName(hwOf(b).title, b, hwOf(b))));
         const out = order.length ? '<div class="mt-tbl"><div class="mt-th"><span>Tên</span><span>Chương trình</span><span>Lesson &amp; Practice</span><span>Homework</span><span>In-class</span></div>' + order.map(g => {
           const L = grp[g], nm = L.find(m => m.kind === 'homework') || L[0], cls = new Set(); L.forEach(m => (m.class_ids || []).forEach(c => cls.add(c)));
           const progTxt = ids => { const r = [...new Set(ids.map(id => { const c = String(codeOf(id) || '').toUpperCase(); return /^AC12/.test(c) ? 'AC12' : /^IE/.test(c) ? 'IELTS' : /^TO/.test(c) ? 'TOEIC' : /^GT/.test(c) ? 'GT' : /^(AC|GS)\d/.test(c) ? 'GS' + String(Number(c.replace(/^\D+(\d+).*$/, '$1'))).padStart(2, '0') : /^(AC|GS)/.test(c) ? 'GS' : ''; }).filter(Boolean))]; return r.length ? r.join(', ') : '—'; };
