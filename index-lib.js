@@ -190,7 +190,7 @@ window.GBL_LIB = function (ctx) {
           return baseName(t);
         };
         const rankOf = (g, t) => { let q = /^ielts\d+-(reading|listening|writing|speaking)$/.exec(g); if (q) return ['reading', 'listening', 'writing', 'speaking'].indexOf(q[1]); if (/^toeic\d+$/.test(g)) return 100 + (/listening/i.test(t) ? 0 : 1); q = /^ac12-(tn|dgnl)-/.exec(g); if (q) return 200 + (q[1] === 'tn' ? 0 : 1); return 300; };
-        const baseName = t => String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
+        const baseName = t => String(t).replace(/\s*·\s*(Mock test|Practice test|Lesson)\s*$/i, '').replace(/^(IE|TO|AC12|GT)\s*·\s*/, '').replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
         const typeOf = m => m.kind === 'homework' ? 'hw' : m.kind === 'slide' ? 'sl' : 'ls';
         const grp = {}, order = [];
         given.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
@@ -521,7 +521,20 @@ window.GBL_LIB = function (ctx) {
         const program = D.program || (/^ielts/i.test(code) ? 'ielts' : /^toeic/i.test(code) ? 'toeic' : (/^ac12/i.test(code) || /thpt|đgnl|dgnl|vact/i.test(tn)) ? 'ac12' : null);
         const folder = program || 'gt', wk = weekNoOf(curMon());
         const page_path = (opt.path || $('da-path').value || '').trim().replace(/^\/+/, '') || (folder + '/w' + String(wk).padStart(2, '0') + '/' + file.name);
-        const row = { assignment_code: code, assignment_name: name, kind, skill, program, page_path, questions, parts: parts.length ? parts : null, is_active: true };
+        /* Khuôn tên chung (12/2026): "Chương trình · Nội dung · Loại", tự tạo từ đường dẫn file; file lạ thì giữ tên cũ */
+        const stdName = (() => {
+          const f = page_path.split('/').pop().toLowerCase().replace(/\.html?$/, ''), tm = /-(mock|practice|lesson)$/.exec(f), stem = tm ? f.slice(0, -tm[0].length) : f;
+          const typ = tm ? { mock: 'Mock test', practice: 'Practice test', lesson: 'Lesson' }[tm[1]] : '', de = n => 'Đề ' + String(n || 1).padStart(2, '0');
+          let q, a = null;
+          if ((q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(stem))) a = ['IE', q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1]];
+          else if ((q = /^toeic-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['TO', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
+          else if ((q = /^ac12-(tn|dgnl)-(\d+)$/.exec(stem))) a = ['AC12', (q[1] === 'tn' ? 'TN THPT ' : 'ĐGNL ') + q[2]];
+          else if ((q = /^ac12-ck(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['AC12', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
+          else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-revision$/.exec(stem))) a = ['GS' + Number(q[1]), 'Đề cương HK' + q[2]];
+          else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['GS' + Number(q[1]), 'Ôn tập HK' + q[2] + ' ' + de(q[3])];
+          return a ? a.concat(typ ? [typ] : []).join(' · ') : null;
+        })();
+        const row = { assignment_code: code, assignment_name: stdName || name, kind, skill, program, page_path, questions, parts: parts.length ? parts : null, is_active: true };
         const ex = await st.c.from('assignments').select('id').eq('assignment_code', code).maybeSingle();
         if (ex.error) return fail(LMS.friendlyError(ex.error));
         let id;
@@ -581,7 +594,7 @@ window.GBL_LIB = function (ctx) {
         });
         const list = Object.keys(slots); if (!list.length) return;
         const first = slots.hw || slots.ls || slots.sl;
-        const baseT = String(first.title).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '').replace(/\s+(practice|mock test)\s+(\d+)\s*$/i, ' $2');
+        const baseT = String(first.title).replace(/\s*·\s*(Mock test|Practice test|Lesson)\s*$/i, '').replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '').replace(/\s+(practice|mock test)\s+(\d+)\s*$/i, ' $2');
         const src = t => { const m = slots[t].m; if (m.asg) return { ids: m.class_ids || [], week: toMon(m.week_start), dates: (m.dates && Object.values(m.dates)[0]) || [], due: (m.dues && Object.values(m.dues)[0]) || m.due_at || null }; return { ids: m.class_ids || [], week: toMon(m.week_start), dates: t === 'sl' ? matDates(m) : [], due: null }; };
         const fb = list.map(src).find(x => x.ids.length), state = {}, allIds = new Set();
         list.forEach(t => { const o = src(t), u = o.ids.length ? o : (fb || o); o.ids.forEach(c => allIds.add(c)); state[t] = { have: new Set(o.ids), ids: new Set(u.ids), dates: new Set(u.dates), week: u.week || weekKey(), due: t === 'hw' ? (toLocalInput(u.due) || defDue(u.week || weekKey())) : '' }; });
