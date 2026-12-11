@@ -241,12 +241,15 @@
           return null; }).filter(Boolean);
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])$/, comm: /^GT$/ }[prog];
         if (PRX) items = items.filter(x => PRX.test(x.program));
-        if (!items.length) return '';
+        if (!items.length && !isAll) return '';
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
-        const pcs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)), pc = pcs.includes(S.libProg) ? S.libProg : pcs[0];
         const GSP = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'], gsDef = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GSP });
-        const DEF = [6, 7, 8, 9].map(n => gsDef(n, 12)).concat([10, 11, 12].map(n => gsDef(n, 10)), [{ code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: ['TN THPT'] }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: ['V-ACT'] }, { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: ['TOEIC'] }, { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'] }]);
-        const P = (Array.isArray(L.programs) ? L.programs : []).concat(DEF).find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
+        const DEF = [6, 7, 8, 9].map(n => gsDef(n, 12)).concat([10, 11, 12].map(n => gsDef(n, 10)), [{ code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: ['TN THPT'] }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: ['V-ACT'] }, { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: ['TOEIC'] }, { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'] }, { code: 'GT', name: 'Giao tiếp', kind: 'topic', count: 0, parts: ['Bài học'] }]);
+        const ALLP = ((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
+        /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
+        const pcs = isAll ? ALLP.map(x => x.code) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+        const pc = (S.libProg && pcs.includes(S.libProg) && (!PRX || PRX.test(S.libProg))) ? S.libProg : (pcs.find(c => cnt[c] && (!PRX || PRX.test(c))) || pcs.find(c => !PRX || PRX.test(c)) || pcs[0]);
+        const P = ALLP.find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
         const W = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' }[P.kind] || 'Nhóm';
         const base = part => { const s = String(part || ''); if (s.includes(' · ')) return s.split(' · ')[0]; return /^(Mock|Practice|In-class)$/.test(s) ? P.name : s; };
         const mine = items.filter(x => x.program === pc), groups = {};
@@ -255,7 +258,7 @@
         const gs = Object.values(groups).sort((a, b) => a.order - b.order);
         const wkMax = g => g.list.reduce((m, x) => { const w = byCode[x.code].week_start || ''; return w > m ? w : m; }, '');
         const latest = gs.filter(g => g.list.length).sort((a, b) => wkMax(b).localeCompare(wkMax(a)) || b.order - a.order)[0];
-        const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest;
+        const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest || gs[0] || (gs[0] = { label: W + ' 01', order: 10, list: [] });
         const isDone = g => g.list.length && g.list.every(x => byCode[x.code].attempts);
         const short = l => l.replace(/^(Unit|Đề|Chủ đề) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
         const strip = gs.filter(g => g.list.length || !/^Review/.test(g.label)).map(g => { const st = g === cur ? 'cur' : isDone(g) ? 'done' : g.list.length ? 'has' : 'off';
@@ -277,9 +280,9 @@
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
           return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
-        const pName = c => ((Array.isArray(L.programs) ? L.programs : []).concat(DEF).find(x => x.code === c) || { name: c }).name;
+        const pName = c => (ALLP.find(x => x.code === c) || { name: c }).name;
         const head = pcs.length > 1 ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
-        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>Đang học: <b>${esc(cur.label)}</b></span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('')}</div></section>`;
+        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('')}</div></section>`;
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -648,7 +651,7 @@
         if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
         const step = e.target.closest('[data-material-week-step]');
         if (step) { const i = S.materialWeeks.indexOf(S.materialWeek), next = i + Number(step.dataset.materialWeekStep); if (S.materialWeeks[next]) { S.materialWeek = S.materialWeeks[next]; renderHome(); } return; }
-        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { S.libProg = lpr.dataset.libProg; S.libGroup = null; renderHome(); return; }
+        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
         const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); return; }
         if (e.target.closest('[data-material-week-current]')) { S.materialWeek = mondayKey(new Date()); renderHome(); return; }
         const cw = e.target.closest('[data-cal-week]');
