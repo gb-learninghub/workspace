@@ -55,10 +55,10 @@
   const linkOf = x => x.asg ? (x.asg.page_path ? x.asg.page_path + (x.asg.page_path.includes('?') ? '&' : '?') + 's=0000' : '') : x.url;
   const kindOf = x => x.asg ? (x.asg.kind === 'homework' ? 'Bài tập' : 'Bài học') : 'In-class';
   /* Khung sẵn: GS có Unit 01–10, mỗi nhóm hiện đủ phần mặc định của chương trình; ô chưa có bài có nút + điền sẵn */
-  const UNITS = 10;
+  const UNITS = p => ({ GS6: 12, GS7: 12, GS8: 12, GS9: 12 })[p] || 10; /* lớp 6–9: 12 unit, lớp 10–12: 10 unit */
   function skeleton(p, have) {
     const byLabel = Object.fromEntries((have || []).map(g => [g.label, g]));
-    if (/^GS/.test(p)) for (let i = 1; i <= UNITS; i++) { const l = 'Unit ' + pad(i); if (!byLabel[l]) byLabel[l] = { label: l, order: i, items: [] }; }
+    if (/^GS/.test(p)) for (let i = 1; i <= UNITS(p); i++) { const l = 'Unit ' + pad(i); if (!byLabel[l]) byLabel[l] = { label: l, order: i, items: [] }; }
     return Object.values(byLabel).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
   function slotsOf(p, g) {
