@@ -36,6 +36,11 @@
     .kho-items li.is-empty .kho-name{color:#94a3b8}.kho-items li.is-empty .kho-part{color:#64748b;font-weight:600}
     .kho-group.is-blank .kho-gname{color:#64748b}.kho-assign[disabled]{opacity:.4;cursor:default}
     .kho-newgroup{margin-top:4px}
+    .kho-addprog{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;border:1px dashed #cbd2da;background:transparent;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.kho-addprog:hover{background:#E9EBEF}
+    .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
+    .kho-phead .icon-btn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+    .dlg label.kho-check{display:flex;gap:8px;align-items:center;font-weight:600}
+    .dlg textarea.field{font-size:16px;line-height:1.5;resize:vertical}
     .kho-empty{padding:28px 8px;text-align:center;color:#778392;font-size:14px}
     .kho-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-top:1px solid #F4F5F7}.kho-row b{margin-right:4px}
     .kho-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -59,7 +64,8 @@
         <button id="btn-add" type="button" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm vào kho</span></button>
       </div>
       <div class="kho-wrap"><div id="kho-tabs" role="tablist" aria-label="Chương trình" aria-orientation="vertical"></div>
-      <div id="kho-list"><p class="kho-empty">Đang tải…</p></div></div>
+      <div class="kho-main"><div class="kho-phead"><h3 id="kho-prog-name"></h3><button type="button" id="btn-editprog" class="icon-btn" aria-label="Sửa chương trình" title="Sửa chương trình"><i data-lucide="settings-2" class="w-4 h-4"></i></button></div>
+      <div id="kho-list"><p class="kho-empty">Đang tải…</p></div></div></div>
       <p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
   </main>
@@ -69,7 +75,7 @@
     <div class="src-seg"><label><input type="radio" name="ad-src" value="asg" checked> Bài đã đăng ký</label><label><input type="radio" name="ad-src" value="url"> Link In-class</label></div>
     <div id="ad-src-asg"><label class="lb" for="ad-code">Mã bài</label><input id="ad-code" class="field" list="ad-asg-list" autocomplete="off" placeholder="Gõ mã hoặc tên để tìm"><datalist id="ad-asg-list"></datalist><p class="hint">Chỉ hiện bài đang bật và chưa có trong kho.</p></div>
     <div id="ad-src-url" hidden><label class="lb" for="ad-url">Link In-class</label><input id="ad-url" class="field" placeholder="ielts/w14/ielts09-reading-inclass.html"><label class="lb" for="ad-utitle">Tên hiện</label><input id="ad-utitle" class="field" placeholder="IE · Reading 09 · In-class"></div>
-    <label class="lb" for="ad-prog">Chương trình</label><select id="ad-prog" class="field"><option value="GS6">Global Success 6</option><option value="GS7">Global Success 7</option><option value="GS8">Global Success 8</option><option value="GS9">Global Success 9</option><option value="GS10">Global Success 10</option><option value="GS11">Global Success 11</option><option value="GS12">Global Success 12</option><option value="TN">TN THPT</option><option value="DGNL">V-ACT</option><option value="IE">IELTS</option><option value="TO">TOEIC</option><option value="GT">Giao tiếp</option></select>
+    <label class="lb" for="ad-prog">Chương trình</label><select id="ad-prog" class="field"></select>
     <label class="lb" for="ad-group">Nhóm (Unit, Đề, Chủ đề) và thứ tự</label><div class="row2"><input id="ad-group" class="field" list="ad-group-list" autocomplete="off"><input id="ad-gorder" class="field" type="number" min="0" aria-label="Thứ tự nhóm" placeholder="Thứ tự"></div><datalist id="ad-group-list"></datalist>
     <label class="lb" for="ad-part">Phần và thứ tự</label><div class="row2"><input id="ad-part" class="field" list="ad-part-list" autocomplete="off" placeholder="Từ vựng"><input id="ad-porder" class="field" type="number" min="0" aria-label="Thứ tự phần" placeholder="Thứ tự"></div><datalist id="ad-part-list"></datalist>
     <p class="err" id="ad-err" role="alert"></p>
@@ -87,6 +93,18 @@
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
   </form></div>
 
-  <script src="library.js?v=10"></script>
+  <div id="dlg-prog" class="dlg" hidden><form id="pg-form" class="card" novalidate>
+    <h2 id="pg-title">Thêm chương trình</h2>
+    <label class="lb" for="pg-code">Mã</label><input id="pg-code" class="field" maxlength="12" autocomplete="off" placeholder="KET"><p class="hint">Chữ không dấu và số, viết liền. Không đổi được sau khi tạo.</p>
+    <label class="lb" for="pg-name">Tên hiện</label><input id="pg-name" class="field" placeholder="Cambridge KET">
+    <label class="lb" for="pg-kind">Chia theo</label><select id="pg-kind" class="field"><option value="unit">Unit</option><option value="de">Đề</option><option value="topic">Chủ đề</option></select>
+    <div id="pg-count-wrap"><label class="lb" for="pg-count">Số Unit hoặc Đề dựng sẵn</label><input id="pg-count" class="field" type="number" min="0" max="60"></div>
+    <label class="lb kho-check" id="pg-rev-wrap"><input type="checkbox" id="pg-rev"> Có Review Giữa kì, Cuối kì (2 học kì)</label>
+    <label class="lb" for="pg-parts">Các phần trong mỗi Unit, Đề <span class="hint">(mỗi dòng một phần)</span></label><textarea id="pg-parts" class="field" rows="6" placeholder="Từ vựng&#10;Ngữ pháp&#10;Nghe"></textarea>
+    <p class="err" id="pg-err" role="alert"></p>
+    <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
+  </form></div>
+
+  <script src="library.js?v=11"></script>
 </body>
 </html>

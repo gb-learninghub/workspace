@@ -22,3 +22,7 @@ create policy teacher_all_library_items on public.library_items for all to authe
 -- 11/12/2026: thêm GS6, GS7
 alter table public.library_items drop constraint library_items_program_check;
 alter table public.library_items add constraint library_items_program_check check (program in ('GS6','GS7','GS8','GS9','GS10','GS11','GS12','TN','DGNL','IE','TO','GT'));
+
+-- 11/12/2026: chương trình do giáo viên thêm (danh sách ở app_settings 'library_programs'); chỉ giữ ràng buộc dạng mã
+alter table public.library_items drop constraint library_items_program_check;
+alter table public.library_items add constraint library_items_program_check check (program ~ '^[A-Z0-9]{1,12}$');

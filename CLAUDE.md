@@ -57,7 +57,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 
 ## Kho Học liệu (từ 11/12/2026)
 
-- `library.html` + `library.js`. Bảng `library_items` (chỉ giáo viên): `program` (GS6–GS12, TN, DGNL, IE, TO, GT), `group_label` (Unit NN, Đề NN, chủ đề), `group_order`, `part`, `part_order`, và hoặc `assignment_id` hoặc `url` + `title` (In-class nằm ở `week_materials`, không có dòng `assignments`).
+- `library.html` + `library.js`. Danh sách chương trình (mã, tên, chia theo Unit/Đề/Chủ đề, số nhóm dựng sẵn, các phần, có Review hay không) lưu ở `app_settings` khoá `library_programs`, sửa được trên trang (nút Thêm chương trình, nút bánh răng); chưa lưu thì dùng mặc định trong `library.js`. Bảng `library_items` (chỉ giáo viên): `program` (mã chương trình, chữ hoa và số), `group_label` (Unit NN, Đề NN, chủ đề), `group_order`, `part`, `part_order`, và hoặc `assignment_id` hoặc `url` + `title` (In-class nằm ở `week_materials`, không có dòng `assignments`).
 - Giao từ kho: bài có `assignment_id` gọi `assign_assignment_bulk` rồi `saveClassDates`; In-class ghi `week_materials` kind `slide`.
 - Đăng ký file mới vẫn ở Học liệu theo tuần (cũ) `index.html#lib`, rồi thêm vào kho ở `library.html`. Bài cũ chưa đưa vào kho, Bảo quyết sau.
 
