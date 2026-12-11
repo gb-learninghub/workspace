@@ -56,13 +56,26 @@
   const kindOf = x => x.asg ? (x.asg.kind === 'homework' ? 'Bài tập' : 'Bài học') : 'In-class';
   /* Khung sẵn: GS có Unit 01–10, mỗi nhóm hiện đủ phần mặc định của chương trình; ô chưa có bài có nút + điền sẵn */
   const UNITS = p => ({ GS6: 12, GS7: 12, GS8: 12, GS9: 12 })[p] || 10; /* lớp 6–9: 12 unit, lớp 10–12: 10 unit */
+  /* GS: Unit xếp theo số; Review Giữa kì / Cuối kì chen đúng chỗ trong học kì (HK1 là nửa đầu số unit) */
+  const REVIEW_PARTS = ['Đề cương', 'Đề ôn tập'];
+  const isReview = l => /^Review /.test(l);
+  function gsGroups(p) {
+    const n = UNITS(p), h = n / 2, mid = Math.ceil(h / 2), out = [];
+    for (let i = 1; i <= n; i++) out.push(['Unit ' + pad(i), i * 10]);
+    out.push(['Review Giữa kì 1', mid * 10 + 5], ['Review Cuối kì 1', h * 10 + 5], ['Review Giữa kì 2', (h + mid) * 10 + 5], ['Review Cuối kì 2', n * 10 + 5]);
+    return out;
+  }
   function skeleton(p, have) {
     const byLabel = Object.fromEntries((have || []).map(g => [g.label, g]));
-    if (/^GS/.test(p)) for (let i = 1; i <= UNITS(p); i++) { const l = 'Unit ' + pad(i); if (!byLabel[l]) byLabel[l] = { label: l, order: i, items: [] }; }
+    if (/^GS/.test(p)) {
+      const def = Object.fromEntries(gsGroups(p));
+      Object.keys(def).forEach(l => { if (!byLabel[l]) byLabel[l] = { label: l, order: def[l], items: [] }; });
+      Object.values(byLabel).forEach(g => { const m = /^Unit 0*(\d+)$/.exec(g.label); g.order = def[g.label] != null ? def[g.label] : m ? +m[1] * 10 : 10000 + g.order; });
+    }
     return Object.values(byLabel).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
   function slotsOf(p, g) {
-    const def = partsOf(p), rows = def.map((part, i) => ({ part, order: i + 1, list: g.items.filter(x => x.part === part) }));
+    const def = isReview(g.label) ? REVIEW_PARTS : partsOf(p), rows = def.map((part, i) => ({ part, order: i + 1, list: g.items.filter(x => x.part === part) }));
     g.items.filter(x => !def.includes(x.part)).forEach(x => rows.push({ part: x.part, order: x.part_order, list: [x] }));
     return rows;
   }
