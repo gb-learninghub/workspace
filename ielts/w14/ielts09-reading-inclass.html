@@ -307,8 +307,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=5"></script>
-<style>.iccls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding-bottom:10px;border-bottom:1px dashed #ddd}.iccls .npm{flex-basis:100%;margin:0}</style>
+<script src="../../class-hl.js?v=7"></script>
+<style>body.tchoff #passage mark.hl,body.tchoff #qs mark.qhl{background:none!important;box-shadow:none!important}</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1457,30 +1457,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 
   /* students */
   function sKey(s) { return s.student_name + "|" + s.class_code; }
-  /* lớp đang dạy: tự chọn lớp đang trong giờ học theo lịch (teacher_live_classes), Bảo đổi được; null = tất cả lớp */
-  function inCls(s) { return !IC.cls || IC.cls.indexOf(s.class_code) > -1; }
-  function isOn(s) { if (!inCls(s)) return false; var k = sKey(s); return IC.sel[k] === undefined ? IC.rows.filter(inCls).length <= 4 : !!IC.sel[k]; }
-  function liveLoad() {
-    if (!IC.code) return; IC.liveT = Date.now();
-    rpcNet("teacher_live_classes", { p_teacher_code: IC.code, p_assignment_code: D.code }).then(function (r) {
-      IC.classes = (r && r.classes) || [];
-      if (!IC.clsManual) { var lv = IC.classes.filter(function (c) { return c.live; }).map(function (c) { return c.code; }); IC.cls = lv.length ? lv : null; }
-      renderNotes(); if (typeof stuHlRefresh === "function") stuHlRefresh();
-    }).catch(function () { });
-  }
-  function clsBar() {
-    var C = IC.classes || []; if (C.length < 2 && !(IC.cls && IC.cls.length)) return null;
-    var bar = h("div", { cls: "iccls" });
-    function pick(v) { IC.clsManual = true; IC.cls = v; renderNotes(); icVerdicts(); stuHlRefresh(); }
-    bar.appendChild(h("button", { cls: "icchip" + (!IC.cls ? " on" : ""), text: "Tất cả lớp", onclick: function () { pick(null); } }));
-    C.forEach(function (c) {
-      var on = !!IC.cls && IC.cls.indexOf(c.code) > -1;
-      bar.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: c.live ? "Đang trong giờ học" : "", text: c.code + (c.live ? " •" : ""), onclick: function () { pick(on ? (IC.cls.length > 1 ? IC.cls.filter(function (x) { return x !== c.code; }) : null) : (IC.cls || []).concat([c.code])); } }));
-    });
-    var live = C.some(function (c) { return c.live; });
-    bar.appendChild(h("div", { cls: "npm", text: !IC.cls ? (live ? "Đang hiện tất cả lớp." : "Ngoài giờ học, đang hiện tất cả lớp.") : (IC.clsManual ? "Đang hiện lớp Bảo chọn." : "Đang hiện lớp đang trong giờ học.") }));
-    return bar;
-  }
+  function isOn(s) { var k = sKey(s); return IC.sel[k] === undefined ? IC.rows.length <= 4 : !!IC.sel[k]; }
   function renderNotes() {
     var p = state.npEl; if (!p) return;
     var old = p.querySelector(".icb"), top = old ? old.scrollTop : 0, lft = old ? old.scrollLeft : 0;
@@ -1495,11 +1472,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!sw._fit && p.offsetHeight) { sw._fit = 1; setTimeout(function () { try { sw.firstChild.fit(); } catch (e) { } }, 30); }
     var t = IC.t ? new Date(IC.t) : null;
     body.appendChild(h("div", { cls: "npm", text: IC.err ? IC.err : (t ? "Updated " + t.toTimeString().slice(0, 8) : "Loading...") }));
-    var cb = clsBar(); if (cb) body.appendChild(cb);
     if (IC.rows.length) {
       var chips = h("div", { cls: "icchips" });
       IC.rows.forEach(function (s) {
-        if (!inCls(s)) return;
         var on = isOn(s);
         chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); stuHlRefresh(); } }));
       });
@@ -1703,24 +1678,34 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var renderPassage1 = renderPassage;
   renderPassage = function () { renderPassage1(); applyEv(); };
   /* highlight hai chiều (class-hl.js): vẽ highlight của học viên đang bật (bản nháp Practice), mỗi người một màu, từ 2 người trở lên gắn tên; gửi highlight của giáo viên sang Practice */
-  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s, i) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (!HLOFF[sKey(s)] && GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }
+  function stuHlList() { var out = []; if (!window.GBClassHl) return out; IC.rows.filter(isOn).forEach(function (s, i) { var H = s.draft && s.draft.hl && s.draft.hl[state.p]; if (IC.online[sKey(s)] && !HLOFF[sKey(s)] && GBClassHl.hasAny(H)) out.push({ name: s.student_name, H: H, color: stuColor(s) }); }); return out; }
   function stuHlSig() { return state.p + "|" + JSON.stringify(stuHlList().map(function (x) { return [x.name, x.H]; })); }
   renderPassage = (function (f) { return function () { f(); var L = stuHlList(); state.shSig = stuHlSig(); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, false); stuLegend(); }; })(renderPassage);
   /* chú thích màu: học viên đang bật có tô (bài đọc hoặc khung câu hỏi), đặt ở dải tiêu đề của bài đọc (phần không có bài đọc thì ở khung câu hỏi) */
   /* bấm tên trong chú thích để ẩn/hiện highlight của học viên đó (nhớ trên máy này) */
+  /* học viên đang mở Practice (presence trên kênh ichl-): chỉ những người này được tô màu; màu giữ theo thứ tự vào */
+  IC.online = {}; var CSEQ = {}, CN = 0;
+  function stuColor(s) { var k = sKey(s); if (CSEQ[k] === undefined) CSEQ[k] = CN++; return GBClassHl.COLORS[CSEQ[k] % GBClassHl.COLORS.length]; }
+  /* nút Giáo viên: tắt thì ẩn vùng tô của giáo viên ở đây và ngừng gửi sang Practice */
+  var TOFF = store("ic_toff") === "1";
   var HLOFF = {}; try { HLOFF = JSON.parse(store("ic_hloff") || "{}") || {}; } catch (e) { HLOFF = {}; }
   function stuLegend() {
     if (!window.GBClassHl) return;
-    var items = []; IC.rows.filter(isOn).forEach(function (s, i) { var d = s.draft || {}, H = d.hl && d.hl[state.p], Q = d.qq && d.qq[state.p]; if (GBClassHl.hasAny(H) || (Q && Q.length)) items.push([s.student_name, GBClassHl.COLORS[i % GBClassHl.COLORS.length], !!HLOFF[sKey(s)], sKey(s)]); });
-    var tag = document.querySelector("#passage .ptag") || document.querySelector("#qs .ptag"); GBClassHl.legend(tag, items, function (k) { if (HLOFF[k]) delete HLOFF[k]; else HLOFF[k] = 1; store("ic_hloff", JSON.stringify(HLOFF)); stuHlRefresh(); stuLegend(); });
+    var items = []; IC.rows.filter(isOn).forEach(function (s, i) { var d = s.draft || {}, H = d.hl && d.hl[state.p], Q = d.qq && d.qq[state.p]; if (IC.online[sKey(s)] && (GBClassHl.hasAny(H) || (Q && Q.length))) items.push([s.student_name, stuColor(s), !!HLOFF[sKey(s)], sKey(s)]); });
+    var th = Object.keys(state.hl || {}).some(function (p) { return GBClassHl.hasAny(state.hl[p]) || (/^q\d+$/.test(p) && (state.hl[p] || []).length); });
+    if (th || items.length) items.unshift(["Giáo viên", "#ffe066", !!TOFF, "__t"]);
+    document.body.classList.toggle("tchoff", !!TOFF);
+    var tag = document.querySelector("#passage .ptag") || document.querySelector("#qs .ptag"); GBClassHl.legend(tag, items, function (k) {
+      if (k === "__t") { TOFF = !TOFF; store("ic_toff", TOFF ? "1" : ""); stuLegend(); return; }
+      if (HLOFF[k]) delete HLOFF[k]; else HLOFF[k] = 1; store("ic_hloff", JSON.stringify(HLOFF)); stuHlRefresh(); stuLegend(); });
   }
   function stuHlRefresh() { if (stuHlSig() === state.shSig) return; var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return; renderPassage(); }
   /* khung câu hỏi: gửi đoạn chữ giáo viên đã tô (theo từng passage), vẽ đoạn chữ học viên đã tô (draft.qq) */
   var TQQ = {};
   setInterval(function () { if (!window.GBClassHl) return; var R = state.hl["q" + state.p] || []; if (R.length) TQQ[state.p] = GBClassHl.quotes(qWalk(), R); else delete TQQ[state.p]; }, 600);
   if (window.GBClassHl) {
-    GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; }, function () { return IC.cls || []; });
-    GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (!HLOFF[sKey(s)] && Q && Q.length) out.push({ name: s.student_name, Q: Q, color: GBClassHl.COLORS[i % GBClassHl.COLORS.length] }); }); return out; }, false);
+    GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; }, function () { return []; }, { off: function () { return !!TOFF; }, presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); IC.online = o; stuHlRefresh(); stuLegend(); } });
+    GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (IC.online[sKey(s)] && !HLOFF[sKey(s)] && Q && Q.length) out.push({ name: s.student_name, Q: Q, color: stuColor(s) }); }); return out; }, false);
     setInterval(stuLegend, 1000);
   }
   var paint1 = paint;
@@ -1731,7 +1716,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      renderNotes(); icVerdicts(); stuHlRefresh(); if (!IC.liveT || Date.now() - IC.liveT > 60000) liveLoad(); return first;
+      renderNotes(); icVerdicts(); stuHlRefresh(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";

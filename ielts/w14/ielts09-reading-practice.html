@@ -244,7 +244,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=5"></script>
+<script src="../../class-hl.js?v=7"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -831,7 +831,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     function go1(silent) {
       var c = inp.value.trim(); if (!c) { msg.textContent = "Em chưa nhập mã học viên."; return; }
       if (!silent) msg.textContent = "Đang kiểm tra...";
-      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || "";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || ""; state.sname2 = (j && j.student_name) || "";
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
@@ -978,7 +978,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
   }, 1000);
   if (window.GBClassHl) {
-    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); });
+    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { return state.sname2 ? { n: state.sname2, c: state.cls || "" } : null; });
     GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });
   }
 

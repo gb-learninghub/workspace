@@ -212,7 +212,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 @media (max-width:700px){#main{position:relative}#main[data-v="p"] #qs.single{display:block!important;position:absolute;left:0;right:0;bottom:0;width:100%;flex:none;height:auto;max-height:55%;overflow:auto;background:#fff;border-top:1px solid #d8d8d8;padding:0 14px 10px!important;z-index:20}#qs.single .grp{margin-bottom:0!important}#qs.single .qi{margin-bottom:0!important}#qs.single .grp>.gh,#qs.single .grp>.gl,#qs.single .qi,#qs.single .ptag{display:none}#qs.single .qi.pn{display:block}#qs.single .qi.pn .qt .qn{display:none}#qs.single .qi.nostem.pn{display:block}#qs.single .qi.nostem .qt{display:none}.popbar{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -14px 2px;padding:0 44px 0 6px;z-index:2;font-weight:600}.popbar .x{order:-1}.popbar button{width:44px;height:44px;border:0;background:none;font-size:24px;color:#111}#main.popon #passage{padding-bottom:60vh}}
 @media (max-width:700px){.qt,.opt{font-size:16px}.opt{padding:8px 12px}.qt{line-height:1.6}}
 </style>
-<script src="../../class-hl.js?v=5"></script>
+<script src="../../class-hl.js?v=7"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -564,7 +564,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     function go1() {
       var c = inp.value.trim(); if (!c) { msg.textContent = "Please enter your code."; return; }
       msg.textContent = "Checking...";
-      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || "";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || ""; state.sname2 = (j && j.student_name) || "";
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
@@ -864,7 +864,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
   }, 1000);
   if (window.GBClassHl) {
-    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); });
+    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { return state.sname2 ? { n: state.sname2, c: state.cls || "" } : null; });
     GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });
   }
 
