@@ -1,28 +1,5 @@
   (function () {
     'use strict';
-    // Desktop cửa sổ hẹp (<1440px): thu nhỏ cả trang, giữ bố cục desktop thay vì gom lại.
-    (function fitDesktop() {
-        const BASE = 1440, MIN = 800, html = document.documentElement;
-        const st = document.createElement('style'); document.head.appendChild(st);
-        const walk = (rules, z) => { for (const r of rules) {
-            if (r.media && r.cssRules) {
-                if (r._q == null) r._q = r.media.mediaText;
-                const q = z === 1 ? r._q : r._q.replace(/\((min|max)-width\s*:\s*([\d.]+)px\)/g, (m, k, n) =>
-                    ((k === 'min' ? BASE >= +n : BASE <= +n) ? '(min-width:0px)' : '(max-width:0px)'));
-                if (q !== r.media.mediaText) r.media.mediaText = q;
-                walk(r.cssRules, z);
-            } else if (r.cssRules) walk(r.cssRules, z);
-        } };
-        const run = () => {
-            const w = innerWidth, desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
-            const z = desk && w < BASE && w >= MIN ? w / BASE : 1;
-            html.style.zoom = z === 1 ? '' : z;
-            st.textContent = z === 1 ? '' : 'body.student-dashboard-view,body.student-dashboard-view #app.wrap{height:calc(100dvh / ' + z + ')!important}';
-            for (const sh of document.styleSheets) { try { walk(sh.cssRules, z); } catch (e) { /* CSS khác tên miền */ } }
-        };
-        let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 80); });
-        run();
-    })();
     const $ = id => document.getElementById(id), esc = LMS.esc, icons = () => { if (window.lucide) lucide.createIcons(); };
     const DAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
     const BASE_MONDAY = new Date(2026, 8, 7);
