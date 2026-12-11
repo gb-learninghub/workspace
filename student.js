@@ -237,7 +237,7 @@
           if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return Object.assign(G(m[1].toUpperCase(), 'Đề', m[2]), { part: o === 1 ? 'Mock' : 'Practice' });
           if ((m = /toeic(?:-hk1-)?0*(\d+)/.exec(t))) return Object.assign(G('TO', 'Đề', m[1]), { part: o === 1 ? 'Mock' : 'Practice' });
           if ((m = /gs(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(t.replace(/gs0(\d)/, 'gs$1')))) { const k = [['vocab', 'Từ vựng'], ['grammar', 'Ngữ pháp'], ['listen', 'Nghe'], ['speak', 'Nói'], ['read', 'Đọc'], ['writ', 'Viết']].find(z => t.includes(z[0])); return Object.assign(G('GS' + m[1], 'Unit', m[2]), { part: k ? k[1] : 'Bài tập tăng cường' }); }
-          if ((m = /gs0*(6|7|8|9|10|11|12)-hk1/.exec(t))) return { code: a.code, program: 'GS' + m[1], group: 'Review Cuối kì 1', group_order: (+m[1] <= 9 ? 6 : 5) * 10 + 5, part: o === 1 ? 'Đề ôn tập' : 'Đề cương', part_order: o };
+          if ((m = /(?:gs|ac)0*(6|7|8|9|10|11)-hk1/.exec(t))) return { code: a.code, program: 'GS' + m[1], group: 'Review Cuối kì 1', group_order: (+m[1] <= 9 ? 6 : 5) * 10 + 5, part: o === 1 ? 'Đề ôn tập' : 'Đề cương', part_order: o };
           if ((m = /gt0*\d+-0*(\d+)/.exec(t))) return Object.assign(G('GT', 'Chủ đề', m[1]), { part: 'Bài học' });
           return null; }).filter(Boolean);
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])$/, comm: /^GT$/ }[prog];
