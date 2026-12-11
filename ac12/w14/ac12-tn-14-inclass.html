@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TN THPT 2026 - Tuần 14 (In-class)</title>
+<style>
+:root{--fs:18px;--ink:#111;--mut:#6b6b6b;--line:#dcdcdc;--soft:#f3f3f3;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--on:#e4e8ef}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:56px 1fr auto}
+#hd{display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(10px)}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin:0 auto}
+.tab{border:0;background:none;padding:15px 14px 13px;font-size:16px;border-bottom:3px solid transparent;color:var(--mut)}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.tools{display:flex;align-items:center;gap:6px}
+.who2{font-size:14px;color:var(--mut);margin-right:6px}
+.ib,.fsb{height:38px;min-width:38px;border:0;border-radius:19px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+.fsb{font-weight:700;font-size:15px}
+.ib.dark{background:#111;color:#fff}
+.ib.off{opacity:.4}
+.ib.bare{background:none;min-width:30px;height:30px;color:var(--ink)}
+#main{--lw:52%;display:flex;min-height:0}
+#passage{width:var(--lw);overflow:auto;padding:24px 28px 60px;min-width:0}
+#split{width:10px;cursor:col-resize;background:var(--soft);flex:none;position:relative;touch-action:none}
+#split:after{content:"";position:absolute;left:3px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#bdbdbd}
+#qs{flex:1;overflow:auto;padding:24px 28px 80px;min-width:0}
+.ptag{font-size:14px;color:var(--mut);margin-bottom:4px}
+h2{margin:0 0 16px;font-size:calc(var(--fs) + 8px);line-height:1.25}
+.para{display:flex;gap:12px;margin:0 0 14px}
+.pl{font-weight:700;font-size:var(--fs);width:22px;flex:none;line-height:1.55}
+.pl.pn{font-weight:400;font-size:12px;color:#aaa;padding-top:5px}
+.pt{font-size:var(--fs);line-height:1.6;text-align:justify}
+.para.quote{margin-left:34px}
+.para.quote .pt{font-style:italic}
+.who{font-style:normal;font-weight:700;font-size:calc(var(--fs) - 3px);margin-top:6px;text-align:left}
+mark.v{background:none;color:inherit}
+.vh mark.v{background:#fff0a8;border-radius:3px;cursor:help}
+.tip{display:none;position:fixed;z-index:30;max-width:320px;background:#111;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.4;pointer-events:none}
+.grp{margin:0 0 30px}
+.gh{margin:0 0 6px;font-size:16px;line-height:1.45}
+.gl{margin:0 0 6px;font-style:italic;font-size:16px}
+.legend{border:1px solid #111;border-radius:8px;padding:10px 14px;margin:8px 0 14px}
+.lr{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:15px;padding:2px 0}
+.qi{margin:0 0 18px}
+.qt{display:block;font-size:16px;line-height:1.9}
+.qt>*{vertical-align:middle}
+.qt .qn{margin-right:10px}
+.qn{display:inline-flex;min-width:30px;height:28px;padding:0 6px;align-items:center;justify-content:center;border-radius:8px;background:#e8eef7;font-weight:700;font-size:15px;flex:none}
+.qn.wide{padding:0 10px}
+.muted{color:var(--mut);font-size:15px;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 40px}
+.chip{min-width:42px;height:38px;padding:0 14px;border:1.5px solid var(--line);background:#fff;border-radius:19px;font-size:16px;font-weight:600}
+.chip.wide{min-width:110px}
+.chip:hover{border-color:#111}
+.chip.sel{background:#111;color:#fff;border-color:#111}
+.opts{display:flex;flex-direction:column;gap:7px;margin:8px 0 0 40px}
+.opt{display:flex;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:16px;line-height:1.45}
+.opt b{flex:none;width:18px}
+.opt:hover{border-color:#111}
+.opt.sel{background:var(--on);border-color:#111}
+.chip.right,.opt.right{background:var(--ok);border-color:var(--okl);color:var(--ink)}
+.chip.wrong,.opt.wrong{background:var(--bad);border-color:var(--badl);color:var(--ink)}
+.gap{font:inherit;font-size:16px;border:0;border-bottom:2px solid #111;background:var(--soft);padding:3px 8px;margin:0 6px;width:200px;border-radius:6px 6px 0 0;outline:none}
+.gap:focus{background:#e9e9e9}
+.gap.right{background:var(--ok);border-bottom-color:var(--okl)}
+.gap.wrong{background:var(--bad);border-bottom-color:var(--badl)}
+.gap.big{width:100%;margin:10px 0;padding:10px 12px;font-size:18px}
+.ex{margin:8px 0 0 40px;padding:10px 16px;border-radius:10px;font-size:16px;line-height:1.5}
+.ex.ok{background:var(--ok)}.ex.bad{background:var(--bad)}
+.opts .ex{margin-left:0}
+#tiles{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);overflow-x:auto;background:#fff}
+.tg{display:flex;gap:4px;flex:none;padding:4px 6px;border-radius:12px}
+.tg.cur{background:var(--soft)}
+.tile{width:30px;height:30px;border:0;border-radius:8px;background:#e8eef7;font-size:13px;font-weight:600}
+.tile.on{background:#b9c7de}
+.tile.ok{background:#bfe3c7}.tile.bad{background:#f2b9b9}
+.ov{position:fixed;inset:0;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50}
+.ov.solid{background:#fff}
+.card{width:min(480px,92vw);background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px}
+.card h3{margin:0 0 10px;font-size:22px}
+.card p{margin:8px 0;line-height:1.5;font-size:16px}
+.card p.score{font-size:44px;font-weight:700;margin:6px 0}
+.err{color:var(--badl)}
+.mv{display:none}
+.sbar{position:sticky;bottom:-80px;display:flex;gap:10px;justify-content:flex-end;align-items:center;background:#fff;border-top:1px solid var(--line);padding:12px 0;margin-top:10px}
+.sdone{font-size:15px;color:var(--okl);font-weight:600}
+.brow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.pill{white-space:nowrap;border:0;border-radius:22px;background:#111;color:#fff;height:44px;padding:0 24px;font-size:16px;font-weight:600}
+.pill.ghost{background:var(--soft);color:#111}
+@media (max-width:900px){#main{flex-direction:column}#passage{width:100%;height:45%}#split{display:none}.brand{display:none}}
+@media (max-width:700px){#app{grid-template-rows:auto 1fr auto}#hd{height:auto;flex-wrap:wrap;gap:4px 8px;padding:6px 10px}.tabs{order:3;flex:1 0 100%;margin:0;justify-content:space-between}.tab{flex:1;padding:8px 6px 8px;font-size:15px}.tools{margin-left:auto;flex-wrap:wrap}.who2,.hide-m{display:none}#main[data-v="p"] #qs,#main[data-v="q"] #passage{display:none}#passage,#qs{width:100%;flex:1;min-height:0}#passage{padding:14px 16px 30px}#qs{padding:14px 16px 80px}.mv{display:flex;order:4;flex:1 0 100%;gap:8px;padding-bottom:6px}.mvb{flex:1;height:38px;border:0;border-radius:19px;background:var(--soft);font-size:15px;font-weight:600}.mvb.on{background:#111;color:#fff}.chips,.opts,.ex{margin-left:0}h2{font-size:calc(var(--fs) + 4px)}.sbar{bottom:-80px}.card{padding:20px}.brow{flex-wrap:wrap}}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.hchip{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font-size:16px;cursor:grab;text-align:left;max-width:100%;user-select:none}
+.hchip b{flex:none;min-width:22px}
+.hchip.used{opacity:.4}
+.hchip.pick{border-color:#111;background:var(--on)}
+.hrow{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+.hrow .hl{font-size:16px;min-width:110px}
+.hslot{flex:1;min-width:220px;min-height:44px;border:1.5px dashed #9a9a9a;border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:var(--soft);cursor:pointer}
+.hslot.over{border-color:#111;background:var(--on)}
+.hslot.fill{border-style:solid;border-color:#111;background:#fff}
+.hslot .hx{margin-left:auto;border:0;background:none;font-size:18px;min-width:30px;height:30px;color:var(--mut)}
+.hex{font-style:italic;margin:0 0 12px;font-size:16px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.tbl td,.tbl th{border:1px solid #111;padding:8px 10px;font-size:16px;text-align:left;vertical-align:middle;line-height:1.9}
+.tbl .gap,.fbox .gap{width:110px;margin:2px 4px}
+.qcell{white-space:nowrap}
+.qcell .qn{margin-right:6px}
+.flow{display:flex;flex-direction:column;gap:2px;align-items:stretch;margin:8px 0 14px}
+.fbox{border:1px solid #111;border-radius:10px;padding:10px 12px;font-size:16px;line-height:2;text-align:center}
+.farr{display:flex;justify-content:center;font-weight:700;font-size:18px}
+.ftit{text-align:center;font-weight:700;margin:6px 0}
+#np{position:fixed;right:0;top:56px;bottom:52px;width:360px;background:#fff;border-left:1.5px solid #111;z-index:40;display:flex;flex-direction:column;overflow:hidden}
+#np[hidden]{display:none}
+.nph{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.nph .nt{border:0;background:none;padding:8px 12px;border-radius:18px;font-size:15px;color:var(--mut)}
+.nph .nt.on{background:var(--soft);color:var(--ink);font-weight:700}
+.nph .sp{flex:1}
+.npb{flex:1;overflow:auto;padding:12px}
+.npb.nn{display:flex;flex-direction:column;overflow:hidden}
+.npb.nn textarea{flex:1;min-height:120px;height:auto;resize:none;}
+.npb.nn .lk,.npb.nn .npm{flex:none}
+.npb.nn #npc{flex:none;max-height:42%;overflow:auto}
+.npb textarea{width:100%;height:150px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;line-height:1.5}
+.npb .lk{display:flex;gap:6px;margin:10px 0}
+.npb .lk input{flex:1;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.vc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.45}
+.vc .vw{font-weight:700;font-size:16px}
+.vc .vp{color:var(--mut);margin:0 6px}
+.vc .vb{margin-top:6px;border:0;border-radius:16px;background:#111;color:#fff;height:34px;padding:0 14px;font-size:14px}
+.vc .vb[disabled]{background:var(--soft);color:var(--mut)}
+.vc input{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px}
+.npm{color:var(--mut);font-size:14px;margin:6px 0}
+#npt{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:39;writing-mode:vertical-rl;border:1.5px solid #111;border-right:0;border-radius:14px 0 0 14px;background:#111;color:#fff;padding:16px 9px;font-size:15px;font-weight:600;cursor:pointer}
+#npt[hidden]{display:none}
+body.np-open #main{margin-right:360px}
+@media (max-width:700px){#np{left:0;width:auto}body.np-open #main{margin-right:0}}
+#selb{position:fixed;z-index:60;display:flex;gap:4px;padding:4px;border-radius:22px;background:#111}#selb[hidden]{display:none}#selb button{height:32px;padding:0 14px;border:0;border-radius:16px;background:none;color:#fff;font:600 14px Aptos,-apple-system,sans-serif}#selb button+button{border-left:1px solid #444}mark.hl{background:#ffe14d;color:inherit;border-radius:3px}#fcard{position:fixed;z-index:60;width:300px;max-height:60dvh;overflow:auto;background:#fff;border:1.5px solid #111;border-radius:14px;padding:6px 10px}#fcard[hidden]{display:none}#fcard .vc{border:0;padding:4px 0;margin:2px 0}#fcard .vw{font-weight:700;font-size:16px}#fcard>.vb{margin-top:6px;border:0;border-radius:16px;background:#111;color:#fff;height:34px;padding:0 14px;font-size:14px}#fcard>select{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px;background:#fff}#fcard>input{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px}#fcard>.npm{margin:2px 0}.wl{flex:1 1 0;min-height:0;overflow:auto;margin:0 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.npb.nn textarea{flex:1 1 0!important;min-height:0!important}.wl .none{color:var(--mut);font-size:14px;padding:10px 0}.wr{display:grid;grid-template-columns:30px minmax(0,1fr) 112px 26px 26px;column-gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.wr .ww{font-weight:700;overflow-wrap:anywhere}.wr .wp{color:var(--mut)}.wr .wi{color:var(--mut);font-size:14px}.wr select{font:inherit;font-size:14px;border:0;border-bottom:1.5px solid var(--line);background:none;color:var(--mut);width:100%;min-width:0;height:30px}.wr .wi{grid-column:2;white-space:nowrap}.wr .wmi{grid-column:3 / 6;font:inherit;font-size:15px;border:0;border-bottom:1.5px solid var(--line);background:none;height:30px;min-width:0;margin-top:2px}.wr .wmi:focus,.wr select:focus{outline:none;border-bottom-color:#111}.wr .ib.bare{min-width:26px;height:26px;padding:0}.wr .wx{font-size:18px;color:var(--mut)}#np{width:420px}body.np-open #main{margin-right:420px}
+.ib[title="Submit this passage"],.ib[title="Retake the whole test"]{display:none!important}
+.gw{position:relative;display:inline-block;vertical-align:baseline;max-width:100%}#qs .gw .gap{box-sizing:border-box;width:20ch;max-width:100%;min-width:0;margin:0;padding:2px 30px 2px 4px}.gw .icc{position:absolute;right:2px;top:50%;transform:translateY(-50%);margin:0;padding:0;width:24px;min-width:24px}.icc{margin-left:auto;flex:none}.icc.on{color:#111}.icc.on.ok{color:#2e7d4f}.icc.on.bad{color:#a32626}
+.qcell .icc{margin-left:0;padding:0;min-width:24px;width:24px}.icu{margin-left:8px}
+.icx{margin-top:8px;background:var(--panel);color:var(--ink);display:block}
+.icx .icev{margin-top:4px;color:#3a3d44}
+.icx .icn{margin-right:6px}
+.ice{display:inline-flex;align-items:center;gap:6px;width:auto;height:36px;border-radius:18px;padding:0 12px;margin-top:8px;font-size:15px;border:1.5px solid var(--line);background:#fff}
+.ice.on{background:#ffd9a0;border-color:#e0a24a}
+mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
+.icchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.icchip{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-size:15px}
+.icchip.on{background:#111;border-color:#111;color:#fff}
+.ict{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.ict th{position:sticky;top:0;background:#fff;text-align:left;padding:6px 8px;border-bottom:1.5px solid #111;font-weight:700}
+.ict th small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.ict td{padding:6px 8px;border-bottom:1px solid var(--line);max-width:150px}
+.ict td span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icq button{border:0;background:none;font:inherit;font-weight:700;padding:0;min-width:36px;text-align:left}
+.ict tr.ck .icq button{color:#2e7d4f}
+.ica.ok{background:#e3f3e6;color:#1f6b3f}.ica.bad{background:#fbe6e6;color:#a32626}
+.icsum td{font-weight:700;border-top:1.5px solid #111;border-bottom:0}
+.sbar{display:none!important}
+.stp{flex:none;margin:0 0 8px}.stk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:1.5px solid var(--line);border-radius:12px}.stk::-webkit-scrollbar{display:none}.stc{flex:0 0 100%;scroll-snap-align:start;padding:10px 12px;overflow:hidden;font-size:14px;line-height:1.45}.stn{font-weight:800;font-size:15px;margin:0 0 6px;color:#000}.stb{margin:0;padding:0 0 0 18px;list-style:disc}.stb li{margin:0 0 4px}.stb li::marker{font-size:1em}.stf{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}.sta{border:0;background:none;font-size:22px;line-height:1;width:44px;height:32px}.sta[disabled]{opacity:.25}.std{display:flex;gap:6px}.sdot{width:7px;height:7px;border-radius:50%;background:#ccc}.sdot.on{background:#111}
+#nbar{position:fixed;z-index:70;width:min(380px,94vw);background:#fff;border:1.5px solid #111;border-radius:14px;padding:10px}
+#nbar .nq{font-size:14px;color:#6b6b6b;margin-bottom:8px}
+#nbar .nrow{display:flex;gap:6px;align-items:center}
+#nbar input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #dcdcdc;border-radius:12px;padding:8px 10px;height:40px}
+#nbar .nb{height:38px;min-width:38px;border:0;border-radius:19px;background:#f3f3f3;font-size:16px;padding:0 8px}
+#nbar .nb.dark{background:#111;color:#fff}
+.tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
+.tnq b{font-weight:800}
+.ica{position:relative}.ica.hn:before{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#e0a24a}
+.icstrip{flex:none;padding:10px 12px 0}
+
+.ict th{z-index:3}.ict td{z-index:0}.ica.blank{background:#f3f3f3;color:#888}
+.icvr{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}.icvs{padding:2px 10px;border-radius:12px}.icvs.ok{background:#e3f3e6;color:#1f6b3f}.icvs.bad{background:#fbe6e6;color:#a32626}.icvs.blank{background:#f3f3f3;color:#777}
+.npb.icb{padding:0 12px 12px}.ict{border-collapse:separate;border-spacing:0}.ict th{top:0;background:#fff;border-bottom:1.5px solid #111}
+.icpop{position:fixed;z-index:65;width:min(340px,92vw);margin:0;padding:10px 12px;background:#fff;border:1.5px solid #111;border-radius:12px;max-height:60dvh;overflow:auto}.icpop .icn{display:block;margin:0 0 4px}
+.ict td{max-width:none;vertical-align:top}.ict td span{display:block;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.ica.ok,.ica.bad,.ica.blank{background:none}.ica.ok{color:#1f6b3f;font-weight:700}.ica.bad{color:#a32626;font-weight:700}.ica.blank{color:#888}
+.icvs{padding:0;border-radius:0;background:none!important;font-weight:700;overflow-wrap:anywhere}.icvs.ok{color:#1f6b3f}.icvs.bad{color:#a32626}.icvs.blank{color:#888;font-weight:400}
+#qs .gap:not(.big){background:none;border-radius:0;border-bottom:1.5px solid #999;padding:2px 4px;margin:0 4px;min-width:60px;max-width:100%}
+#qs .gap:not(.big):focus{background:none;border-bottom-color:#111}
+#qs .gap.icok,#qs .gap.icbad{border-bottom-color:transparent;font-weight:700}#qs .gap.icok{color:#1f6b3f}#qs .gap.icbad{color:#a32626}
+.icc:not(.on){color:#9aa0aa}
+#qs .chip.icr,#qs .opt.icr,#qs .hslot.icr{background:#e3f3e6;border-color:#2e7d4f;color:#1B1D22;font-weight:700}
+#qs .chip.icw,#qs .opt.icw,#qs .hslot.icw{background:#fbe6e6;border-color:#b42b2b;color:#1B1D22;font-weight:700}
+</style><style id="fitfix">
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+.card:has(ul.intro){max-height:calc(100dvh - 20px);overflow:hidden;padding:14px 16px}
+.card:has(ul.intro) h3{font-size:18px;margin:0 0 6px}
+ul.intro{margin:0 0 4px;padding-left:18px}
+ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
+.card:has(ul.intro) .brow{margin-top:8px}
+@media (max-height:700px){ul.intro li{font-size:13px;margin-bottom:3px}}
+.gap{max-width:100%}
+.tbl{table-layout:fixed;width:100%}.tbl td,.tbl th{word-break:break-word}
+#tiles{overflow-x:visible;gap:8px;padding:6px 10px}
+#tiles .tg{flex:1 1 0;min-width:0;gap:3px;padding:3px 4px}
+#tiles .tile{flex:1 1 0;min-width:0;width:auto;max-width:34px;height:30px}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none}#tiles .tg.cur{flex:1 1 100%}#tiles .tile{height:28px;font-size:12px;max-width:none}}
+#tl .t{min-width:0;flex:1 1 0;padding:0}
+#hd{height:auto;min-height:52px;flex-wrap:wrap;row-gap:4px}
+#hd .tools{flex-wrap:wrap}
+#app{grid-template-columns:minmax(0,1fr);max-width:100vw}
+#app>*{min-width:0}
+.qcell{white-space:normal}
+</style>
+<style id="dgnl">
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+.qi .qt{line-height:1.6}
+.qi{margin:0 0 20px}
+.opt{cursor:pointer;user-select:text;-webkit-user-select:text}
+.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.para.src .pt{font-style:italic;font-size:calc(var(--fs) - 3px);color:var(--mut);text-align:left}
+.para.src{margin-top:6px}
+#main.nop #passage,#main.nop #split{display:none!important}
+#app{grid-template-rows:auto 1fr auto}
+.qi .qt{display:flex;gap:10px;align-items:flex-start}
+.qi .qt .qn{margin-right:0;margin-top:1px}
+body:not(.np-open) #qs{padding-right:48px}
+#main.nop #qs{display:block!important;width:100%;flex:1;padding:20px 32px 90px 32px}
+#main.nop .items{display:block}
+#main.nop .ptag{display:none}
+#main.nop .qi{break-inside:avoid;margin:0 0 18px;padding:0}
+#main.nop .gh{margin:26px 0 14px;padding-top:14px;border-top:1px solid #d9dce2;font-size:18px}
+#main.nop #qs>.grp:first-child .gh,#main.nop #qs .gh:first-child{margin-top:4px;padding-top:0;border-top:0}
+.opts.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.opts.four .opt{min-width:0;gap:6px;padding-left:8px;padding-right:2px}.opts.four .opt b{min-width:0;margin-right:0}
+@media (max-width:900px){body:not(.np-open) #passage{padding-right:46px}}
+@media (max-width:900px){#main.nop .items{column-count:1;column-rule:0}}
+#tiles{flex-wrap:nowrap;align-items:center;position:relative;z-index:5;background:#fff!important}
+#tiles .tile{font-size:13px}
+#tiles .sbar{position:static;order:1;flex:0 0 auto;margin:0 0 0 auto;padding:0 0 0 8px;border:0;background:#fff}
+#tiles .sbar .pill{height:44px}
+.tab .ts{display:none}
+#hd{padding-right:18px!important;padding-top:8px!important;padding-bottom:10px!important;row-gap:8px!important;height:auto!important;min-height:56px}.tools{margin-right:4px}
+@media (max-width:700px){.tab .tl{display:none}.tab .ts{display:inline}.tabs{flex-wrap:nowrap;overflow-x:auto}.tab{white-space:nowrap;flex:1 0 auto;padding:8px 6px;font-size:14px}}
+@media (min-width:1000px){#tiles{justify-content:flex-start}
+#tiles .tg{flex:0 1 auto!important;min-width:0}
+#tiles{gap:0!important}
+#tiles::before,#tiles::after{content:"";flex:1 1 0;min-width:0}
+#tiles .tg{margin:0 7px}
+#tiles .tile{flex:0 1 30px;max-width:30px}}
+body.np-lock #np .ib.bare[title="Close"]{display:none}
+body.np-lock .tools button[title="Student's notes"]{opacity:.35;pointer-events:none}
+body.np-open #tiles{padding-left:0;padding-right:0}
+body.np-open #tiles .sbar{flex:0 0 360px;box-sizing:border-box;justify-content:center;margin:0;padding:0 12px}
+body.np-open #tiles .tg{padding:3px 2px}
+#main.nop #qs{padding-bottom:24px!important}
+@media (max-width:999px){#tiles{flex-wrap:wrap;justify-content:center}#tiles .sbar{order:-1;flex:1 0 100%;justify-content:center;margin:0 0 6px;padding:0}}
+@media (max-width:700px){#tiles .tg.cur{flex:1 1 100%}}
+@media (max-width:700px){body.nopass .mv{display:none!important}#main.nop #qs{padding:14px 46px 90px 16px}#main.nop .items{column-count:1;column-rule:0}.opts{margin-left:0}.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){#main{position:relative}#main[data-v="p"] #qs.single{display:block!important;position:absolute;left:0;right:0;bottom:0;width:100%;flex:none;height:auto;max-height:55%;overflow:auto;background:#fff;border-top:1px solid #d8d8d8;padding:0 14px 10px!important;z-index:20}#qs.single .grp{margin-bottom:0!important}#qs.single .qi{margin-bottom:0!important}#qs.single .grp>.gh,#qs.single .grp>.gl,#qs.single .qi,#qs.single .ptag{display:none}#qs.single .qi.pn{display:block}#qs.single .qi.pn .qt .qn{display:none}#qs.single .qi.nostem.pn{display:block}#qs.single .qi.nostem .qt{display:none}.popbar{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -14px 2px;padding:0 44px 0 6px;z-index:2;font-weight:600}.popbar .x{order:-1}.popbar button{width:44px;height:44px;border:0;background:none;font-size:24px;color:#111}#main.popon #passage{padding-bottom:60vh}}
+@media (max-width:700px){.qt,.opt{font-size:16px}.opt{padding:8px 12px}.qt{line-height:1.6}}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none!important}#tiles .tg.cur{flex:1 1 auto!important}#tiles .tile{max-width:44px!important;height:34px!important;font-size:14px!important}}
+@media (min-width:701px){#tiles{flex-wrap:wrap!important;justify-content:center!important;row-gap:4px!important;gap:6px!important;padding:6px 8px!important}#tiles .tg{display:flex!important;flex:0 0 auto!important;padding:3px 2px!important;gap:1px!important}#tiles .tile{flex:0 0 auto!important;width:min(30px,calc((100vw - 190px)/40))!important;min-width:0!important;max-width:none!important;height:32px!important;font-size:min(13px,calc((100vw - 190px)/40*.55))!important;padding:0!important}#tiles .sbar{flex:1 1 100%!important;margin:0!important;padding:0!important;justify-content:flex-end;order:2}}
+.bl{border-radius:4px}.bl.cur{background:#f8efcf;font-weight:700}@media (max-width:700px){.bl{background:#eef0f3;padding:0 3px}.bl.cur{background:#f3e6bd}}
+@media (min-width:701px){#tiles .tile{border-radius:50%!important}}
+@media (min-width:1000px){#tiles{flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important}#tiles .tg{padding:3px 2px!important}#tiles .tile{width:min(30px,calc((100vw - 365px)/40))!important;height:min(32px,calc((100vw - 365px)/40))!important;font-size:min(13px,calc((100vw - 365px)/40*.55))!important}#tiles .sbar{flex:0 0 auto!important;margin-left:auto!important;order:2;justify-content:flex-end}}
+.ptag{display:none!important}
+</style>
+</head>
+<body><div id="app"><header id="hd"></header>
+<div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
+<footer id="tiles"></footer></div>
+<script type="application/json" id="gb-key">{"q1": {"a": "C", "e": "Dạng bài: Từ loại. - safely (adv): một cách an toàn - safety (n): sự an toàn - safe (adj): an toàn - unsafe (adj): không an toàn Ta có cấu trúc: keep + sb/sth + adj: giữ, duy trì ai/cái gì như thế nào ⇒ Chỗ trống cần điền một tính từ ⇒ Dựa vào ngữ cảnh chọn tính từ mang nghĩa tích cực (safe) Tạm dịch: Looking for the perfect solution to keep your skin (1) ______ and glowing? (Bạn đang tìm giải pháp hoàn hảo để bảo vệ làn da an toàn và rạng rỡ?.) Chọn C."}, "q2": {"a": "A", "e": "Dạng bài: Trật tự các từ trong câu. Vì \"outstanding design\" là một cụm danh từ, vì vậy sau \"and\" cần có một danh từ hoặc cụm danh từ để duy trì cấu trúc song song. ⇒ vị trí chỗ trống cần danh từ/cụm danh từ - high (adj): cao - sun-resistant (adj): chống nắng - ability (n): khả năng, năng lực Ta có quy tắc: Tính từ đứng trước danh từ ⇒ Danh từ ability phải đứng cuối. Theo quy tắc trật tự tính từ: OSASCOMP ( Opinion - Size - Age -Shape - Color - Material - Purpose) ⇒ Tính từ high (Opinion) đứng trước sun-resistant (Purpose) ⇒ Trật tự đúng: high sun-resistant ability Tạm dịch: With its outstanding design and (2) ______, this sunscreen provides broad spectrum protection. (Với thiết kế ưu việt và khả năng chống nắng vượt trội, kem chống nắng này mang đến sự bảo vệ toàn diện cho làn da của bạn.). Chọn A."}, "q3": {"a": "D", "e": "Dạng bài: Danh động từ và động từ nguyên mẫu. Ta có cụm từ: envision oneself doing sth: mường tượng bản thân đang làm gì Tạm dịch: Envision yourself (3) ______ under the sun or enjoying a beach day with complete peace of mind. (Hãy tưởng tượng bạn đang thư giãn dưới ánh nắng hay tận hưởng một ngày đi biển mà không còn lo lắng điều gì.) Chọn D."}, "q4": {"a": "B", "e": "Dạng bài: Giới từ. *Xét các đáp án: A. for: để, cho, trong khoảng thời gian, vì (mục đích, khoảng thời gian, lý do) B. without: không có, mà không (việc thiếu một thứ gì đó hoặc không có điều gì xảy ra) C. at: ở, tại, vào lúc (địa điểm, thời gian cụ thể) D. to: đến, để, tới (chỉ hướng, mục đích) Tạm dịch: Now, you can do all your favourite outdoor activities (4) ______ feeling worried about harmful UV rays. (Giờ đây, bạn có thể thỏa sức tham gia mọi hoạt động ngoài trời yêu thích mà không phải bận tâm về tia UV có hại.) Chọn B."}, "q5": {"a": "C", "e": "Dạng bài: Rút gọn mệnh đề quan hệ. *Ta có: - Trong một câu không thể có 2 động từ chính cùng chia theo thì của câu, động từ thứ hai phải ở trong mệnh đề quan hệ hoặc chia ở dạng rút gọn mệnh đề quan hệ. Từ đó ta loại ý D. Trong câu đã có động từ chính \"leaves\" ⇒ động từ \"make\" phải ở dạng rút gọn MĐQH hoặc trong MĐQH. Ta loại ý A vì xét theo nghĩa động từ make phải chia ở thể bị động. - Khi rút gọn mệnh đề quan hệ, nếu động từ trong mệnh đề quan hệ đó ở thể bị động, ta lược bỏ đại từ quan hệ và trợ động từ, đưa động từ chính về dạng Vp2 ⇒ made Tạm dịch: This product, (5) ______ from moisture substances, leaves no sticky residue and feels like a second skin. (Sản phẩm được chiết xuất từ các dưỡng chất giữ ẩm, không gây nhờn rít và thẩm thấu nhẹ nhàng như lớp da thứ hai.). Chọn C."}, "q6": {"a": "D", "e": "Dạng bài: Từ vựng - cụm từ. A. cover (v): che, phủ, bao gồm B. suffer (v): chịu đựng, trải qua đau đớn hoặc khó khăn (chịu tổn thương hoặc thiệt hại) C. transform (v): biến đổi, thay đổi hoàn toàn hình dạng hoặc bản chất D. withstand (v): chống lại, chịu được (có sức mạnh hoặc khả năng chống chịu) Ta có cụm: withstand the rigors of sth: chống lại tác động của cái gì Tạm dịch: With a focus on lasting wear, it is designed to (6) ______ the rigors of daily sun without wearing off. (Với công thức bền vững, sản phẩm được thiết kế để chống chịu mọi tác động của ánh nắng hàng ngày mà không bị trôi.) Chọn D."}, "q7": {"a": "C", "e": "Dạng bài: Liên từ. *Xét các đáp án: A. Regardless of: bất kể, không quan tâm đến (điều gì đó xảy ra hoặc được thực hiện mà không cần quan tâm đến yếu tố khác) B. On account of: vì, do, bởi vì (lý do hoặc nguyên nhân của một hành động hoặc sự kiện) C. For the sake of: vì lợi ích của, để (chỉ mục đích hoặc lý do mà một hành động được thực hiện vì lợi ích của một điều gì đó hoặc ai đó) D. In spite of: mặc dù, bất chấp (một điều gì đó xảy ra bất chấp một yếu tố gây cản trở) Tạm dịch: (7) ______ sustainable cities, it is essential to establish clear urban goals. (Vì sự phát triển bền vững của các thành phố, việc thiết lập các mục tiêu đô thị rõ ràng là điều thiết yếu.) Chọn C."}, "q8": {"a": "D", "e": "Dạng bài: Từ vựng - nghĩa của từ. *Xét các đáp án: A. essentials (n): những thứ thiết yếu, những điều cơ bản cần thiết B. basics (n): những kiến thức hoặc kỹ năng cơ bản; những yếu tố cơ bản nhất C. commercials (n): quảng cáo (trên truyền hình hoặc đài phát thanh) D. objectives (n): các mục tiêu, mục đích cụ thể cần đạt được Tạm dịch: From reducing carbon footprints to increasing connectivity, setting these (8) ______ will steer urban development and ensure that our cities are ready to meet future demands. (Từ việc giảm lượng khí thải carbon đến tăng cường kết nối, việc đặt ra các mục tiêu này sẽ định hướng phát triển đô thị và đảm bảo rằng các thành phố của chúng ta sẵn sàng đáp ứng những yêu cầu trong tương lai.) Chọn D."}, "q9": {"a": "C", "e": "Dạng bài: Từ vựng - nghĩa của từ. *Xét các đáp án: A. historic (adj): mang tính lịch sử, có tầm quan trọng trong lịch sử B. weird (adj): kỳ lạ, khác thường, khó hiểu C. futuristic (adj): thuộc về tương lai, mang tính hiện đại và công nghệ cao D. local (adj): địa phương, thuộc về khu vực hoặc vùng nhất định Tạm dịch: A (9) ______ city must incorporate advanced infrastructure that promotes both resilience and adaptability. (Một thành phố hiện đại phải tích hợp hệ thống hạ tầng tiên tiến, vừa thúc đẩy khả năng phục hồi vừa tăng tính thích ứng.) Chọn C."}, "q10": {"a": "B", "e": "Dạng bài: Cụm động từ. *Xét các đáp án: A. get off: xuống (phương tiện giao thông như xe buýt, tàu, máy bay...) B. stand out: nổi bật, dễ nhận thấy hơn so với những thứ khác C. break out of: thoát ra khỏi (thường là một tình huống hoặc nơi giam giữ) D. bring up: đề cập đến, nêu ra (một vấn đề, chủ đề); nuôi dưỡng, chăm sóc (trẻ em) Tạm dịch: Smart energy grids, green buildings, and sustainable transportation are essential to creating an urban environment that (10) ______ as one of the most charming among global cities. (Lưới điện thông minh, các tòa nhà xanh và giao thông bền vững là những yếu tố then chốt để kiến tạo một môi trường đô thị nổi bật và hấp dẫn bậc nhất trong số các thành phố toàn cầu.) Chọn B."}, "q11": {"a": "A", "e": "Dạng bài: Lượng từ. A. some: một vài, một ít (dùng với danh từ đếm được số nhiều hoặc không đếm được) B. another: một cái khác, một người khác (dùng với danh từ số ít đếm được) C. little: rất ít, hầu như không (dùng với danh từ không đếm được) D. the others: những cái/những người còn lại (dùng khi đã biết rõ đối tượng nào đó trong nhóm) Căn cứ vào vị trí chỗ trống ở trước cụm danh từ số nhiều \"innovative technologies\" nên chỉ dùng được \"some\". Tạm dịch: By connecting communities with (11) ______ innovative technologies such as digital platforms, data analytics, and loT, we can create an inclusive urban ecosystem giving everyone a(n) (12) ______ in accessing services, amenities, and opportunities. (Thông qua việc kết nối cộng đồng với các công nghệ sáng tạo như nền tảng số, phân tích dữ liệu và loT, chúng ta có thể tạo ra một hệ sinh thái đô thị bao trùm, mang đến cho mọi người lợi thế trong việc tiếp cận các dịch vụ, tiện ích và cơ hội.) Chọn A."}, "q12": {"a": "C", "e": "Dạng bài: Cụm từ cố định. Ta có cụm từ: give sb an edge in/on sth: mang cho ai lợi thế về gì Tạm dịch: By connecting communities with (11) ______ innovative technologies such as digital platforms, data analytics, and loT, we can create an inclusive urban ecosystem giving everyone a(n) (12) ______ in accessing services, amenities, and opportunities. (Thông qua việc kết nối cộng đồng với các công nghệ sáng tạo như nền tảng số, phân tích dữ liệu và loT, chúng ta có thể tạo ra một hệ sinh thái đô thị bao trùm, mang đến cho mọi người lợi thế trong việc tiếp cận các dịch vụ, tiện ích và cơ hội.) Chọn C."}, "q13": {"a": "B", "e": "Dạng bài: Sắp xếp câu tạo thành đoạn hội thoại. *Để tạo nên một đoạn văn/lời kể/ đoạn hội thoại hoàn chỉnh, ta sắp xếp chúng sao cho phù hợp về mặt ngữ nghĩa, ngữ pháp, câu sau là sự tiếp nối về nội dung với câu trước. ⇒ Ta có cách sắp xếp hoàn chỉnh: a. Katy: Hi, Kevin! How's everything going? Are you still enjoying your studies? (Chào Kevin! Mọi thứ thế nào rồi? Cậu vẫn thấy hứng thú với việc học chứ?) b. Kevin: Yeah, it's going well, but it's been pretty intense lately. I have a lot of assignments and exams coming up. (Ừ, mọi thứ vẫn ổn, nhưng dạo này khá căng thẳng. Tớ có rất nhiều bài tập và kỳ thi sắp tới.) c. Katy: I totally understand. University can be extremely overwhelming! (Tớ hoàn toàn hiểu mà. Đại học có thể cực kỳ áp lực!) Vậy ta có thứ tự sắp xếp đúng là: a-b-c Chọn B."}, "q14": {"a": "D", "e": "Dạng bài: Sắp xếp câu tạo thành đoạn hội thoại. *Để tạo nên một đoạn văn/lời kể/đoạn hội thoại hoàn chỉnh, ta sắp xếp chúng sao cho phù hợp về mặt ngữ nghĩa, ngữ pháp, câu sau là sự tiếp nối về nội dung với câu trước. ⇒ Ta có cách sắp xếp hoàn chỉnh: e. Brian: You know, my son keeps asking me to listen to his favourite rap artists, but I just don't get it. I'm more into classic rock and jazz. (Cậu biết đấy, con trai tớ cứ nài nỉ tớ nghe các nghệ sĩ rap yêu thích của nó, nhưng tớ thật sự không hiểu được. Tớ thích nhạc rock cổ điển và jazz hơn.) b. Adela: I understand! Rap can be intense, especially if you're not used to it. But it's interesting how it reflects the voices and issues of today's generation. (Tớ hiểu mà! Rap có thể rất dữ dội, nhất là khi cậu chưa quen. Nhưng điều thú vị là nó phản ánh tiếng nói và các vấn đề của thế hệ ngày nay.) a. Brian: I suppose that's true. I just find it hard to connect with the fast lyrics and heavy beats. It feels too chaotic to me. (Có lẽ đúng vậy. Tớ chỉ thấy khó đồng cảm với lời rap nhanh và nhịp điệu nặng. Đối với tớ, nó quá hỗn loạn.) d. Adela: I used to feel the same way, but l've come to appreciate the storytelling in rap. Some of the lyrics are incredibly insightful and poetic. (Trước đây tớ cũng cảm thấy như vậy, nhưng rồi tớ đã bắt đầu trân trọng cách kể chuyện trong rap. Một số lời rap thật sự rất sâu sắc và đầy chất thơ.) c. Brian: Maybe I should give it a second chance. (Có lẽ tớ nên thử nghe lại lần nữa.) Vậy ta có thứ tự sắp xếp đúng là: e-b-a-d-c Chọn D."}, "q15": {"a": "C", "e": "Dạng bài: Sắp xếp trật tự câu tạo thành lá thư. *Để tạo nên một lá thư hoàn chỉnh, mở đầu phải là lời chào cũng như giới thiệu chủ đề sắp nói đến bằng cách dùng Dear/ Hi + tên người nhận. Ở phần thân lá thư, ta sắp xếp sao cho chúng phù hợp về ngữ nghĩa. Kết thúc lá thư sẽ là lời nhắn nhủ, gửi lời chúc đến người nhận bằng cụm Best wishes/ Best regards/ Best/ Sincerely/ Write back soon/ With warm regards/ Yours faithfully,... ⇒ Ta có cách sắp xếp hoàn chỉnh: Hi Jessica (Chào Jessica), e. Your suggestion of Harry Potter has captivated my attention in ways I hadn't expected. (Gợi ý của cậu về Harry Potter đã thu hút sự chú ý của tôi theo cách mà tôi không ngờ tới.) d. The storytelling and character are remarkable, and I find myself eagerly watching episode after episode. (Cách kể chuyện và xây dựng nhân vật thật đáng kinh ngạc, và tớ thấy mình háo hức xem hết tập này đến tập khác.) b. I really enjoy how each episode builds on the last, deepening my connection to the characters and their journeys. (Tớ rất thích cách mỗi tập phim tiếp nối tập trước, làm tăng thêm sự kết nối của tôi với các nhân vật và hành trình của họ.) c. It's been a refreshing experience that has kept me engaged, and I can't wait to see how the story unfolds. (Đây là một trải nghiệm đầy mới mẻ đã giữ chân tớ suốt, và tớ không thể chờ đợi để xem diễn biến tiếp theo của câu chuyện.) a. I'm excited to share my thoughts with you as I dive deeper into the series! (Tớ rất háo hức chia sẻ cảm nghĩ của mình với cậu khi tiếp tục khám phá sâu hơn về loạt phim này!) Talk soon (Hẹn gặp lại sớm,) Baron. Vậy ta có thứ tự sắp xếp đúng là: e-d-b-c-a Chọn C."}, "q16": {"a": "B", "e": "Dạng bài: Sắp xếp trật tự câu tạo thành đoạn văn. *Để tạo nên một đoạn văn/lời kể hoàn chỉnh, ta sắp xếp chúng sao cho phù hợp về mặt ngữ nghĩa, ngữ pháp, câu sau là sự tiếp nối về nội dung với câu trước. ⇒ Ta có cách sắp xếp hoàn chỉnh: c. Mass tourism has transformed the way people experience the world. (Du lịch đại chúng đã làm thay đổi cách mọi người trải nghiệm thế giới.) d. Firstly, mass tourism can generate significant revenue for local economies. (Trước tiên, du lịch đại chúng có thể tạo ra nguồn thu đáng kể cho nền kinh tế địa phương.) a. Tourists often spend money on accommodations, transportation, food, souvenirs, which can boost businesses and create jobs. (Du khách thường chi tiêu cho chỗ ở, phương tiện di chuyển, đồ ăn, quà lưu niệm, điều này có thể thúc đẩy doanh nghiệp phát triển và tạo ra việc làm.) b. However, the environmental impact of mass tourism can be substantial. (Tuy nhiên, tác động môi trường của du lịch đại chúng có thể rất lớn.) e. Overcrowding and increased demand for resources can strain ecosystems and contribute to pollution. (Sự đông đúc và nhu cầu gia tăng về tài nguyên có thể gây áp lực lên các hệ sinh thái và góp phần gây ô nhiễm.) Vậy ta có thứ tự sắp xếp đúng là: c-d-a-b-e Chọn B."}, "q17": {"a": "D", "e": "Dạng bài: Sắp xếp trật tự câu tạo thành đoạn văn. *Để tạo nên một đoạn văn/lời kể hoàn chỉnh, ta sắp xếp chúng sao cho phù hợp về mặt ngữ nghĩa, ngữ pháp, câu sau là sự tiếp nối về nội dung với câu trước. ⇒ Ta có cách sắp xếp hoàn chỉnh: b. In a quaint little house nestled on the edge of town, an old man named Alex lived with his cherished teddy bear. (Trong một ngôi nhà nhỏ xinh xắn nằm ở rìa thị trấn, có một ông lão tên Alex sống cùng chú gấu bông quý giá của mình.) e. Despite the passing years, Alex and his teddy bear, shared an unbreakable bond. (Mặc cho năm tháng trôi qua, mối liên kết giữa Alex và chú gấu bông vẫn không thể tách rời.) d. Every evening, as the sun dipped below the horizon, Alex would settle into his favourite armchair, cradling his teddy bear in weathered arms. (Mỗi tối, khi mặt trời khuất dần sau chân trời, Alex lại ngồi vào chiếc ghế bành yêu thích, ôm chú gấu bông trong vòng tay già nua.) a. In such moments, the comfort and solace that the teddy bear provided remained a constant source of joy for Alex. (Những lúc như thế, sự ấm áp và niềm an ủi mà chú gấu bông mang lại vẫn là nguồn vui bất tận với Alex.) c. Their companionship, forged through laughter and shared secrets, became a testament to the power of love and memory. (Tình bạn của họ, được rèn giũa qua những tiếng cười và những bí mật chung, đã trở thành minh chứng cho sức mạnh của tình yêu và ký ức.) Vậy ta có thứ tự sắp xếp đúng là: b-e-d-a-c Chọn D."}, "q18": {"a": "C", "e": "Dạng bài: Cấu trúc câu. *Xét các đáp án: - Đáp án C đúng vì trong câu đã có động từ \"recognized\" ở dạng rút gọn MĐQH nên ta cần một động từ chính để đảm bảo chuẩn cấu trúc S + V trong câu. Từ đó, ta loại A, B, D. Tạm dịch: The 2028 BMW 330i Sedan, often recognized as a benchmark in sports sedans, (18) ______. (BMW 330i Sedan 2028, thường được công nhận là chuẩn mực trong phân khúc sedan thể thao, là mẫu xe chủ lực đóng vai trò then chốt trong việc duy trì danh tiếng về đẳng cấp và hiệu suất của BMW.) Chọn C."}, "q19": {"a": "C", "e": "Dạng bài: Mệnh đề quan hệ. Trong câu đã có động từ chính “lies”, nên phần cần điền phải là một mệnh đề quan hệ (hoặc cụm bổ nghĩa) cho “powertrain”. A. whose offers a powerful yet fuel-efficient performance optimized for urban and highway driving: sai, “whose” phải đi kèm danh từ (whose + N), ở đây thiếu danh từ sau “whose”. B. reduced fuel consumption and boosted torque for responsive handling: sai, không có đại từ quan hệ hoặc từ nối để nối với “powertrain”, nên không tạo thành cụm bổ nghĩa hợp lý. C. which is designed to minimize emissions without compromising power: được thiết kế để giảm thiểu khí thải mà không ảnh hưởng đến mã lực. “minimize emissions” khớp với “fuel efficiency”, “without compromising power” khớp với “thrilling acceleration” ở câu sau ⇒ Đúng. D. enhanced overall power and efficiency by utilizing hybrid systems are designed to reduce fuel consumption and minimize emissions: sai, có hai động từ (“enhanced” và “are designed”) mà không có từ nối, sai cấu trúc. Dịch: Cốt lõi sức hút của BMW 330i nằm ở hệ thống truyền động, được thiết kế để giảm thiểu khí thải mà không ảnh hưởng đến mã lực. Thiết lập này không chỉ nâng cao hiệu suất nhiên liệu mà còn mang đến cảm giác tăng tốc đầy phấn khích. Chọn C."}, "q20": {"a": "A", "e": "Dạng bài: Mệnh đề. Câu văn trước đã đề cập rằng \"BMW 330i faces increasing competition from other luxury brands\" (BMW 330i đang phải đối mặt với sự cạnh tranh ngày càng tăng từ các thương hiệu xe hạng sang khác). Vì vậy, đáp án cần làm rõ nguyên nhân hoặc cách mà các đối thủ đang cạnh tranh với BMW 330i. *Xét các đáp án: A. Họ đang áp dụng các tính năng tự động hóa nâng cao và vật liệu thân thiện với môi trường để thu hút khách hàng rời xa BMW 330i. ⇒ Phù hợp với ngữ cảnh. B. Không có thương hiệu nào có thể cạnh tranh với BMW 330i khi nói đến các tính năng tự động hóa nâng cao và vật liệu thân thiện với môi trường. ⇒ Không phù hợp vì mâu thuẫn với câu trước. C. Việc thiếu các tính năng tiên tiến trên BMW 330i khiến nó không thể bị so sánh với các thương hiệu xa xỉ khác. ⇒ Không phù hợp về ngữ nghĩa. D. Các thương hiệu khác đang dần loại bỏ các vật liệu thân thiện với môi trường và tính năng tự động hóa, làm giảm sự cạnh tranh với BMW 330i. ⇒ Không phù hợp vì mâu thuẫn với câu trước. Tạm dịch: However, despite its appeal, the BMW 330i faces increasing competition from other luxury brands. (20) ______. (Tuy nhiên, bất chấp sức hút của mình, BMW 330i đang phải đối mặt với sự cạnh tranh ngày càng gay gắt từ các thương hiệu xe hạng sang khác.) Chọn A."}, "q21": {"a": "B", "e": "Dạng bài: Mệnh đề. Câu văn trước nói về việc BMW đã đầu tư đáng kể vào công nghệ điện và hybrid để bắt kịp xu hướng bền vững và thu hút thế hệ người lái xe quan tâm đến môi trường. Vì vậy, câu tiếp theo cần phải bổ sung và giải thích thêm về những kế hoạch hoặc định hướng của BMW trong việc theo đuổi các mục tiêu bền vững. *Xét các đáp án: A. Nhiều chuyên gia cho rằng tất cả các nhà sản xuất nên chuyển sang các mẫu xe hoàn toàn chạy điện. ⇒ Không phù hợp với nội dung cụ thể đang nói về kế hoạch và cam kết của BMW. B. BMW có kế hoạch hướng tới sản xuất và quy trình sản xuất không phát thải carbon. ⇒ Phù hợp với ngữ cảnh. C. BMW đã thiếu cam kết với các lựa chọn có giá cả phải chăng hơn cho mẫu xe 330i. ⇒ Không phù hợp với ngữ cảnh. D. Có những rào cản trong việc triển khai các tính năng chạy điện do chi phí và cơ sở hạ tầng. ⇒ Không phù hợp vì nội dung đang nói về cam kết và kế hoạch của BMW, không phải về những trở ngại trong việc triển khai công nghệ. Tạm dịch: To address these trends, BMW has invested significantly in electric and hybrid technology. (21) ______ (Để đáp ứng những xu hướng này, BMW đã đầu tư mạnh mẽ vào công nghệ điện và hybrid. BMW có kế hoạch hướng đến sản xuất và quy trình không phát thải carbon.) Chọn B."}, "q22": {"a": "D", "e": "Dạng bài: Mệnh đề. *Xét các đáp án: A. Dự kiến những sáng kiến này sẽ không cải thiện hình ảnh thương hiệu của BMW trên toàn cầu. ⇒ Không phù hợp với ngữ cảnh. B. Dòng xe sedan chạy điện của BMW ban đầu sẽ chỉ giới hạn ở một số thị trường nhất định. ⇒ Không phù hợp với ngữ cảnh khi BMW đang muốn tăng cường hợp tác trên thị trường toàn cầu. C. Mẫu 330i sẽ sớm loại bỏ các tính năng công nghệ tiên tiến bổ sung. ⇒ Không phù hợp với ngữ cảnh. D. Những chiến lược này nhằm tạo ra một dòng sản phẩm bền vững hơn cho tương lai của BMW. ⇒ Phù hợp với ngữ cảnh. Tạm dịch: With enhanced global partnerships, (22) ______. (Với việc tăng cường hợp tác toàn cầu, những chiến lược này nhằm tạo nên dòng sản phẩm bền vững hơn cho tương lai của BMW.) Chọn D."}, "q23": {"a": "D", "e": "Dạng bài: Tìm thông tin KHÔNG được đề cập. Yếu tố nào sau đây KHÔNG được đề cập là nguyên nhân góp phần vào văn hóa dùng một lần? A. Việc quảng bá quá mức các sản phẩm mới nhất bởi mạng xã hội B. Vai trò của các sản phẩm dùng một lần có chi phí thấp trong thói quen tiêu dùng C. Tác động môi trường của rác thải điện tử D. Sự phổ biến ngày càng tăng của các sản phẩm thay thế bền vững Căn cứ vào thông tin: - One key factor that perpetuates the throw-away culture is the rise of consumerism, driven by advertising and social media. (Một yếu tố then chốt duy trì văn hóa dùng một lần chính là sự gia tăng của chủ nghĩa tiêu dùng, được thúc đẩy bởi quảng cáo và mạng xã hội.) ⇒ Đáp án A là một nguyên nhân. - Efforts to combat throw-away culture have also been hindered by the convenience and low cost of disposable goods. (Những nỗ lực chống lại văn hóa dùng-xong-bỏ cũng bị cản trở bởi sự tiện lợi và chi phí thấp của hàng hóa dùng một lần.) ⇒ Đáp án B là một nguyên nhân. - The prevalence of single-use plastics, fast fashion, and electronic waste is accelerating the depletion of natural resources. (Sự phổ biến của đồ nhựa dùng một lần, thời trang nhanh và rác thải điện tử đang đẩy nhanh quá trình cạn kiệt tài nguyên thiên nhiên.) ⇒ Đáp án C là một nguyên nhân. Chọn D."}, "q24": {"a": "C", "e": "Dạng bài: Từ đồng nghĩa. Từ \"discarded\" trong đoạn 1 có thể được thay thế tốt nhất bằng _. A. connected: liên kết, có mối liên hệ B. deeply rooted: ăn sâu, bám rễ sâu (nghĩa bóng, chỉ điều gì đó tồn tại lâu dài và khó thay đổi) C. excluded: bị loại trừ, không bao gồm D. hidden: ẩn, bị che giấu Căn cứ vào thông tin: While recycling programs and initiatives for reducing waste have been implemented, the sheer volume of discarded materials continues to grow at an alarming rate. (Mặc dù các chương trình tái chế và sáng kiến giảm thiểu rác thải đã được triển khai, khối lượng vật liệu bị thải bỏ vẫn tiếp tục tăng với tốc độ đáng báo động.) ⇒ discarded ~ excluded Chọn C."}, "q25": {"a": "D", "e": "Dạng bài: Từ tham chiếu. Từ \"They\" trong đoạn 3 đề cập đến _. A. latest trends: những xu hướng mới nhất B. materials: các nguyên vật liệu C. disposable products: sản phẩm dùng một lần D. people: con người Căn cứ vào thông tin: The constant promotion of the latest products and trends creates a sense of urgency and inadequacy, encouraging people to buy more than they need. (Việc liên tục quảng bá những sản phẩm và xu hướng mới nhất tạo ra cảm giác cấp bách và thiếu thốn, khuyến khích mọi người mua nhiều hơn nhu cầu.) ⇒ They ~ people Chọn D."}, "q26": {"a": "A", "e": "Dạng bài: Từ trái nghĩa. Căn cứ: In a world where speed and affordability often take precedence over quality and longevity, people are inclined to choose convenience over sustainability. (Trong một thế giới mà tốc độ và khả năng chi trả thường được đặt lên trên chất lượng và độ bền, con người có xu hướng ưu tiên sự tiện lợi thay vì tính bền vững.) take precedence over: được ưu tiên hơn, quan trọng hơn. A. secondary to: thứ yếu, kém quan trọng hơn ⇒ Trái nghĩa với “take precedence over”. Đúng. B. preferred with: được ưa chuộng khi kết hợp với ⇒ Không trái nghĩa. C. overly valued with: bị đánh giá quá cao so với thực tế ⇒ Không trái nghĩa. D. ahead of: đi trước, được ưu tiên hơn ⇒ Gần nghĩa với “take precedence over”, không phải trái nghĩa. ⇒ “take precedence over” >< “secondary to”. Chọn A."}, "q27": {"a": "D", "e": "Dạng bài: Diễn giải lại câu gạch chân. Câu nào sau đây diễn giải lại câu được gạch chân trong đoạn 3 một cách phù hợp nhất? Xét câu được gạch chân ở đoạn 3: To truly make a dent in this cycle, society must reframe its perception of value and durability in favor of sustainability over fleeting trends. (Để thực sự tạo nên sự thay đổi trong vòng luẩn quẩn này, xã hội phải định hình lại nhận thức về giá trị và độ bền, ưu tiên tính bền vững hơn những xu hướng thoáng qua.) A. To address this problem, society must reassess what is valued, focusing on trends instead of sustainability.: Để giải quyết vấn đề này, xã hội cần phải xem xét lại những gì được coi trọng, tập trung vào các xu hướng thay vì tính bền vững. ⇒ Đáp án A không sát nghĩa với câu gốc. B. The key to solving this issue lies in valuing short-term trends more than long-lasting products.: Chìa khoa để giải quyết vấn đề này nằm ở việc đánh giá cao các xu hướng ngắn hạn hơn là các sản phẩm lâu dài. ⇒ Đáp án B không sát nghĩa với câu gốc. C. The cycle will be broken by focusing solely on promoting disposable products instead of durable goods.: Vòng luẩn quẩn này sẽ bị phá vỡ nếu chỉ tập trung vào việc quảng bá các sản phẩm dùng một lần thay vì các hàng hóa bền vững. ⇒ Đáp án C không sát nghĩa với câu gốc. D. Society needs to change its views on what's important, prioritizing sustainable practices over temporary trends.: Xã hội cần thay đổi quan điểm về những gì quan trọng, ưu tiên các phương thức bền vững hơn là những xu hướng tạm thời. ⇒ Đáp án D sát nghĩa với câu gốc vì \"prioritizing sustainable practices over temporary trends\" bằng với \"reframe its perception of value and durability in favor of sustainability over fleeting trends\". Chọn D."}, "q28": {"a": "C", "e": "Dạng bài: Tìm thông tin ĐÚNG. Theo đoạn văn, câu nào sau đây là ĐÚNG? A. Sự phổ biến của hàng hóa dùng một lần chỉ được thúc đẩy bởi lợi ích môi trường mà chúng mang lại. B. Các chương trình tái chế đang chứng tỏ là rất thành công trong việc kiềm chế sự gia tăng của các sản phẩm dùng một lần. C. Chủ nghĩa tiêu dùng, được thúc đẩy bởi quảng cáo, là một yếu tố chính thúc đẩy văn hóa dùng một lần. D. Tính bền vững đã thay thế chủ nghĩa tiêu dùng như yếu tố thống trị trong thói quen mua sắm hiện đại. Căn cứ vào thông tin: - Efforts to combat throw-away culture have also been hindered by the convenience and low cost of disposable goods. (Những nỗ lực chống lại văn hóa dùng-xong-bỏ cũng bị cản trở bởi sự tiện lợi và chi phí thấp của hàng hóa dùng một lần.) ⇒ Vấn đề môi trường là một phần, nhưng đoạn văn chủ yếu chỉ ra rằng hàng hóa dùng một lần phát triển mạnh mẽ do nhu cầu tiêu dùng và sự tiện lợi của chúng ⇒ Đáp án A sai - While recycling programs and initiatives for reducing waste have been implemented, the sheer volume of discarded materials continues to grow at an alarming rate. (Mặc dù các chương trình tái chế và sáng kiến giảm thiểu rác thải đã được triển khai, khối lượng vật liệu bị thải bỏ vẫn tiếp tục tăng với tốc độ đáng báo động.) ⇒ Đáp án B sai - One key factor that perpetuates the throw-away culture is the rise of consumerism, driven by advertising and social media. (Một yếu tố then chốt duy trì văn hóa dùng-xong-bỏ chính là sự gia tăng của chủ nghĩa tiêu dùng, được thúc đẩy bởi quảng cáo và mạng xã hội.) ⇒ Đáp án C đúng - Activists and organizations are increasingly advocating for sustainable alternatives to disposable products, such as reusable bags, clothing made from eco-friendly materials, and the reduction of plastic packaging. However, these changes are often overshadowed by the scale of consumption that drives throw-away culture. (Các nhà hoạt động và tổ chức ngày càng vận động mạnh mẽ cho các giải pháp thay thế bền vững đối với sản phẩm dùng một lần, như túi có thể tái sử dụng, quần áo làm từ vật liệu thân thiện môi trường, và giảm thiểu bao bì nhựa. Tuy nhiên, những thay đổi này thường bị lu mờ trước quy mô tiêu dùng khổng lồ đang thúc đẩy văn hóa dùng một lần.) ⇒ Đáp án D sai Chọn C."}, "q29": {"a": "B", "e": "Dạng bài: Tìm đoạn văn chứa thông tin. Dịch: Trong đoạn văn nào tác giả đối lập nỗ lực của các nhà hoạt động với quy mô tiêu dùng? Căn cứ thông tin đoạn 2: Activists and organizations are increasingly advocating for sustainable alternatives to disposable products, such as reusable bags, clothing made from eco-friendly materials, and the reduction of plastic packaging. However, these changes are often overshadowed by the scale of consumption that drives throw-away culture. (Các nhà hoạt động và tổ chức ngày càng vận động mạnh mẽ cho các giải pháp thay thế bền vững đối với sản phẩm dùng một lần, như túi có thể tái sử dụng, quần áo làm từ vật liệu thân thiện môi trường và giảm thiểu bao bì nhựa. Tuy nhiên, những thay đổi này thường bị lu mờ trước quy mô tiêu dùng khổng lồ đang thúc đẩy văn hóa dùng một lần.) ⇒ Đoạn 2 đối lập nỗ lực nhỏ nhưng có ý nghĩa của các nhà hoạt động với quy mô tiêu dùng quá lớn (từ nối “However”). Loại các đoạn còn lại: đoạn 1 không nhắc đến các nhà hoạt động; đoạn 3 nói về chủ nghĩa tiêu dùng do quảng cáo và mạng xã hội; đoạn 4 nói về sự tiện lợi và giá rẻ của hàng dùng một lần. Do đó, B là đáp án phù hợp. Chọn B."}, "q30": {"a": "A", "e": "Dạng bài: Tìm đoạn văn chứa thông tin. Trong đoạn văn nào, tác giả bàn luận về tác động môi trường của văn hóa tiêu dùng một lần, bao gồm rác thải từ nhựa, thời trang và điện tử? A. Đoạn 1 B. Đoạn 2 C. Đoạn 3 D. Đoạn 4 Căn cứ vào thông tin đoạn 1: The prevalence of single-use plastics, fast fashion, and electronic waste is accelerating the depletion of natural resources. (Sự phổ biến của đồ nhựa dùng một lần, thời trang nhanh và rác thải điện tử đang đẩy nhanh quá trình cạn kiệt tài nguyên thiên nhiên.) Chọn A."}, "q31": {"a": "A", "e": "Dạng bài: Điền câu vào đoạn. Câu sau đây phù hợp nhất ở vị trí nào trong đoạn 1? The impact of social media on the dynamics of modern relationships has been a subject of ongoing debate. Dịch nghĩa: Tác động của mạng xã hội đối với mối quan hệ hiện đại đã và đang là chủ đề của những cuộc tranh luận liên tục. A. [I] B. [II] C. [III] D. [IV] Câu trên nói về việc mạng xã hội đang ảnh hưởng đến các mối quan hệ hiện đại và đây là một chủ đề mà xã hội đang tranh luận. Điều này liên quan trực tiếp đến đoạn [I], vì đoạn này mở đầu bằng việc thảo luận về sự thay đổi trong các mối quan hệ do ảnh hưởng của công nghệ, trong đó có mạng xã hội. Sau đó, đoạn này tiếp tục trình bày hai quan điểm trái ngược về việc liệu các mối quan hệ hiện đại có thay đổi hay không. Tạm dịch: As social media and online dating platforms like Tinder and Hinge become more visible in American society, people are beginning to question whether relationships and the concept of love are evolving. [I] Many people feel as though technology has superseded human interaction and elevated the desire for quick hook-ups, while others contend that modern relationships remain fundamentally the same as they were in previous generations. (Khi mạng xã hội và các nền tảng hẹn hò trực tuyến như Tinder và Hinge ngày càng phổ biến trong xã hội Mỹ, người ta bắt đầu đặt câu hỏi liệu các mối quan hệ và khái niệm tình yêu có đang dần thay đổi. Tác động của mạng xã hội đối với mối quan hệ hiện đại đã và đang là chủ đề của những cuộc tranh luận liên tục. Nhiều người cảm thấy công nghệ đã thay thế tương tác giữa người với người và thúc đẩy mong muốn các cuộc hẹn hò chớp nhoáng, trong khi những người khác cho rằng các mối quan hệ hiện đại về cơ bản vẫn giống như các thế hệ trước.) Chọn A."}, "q32": {"a": "C", "e": "Dạng bài: Đoán nghĩa của từ trong ngữ cảnh. Từ \"merit badge\" trong đoạn 2 có thể có nghĩa nhất là A. một lợi ích pháp lý có được qua hôn nhân B. một phần thưởng cho việc vượt qua áp lực xã hội để kết hôn C. một thành tựu thể hiện sự thành công trong mối quan hệ D. một biểu tượng của các lợi ích pháp lý và kinh tế của hôn nhân Căn cứ vào thông tin: Seventy-five years ago, Andrew said, Americans chose to marry because of social pressure. He believes that marriage today remains a source of personal happiness and commitment - not just a source of legal benefits. [II] His reasoning stems from arguments for the legalization of gay marriage, which reflect changing views on the institution itself. Andrew described marriage as the \"ultimate merit badge\" and the symbol of a successful relationship. (Andrew cho biết, cách đây 75 năm, người Mỹ chọn kết hôn vì áp lực xã hội. Ông tin rằng ngày nay hôn nhân vẫn là nguồn mang lại hạnh phúc và cam kết cá nhân - không đơn thuần là nguồn lợi ích pháp lý. [II] Lập luận của ông bắt nguồn từ những tranh luận về hợp pháp hóa hôn nhân đồng giới, phản ánh cái nhìn đang thay đổi về chính thể chế này. Andrew mô tả hôn nhân là \"huy hiệu công trạng cao nhất\" và là biểu tượng của một mối quan hệ thành công.) Chọn C."}, "q33": {"a": "D", "e": "Dạng bài: Tìm thông tin KHÔNG được đề cập. Theo đoạn 1, điều nào dưới đây KHÔNG được đề cập như một quan điểm về mối quan hệ hiện đại? A. Nhiều người cảm thấy công nghệ đã thay thế sự tương tác giữa con người. B. Những người khác cho rằng mối quan hệ hiện đại vẫn giống với các mối quan hệ của các thế hệ trước. C. Nhiều người nghĩ rằng mong muốn có mối quan hệ qua đường đã gia tăng do công nghệ. D. Các nhà xã hội học cho rằng việc hẹn hò trực tuyến đã làm cho việc tìm kiếm bạn đời lâu dài trở nên dễ dàng hơn. Căn cứ vào thông tin: - Many people feel as though technology has superseded human interaction and elevated the desire for quick hook-ups, while others contend that modern relationships remain fundamentally the same as they were in previous generations. (Nhiều người cảm thấy công nghệ đã thay thế tương tác giữa người với người và thúc đẩy mong muốn các cuộc hẹn hò chớp nhoáng, trong khi những người khác cho rằng các mối quan hệ hiện đại về cơ bản vẫn giống như các thế hệ trước.) ⇒ Đáp án A, C, B đều là các quan điểm về mối quan hệ hiện đại được đề cập đến. Chọn D."}, "q34": {"a": "C", "e": "Dạng bài: Tóm tắt đoạn văn. Câu nào sau đây tóm tắt tốt nhất đoạn 3? A. Công nghệ đã hoàn toàn thay đổi bản chất của các mối quan hệ, khiến chúng trở nên mang tính giao dịch hơn và ít dựa vào cảm xúc hơn. B. Mặc dù có sự ra đời của các nền tảng mới, nhưng các mối quan hệ ngày nay trở nên thử thách hơn do kỳ vọng ngày càng cao về sự thân mật cảm xúc và giao tiếp. C. Mặc dù những khao khát cơ bản trong các mối quan hệ vẫn không thay đổi, nhưng các cặp đôi hiện đại chú trọng nhiều hơn đến giao tiếp và sự thỏa mãn cá nhân. D. Sự phát triển của các ứng dụng hẹn hò đã làm suy yếu những giá trị truyền thống của các mối quan hệ bằng cách tập trung vào chủ nghĩa cá nhân và sự tự thỏa mãn. Căn cứ vào thông tin A lot of those things are common across time, but how people experience those challenges and communicate them is evolving with all the other forces within and outside the relationship. Platforms like dating apps allow people to more directly communicate their interests to potential partners, as well as their goals for a prospective relationship. Unlike in the past, Carole argued, the goal of many modern relationships is self-satisfaction. There's been a shift toward individualism: the idea that what's important is my own satisfaction and growth, not my service to others. (Nhiều điều vẫn giống nhau qua thời gian, nhưng cách mọi người trải nghiệm những thách thức và truyền đạt chúng đang phát triển cùng với các tác động khác bên trong và ngoài mối quan hệ. Các nền tảng như ứng dụng hẹn hò cho phép mọi người truyền đạt trực tiếp hơn sở thích của họ đến các đối tác tiềm năng, cũng như mục tiêu của họ cho một mối quan hệ tương lai. Carole lập luận rằng, khác với quá khứ, mục tiêu của nhiều mối quan hệ hiện đại là sự thỏa mãn bản thân. Đã có một sự chuyển dịch hướng tới chủ nghĩa cá nhân: quan điểm cho rằng điều quan trọng là sự thỏa mãn và phát triển của chính tôi, không phải việc phụng sự người khác.). ⇒ Đoạn văn nói về cách các cặp đôi hiện đại vẫn có những mong muốn cơ bản giống như các thế hệ trước (muốn có sự thỏa mãn và hạnh phúc trong mối quan hệ), nhưng họ đặt nhiều trọng tâm hơn vào cách thức giao tiếp và sự thỏa mãn cá nhân trong mối quan hệ đó. Chọn C."}, "q35": {"a": "D", "e": "Dạng bài: Từ trái nghĩa. Từ \"directly\" trong đoạn 3 trái nghĩa với _. A. promptly (adv): một cách nhanh chóng, ngay lập tức B. clearly (adv): một cách rõ ràng, dễ hiểu, không mơ hồ C. explicitly (adv): một cách rõ ràng, chi tiết, không mơ hồ D. ambiguously (adv): một cách mơ hồ, không rõ ràng Căn cứ vào thông tin: Platforms like dating apps allow people to more directly communicate their interests to potential partners, as well as their goals for a prospective relationship. (Các nền tảng như ứng dụng hẹn hò cho phép mọi người truyền đạt trực tiếp hơn sở thích của họ đến các đối tác tiềm năng, cũng như mục tiêu của họ cho một mối quan hệ tương lai.) ⇒ directly >< ambiguously Chọn D."}, "q36": {"a": "A", "e": "Dạng bài: Tìm thông tin ĐÚNG. Theo đoạn văn, câu nào sau đây là ĐÚNG? A. Mối quan hệ hiện đại vẫn nhấn mạnh hạnh phúc cá nhân, giống như các thế hệ trước, mặc dù phương thức giao tiếp đã thay đổi. B. Hôn nhân ngày nay chủ yếu được coi là một nguồn lợi ích pháp lý và tài chính hơn là sự thỏa mãn cá nhân. C. Henry nói rằng mối quan hệ hiện đại đã thay đổi rất nhiều so với các thế hệ trước. D. Việc kết hôn muộn ở người trưởng thành trẻ chủ yếu là do bớt quan tâm đến cam kết lâu dài. Căn cứ vào thông tin: - Henry, a social psychologist at Harvard, contends that young people seek out stable relationships, even outside of marriage. In this regard, he says, modern relationships have varied little from their predecessors. According to Henry, young people still desire a relationship that brings them happiness. Henry claims that the way modern couples achieve satisfaction is considerably different. [III] A lot of those things are common across time, but how people experience those challenges and communicate them is evolving with all the other forces within and outside the relationship. (Henry, một nhà tâm lý học xã hội tại Harvard, cho rằng người trẻ tìm kiếm các mối quan hệ ổn định, ngay cả khi không kết hôn. Theo khía cạnh này, ông nói, các mối quan hệ hiện đại ít thay đổi so với trước đây. Theo Henry, người trẻ vẫn khao khát một mối quan hệ mang lại hạnh phúc. Henry khẳng định cách các cặp đôi hiện đại đạt được sự thỏa mãn đã khác đáng kể. [III] Nhiều điều vẫn giống nhau qua thời gian, nhưng cách mọi người trải nghiệm những thách thức và truyền đạt chúng đang phát triển cùng với các tác động khác bên trong và ngoài mối quan hệ.) ⇒ Đáp án A đúng Chọn A."}, "q37": {"a": "B", "e": "Dạng bài: Diễn giải lại câu gạch chân. Câu nào sau đây diễn giải lại câu gạch chân trong đoạn 4 một cách tốt nhất? Xét câu gạch chân trong đoạn 4: Marriage is no longer a building block of adulthood but the \"capstone\". (Hôn nhân không còn là nền tảng của tuổi trưởng thành mà là \"đỉnh cao\" của nó.) Câu này ngụ ý là: Việc kết hôn ngày càng muộn đối với giới trẻ là do họ xem hôn nhân như một \"công đoạn cuối cùng\" trong cuộc sống, thay vì là một bước nền tảng của tuổi trưởng thành. A. The role of marriage in modern society has diminished, as now people view it as optional and secondary to career success: Vai trò của hôn nhân trong xã hội hiện đại đã giảm đi, vì ngày nay người ta coi hôn nhân là một lựa chọn và thứ yếu so với thành công trong sự nghiệp. ⇒ Đáp án A không sát ý nghĩa với câu gốc. B. Marriage is seen as a final step in personal development, achieved after other milestones such as education and career are accomplished: Hôn nhân được coi là bước cuối cùng trong quá trình phát triển cá nhân, đạt được sau khi hoàn thành các mốc quan trọng như giáo dục và sự nghiệp. ⇒ Đáp án B sát ý nghĩa với câu gốc. C. Marriage is now viewed as the first step into adulthood, serving as the foundation for personal and professional growth: Hôn nhân hiện nay được coi là bước đầu tiên bước vào tuổi trưởng thành, là nền tảng cho sự phát triển cá nhân và nghề nghiệp. ⇒ Đáp án C không sát ý nghĩa với câu gốc. D. The importance of marriage has been entirely replaced by the pursuit of personal and professional goals in modern society: Tầm quan trọng của hôn nhân đã hoàn toàn bị thay thế bởi việc theo đuổi các mục tiêu cá nhân và nghề nghiệp trong xã hội hiện đại. ⇒ Đáp án D không sát ý nghĩa với câu gốc. Chọn B."}, "q38": {"a": "D", "e": "Dạng bài: Từ tham chiếu. Từ \"them\" trong đoạn 3 đề cập đến _. A. forces: lực lượng, sức mạnh, áp lực B. interests: sở thích, mối quan tâm C. potential partners: đối tác tiềm năng, người có khả năng trở thành bạn đời D. challenges: thách thức, khó khăn Căn cứ vào thông tin: A lot of those things are common across time, but how people experience those challenges and communicate them is evolving with all the other forces within and outside the relationship. (Nhiều điều vẫn giống nhau qua thời gian, nhưng cách mọi người trải nghiệm những thách thức và truyền đạt chúng đang phát triển cùng với các tác động khác bên trong và ngoài mối quan hệ.) ⇒ them ~ challenges Chọn D."}, "q39": {"a": "A", "e": "Dạng bài: Suy luận từ bài đọc. Có thể suy ra điều nào sau đây từ đoạn văn? A. Việc trì hoãn kết hôn ở những người trẻ tuổi cho thấy họ đang ưu tiên phát triển bản thân hơn là các cột mốc truyền thống như hôn nhân. B. Các cặp đôi hiện đại ngày càng gặp khó khăn trong việc cân bằng mục tiêu cá nhân với kỳ vọng của các mối quan hệ cam kết. C. Sự gia tăng của các ứng dụng hẹn hò đã gây ra sự sụt giảm đáng kể trong mong muốn có mối quan hệ ổn định, lâu dài ở những người trẻ tuổi. D. Mặc dù có sự thay đổi trong phương thức giao tiếp, người trẻ không còn coi sự thân mật về mặt cảm xúc là một phần thiết yếu của mối quan hệ. Căn cứ vào thông tin: What we've seen is the emergence of a new life stage called \"early adulthood\", which goes from age 18 to upwards of age 30. Marriage is no longer a building block of adulthood but the \"capstone\". (Điều chúng ta đã thấy là sự xuất hiện của một giai đoạn cuộc sống mới gọi là \"tuổi trưởng thành sớm\", kéo dài từ 18 đến hơn 30 tuổi. Hôn nhân không còn là nền tảng của tuổi trưởng thành mà là \"đỉnh cao\" của nó.) ⇒ Cho thấy người trẻ đang ưu tiên các mục tiêu phát triển cá nhân hơn là việc kết hôn sớm. Chọn A."}, "q40": {"a": "B", "e": "Dạng bài: Tóm tắt bài đọc. Câu nào sau đây tóm tắt tốt nhất đoạn văn này? A. Sự gia tăng của chủ nghĩa cá nhân trong các mối quan hệ hiện đại đã dẫn đến sự suy giảm trong cam kết dài hạn, khiến hôn nhân trở nên ít quan trọng hơn đối với người trẻ. B. Mặc dù các phương thức hình thành mối quan hệ đã phát triển cùng với công nghệ, mong muốn cơ bản về sự thỏa mãn cá nhân và kết nối cảm xúc vẫn không thay đổi nhiều. C. Mạng xã hội và các ứng dụng hẹn hò đã làm thay đổi đáng kể cách con người tạo lập các mối quan hệ, dẫn đến sự giảm bớt nhấn mạnh vào sự thân mật cảm xúc và sự ổn định. D. Mặc dù công nghệ đã thay đổi cách con người giao tiếp, hôn nhân vẫn là một thể chế quan trọng, dù có bị trì hoãn bởi việc theo đuổi các mục tiêu cá nhân. Căn cứ vào thông tin: - Đoạn 1: As social media and online dating platforms like Tinder and Hinge become more visible in American society, people are beginning to question whether relationships and the concept of love are evolving. (Khi mạng xã hội và các nền tảng hẹn hò trực tuyến như Tinder và Hinge ngày càng phổ biến trong xã hội Mỹ, người ta bắt đầu đặt câu hỏi liệu các mối quan hệ và khái niệm tình yêu có đang dần thay đổi.) ⇒ Công nghệ thay đổi phương thức hình thành mối quan hệ - Đoạn 2: Henry, a social psychologist at Harvard, contends that young people seek out stable relationships, even outside of marriage. In this regard, he says, modern relationships have varied little from their predecessors. According to Henry, young people still desire a relationship that brings them happiness... A lot of those things are common across time, but how people experience those challenges and communicate them is evolving with all the other forces within and outside the relationship. (Henry, một nhà tâm lý học xã hội tại Harvard, cho rằng người trẻ tìm kiếm các mối quan hệ ổn định, ngay cả khi không kết hôn. Theo khía cạnh này, ông nói, các mối quan hệ hiện đại ít thay đổi so với trước đây. Theo Henry, người trẻ vẫn khao khát một mối quan hệ mang lại hạnh phúc... Nhiều điều vẫn giống nhau qua thời gian, nhưng cách mọi người trải nghiệm những thách thức và truyền đạt chúng đang phát triển cùng với các tác động khác bên trong và ngoài mối quan hệ.) - Đoạn 3: Platforms like dating apps allow people to more directly communicate their interests to potential partners, as well as their goals for a prospective relationship. (Các nền tảng như ứng dụng hẹn hò cho phép mọi người truyền đạt trực tiếp hơn sở thích của họ đến các đối tác tiềm năng, cũng như mục tiêu của họ cho một mối quan hệ tương lai.) ⇒ Mong muốn cơ bản về sự thỏa mãn cá nhân và kết nối cảm xúc vẫn không thay đổi nhiều. ⇒ Đoạn văn bàn về sự thay đổi trong cách thức hình thành mối quan hệ do công nghệ, nhưng nhu cầu cơ bản về sự hài lòng cá nhân và kết nối cảm xúc vẫn giữ nguyên. Đoạn văn nhấn mạnh rằng, mặc dù có sự thay đổi trong giao tiếp và phương thức hẹn hò, người trẻ vẫn tìm kiếm hạnh phúc trong các mối quan hệ, và hôn nhân được xem là biểu tượng của thành công. Chọn B."}}</script>
+<script>window.DATA={"mode": "practice", "title": "TN THPT 2026 - Tuần 14 (In-class)", "code": "tn2627-w14-Practice", "tfng": [], "legend": [], "sb": {"url": "https://bumaiagvgpewhvczgwio.supabase.co", "key": "sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"}, "passages": [{"id": "1", "label": "Câu 1–6", "short": "1–6", "title": "Grow and protect: uncover the power of Skin Aqua sunscreen!", "range": [1, 6], "paras": [["", "Looking for the perfect solution to keep your skin (1) ______ and glowing? Our Skin Aqua sunscreen range has arrived! With its outstanding design and (2) ______, this sunscreen provides broad-spectrum protection. Envision yourself (3) ______ under the sun or enjoying a beach day with complete peace of mind. Now, you can do all your favourite outdoor activities (4) ______ feeling worried about harmful UV rays. Whether you’re heading to the beach, going for a hike, or simply spending time outside, Skin Aqua has the ideal protection for every occasion."], ["", "This product, (5) ______ from moisture substances, leaves no sticky residue and feels like a second skin. With a focus on lasting wear, it is designed to (6) ______ the rigors of daily sun without wearing off. Choose Skin Aqua for complete, long-lasting skin protection under any sunlight!"], ["s", "(Adapted from Watsons.vn)"]], "groups": [{"kind": "mcq", "step": "cloze", "title": "Questions 1-6", "lines": ["Read the following advertisement and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 1 to 6."], "items": [[1, "Blank (1)", [["A", "safely"], ["B", "safety"], ["C", "safe"], ["D", "unsafe"]]], [2, "Blank (2)", [["A", "high sun-resistant ability"], ["B", "high ability sun-resistant"], ["C", "ability resistant-sun high"], ["D", "resistant-sun high ability"]]], [3, "Blank (3)", [["A", "to relaxing"], ["B", "relax"], ["C", "to relax"], ["D", "relaxing"]]], [4, "Blank (4)", [["A", "for"], ["B", "without"], ["C", "at"], ["D", "to"]]], [5, "Blank (5)", [["A", "which made"], ["B", "making"], ["C", "made"], ["D", "makes"]]], [6, "Blank (6)", [["A", "cover"], ["B", "suffer"], ["C", "transform"], ["D", "withstand"]]]]}]}, {"id": "2", "label": "Câu 7–12", "short": "7–12", "title": "Cities of the future: building tomorrow’s urban landscape", "range": [7, 12], "paras": [["", "<b>Define the Vision</b>"], ["", "(7) ______ sustainable cities, it is essential to establish clear urban goals. From reducing carbon footprints to increasing connectivity, setting these (8) ______ will steer urban development and ensure that our cities are ready to meet future demands."], ["", "<b>Design infrastructure</b>"], ["", "A (9) ______ city must incorporate advanced infrastructure that promotes both resilience and adaptability. Smart energy grids, green buildings, and sustainable transportation are essential to creating an urban environment that (10) ______ as one of the most charming among global cities."], ["", "<b>Connect Communities and Technology</b>"], ["", "By connecting communities with (11) ______ innovative technologies such as digital platforms, data analytics, and IoT, we can create an inclusive urban ecosystem giving everyone a(n) (12) ______ in accessing services, amenities, and opportunities."], ["s", "(Adapted from bbc.com)"]], "groups": [{"kind": "mcq", "step": "cloze", "title": "Questions 7-12", "lines": ["Read the following leaflet and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 7 to 12."], "items": [[7, "Blank (7)", [["A", "Regardless of"], ["B", "On account of"], ["C", "For the sake of"], ["D", "In spite of"]]], [8, "Blank (8)", [["A", "essentials"], ["B", "basics"], ["C", "commercials"], ["D", "objectives"]]], [9, "Blank (9)", [["A", "historic"], ["B", "weird"], ["C", "futuristic"], ["D", "local"]]], [10, "Blank (10)", [["A", "gets off"], ["B", "stands out"], ["C", "breaks out of"], ["D", "brings up"]]], [11, "Blank (11)", [["A", "some"], ["B", "another"], ["C", "little"], ["D", "the others"]]], [12, "Blank (12)", [["A", "verge"], ["B", "brink"], ["C", "edge"], ["D", "side"]]]]}]}, {"id": "3", "label": "Câu 13–17", "short": "13–17", "nop": true, "range": [13, 17], "groups": [{"kind": "mcq", "step": "order", "title": "Questions 13-17", "lines": ["Mark the letter A, B, C, or D on your answer sheet to indicate the correct arrangement of the sentences to make a meaningful exchange or text in each of the following questions."], "items": [[13, "a. Katy: Hi, Kevin! How's everything going? Are you still enjoying your studies?<br>b. Kevin: Yeah, it's going well, but it's been pretty intense lately. I have a lot of assignments and exams coming up.<br>c. Katy: I totally understand. University can be extremely overwhelming!", [["A", "c-b-a"], ["B", "a-b-c"], ["C", "b-a-c"], ["D", "a-c-b"]]], [14, "a. Brian: I suppose that's true. I just find it hard to connect with the fast lyrics and heavy beats. It feels too chaotic to me.<br>b. Adela: I understand! Rap can be intense, especially if you're not used to it. But it's interesting how it reflects the voices and issues of today's generation.<br>c. Brian: Maybe I should give it a second chance.<br>d. Adela: I used to feel the same way, but I've come to appreciate the storytelling in rap. Some of the lyrics are incredibly insightful and poetic.<br>e. Brian: You know, my son keeps asking me to listen to his favourite rap artists, but I just don't get it. I'm more into classic rock and jazz.", [["A", "e-b-a-c-d"], ["B", "b-c-d-e-a"], ["C", "e-d-a-c-b"], ["D", "e-b-a-d-c"]]], [15, "Hi Jessica,<br>a. I’m excited to share my thoughts with you as I dive deeper into the series!<br>b. I really enjoy how each episode builds on the last, deepening my connection to the characters and their journeys.<br>c. It’s been a refreshing experience that has kept me engaged, and I can’t wait to see how the story unfolds.<br>d. The storytelling and character are remarkable, and I find myself eagerly watching episode after episode.<br>e. Your suggestion of Harry Potter has captivated my attention in ways I hadn’t expected.<br>Talk soon,<br>Baron", [["A", "c-a-b-e-d"], ["B", "b-c-d-e-a"], ["C", "e-d-b-c-a"], ["D", "e-b-d-a-c"]]], [16, "a. Tourists often spend money on accommodations, transportation, food, and souvenirs, which can boost businesses and create jobs.<br>b. However, the environmental impact of mass tourism can be substantial.<br>c. Mass tourism has transformed the way people experience the world.<br>d. Firstly, mass tourism can generate significant revenue for local economies.<br>e. Overcrowding and increased demand for resources can strain ecosystems and contribute to pollution.", [["A", "c-d-b-a-e"], ["B", "c-d-a-b-e"], ["C", "d-e-c-a-b"], ["D", "d-c-b-a-e"]]], [17, "a. In such moments, the comfort and solace that the teddy bear provided remained a constant source of joy for Alex.<br>b. In a quaint little house nestled on the edge of town, an old man named Alex lived with his cherished teddy bear.<br>c. Their companionship, forged through laughter and shared secrets, became a testament to the power of love and memory.<br>d. Every evening, as the sun dipped below the horizon, Alex would settle into his favourite armchair, cradling his teddy bear in weathered arms.<br>e. Despite the passing years, Alex and his teddy bear shared an unbreakable bond.", [["A", "d-e-a-b-c"], ["B", "b-e-a-c-d"], ["C", "a-d-c-e-b"], ["D", "b-e-d-a-c"]]]]}]}, {"id": "4", "label": "Câu 18–22", "short": "18–22", "range": [18, 22], "paras": [["", "The 2028 BMW 330i Sedan, often recognized as a benchmark in sports sedans, (18) ______. This next-generation model blends cutting-edge technology with precision engineering, delivering a seamless fusion of comfort and innovation."], ["", "At the core of the BMW 330i’s appeal lies its powertrain, (19) ______. This setup not only enhances fuel efficiency but also provides thrilling acceleration, embodying BMW’s “Ultimate Driving Machine” ethos."], ["", "However, despite its appeal, the BMW 330i faces increasing competition from other luxury brands. (20) ______."], ["", "To address these trends, BMW has invested significantly in electric and hybrid technology. (21) ______. By embracing sustainable innovations and raising awareness of its environmental initiatives, BMW aims to attract a new generation of conscious drivers. With enhanced global partnerships, (22) ______."], ["s", "(Adapted from The Conservation)"]], "groups": [{"kind": "mcq", "step": "cloze", "title": "Questions 18-22", "lines": ["Read the following passage about the BMW 330i Sedan and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 18 to 22."], "items": [[18, "Blank (18)", [["A", "for which this sedan model plays a crucial role in maintaining BMW’s global reputation"], ["B", "that serves as a flagship model essential for maintaining BMW’s global reputation"], ["C", "is a flagship model that plays a pivotal role in maintaining BMW’s reputation for luxury and performance"], ["D", "to have been a flagship model that serves as BMW’s reputation in the luxury sedan segment"]]], [19, "Blank (19)", [["A", "whose offers a powerful yet fuel-efficient performance optimized for urban and highway driving"], ["B", "reduced fuel consumption and boosted torque for responsive handling"], ["C", "which is designed to minimize emissions without compromising power"], ["D", "enhanced overall power and efficiency by utilizing hybrid systems are designed to reduce fuel consumption and minimize emissions"]]], [20, "Blank (20)", [["A", "They are adopting enhanced autonomous features and eco-friendly materials to attract customers away from the BMW 330i"], ["B", "No brands can compete with the BMW 330i when it comes to enhanced autonomous features and eco-friendly materials"], ["C", "The BMW 330i’s lack of advanced features makes it unmatched by other luxury brands"], ["D", "Other brands are phasing out eco-friendly materials and autonomous features, reducing competition for the BMW 330i"]]], [21, "Blank (21)", [["A", "Many experts argue that all manufacturers should shift to fully electric models"], ["B", "BMW plans to gravitate towards manufacturing and carbon-neutral production"], ["C", "BMW has lacked its commitment to more affordable options for the 330i model"], ["D", "There are barriers to implementing electric features due to costs and infrastructure"]]], [22, "Blank (22)", [["A", "it is expected that these initiatives won’t improve BMW’s brand image globally"], ["B", "BMW’s electric sedan range will be limited to select markets initially"], ["C", "the 330i model will soon exclude additional advanced tech features"], ["D", "these strategies aim to create a more sustainable lineup for BMW’s future"]]]]}]}, {"id": "5", "label": "Câu 23–30", "short": "23–30", "range": [23, 30], "paras": [["1", "In today’s throw-away culture, the rapid consumption and disposal of goods have become a defining feature of modern life. As people purchase items and quickly discard them, the environmental impact becomes more evident. The prevalence of single-use plastics, fast fashion, and electronic waste is accelerating the depletion of natural resources, but efforts to mitigate these issues are often met with limited success. While recycling programs and initiatives for reducing waste have been implemented, the sheer volume of <b>discarded</b> materials continues to grow at an alarming rate."], ["2", "Despite the challenges, small but meaningful changes are being made. Activists and organizations are increasingly advocating for sustainable alternatives to disposable products, such as reusable bags, clothing made from eco-friendly materials, and the reduction of plastic packaging. However, these changes are often overshadowed by the scale of consumption that drives throw-away culture."], ["3", "One key factor that perpetuates the throw-away culture is the rise of consumerism, driven by advertising and social media. The constant promotion of the latest products and trends creates a sense of urgency and inadequacy, encouraging people to buy more than <b>they</b> need. This leads to a disposable mentality where items are seen as replaceable rather than valued for their longevity. As a result, the environmental footprint of consumer behavior has grown substantially. <u>To truly make a dent in this cycle, society must reframe its perception of value and durability in favor of sustainability over fleeting trends.</u>"], ["4", "Efforts to combat throw-away culture have also been hindered by the convenience and low cost of disposable goods. In a world where speed and affordability often <b>take precedence over</b> quality and longevity, people are inclined to choose convenience over sustainability."], ["s", "(Adapted from BreakingNewsEnglish)"]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 23-30", "lines": ["Read the following passage about throw-away culture and mark the letters A, B, C, D on your answer sheet to indicate the best answer to each of the following questions from 23 to 30."], "items": [[23, "Which of the following is <b>NOT</b> mentioned as a factor contributing to throw-away culture?", [["A", "The over-promotion of latest products by social media"], ["B", "The role of low-cost disposable goods in consumption patterns"], ["C", "The environmental impact of electronic waste"], ["D", "The growing popularity of sustainable alternatives"]]], [24, "The word <b>discarded</b> in paragraph 1 could be best replaced by ______.", [["A", "connected"], ["B", "deeply rooted"], ["C", "excluded"], ["D", "hidden"]]], [25, "The word <b>they</b> in paragraph 3 refers to ______.", [["A", "latest trends"], ["B", "materials"], ["C", "disposable products"], ["D", "people"]]], [26, "The phrase <b>take precedence over</b> in paragraph 4 is <b>OPPOSITE</b> in meaning to ______.", [["A", "secondary to"], ["B", "preferred with"], ["C", "overly valued with"], ["D", "ahead of"]]], [27, "Which of the following best paraphrases the underlined sentence in paragraph 3?", [["A", "To address this problem, society must reassess what is valued, focusing on trends instead of sustainability."], ["B", "The key to solving this issue lies in valuing short-term trends more than long-lasting products."], ["C", "The cycle will be broken by focusing solely on promoting disposable products instead of durable goods."], ["D", "Society needs to change its views on what’s important, prioritizing sustainable practices over temporary trends."]]], [28, "Which of the following is <b>TRUE</b> according to the passage?", [["A", "The popularity of disposable goods is solely driven by the environmental benefits they provide."], ["B", "Recycling programs are proving to be highly successful in curbing the growth of disposable products."], ["C", "Consumerism, fueled by advertising, is a major driver of throw-away culture."], ["D", "Sustainability has replaced consumerism as the dominant factor in modern purchasing habits."]]], [29, "In which paragraph does the writer contrast the efforts of activists with the scale of consumption?", [["A", "Paragraph 1"], ["B", "Paragraph 2"], ["C", "Paragraph 3"], ["D", "Paragraph 4"]]], [30, "In which paragraph does the writer discuss the environmental impact of throw-away culture, including waste from plastics, fashion, and electronics?", [["A", "Paragraph 1"], ["B", "Paragraph 2"], ["C", "Paragraph 3"], ["D", "Paragraph 4"]]]]}]}, {"id": "6", "label": "Câu 31–40", "short": "31–40", "range": [31, 40], "paras": [["1", "As social media and online dating platforms like Tinder and Hinge become more visible in American society, people are beginning to question whether relationships and the concept of love are evolving. <b>[I]</b> Many people feel as though technology has superseded human interaction and elevated the desire for quick hook-ups, while others contend that modern relationships remain fundamentally the same as they were in previous generations. Sociologists like Andrew are interested in how the perception and priorities of relationships have shifted over time."], ["2", "Seventy-five years ago, Andrew said, Americans chose to marry because of social pressure. He believes that marriage today remains a source of personal happiness and commitment - not just a source of legal benefits. <b>[II]</b> His reasoning stems from arguments for the legalization of gay marriage, which reflect changing views on the institution itself. Andrew described marriage as the “ultimate <b>merit badge</b>” and the symbol of a successful relationship. Henry, a social psychologist at Harvard, contends that young people seek out stable relationships, even outside of marriage. In this regard, he says, modern relationships have varied little from their predecessors. According to Henry, young people still desire a relationship that brings them happiness."], ["3", "Henry claims that the way modern couples achieve satisfaction is considerably different. <b>[III]</b> A lot of those things are common across time, but how people experience those challenges and communicate <b>them</b> is evolving with all the other forces within and outside the relationship. Platforms like dating apps allow people to more <b>directly</b> communicate their interests to potential partners, as well as their goals for a prospective relationship. Unlike in the past, Carole argued, the goal of many modern relationships is self-satisfaction. There’s been a shift toward individualism: the idea that what’s important is my own satisfaction and growth, not my service to others."], ["4", "However, the fact that couples are getting married increasingly later in life reflects this attitude. <b>[IV]</b> What we’ve seen is the emergence of a new life stage called “early adulthood”, which goes from age 18 to upwards of age 30. <u>Marriage is no longer a building block of adulthood but the “capstone”.</u>"], ["s", "(Adapted from CNN)"]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 31-40", "lines": ["Read the following passage about modern relationships and mark the letter A, B, C, D on your answer sheet to indicate the best answer to each of the following questions from 31 to 40."], "items": [[31, "Where in this passage does the following sentence best fit?<br><i>The impact of social media on the dynamics of modern relationships has been a subject of ongoing debate.</i>", [["A", "[I]"], ["B", "[II]"], ["C", "[III]"], ["D", "[IV]"]]], [32, "The word \"merit badge\" in paragraph 2 most likely means ______.", [["A", "a legal benefit conferred through marriage"], ["B", "a reward for overcoming social pressures to marry"], ["C", "an achievement that signifies success in a relationship"], ["D", "a symbol of the legal and economic advantages of marriage"]]], [33, "According to paragraph 1, which of the following is <b>NOT</b> mentioned as perspectives on modern relationships?", [["A", "Many people feel as though technology has superseded human interaction"], ["B", "Others contend that modern relationships are similar to those of previous generations"], ["C", "Many people think the desire for casual relationships has increased due to technology"], ["D", "Sociologists suggest online dating has made it easier to find long-term partners"]]], [34, "Which of the following best summarizes paragraph 3?", [["A", "Technology has completely transformed the nature of relationships, making them more transactional and less emotionally driven."], ["B", "Despite the introduction of new platforms, relationships today are more challenging due to the growing expectations of emotional intimacy and communication."], ["C", "While the basic desires in relationships remain unchanged, modern couples place a greater emphasis on communication and individual fulfillment."], ["D", "The rise of dating apps has undermined the traditional values of relationships by focusing on individualism and self-satisfaction."]]], [35, "The word \"directly\" in paragraph 3 is <b>OPPOSITE</b> in meaning to ______.", [["A", "promptly"], ["B", "clearly"], ["C", "explicitly"], ["D", "ambiguously"]]], [36, "Which of the following is <b>TRUE</b> according to the passage?", [["A", "Modern relationships still emphasize personal happiness, similar to those of previous generations, despite changes in communication methods."], ["B", "Marriage today is seen primarily as a source of legal and financial benefits rather than personal fulfillment."], ["C", "Henry says that modern relationships have varied a lot from their predecessors."], ["D", "The delay in marriage among young adults is primarily due to their decreased interest in long-term commitment."]]], [37, "Which of the following best paraphrases the underlined part in paragraph 4?", [["A", "The role of marriage in modern society has diminished, as now people view it as optional and secondary to career success."], ["B", "Marriage is seen as a final step in personal development, achieved after other milestones such as education and career are accomplished."], ["C", "Marriage is now viewed as the first step into adulthood, serving as the foundation for personal and professional growth."], ["D", "The importance of marriage has been entirely replaced by the pursuit of personal and professional goals in modern society."]]], [38, "The word <b>them</b> in paragraph 3 refers to ______.", [["A", "forces"], ["B", "interests"], ["C", "potential partners"], ["D", "challenges"]]], [39, "Which of the following can be inferred from the passage?", [["A", "The delay in marriage among young adults suggests that they are prioritizing personal development over traditional milestones like marriage."], ["B", "Modern couples find it increasingly difficult to balance their individual goals with the expectations of committed relationships."], ["C", "The rise of dating apps has caused a significant decrease in the desire for stable, long-term relationships among young adults."], ["D", "Despite changes in communication methods, young people no longer view emotional intimacy as an essential part of relationships."]]], [40, "Which of the following best summarises the passage?", [["A", "The rise of individualism in modern relationships has led to a decline in long-term commitments, with marriage becoming less relevant for young people."], ["B", "While the methods of forming relationships have evolved with technology, the underlying desires for personal satisfaction and emotional connection remain largely unchanged."], ["C", "Social media and dating apps have significantly transformed the way people form connections, leading to a diminished emphasis on emotional intimacy and stability."], ["D", "Although technology has changed the way people communicate, marriage remains an important institution, even if delayed by the pursuit of personal goals."]]]]}]}]};</script>
+
+<script src="../../inclass-room.js?v=10"></script>
+<script>(function () {
+  "use strict";
+  var D = window.DATA, TEACH = D.mode === "teaching";
+  var state = { p: 0, ans: {}, chk: {}, lock: {}, byId: {}, pres: {}, open: [], vocab: true, code: "", sname: "", saved: "", timer: null, loading: false };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function h(tag, a) {
+    var e = document.createElement(tag);
+    if (a) for (var k in a) { if (k === "cls") e.className = a[k]; else if (k === "html") e.innerHTML = a[k]; else if (k === "text") e.textContent = a[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function norm(s) { return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, " ").trim(); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
+
+  var ICON = {
+    tick: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    full: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>'
+  };
+  function ibtn(name, title, fn, cls) { return h("button", { cls: "ib " + (cls || ""), title: title, "aria-label": title, html: ICON[name], onclick: fn }); }
+
+  var QMAP = {}; // qnum -> {pi, item}
+  D.passages.forEach(function (P, pi) {
+    P.groups.forEach(function (g) {
+      if (g.kind === "multi") { for (var i = 0; i < g.n; i++) QMAP[g.firstq + i] = { pi: pi, g: g }; }
+      else g.items.forEach(function (it) { QMAP[it[0]] = { pi: pi, g: g, it: it }; });
+    });
+  });
+
+  /* ---------- answers ---------- */
+  function multiSel(g) { return state.ans["m" + g.firstq] || []; }
+  function qValue(n) {
+    var m = QMAP[n]; if (m.g.kind === "multi") { var s = multiSel(m.g).slice().sort(); return s[n - m.g.firstq] || ""; }
+    return state.ans[n] || "";
+  }
+  function isAnswered(n) { return qValue(n) !== ""; }
+  function locked(n) { return !!state.lock[QMAP[n].pi]; }
+  function correctOf(n) {
+    var m = QMAP[n]; if (!TEACH) return null;
+    if (m.g.kind === "multi") { var v = qValue(n); return v !== "" && m.g.answer.indexOf(v) > -1; }
+    var it = m.it, v2 = qValue(n);
+    if (m.g.kind === "fill") return it[2].some(function (a) { return norm(a) === norm(v2); });
+    return norm(it[m.g.kind === "mcq" ? 3 : 2]) === norm(v2);
+  }
+  function tileState(n) {
+    if (!TEACH) { var r = state.byId["q" + n]; if (r !== undefined) return r === true ? "ok" : "bad"; }
+    var m = QMAP[n];
+    if (TEACH) {
+      var key = m.g.kind === "multi" ? "g" + m.g.firstq : n;
+      if (state.chk[key]) return correctOf(n) ? "ok" : "bad";
+    }
+    return isAnswered(n) ? "on" : "";
+  }
+
+  /* ---------- passage ---------- */
+  function vocabHTML(text) {
+    var t = esc(text).replace(/&lt;(\/?)(b|i|u)&gt;/g, "<$1$2>");
+    if (!TEACH) return t;
+    (D.passages[state.p].vocab || []).forEach(function (v, i) {
+      var re = new RegExp("(" + esc(v[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+      t = t.replace(re, '<mark class="v" data-i="' + i + '">$1</mark>');
+    });
+    return t;
+  }
+  function renderPassage() {
+    var P = D.passages[state.p], box = $("#passage"); box.innerHTML = "";
+    if (P.nop) return;
+    box.appendChild(h("div", { cls: "ptag", text: P.label }));
+    if (P.title) box.appendChild(h("h2", { text: P.title }));
+    P.paras.forEach(function (pr, i) {
+      var L = pr[0], T = pr[1], name = null;
+      if (L === "q") { var sp = T.split("|"); T = sp[0]; name = sp[1]; }
+      var row = h("div", { cls: "para" + (L === "q" ? " quote" : "") + (L === "s" ? " src" : "") });
+      var tag = (L && L !== "q") ? L : (TEACH && !L ? String(i + 1) : "");
+      if (L !== "q" && L !== "s" && (L || TEACH)) row.appendChild(h("span", { cls: "pl" + (L ? "" : " pn"), text: tag }));
+      var body = h("div", { cls: "pt" }); body.innerHTML = vocabHTML(T); body.innerHTML = body.innerHTML.replace(/\((\d+)\) ______/g, '<span class="bl" data-b="$1">($1) ______</span>');
+      row.appendChild(body);
+      if (name) body.appendChild(h("div", { cls: "who", text: name }));
+      box.appendChild(row);
+    });
+    if (TEACH && state.vocab) box.classList.add("vh"); else box.classList.remove("vh");
+  }
+
+  /* ---------- questions ---------- */
+  function numTile(n) { return h("span", { cls: "qn", id: "q" + n, text: String(n) }); }
+  function expl(text, ok) { return h("div", { cls: "ex " + (ok ? "ok" : "bad") }, h("b", { text: ok ? "Correct. " : "Not quite. " }), h("span", { text: text })); }
+
+  function chips(it, opts, kind, rerender) {
+    var n = it[0], row = h("div", { cls: "chips" }), done = TEACH && state.chk[n], ans = kind === "para" ? it[2] : it[2];
+    opts.forEach(function (o) {
+      var val = typeof o === "string" ? o : o[0], lab = typeof o === "string" ? o : o[0] + "  " + o[1];
+      var b = h("button", { cls: "chip" + (kind === "tfng" ? " wide" : "") + (state.ans[n] === val ? " sel" : ""), text: kind === "tfng" || kind === "para" ? val : lab,
+        onclick: function () { if (locked(n)) return; state.ans[n] = val; if (TEACH) state.chk[n] = true; rerender(); updateTiles(); } });
+      if (done) { if (val === ans) b.classList.add("right"); else if (state.ans[n] === val) b.classList.add("wrong"); }
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function renderGroup(g) {
+    var w = h("section", { cls: "grp" });
+    var head = h("p", { cls: "gh" }, h("b", { text: g.title + ". " }), h("i", { text: g.lines[0] }));
+    w.appendChild(head);
+    for (var i = 1; i < g.lines.length; i++) w.appendChild(h("p", { cls: "gl", text: g.lines[i] }));
+    if (g.kind === "tfng") {
+      var lg = h("div", { cls: "legend" });
+      D.legend.forEach(function (l) { lg.appendChild(h("div", { cls: "lr" }, h("b", { text: l[0] }), h("i", { text: l[1] }))); });
+      w.appendChild(lg);
+    }
+    if (g.kind === "multi") return renderMulti(g, w);
+    if (g.kind === "head") return renderHead(g, w);
+    if (g.tbl || g.flow) return renderCells(g, w);
+    var itemsBox = h("div", { cls: "items" }); w.appendChild(itemsBox);
+    var gmax = 0; g.items.forEach(function (it) { if (Array.isArray(it[2])) it[2].forEach(function (o) { if (o[1].length > gmax) gmax = o[1].length; }); });
+    g.items.forEach(function (it) {
+      var slot = h("div", { cls: "qi" });
+      function draw() {
+        slot.innerHTML = "";
+        var n = it[0];
+        if (g.kind === "fill") {
+          var parts = it[1].split("{}"), line = h("div", { cls: "qt" }, numTile(n), h("span", { text: parts[0] }));
+          var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
+          inp.value = state.ans[n] || "";
+          if (!TEACH && locked(n)) inp.disabled = true;
+          inp.addEventListener("input", function () { state.ans[n] = inp.value; updateTiles(); });
+          if (TEACH) {
+            inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { state.chk[n] = true; draw(); updateTiles(); } });
+            if (state.chk[n]) inp.classList.add(correctOf(n) ? "right" : "wrong");
+          }
+          line.appendChild(inp); line.appendChild(h("span", { text: parts[1] || "" }));
+          if (TEACH) line.appendChild(ibtn("tick", "Check", function () { state.chk[n] = true; draw(); updateTiles(); }, "bare"));
+          slot.appendChild(line);
+          if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2][0] + ". " + it[3], correctOf(n)));
+        } else if (g.kind === "para") {
+          slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
+          slot.appendChild(chips(it, g.letters, "para", draw));
+          if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2] + ". " + it[3], correctOf(n)));
+        } else if (g.kind === "tfng") {
+          slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
+          slot.appendChild(chips(it, D.tfng, "tfng", draw));
+          if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2] + ". " + it[3], correctOf(n)));
+        } else if (g.kind === "mcq") {
+          slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { html: it[1] })));
+          var four = gmax <= 15, two = !four && gmax <= 26;
+          var col = h("div", { cls: "opts" + (four ? " four" : two ? " two" : "") });
+          it[2].forEach(function (o) {
+            var pick = function () { var sg = window.getSelection(); if (sg && !sg.isCollapsed && String(sg).trim()) return; if (locked(n)) return; state.ans[n] = o[0]; draw(); updateTiles(); };
+            var b = h("div", { cls: "opt" + (state.ans[n] === o[0] ? " sel" : ""), role: "radio", tabindex: "0", "aria-checked": state.ans[n] === o[0] ? "true" : "false",
+              onclick: pick, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } } },
+              h("b", { text: o[0] }), h("span", { text: o[1] }));
+            if (TEACH && state.chk[n]) { if (o[0] === it[3]) b.classList.add("right"); else if (state.ans[n] === o[0]) b.classList.add("wrong"); }
+            col.appendChild(b);
+          });
+          slot.appendChild(col);
+          if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[3] + ". " + it[4], correctOf(n)));
+        }
+      }
+      draw(); itemsBox.appendChild(slot);
+    });
+    return w;
+  }
+
+  function renderMulti(g, w) {
+    var slot = h("div", { cls: "qi" });
+    function draw() {
+      slot.innerHTML = "";
+      var sel = multiSel(g), key = "g" + g.firstq, done = TEACH && state.chk[key];
+      var nums = []; for (var i = 0; i < g.n; i++) nums.push(g.firstq + i);
+      var bar = h("div", { cls: "qt" }, h("span", { cls: "qn wide", id: "q" + g.firstq, text: nums[0] + "–" + nums[nums.length - 1] }),
+        h("span", { cls: "muted", text: "Selected " + sel.length + " of " + g.n }));
+      if (TEACH) bar.appendChild(ibtn("tick", "Check", function () { state.chk[key] = true; draw(); updateTiles(); }, "bare"));
+      slot.appendChild(bar);
+      var col = h("div", { cls: "opts" });
+      g.options.forEach(function (o) {
+        var on = sel.indexOf(o[0]) > -1;
+        var b = h("button", { cls: "opt" + (on ? " sel" : ""), onclick: function () {
+          if (locked(g.firstq)) return;
+          var s = multiSel(g).slice(), k = s.indexOf(o[0]);
+          if (k > -1) s.splice(k, 1); else if (s.length < g.n) s.push(o[0]); else return;
+          state.ans["m" + g.firstq] = s; if (TEACH) delete state.chk[key]; draw(); updateTiles(); } },
+          h("b", { text: o[0] }), h("span", { text: o[1] }));
+        if (done) { var isR = g.answer.indexOf(o[0]) > -1; if (isR) b.classList.add("right"); else if (on) b.classList.add("wrong"); }
+        col.appendChild(b);
+        if (done && (isR || on)) col.appendChild(h("div", { cls: "ex " + (isR ? "ok" : "bad") }, h("span", { text: g.expl[o[0]] || "" })));
+        var isR;
+      });
+      slot.appendChild(col);
+      if (done) {
+        var okc = sel.filter(function (x) { return g.answer.indexOf(x) > -1; }).length;
+        slot.appendChild(h("div", { cls: "ex " + (okc === g.n ? "ok" : "bad") }, h("b", { text: okc + " of " + g.n + " correct. " }), h("span", { text: "Answers: " + g.answer.join(", ") + " (any order)." })));
+      }
+    }
+    draw(); w.appendChild(slot); return w;
+  }
+
+  function renderQuestions() {
+    var P = D.passages[state.p], box = $("#qs"), top = box.scrollTop; box.innerHTML = "";
+    box.appendChild(h("div", { cls: "ptag", text: "Questions " + P.range[0] + "–" + P.range[1] }));
+    P.groups.forEach(function (g) { box.appendChild(renderGroup(g)); });
+    if (!TEACH) {
+      var bar = h("div", { cls: "sbar" });
+      if (isSubmitted()) bar.appendChild(h("span", { cls: "sdone", text: "Test submitted" + (state.res ? "  " + state.res.score + "/" + state.res.total : "") }));
+      else {
+        bar.appendChild(h("button", { cls: "pill ghost", text: "Save progress", onclick: function () { saveNow(false).then(function () { setSave("Saved"); }); } }));
+        bar.appendChild(h("button", { cls: "pill", text: "Submit test", onclick: submit }));
+      }
+      if (state.sbarEl && state.sbarEl.parentNode) state.sbarEl.parentNode.removeChild(state.sbarEl); state.sbarEl = bar; var ft0 = $("#tiles"); if (ft0) ft0.appendChild(bar);
+    }
+    box.scrollTop = top; popDecorate(box);
+  }
+
+  /* ---------- chrome ---------- */
+  function updateTiles() {
+    scheduleSave();
+    var foot = $("#tiles"); foot.innerHTML = "";
+    if (state.sbarEl) foot.appendChild(state.sbarEl);
+    D.passages.forEach(function (P, pi) {
+      var grp = h("div", { cls: "tg" + (pi === state.p ? " cur" : "") }); grp.style.flexGrow = String(P.range[1] - P.range[0] + 1);
+      for (var n = P.range[0]; n <= P.range[1]; n++) (function (n) {
+        grp.appendChild(h("button", { cls: "tile " + tileState(n), text: String(n), title: "Question " + n, onclick: function () { go(n); } }));
+      })(n);
+      foot.appendChild(grp);
+    });
+    fitNotes();
+  }
+  var POP = { n: 0 };
+  function isMob() { return window.innerWidth <= 700; }
+  function closePop() { if (!POP.n) return; POP.n = 0; popDecorate($("#qs")); }
+  function popDecorate(box) {
+    if (!box) return; var m = POP.n && QMAP[POP.n]; if (m && m.pi !== state.p) { POP.n = 0; m = null; }
+    var on = !!(m && isMob() && $("#main").getAttribute("data-v") === "p");
+    box.classList.toggle("single", on); $("#main").classList.toggle("popon", on);
+    box.querySelectorAll(".qi").forEach(function (q) { q.classList.toggle("pn", on && !!q.querySelector("#q" + POP.n)); });
+    box.querySelectorAll(".grp").forEach(function (g) { g.style.display = on && !g.querySelector(".pn") ? "none" : ""; });
+    var old = box.querySelector(".popbar"); if (old) old.parentNode.removeChild(old);
+    if (!on) { [].forEach.call(document.querySelectorAll("#passage .bl.cur"), function (e) { e.classList.remove("cur"); }); return; }
+    var P = D.passages[state.p], n = POP.n;
+    function step(d) { POP.open = false; var lo = D.passages[0].range[0], hi = D.passages[D.passages.length - 1].range[1], k = n + d; while (k >= lo && k <= hi && !(QMAP[k] && QMAP[k].g.kind === "mcq" && (!D.passages[QMAP[k].pi].nop || QMAP[k].g.step === "order"))) k += d; if (k >= lo && k <= hi) { POP.n = k; if (QMAP[k].pi !== state.p) { state.p = QMAP[k].pi; paint(); } else renderQuestions(); } }
+    var bar = h("div", { cls: "popbar" },
+      h("button", { cls: "x", text: "✕", "aria-label": "Close", onclick: closePop }),
+      h("button", { text: "‹", "aria-label": "Previous question", onclick: function () { step(-1); } }),
+      h("span", { text: "Question " + n }),
+      h("button", { text: "›", "aria-label": "Next question", onclick: function () { step(1); } }),);
+    box.insertBefore(bar, box.firstChild); box.scrollTop = 0;
+    setTimeout(focusBlank, 0);
+  }
+  function focusBlank() {
+    var ps = $("#passage"), qs = $("#qs"); if (!ps || !qs || !POP.n) return;
+    [].forEach.call(ps.querySelectorAll(".bl"), function (e) { e.classList.toggle("cur", e.getAttribute("data-b") === String(POP.n)); });
+    var e = ps.querySelector('.bl[data-b="' + POP.n + '"]'); if (!e) return;
+    var pr = ps.getBoundingClientRect(), er = e.getBoundingClientRect(), vis = Math.min(qs.getBoundingClientRect().top, pr.bottom) - pr.top;
+    ps.scrollTop += (er.top - pr.top) - Math.max(24, (vis - er.height) / 2);
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#passage .bl"); if (!b || !isMob()) return; var n = parseInt(b.getAttribute("data-b"), 10); if (QMAP[n]) go(n); });
+  function setView(v) { if (v === "q") closePop(); $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
+  function go(n) {
+    var m = QMAP[n];
+    if (isMob() && !D.passages[m.pi].nop && m.g.kind === "mcq") { if (POP.n === n && $("#qs").classList.contains("single") && !(typeof ordMode === "function" && ordMode())) { closePop(); return; } if (m.pi !== state.p) { state.p = m.pi; paint(); } setView("p"); POP.n = n; renderQuestions(); return; }
+    setView("q");
+    if (m.pi !== state.p) { state.p = m.pi; paint(); }
+    var id = m.g.kind === "multi" ? m.g.firstq : n, e = document.getElementById("q" + id);
+    if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function paint() {
+    document.querySelectorAll(".tab").forEach(function (t, i) { t.classList.toggle("on", i === state.p); });
+    var P0 = D.passages[state.p]; $("#main").classList.toggle("nop", !!P0.nop); document.body.classList.toggle("nopass", !!P0.nop);
+    var lk = false; document.body.classList.toggle("np-lock", lk); if (lk && state.npEl && state.npEl.hasAttribute("hidden")) toggleNotes();
+    renderPassage(); renderQuestions(); updateTiles(); $("#passage").scrollTop = 0; $("#qs").scrollTop = 0; if (state.npEl) renderNotes();
+  }
+  function modal(title, body, btns) {
+    var ov = h("div", { cls: "ov" }), card = h("div", { cls: "card" }, h("h3", { text: title }));
+    if (typeof body === "string") card.appendChild(h("p", { text: body })); else if (body) card.appendChild(body);
+    var row = h("div", { cls: "brow" });
+    btns.forEach(function (b) { row.appendChild(h("button", { cls: "pill" + (b.ghost ? " ghost" : ""), text: b.t, onclick: function () { if (!b.keep) ov.remove(); if (b.f) b.f(); } })); });
+    card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); return ov;
+  }
+  function fontStep(d) {
+    var cur = parseFloat(store("fs") || (window.innerWidth <= 700 ? "16" : "18")); cur = Math.max(14, Math.min(30, cur + d)); store("fs", String(cur));
+    document.documentElement.style.setProperty("--fs", cur + "px");
+  }
+
+  /* ---------- practice: login + submit ---------- */
+  function rpcNet(fn, body, keep) {
+    return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  function errText(e) {
+    var m = String(e && e.message || e);
+    if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
+    if (m.indexOf("assignment_not_found") > -1) return "This test has not been assigned to your class.";
+    return "Could not reach the server. Check your internet connection and try again.";
+  }
+  function login() {
+    var inp = h("input", { cls: "gap big", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Student code", "aria-label": "Student code" });
+    var hc = "";
+    try { hc = (new URLSearchParams(location.search).get("s") || decodeURIComponent((location.hash || "").slice(1))).trim(); } catch (e) { }
+    inp.value = hc || store("sc") || "";
+    var msg = h("p", { cls: "err", text: "" });
+    var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Enter your student code to start the test." }), inp, msg,
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Start", onclick: go1 }))));
+    function go1() {
+      var c = inp.value.trim(); if (!c) { msg.textContent = "Please enter your code."; return; }
+      msg.textContent = "Checking...";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
+        state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
+          loadProgress(pg); $("#who").textContent = state.sname; ov.remove();
+        });
+      }).catch(function (e) { msg.textContent = errText(e); });
+    }
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+    if (hc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } go1(); }
+  }
+  function pr(pi) { return D.passages[pi].range; }
+  function allQ() { var a = []; D.passages.forEach(function (P) { for (var n = P.range[0]; n <= P.range[1]; n++) a.push(n); }); return a; }
+  function isSubmitted() { return !!state.res; }
+  function lockAll() { D.passages.forEach(function (P, i) { state.lock[i] = true; }); }
+  function loadProgress(pg) {
+    state.loading = true;
+    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {};
+    state.lock = {}; state.byId = {}; state.pres = {}; state.res = null;
+    var x = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; });
+    if (x && !state.open.length) {
+      state.res = x.latest; lockAll();
+      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
+    }
+    state.p = 0; state.saved = JSON.stringify(draftBody()); state.loading = false;
+    paint(); tabMarks(); setSave(""); renderNotes();
+  }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {} }; }
+  function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
+  function scheduleSave() {
+    if (TEACH || !state.code || state.loading) return;
+    var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
+    setSave("Saving..."); clearTimeout(state.timer); state.timer = setTimeout(function () { saveNow(false); }, 1200);
+  }
+  function saveNow(keep) {
+    if (TEACH || !state.code) return Promise.resolve();
+    clearTimeout(state.timer);
+    var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
+    return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
+      .then(function () { state.saved = cur; setSave("Saved"); })
+      .catch(function () { setSave("Not saved"); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
+  window.addEventListener("pagehide", function () { saveNow(true); });
+  function tabMarks() {
+    document.querySelectorAll(".tab").forEach(function (t, i) {
+      var P = D.passages[i], c = 0, tot = P.range[1] - P.range[0] + 1;
+      if (isSubmitted()) for (var n = P.range[0]; n <= P.range[1]; n++) if (state.byId["q" + n] === true) c++;
+      var sc = isSubmitted() ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
+    });
+  }
+  function partAnswers() { var a = {}; allQ().forEach(function (n) { a["q" + n] = qValue(n); }); return a; }
+  function submit() {
+    if (isSubmitted()) return;
+    var un = 0; allQ().forEach(function (n) { if (!isAnswered(n)) un++; });
+    modal("Submit the test?", un ? un + " question" + (un > 1 ? "s are" : " is") + " still unanswered. You cannot change your answers after submitting." : "You cannot change your answers after submitting.",
+      [{ t: "Keep working", ghost: true }, { t: "Submit", f: doSubmit }]);
+  }
+  function doSubmit() {
+    var wait = modal("Submitting...", "Please wait.", []);
+    rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: partAnswers() })
+      .then(function (j) {
+        wait.remove(); lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
+        state.open = [];
+        saveNow(false); paint(); tabMarks(); showResult(j);
+      }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
+  }
+  function showResult(j) {
+    var body = h("div", null,
+      h("p", { cls: "score", text: j.score + " / " + j.total }),
+      h("p", { text: j.counts_for_score ? "This is your first attempt, so this score counts." : "This is a retake. Only your first attempt counts for your score." }),
+      j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
+      h("p", { cls: "muted", text: "Green tiles are correct, red tiles are wrong. Correct answers are not shown." }));
+    modal("Test result", body, [{ t: "Review", ghost: true }, { t: "Try again", ghost: true, f: retakeNow }]);
+  }
+  function retakeNow() {
+    allQ().forEach(function (n) { delete state.ans[n]; delete state.byId["q" + n]; });
+    state.lock = {}; state.res = null; state.open = [0];
+    state.p = 0; saveNow(false); paint(); tabMarks();
+  }
+  function retakeAll() {
+    if (!isSubmitted()) { modal("Nothing to retake yet", "Submit the test first.", [{ t: "OK" }]); return; }
+    modal("Retake the whole test?", "All your answers will be cleared. Only your first attempt counts for your score; retakes do not count.",
+      [{ t: "Cancel", ghost: true }, { t: "Retake", f: retakeNow }]);
+  }
+  /* ---------- teaching ---------- */
+  function reset() { modal("Start again?", "All your answers on this page will be cleared.", [{ t: "Cancel", ghost: true }, { t: "Clear all", f: function () { state.ans = {}; state.chk = {}; paint(); } }]); }
+  var tip;
+  function setupVocab() {
+    tip = h("div", { cls: "tip" }); document.body.appendChild(tip);
+    var box = $("#passage");
+    function show(m) {
+      var v = D.passages[state.p].vocab[+m.dataset.i]; tip.innerHTML = "<b>" + esc(v[0]) + "</b> " + esc(v[1]);
+      var r = m.getBoundingClientRect(); tip.style.display = "block";
+      tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left)) + "px"; tip.style.top = (r.bottom + 6) + "px";
+    }
+    box.addEventListener("mouseover", function (e) { if (e.target.classList && e.target.classList.contains("v") && state.vocab) show(e.target); });
+    box.addEventListener("mouseout", function (e) { if (e.target.classList && e.target.classList.contains("v")) tip.style.display = "none"; });
+  }
+
+  /* ---------- splitter ---------- */
+  function setupSplit() {
+    var sp = $("#split"), main = $("#main"), drag = false;
+    sp.addEventListener("pointerdown", function (e) { drag = true; sp.setPointerCapture(e.pointerId); });
+    sp.addEventListener("pointermove", function (e) {
+      if (!drag) return; var r = main.getBoundingClientRect(), p = ((e.clientX - r.left) / r.width) * 100;
+      main.style.setProperty("--lw", Math.max(25, Math.min(75, p)) + "%");
+    });
+    sp.addEventListener("pointerup", function () { drag = false; });
+  }
+
+  /* ---------- gap input, table, flowchart ---------- */
+  function gapInput(n) {
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
+    inp.value = state.ans[n] || ""; if (locked(n)) inp.disabled = true;
+    inp.addEventListener("input", function () { state.ans[n] = inp.value; updateTiles(); });
+    return inp;
+  }
+  function cellNodes(str) {
+    var out = [], re = /\{(\d+)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push(document.createTextNode(str.slice(last, m.index)));
+      var n = +m[1]; out.push(h("span", { cls: "qcell" }, numTile(n), gapInput(n))); last = re.lastIndex;
+    }
+    if (last < str.length) out.push(document.createTextNode(str.slice(last)));
+    return out;
+  }
+  function renderCells(g, w) {
+    if (g.tbl) {
+      var t = h("table", { cls: "tbl" }), hr = h("tr");
+      g.tbl.head.forEach(function (c) { hr.appendChild(h("th", { text: c })); }); t.appendChild(hr);
+      g.tbl.rows.forEach(function (r) {
+        var tr = h("tr");
+        r.forEach(function (c, i) { var td = h(i === 0 ? "th" : "td"); if (i === 0) td.textContent = c; else cellNodes(c).forEach(function (x) { td.appendChild(x); }); tr.appendChild(td); });
+        t.appendChild(tr);
+      });
+      w.appendChild(t);
+    }
+    if (g.flow) {
+      w.appendChild(h("div", { cls: "ftit", text: g.flow.title }));
+      var f = h("div", { cls: "flow" });
+      g.flow.boxes.forEach(function (b, i) {
+        if (i) f.appendChild(h("div", { cls: "farr", text: "↓" }));
+        var bx = h("div", { cls: "fbox" }); cellNodes(b).forEach(function (x) { bx.appendChild(x); }); f.appendChild(bx);
+      });
+      w.appendChild(f);
+    }
+    return w;
+  }
+
+  /* ---------- matching headings: one shared bank, drag or tap ---------- */
+  function renderHead(g, w) {
+    var box = h("div", { cls: "qi" }), pick = null, lockedAll = locked(g.items[0][0]);
+    function place(n, val) {
+      if (lockedAll || !val) return;
+      g.items.forEach(function (it) { if (state.ans[it[0]] === val) delete state.ans[it[0]]; });
+      state.ans[n] = val; pick = null; draw(); updateTiles();
+    }
+    function draw() {
+      box.innerHTML = "";
+      var used = {}; g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
+      var lg = h("div", { cls: "legend" }, h("b", { text: "List of headings" }));
+      var bank = h("div", { cls: "bank" });
+      g.bank.forEach(function (b) {
+        var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
+        c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", b[0]); });
+        c.addEventListener("click", function () { if (lockedAll) return; pick = pick === b[0] ? null : b[0]; draw(); });
+        bank.appendChild(c);
+      });
+      lg.appendChild(bank); box.appendChild(lg);
+      if (g.example) box.appendChild(h("div", { cls: "hex", text: "Example:  " + g.example[0] + "    Answer: " + g.example[1] }));
+      g.items.forEach(function (it) {
+        var n = it[0], v = state.ans[n], row = h("div", { cls: "hrow" });
+        var slot = h("div", { cls: "hslot" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Heading for " + it[1] });
+        if (v) {
+          var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
+          slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
+          if (!lockedAll) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; draw(); updateTiles(); } }));
+        } else slot.appendChild(h("span", { cls: "muted", text: "Drop a heading here" }));
+        slot.addEventListener("dragover", function (e) { e.preventDefault(); slot.classList.add("over"); });
+        slot.addEventListener("dragleave", function () { slot.classList.remove("over"); });
+        slot.addEventListener("drop", function (e) { e.preventDefault(); slot.classList.remove("over"); place(n, e.dataTransfer.getData("text/plain")); });
+        slot.addEventListener("click", function () { if (pick) place(n, pick); });
+        row.appendChild(numTile(n)); row.appendChild(h("span", { cls: "hl", text: it[1] })); row.appendChild(slot); box.appendChild(row);
+      });
+    }
+    draw(); w.appendChild(box); return w;
+  }
+
+  /* ---------- local grading (only for the file that still has the key + code 0000) ---------- */
+  var KEYEL = document.getElementById("gb-key"), KEY = null;
+  try { KEY = KEYEL ? JSON.parse(KEYEL.textContent) : null; } catch (e) { KEY = null; }
+  function keyOk(k, v) {
+    var a = (k && typeof k === "object" && !Array.isArray(k)) ? (k.a !== undefined ? k.a : k.answer) : k; v = norm(v); if (v === "") return false;
+    return (Array.isArray(a) ? a : [a]).some(function (x) { return norm(x) === v; });
+  }
+  var LOCAL = {
+    student_assignment: function () { return { student_name: "Teacher" }; },
+    get_progress: function () { return { answers: state.ld || {}, parts: state.lp || [] }; },
+    save_draft: function (b) { state.ld = b.p_answers; return {}; },
+    submit_assignment_part: function (b) {
+      var items = [], sc = 0;
+      allQ().forEach(function (n) { var ok = keyOk(KEY["q" + n], (b.p_answers || {})["q" + n]); if (ok) sc++; items.push({ id: "q" + n, correct: ok }); });
+      var res = { score: sc, total: items.length, is_late: false, counts_for_score: true, items: items };
+      state.lp = [{ part: 1, latest: res }];
+      return res;
+    }
+  };
+  function rpc(fn, body, keep) {
+    if (KEY && String(body && body.p_student_code || "").trim() === "0000" && LOCAL[fn]) return Promise.resolve(LOCAL[fn](body));
+    return rpcNet(fn, body, keep);
+  }
+
+  /* ---------- student's notes + vocabulary notebook ---------- */
+  ICON.note = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/></svg>';
+
+  var STEPTXT = {
+    choose: ["Chọn từ hoặc cụm từ", ["Đọc cả câu, xác định chỗ trống cần loại từ nào: noun, verb, preposition, mệnh đề...", "Nhìn các từ trước và sau chỗ trống: mạo từ, giới từ, chủ ngữ, thì của câu.", "Loại các options sai ngữ pháp hoặc sai nghĩa.", "Đọc lại cả câu với đáp án đã chọn."]],
+    error: ["Tìm lỗi sai", ["Đọc cả câu một lần để hiểu nghĩa.", "Kiểm tra từng phần gạch chân: thì, hòa hợp chủ vị, giới từ, từ loại, đại từ.", "Chọn phần duy nhất sai. Các phần còn lại phải đúng."]],
+    restate: ["Câu đồng nghĩa", ["Xác định cấu trúc và thì của câu gốc: điều kiện, tường thuật, so sánh, bị động...", "Loại các options đổi nghĩa hoặc sai ngữ pháp.", "Với các options còn lại, đối chiếu nghĩa với câu gốc."]],
+    cloze: ["Điền từ vào bài đọc", ["Đọc cả đoạn để nắm ngữ cảnh, không chỉ đọc câu có chỗ trống.", "Xác định loại từ hoặc cấu trúc cần điền: danh từ, động từ, giới từ, mệnh đề...", "Loại các đáp án sai ngữ pháp hoặc sai nghĩa, rồi đọc lại cả câu với đáp án đã chọn."]],
+    order: ["Sắp xếp câu", ["Tìm câu mở đầu: lời chào, câu giới thiệu chủ đề hoặc câu nêu bối cảnh.", "Tìm các cặp liên kết: this, these, however, for example, đại từ, từ nối.", "Đọc lại cả thứ tự đã chọn xem có mạch lạc không."]],
+    read: ["Reading questions", ["Đọc câu hỏi, gạch chân keywords và số đoạn được hỏi.", "Đọc đoạn tương ứng, khoanh câu liên quan.", "Loại các options sai hoặc không được nhắc đến.", "Câu hỏi từ vựng hoặc đại từ: đọc cả câu chứa từ đó."]]
+  };
+  function stepCards(pi) {
+    var P = D.passages[pi], seen = {}, out = [];
+    P.groups.forEach(function (g) {
+      var k = g.step; if (!STEPTXT[k] || seen[k]) return; seen[k] = 1;
+      out.push({ n: STEPTXT[k][0], c: STEPTXT[k][1].map(function (t, i) { return (i + 1) + ". " + t; }) });
+    });
+    return out;
+  }
+
+  /* step cards: horizontal swipe strip between My words and the notes box */
+  function stripEl(cards) {
+    var wrap = h("div", { cls: "stp" }), tk = h("div", { cls: "stk" }), dots = h("div", { cls: "std" }), cur = 0;
+    cards.forEach(function (c, i) {
+      var body = h("ul", { cls: "stb" }); c.c.forEach(function (ln) { body.appendChild(h("li", { text: ln.replace(/^\d+\.\s*/, "") })); });
+      tk.appendChild(h("div", { cls: "stc" }, h("div", { cls: "stn", text: "Step " + (i + 1) + ": " + c.n }), body));
+      dots.appendChild(h("span", { cls: "sdot" + (i === 0 ? " on" : "") }));
+    });
+    function go(d) { var w = tk.clientWidth; tk.scrollTo({ left: Math.max(0, Math.min(cards.length - 1, cur + d)) * w, behavior: "smooth" }); }
+    var prev = h("button", { cls: "sta", text: "‹", "aria-label": "Previous step", onclick: function () { go(-1); } }), next = h("button", { cls: "sta", text: "›", "aria-label": "Next step", onclick: function () { go(1); } });
+    tk.addEventListener("scroll", function () {
+      var w = tk.clientWidth || 1; cur = Math.round(tk.scrollLeft / w);
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === cur); });
+      prev.disabled = cur === 0; next.disabled = cur === cards.length - 1;
+    });
+    prev.disabled = true; if (cards.length < 2) next.disabled = true;
+    wrap.appendChild(tk); wrap.appendChild(h("div", { cls: "stf" }, prev, dots, next));
+    function fit() { var m = 0; [].forEach.call(tk.children, function (c) { c.style.height = "auto"; m = Math.max(m, c.offsetHeight); }); if (m) { [].forEach.call(tk.children, function (c) { c.style.height = m + "px"; }); tk.style.height = m + "px"; } }
+    wrap.fit = fit; setTimeout(fit, 0); setTimeout(fit, 200); window.addEventListener("resize", fit);
+    return wrap;
+  }
+  var FILEKEY = "ac12/w14/ac12-tn-14-practice.html";
+  state.vc = {}; state.nb = null;
+  function fitNotes() {
+    var p = state.npEl, hd = $("#hd"), ft = $("#tiles"); if (!p) return;
+    p.style.top = (hd ? hd.offsetHeight : 56) + "px"; p.style.bottom = (ft ? ft.offsetHeight : 52) + "px";
+  }
+  function toggleNotes() {
+    var p = state.npEl; if (!p) return;
+    var open = p.hasAttribute("hidden");
+    if (!open && document.body.classList.contains("np-lock")) return;
+    if (open) { p.removeAttribute("hidden"); fitNotes(); renderNotes(); } else p.setAttribute("hidden", "hidden");
+    document.body.classList.toggle("np-open", open); state.npTab.hidden = open;
+  }
+  function tokensOf(text) {
+    var t = String(text || ""), ws = t.match(/[A-Za-z][A-Za-z'-]{2,}/g) || [];
+    if (ws.length && /[A-Za-z'-]$/.test(t)) ws.pop();
+    var seen = {}, out = []; ws.forEach(function (w) { w = w.toLowerCase(); if (!seen[w]) { seen[w] = 1; out.push(w); } }); return out;
+  }
+  function tchr() { return !state.code || state.code === "0000"; }
+  function lookup(w, count) {
+    if (tchr()) {
+      /* giáo viên (In-class): tra thẳng kho từ chung */
+      if (typeof IC === "undefined" || !IC.code) return Promise.resolve([]);
+      return rpcNet("teacher_vocab_lookup", { p_teacher_code: IC.code, p_word: w }).then(function (r) {
+        state.vc[w] = (r || []).map(function (e) { e.in_notebook = true; return e; }); return state.vc[w];
+      }).catch(function () { return []; });
+    }
+    if (!count && Object.prototype.hasOwnProperty.call(state.vc, w)) return Promise.resolve(state.vc[w]);
+    return rpc("student_vocab_lookup", { p_student_code: state.code, p_word: w, p_count: !!count }).then(function (r) { state.vc[w] = r || []; return state.vc[w]; }).catch(function () { return []; });
+  }
+  /* ---------- demo v2: floating word card ---------- */
+  var bl = h("button", { text: "Look up" }), bh = h("button", { text: "Highlight" }), bc = h("button", { text: "Clear" });
+  var selb = h("div", { id: "selb", hidden: "hidden" }, bl, bh, bc); document.body.appendChild(selb);
+  var selWord = "", selRect = null, selHl = null;
+  function hideSel() { selb.setAttribute("hidden", "hidden"); selWord = ""; selHl = null; }
+  /* highlights: state.hl[passage][paragraph] = [[start,end],...] (character offsets in the paragraph) */
+  state.hl = {};
+  function hlOf(p) { return state.hl[p] || (state.hl[p] = {}); }
+  function applyHl() {
+    var H = state.hl[state.p] || {}, P = D.passages[state.p];
+    [].forEach.call(document.querySelectorAll("#passage .pt"), function (pt, i) {
+      var list = (H[i] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+      var ul = (P.paras && P.paras[i] && P.paras[i][2]) || [];
+      if (!list.length && !ul.length) return;
+      var t = pt.textContent, cuts = [0, t.length];
+      list.concat(ul).forEach(function (r) { cuts.push(r[0], r[1]); });
+      cuts = cuts.filter(function (x, k, a) { return x >= 0 && x <= t.length && a.indexOf(x) === k; }).sort(function (a, b) { return a - b; });
+      var html = "";
+      for (var k = 0; k < cuts.length - 1; k++) {
+        var s = cuts[k], e = cuts[k + 1], seg = esc(t.slice(s, e));
+        if (ul.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<u>" + seg + "</u>";
+        if (list.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = '<mark class="hl">' + seg + "</mark>";
+        html += seg;
+      }
+      pt.innerHTML = html;
+    });
+  }
+  var renderPassage0 = renderPassage;
+  renderPassage = function () { renderPassage0(); applyHl(); applySelm(); };
+  /* vùng chọn của thiết bị kia (đồng bộ qua room): chỉ là mark màu xanh nhạt, không tạo vùng chọn của trình duyệt nên không bật menu iOS */
+  state.selm = null;
+  (function () { var st = document.createElement("style"); st.textContent = "mark.selm{background:#bcd4ff;color:inherit;border-radius:3px}"; document.head.appendChild(st); })();
+  function selNodes(x) {
+    var nodes = [], n;
+    if (x.q) return qWalk();
+    var pt = document.querySelectorAll("#passage .pt")[x.i]; if (!pt) return nodes;
+    var w = document.createTreeWalker(pt, NodeFilter.SHOW_TEXT, null); while ((n = w.nextNode())) nodes.push(n); return nodes;
+  }
+  function markSel(x) {
+    var spans = [], pos = 0, i;
+    selNodes(x).forEach(function (t) { spans.push([t, pos, pos + t.length]); pos += t.length; });
+    for (i = spans.length - 1; i >= 0; i--) {
+      var sp = spans[i], a = Math.max(x.s, sp[1]), b = Math.min(x.e, sp[2]); if (a >= b) continue;
+      var rg = document.createRange(); rg.setStart(sp[0], a - sp[1]); rg.setEnd(sp[0], b - sp[1]);
+      var mk = document.createElement("mark"); mk.className = "selm"; try { rg.surroundContents(mk); } catch (e) { }
+    }
+  }
+  /* vị trí trên màn hình của một vùng (để đặt thẻ tra từ cạnh đúng chữ) */
+  function rectOf(x) {
+    var pos = 0, out = null;
+    selNodes(x).forEach(function (t) {
+      var a = Math.max(x.s, pos), b = Math.min(x.e, pos + t.length); pos += t.length; if (out || a >= b) return;
+      var rg = document.createRange(); rg.setStart(t, a - (pos - t.length)); rg.setEnd(t, b - (pos - t.length));
+      var r = rg.getBoundingClientRect(); if (r && (r.width || r.height)) out = { left: r.left, top: r.top, bottom: r.bottom };
+    });
+    return out;
+  }
+  state.hs = null;
+  function applySelm() {
+    [].forEach.call(document.querySelectorAll("mark.selm"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    [state.selm].forEach(function (x) { if (x) markSel(x); });
+  }
+  var applyQHl0 = applyQHl; applyQHl = function () { applyQHl0(); applySelm(); };
+  function ptOf(n) { var e = n && (n.nodeType === 1 ? n : n.parentNode); return e && e.closest ? e.closest(".pt") : null; }
+  function offIn(pt, node, off) { var r = document.createRange(); r.selectNodeContents(pt); r.setEnd(node, off); return r.toString().length; }
+  function selInfo() {
+    var s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
+    var rg = s.getRangeAt(0), a = ptOf(rg.startContainer), b = ptOf(rg.endContainer); if (!a || a !== b) return null;
+    var idx = [].indexOf.call(document.querySelectorAll("#passage .pt"), a); if (idx < 0) return null;
+    var st = offIn(a, rg.startContainer, rg.startOffset), en = offIn(a, rg.endContainer, rg.endOffset); if (en <= st) return null;
+    return { i: idx, s: st, e: en };
+  }
+  /* highlights in the question pane: state.hl["q"+passage] = [[start,end],...] over the pane's text */
+  function qWalk() {
+    var qs = document.getElementById("qs"), out = [], n; if (!qs) return out;
+    var w = document.createTreeWalker(qs, NodeFilter.SHOW_TEXT, { acceptNode: function (x) { var p = x.parentNode; return (p && p.closest && p.closest(".icx,.icc,.ib,script,style,textarea")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    while ((n = w.nextNode())) out.push(n); return out;
+  }
+  function qOff(nodes, c, o) {
+    var pos = 0, i, x;
+    if (c.nodeType === 3) { for (i = 0; i < nodes.length; i++) { if (nodes[i] === c) return pos + o; pos += nodes[i].length; } return -1; }
+    var t = c.childNodes[o];
+    for (i = 0; i < nodes.length; i++) {
+      x = nodes[i];
+      if (t ? (t === x || t.contains(x) || (t.compareDocumentPosition(x) & 4)) : ((c.compareDocumentPosition(x) & 4) && !c.contains(x))) return pos;
+      pos += x.length;
+    }
+    return pos;
+  }
+  function qSelInfo() {
+    var s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
+    var rg = s.getRangeAt(0), qs = document.getElementById("qs"); if (!qs || !qs.contains(rg.commonAncestorContainer)) return null;
+    var nodes = qWalk(), a = qOff(nodes, rg.startContainer, rg.startOffset), b = qOff(nodes, rg.endContainer, rg.endOffset);
+    if (a < 0 || b <= a) return null; return { q: 1, s: a, e: b };
+  }
+  function applyQHl() {
+    var qs = document.getElementById("qs"); if (!qs) return;
+    [].forEach.call(qs.querySelectorAll("mark.qhl"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    var L = (state.hl["q" + state.p] || []).slice().sort(function (a, b) { return b[0] - a[0]; }); if (!L.length) return;
+    var spans = [], pos = 0; qWalk().forEach(function (n) { spans.push([n, pos, pos + n.length]); pos += n.length; });
+    L.forEach(function (r) {
+      for (var i = spans.length - 1; i >= 0; i--) {
+        var sp = spans[i], a = Math.max(r[0], sp[1]), b = Math.min(r[1], sp[2]); if (a >= b) continue;
+        var rg = document.createRange(); rg.setStart(sp[0], a - sp[1]); rg.setEnd(sp[0], b - sp[1]);
+        var mk = document.createElement("mark"); mk.className = "hl qhl"; try { rg.surroundContents(mk); } catch (e) { }
+      }
+    });
+  }
+  function overlaps(inf) { return (inf.q ? (state.hl["q" + state.p] || []) : (hlOf(state.p)[inf.i] || [])).some(function (r) { return r[0] < inf.e && r[1] > inf.s; }); }
+  state.hlUndo = [];
+  ICON.undo = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+  function undoBtn() { var b = document.querySelector('button[title="Undo highlight"]'); if (b) b.classList.toggle("off", !state.hlUndo.length); }
+  function undoHl() { if (!state.hlUndo.length) return; state.hl = JSON.parse(state.hlUndo.pop()); renderPassage(); icDecorate(); scheduleSave(); undoBtn(); }
+  document.addEventListener("keydown", function (e) { var a = document.activeElement; if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !(a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT"))) { e.preventDefault(); undoHl(); } });
+  function setHl(inf, add) {
+    if (!inf.nu) { state.hlUndo.push(JSON.stringify(state.hl)); if (state.hlUndo.length > 50) state.hlUndo.shift(); setTimeout(undoBtn, 0); }
+    var H = hlOf(state.p), L = (inf.q ? (state.hl["q" + state.p] || []) : (H[inf.i] || [])).slice(), out = [];
+    if (add) { L.push([inf.s, inf.e]); L.sort(function (a, b) { return a[0] - b[0]; }); L.forEach(function (r) { var l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push([r[0], r[1]]); }); }
+    else L.forEach(function (r) { if (r[1] <= inf.s || r[0] >= inf.e) out.push(r); else { if (r[0] < inf.s) out.push([r[0], inf.s]); if (r[1] > inf.e) out.push([inf.e, r[1]]); } });
+    if (inf.q) state.hl["q" + state.p] = out; else H[inf.i] = out; try { window.getSelection().removeAllRanges(); } catch (e) { } hideSel(); renderPassage(); if (inf.q) icDecorate(); scheduleSave();
+  }
+  var fcard = h("div", { id: "fcard", hidden: "hidden" }); document.body.appendChild(fcard);
+  state.fc = null; state.dis = {};
+  function hideCard() { if (state.fc && state.fc.w) state.dis[state.fc.w] = 1; state.fc = null; var m = document.getElementById("npmiss"); if (m) m.dataset.w = ""; fcard.setAttribute("hidden", "hidden"); }
+  function showCard(w, rect) { state.fc = { w: w, rect: rect }; drawCards(); }
+  function place(rect) {
+    fcard.removeAttribute("hidden"); var ch = fcard.offsetHeight, cw = fcard.offsetWidth;
+    var top = rect.bottom + 8; if (top + ch > innerHeight - 8) top = Math.max(60, rect.top - ch - 8);
+    fcard.style.left = Math.max(8, Math.min(innerWidth - cw - 8, rect.left)) + "px"; fcard.style.top = top + "px";
+  }
+  function drawCards() {
+    var miss = document.getElementById("npmiss"), w = state.fc && state.fc.w, rect = state.fc && state.fc.rect;
+    if (!w && miss && miss.dataset.w) { w = miss.dataset.w; var li = state.npEl && state.npEl.querySelector(".lk input"); if (li) { var r0 = li.getBoundingClientRect(); rect = { left: r0.left, top: r0.top, bottom: r0.bottom }; } }
+    if (!w) {
+      var ta = state.npEl && state.npEl.querySelector("textarea"), hit = null;
+      if (ta) tokensOf(state.notes[state.p]).forEach(function (t) { var r = state.vc[t]; if (r && r.length && !state.dis[t] && !r.every(function (e) { return e.in_notebook; })) hit = t; });
+      if (hit) { var r1 = ta.getBoundingClientRect(); w = hit; rect = { left: r1.left, top: r1.top + 4, bottom: r1.top + 4 }; state.fc = { w: w, rect: rect }; }
+    }
+    if (!w || !rect) { fcard.setAttribute("hidden", "hidden"); return; }
+    var res = state.vc[w] || []; fcard.innerHTML = "";
+    if (res.length) {
+      res.forEach(function (e) {
+        var c = h("div", { cls: "vc" }, h("button", { cls: "ib bare", title: "Listen", "aria-label": "Listen", html: ICON.spk, onclick: function () { speak(e.word); } }), h("span", { cls: "vw", text: e.word }), h("span", { cls: "vp", text: [e.pos, e.ipa].filter(Boolean).join("  ") }), h("div", { text: e.meaning || "No meaning saved yet" }));
+        if (e.definition) c.appendChild(h("div", { cls: "npm", text: e.definition }));
+        fcard.appendChild(c);
+      });
+    } else {
+      fcard.appendChild(h("div", { cls: "vw", text: w })); fcard.appendChild(h("div", { cls: "npm", text: "Not in the word bank yet. Add it with a meaning:" }));
+      var mi = h("input", { type: "text", placeholder: "Meaning", autocomplete: "off", spellcheck: "false", "aria-label": "Meaning of " + w });
+      var ps = h("select", { "aria-label": "Part of speech of " + w }); ps.appendChild(h("option", { value: "", text: "Word class" }));
+      ["noun", "verb", "adjective", "adverb", "preposition", "pronoun", "conjunction", "phrase"].forEach(function (o) { ps.appendChild(h("option", { value: o, text: o })); });
+      var er = h("div", { cls: "npm", text: "" }), mb = h("button", { cls: "vb", text: !tchr() ? "Add to notebook" : "Add to word bank" });
+      mb.addEventListener("click", function () {
+        var m = mi.value.trim(); if (!m) { er.textContent = "Please type a meaning."; return; }
+        mb.disabled = true; mb.textContent = "Adding...";
+        (!tchr() ? rpc("student_vocab_add", { p_student_code: state.code, p_word: w, p_pos: ps.value, p_ipa: null, p_meaning: m, p_file_key: FILEKEY })
+          : rpcNet("teacher_vocab_save", { p_teacher_code: IC.code, p_word: w, p_pos: ps.value, p_meaning: m }))
+          .then(function () {
+            state.vc[w] = [{ word: w, pos: ps.value, ipa: "", meaning: m, in_notebook: true }]; state.nb = null;
+            var L = wlist(), x = L.filter(function (y) { return y.word.toLowerCase() === w; })[0];
+            if (x) { x.pos = ps.value; x.meaning = m; } else L.push({ word: w, pos: ps.value, ipa: "", meaning: m });
+            scheduleSave(); drawCards();
+          }).catch(function () { mb.disabled = false; mb.textContent = !tchr() ? "Add to notebook" : "Add to word bank"; er.textContent = "Could not add. Try again."; });
+      });
+      mi.addEventListener("keydown", function (e) { if (e.key === "Enter") mb.click(); });
+      fcard.appendChild(mi); fcard.appendChild(ps); fcard.appendChild(er); fcard.appendChild(mb);
+    }
+    place(rect);
+  }
+  function checkSel() {
+    var t = "", rect = null, a = document.activeElement, inf = null;
+    if (a && a.tagName === "TEXTAREA" && state.npEl && state.npEl.contains(a) && a.selectionEnd > a.selectionStart) {
+      t = a.value.slice(a.selectionStart, a.selectionEnd); var r = a.getBoundingClientRect(); rect = { left: r.left, top: r.top + 4, bottom: r.top + 4 };
+    } else {
+      var s = window.getSelection(); if (s && s.rangeCount && !s.isCollapsed && $("#passage").contains(s.anchorNode)) { t = s.toString(); rect = s.getRangeAt(0).getBoundingClientRect(); inf = selInfo(); }
+      else if (s && s.rangeCount && !s.isCollapsed && $("#qs") && $("#qs").contains(s.anchorNode)) { t = s.toString(); rect = s.getRangeAt(0).getBoundingClientRect(); inf = qSelInfo(); }
+    }
+    t = String(t).replace(/\s+/g, " ").trim();
+    var word = /^[A-Za-z][A-Za-z' -]{1,38}$/.test(t) && t.split(" ").length <= 3;
+    if (!rect || (!word && !(inf && overlaps(inf)))) { return; }
+    selWord = word ? t.toLowerCase() : ""; selRect = rect; selHl = inf;
+    bl.style.display = word ? "" : "none"; bh.style.display = "none"; bc.style.display = inf && overlaps(inf) ? "" : "none";
+    selb.removeAttribute("hidden");
+    selb.style.left = Math.max(8, Math.min(innerWidth - 270, rect.left)) + "px"; /* cảm ứng: menu của iOS hiện phía trên vùng chọn, nên thanh Look up/Highlight đặt phía dưới để không đè nhau */
+    selb.style.top = ((window.matchMedia && matchMedia("(pointer:coarse)").matches) ? Math.min(innerHeight - 100, rect.bottom + 34) : Math.max(60, rect.top - 44)) + "px";
+  }
+  ["mouseup", "touchend"].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(checkSel, 20); }); });
+  document.addEventListener("mousedown", function (e) {
+    if (!selb.contains(e.target)) hideSel();
+    if (!fcard.contains(e.target) && !fcard.hasAttribute("hidden")) hideCard();
+  });
+  selb.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  bl.addEventListener("click", function () {
+    var w = selWord, rect = selRect, fa = selHl ? (selHl.q ? { q: 1, s: selHl.s, e: selHl.e } : { i: selHl.i, s: selHl.s, e: selHl.e }) : null; hideSel(); if (!w) return; state.fa = fa;
+    delete state.dis[w]; lookup(w, true).then(function (r) { autoAdd(r); showCard(w, rect); });
+  });
+  bh.addEventListener("click", function () { if (selHl) setHl(selHl, true); });
+  bc.addEventListener("click", function () { if (selHl) setHl(selHl, false); });
+  /* highlight bằng click: click chữ đầu rồi click chữ cuối thì tô cả vùng ở giữa (không dùng vùng chọn của trình duyệt). Click lại đúng chữ đầu thì huỷ. */
+  function wordAt(x, y) {
+    var n, o;
+    if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); if (!r) return null; n = r.startContainer; o = r.startOffset; }
+    else if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(x, y); if (!cp) return null; n = cp.offsetNode; o = cp.offset; }
+    else return null;
+    if (!n || n.nodeType !== 3) return null;
+    var t = n.textContent, W = /[A-Za-z0-9'\u2019-]/, a;
+    if (W.test(t.charAt(o))) a = o; else if (o > 0 && W.test(t.charAt(o - 1))) a = o - 1; else return null;
+    var b = a + 1; while (a > 0 && W.test(t.charAt(a - 1))) a--; while (b < t.length && W.test(t.charAt(b))) b++;
+    var rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b);
+    var hit = [].some.call(rg.getClientRects(), function (q) { return x >= q.left - 3 && x <= q.right + 3 && y >= q.top - 3 && y <= q.bottom + 3; });
+    return hit ? { n: n, a: a, b: b } : null;
+  }
+  function infOf(w) {
+    var pt = ptOf(w.n);
+    if (pt && $("#passage").contains(pt)) { var i = [].indexOf.call(document.querySelectorAll("#passage .pt"), pt); return i < 0 ? null : { i: i, s: offIn(pt, w.n, w.a), e: offIn(pt, w.n, w.b) }; }
+    var qs = document.getElementById("qs"); if (qs && qs.contains(w.n)) { var nodes = qWalk(), s = qOff(nodes, w.n, w.a), e = qOff(nodes, w.n, w.b); return s < 0 || e <= s ? null : { q: 1, s: s, e: e }; }
+    return null;
+  }
+  function hlBetween(a, b) {
+    if (a.q || a.i === b.i) { setHl(a.q ? { q: 1, s: Math.min(a.s, b.s), e: Math.max(a.e, b.e) } : { i: a.i, s: Math.min(a.s, b.s), e: Math.max(a.e, b.e) }, true); return; }
+    var f = a.i < b.i ? a : b, l = a.i < b.i ? b : a, P = document.querySelectorAll("#passage .pt");
+    for (var i = f.i; i <= l.i; i++) setHl({ i: i, s: i === f.i ? f.s : 0, e: i === l.i ? l.e : P[i].textContent.length, nu: i > f.i }, true);
+  }
+  var lastClk = null, clkTimer = 0;
+  function showSelbAt(rect, tight) {
+    selb.removeAttribute("hidden");
+    selb.style.left = Math.max(8, Math.min(innerWidth - 270, rect.left)) + "px";
+    /* nút Clear (không có vùng chọn của trình duyệt) đặt sát chữ: ngay phía trên, hết chỗ thì ngay phía dưới */
+    if (tight) selb.style.top = (rect.top - 46 >= 60 ? rect.top - 46 : rect.bottom + 8) + "px";
+    else selb.style.top = ((window.matchMedia && matchMedia("(pointer:coarse)").matches) ? Math.min(innerHeight - 100, rect.bottom + 34) : Math.max(60, rect.top - 44)) + "px";
+  }
+  /* double click / double tap vào một chữ = tra từ (thẻ nghĩa hiện cạnh chữ), không cần bôi đen rồi bấm Look up */
+  function dblLookup(w, inf, rect) {
+    var word = w.n.textContent.slice(w.a, w.b).replace(/^['\u2019-]+|['\u2019-]+$/g, "").toLowerCase();
+    if (!/^[a-z][a-z'\u2019-]{1,38}$/.test(word)) return;
+    state.fa = inf.q ? { q: 1, s: inf.s, e: inf.e } : { i: inf.i, s: inf.s, e: inf.e };
+    hideSel(); [0, 40, 300].forEach(function (ms) { setTimeout(function () { try { window.getSelection().removeAllRanges(); } catch (e) { } hideSel(); }, ms); });
+    delete state.dis[word]; lookup(word, true).then(function (r) { autoAdd(r); showCard(word, rect); });
+  }
+  /* click một lần: chữ đã được highlight thì hiện nút Clear; còn lại là click đầu rồi click cuối để tô */
+  function oneClick(inf, rect) {
+    var hs = state.hs; if (hs && (hs.p !== state.p || !!hs.q !== !!inf.q)) hs = state.hs = null;
+    /* đã có chữ mốc (chữ vừa tô): click chữ khác thì tô cả vùng từ chữ mốc tới chữ đó */
+    if (hs && !(inf.s >= hs.s && inf.e <= hs.e)) { state.hs = null; hlBetween(hs, inf); return; }
+    /* chữ đã được highlight (hoặc click lại chữ mốc): hiện nút Clear sát vùng đó */
+    var L = inf.q ? (state.hl["q" + state.p] || []) : ((state.hl[state.p] || {})[inf.i] || []), r = null;
+    L.forEach(function (x) { if (!r && x[0] < inf.e && x[1] > inf.s) r = x; });
+    if (r) {
+      state.hs = null; selWord = ""; selRect = rect; selHl = inf.q ? { q: 1, s: r[0], e: r[1] } : { i: inf.i, s: r[0], e: r[1] };
+      bl.style.display = "none"; bh.style.display = "none"; bc.style.display = ""; showSelbAt(rect, true); return;
+    }
+    /* chữ chưa tô: tô luôn chữ đó và nhớ làm mốc cho lần click kế tiếp */
+    setHl(inf.q ? { q: 1, s: inf.s, e: inf.e } : { i: inf.i, s: inf.s, e: inf.e }, true);
+    state.hs = { p: state.p, q: inf.q, i: inf.i, s: inf.s, e: inf.e };
+    /* mốc chỉ tạm thời: sau 5 giây không click chữ thứ hai thì chữ đó chỉ là một highlight riêng */
+    clearTimeout(state.hsT); state.hsT = setTimeout(function () { state.hs = null; }, 5000);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("button,input,select,textarea,a,label,.chip,.opt,.icc,.icx,.icpop,.ib,.hchip,.hslot,.gap,.ov,#selb,#fcard,#np,mark.v")) return;
+    if (!$("#passage").contains(t) && !($("#qs") && $("#qs").contains(t))) return;
+    var w = wordAt(e.clientX, e.clientY), inf = w && infOf(w); if (!inf) { lastClk = null; return; }
+    var rg = document.createRange(); rg.setStart(w.n, w.a); rg.setEnd(w.n, w.b); var q = rg.getBoundingClientRect(), rect = { left: q.left, top: q.top, bottom: q.bottom };
+    var now = Date.now(), key = (inf.q ? "q" : "p" + inf.i) + ":" + inf.s;
+    if (lastClk && now - lastClk.t < 350 && lastClk.k === key) { clearTimeout(clkTimer); lastClk = null; dblLookup(w, inf, rect); return; }
+    lastClk = { t: now, k: key };
+    var sl = window.getSelection(); if (sl && !sl.isCollapsed) return;
+    clearTimeout(clkTimer); clkTimer = setTimeout(function () { oneClick(inf, rect); }, 240);
+  });
+  (function () { var st = document.createElement("style"); st.textContent = "#passage,#qs{touch-action:manipulation}"; document.head.appendChild(st); })();
+  /* each explicit look-up also adds a row to "My words" (pos, ipa, meaning, pronunciation) */
+  ICON.spk = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  state.words = {};
+  function speak(w) { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(w); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } }
+  function wlist() { return state.words[state.p] || (state.words[state.p] = []); }
+  function addWords(w, r) {
+    var rows = (r && r.length) ? r.map(function (e) { return { word: e.word, pos: e.pos || "", ipa: e.ipa || "", meaning: e.meaning || "" }; }) : [{ word: w, pos: "", ipa: "", meaning: "" }];
+    var L = wlist(); rows.forEach(function (x) { if (!L.some(function (y) { return y.word.toLowerCase() === x.word.toLowerCase() && y.pos === x.pos; })) L.push(x); });
+    state.dis[w] = 1; scheduleSave();
+  }
+  function autoAdd(r) {
+    (r || []).forEach(function (e) {
+      if (e.in_notebook || e._adding) return; e._adding = true;
+      rpc("student_vocab_add", { p_student_code: state.code, p_word: e.word, p_pos: e.pos || "", p_ipa: e.ipa || null, p_meaning: e.meaning || null, p_definition: e.definition || null, p_file_key: FILEKEY })
+        .then(function () { e.in_notebook = true; state.nb = null; }).catch(function () { e._adding = false; });
+    });
+  }
+  var lookup0 = lookup;
+  lookup = function (w, count) { return lookup0(w, count).then(function (r) { if (count) addWords(w, r); return r; }); };
+
+  /* ---------- in-class: per-question check, evidence, students' answers ---------- */
+  ICON.evid = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h6M14.5 5.5l4 4L9 19l-4.5.5L5 15zM14.5 5.5L17 3l4 4-2.5 2.5"/></svg>';
+  ICON.sync = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg>';
+
+  /* ---------- teacher's per-question notes (shared by In-class pages) ---------- */
+  var TNOTES = {}, TNP = {};
+  function tnGet(name, cls, n) { var it = TNOTES[name + "|" + cls + "|q" + n]; return it && it[0] ? (it[0].note || "") : ""; }
+  function tnSet(name, cls, n, note) {
+    var k = name + "|" + cls + "|q" + n; TNP[k] = (TNP[k] || 0) + 1;
+    if (note) TNOTES[k] = [{ note: note }]; else delete TNOTES[k];
+    TN_RPC("teacher_note_save", { p_teacher_code: TN_CODE(), p_assignment_code: TN_ASSIGN(), p_student_name: name, p_class_code: cls, p_ref: "q" + n, p_items: note ? [{ note: note }] : [] })
+      .catch(function () { }).then(function () { TNP[k]--; });
+  }
+  function tnMerge(list) {
+    var seen = {}; (list || []).forEach(function (x) { var k = x.student_name + "|" + x.class_code + "|" + x.ref; seen[k] = 1; if (!TNP[k]) TNOTES[k] = x.items; });
+    Object.keys(TNOTES).forEach(function (k) { if (!seen[k] && !TNP[k]) delete TNOTES[k]; });
+  }
+  function tnBar(name, cls, n, anchor, done) {
+    var old = document.getElementById("nbar"); if (old) old.remove();
+    var cur = tnGet(name, cls, n);
+    var inp = h("input", { type: "text", placeholder: "Note for this question", "aria-label": "Note", autocomplete: "off", value: cur });
+    function close() { var b = document.getElementById("nbar"); if (b) b.remove(); }
+    function save() { tnSet(name, cls, n, inp.value.trim()); close(); if (done) done(); }
+    var row = h("div", { cls: "nrow" }, inp, h("button", { cls: "nb dark", title: "Save note", "aria-label": "Save note", text: "✓", onclick: save }));
+    if (cur) row.appendChild(h("button", { cls: "nb", title: "Delete note", "aria-label": "Delete note", text: "🗑", onclick: function () { inp.value = ""; save(); } }));
+    row.appendChild(h("button", { cls: "nb", title: "Close", "aria-label": "Close", text: "×", onclick: close }));
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
+    var bar = h("div", { id: "nbar" }, h("div", { cls: "nq", text: name + " · Question " + n }), row);
+    document.body.appendChild(bar);
+    var rc = anchor.getBoundingClientRect(), bh = bar.offsetHeight, bw = bar.offsetWidth;
+    var top = rc.bottom + 6; if (top + bh > innerHeight - 8) top = Math.max(8, rc.top - bh - 6);
+    bar.style.top = top + "px"; bar.style.left = Math.min(Math.max(8, rc.left - 40), innerWidth - bw - 8) + "px";
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+
+  function TN_RPC(fn, body) { return rpcNet(fn, body); }
+  function TN_CODE() { return IC.code; }
+  function TN_ASSIGN() { return D.code; }
+  var IC = state.ic = { code: "", chk: {}, ev: {}, rows: [], key: null, err: "", t: 0, sel: {}, ok: false };
+  try { IC.sel = JSON.parse(store("ic_sel") || "{}") || {}; } catch (e) { IC.sel = {}; }
+  var ELOC = D.eloc || {};
+  function icK(n) { var K = KEY || IC.key; return K ? K["q" + n] : null; }
+  function kAns(k) { var a = (k && typeof k === "object" && !Array.isArray(k)) ? (k.a !== undefined ? k.a : k.answer) : k; return Array.isArray(a) ? a : [a]; }
+  function kEv(k) { return (k && typeof k === "object" && !Array.isArray(k)) ? (k.e || k.explanation || "") : ""; }
+  function subVal(st, n) {
+    var part = QMAP[n].pi + 1, s = (st.submissions || []).filter(function (x) { return x.part === part; })[0];
+    return s && s.answers ? (s.answers["q" + n] || "") : "";
+  }
+  function stuAns(st, n) {
+    var m = QMAP[n], A = (st.draft && st.draft.ans) || {};
+    if (m.g.kind === "multi") {
+      var arr = A["m" + m.g.firstq];
+      if (Array.isArray(arr) && arr.length) return arr.slice().sort();
+      var vals = []; for (var i = 0; i < m.g.n; i++) { var v = subVal(st, m.g.firstq + i); if (v) vals.push(v); }
+      return vals.sort();
+    }
+    var d = A[n]; return (d !== undefined && d !== "") ? d : subVal(st, n);
+  }
+  function chkKey(n) { var m = QMAP[n]; return m.g.kind === "multi" ? "g" + m.g.firstq : n; }
+  function stuOk(n, v) {
+    var m = QMAP[n], K = icK(n); if (!K) return null;
+    if (m.g.kind === "multi") { var set = kAns(K); return Array.isArray(v) && v.length === set.length && v.every(function (x) { return set.indexOf(x) > -1; }); }
+    return icEq(K, v);
+  }
+  function icCan(x) {
+    var t = norm(x).replace(/[‘’]/g, "'").replace(/[–—-]/g, " ").replace(/[.,;:!?]+$/g, "").replace(/\s+/g, " ").trim();
+    return ({ t: "true", f: "false", ng: "not given", "n g": "not given", notgiven: "not given" })[t] || t;
+  }
+  function icEq(K, v) {
+    if (Array.isArray(v)) v = v.join(" ");
+    var c = icCan(v); if (c === "") return false;
+    return kAns(K).some(function (x) { return icCan(x) === c; });
+  }
+  function showVal(v) { return Array.isArray(v) ? v.join(" ") : (v === "" || v == null ? "" : String(v)); }
+
+  /* students */
+  function sKey(s) { return s.student_name + "|" + s.class_code; }
+  function isOn(s) { var k = sKey(s); return IC.sel[k] === undefined ? IC.rows.length <= 4 : !!IC.sel[k]; }
+  function renderNotes() {
+    var p = state.npEl; if (!p) return;
+    var old = p.querySelector(".icb"), top = old ? old.scrollTop : 0, lft = old ? old.scrollLeft : 0;
+    var sw = state.icSw || (state.icSw = h("div", { cls: "icstrip" }));
+    if (sw._pi !== state.p) { sw.innerHTML = ""; sw.appendChild(stripEl(stepCards(state.p))); sw._pi = state.p; sw._fit = 0; }
+    [].slice.call(p.children).forEach(function (c) { if (c !== sw) p.removeChild(c); });
+    var head = h("div", { cls: "nph" }, h("span", { cls: "nt on", text: "In-class" }), h("span", { cls: "sp" }),
+      h("button", { cls: "ib bare", title: "Refresh answers", "aria-label": "Refresh answers", html: ICON.sync, onclick: function () { icPoll(); } }),
+      h("button", { cls: "ib bare", text: "×", title: "Close", "aria-label": "Close", onclick: toggleNotes }));
+    if (sw.parentNode === p) p.insertBefore(head, sw); else { p.appendChild(head); p.appendChild(sw); }
+    var body = h("div", { cls: "npb icb" }); p.appendChild(body);
+    if (!sw._fit && p.offsetHeight) { sw._fit = 1; setTimeout(function () { try { sw.firstChild.fit(); } catch (e) { } }, 30); }
+    var t = IC.t ? new Date(IC.t) : null;
+    body.appendChild(h("div", { cls: "npm", text: IC.err ? IC.err : (t ? "Updated " + t.toTimeString().slice(0, 8) : "Loading...") }));
+    if (IC.rows.length) {
+      var chips = h("div", { cls: "icchips" });
+      IC.rows.forEach(function (s) {
+        var on = isOn(s);
+        chips.appendChild(h("button", { cls: "icchip" + (on ? " on" : ""), title: s.class_code, text: s.student_name, onclick: function () { IC.sel[sKey(s)] = !on; store("ic_sel", JSON.stringify(IC.sel)); renderNotes(); } }));
+      });
+      body.appendChild(chips);
+    } else if (!IC.err && IC.t) body.appendChild(h("div", { cls: "npm", text: "No student has started this test yet." }));
+    var cols = IC.rows.filter(isOn);
+    if (cols.length) {
+      var P = D.passages[state.p], tb = h("table", { cls: "ict" }), hr = h("tr");
+      hr.appendChild(h("th", { text: "Q" }));
+      cols.forEach(function (s) { hr.appendChild(h("th", null, h("span", { text: s.student_name }), h("small", { text: s.class_code }))); });
+      tb.appendChild(h("thead", null, hr));
+      var tbody = h("tbody"), tot = cols.map(function () { return [0, 0]; });
+      for (var n = P.range[0]; n <= P.range[1]; n++) {
+        var m = QMAP[n]; if (m.g.kind === "multi" && n !== m.g.firstq) continue;
+        var ck = !!IC.chk[chkKey(n)], tr = h("tr", { cls: ck ? "ck" : "" });
+        tr.appendChild(h("td", { cls: "icq" }, h("button", { text: m.g.kind === "multi" ? m.g.firstq + "–" + (m.g.firstq + m.g.n - 1) : String(n), onclick: (function (n) { return function () { go(n); }; })(n) })));
+        cols.forEach(function (s, ci) {
+          var v = stuAns(s, n), txt = showVal(v), cls = "ica"; if (tnGet(s.student_name, s.class_code, n)) cls += " hn";
+          if (ck) { var ok = stuOk(n, v); if (ok === true) { cls += " ok"; tot[ci][0]++; } else if (ok === false) cls += (txt ? " bad" : " blank"); if (ok !== null) tot[ci][1]++; }
+          tr.appendChild(h("td", { cls: cls, title: tnGet(s.student_name, s.class_code, n) || txt, onclick: (function (nq) { return function (ev) { tnBar(s.student_name, s.class_code, nq, ev.currentTarget, renderNotes); }; })(n) }, h("span", { text: txt || "–" })));
+        });
+        tbody.appendChild(tr);
+      }
+      var ft = h("tr", { cls: "icsum" }); ft.appendChild(h("td", { text: "Checked" }));
+      tot.forEach(function (x) { ft.appendChild(h("td", { text: x[1] ? x[0] + "/" + x[1] : "–" })); });
+      tbody.appendChild(ft); tb.appendChild(tbody); body.appendChild(tb);
+    } else if (IC.rows.length) body.appendChild(h("div", { cls: "npm", text: "Tap a name above to show that student's answers." }));
+    body.scrollTop = top; body.scrollLeft = lft;
+  }
+  function buildNotes() {
+    var p = h("div", { id: "np", hidden: "hidden", role: "dialog", "aria-label": "In-class" });
+    var t = h("button", { id: "npt", text: "In-class", "aria-label": "Open in-class", onclick: toggleNotes });
+    document.body.appendChild(p); document.body.appendChild(t); state.npEl = p; state.npTab = t; renderNotes();
+    window.addEventListener("resize", fitNotes);
+  }
+
+  /* check + answer + evidence under each question */
+  var icMo = null, icBusy = false;
+  function icAnswerText(n) {
+    var m = QMAP[n], K = icK(n); if (!K) return "";
+    if (m.g.kind === "multi") return kAns(K).join(", ") + " (any order)";
+    return kAns(K).join(" / ");
+  }
+  function icPaint(n, m, host, on) {
+    var kind = m.g.kind, root = host.classList.contains("hrow") ? host : host.parentNode;
+    [].forEach.call(root.querySelectorAll(".chip,.opt,.hslot"), function (e) { e.classList.remove("icr", "icw"); });
+    var K = icK(n); if (!K) return; var live = !on; /* chưa Check: chạm đáp án là tô xanh/đỏ ngay, không lộ đáp án đúng */
+    var set = kAns(K).map(icCan);
+    if (kind === "multi") {
+      [].forEach.call(root.querySelectorAll(".opt.sel"), function (e) { var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim(); e.classList.add(set.indexOf(icCan(v)) > -1 ? "icr" : "icw"); });
+    } else if (kind === "tfng" || kind === "para" || kind === "mcq") {
+      [].forEach.call(root.querySelectorAll(".chip,.opt"), function (e) {
+        var b = e.querySelector("b"), v = (b ? b.textContent : e.textContent).trim().split(/\s\s/)[0];
+        if (set.indexOf(icCan(v)) > -1 && (!live || e.classList.contains("sel"))) e.classList.add("icr"); else if (e.classList.contains("sel")) e.classList.add("icw");
+      });
+    } else if (kind === "head") {
+      var sl = root.querySelector(".hslot.fill"); if (sl) { var b2 = sl.querySelector("b"); sl.classList.add(b2 && set.indexOf(icCan(b2.textContent)) > -1 ? "icr" : "icw"); }
+    }
+  }
+  function icDecorate() {
+    var qs = document.getElementById("qs"); if (!qs || icBusy) return; icBusy = true;
+    if (icMo) icMo.disconnect();
+    [].forEach.call(qs.querySelectorAll(".icc,.icx"), function (e) { e.remove(); }); [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); });
+    [].forEach.call(qs.querySelectorAll(".qn"), function (t) {
+      var n = parseInt((t.id || "").slice(1), 10); if (!n || !QMAP[n]) return;
+      var m = QMAP[n], key = chkKey(n), host = t.closest(".qt,.hrow,.qcell"); if (!host) return;
+      var on = !!IC.chk[key], st = on ? icState(n) : "";
+      var gi = host.querySelector("input.gap"); icPaint(n, m, host, on);
+      if (gi) { gi.classList.remove("icok", "icbad"); if (on && icK(n)) gi.classList.add(icEq(icK(n), gi.value) ? "icok" : "icbad"); }
+      var tb = ibtn(on && st === "bad" ? "cross" : "tick", on ? (IC.pop === n ? "Hide answer" : "Show answer") : "Check", function () {
+        if (!icK(n)) { IC.err = "The answer key is not loaded yet."; renderNotes(); return; }
+        if (!IC.chk[key]) { IC.chk[key] = true; IC.pop = n; icRelease(n); if (m.g.kind !== "multi" && !state.ans[n]) { var fa = kAns(icK(n))[0]; if (fa !== undefined && fa !== "") { state.ans[n] = String(fa); var ps = $("#passage").scrollTop, qs0 = $("#qs").scrollTop; try { renderQuestions(); updateTiles(); } catch (e) { } $("#passage").scrollTop = ps; $("#qs").scrollTop = qs0; } } } else if (IC.pop !== n) IC.pop = n; else IC.pop = null;
+        var ps2 = $("#passage").scrollTop, qs2 = $("#qs").scrollTop; icRefresh(true); $("#passage").scrollTop = ps2; $("#qs").scrollTop = qs2;
+      }, "bare icc" + (on ? " on" + (st ? " " + st : "") : "")); tb.setAttribute("data-n", String(n));
+      if (gi) { var gw = gi.parentNode; if (!gw.classList.contains("gw")) { gw = h("span", { cls: "gw" }); gi.parentNode.insertBefore(gw, gi); gw.appendChild(gi); } gw.appendChild(tb); } else host.appendChild(tb);
+      if (!on) return;
+      var ex = h("div", { cls: "ex icx" }), ns = m.g.kind === "multi" ? [m.g.firstq, m.g.firstq + 1, m.g.firstq + 2] : [n];
+      ex.appendChild(h("div", null, h("b", { text: "Answer: " }), h("span", { text: icAnswerText(n) })));
+      ex.appendChild(h("div", { cls: "icvr", "data-n": String(n) }));
+      ns.forEach(function (q) { var e = kEv(icK(q)); if (e) ex.appendChild(h("div", { cls: "icev", text: (ns.length > 1 ? q + ". " : "") + e })); });
+      if (ELOC[n]) ex.appendChild(h("button", { cls: "ib bare ice" + (IC.ev[key] ? " on" : ""), title: IC.ev[key] ? "Hide evidence" : "Show evidence", "aria-label": "Evidence", html: ICON.evid + "<span>Evidence</span>",
+        onclick: function () { IC.ev[key] = !IC.ev[key]; icRefresh(false); if (IC.ev[key]) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); } } }));
+      ex.appendChild(h("button", { cls: "ib bare ice icu", title: "Uncheck", "aria-label": "Uncheck", html: ICON.reset + "<span>Uncheck</span>",
+        onclick: function () { delete IC.chk[key]; delete IC.ev[key]; IC.pop = null; icRefresh(true); } }));
+      { if (IC.pop === n) { ex.classList.add("icpop"); ex.insertBefore(h("b", { cls: "icn", text: "Q" + n }), ex.firstChild); document.body.appendChild(ex); icPlace(ex, host.querySelector(".icc") || host); } }
+    });
+    applyQHl(); icVerdicts();
+    if (!icMo) icMo = new MutationObserver(function () { if (icBusy) return; clearTimeout(icMo.t); icMo.t = setTimeout(icDecorate, 30); });
+    icMo.observe(qs, { childList: true, subtree: true });
+    if (!qs._icen) { qs._icen = 1; qs.addEventListener("keydown", function (e) {
+      var g = e.target; if (e.key !== "Enter" || !g || !g.classList || !g.classList.contains("gap")) return;
+      var host = g.closest(".qt,.qcell"), qn = host && host.querySelector(".qn"), n = qn ? parseInt((qn.id || "").slice(1), 10) : 0;
+      if (!n || !QMAP[n]) return; e.preventDefault();
+      if (!icK(n)) { IC.err = "The answer key is not loaded yet."; renderNotes(); return; }
+      IC.chk[chkKey(n)] = true; icRelease(n); icRefresh(true);
+    }); }
+    if (!qs._icin) { qs._icin = 1; qs.addEventListener("input", function (e) { var g = e.target; if (g && g.classList && g.classList.contains("gap")) { g.style.width = Math.max(6, g.value.length + 2) + "ch"; if (g.classList.contains("icok") || g.classList.contains("icbad")) icDecorate(); } }); }
+    icBusy = false;
+  }
+  function icVerdict(el) {
+    var n = parseInt(el.getAttribute("data-n"), 10), cols = IC.rows.filter(isOn), okc = 0; el.innerHTML = "";
+    if (!cols.length) { el.appendChild(h("span", { text: "No student answers yet." })); return; }
+    cols.forEach(function (s) {
+      var v = stuAns(s, n), txt = showVal(v), ok = txt ? stuOk(n, v) : null, part = ""; if (ok === true) okc++;
+      if (txt && QMAP[n].g.kind === "multi" && icK(n)) { var set0 = kAns(icK(n)); part = " (" + v.filter(function (x) { return set0.indexOf(x) > -1; }).length + "/" + set0.length + ")"; }
+      el.appendChild(h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.student_name + (txt ? ": " + txt + part : "") }));
+    });
+    el.insertBefore(h("b", { text: okc + "/" + cols.length + " correct" }), el.firstChild);
+  }
+  function icState(n) {
+    var a = 0, b = 0; IC.rows.filter(isOn).forEach(function (s) { var v = stuAns(s, n), t = showVal(v); if (!t) return; var ok = stuOk(n, v); if (ok === true) a++; else if (ok === false) b++; });
+    return b ? "bad" : (a ? "ok" : "");
+  }
+  function icVerdicts() {
+    [].forEach.call(document.querySelectorAll(".icvr"), icVerdict);
+    [].forEach.call(document.querySelectorAll(".icc.on[data-n]"), function (b) { var n = parseInt(b.getAttribute("data-n"), 10), st = icState(n); b.className = "ib bare icc on" + (st ? " " + st : ""); b.innerHTML = ICON[st === "bad" ? "cross" : "tick"]; });
+  }
+  function icPlace(el, a) {
+    var r = a.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
+    var top = r.bottom + 6; if (top + hh > innerHeight - 8) top = Math.max(8, r.top - hh - 6);
+    el.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px"; el.style.top = top + "px";
+  }
+  function icClosePop() { IC.pop = null; [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); }); }
+  document.addEventListener("pointerdown", function (e) {
+    if (!IC.pop) return; var p = document.querySelector(".icpop"); if (p && p.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".icc")) return; icClosePop();
+  });
+  document.addEventListener("scroll", function (e) { if (IC.pop && e.target && e.target.id === "qs") icClosePop(); }, true);
+  var icRel = {};
+  function icRelease(n) {
+    var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
+    var q = m.g.kind === "multi" ? m.g.firstq : n; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
+    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
+    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
+  }
+  function icRefresh() { icDecorate(); renderNotes(); renderPassage(); }
+
+  /* evidence highlight in the passage */
+  function nz(s) { return s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").toLowerCase(); }
+  function wrapIn(pt, s, e) {
+    var w = document.createTreeWalker(pt, NodeFilter.SHOW_TEXT), pos = 0, list = [], nd;
+    while ((nd = w.nextNode())) { var L = nd.nodeValue.length, a = Math.max(s, pos), b = Math.min(e, pos + L); if (a < b) list.push([nd, a - pos, b - pos]); pos += L; }
+    list.forEach(function (x) { var r = document.createRange(); r.setStart(x[0], x[1]); r.setEnd(x[0], x[2]); var mk = document.createElement("mark"); mk.className = "evd"; r.surroundContents(mk); });
+  }
+  function applyEv() {
+    var pts = document.querySelectorAll("#passage .pt"), r = D.passages[state.p].range;
+    Object.keys(IC.ev).forEach(function (key) {
+      if (!IC.ev[key]) return;
+      var ns = key.charAt(0) === "g" ? [0, 1, 2].map(function (i) { return parseInt(key.slice(1), 10) + i; }) : [parseInt(key, 10)];
+      ns.forEach(function (n) {
+        if (n < r[0] || n > r[1]) return;
+        (ELOC[n] || []).forEach(function (L) {
+          var pt = pts[L[0]]; if (!pt) return;
+          var i = nz(pt.textContent).indexOf(nz(L[1])); if (i > -1) wrapIn(pt, i, i + L[1].length);
+        });
+      });
+    });
+  }
+  var renderPassage1 = renderPassage;
+  renderPassage = function () { renderPassage1(); applyEv(); };
+  var paint1 = paint;
+  paint = function () { paint1(); icDecorate(); };
+
+  /* students' answers from the server */
+  function icPoll() {
+    if (!IC.code) return Promise.resolve();
+    return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
+      var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
+      renderNotes(); icVerdicts(); return first;
+    }).catch(function (e) {
+      var m = String(e && e.message || e);
+      IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";
+      IC.ok = m.indexOf("forbidden") < 0 && m.indexOf("Could not") < 0 ? IC.ok : IC.ok; renderNotes();
+    });
+  }
+  scheduleSave = function () { }; saveNow = function () { return Promise.resolve(); };
+  function icStart() {
+    state.code = "0000";
+    var c = ""; try { c = (new URLSearchParams(location.search).get("s") || "").trim(); } catch (e) { }
+    if (!c) { try { c = sessionStorage.getItem("ic_code") || ""; } catch (e) { } }
+    var who = $("#who"); if (who) who.textContent = "Teacher";
+    function begin(code) {
+      IC.code = code; try { sessionStorage.setItem("ic_code", code); } catch (e) { }
+      icPoll(); setInterval(function () { if (document.visibilityState === "visible") icPoll(); }, 2000);
+    }
+    if (c) { begin(c); try { history.replaceState(null, "", location.pathname); } catch (e) { } return; }
+    var inp = h("input", { cls: "gap big", type: "password", autocomplete: "off", placeholder: "Teacher code", "aria-label": "Teacher code" }), msg = h("p", { cls: "err", text: "" });
+    var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Enter the teacher code to see students' answers." }), inp, msg,
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Open", onclick: go1 }))));
+    function go1() {
+      var v = inp.value.trim(); if (!v) { msg.textContent = "Please enter the code."; return; }
+      msg.textContent = "Checking...";
+      rpcNet("teacher_review", { p_teacher_code: v, p_assignment_code: D.code }).then(function () { ov.remove(); begin(v); })
+        .catch(function (e) { var m = String(e && e.message || e); if (m.indexOf("assignment_not_found") > -1) { ov.remove(); begin(v); } else msg.textContent = m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server."; });
+    }
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var fs = parseFloat(store("fs") || (window.innerWidth <= 700 ? "16" : "18")); document.documentElement.style.setProperty("--fs", fs + "px");
+    var tabs = h("nav", { cls: "tabs" });
+    D.passages.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab" + (i === 0 ? " on" : ""), onclick: function () { state.p = i; paint(); } }, h("span", { cls: "tl", text: P.label }), h("span", { cls: "ts", text: P.short || P.label }))); });
+    var tools = h("div", { cls: "tools" }, h("span", { id: "sv", cls: "who2" }), h("span", { id: "who", cls: "who2" }),
+      h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
+      h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }));
+    if (TEACH) {
+      tools.appendChild(ibtn("book", "Show or hide new words", function (e) { state.vocab = !state.vocab; e.currentTarget.classList.toggle("off", !state.vocab); renderPassage(); }));
+      tools.appendChild(ibtn("reset", "Start again", reset));
+    } else tools.appendChild(ibtn("tick", "Submit the test", submit, "dark"));
+    if (!TEACH) tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll));
+    tools.appendChild(ibtn("undo", "Undo highlight", function () { undoHl(); }, "off"));
+    tools.appendChild(ibtn("note", "In-class", toggleNotes));
+    tools.appendChild(ibtn("full", "Full screen", function () {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { }
+    }, "hide-m"));
+    $("#hd").appendChild(h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    var mv = h("div", { cls: "mv" }); ["p", "q"].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v === "p" ? " on" : ""), "data-v": v, text: v === "p" ? "Passage" : "Questions", onclick: function () { setView(v); } })); });
+    $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "p");
+    setupSplit(); if (TEACH) setupVocab(); buildNotes();
+    paint();
+    icStart();
+    if (window.GBRoom) GBRoom.mount(D, {
+      scrollers: [{ el: "#qs", at: "#qs .qn" }, { el: "#passage", at: "#passage .para" }],
+      get: function () { return { p: state.p, ans: state.ans, chk: IC.chk, ev: IC.ev, pop: IC.pop || 0, hl: state.hl, fc: (state.fc && state.fc.w) || "", sel: (function () { var x = selHl; return x ? (x.q ? { q: 1, s: x.s, e: x.e } : { i: x.i, s: x.s, e: x.e }) : null; })(), fa: (state.fc && state.fa) || null }; },
+      apply: function (s) {
+        var ps = $("#passage").scrollTop, qs0 = $("#qs").scrollTop;
+        state.ans = s.ans || {}; IC.chk = s.chk || {}; IC.ev = s.ev || {}; IC.pop = s.pop || null; state.hl = s.hl || {}; state.selm = s.sel || null;
+        /* thẻ tra từ: chỉ vẽ lại thẻ của chính từ đó, không tạo vùng chọn của trình duyệt, không thêm vào sổ từ (việc đó chỉ máy bấm Look up làm) */
+        var fw = s.fc || "";
+        if (!fw) { if (state.fc) hideCard(); }
+        else if (!state.fc || state.fc.w !== fw) {
+          delete state.dis[fw]; state.fa = s.fa || null; state.fc = { w: fw, rect: { left: Math.max(8, innerWidth / 2 - 140), top: 110, bottom: 110 } };
+          lookup(fw, false).then(function () { if (state.fc && state.fc.w === fw) { var rr = state.fa && rectOf(state.fa); if (rr) state.fc.rect = rr; drawCards(); } });
+        }
+        if (state.p !== s.p) { state.p = s.p; paint(); } else { renderQuestions(); updateTiles(); icRefresh(true); $("#passage").scrollTop = ps; $("#qs").scrollTop = qs0; }
+      }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+})();
+</script><script src="../../back-to-portal.js?v=2"></script>
+</body></html>
