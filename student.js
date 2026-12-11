@@ -226,6 +226,48 @@
         return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name)}</span></div>${dayTag(a.session_dates)}</div>
           <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
       };
+      /* Kho theo chương trình (library_items): một khung "Đang học" thay hai khung tuần; mỗi phần một nút tự dẫn tới bài cần làm */
+      const libHtml = (() => {
+        const L = S.lib, byCode = {}; asg.forEach(a => { byCode[a.code] = a; });
+        const items = ((L && L.items) || []).filter(x => byCode[x.code]);
+        if (!items.length) return '';
+        const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
+        const pc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        const GSP = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'], gsDef = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GSP });
+        const DEF = [6, 7, 8, 9].map(n => gsDef(n, 12)).concat([10, 11, 12].map(n => gsDef(n, 10)), [{ code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: ['TN THPT'] }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: ['V-ACT'] }, { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: ['TOEIC'] }, { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'] }]);
+        const P = (Array.isArray(L.programs) ? L.programs : []).concat(DEF).find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
+        const W = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' }[P.kind] || 'Nhóm';
+        const base = part => { const s = String(part || ''); if (s.includes(' · ')) return s.split(' · ')[0]; return /^(Mock|Practice|In-class)$/.test(s) ? P.name : s; };
+        const mine = items.filter(x => x.program === pc), groups = {};
+        mine.forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.group_order, list: [] }).list.push(x); });
+        for (let i = 1; i <= (Number(P.count) || 0); i++) { const l = W + ' ' + pad(i); if (!groups[l]) groups[l] = { label: l, order: i * 10, list: [] }; }
+        const gs = Object.values(groups).sort((a, b) => a.order - b.order);
+        const wkMax = g => g.list.reduce((m, x) => { const w = byCode[x.code].week_start || ''; return w > m ? w : m; }, '');
+        const latest = gs.filter(g => g.list.length).sort((a, b) => wkMax(b).localeCompare(wkMax(a)) || b.order - a.order)[0];
+        const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest;
+        const isDone = g => g.list.length && g.list.every(x => byCode[x.code].attempts);
+        const short = l => l.replace(/^(Unit|Đề|Chủ đề) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
+        const strip = gs.filter(g => g.list.length || !/^Review/.test(g.label)).map(g => { const st = g === cur ? 'cur' : isDone(g) ? 'done' : g.list.length ? 'has' : 'off';
+          return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
+        const rev = /^Review/.test(cur.label), defParts = rev ? ['Đề cương', 'Đề ôn tập'] : (P.parts || []).map(base);
+        const rowsN = []; defParts.concat(cur.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !rowsN.includes(n)) rowsN.push(n); });
+        const rowHtml = n => {
+          const list = cur.list.filter(x => base(x.part) === n).sort((a, b) => a.part_order - b.part_order).map(x => byCode[x.code]);
+          if (!list.length) return `<div class="lp-row off"><span class="lp-name">${esc(n)}</span><span class="lp-off">Chưa mở</span></div>`;
+          const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
+          const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
+          const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
+          if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
+          if (list.length > 1) bits.push(`${list.filter(x => x.attempts).length}/${list.length} bước`);
+          const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
+          const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : 'Làm bài';
+          window.__gbAsg[a.code] = a;
+          const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
+            : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
+          return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
+        };
+        return `<section class="card g-mat student-lib-path"><div class="lp-head"><h2><i data-lucide="map"></i>${esc(P.name)}</h2><span>Đang học: <b>${esc(cur.label)}</b></span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('')}</div></section>`;
+      })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
       weeks.forEach(w => { const k = mondayKey(dOf(w.week_start)); materialMap[k] = materialMap[k] || { lessons: [], homeworks: [], lessonAsg: [], homeworkAsg: [] }; materialMap[k].lessons = w.lessons || []; materialMap[k].homeworks = w.homeworks || []; });
@@ -352,7 +394,7 @@
           : '<div class="text-sm text-slate-500">Chưa có lịch sử đóng học phí.</div>';
       const tuitionHistoryHtml = `<section class="card g-tuition-history"><h2><i data-lucide="wallet"></i>Lịch sử đóng học phí</h2><p class="text-xs text-slate-500 mb-3">Theo dõi trạng thái và ngày đóng theo từng tháng.</p><div id="tuition-history-list">${tuitionHistoryContent()}</div></section>`;
       const views = {
-        overview: `<div class="student-week-materials"><div class="student-materials">${matWeekHtml}${hwWeekHtml}<div id="wotd-root"></div></div></div>`,
+        overview: `<div class="student-week-materials"><div class="student-materials${libHtml ? ' has-lib' : ''}">${libHtml || matWeekHtml + hwWeekHtml}<div id="wotd-root"></div></div></div>`,
         lessons: matHtml,
         homework: hwHtml,
         vocab: '<section class="card g-vocab"><div id="vocab-root"></div></section>',
@@ -539,6 +581,7 @@
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
           await new Promise(res => setTimeout(res, 500));
           if (stale()) return;
+          try { const lb = await S.c.rpc('student_library', { p_student_code: myCode }); S.lib = lb.error ? null : lb.data; } catch (_) { S.lib = null; }
           S.data = data;
           renderHome(); logVisit(myCode);
         }
@@ -592,6 +635,7 @@
         if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
         const step = e.target.closest('[data-material-week-step]');
         if (step) { const i = S.materialWeeks.indexOf(S.materialWeek), next = i + Number(step.dataset.materialWeekStep); if (S.materialWeeks[next]) { S.materialWeek = S.materialWeeks[next]; renderHome(); } return; }
+        const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); return; }
         if (e.target.closest('[data-material-week-current]')) { S.materialWeek = mondayKey(new Date()); renderHome(); return; }
         const cw = e.target.closest('[data-cal-week]');
         if (cw && !cw.disabled) { const st = Number(cw.dataset.calWeek), base = S.calWeek || mondayKey(new Date()); if (st === 0) S.calWeek = ''; else { const x = dOf(base); x.setDate(x.getDate() + 7 * st); S.calWeek = ymd(x); } renderHome(); return; }
