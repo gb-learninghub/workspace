@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const BASE = 1440, MIN = 800, html = document.documentElement;
-    const VH = /(\d*\.?\d+)(d|s|l)?vh/g, HP = ['height', 'min-height', 'max-height'];
+    const VU = /(\d*\.?\d+)(d|s|l)?(vh|vw|vmin|vmax)\b/g, HAS = /\d(d|s|l)?(vh|vw|vmin|vmax)\b/;
     let cur = 1;
     const walk = (rules, z) => { for (const r of rules) {
         if (r.media && r.cssRules) {
@@ -13,10 +13,10 @@
             if (q !== r.media.mediaText) r.media.mediaText = q;
             walk(r.cssRules, z);
         } else if (r.style) {
-            if (r._v === undefined) { r._v = null; for (const p of HP) { const v = r.style.getPropertyValue(p); if (v && /vh/.test(v)) (r._v = r._v || {})[p] = [v, r.style.getPropertyPriority(p)]; } }
+            if (r._v === undefined) { r._v = null; for (const p of r.style) { const v = r.style.getPropertyValue(p); if (v && HAS.test(v)) (r._v = r._v || {})[p] = [v, r.style.getPropertyPriority(p)]; } }
             if (r._v) for (const p in r._v) {
                 const [v, pr] = r._v[p];
-                r.style.setProperty(p, z === 1 ? v : v.replace(VH, (m) => 'calc(' + m + ' / ' + z + ')'), pr);
+                r.style.setProperty(p, z === 1 ? v : v.replace(VU, (m) => 'calc(' + m + ' / ' + z + ')'), pr);
             }
             if (r.cssRules) walk(r.cssRules, z);
         } else if (r.cssRules) walk(r.cssRules, z);
