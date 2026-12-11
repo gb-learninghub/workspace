@@ -1290,3 +1290,23 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lp-strip-lb{flex:0 0 auto;align-self:center;font-size:13px;font-weight:600;color:#748196;padding-right:4px}
 .lp-other{margin-top:12px;padding-top:10px;border-top:1px solid #E4E6EA}
 .lp-other-h{font-size:13px;font-weight:600;color:#748196;margin-bottom:6px}
+/* Trang Học liệu học viên: chương trình làm tiêu đề, gói Unit/Đề mở ra từng phần */
+.student-lib-page{display:flex;flex-direction:column;gap:14px}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lb-head .lb-title{margin:0!important;font-size:20px}
+.lb-head>span{font-size:13px;color:#748196}.lb-head>span b{color:#1B1D22}
+.lb-list{padding:6px 18px!important}
+.lb-pack{border-top:1px solid #F0F1F3}.lb-pack:first-child{border-top:0}
+.lb-ph{width:100%;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) auto 20px;align-items:center;gap:12px;padding:14px 0;background:none;border:0;text-align:left;cursor:pointer;color:#1B1D22}
+.lb-pl{font-size:15px;font-weight:700;white-space:nowrap}
+.lb-pt{font-size:14px;color:#475467;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-ps{font-size:13px;color:#748196;display:inline-flex;align-items:center;gap:4px}.lb-ps svg{width:14px;height:14px}
+.lb-chev{width:18px;height:18px;color:#9AA3B2;transition:transform .15s}
+.lb-pack.open .lb-chev{transform:rotate(180deg)}
+.lb-pack.off .lb-pl{color:#9AA3B2;font-weight:600}
+.lb-pack.done .lb-ps{color:#067647}
+.lb-pack.cur .lb-pl::after{content:'Đang học';margin-left:8px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#1B1D22;color:#fff;vertical-align:middle}
+.lb-pb{padding:0 0 10px 16px;border-left:2px solid #E4E6EA;margin:0 0 12px 4px}
+.lb-old{margin-top:14px}.lb-old>summary{cursor:pointer;font-size:14px;font-weight:600;color:#475467;padding:8px 0}
+@media (max-width:640px){.lb-ph{grid-template-columns:minmax(0,1fr) auto 20px}.lb-pt{grid-column:1/2;grid-row:2}}
+.student-lib-page .lb-head h2.lb-title{font-size:20px;display:flex;align-items:center;gap:8px}
