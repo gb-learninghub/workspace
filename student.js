@@ -57,7 +57,7 @@
       const past = sess.filter(s => s.date <= todayKey && s.status !== 'planned').slice().reverse();
       const weeks = (d.week_links || []).filter(w => (w.lessons || []).length || (w.homeworks || []).length).slice().reverse();
 
-      const isAll = /^00\./.test((cls && cls.class_code) || ''), PNAME = { ielts: 'IE', toeic: 'TO', ac12: 'AC12', gs: 'GS', comm: 'GT' }, prog = isAll ? (S.demoProg || 'gs') : (d.program || 'gs');
+      const isAll = /^00\./.test((cls && (cls.code || cls.class_code)) || ''), PNAME = { ielts: 'IE', toeic: 'TO', ac12: 'AC12', gs: 'GS', comm: 'GT' }, prog = isAll ? (S.demoProg || 'gs') : (d.program || 'gs');
       window.__demoProg = v => { S.demoProg = v; renderHome(); };
       const titleCaseName = value => String(value || '').toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase('vi'));
       const attP = sess.filter(x => x.attendance === 'present' || x.attendance === 'late').length, attA = sess.filter(x => x.attendance === 'absent').length, attRate = (attP + attA) ? Math.round(attP * 100 / (attP + attA)) : null;
