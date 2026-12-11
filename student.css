@@ -1313,3 +1313,9 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lb-due{font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#FFF4E0;color:#B54708;white-space:nowrap}
 .lb-due.late{background:#FEE4E2;color:#B42318}
 .lb-ps .lb-due{margin-right:8px}
+.student-lib-page .lb-head{position:sticky;top:0;z-index:5}
+.student-lib-page .lb-pack{scroll-margin-top:96px}
+.lb-goto{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9999px;border:1px solid #E4E6EA;background:#fff;font-size:14px;color:#748196;cursor:pointer}
+.lb-goto b{color:#1B1D22}.lb-goto svg{width:16px;height:16px;color:#1B1D22}
+.lb-goto:hover{background:#F4F5F7}
+.lb-pack.flash{background:#FFF8E6;transition:background .3s}
