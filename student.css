@@ -1288,3 +1288,5 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .student-welcome-title:has(.demo-prog){min-width:0;flex:1 1 auto}
 .student-welcome-title .demo-prog{flex-wrap:nowrap;gap:2px}.student-welcome-title .demo-prog span{padding:0 4px 0 8px}
 .lp-strip-lb{flex:0 0 auto;align-self:center;font-size:13px;font-weight:600;color:#748196;padding-right:4px}
+.lp-other{margin-top:12px;padding-top:10px;border-top:1px solid #E4E6EA}
+.lp-other-h{font-size:13px;font-weight:600;color:#748196;margin-bottom:6px}

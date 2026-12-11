@@ -231,7 +231,7 @@
       const libHtml = (() => {
         const L = S.lib, byCode = {}; asg.forEach(a => { byCode[a.code] = a; });
         let items = ((L && L.items) || []).filter(x => byCode[x.code]);
-        if (!items.length && isAll) items = asg.map(a => { /* Student Demo: kho chưa có bài thì dựng vị trí tạm từ đường dẫn file để xem thử khung mới */
+        if (!items.length) items = asg.map(a => { /* kho chưa có bài thì dựng vị trí tạm từ đường dẫn file (Unit/Đề trong tên file) */
           const t = String(a.page_path || '').toLowerCase(), o = a.kind === 'homework' ? 1 : 2, G = (pc, w, n) => ({ code: a.code, program: pc, group: w + ' ' + pad(+n), group_order: +n * 10, part_order: o }); let m;
           if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(t))) return Object.assign(G('IE', 'Đề', m[1]), { part: m[2][0].toUpperCase() + m[2].slice(1) + ' · ' + (o === 1 ? 'Mock' : 'Practice') });
           if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return Object.assign(G(m[1].toUpperCase(), 'Đề', m[2]), { part: o === 1 ? 'Mock' : 'Practice' });
@@ -242,12 +242,14 @@
           return null; }).filter(Boolean);
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])$/, comm: /^GT$/ }[prog];
         if (PRX) items = items.filter(x => PRX.test(x.program));
-        if (!items.length && !isAll) return '';
+        const cc = String((cls && (cls.code || cls.class_code)) || '').toUpperCase(), cm = /^AC0*(\d+)/.exec(cc);
+        const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN', 'DGNL'] : ['GS' + +cm[1]]) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12, TN, V-ACT */
+        if (!items.length && !isAll && !clsP.length) return '';
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         const LP = window.GBLibPrograms, DEF = LP.DEFAULT_PROGRAMS; /* dùng chung với trang Học liệu (library-programs.js) */
         const ALLP = ((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
-        const pcs = isAll ? ALLP.map(x => x.code).filter(c => !PRX || PRX.test(c)) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+        const pcs = isAll ? ALLP.map(x => x.code).filter(c => !PRX || PRX.test(c)) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         const pc = (S.libProg && pcs.includes(S.libProg) && (!PRX || PRX.test(S.libProg))) ? S.libProg : (pcs.find(c => cnt[c] && (!PRX || PRX.test(c))) || pcs.find(c => !PRX || PRX.test(c)) || pcs[0]);
         libPc = pc;
         const P = ALLP.find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
@@ -283,7 +285,9 @@
         };
         const pName = c => (ALLP.find(x => x.code === c) || { name: c }).name;
         const head = pcs.length > 1 && (!isAll || prog === 'ac12') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
-        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div></section>`;
+        const placed = new Set(items.map(x => x.code)), thisWk = mondayKey(now), other = asg.filter(a => !placed.has(a.code) && (a.week_start ? mondayKey(dOf(a.week_start)) : thisWk) === thisWk);
+        const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
+        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
