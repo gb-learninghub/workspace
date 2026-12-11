@@ -212,7 +212,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 @media (max-width:700px){#main{position:relative}#main[data-v="p"] #qs.single{display:block!important;position:absolute;left:0;right:0;bottom:0;width:100%;flex:none;height:auto;max-height:55%;overflow:auto;background:#fff;border-top:1px solid #d8d8d8;padding:0 14px 10px!important;z-index:20}#qs.single .grp{margin-bottom:0!important}#qs.single .qi{margin-bottom:0!important}#qs.single .grp>.gh,#qs.single .grp>.gl,#qs.single .qi,#qs.single .ptag{display:none}#qs.single .qi.pn{display:block}#qs.single .qi.pn .qt .qn{display:none}#qs.single .qi.nostem.pn{display:block}#qs.single .qi.nostem .qt{display:none}.popbar{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -14px 2px;padding:0 44px 0 6px;z-index:2;font-weight:600}.popbar .x{order:-1}.popbar button{width:44px;height:44px;border:0;background:none;font-size:24px;color:#111}#main.popon #passage{padding-bottom:60vh}}
 @media (max-width:700px){.qt,.opt{font-size:16px}.opt{padding:8px 12px}.qt{line-height:1.6}}
 </style>
-<script src="../../class-hl.js?v=7"></script>
+<script src="../../class-hl.js?v=9"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -853,7 +853,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   renderPassage = function () { renderPassage0(); applyHl(); };
   /* highlight của giáo viên (In-class gửi qua kênh ichl-<mã bài>): màu riêng, gắn "Teacher", học viên không xóa được */
   var TCH = {}, tchWait = 0;
-  renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], true); }; })(renderPassage);
+  renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], false); }; })(renderPassage);
   function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
   /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
   var QQ = {}, TQQ = {};
@@ -863,6 +863,16 @@ body.np-open #tiles .tg{padding:3px 2px}
     var R = (state.hl[state.p] || {}).q || [], k = R.length ? GBClassHl.quotes(qqNodes(), R) : null, old = JSON.stringify(QQ[state.p] || null);
     if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
   }, 1000);
+  /* chú thích ở dải tiêu đề: bấm "Của em" / "Teacher" để ẩn/hiện highlight (nhớ trên máy này); rê chuột vào vùng tô của giáo viên thì hiện "Teacher" */
+  var HOFF = { me: store("p_meoff") === "1", t: store("p_toff") === "1" };
+  (function () { var st = document.createElement("style"); st.textContent = "body.meoff #passage mark.hl,body.meoff #qs mark.hl{background:none!important;box-shadow:none!important}body.ptoff mark.shl.tch{background:none!important;box-shadow:none!important}"; document.head.appendChild(st); })();
+  function pLegend() {
+    if (!window.GBClassHl) return;
+    document.body.classList.toggle("meoff", HOFF.me); document.body.classList.toggle("ptoff", HOFF.t);
+    var tag = ["#passage .ptag", "#qs .ptag", "#hd .tools"].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && e.offsetParent; })[0];
+    GBClassHl.legend(tag, [["Của em", "#ffe14d", HOFF.me, "me"], ["Teacher", GBClassHl.TEACHER, HOFF.t, "t"]], function (k) { HOFF[k] = !HOFF[k]; store(k === "me" ? "p_meoff" : "p_toff", HOFF[k] ? "1" : ""); pLegend(); });
+  }
+  setInterval(pLegend, 800);
   if (window.GBClassHl) {
     GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { return state.sname2 ? { n: state.sname2, c: state.cls || "" } : null; });
     GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });

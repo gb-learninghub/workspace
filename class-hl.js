@@ -14,7 +14,7 @@
     st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       "mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:#555;border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}" +
       "mark.shl.tch[data-n]::before{background:#1f6fb2}" +
-      ".shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:2px 4px;margin:0;border-radius:6px;font:inherit;color:inherit;letter-spacing:0;text-transform:none;cursor:pointer}.shlc:hover{background:rgba(0,0,0,.06)}.shlc.off{opacity:.45;text-decoration:line-through}.shlc.off i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #999}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
+      "#hd .tools .shleg{float:none;margin:0 0 0 8px;align-items:center}.shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:2px 4px;margin:0;border-radius:6px;font:inherit;color:inherit;letter-spacing:0;text-transform:none;cursor:pointer}.shlc:hover{background:rgba(0,0,0,.06)}.shlc.off{opacity:.45;text-decoration:line-through}.shlc.off i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #999}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       ".shtip{position:fixed;z-index:80;display:none;pointer-events:none;background:#111;color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;white-space:nowrap}";
     document.head.appendChild(st);
   })();
@@ -72,7 +72,7 @@
   /* list = [{name, color, cls, Q: [quote]}]; mỗi vùng tô lấy lại text node mới vì lần bọc trước đã tách node */
   function qPaint(root, nodesFn, list, named) {
     unwrapQ(root); var n = 0;
-    list.forEach(function (x) { (x.Q || []).forEach(function (q) { var nodes = nodesFn(), r = find(qText(nodes), q); if (r) { wrap(nodes, r[0], r[1], x, named || x.cls === "tch"); n++; } }); });
+    list.forEach(function (x) { (x.Q || []).forEach(function (q) { var nodes = nodesFn(), r = find(qText(nodes), q); if (r) { wrap(nodes, r[0], r[1], x, named); n++; } }); });
     return n;
   }
   /* giữ vùng tô khi khung câu hỏi vẽ lại: kiểm mỗi 700ms, vẽ lại khi danh sách đổi hoặc mark bị mất; không vẽ khi đang bôi đen chữ */
