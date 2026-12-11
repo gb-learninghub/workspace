@@ -1578,3 +1578,6 @@ body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 
 .sv-pills .sv-add{display:block;width:100%;max-width:138px;height:40px;border:0;background:transparent;cursor:pointer}.sv-pills .sv-add svg{display:none}
 .chip.pl.clash{background:#fee2e2!important;color:#b91c1c!important;box-shadow:inset 0 0 0 1.5px #f87171}
+/* Học liệu: tiêu đề tuần đang mở dính trên cùng vùng cuộn, chỉ danh sách bên dưới cuộn */
+#lib-list .lib-week-group{overflow:clip!important}
+#lib-list .lib-week-group[open]>.lib-week-summary{position:sticky;top:-12px;z-index:3;background:inherit;border-bottom:1px solid #E4E6EA;border-radius:16px 16px 0 0}
