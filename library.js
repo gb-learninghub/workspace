@@ -12,7 +12,7 @@
   const gsP = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GS_PARTS, reviews: true });
   const DEFAULT_PROGRAMS = [gsP(6, 12), gsP(7, 12), gsP(8, 12), gsP(9, 12), gsP(10, 10), gsP(11, 10), gsP(12, 10),
     { code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: MPI }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: MPI },
-    { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing'].flatMap(k => MPI.map(t => k + ' · ' + t)) },
+    { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)).concat(['In-class']) }, /* IELTS: 4 kỹ năng, một file In-class chung cho cả đề */
     { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: MPI }, { code: 'GT', name: 'Giao tiếp', kind: 'topic', count: 0, parts: [] }];
   const WORD = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' };
   let PROGRAMS = DEFAULT_PROGRAMS;
@@ -119,7 +119,8 @@
   function suggestFor(s) {
     s = String(s || '').toLowerCase(); let m;
     const mpi = /-mock\b|mock/.test(s) ? 'Mock' : /-practice\b|practice/.test(s) ? 'Practice' : /inclass|in-class/.test(s) ? 'In-class' : '';
-    if ((m = /ielts0*(\d+)-(reading|listening|writing)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: m[2][0].toUpperCase() + m[2].slice(1) + (mpi ? ' · ' + mpi : '') };
+    if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: mpi === 'In-class' ? 'In-class' : m[2][0].toUpperCase() + m[2].slice(1) + (mpi ? ' · ' + mpi : '') };
+    if ((m = /ielts0*(\d+)\D*(?:inclass|in-class)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: 'In-class' };
     if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(s))) return { program: m[1].toUpperCase(), group_label: 'Đề ' + pad(m[2]), group_order: +m[2] * 10, part: mpi };
     if ((m = /toeic0*(\d+)/.exec(s))) return { program: 'TO', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: mpi };
     if ((m = /gs(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(s))) return { program: 'GS' + m[1], group_label: 'Unit ' + pad(m[2]), group_order: +m[2] * 10, part: '' };
