@@ -6,7 +6,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 
 ## Cấu trúc
 
-- Trang quản lý: `index.html` (tổng quan), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`.
+- Trang quản lý: `index.html` (tổng quan), `library.html` (Học liệu: kho theo chương trình, `library.js`), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`.
 - Trang học viên: `student.html`, `parent.html`.
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
 - Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
@@ -42,7 +42,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Mã `0000` ở trang Mock (Listening, Reading, Writing) không hỏi server bài đã giao cho lớp chưa: trang chạy cục bộ (`student_assignment`, `get_progress`, `save_draft`, `get_writing_progress` trả giả, bản nháp lưu tạm). Có khối `gb-key` trong file thì Listening, Reading tự chấm khi nộp; bản sạch không có key thì báo "chỉ xem thử, không chấm được" (`preview_no_key`); Writing không nộp thật (`preview_only`). Học viên thật vẫn gọi server và bị kiểm giao bài. Bản có key chỉ để ngoài repo, không bao giờ đẩy lên GitHub. Mock mới phải có đoạn xử lý `0000` này.
 
 - Theo dõi cách làm bài Mock (`mock-track.js`, âm thầm, học viên không thấy): mọi Mock có chấm điểm (Reading, Listening, TN, ĐGNL, TOEIC, GS) nạp `mock-track.js?v=N` trước script chính, gọi `GBTrack.load(d.trk)` khi nạp bản nháp, `GBTrack.start({answers, used, notes, hl})` khi bấm Bắt đầu, nhét `trk: GBTrack.get()` vào bản nháp, và lúc nộp từng part dùng `GBTrack.pack(answers, qids)` để gửi `p.answers` (có khóa `trk`) cùng `p.seconds` vào `p_duration_seconds`. Không cần đổi schema. Giáo viên xem ở hộp chấm điểm trong `teacher.js` qua `GBTrack.review` (Bình thường / Cần xem / Nghi ngờ, chỉ là gợi ý, không trừ điểm). Writing chưa theo dõi (đã có `duration_seconds` riêng). Sửa `mock-track.js` thì tăng `?v=` ở mọi Mock và `teacher.html`.
-- Làm xong bài IELTS mới (Mock, Practice của Reading, Listening, Writing) thì Claude tự đăng ký vào Supabase ngay sau khi push, không đợi Bảo nhắc: hai dòng `assignments` (Mock `homework`, Practice `lesson`), thêm `assignment_keys` cho Reading, Listening lấy từ file "(co key)" ngoài repo. Writing không có key. Chi tiết ở bước 8 của skill `ielts-de-moi`. Giao cho lớp là việc của Bảo ở `index.html`. Hộp "Giao theo khối" báo "Chưa đăng ký" nghĩa là đã quên bước này.
+- Làm xong bài IELTS mới (Mock, Practice của Reading, Listening, Writing) thì Claude tự đăng ký vào Supabase ngay sau khi push, không đợi Bảo nhắc: hai dòng `assignments` (Mock `homework`, Practice `lesson`), thêm `assignment_keys` cho Reading, Listening lấy từ file "(co key)" ngoài repo. Writing không có key. Chi tiết ở bước 8 của skill `ielts-de-moi`. Thêm luôn các dòng `library_items` (kho Học liệu) cho Mock, Practice và In-class. Giao cho lớp là việc của Bảo ở trang Học liệu. Hộp "Giao theo khối" báo "Chưa đăng ký" nghĩa là đã quên bước này.
 
 ## Quy chuẩn In-class (chốt 12/2026, áp dụng cho mọi file `...-inclass` có câu hỏi, tuần mới và sau này)
 
@@ -54,6 +54,12 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 
 - `assignment_name` theo dạng `Chương trình · Nội dung · Loại`, ví dụ `IE · Reading 09 · Mock test`, `TO · Ôn tập HK1 Đề 02 · Practice test`, `AC12 · TN THPT 14 · Mock test`, `GS8 · Đề cương HK1 01 · Practice test`. Mã chương trình: IE, TO, AC12, GS8–GS11, GT. Không ghi tuần, năm. Số đề 2 chữ số, bài ôn thi học kì luôn có `Đề NN`, đề cương chỉ ghi số (`Đề cương HK1 01`). Loại: `Mock test`, `Practice test` (bài cũ không chia thì bỏ trống hoặc `Lesson`).
 - Đăng ký bài ở `index-lib.js` tự tạo tên từ đường dẫn file (`stdName`); file chưa có mẫu thì giữ tên cũ. Bảng Học liệu bỏ phần loại và tiền tố khi hiện tên (cả GS); khối GS hiện ở cột Chương trình (GS08, GS09...).
+
+## Kho Học liệu (từ 11/12/2026)
+
+- `library.html` + `library.js`. Bảng `library_items` (chỉ giáo viên): `program` (GS8–GS12, TN, DGNL, IE, TO, GT), `group_label` (Unit NN, Đề NN, chủ đề), `group_order`, `part`, `part_order`, và hoặc `assignment_id` hoặc `url` + `title` (In-class nằm ở `week_materials`, không có dòng `assignments`).
+- Giao từ kho: bài có `assignment_id` gọi `assign_assignment_bulk` rồi `saveClassDates`; In-class ghi `week_materials` kind `slide`.
+- Đăng ký file mới vẫn ở Học liệu theo tuần (cũ) `index.html#lib`, rồi thêm vào kho ở `library.html`. Bài cũ chưa đưa vào kho, Bảo quyết sau.
 
 ## Supabase
 

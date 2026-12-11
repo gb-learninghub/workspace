@@ -1,7 +1,7 @@
 /* Danh sách mục menu dùng chung cho các trang quản lý.
    Thêm, đổi tên hoặc đổi thứ tự mục menu: chỉ sửa mảng ITEMS dưới đây.
    Mỗi trang giữ <nav id="lms-nav" data-page="..."> (có logo) và gọi file này ngay sau thẻ </nav>.
-   data-page: classes, class, student-list, teacher, parent-list, tuition; riêng index.html ghi "index"
+   data-page: classes, library, class, student-list, teacher, parent-list, tuition; riêng index.html ghi "index"
    (index.js tự tô sáng mục đang xem nên không đánh dấu ở đây). */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
     ['student-list.html', 'Học viên', 'users', 'student-list', ''],
     ['teacher.html', 'Trang giáo viên', 'presentation', 'teacher', ''],
     ['parent-list.html', 'Phụ huynh', 'users-round', 'parent-list', ''],
-    ['index.html#lib', 'Học liệu', 'library', '', 'nav-lib'],
+    ['library.html', 'Học liệu', 'library', 'library', 'nav-lib'],
     ['tuition.html', 'Học phí', 'wallet', 'tuition', 'nav-tuition']
   ];
   /* Mục Giáo viên hiện nhãn ngắn, nhưng aria-label vẫn là "Trang giáo viên" như cũ */

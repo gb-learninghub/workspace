@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Học liệu | gblearning</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://unpkg.com/lucide@0.462.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=7"><script src="lms.js?v=8"></script>
+  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=51">
+  <style>
+    .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
+    .dlg .card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:24px;padding:22px}
+    .dlg h2{margin:0 0 4px;font-size:18px;font-weight:700;color:#1B1D22}
+    .dlg label.lb{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}.dlg .field{width:100%;font-size:16px}
+    .dlg .acts{display:flex;gap:10px;margin-top:18px;align-items:center}.dlg .acts .sp{flex:1}.dlg .err{min-height:20px;color:#be123c;font-size:14px;margin-top:10px}
+    .dlg .row2{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+    .dlg .hint{font-size:12px;color:#64748b;margin-top:4px}
+    .src-seg{display:flex;gap:16px;font-size:14px;margin-top:8px}.src-seg label{display:flex;gap:6px;align-items:center}
+    #kho-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    #kho-tabs button{border:1px solid #E4E6EA;background:#fff;border-radius:9999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}
+    #kho-tabs button span{color:#778392;font-weight:600;margin-left:4px}
+    #kho-tabs button[aria-selected=true]{background:#1B1D22;color:#fff;border-color:#1B1D22}#kho-tabs button[aria-selected=true] span{color:#cbd2da}
+    .kho-group{border:1px solid #E4E6EA;border-radius:16px;background:#fff;margin-bottom:10px}
+    .kho-ghead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px}
+    .kho-toggle{flex:1;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:6px;color:#1B1D22;min-width:0}
+    .kho-toggle svg{transition:transform .15s;flex:none}.kho-group.is-open .kho-toggle svg{transform:rotate(90deg)}
+    .kho-gname{font-size:16px;font-weight:700}.kho-count{font-size:13px;color:#778392}
+    .kho-items{list-style:none;margin:0;padding:0 12px 10px 38px;display:grid;gap:4px}
+    .kho-items li{display:grid;grid-template-columns:200px minmax(0,1fr) 36px 36px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F4F5F7}
+    .kho-part{font-size:14px;font-weight:700;color:#1B1D22}.kho-name{font-size:14px;color:#1B1D22;min-width:0;overflow-wrap:anywhere}.kho-name small{display:block;font-size:12px;color:#778392}
+    .kho-items .icon-btn{width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+    .kho-empty{padding:28px 8px;text-align:center;color:#778392;font-size:14px}
+    .kho-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-top:1px solid #F4F5F7}.kho-row b{margin-right:4px}
+    .kho-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .kho-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #E4E6EA;border-radius:9999px;padding:5px 12px;font-size:14px;cursor:pointer}
+    .kho-chip:has(input:checked){background:#1B1D22;color:#fff;border-color:#1B1D22}.kho-chip input{margin:0}
+    @media(max-width:640px){.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}.kho-part{grid-column:1/-1}}
+  </style>
+  <link rel="stylesheet" href="tailwind.css?v=1"><script src="lms-fit.js?v=2"></script>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col library-page">
+  <nav id="lms-nav" data-page="library" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
+  <script src="nav.js?v=3"></script>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 page-title-header"><div class="px-3 sm:px-5 lg:px-7 py-3 flex items-center justify-between gap-3">
+    <h1 class="page-header-title">Học liệu<span class="page-header-subtitle">Kho bài theo chương trình, chọn rồi giao cho lớp</span></h1>
+    <div class="page-header-actions"><a class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
+  </div></header>
+  <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4">
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div><h2 class="font-bold">Kho học liệu</h2><p class="text-xs text-slate-500">Chương trình → Unit, Đề hoặc Chủ đề → từng bài. Bài cũ chưa vào kho xem ở <a href="index.html#lib" style="text-decoration:underline">Học liệu theo tuần (cũ)</a>.</p></div>
+        <button id="btn-add" type="button" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm vào kho</span></button>
+      </div>
+      <div id="kho-tabs" role="tablist" aria-label="Chương trình"></div>
+      <div id="kho-list"><p class="kho-empty">Đang tải…</p></div>
+      <p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
+    </section>
+  </main>
+
+  <div id="dlg-add" class="dlg" hidden><form id="ad-form" class="card" novalidate>
+    <h2 id="ad-title">Thêm vào kho</h2>
+    <div class="src-seg"><label><input type="radio" name="ad-src" value="asg" checked> Bài đã đăng ký</label><label><input type="radio" name="ad-src" value="url"> Link In-class</label></div>
+    <div id="ad-src-asg"><label class="lb" for="ad-code">Mã bài</label><input id="ad-code" class="field" list="ad-asg-list" autocomplete="off" placeholder="Gõ mã hoặc tên để tìm"><datalist id="ad-asg-list"></datalist><p class="hint">Chỉ hiện bài đang bật và chưa có trong kho.</p></div>
+    <div id="ad-src-url" hidden><label class="lb" for="ad-url">Link In-class</label><input id="ad-url" class="field" placeholder="ielts/w14/ielts09-reading-inclass.html"><label class="lb" for="ad-utitle">Tên hiện</label><input id="ad-utitle" class="field" placeholder="IE · Reading 09 · In-class"></div>
+    <label class="lb" for="ad-prog">Chương trình</label><select id="ad-prog" class="field"><option value="GS8">GS8</option><option value="GS9">GS9</option><option value="GS10">GS10</option><option value="GS11">GS11</option><option value="GS12">GS12</option><option value="TN">AC12 · TN THPT</option><option value="DGNL">AC12 · ĐGNL V-ACT</option><option value="IE">IELTS</option><option value="TO">TOEIC</option><option value="GT">Giao tiếp</option></select>
+    <label class="lb" for="ad-group">Nhóm (Unit, Đề, Chủ đề) và thứ tự</label><div class="row2"><input id="ad-group" class="field" list="ad-group-list" autocomplete="off"><input id="ad-gorder" class="field" type="number" min="0" aria-label="Thứ tự nhóm" placeholder="Thứ tự"></div><datalist id="ad-group-list"></datalist>
+    <label class="lb" for="ad-part">Phần và thứ tự</label><div class="row2"><input id="ad-part" class="field" list="ad-part-list" autocomplete="off" placeholder="Từ vựng · Lý thuyết"><input id="ad-porder" class="field" type="number" min="0" aria-label="Thứ tự phần" placeholder="Thứ tự"></div><datalist id="ad-part-list"></datalist>
+    <p class="err" id="ad-err" role="alert"></p>
+    <div class="acts"><button type="button" id="ad-del" class="btn-soft" hidden>Bỏ khỏi kho</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
+  </form></div>
+
+  <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
+    <h2 id="as-title">Giao bài</h2>
+    <label class="lb">Bài sẽ giao <span class="hint">(bỏ tick phần chưa muốn mở)</span></label><div id="as-items"></div>
+    <label class="lb">Lớp</label><div id="as-classes" class="kho-chips"></div>
+    <label class="lb" for="as-week">Tuần</label><select id="as-week" class="field"></select>
+    <label class="lb">Ngày học <span class="hint">(không chọn thì tính mọi buổi học của lớp trong tuần)</span></label><div id="as-days" class="kho-chips"></div>
+    <div id="as-due-wrap"><label class="lb" for="as-due">Hạn nộp bài tập</label><input id="as-due" class="field" type="datetime-local"></div>
+    <p class="err" id="as-err" role="alert"></p>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
+  </form></div>
+
+  <script src="library.js?v=1"></script>
+</body>
+</html>
