@@ -241,3 +241,11 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-file:hover{border-color:#1B1D22}
 .t-ic-file svg{width:16px;height:16px}
 .t-ic-file small{font-size:12px;font-weight:500;color:#748196;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-ic-head{display:flex;flex-direction:column;gap:12px}
+.t-ic-head h2,.t-ic-week h2{margin:0!important}
+.t-ic-day{padding:12px 0;border-top:1px solid #F0F1F3}.t-ic-day:first-of-type{border-top:0}
+.t-ic-dh{font-size:13px;font-weight:700;color:#748196;margin-bottom:8px}
+.t-ic-day.is-today .t-ic-dh{color:#1B1D22}
+.t-ic-cls{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start;padding:6px 0}
+.t-ic-cn{display:flex;flex-direction:column;gap:2px}.t-ic-cn b{font-size:15px}.t-ic-cn span{font-size:13px;color:#748196}
+@media (max-width:780px){.t-ic-cls{grid-template-columns:1fr}}

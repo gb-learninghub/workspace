@@ -198,9 +198,10 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b] = await Promise.all([S.c.from('week_materials').select('title,url,week_start').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order').not('url', 'is', null)]);
-      const seen = {}, out = [];
-      (b.data || []).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
+      const [a, b] = await Promise.all([S.c.from('week_materials').select('title,url,week_start').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id')]);
+      const seen = {}, out = [], lib = b.data || [];
+      T.libPos = {}; lib.forEach(x => { if (x.assignment_id) T.libPos[x.assignment_id] = { prog: x.program, group: x.group_label }; });
+      lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
       T.ic = out;
     }
     function icPlace(u, x) {
@@ -226,8 +227,17 @@
       const pc = progs.includes(T.icProg) ? T.icProg : progs[0];
       const groups = {}; T.ic.filter(x => x.prog === pc).forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.order, list: [] }).list.push(x); });
       const gs = Object.values(groups).sort((a, b) => b.order - a.order);
-      const link = x => { const href = x.url + (x.url.includes('?') ? '&' : '?') + 's=0000'; return `<a class="t-ic-file" href="${esc(href)}" target="_blank" rel="noopener"><i data-lucide="monitor-play"></i><span>${esc(x.skill || x.title || 'In-class')}</span><small>${esc(x.title || '')}</small></a>`; };
-      return `<section class="card t-ic-head"><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div></section>
+      /* Phần trên: buổi dạy trong tuần, mỗi lớp hiện In-class của Đề/Unit lớp đang học (vị trí lấy từ bài đã giao tuần này, theo kho hoặc tên file) và slide đã giao */
+      const tdy = ymd(new Date()), sess = [...T.sess].filter(x => !['cancel', 'cancel_free', 'holiday'].includes(x.status)).sort((a, b) => (a.session_date + hhmm(a.start_time)).localeCompare(b.session_date + hhmm(b.start_time)));
+      const filesFor = x => { const id = x.class_id, seen = {}, out = [];
+        const pos = T.asg.filter(z => z.class_id === id && z.assignments).map(z => T.libPos[z.assignment_id] || icPlace(String(z.assignments.page_path || ''), {})).filter(p => p.prog !== 'Khác');
+        T.ic.filter(f => pos.some(p => p.prog === f.prog && p.group === f.group)).forEach(f => { if (!seen[f.url]) { seen[f.url] = 1; out.push(f); } });
+        T.mats.filter(m => m.kind === 'slide' && matFor(m, id, x.session_date)).forEach(m => { const u = String(m.url || ''); if (u && !seen[u]) { seen[u] = 1; out.push(Object.assign({ url: u, title: m.title }, icPlace(u, {}))); } });
+        return { out, groups: [...new Set(pos.map(p => p.group))] }; };
+      const days = [...new Set(sess.map(x => x.session_date))];
+      const weekHtml = `<section class="card t-ic-week"><h2><i data-lucide="calendar-days"></i>Dạy tuần này</h2>${days.length ? days.map(d => `<div class="t-ic-day${d === tdy ? ' is-today' : ''}"><div class="t-ic-dh">${d === tdy ? 'Hôm nay · ' : ''}${fmtDay(d)}</div>${sess.filter(x => x.session_date === d).map(x => { const f = filesFor(x), cl = x.classes || {}; return `<div class="t-ic-cls"><div class="t-ic-cn"><b>${esc(cl.class_name || cl.class_code || '')}</b><span>${hhmm(x.start_time)}${f.groups.length ? ' · ' + esc(f.groups.join(', ')) : ''}</span></div><div class="t-ic-files">${f.out.length ? f.out.map(z => link(z)).join('') : '<span class="t-none">Chưa có In-class cho bài tuần này.</span>'}</div></div>`; }).join('')}</div>`).join('') : '<p class="t-none">Tuần này chưa có buổi học nào.</p>'}</section>`;
+      function link(x) { const href = x.url + (x.url.includes('?') ? '&' : '?') + 's=0000'; return `<a class="t-ic-file" href="${esc(href)}" target="_blank" rel="noopener"><i data-lucide="monitor-play"></i><span>${esc(x.skill || (x.prog && x.prog !== 'Khác' ? nameOf(x.prog) : '') || x.title || 'In-class')}</span><small>${esc(x.title || '')}</small></a>`; }
+      return weekHtml + `<section class="card t-ic-head"><h2><i data-lucide="library"></i>Tất cả In-class</h2><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div></section>
         <section class="card t-ic-list">${gs.map(g => `<div class="t-ic-pack"><div class="t-ic-ph"><b>${esc(g.label)}</b><span>${g.list.length} file</span></div><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(link).join('')}</div></div>`).join('')}</section>`;
     }
     function tSubView() {
@@ -377,7 +387,7 @@
       const titles = { day: 'Lịch dạy', inclass: 'In-class', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển', rail: 'Tổng quan' };
       const nav = (k, label, icon, cls = '') => `<button type="button" class="${T.view === k ? 'active' : ''} ${cls}" data-t="view" data-view="${k}" ${T.view === k ? 'aria-current="page"' : ''}><i data-lucide="${icon}"></i><span>${label}</span></button>`;
       const pill = (k, label, icon, cls = '') => `<button type="button" class="t-pill ${T.view === k ? 'on' : ''} ${cls}" data-t="view" data-view="${k}" aria-pressed="${T.view === k}"><i data-lucide="${icon}"></i><span>${label}</span></button>`;
-      const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('inclass', 'In-class', 'monitor-play')}${pill('lessons', 'Bài học', 'presentation')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
+      const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('inclass', 'In-class', 'monitor-play')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
       const gnav = (window.LMS_NAV_ITEMS || []).map(([h, l, ic, pg]) => { const on = pg === 'teacher'; return `<button type="button" class="${on ? 'active' : ''}" data-t="go" data-href="${h}" ${on ? 'aria-current="page"' : ''}><i data-lucide="${ic}"></i><span>${l}</span></button>`; }).join('');
       const cal = days.map((k, i) => `<button type="button" class="week-calendar-day${cnt(k) ? ' has-session' : ''}${k === today ? ' today' : ''}${k === T.date ? ' selected' : ''}${T.next && T.next.s && T.next.s.session_date === k ? ' next-day' : ''}" data-t="day" data-date="${k}" aria-label="${fmtDay(k)}, ${cnt(k)} lớp" title="${fmtDay(k)} · ${cnt(k)} lớp"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${pad(dOf(k).getDate())}</b></button>`).join('');
       const slots = []; list.forEach(x => { const key = hhmm(x.start_time); let g = slots.find(z => z.key === key); if (!g) { g = { key, all: [] }; slots.push(g); } g.all.push(x); });
