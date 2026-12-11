@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
-  var COLORS = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#cfd8ff", "#c8eef0", "#e8d8ff"];
+  var COLORS = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#d8ccff", "#c8eef0", "#ffc9c2", "#e2f0a8", "#f0d8b8"];
   var TEACHER = "#b9e3ff";
 
   (function () {
@@ -110,6 +110,8 @@
     });
     document.addEventListener("scroll", function () { if (tip) tip.style.display = "none"; }, true);
   })();
+  /* màu theo tên: cùng một học viên thì mọi máy (In-class, Practice của bạn khác) thấy cùng màu */
+  function colorOf(name) { var h = 0, t = String(name || ""); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
   function hasAny(H) { return !!H && Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); }
 
   function client(D, cb) {
@@ -146,12 +148,13 @@
   /* học viên: apply(hl) được gọi khi có highlight mới của giáo viên */
   /* myCls() trả mã lớp của học viên; giáo viên chọn lớp (cls) mà không có lớp này thì coi như không có highlight */
   /* meta(): {n: tên, c: lớp} của học viên để báo "đang online" cho In-class (null khi chưa biết) */
-  function student(D, myCls, apply, meta) {
+  function student(D, myCls, apply, meta, onPeers) {
     var chs = null, tracked = "";
     function track() { if (!chs || !meta) return; var m = meta(); if (!m) return; var k = JSON.stringify(m); if (k === tracked) return; tracked = k; try { chs.track(m); } catch (e) { } }
     setInterval(track, 2000);
     var ts = 0, last = "";
     client(D, {
+      presence: onPeers,
       ready: function (c) { chs = c; tracked = ""; track(); try { c.send({ type: "broadcast", event: "hl", payload: { t: "hello" } }); } catch (e) { } },
       recv: function (m) {
         if (m.t !== "hl" || !m.hl || m.ts < ts) return; ts = m.ts;
@@ -162,5 +165,5 @@
     });
   }
 
-  window.GBClassHl = { legend: legend, paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
+  window.GBClassHl = { colorOf: colorOf, legend: legend, paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
 })();

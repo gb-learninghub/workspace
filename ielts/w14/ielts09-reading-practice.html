@@ -244,7 +244,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=9"></script>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -968,6 +968,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   /* highlight của giáo viên (In-class gửi qua kênh ichl-<mã bài>): màu riêng, gắn "Teacher", học viên không xóa được */
   var TCH = {}, tchWait = 0;
   renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], false); }; })(renderPassage);
+  /* bạn cùng lớp đang mở Practice (presence mang theo hl và qq của từng bạn): mỗi bạn một màu theo tên, rê chuột hiện tên, bấm tên ở chú thích để ẩn/hiện */
+  var PEERS = [], PSIG = "", POFF = {}; try { POFF = JSON.parse(store("p_peeroff") || "{}") || {}; } catch (e) { POFF = {}; }
+  function peerKey(m) { return m.n + "|" + (m.c || ""); }
+  function peersShown() { return PEERS.filter(function (m) { return !POFF[peerKey(m)]; }); }
+  renderPassage = (function (f) { return function () { f(); if (!window.GBClassHl) return; var L = []; peersShown().forEach(function (m) { var H = m.hl && m.hl[state.p]; if (GBClassHl.hasAny(H)) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), H: H }); }); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, false); }; })(renderPassage);
+  function onPeers(L) {
+    var me = state.sname2 + "|" + (state.cls || ""), seen = {};
+    PEERS = L.filter(function (m) { if (!m || !m.n || peerKey(m) === me || (state.cls && m.c !== state.cls) || seen[peerKey(m)]) return false; seen[peerKey(m)] = 1; return true; });
+    var k = JSON.stringify(PEERS.map(function (m) { return [peerKey(m), m.hl, POFF[peerKey(m)] ? 1 : 0]; })); if (k !== PSIG) { PSIG = k; tchApply(); pLegend(); }
+  }
   function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
   /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
   var QQ = {}, TQQ = {};
@@ -984,12 +994,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!window.GBClassHl) return;
     document.body.classList.toggle("meoff", HOFF.me); document.body.classList.toggle("ptoff", HOFF.t);
     var tag = ["#passage .ptag", "#qs .ptag", "#hd .tools"].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && e.offsetParent; })[0];
-    GBClassHl.legend(tag, [["Của em", "#ffe14d", HOFF.me, "me"], ["Teacher", GBClassHl.TEACHER, HOFF.t, "t"]], function (k) { HOFF[k] = !HOFF[k]; store(k === "me" ? "p_meoff" : "p_toff", HOFF[k] ? "1" : ""); pLegend(); });
+    var items = [["Của em", "#ffe14d", HOFF.me, "me"], ["Teacher", GBClassHl.TEACHER, HOFF.t, "t"]];
+    PEERS.forEach(function (m) { var d = m.hl && m.hl[state.p], q = m.qq && m.qq[state.p]; if (GBClassHl.hasAny(d) || (q && q.length)) items.push([m.n, GBClassHl.colorOf(m.n), !!POFF[peerKey(m)], "p:" + peerKey(m)]); });
+    GBClassHl.legend(tag, items, function (k) {
+      if (k.indexOf("p:") === 0) { k = k.slice(2); if (POFF[k]) delete POFF[k]; else POFF[k] = 1; store("p_peeroff", JSON.stringify(POFF)); PSIG = ""; onPeers(PEERS); return; }
+      HOFF[k] = !HOFF[k]; store(k === "me" ? "p_meoff" : "p_toff", HOFF[k] ? "1" : ""); pLegend(); });
   }
   setInterval(pLegend, 800);
   if (window.GBClassHl) {
-    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { return state.sname2 ? { n: state.sname2, c: state.cls || "" } : null; });
-    GBClassHl.qKeep("#qs", qqNodes, function () { return TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; });
+    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { if (!state.sname2) return null; var o = {}; Object.keys(state.hl || {}).forEach(function (p) { if (/^\d+$/.test(p) && GBClassHl.hasAny(state.hl[p])) { var H = {}; Object.keys(state.hl[p]).forEach(function (i) { if (/^\d+$/.test(i) && (state.hl[p][i] || []).length) H[i] = state.hl[p][i]; }); o[p] = H; } }); return { n: state.sname2, c: state.cls || "", hl: o, qq: QQ }; }, onPeers);
+    GBClassHl.qKeep("#qs", qqNodes, function () { var L = TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; peersShown().forEach(function (m) { var Q = m.qq && m.qq[state.p]; if (Q && Q.length) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), Q: Q }); }); return L; }, false);
   }
 
   /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */

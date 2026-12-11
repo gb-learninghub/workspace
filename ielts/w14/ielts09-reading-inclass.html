@@ -307,7 +307,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
-<script src="../../class-hl.js?v=9"></script>
+<script src="../../class-hl.js?v=10"></script>
 <style>body.tchoff #passage mark.hl,body.tchoff #qs mark.qhl{background:none!important;box-shadow:none!important}</style>
 </head>
 <body><div id="app"><header id="hd"></header>
@@ -1689,7 +1689,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var DSEEN = {}, DACT = {};
   function draftWatch() { IC.rows.forEach(function (s) { var k = sKey(s), j = JSON.stringify(s.draft || null); if (DSEEN[k] !== undefined && DSEEN[k] !== j) DACT[k] = Date.now(); DSEEN[k] = j; }); }
   function isLive(s) { var k = sKey(s); return !!IC.online[k] || (DACT[k] && Date.now() - DACT[k] < 15 * 60000); }
-  function stuColor(s) { var k = sKey(s); if (CSEQ[k] === undefined) CSEQ[k] = CN++; return GBClassHl.COLORS[CSEQ[k] % GBClassHl.COLORS.length]; }
+  function stuColor(s) { return GBClassHl.colorOf(s.student_name); }
   /* nút Giáo viên: tắt thì ẩn vùng tô của giáo viên ở đây và ngừng gửi sang Practice */
   var TOFF = store("ic_toff") === "1";
   var HLOFF = {}; try { HLOFF = JSON.parse(store("ic_hloff") || "{}") || {}; } catch (e) { HLOFF = {}; }
