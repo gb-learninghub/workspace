@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>First-term revision – Grade 12</title>
 <style>
-:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
+:root{--ink:#000;--mut:#000;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
@@ -19,7 +19,7 @@ h1{font-size:28px;margin:8px 0 4px}
 .th h3{font-size:16px;margin:14px 0 6px}.th ul{margin:0 0 8px;padding-left:20px;font-size:15px}.th .tip{font-size:15px;margin:8px 0 0}
 .vt{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px}.vt th,.vt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.vt th{background:#f3f4f6;font-size:14px}
 @media(max-width:640px){.vt{display:block;overflow-x:auto}}
-.part{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--pri);margin:28px 0 -4px;text-transform:uppercase}
+.part{font-size:14px;font-weight:700;letter-spacing:.06em;color:#000;margin:28px 0 -4px;text-transform:uppercase}
 .nextp{display:flex;justify-content:flex-end;margin:8px 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
 h2{font-size:20px;margin:0 0 6px}
@@ -39,7 +39,7 @@ ul.th{margin:0;padding-left:20px;font-size:15px}
 .pass{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
 .pass p{margin:0 0 10px}.pass p:last-child{margin:0}
 .pass .tt{text-align:center;font-weight:700}
-.gap{display:inline-block;min-width:36px;border-bottom:2px solid var(--pri);text-align:center;font-weight:600;color:var(--pri)}
+.gap{display:inline-block;min-width:36px;border-bottom:2px solid #000;text-align:center;font-weight:600;color:#000}
 audio{width:100%;margin:0 0 12px}
 input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
 .key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
@@ -430,7 +430,7 @@ S.forEach(function(sec,si){sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.qi=qi;q
 function clean(h){return h.replace(/^Task \d · Unit \d · .*/,"Listening").replace(/^Unit \d · .*/,"Vocabulary & grammar").replace(/ \(Units? [^)]*\)/,"").replace(/^(Cloze test|Passage) \d/,"$1").replace(/^Exercise [\d.]+ · /,"Writing · ")}
 /* Viết: mỗi bài lấy 1 câu đầu của unit đó đưa vào Unit (tối đa 4 câu/unit), phần còn lại gộp vào Viết tổng hợp, xáo trộn cố định */
 var PICK={},REST=[];S.filter(isW).forEach(function(sec){var seen={};sec.q.forEach(function(q){var u=q.u;PICK[u]=PICK[u]||0;
-  if(!seen[u]&&PICK[u]<4){seen[u]=1;PICK[u]++;q.pick=1}else{q.dl=sec.d;q.ar=/^Exercise [123] /.test(sec.h);REST.push(q)}})});
+  if(!seen[u]&&PICK[u]<4){seen[u]=1;PICK[u]++;q.pick=1}else{q.dl=sec.d;q.dlx=!/^Exercise [123] /.test(sec.h);q.ar=/^Exercise [123] /.test(sec.h);REST.push(q)}})});
 var seed=12;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
 for(var ri=REST.length-1;ri>0;ri--){var rj=Math.floor(rnd()*(ri+1)),rt=REST[ri];REST[ri]=REST[rj];REST[rj]=rt}
 var VG={"1":"VVVVVVVGGG","2":"GGGGGGGGGG","3":"GGGGGGVGGV","4":"VVGGGVGGGV","5":"VVVVVVGGGG"};
@@ -446,7 +446,7 @@ var GROUPS=[];["1","2","3","4","5"].forEach(function(u){var th=THU[Number(u)-1],
 var GG={name:"Làm chung",sub:"Chia động từ · Dạng từ",parts:[{name:"Bài tập",th:THU.map(function(x){var k=x.indexOf("<h3>Grammar");return "<div class='card'>"+x.match(/<h2>[^<]*<\/h2>/)[0]+x.slice(k)}).join("")+TIPS,secs:[]}]};S.forEach(function(sec){var qs=sec.q.filter(function(q){return q.u==="G"});if(!qs.length)return;
   var n={h:sec.h.replace(/^[IV]+\. /,""),d:sec.d,q:qs};if(/^II\. Give the appropriate/.test(sec.h))n.pre=TIPS.replace(/^<div class='card'><h2>([^<]*)<\/h2>/,"<p class='tt'>$1</p>").replace(/<\/div>$/,"");GG.parts[0].secs.push(n)});GROUPS.push(GG);
 var GTH=GG.parts[0].th.replace(TIPS,"");GROUPS.push({name:"Sắp xếp tổng hợp",sub:"Hội thoại · Đoạn văn · Lá thư",parts:[{name:"Bài tập",th:GTH,secs:[{h:"Arrange the sentences – mixed",d:"Các dạng sắp xếp hội thoại, đoạn văn, lá thư trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST.filter(function(q){return q.ar})}]}]});
-GROUPS.push({name:"Viết tổng hợp",sub:"Viết lại câu · Nối câu",parts:[{name:"Bài tập",th:GTH,secs:[{h:"Mixed writing practice",d:"Viết lại câu và nối câu trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST.filter(function(q){return !q.ar})}]}]});
+GROUPS.push({name:"Viết tổng hợp",sub:"Viết lại câu · Nối câu",parts:[{name:"Bài tập",th:GTH,secs:[{h:"Bài 1 · Sentence transformation – mixed",d:"Hoàn thành câu mới sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ. Chỉ gõ phần còn thiếu.",q:REST.filter(function(q){return !q.ar&&!/^Nối hai câu/.test(q.dl)})},{h:"Bài 2 · Combine the sentences – mixed",d:"Nối hai câu thành một câu bằng từ trong ngoặc (câu đơn, câu ghép, câu phức). Gõ cả câu.",q:REST.filter(function(q){return !q.ar&&/^Nối hai câu/.test(q.dl)})}]}]});
 S=[];GROUPS.forEach(function(g){g.secs=[];g.parts.forEach(function(P){P.secs.forEach(function(s){S.push(s);g.secs.push(s)})})});
 GROUPS.forEach(function(g){g.parts.forEach(function(P){P.ex=document.createElement("div");P.ex.className="sub";
   if(P.th){P.thel=document.createElement("div");P.thel.className="sub th";P.thel.innerHTML=P.th;app.appendChild(P.thel)}app.appendChild(P.ex);
@@ -458,7 +458,7 @@ GROUPS.forEach(function(g){g.parts.forEach(function(P){P.ex=document.createEleme
   sec.q.forEach(function(q){
     var id=q.id,d=document.createElement("div");d.className="q";
     no++;q.no=no;
-    var stem="<span class='n'>"+no+"</span>"+(q.dl?"<span class='qdl'>"+q.dl+"</span>":"")+(sec.p?q.stem.replace(/\((\d+)\)/,function(_,k){return "("+(first+Number(k)-1)+")"}):q.stem);
+    var stem="<span class='n'>"+no+"</span>"+(q.dl&&!q.dlx?"<span class='qdl'>"+q.dl+"</span>":"")+(sec.p?q.stem.replace(/\((\d+)\)/,function(_,k){return "("+(first+Number(k)-1)+")"}):q.stem);
     if(q.t==="mc"){
       d.innerHTML="<p class='stem'>"+stem+"</p>";
       var mx=Math.max.apply(null,q.opts.map(function(t){return t.length}));
