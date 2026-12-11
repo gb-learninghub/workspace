@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), esc = LMS.esc;
-  const PROGRAMS = [['GS8', 'GS8'], ['GS9', 'GS9'], ['GS10', 'GS10'], ['GS11', 'GS11'], ['GS12', 'GS12'], ['TN', 'TN THPT'], ['DGNL', 'V-ACT'], ['IE', 'IELTS'], ['TO', 'TOEIC'], ['GT', 'Giao tiếp']];
+  const PROGRAMS = [['GS6', 'GS6'], ['GS7', 'GS7'], ['GS8', 'GS8'], ['GS9', 'GS9'], ['GS10', 'GS10'], ['GS11', 'GS11'], ['GS12', 'GS12'], ['TN', 'TN THPT'], ['DGNL', 'V-ACT'], ['IE', 'IELTS'], ['TO', 'TOEIC'], ['GT', 'Giao tiếp']];
   const PNAME = Object.fromEntries(PROGRAMS);
   const GS_PARTS = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
   const MPI = ['Mock', 'Practice', 'In-class'];
@@ -98,7 +98,7 @@
     if ((m = /ielts0*(\d+)-(reading|listening|writing)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1], part: m[2][0].toUpperCase() + m[2].slice(1) + (mpi ? ' · ' + mpi : '') };
     if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(s))) return { program: m[1].toUpperCase(), group_label: 'Đề ' + pad(m[2]), group_order: +m[2], part: mpi };
     if ((m = /toeic0*(\d+)/.exec(s))) return { program: 'TO', group_label: 'Đề ' + pad(m[1]), group_order: +m[1], part: mpi };
-    if ((m = /gs(8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(s))) return { program: 'GS' + m[1], group_label: 'Unit ' + pad(m[2]), group_order: +m[2], part: '' };
+    if ((m = /gs(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(s))) return { program: 'GS' + m[1], group_label: 'Unit ' + pad(m[2]), group_order: +m[2], part: '' };
     return {};
   }
   function fillLists() {
