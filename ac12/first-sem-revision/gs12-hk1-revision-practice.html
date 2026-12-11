@@ -48,6 +48,7 @@ input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid
 .q.sa .tsa{opacity:.5}.q.sa .key:before{content:"Đã xem đáp án (câu này không tính điểm)";display:block;color:var(--mut);font-size:13px}
 .trow{display:flex;gap:8px;flex-wrap:wrap}.trow input{flex:1;min-width:0}.tchk{white-space:nowrap;padding:8px 14px}
 @media(max-width:640px){.trow input{flex:1 1 100%}}
+input.t.il{display:inline-block;padding:4px 10px;margin:2px 4px;vertical-align:baseline}.stem input.t.il{font-size:16px}
 .ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
 .show .ex{display:block}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
@@ -187,7 +188,7 @@ M("I sent my CV ____ the company didn't reply.","because|although|so|but","D","H
 M("____ he had no experience, he got the job.","So|Although|Because|But","B","Nhượng bộ (mặc dù): <b>Although</b>."),
 M("She saved money ____ she could buy a new computer.","because of|unless|so that|although","C","Chỉ mục đích (để mà): <b>so that</b> + S + could/can."),
 M("He was tired, ____ he went to bed early.","so|although|or|but","A","Chỉ kết quả: <b>so</b>.")]},
-{h:"I. Give the correct form of the verbs in brackets",d:"Gõ dạng đúng của động từ. Câu có hai chỗ trống thì gõ cả hai, cách nhau bằng dấu gạch, ví dụ: was – was.",q:[
+{h:"I. Give the correct form of the verbs in brackets",d:"Gõ dạng đúng của động từ vào ô trống trong câu. Câu có hai chỗ trống thì điền cả hai ô.",q:[
 T("When the earthquake (happen) ____, they (have) ____ dinner.",["happened – were having"],"Hành động xen vào: quá khứ đơn <b>happened</b>; hành động đang diễn ra: quá khứ tiếp diễn <b>were having</b>."),
 T("Uncle Ho (leave) ____ Viet Nam to find a way to save the country in 1911.",["left"],"Mốc thời gian trong quá khứ (in 1911): quá khứ đơn <b>left</b>."),
 T("While I (cook) ____, my brother (watch) ____ cartoons.",["was cooking – was watching"],"Hai hành động cùng diễn ra song song trong quá khứ, nối bằng while: <b>was cooking – was watching</b>."),
@@ -465,8 +466,12 @@ GROUPS.forEach(function(g){g.parts.forEach(function(P){P.ex=document.createEleme
         b.onclick=function(){if(checked)return;var F=FA();if(!(id in F))F[id]=k;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
       d.appendChild(o);
     }else{
-      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='"+(q.ord?"off":"sentences")+"' spellcheck='false'>"+(q.hint?"<button class='btn btn-soft thint'>Gợi ý</button>":"")+"<button class='btn btn-soft tchk'>Kiểm tra câu</button><button class='btn btn-soft tsa'>Xem đáp án</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
-      var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
+      var nb=q.ord?0:(stem.match(/_{3,}/g)||[]).length,parts=String(q.ans[0]).split(/\s+[–-]\s+/),IA="autocomplete='off' autocapitalize='off' spellcheck='false'";
+      /* câu có chỗ trống ____ thì đặt ô điền ngay trong câu; nhiều chỗ trống thì mỗi chỗ một ô, nối bằng " – " */
+      if(nb)stem=stem.replace(/_{3,}/g,function(){var w=Math.max(90,Math.min(320,(parts[0]||"").length*11+36));parts.shift();return "<input class='t il' style='width:"+w+"px' "+IA+">"});
+      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'>"+(nb?"":"<input class='t' autocomplete='off' autocapitalize='"+(q.ord?"off":"sentences")+"' spellcheck='false'>")+(q.hint?"<button class='btn btn-soft thint'>Gợi ý</button>":"")+"<button class='btn btn-soft tchk'>Kiểm tra câu</button><button class='btn btn-soft tsa'>Xem đáp án</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      var ins=[].slice.call(d.querySelectorAll("input.t")),inp=ins.length>1?{get value(){return ins.map(function(e){return e.value.trim()}).join(" – ")},set value(v){var a=String(v||"").split(/\s+[–-]\s+/);ins.forEach(function(e,k){e.value=a[k]||""})},
+        style:{set borderColor(v){ins.forEach(function(e){e.style.borderColor=v})},set background(v){ins.forEach(function(e){e.style.background=v})}},set readOnly(v){ins.forEach(function(e){e.readOnly=v})},set oninput(fn){ins.forEach(function(e){e.oninput=function(){if(!ins.some(function(x){return x.value.trim()})){st[id]="";save();paint();return}fn()}})},set onkeydown(fn){ins.forEach(function(e){e.onkeydown=fn})}}:ins[0];inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
       var tc=function(){if(checked||!inp.value.trim())return;var F=FA();if(!(id in F))F[id]=inp.value;st.T=st.T||{};st.T[id]=1;save();paint()};
       d.querySelector(".tchk").onclick=tc;var hb=d.querySelector(".hint");hb.innerHTML=q.hint||"";
       d.querySelector(".tsa").onclick=function(){if(checked)return;if((st.SA||{})[id]){return}modal("Xem đáp án?","Xem đáp án thì câu này <b>không được tính điểm</b>.",[{t:"Thôi"},{t:"Xem đáp án",p:1,f:function(){st.SA=st.SA||{};st.SA[id]=1;var F=FA();if(!(id in F))F[id]="";save();paint()}}])};
