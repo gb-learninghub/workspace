@@ -1248,7 +1248,7 @@ html body .student-rail .stat-mo .mo-r>.stat.s2{background:#fff!important;border
 /* Student Demo (lớp 00.): tab chuyển chương trình trên thanh đen trên cùng */
 .student-welcome-title .demo-prog{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 0;padding:4px;border-radius:9999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
 .demo-prog span{font-size:13px;font-weight:600;color:rgba(255,255,255,.6);padding:0 8px}
-.demo-prog button{min-height:32px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:700;color:#fff;cursor:pointer}
+.demo-prog button{min-height:32px;padding:0 8px;border-radius:9999px;border:0;background:transparent;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
 .demo-prog button:hover{background:rgba(255,255,255,.12)}
 .demo-prog button.on{background:#E8B53A;color:#1B1D22}
 .student-welcome-title:has(.demo-prog) p{display:none}
@@ -1285,3 +1285,5 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lp-head:has(.lp-progs)>span{flex:0 0 auto;padding-top:9px}
 .lp-progs button{min-height:32px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:600;color:#475467;cursor:pointer}
 .lp-progs button.on{background:#1B1D22;color:#fff}
+.student-welcome-title:has(.demo-prog){min-width:0;flex:1 1 auto}
+.student-welcome-title .demo-prog{flex-wrap:nowrap;gap:2px}.student-welcome-title .demo-prog span{padding:0 4px 0 8px}
