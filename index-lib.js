@@ -184,7 +184,7 @@ window.GBL_LIB = function (ctx) {
         const wkOf = m => { const x = /\/w(\d+)\//i.exec(String((m && (m.page || m.url || m.path)) || '')); return x ? Number(x[1]) : (m && m.week_start ? weekNoOf(toMon(m.week_start)) : 0); };
         const dispName = (t, g, m) => {
           let q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); if (q) return q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1];
-          q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' T' + Number(q[2]);
+          q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' ' + q[2];
           if (/^toeic\d+$/.test(g)) { const k = /listening|reading/i.exec(t); const w = wkOf(m); if (k && w) return k[0][0].toUpperCase() + k[0].slice(1).toLowerCase() + ' T' + w; }
           q = /^gs\d+-w\d+-unit(\d+)-grammar$/.exec(g); if (q) { const n = /ngữ pháp\s*(\d+)/i.exec(t); return 'Grammar ' + (n ? n[1] + ' · ' : '· ') + 'Unit ' + q[1]; }
           return baseName(t);
