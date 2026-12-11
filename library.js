@@ -101,7 +101,7 @@
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name">Thêm phần khác</span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (/^GS/.test(prog) ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next, '', '']))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
-    lucide.createIcons();
+    lucide.createIcons(); fitList();
   }
 
   /* ---------- thêm / sửa trong kho ---------- */
@@ -262,8 +262,14 @@
     addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
     $('btn-logout').addEventListener('click', () => LMS.signOut());
   }
+  /* Desktop: chỉ vùng dữ liệu cuộn; chiều cao = màn hình trừ phần phía trên danh sách và lề dưới của khung */
+  function fitList() {
+    const l = $('kho-list'), sec = l.closest('section'); if (!sec) return;
+    const below = sec.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom + 24;
+    document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
+  }
   async function boot() {
-    lucide.createIcons(); wire();
+    lucide.createIcons(); wire(); fitList(); addEventListener('resize', fitList);
     try { const a = await LMS.requireTeacher(); c = a.client; await load(); }
     catch (e) { $('msg').textContent = LMS.friendlyError(e); }
   }

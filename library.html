@@ -20,6 +20,7 @@
     #kho-tabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px;background:#F4F5F7;border-radius:16px;padding:8px}
     #kho-tabs button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}
     #kho-tabs button:hover:not([aria-selected=true]){background:#E9EBEF}
+    @media(min-width:641px){#kho-list{max-height:calc(100dvh - var(--kho-top,240px));overflow:auto;overscroll-behavior:contain;padding-right:4px}#kho-tabs{position:static;max-height:calc(100dvh - var(--kho-top,240px));overflow:auto}}
     @media(max-width:640px){.kho-wrap{grid-template-columns:1fr}#kho-tabs{flex-direction:row;overflow-x:auto;position:static}#kho-tabs button{width:auto;flex:none;gap:6px}}
     #kho-tabs button span{color:#778392;font-weight:600;margin-left:4px}
     #kho-tabs button[aria-selected=true]{background:#1B1D22;color:#fff;border-color:#1B1D22}#kho-tabs button[aria-selected=true] span{color:#cbd2da}
@@ -86,6 +87,6 @@
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
   </form></div>
 
-  <script src="library.js?v=9"></script>
+  <script src="library.js?v=10"></script>
 </body>
 </html>
