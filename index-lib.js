@@ -190,7 +190,7 @@ window.GBL_LIB = function (ctx) {
           return baseName(t);
         };
         const rankOf = (g, t) => { let q = /^ielts\d+-(reading|listening|writing|speaking)$/.exec(g); if (q) return ['reading', 'listening', 'writing', 'speaking'].indexOf(q[1]); if (/^toeic\d+$/.test(g)) return 100 + (/listening/i.test(t) ? 0 : 1); q = /^ac12-(tn|dgnl)-/.exec(g); if (q) return 200 + (q[1] === 'tn' ? 0 : 1); return 300; };
-        const baseName = t => String(t).replace(/\s*·\s*(Mock test|Practice test|Lesson)\s*$/i, '').replace(/^(IE|TO|AC12|GT)\s*·\s*/, '').replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
+        const baseName = t => String(t).replace(/\s*·\s*(Mock test|Practice test|Lesson)\s*$/i, '').replace(/^(IE|TO|AC12|GT|GS\d+)\s*·\s*/, '').replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, '');
         const typeOf = m => m.kind === 'homework' ? 'hw' : m.kind === 'slide' ? 'sl' : 'ls';
         const grp = {}, order = [];
         given.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
@@ -198,7 +198,7 @@ window.GBL_LIB = function (ctx) {
         order.sort((a, b) => rankOf(a, hwOf(a).title) - rankOf(b, hwOf(b).title) || natural(dispName(hwOf(a).title, a, hwOf(a)), dispName(hwOf(b).title, b, hwOf(b))));
         const out = order.length ? '<div class="mt-tbl"><div class="mt-th"><span>Tên</span><span>Chương trình</span><span>Lesson &amp; Practice</span><span>Homework</span><span>In-class</span></div>' + order.map(g => {
           const L = grp[g], nm = L.find(m => m.kind === 'homework') || L[0], cls = new Set(); L.forEach(m => (m.class_ids || []).forEach(c => cls.add(c)));
-          const progTxt = ids => { const r = [...new Set(ids.map(id => { const c = String(codeOf(id) || '').toUpperCase(); return /^AC12/.test(c) ? 'AC12' : /^IE/.test(c) ? 'IELTS' : /^TO/.test(c) ? 'TOEIC' : /^GT/.test(c) ? 'GT' : /^(AC|GS)/.test(c) ? 'GS' : ''; }).filter(Boolean))]; return r.length ? r.join(', ') : '—'; };
+          const progTxt = ids => { const r = [...new Set(ids.map(id => { const c = String(codeOf(id) || '').toUpperCase(); return /^AC12/.test(c) ? 'AC12' : /^IE/.test(c) ? 'IELTS' : /^TO/.test(c) ? 'TOEIC' : /^GT/.test(c) ? 'GT' : /^(AC|GS)\d/.test(c) ? 'GS' + Number(c.replace(/^\D+(\d+).*$/, '$1')) : /^(AC|GS)/.test(c) ? 'GS' : ''; }).filter(Boolean))]; return r.length ? r.join(', ') : '—'; };
           const bkey = k + '|b|' + g, TL = { ls: 'Lesson & Practice', hw: 'Homework', sl: 'In-class' };
           L.forEach(m => regKey(m));
           const infoOf = (m, id) => { const ds = m.asg ? ((m.dates && m.dates[id]) || []) : matDates(m); if (m.kind === 'homework') { const d = dmy((m.dues && m.dues[id]) || m.due_at); return (ds.length ? ds.map(dayName).join(', ') + ' · ' : '') + (d ? 'Hạn ' + d : 'Chưa đặt hạn'); } return ds.length ? ds.map(dayName).join(', ') : 'Cả tuần'; };
