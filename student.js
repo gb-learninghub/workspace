@@ -283,7 +283,7 @@
         };
         const pName = c => (ALLP.find(x => x.code === c) || { name: c }).name;
         const head = pcs.length > 1 && (!isAll || prog === 'ac12') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
-        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div></section>`;
+        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div></section>`;
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
