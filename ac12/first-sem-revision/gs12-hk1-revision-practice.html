@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First-term revision – Grade 12</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.part{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--pri);margin:28px 0 -4px;text-transform:uppercase}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+h2{font-size:20px;margin:0 0 6px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 12px;font-style:italic}
+ul.th{margin:0;padding-left:20px;font-size:15px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:9999px;background:#eef0f3;font-size:13px;font-weight:600;margin-right:8px;padding:0 4px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opts.one{grid-template-columns:1fr}
+.opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.opt b{margin-right:6px}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+.pass{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.pass p{margin:0 0 10px}.pass p:last-child{margin:0}
+.pass .tt{text-align:center;font-weight:700}
+.gap{display:inline-block;min-width:36px;border-bottom:2px solid var(--pri);text-align:center;font-weight:600;color:var(--pri)}
+audio{width:100%;margin:0 0 12px}
+input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
+.show .key{display:block}
+.hint{display:none;margin-top:8px;padding:8px 12px;background:#eff6ff;border-left:3px solid var(--pri);border-radius:8px;font-size:15px}.hint.on{display:block}
+.q.sa .tsa{opacity:.5}.q.sa .key:before{content:"Đã xem đáp án (câu này không tính điểm)";display:block;color:var(--mut);font-size:13px}
+.trow{display:flex;gap:8px;flex-wrap:wrap}.trow input{flex:1;min-width:0}.tchk{white-space:nowrap;padding:8px 14px}
+@media(max-width:640px){.trow input{flex:1 1 100%}}
+.ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
+.show .ex{display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:#eef0f3;color:var(--ink)}
+#score{font-size:18px;font-weight:700}
+#who{font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
+</style></head>
+<body><div class="wrap">
+<h1>First-term revision – English 12</h1>
+<p class="sub">Grade 12 · Global Success · Units 1–5 · Bộ 01</p>
+<p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Phần nghe có thể nghe lại nhiều lần.</p>
+
+<div class="card">
+<h2>Nội dung ôn tập</h2>
+<ul class="th">
+<li><b>Vocabulary:</b> Life stories we admire · A multicultural world · Green living · Urbanisation · The world of work</li>
+<li><b>Grammar:</b> Past simple and past continuous · Articles · Verbs with prepositions · Relative clauses with <i>which</i> · Double comparatives · Present perfect · Simple, compound and complex sentences</li>
+</ul></div>
+
+<div id="app"></div>
+</div>
+<div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
+
+<script>
+(function(){
+var L="ABCD";
+function M(stem,opts,ans,ex){return{t:"mc",stem:stem,opts:opts.split("|"),ans:L.indexOf(ans),ex:ex}}
+function TF(stem,ans,ex){return{t:"mc",stem:stem,opts:["True","False"],ans:ans==="T"?0:1,ex:ex,tf:1}}
+function T(stem,ans,ex,hint){return{t:"tx",stem:stem,ans:ans,ex:ex,hint:hint}}
+function O(stem,ans){return{t:"tx",stem:stem+"<br><i>Gõ thứ tự các chữ cái, ví dụ: a-b-c-d</i>",ans:[ans],ord:1,ex:"Thứ tự đúng: <b>"+ans+"</b>."}}
+function br(a){return a.join("<br>")}
+var S=[
+{part:"Part 1: Listening",h:"Task 1 · Unit 1 · Life stories we admire",au:"gs12-hk1-revision-task1.mp3",d:"Nghe cuộc hội thoại giữa Mai và Tom, chọn đáp án đúng A, B, C hoặc D.",q:[
+M("What is Tom watching?","A music video|A documentary|A blockbuster film|A football match","B","Tom: <i>“A documentary about Vo Thi Sau.”</i>"),
+M("How old was Vo Thi Sau when she joined the resistance?","Fourteen|Fifteen|Nineteen|Forty","A","Tom: <i>“Only fourteen.”</i>"),
+M("What was she working as?","A nurse|A doctor|A teacher|A messenger","D","<i>“While she was working as a messenger, she was very brave.”</i>"),
+M("When was she arrested?","In 1915|In 1925|In 1950|In 1952","C","<i>“Yes, in 1950.”</i> Năm 1952 là năm chị mất."),
+M("Why do people still remember her?","She never gave up.|She lived on Con Dao Island.|She became a doctor.|She wrote a famous diary.","A","<i>“Because she never gave up, even in prison.”</i>")]},
+{h:"Task 2 · Unit 2 · A multicultural world",au:"gs12-hk1-revision-task2.mp3",d:"Nghe một học sinh kể về chuyến đi trao đổi, chọn True hoặc False.",q:[
+TF("Linh's exchange programme lasted two months.","F","Bài nghe: <i>“a two-week exchange programme”</i>, là hai tuần, không phải hai tháng."),
+TF("She stayed with a host family in Osaka.","T","<i>“I stayed with a host family in Osaka.”</i>"),
+TF("People were noisy on trains.","F","<i>“people were very quiet on trains”</i>, tức là rất yên lặng."),
+TF("Linh taught her host family to make spring rolls.","T","<i>“I taught her family how to make spring rolls.”</i>"),
+TF("She received a fan as a souvenir.","T","<i>“they gave me a beautiful fan as a souvenir.”</i>")]},
+{h:"Task 3 · Unit 3 · Green living",au:"gs12-hk1-revision-task3.mp3",d:"Nghe cuộc hội thoại giữa Ben và Lan, hoàn thành ghi chú. Mỗi chỗ trống viết KHÔNG QUÁ HAI TỪ HOẶC MỘT SỐ.",pre:"<p class='tt'>ECO CLUB MEETING – NOTES</p>",q:[
+T("The meeting will take place in Room ____.",["15","fifteen"],"<i>“It's on Friday afternoon in Room 15.”</i>"),
+T("The topic is reducing food waste in the ____.",["canteen","the canteen"],"<i>“How to reduce food waste in the canteen.”</i>"),
+T("Every student should bring a reusable ____.",["bottle"],"<i>“bring a reusable bottle”</i>"),
+T("A water refill station will be near the ____.",["library","the library"],"<i>“a water refill station near the library”</i>"),
+T("The club now has ____ members.",["35","thirty-five","thirty five"],"<i>“Thirty-five, and we hope to reach fifty by June.”</i> Năm mươi là con số mong muốn, chưa đạt.")]},
+{h:"Task 4 · Unit 4 · Urbanisation",au:"gs12-hk1-revision-task4.mp3",d:"Nghe một người đàn ông nói về những thay đổi ở quê, chọn đáp án đúng.",q:[
+M("Where does Duc live?","In Ha Noi|In Bac Ninh|In Hai Phong|In Bac Giang","B","<i>“My name is Duc, and I live in Bac Ninh.”</i>"),
+M("What was his hometown like twenty years ago?","A tourist town|A quiet rural area|A busy city|A fishing village","B","<i>“my hometown was a quiet rural area with rice fields everywhere.”</i>"),
+M("What has been built since then?","Airports|Universities|Stadiums|Factories","D","<i>“Since then, many factories have been built.”</i>"),
+M("What problem does Duc mention?","Unemployment|Crime|Crowded roads|A shortage of water","C","<i>“the roads are more crowded”</i>"),
+M("What does he want the authorities to build?","More schools|More roads|More factories|More parks","D","<i>“the local authorities should build more parks for residents.”</i>")]},
+{h:"Task 5 · Unit 5 · The world of work",au:"gs12-hk1-revision-task5.mp3",d:"Nghe cuộc hội thoại giữa Hoa và chuyên viên hướng nghiệp, chọn đáp án đúng.",q:[
+M("What kind of job is Hoa interested in?","Being a tour guide abroad|Working in a bank|Working in a hotel|Teaching English","C","<i>“I'd like to work in a hotel.”</i>"),
+M("Why does she like this kind of job?","She can travel a lot.|The work is easy.|She enjoys meeting people from different countries.|The salary is high.","C","<i>“I enjoy meeting people from different countries.”</i>"),
+M("Where did she work last summer?","In Hue|In Da Lat|In Ha Long|In Hoi An","D","<i>“at a small hotel in Hoi An”</i>"),
+M("How long did she work there?","Two months|Six weeks|Six months|Two weeks","B","<i>“in Hoi An for six weeks.”</i>"),
+M("What does the adviser suggest?","Learning a second foreign language|Working fewer shifts|Finding a part-time job|Studying business","A","<i>“you should improve your English and learn a second foreign language.”</i>")]},
+
+{part:"Part 2: Lexico-grammar",h:"Unit 1 · Life stories we admire",d:"Chọn đáp án đúng A, B, C hoặc D.",q:[
+M("The film tells the story of a ____ who led his army to victory against the invaders.","general|biography|diary|blockbuster","A","<b>general</b>: vị tướng. Người dẫn quân (led his army) là tướng."),
+M("She is ____ for her kindness and her dedication to poor children.","admired|defeated|resigned|devoted","A","be <b>admired</b> for sth: được ngưỡng mộ vì điều gì."),
+M("After the accident, the doctors ____ him with a serious heart problem.","admired|bonded|defeated|diagnosed","D","<b>diagnose</b> sb with sth: chẩn đoán ai mắc bệnh gì."),
+M("Many ____ soldiers were taken to the field hospital after the battle.","talented|ambitious|injured|lengthy","C","<b>injured</b>: bị thương. Lính bị thương mới được đưa vào bệnh viện dã chiến."),
+M("Trinh Cong Son ____ away in 2001, but his songs are still loved today.","carried|dropped|passed|gave","C","<b>pass away</b>: qua đời."),
+M("The young doctor ____ her life to helping people in remote areas.","diagnosed|devoted|defeated|admired","B","<b>devote</b> one's life to + V-ing: cống hiến cuộc đời cho việc gì."),
+M("The Vietnamese army ____ the enemy at Dien Bien Phu in 1954.","resigned|defeated|devoted|diagnosed","B","<b>defeat</b> the enemy: đánh bại kẻ thù."),
+M("When I came home, my sister ____ a book about Marie Curie.","was reading|has read|reads|read","A","Hành động đang diễn ra (quá khứ tiếp diễn) thì một hành động khác xen vào (quá khứ đơn): <b>was reading</b>."),
+M("He ____ his leg while he was playing football.","was breaking|has broken|breaks|broke","D","Hành động ngắn xen vào hành động đang diễn ra dùng quá khứ đơn: <b>broke</b>."),
+M("What ____ you ____ at 8 p.m. yesterday? I called you twice.","were – doing|have – done|did – do|are – doing","A","Thời điểm cụ thể trong quá khứ (at 8 p.m. yesterday) dùng quá khứ tiếp diễn: <b>were you doing</b>.")]},
+{h:"Unit 2 · A multicultural world",d:"Chọn đáp án đúng A, B, C hoặc D.",q:[
+M("I've just bought ____ new laptop. ____ laptop is very light.","the – The|a – A|the – A|a – The","D","Nhắc lần đầu dùng <b>a</b>, nhắc lại lần hai đã xác định dùng <b>The</b>."),
+M("My uncle works as ____ engineer in a Japanese company.","a|no article|an|the","C","Nghề nghiệp dùng a/an; engineer bắt đầu bằng nguyên âm /e/ nên dùng <b>an</b>."),
+M("____ Mekong River flows through six countries.","The|No article|A|An","A","Tên sông dùng <b>the</b>: the Mekong River."),
+M("Lan wants to visit ____ United Kingdom to improve her English.","no article|the|an|a","B","Tên nước có từ Kingdom, States, Republic dùng <b>the</b>."),
+M("At ____ festival, we tried ____ food from many different countries.","no article – a|a – the|the – a|the – no article","D","<b>the</b> festival (lễ hội đã xác định); food không đếm được, nói chung nên không có mạo từ."),
+M("____ Vietnamese often celebrate Tet with their families.","A|The|No article|An","B","<b>The</b> + tính từ quốc tịch chỉ cả dân tộc: the Vietnamese = người Việt Nam."),
+M("My grandmother goes to ____ church every Sunday morning.","the|a|an|no article","D","go to church (đi lễ, đúng mục đích của nơi đó) không dùng mạo từ."),
+M("He is ____ only foreign student in our class.","no article|an|the|a","C","Trước <b>only</b> (duy nhất) dùng <b>the</b>."),
+M("She plays ____ piano beautifully.","the|no article|an|a","A","Chơi nhạc cụ dùng <b>the</b>: play the piano."),
+M("Bamboo dancing is ____ unique part of Vietnamese culture.","no article|a|an|the","B","unique đọc /juː/ (phụ âm /j/) nên dùng <b>a</b>, không dùng an.")]},
+{h:"Unit 3 · Green living",d:"Chọn đáp án đúng A, B, C hoặc D.",q:[
+M("We should take part ____ the tree-planting campaign this weekend.","for|on|at|in","D","<b>take part in</b>: tham gia."),
+M("Our school has run out ____ recycling bins.","from|of|with|in","B","<b>run out of</b>: hết, cạn."),
+M("Food waste can be turned ____ compost for gardens.","to|on|into|at","C","<b>turn sth into sth</b>: biến cái gì thành cái gì."),
+M("Please ____ off the lights when you leave the room.","switch|give|throw|carry","A","<b>switch off</b>: tắt (đèn, thiết bị)."),
+M("Many families have given ____ using plastic bags.","off|out|up|in","C","<b>give up</b> + V-ing: từ bỏ."),
+M("Leftover food should not be ____ away.","turned|taken|thrown|given","C","<b>throw away</b>: vứt bỏ."),
+M("The factory ____ harmful chemicals into the river.","releases|refills|judges|sorts","A","<b>release</b>: thải ra, xả ra."),
+M("My brother always forgets to turn off the tap, ____ annoys my mother.","what|which|who|that","B","<b>which</b> sau dấu phẩy thay cho cả mệnh đề phía trước. Không dùng that sau dấu phẩy."),
+M("The new park has many trees, ____ makes the air cleaner.","what|who|which|that","C","Thay cho cả mệnh đề phía trước, sau dấu phẩy: <b>which</b>."),
+M("____ is a large area where rubbish is buried under the ground.","A label|A canteen|A compost|A landfill","D","<b>landfill</b>: bãi chôn lấp rác.")]},
+{h:"Unit 4 · Urbanisation",d:"Chọn đáp án đúng A, B, C hoặc D.",q:[
+M("The ____ of people living in cities has risen steadily.","proportion|shortage|policy|leisure","A","<b>proportion</b>: tỉ lệ."),
+M("Many young people move to cities to find well-paid jobs and better ____.","rush|smog|proportion|facilities","D","<b>facilities</b>: cơ sở vật chất, tiện ích."),
+M("The more you study, the ____ you will get.","best grades|better grades|good grades|more good grades","B","So sánh kép: The + so sánh hơn ..., the + so sánh hơn ...: <b>better grades</b>."),
+M("Life in big cities is becoming ____ expensive.","most and most|much and much|more and more|the more","C","Càng ngày càng (tính từ dài): <b>more and more</b> + adj."),
+M("The streets in Ha Noi are much busier than ____ in Hue.","those|that|ones|it","A","Thay cho danh từ số nhiều the streets dùng <b>those</b>."),
+M("____ is the movement of people from rural areas to cities.","Leisure|Facility|Population|Urbanisation","D","<b>Urbanisation</b>: đô thị hóa."),
+M("We ____ in this flat since 2020.","lived|are living|have lived|were living","C","Có <b>since</b> dùng hiện tại hoàn thành: <b>have lived</b>."),
+M("I ____ to the new shopping mall yet.","don't go|wasn't going|didn't go|haven't been","D","Có <b>yet</b> trong câu phủ định dùng hiện tại hoàn thành: <b>haven't been</b>."),
+M("The traffic gets ____ in the rush hour.","bad and bad|worse and worse|more bad|worst and worst","B","bad → worse; càng ngày càng tệ: <b>worse and worse</b>."),
+M("City ____ often have to deal with noise and air pollution.","policies|facilities|dwellers|proportions","C","<b>city dwellers</b>: cư dân thành phố.")]},
+{h:"Unit 5 · The world of work",d:"Chọn đáp án đúng A, B, C hoặc D.",q:[
+M("I'm applying for a ____ as a sales assistant at the bookshop.","wage|position|bonus|shift","B","apply for a <b>position</b>: ứng tuyển vào một vị trí."),
+M("The job is ____: you do the same tasks every day.","casual|flexible|rewarding|repetitive","D","<b>repetitive</b>: lặp đi lặp lại."),
+M("Nurses often have to work night ____.","shifts|vacancies|bonuses|wages","A","<b>night shifts</b>: ca đêm."),
+M("He decided to ____ because he wanted a more interesting job.","resign|apply|promote|employ","A","<b>resign</b>: từ chức, nghỉ việc."),
+M("My father works ____ when the company has a lot of orders.","full-time|on time|overtime|part-time","C","<b>work overtime</b>: làm thêm giờ."),
+M("She was ____ to manager after five years of hard work.","resigned|promoted|employed|applied","B","be <b>promoted</b> to: được thăng chức lên."),
+M("I sent my CV ____ the company didn't reply.","because|although|so|but","D","Hai ý trái ngược, nối hai mệnh đề ngang hàng: <b>but</b>."),
+M("____ he had no experience, he got the job.","So|Although|Because|But","B","Nhượng bộ (mặc dù): <b>Although</b>."),
+M("She saved money ____ she could buy a new computer.","because of|unless|so that|although","C","Chỉ mục đích (để mà): <b>so that</b> + S + could/can."),
+M("He was tired, ____ he went to bed early.","so|although|or|but","A","Chỉ kết quả: <b>so</b>.")]},
+{h:"I. Give the correct form of the verbs in brackets",d:"Gõ dạng đúng của động từ. Câu có hai chỗ trống thì gõ cả hai, cách nhau bằng dấu gạch, ví dụ: was – was.",q:[
+T("When the earthquake (happen) ____, they (have) ____ dinner.",["happened – were having"],"Hành động xen vào: quá khứ đơn <b>happened</b>; hành động đang diễn ra: quá khứ tiếp diễn <b>were having</b>."),
+T("Uncle Ho (leave) ____ Viet Nam to find a way to save the country in 1911.",["left"],"Mốc thời gian trong quá khứ (in 1911): quá khứ đơn <b>left</b>."),
+T("While I (cook) ____, my brother (watch) ____ cartoons.",["was cooking – was watching"],"Hai hành động cùng diễn ra song song trong quá khứ, nối bằng while: <b>was cooking – was watching</b>."),
+T("What you (do) ____ at 10 o'clock last night?",["were you doing"],"Thời điểm cụ thể trong quá khứ: <b>were you doing</b>."),
+T("My grandfather (be) ____ a soldier when he (be) ____ young.",["was – was"],"Sự việc đã kết thúc trong quá khứ: <b>was – was</b>."),
+T("Look! The children (decorate) ____ the classroom for the Multicultural Day.",["are decorating"],"Look! báo hiệu hành động đang xảy ra: hiện tại tiếp diễn <b>are decorating</b>."),
+T("We (not go) ____ to the festival last weekend because it rained.",["didn't go","did not go"],"last weekend: quá khứ đơn phủ định <b>didn't go</b>."),
+T("Many people (give) ____ up using plastic straws recently.",["have given"],"recently: hiện tại hoàn thành <b>have given</b>."),
+T("Plastic bags (make) ____ from oil.",["are made"],"Bị động hiện tại đơn (túi nhựa được làm từ dầu): <b>are made</b>."),
+T("The city (become) ____ more crowded since the new factories opened.",["has become"],"since + mệnh đề quá khứ: hiện tại hoàn thành <b>has become</b>."),
+T("How long you (live) ____ in this neighbourhood?",["have you lived","have you been living"],"How long: hiện tại hoàn thành <b>have you lived</b>."),
+T("I (never / visit) ____ a skyscraper before.",["have never visited"],"never ... before: hiện tại hoàn thành <b>have never visited</b>."),
+T("She (work) ____ at the hospital for ten years.",["has worked","has been working"],"for ten years: hiện tại hoàn thành <b>has worked</b>."),
+T("If you (practise) ____ more, you (get) ____ the job.",["practise – will get","practice – will get"],"Câu điều kiện loại 1: If + hiện tại đơn (<b>practise</b>), will + V (<b>will get</b>)."),
+T("He (apply) ____ for the job last month, but he (not hear) ____ from the company yet.",["applied – hasn't heard","applied – has not heard"],"last month: quá khứ đơn <b>applied</b>; yet: hiện tại hoàn thành <b>hasn't heard</b>.")]},
+{h:"II. Give the appropriate form of the words in brackets",d:"Gõ dạng đúng của từ trong ngoặc.",q:[
+T("Ho Chi Minh is ____ as a great national hero. (respect)",["respected"],"Bị động be + V3: is <b>respected</b> as (được kính trọng như)."),
+T("Marie Curie was a ____ scientist. (talent)",["talented"],"Trước danh từ scientist cần tính từ: <b>talented</b> (tài năng)."),
+T("The ____ of the young soldier inspired everyone. (brave)",["bravery"],"Sau The cần danh từ: <b>bravery</b> (sự dũng cảm)."),
+T("Viet Nam is famous for its ____ cuisine. (diversity)",["diverse"],"Trước danh từ cuisine cần tính từ: <b>diverse</b> (đa dạng)."),
+T("Students learn about ____ customs at the Multicultural Day. (tradition)",["traditional"],"Trước danh từ customs cần tính từ: <b>traditional</b>."),
+T("Plastic pollution is a serious ____ problem. (environment)",["environmental"],"Tính từ bổ nghĩa cho problem: <b>environmental</b>."),
+T("Plastic waste is ____ to sea animals. (harm)",["harmful"],"be <b>harmful</b> to: có hại cho."),
+T("We should use ____ bags instead of plastic ones. (use)",["reusable"],"<b>reusable</b> bags: túi dùng lại được."),
+T("The city has developed ____ in the past ten years. (rapid)",["rapidly"],"Bổ nghĩa cho động từ developed cần trạng từ: <b>rapidly</b>."),
+T("The authorities plan to ____ the old bus station. (modern)",["modernise","modernize"],"Sau plan to cần động từ: <b>modernise</b> (hiện đại hóa)."),
+T("There is a serious ____ of affordable housing. (short)",["shortage"],"a serious + danh từ: <b>shortage</b> (sự thiếu hụt)."),
+T("____ is a big problem for young people in rural areas. (employ)",["unemployment"],"Chủ ngữ là danh từ, nghĩa tiêu cực (vấn đề lớn): <b>Unemployment</b> (thất nghiệp)."),
+T("He is a hard-working and ____ worker. (rely)",["reliable"],"Tính từ đi cùng hard-working: <b>reliable</b> (đáng tin cậy)."),
+T("The company received many ____ for the position. (apply)",["applications"],"many + danh từ số nhiều: <b>applications</b> (đơn ứng tuyển)."),
+T("She felt very ____ when she got the job. (excite)",["excited"],"Cảm xúc của người dùng -ed: <b>excited</b>.")]},
+
+{part:"Part 3: Reading",h:"Cloze test 1 · School talk: a hero in our town",d:"Đọc thông báo và chọn đáp án đúng cho mỗi chỗ trống.",p:"<p class='tt'>SCHOOL TALK: A HERO IN OUR TOWN</p><p>This Friday, our school will welcome Mr Tran Van Long, a war veteran who {1} in the resistance war. He will share his life story with Grade 12 students.</p><p>In 1972, while he {2} injured soldiers to the field hospital, his unit was attacked. Although he was {3} himself, he saved five of his friends. After the war, he {4} his life to helping poor families in our town. Don't miss this chance to meet a man {5} courage inspires us all.</p>",q:[
+M("Blank (1)","has fought|fights|fought|was fought","C","Chuyện đã xảy ra trong cuộc kháng chiến, đã kết thúc: quá khứ đơn <b>fought</b>."),
+M("Blank (2)","carried|has carried|carries|was carrying","D","while + hành động đang diễn ra thì bị tấn công xen vào: <b>was carrying</b>."),
+M("Blank (3)","injured|injuring|injure|injury","A","be <b>injured</b>: bị thương."),
+M("Blank (4)","resigned|defeated|admired|devoted","D","<b>devote</b> one's life to + V-ing."),
+M("Blank (5)","whom|whose|which|who","B","courage của người đàn ông: sở hữu dùng <b>whose</b>.")]},
+{h:"Cloze test 2 · International food festival",d:"Chọn từ hoặc cụm từ đúng điền vào chỗ trống.",p:"<p class='tt'>INTERNATIONAL FOOD FESTIVAL</p><p>Next Sunday, our city will hold {1} International Food Festival in Thong Nhat Park. Visitors can enjoy {2} dishes from more than twenty countries.</p><p>There will be {3} cooking show at 10 a.m., and {4} best chef will win a prize. You can also learn about {5} traditional costumes of different countries.</p>",q:[
+M("Blank (1)","a|no article|the|an","C","Tên sự kiện cụ thể, duy nhất: <b>the</b> International Food Festival."),
+M("Blank (2)","an|no article|the|a","B","dishes số nhiều, nói chung: không mạo từ."),
+M("Blank (3)","a|no article|an|the","A","cooking show nhắc lần đầu, bắt đầu bằng phụ âm: <b>a</b>."),
+M("Blank (4)","the|an|no article|a","A","Trước so sánh nhất best: <b>the</b>."),
+M("Blank (5)","an|no article|the|a","C","traditional costumes đã được xác định bởi of different countries: <b>the</b>.")]},
+{h:"Cloze test 3 · A greener campus",d:"Đọc đoạn văn và chọn đáp án đúng cho mỗi chỗ trống.",p:"<p class='tt'>A GREENER CAMPUS</p><p>Our school has started a campaign to make the campus greener. Students are asked to {1} their waste into three bins. Old paper is collected and {2} into notebooks.</p><p>In the canteen, students can {3} their water bottles for free, so they don't need to buy bottled water. The campaign has reduced plastic waste by half, {4} has made teachers very proud. We hope every student will continue to take part {5} the campaign.</p>",q:[
+M("Blank (1)","pack|judge|release|sort","D","<b>sort</b> waste into bins: phân loại rác vào thùng."),
+M("Blank (2)","recycling|recycled|recycle|recycles","B","Song song với is collected (bị động): is collected and <b>recycled</b>."),
+M("Blank (3)","remove|refill|reduce|release","B","<b>refill</b> water bottles: đổ đầy lại chai nước."),
+M("Blank (4)","which|what|who|that","A","Sau dấu phẩy, thay cho cả mệnh đề trước: <b>which</b>."),
+M("Blank (5)","on|of|at|in","D","<b>take part in</b>.")]},
+{h:"Cloze test 4 · The new metro line",d:"Đọc thông báo và chọn đáp án đúng cho mỗi chỗ trống.",p:"<p class='tt'>THE NEW METRO LINE</p><p>The new metro line will open next month. It will connect the city centre {1} the eastern suburbs. Thanks to the metro, travelling around the city will become {2}.</p><p>The city's population {3} steadily over the past ten years, and traffic jams have become a serious problem. The more people use public transport, the {4} the air will be. The authorities hope that the metro will {5} a big difference.</p>",q:[
+M("Blank (1)","to|at|from|with","D","<b>connect A with/to B</b>; trong các lựa chọn, dùng <b>with</b>."),
+M("Blank (2)","fast and fast|faster and faster|fastest and fastest|more fast and fast","B","Càng ngày càng nhanh: <b>faster and faster</b>."),
+M("Blank (3)","grew|is growing|has grown|grows","C","over the past ten years: hiện tại hoàn thành <b>has grown</b>."),
+M("Blank (4)","clean|more clean|cleanest|cleaner","D","The more ..., the + so sánh hơn: <b>cleaner</b>."),
+M("Blank (5)","make|take|have|do","A","<b>make a difference</b>: tạo ra sự khác biệt.")]},
+{h:"Cloze test 5 · Looking for your first job",d:"Đọc đoạn văn và chọn đáp án đúng cho mỗi chỗ trống.",p:"<p class='tt'>LOOKING FOR YOUR FIRST JOB</p><p>Finding your first job can be difficult, {1} good preparation can help. First, read the job advertisement carefully and check the requirements for the {2}.</p><p>Next, write a clear CV and a short application letter. {3} you are invited to an interview, dress neatly and arrive on time. Employers want workers who are reliable and {4}. Finally, remember that many people are not successful the first time, {5} don't give up!</p>",q:[
+M("Blank (1)","or|so|but|because","C","Ý trái ngược (khó, nhưng chuẩn bị tốt sẽ giúp): <b>but</b>."),
+M("Blank (2)","position|wage|bonus|shift","A","requirements for the <b>position</b>: yêu cầu của vị trí tuyển dụng."),
+M("Blank (3)","Although|If|Because of|Unless","B","Điều kiện (nếu được mời phỏng vấn): <b>If</b>."),
+M("Blank (4)","hard-work|hardly working|hard-worked|hard-working","D","Tính từ song song với reliable: <b>hard-working</b>."),
+M("Blank (5)","or|but|although|so","D","Chỉ kết quả: <b>so</b> đừng bỏ cuộc.")]},
+{h:"Passage 1 · Vo Nguyen Giap – the people's general",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>VO NGUYEN GIAP – THE PEOPLE'S GENERAL</p><p>Vo Nguyen Giap was born in 1911 in Quang Binh Province. As a young man, he studied history and law in Ha Noi and worked as a history teacher. He was famous for his excellent memory and his deep knowledge of military history.</p><p>In 1944, he founded the Viet Nam Propaganda Liberation Army with only thirty-four soldiers. Under his command, this small group grew into a powerful army. In 1954, his troops defeated the French at Dien Bien Phu, one of the most important victories in Vietnamese history.</p><p>General Giap was not only a talented military leader but also a kind and humble man. He always cared for his soldiers and lived a simple life. Many international experts admired him as one of the greatest generals of the twentieth century.</p><p>He passed away in 2013 at the age of 102. Millions of people across the country mourned him, and his life story continues to inspire young Vietnamese today.</p>",q:[
+M("Which of the following is NOT true about Vo Nguyen Giap?","He worked as a history teacher.|He was born in Ha Noi.|He studied history and law.|He lived to the age of 102.","B","Đoạn 1: <i>“born in 1911 in Quang Binh Province”</i>. Ông học ở Hà Nội chứ không sinh ở Hà Nội."),
+M("The word “humble” in paragraph 3 is OPPOSITE in meaning to ____.","proud|kind|modest|simple","A","humble = khiêm tốn, trái nghĩa là <b>proud</b> (kiêu hãnh). modest là đồng nghĩa."),
+M("The phrase “this small group” in paragraph 2 refers to ____.","international experts|history teachers|the thirty-four soldiers|the French troops","C","Câu trước: <i>“with only thirty-four soldiers”</i>."),
+M("Which of the following best paraphrases the sentence “He always cared for his soldiers and lived a simple life.”?","He lived in luxury and ignored his soldiers.|He lived a simple life because he had no soldiers.|He looked after his soldiers well and did not live in luxury.|His soldiers took care of him all his life.","C","cared for = <b>looked after</b>; lived a simple life = <b>did not live in luxury</b>."),
+M("In which paragraph does the writer describe Giap's personality?","Paragraph 3|Paragraph 1|Paragraph 2|Paragraph 4","A","Đoạn 3: <i>“a kind and humble man”</i>.")]},
+{h:"Passage 2 · Culture shock and how to deal with it",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>CULTURE SHOCK AND HOW TO DEAL WITH IT</p><p>When people move to a new country, they often experience culture shock. This is the feeling of confusion and anxiety caused by an unfamiliar way of life. Food, language, customs and even the weather can seem strange at first.</p><p>Culture shock usually has several stages. In the first stage, newcomers feel excited about everything. After a few weeks, however, they may start to feel homesick and frustrated, especially when they cannot communicate well.</p><p>Fortunately, there are ways to deal with it. Learning the local language, making friends with local people and joining community activities can help newcomers feel at home. It is also important to keep in touch with family and to be patient with oneself.</p><p>Over time, most people adapt to their new environment. In fact, many say that living abroad has made them more open-minded and independent.</p>",q:[
+M("According to paragraph 1, culture shock is ____.","a local festival|a feeling of confusion and anxiety|a foreign language|a type of food","B","<i>“This is the feeling of confusion and anxiety...”</i>"),
+M("The word “homesick” in paragraph 2 is closest in meaning to ____.","feeling ill|feeling excited|missing home|being lost","C","homesick = nhớ nhà = <b>missing home</b>."),
+M("The word “it” in paragraph 3 refers to ____.","the first stage|the weather|the local language|culture shock","D","ways to deal with <b>culture shock</b>, chủ đề của cả bài."),
+M("Which of the following is NOT mentioned as a way to deal with culture shock?","Eating only home food|Joining community activities|Making local friends|Learning the local language","A","Đoạn 3 nhắc B, C, D. Không nói đến việc chỉ ăn món quê nhà."),
+M("In which paragraph does the writer mention the positive results of living abroad?","Paragraph 4|Paragraph 3|Paragraph 2|Paragraph 1","A","Đoạn 4: <i>“more open-minded and independent”</i>.")]},
+{h:"Passage 3 · Plastic-free shopping",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>PLASTIC-FREE SHOPPING</p><p>Every day, millions of plastic bags are used in Viet Nam. Most of them are used only once and then thrown away. Because plastic takes hundreds of years to decompose, it causes serious harm to the land, rivers and oceans.</p><p>To solve this problem, some shops have started to sell products without plastic packaging. Customers bring their own containers and refill them with rice, beans, oil or washing-up liquid. Vegetables are wrapped in banana leaves instead of plastic bags.</p><p>At first, many customers found it inconvenient. However, more and more people now support the idea. They say that it saves money and helps protect the environment for future generations.</p><p>Experts believe that small changes like these can make a big difference. If every family brought a reusable bag when shopping, we could reduce plastic waste significantly.</p>",q:[
+M("According to paragraph 2, how are vegetables wrapped in these shops?","In plastic bags|In banana leaves|In glass jars|In paper boxes","B","<i>“Vegetables are wrapped in banana leaves”</i>"),
+M("The word “decompose” in paragraph 1 is closest in meaning to ____.","heat up|pile up|break down|build up","C","decompose = phân hủy = <b>break down</b>."),
+M("The word “They” in paragraph 3 refers to ____.","plastic bags|people who support the idea|shop owners|experts","B","Câu trước: <i>“more and more people now support the idea”</i>."),
+M("Which statement is TRUE according to the passage?","All customers liked the idea from the beginning.|These shops sell more plastic bags.|Plastic decomposes in a few months.|Customers bring their own containers to these shops.","D","Đoạn 2: <i>“Customers bring their own containers”</i>."),
+M("Which of the following best paraphrases the sentence “Small changes like these can make a big difference.”?","These changes are too difficult to make.|Big changes are always better than small ones.|Small changes are useless.|Little actions like these can have a great effect.","D","small changes = <b>little actions</b>; make a big difference = <b>have a great effect</b>.")]},
+{h:"Passage 4 · The rise of satellite towns",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>THE RISE OF SATELLITE TOWNS</p><p>As big cities become more and more crowded, many governments are building satellite towns. These are smaller towns located near a big city. They have their own homes, schools, hospitals and shopping centres, but they are connected to the main city by fast roads or railways.</p><p>Satellite towns help to reduce pressure on the city centre. People can live in a quieter environment with more green spaces, while still working in the city. Housing in these towns is also usually cheaper.</p><p>However, satellite towns are not always successful. If there are not enough jobs or public transport, people still have to travel long distances every day. Some new towns remain almost empty because they lack facilities.</p><p>Planners therefore say that a good satellite town must offer jobs, services and good transport. Only then will people want to move there.</p>",q:[
+M("Which of the following is NOT mentioned as a feature of satellite towns?","Shopping centres|Schools|Airports|Homes","C","Đoạn 1 kể homes, schools, hospitals, shopping centres. Không có sân bay."),
+M("The word “pressure” in paragraph 2 is closest in meaning to ____.","space|stress|price|speed","B","pressure = áp lực = <b>stress</b>."),
+M("The word “they” in paragraph 3 refers to ____.","some new towns|long distances|jobs|people","A","<i>“Some new towns remain almost empty because they lack facilities.”</i>"),
+M("Which of the following best paraphrases the sentence “Only then will people want to move there.”?","People will never move there.|People want to move there immediately.|People moved there before the towns were built.|People will want to move there only when these conditions are met.","D","Only then = chỉ khi đó (khi có việc làm, dịch vụ, giao thông tốt)."),
+M("In which paragraph does the writer mention the problems of satellite towns?","Paragraph 1|Paragraph 2|Paragraph 4|Paragraph 3","D","Đoạn 3: <i>“satellite towns are not always successful”</i>.")]},
+{h:"Passage 5 · The gig economy",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>THE GIG ECONOMY</p><p>In recent years, more and more young people have joined the “gig economy”. Instead of having a permanent job, they do short-term work, such as delivering food, driving taxis or designing websites for different customers.</p><p>Many gig workers enjoy the flexibility of this kind of work. They can choose when and where to work, and they can take on as many jobs as they want. For students, it is a convenient way to earn money while studying.</p><p>However, gig work also has disadvantages. Workers do not usually receive health insurance, paid holidays or a fixed monthly wage. Their income can change from week to week, which makes it hard to plan for the future.</p><p>Experts suggest that young people should think carefully before choosing this type of work as a long-term career.</p>",q:[
+M("Which of the following is NOT mentioned as an example of gig work?","Teaching at a school|Delivering food|Driving taxis|Designing websites","A","Đoạn 1 nêu B, C, D. Không có dạy học."),
+M("The word “permanent” in paragraph 1 is OPPOSITE in meaning to ____.","stable|temporary|regular|full-time","B","permanent = lâu dài, trái nghĩa là <b>temporary</b> (tạm thời)."),
+M("The word “They” in paragraph 2 refers to ____.","customers|experts|gig workers|students","C","Câu trước: <i>“Many gig workers enjoy the flexibility”</i>."),
+M("Which of the following best paraphrases the sentence “Their income can change from week to week.”?","They earn the same amount every week.|They earn money only once a week.|They may earn different amounts each week.|They never receive any money.","C","income can change = <b>may earn different amounts</b>."),
+M("In which paragraph does the writer mention the disadvantages of gig work?","Paragraph 4|Paragraph 3|Paragraph 1|Paragraph 2","B","Đoạn 3: <i>“gig work also has disadvantages”</i>.")]},
+{h:"Passage 6 · Ms Lan's recycled art workshop",d:"Đọc đoạn văn và chọn câu trả lời đúng.",p:"<p class='tt'>MS LAN'S RECYCLED ART WORKSHOP</p><p>Ms Nguyen Thi Lan, a former office worker from Da Nang, opened a small art workshop in 2018. “I wanted to show people that rubbish can become something beautiful,” she says. Her workshop now employs eight artists, most of whom are young people with disabilities.</p><p>The artists collect old bottles, cans and pieces of fabric and turn them into lamps, bags and paintings. Each product is unique, and many tourists buy them as souvenirs.</p><p>Ms Lan also runs free classes for local children every weekend. They learn how to sort waste and make toys from recycled materials.</p><p>“It hasn't been easy,” Ms Lan says, “but I'm proud that our work helps both people and the planet. It's the most meaningful job I've ever had.”</p>",q:[
+M("When did Ms Lan open her workshop?","In 2018|In 2010|In 2008|Last year","A","<i>“opened a small art workshop in 2018”</i>"),
+M("What is the writer trying to do in the text?","Advertise a souvenir shop|Explain how to make a lamp|Describe a workshop and its owner|Persuade readers to collect rubbish","C","Cả bài giới thiệu xưởng và bà Lan."),
+M("What do the artists use to make their products?","Plastic bags from shops|Paper from schools|New wood and metal|Old bottles, cans and fabric","D","<i>“collect old bottles, cans and pieces of fabric”</i>"),
+M("Most of the artists are ____.","retired office workers|young people with disabilities|local children|foreign tourists","B","<i>“most of whom are young people with disabilities”</i>"),
+M("The word “They” in paragraph 3 refers to ____.","products|local children|artists|tourists","B","Câu trước: <i>“free classes for local children”</i>."),
+M("Why should someone read the text?","To learn about a workshop that turns waste into art|To learn how to become an office worker|To find a job in Da Nang|To buy cheap souvenirs online","A","Bài nói về xưởng biến rác thành đồ nghệ thuật."),
+M("The word “meaningful” in paragraph 4 is closest in meaning to ____.","worthwhile|boring|difficult|tiring","A","meaningful = ý nghĩa = <b>worthwhile</b> (đáng làm).")]},
+
+{part:"Part 4: Writing",h:"Exercise 1 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c...) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự vào ô.",q:[
+O(br(["<i>Dear Anna,</i>","a. It is the life story of Dang Thuy Tram, a young doctor in the war.","b. While she was working in a field hospital, she kept a diary.","c. Please write back and tell me about your holiday.","d. I'm writing to tell you about a book I have just finished.","e. How are you? I hope you are enjoying your holiday.","<i>Love, Hoa</i>"]),"e-d-a-b-c"),
+O(br(["a. Lan: Because she always works hard to help sick people.","b. Lan: My mother. She is a nurse.","c. Nam: Who is your role model?","d. Nam: Why do you admire her?"]),"c-b-d-a"),
+O(br(["a. Although life was hard, she raised four children on her own.","b. My grandmother is the person I admire most.","c. Today, all her children are successful and they love her very much.","d. She lost her husband when she was only thirty."]),"b-d-a-c"),
+O(br(["a. Mai: The food booths. I tried dishes from ten countries!","b. Mai: Yes, I went to one at my school last year.","c. Ben: What did you enjoy most?","d. Ben: Have you ever been to a Multicultural Day?"]),"d-b-c-a"),
+O(br(["a. Therefore, we should always keep an open mind.","b. Second, we learn to respect people with different lifestyles.","c. Cultural diversity brings many benefits.","d. First, we can enjoy different kinds of food, music and festivals.","e. However, living in a multicultural society can sometimes cause misunderstandings."]),"c-d-b-e-a"),
+O(br(["a. Tom: Good idea. I'll do the same.","b. Tom: Why are you carrying a cloth bag?","c. Lan: Because I don't want to use plastic bags anymore."]),"b-c-a"),
+O(br(["<i>Hi Lucy,</i>","a. We will collect rubbish and plant some trees.","b. How are you? I'm writing to tell you about our school's Clean-Up Day.","c. It will take place next Saturday at the beach.","d. Would you like to join us?","<i>Best wishes, Minh</i>"]),"b-c-a-d"),
+O(br(["a. Reporter: How long have you lived in Ho Chi Minh City?","b. Mr Tuan: It is exciting, but it is getting more and more crowded.","c. Mr Tuan: For fifteen years. I moved here from Nghe An.","d. Reporter: What do you think of the city now?"]),"a-c-d-b"),
+O(br(["a. On the other hand, it causes problems such as traffic jams and pollution.","b. As a result, the government must plan cities carefully.","c. Urbanisation has both advantages and disadvantages.","d. On the one hand, it creates more jobs and better facilities."]),"c-d-a-b"),
+O(br(["a. Nam: Yes, the work is easy and the people are friendly.","b. Mai: Do you like it?","c. Nam: Yes, I'm working at a bookshop at weekends.","d. Mai: Have you found a part-time job yet?"]),"d-c-b-a"),
+O(br(["<i>Dear Sir or Madam,</i>","a. Last summer, I worked at my aunt's restaurant for two months.","b. I look forward to hearing from you.","c. I am friendly and hard-working.","d. I am writing to apply for the position of part-time waiter advertised in yesterday's newspaper.","e. I am eighteen years old and I am a student at Le Loi High School.","<i>Yours faithfully, Pham Duc</i>"]),"d-e-a-c-b"),
+O(br(["a. While I was looking at old photos, a guide came over to me.","b. She told me about the brave soldiers in the photos.","c. Last month, I visited a museum about the resistance war.","d. I left the museum feeling proud of my country."]),"c-a-b-d")]},
+{h:"Exercise 2 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c...) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự vào ô.",q:[
+O(br(["<i>Dear Sir or Madam,</i>","a. I look forward to hearing from you soon.","b. I am a Grade 12 student and I want to improve my English.","c. I am writing to ask for information about your summer homestay programme in Australia.","d. I would also like to know whether the price includes flights.","e. Could you tell me how long the programme lasts?","<i>Yours faithfully, Tran Mai</i>"]),"c-b-e-d-a"),
+O(br(["a. Tom: Who was the most famous person you learnt about this year?","b. Lan: She discovered two new elements and won two Nobel Prizes.","c. Tom: What did she discover?","d. Lan: Marie Curie. She was a great scientist.","e. Tom: That's amazing!"]),"a-d-c-b-e"),
+O(br(["<i>Dear Ms Hoa,</i>","a. Thank you for considering my application.","b. I am writing to apply for the vacancy of a receptionist at your hotel.","c. I worked as a volunteer at a tourist information centre last summer.","d. I can speak English and Japanese well.","e. I have just graduated from high school.","<i>Yours sincerely, Le An</i>"]),"b-e-d-c-a"),
+O(br(["a. Anna: People usually give money in an envelope.","b. Ben: Yes, and I'm not sure what I should do.","c. Ben: Should I bring a present?","d. Anna: Is this your first time at a Vietnamese wedding?","e. Anna: Don't worry. Just greet the guests and smile."]),"d-b-e-c-a"),
+O(br(["a. Today, many designers have created modern versions of the ao dai.","b. It is made of silk and has long panels at the front and back.","c. Ao dai is the traditional dress of Vietnamese women.","d. In short, the ao dai is a symbol of Vietnamese beauty.","e. Women often wear it on special occasions such as weddings and Tet."]),"c-b-e-a-d"),
+O(br(["a. Ben: The blue one. The green one is for plastic.","b. Mai: Which one is for paper?","c. Mai: What are those boxes for?","d. Ben: They're for sorting waste."]),"c-d-b-a"),
+O(br(["a. Reporter: Where did you live before moving to Da Nang?","b. Reporter: Thank you for talking to us.","c. Ms Hien: Life here is faster and there are more facilities.","d. Ms Hien: In a small village in Quang Nam.","e. Reporter: What is the biggest difference?"]),"a-d-e-c-b"),
+O(br(["<i>Hi Peter,</i>","a. The city is noisy, but there are many interesting places to visit.","b. Write back soon!","c. Our new flat is on the tenth floor of a tall building.","d. I go to school by bus, which takes about thirty minutes.","e. I've just moved to Ha Noi with my family.","<i>Long</i>"]),"e-c-d-a-b"),
+O(br(["a. Second, they are respected by society.","b. In conclusion, only dedicated people should choose this career.","c. Being a doctor is one of the most rewarding jobs.","d. However, they often work long hours under pressure.","e. First, doctors help people recover from illness."]),"c-e-a-d-b"),
+O(br(["a. Minh: I'm working as a tour guide, and I love it.","b. Minh: The work was too repetitive.","c. Lan: Why did you leave your job at the factory?","d. Lan: What are you doing now?"]),"c-b-d-a"),
+O(br(["<i>Dear Mr Brown,</i>","a. Please contact me if you need more information.","b. I am writing to thank you for the interview yesterday.","c. I really enjoyed learning about your company.","d. I believe my skills are suitable for the position.","e. I look forward to hearing from you.","<i>Yours sincerely, Hoang Nam</i>"]),"b-c-d-a-e"),
+O(br(["a. When we arrived, the villagers were waiting for us.","b. It was a day we will never forget.","c. While the boys were repairing a house, the girls were teaching the children.","d. Last Sunday, our class went to a village to help poor families.","e. In the evening, we had dinner with the villagers."]),"d-a-c-e-b")]},
+{h:"Exercise 3 · Choose the correct arrangement",d:"Chọn thứ tự đúng A, B, C hoặc D.",q:[
+M(br(["a. Hoa: It looks interesting.","b. Hoa: Who wrote this biography?","c. Nam: A famous journalist."]),"b – a – c|a – c – b|b – c – a|c – b – a","C","Hỏi (b) → trả lời (c) → nhận xét (a)."),
+M(br(["a. Lan: I was sleeping.","b. Tom: What were you doing when the earthquake happened?","c. Tom: Were you scared?"]),"b – a – c|c – b – a|c – a – b|a – b – c","A","Hỏi (b) → trả lời (a) → hỏi tiếp (c)."),
+M(br(["a. In 1966, she volunteered to work in a field hospital.","b. Dang Thuy Tram was a young doctor.","c. While she was working there, she wrote a diary.","d. Her diary was published in 2005 and inspired millions of readers."]),"b – c – a – d|c – b – a – d|b – d – c – a|b – a – c – d","D","Giới thiệu (b) → 1966 (a) → there chỉ bệnh viện ở câu a (c) → kết quả (d)."),
+M(br(["<i>Dear Lan,</i>","a. I started reading it as soon as I got it.","b. I will lend it to my brother next week.","c. It is the most interesting biography I have ever read.","d. Thank you for the book about General Giap.","<i>Love, Mai</i>"]),"c – b – d – a|d – a – c – b|d – c – a – b|c – a – b – d","B","Cảm ơn (d) → bắt đầu đọc (a) → nhận xét (c) → dự định (b)."),
+M(br(["a. Ben: Have you tried bun cha?","b. Ben: What do you think of Vietnamese food?","c. Ann: Not yet, but I'd love to.","d. Ann: I love it, especially pho."]),"a – c – b – d|b – c – d – a|a – d – b – c|b – d – a – c","D","Hỏi chung (b) → trả lời (d) → hỏi món cụ thể (a) → trả lời (c)."),
+M(br(["a. It is a time for family reunion and new hopes.","b. Tet is the most important festival in Viet Nam.","c. Before Tet, people clean and decorate their houses.","d. During Tet, they visit relatives and give lucky money to children."]),"d – b – c – a|d – c – b – a|d – c – a – b|b – c – d – a","D","Câu chủ đề (b) → trước Tết (c) → trong Tết (d) → ý nghĩa (a)."),
+M(br(["a. Ann: Is this your first visit to Hoi An?","b. Ann: Let's go and see the lanterns.","c. Ben: Yes. The old town is beautiful."]),"b – c – a|a – b – c|a – c – b|c – a – b","C","Hỏi (a) → trả lời (c) → rủ đi (b)."),
+M(br(["a. Therefore, people should use public transport more often.","b. Air pollution is a serious problem in big cities.","c. It is mainly caused by vehicles and factories.","d. This will help make the air cleaner."]),"b – c – d – a|c – a – b – d|b – c – a – d|b – a – c – d","C","Vấn đề (b) → nguyên nhân (c) → giải pháp (a) → kết quả (d)."),
+M(br(["a. Mai: What will they do with them?","b. Ben: They will sell them and buy books for poor students.","c. Ben: For the school's recycling campaign.","d. Mai: Why are you collecting old newspapers?"]),"d – a – c – b|d – c – a – b|d – b – a – c|b – d – a – c","B","Hỏi lý do (d) → trả lời (c) → hỏi tiếp (a) → trả lời (b)."),
+M(br(["<i>Hi Lucy,</i>","a. Students also planted fifty trees around the school.","b. I'll send you some photos soon.","c. I'm writing to tell you about our Green Week.","d. We collected over 200 kilos of waste.","<i>Best, Ha</i>"]),"c – d – a – b|c – b – a – d|d – c – b – a|c – d – b – a","A","Mục đích thư (c) → hoạt động 1 (d) → also, hoạt động 2 (a) → kết thư (b)."),
+M(br(["a. Mr Ba: Many factories have been built near the rice fields.","b. Mr Ba: Yes, a lot.","c. Reporter: What is the biggest change?","d. Reporter: Has your village changed much?"]),"d – b – c – a|a – b – c – d|d – a – b – c|d – b – a – c","A","Hỏi (d) → trả lời (b) → hỏi tiếp (c) → trả lời (a)."),
+M(br(["a. The more people move in, the higher the prices become.","b. Cities are growing faster and faster.","c. As a result, there is a shortage of housing.","d. Therefore, the government should build more affordable flats."]),"b – c – d – a|d – c – a – b|b – c – a – d|b – a – d – c","C","Bối cảnh (b) → hệ quả (c) → giá tăng (a) → giải pháp (d)."),
+M(br(["<i>Dear Ms Mai,</i>","a. We are studying the world of work this term.","b. We would be very grateful for your help.","c. I am writing to ask whether our class can visit your factory.","d. About thirty students will join the visit.","<i>Yours sincerely, Quang</i>"]),"d – b – c – a|c – a – d – b|a – c – b – d|a – c – d – b","B","Mục đích (c) → lý do (a) → chi tiết (d) → cảm ơn (b)."),
+M(br(["a. Hoa: Isn't it too noisy?","b. Hoa: Do you like living in the city?","c. Lan: Yes, there are many things to do here."]),"a – c – b|b – c – a|c – a – b|b – a – c","B","Hỏi (b) → trả lời (c) → hỏi lại (a)."),
+M(br(["a. Nam: Have you seen the job advertisement at the café?","b. Nam: You should apply. You have good communication skills.","c. Linh: Yes, but I'm not sure I'm qualified.","d. Linh: Thanks, I'll send my CV today."]),"b – c – d – a|c – a – b – d|a – c – d – b|a – c – b – d","D","Hỏi (a) → trả lời (c) → khuyên (b) → cảm ơn (d)."),
+M(br(["a. Teaching is a challenging but rewarding job.","b. However, they feel happy when their students succeed.","c. Besides, they must deal with many different students.","d. Teachers have to prepare lessons carefully."]),"a – d – c – b|c – d – a – b|a – d – b – c|a – c – d – b","A","Chủ đề (a) → khó khăn 1 (d) → Besides, khó khăn 2 (c) → However, niềm vui (b)."),
+M(br(["<i>Dear Sir or Madam,</i>","a. I have a degree in tourism and speak English fluently.","b. I am writing to apply for the position of tour guide.","c. I look forward to hearing from you.","<i>Yours faithfully, Ngo Linh</i>"]),"a – b – c|c – a – b|b – a – c|a – c – b","C","Mục đích (b) → năng lực (a) → kết thư (c)."),
+M(br(["a. Hung: Because your company is famous for its friendly working environment.","b. Hung: Yes, I worked as a sales assistant for a year.","c. Manager: Do you have any experience?","d. Manager: Why do you want to work here?"]),"d – a – c – b|d – a – b – c|d – c – a – b|d – b – a – c","A","Hỏi lý do (d) → trả lời (a) → hỏi kinh nghiệm (c) → trả lời (b)."),
+M(br(["a. However, they should not let work affect their studies.","b. Many teenagers have part-time jobs.","c. They earn money and gain experience.","d. Some of them work in cafés or supermarkets."]),"d – b – c – a|b – c – d – a|b – d – c – a|b – c – a – d","C","Chủ đề (b) → ví dụ nơi làm (d) → lợi ích (c) → However (a)."),
+M(br(["a. Yesterday, I was walking home from school.","b. While I was waiting under a tree, my father drove past.","c. He stopped and gave me a lift home.","d. Suddenly, it started to rain heavily."]),"b – a – d – c|a – b – d – c|a – c – b – d|a – d – b – c","D","Bối cảnh (a) → Suddenly mưa (d) → trú dưới cây (b) → bố chở về (c).")]},
+{h:"Exercise 4.1 · Sentence transformation (Units 1 & 4)",d:"Hoàn thành câu mới sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ. Chỉ gõ phần còn thiếu.",q:[
+T("I was doing my homework. My father came home.<br>→ My father came home while I ____ my homework.",["was doing"],"while + quá khứ tiếp diễn: <b>was doing</b>."),
+T("The phone rang during our lesson.<br>→ The phone rang while we ____ a lesson.",["were having"],"during our lesson = while we <b>were having</b> a lesson."),
+T("She was sleeping. At that moment the storm started.<br>→ She ____ when the storm started.",["was sleeping"],"Hành động đang diễn ra thì bão đến: <b>was sleeping</b>."),
+T("At 9 p.m. yesterday, Tom was playing the guitar.<br>→ Tom ____ the guitar at 9 p.m. yesterday.",["was playing"],"Giữ quá khứ tiếp diễn: <b>was playing</b>."),
+T("I was crossing the street when I saw an accident.<br>→ I saw an accident while ____ the street.",["i was crossing","crossing"],"while <b>I was crossing</b> (hoặc rút gọn while crossing)."),
+T("The general was planning the attack. The soldiers were resting.<br>→ The general was planning the attack ____ the soldiers were resting.",["while"],"Hai hành động song song: <b>while</b>."),
+T("When the teacher came in, the students were talking.<br>→ The students ____ when the teacher came in.",["were talking"],"<b>were talking</b>."),
+T("The last time I saw her was in 2022.<br>→ I haven't ____ her since 2022.",["seen"],"The last time + quá khứ = S + haven't + V3 + since: <b>seen</b>."),
+T("I have never eaten bun cha before.<br>→ This is the first time I ____ bun cha.",["have eaten","have ever eaten"],"This is the first time + S + have + V3: <b>have eaten</b>."),
+T("They moved to Da Nang three years ago.<br>→ They have ____ in Da Nang for three years.",["lived","been"],"moved ... ago = have <b>lived</b> ... for."),
+T("This is the tallest building I have ever seen.<br>→ I have never ____ a taller building than this.",["seen"],"have never <b>seen</b> a taller ..."),
+T("She started learning English when she was six.<br>→ She has ____ English since she was six.",["learnt","learned","been learning"],"started V-ing = has + V3 + since: <b>learnt / learned</b>."),
+T("He last went to the cinema two months ago.<br>→ He hasn't ____ to the cinema for two months.",["been"],"hasn't <b>been</b> to: chưa đến (nơi nào)."),
+T("It is five years since I last met him.<br>→ I haven't ____ him for five years.",["met","seen"],"haven't <b>met</b> him for ..."),
+T("We began living here in 2015.<br>→ We have ____ here since 2015.",["lived","been living"],"have <b>lived</b> here since 2015.")]},
+{h:"Exercise 4.2 · Double comparatives & comparisons (Unit 4)",d:"Hoàn thành câu mới sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ. Chỉ gõ phần còn thiếu.",q:[
+T("The traffic is getting worse every day.<br>→ The traffic is getting ____ every day.",["worse and worse"],"<b>worse and worse</b>: càng ngày càng tệ."),
+T("Houses are becoming more expensive every year.<br>→ Houses are becoming ____ expensive every year.",["more and more"],"Tính từ dài: <b>more and more</b> expensive."),
+T("As the city grows, it becomes more polluted.<br>→ The more the city grows, the ____ it becomes.",["more polluted"],"The more ..., the <b>more polluted</b> ..."),
+T("If you exercise more, you will be healthier.<br>→ The more you exercise, the ____ you will be.",["healthier"],"the <b>healthier</b>."),
+T("As he worked harder, he earned more money.<br>→ The harder he worked, the ____ he earned.",["more money"],"the <b>more money</b> he earned."),
+T("My flat is 40 m². Her flat is 80 m².<br>→ Her flat is ____ as big as mine.",["twice"],"80 gấp đôi 40: <b>twice</b> as big as."),
+T("That road is 2 km long. This road is 6 km long.<br>→ This road is ____ as long as that one.",["three times"],"6 gấp ba 2: <b>three times</b> as long as."),
+T("Ha Noi is bigger than my hometown.<br>→ My hometown is ____ than Ha Noi.",["smaller"],"Đảo lại: <b>smaller</b> than."),
+T("The air in the city is dirtier than the air in the countryside.<br>→ The air in the city is dirtier than ____ in the countryside.",["that"],"Thay cho danh từ không đếm được the air: <b>that</b>."),
+T("The roads in Ha Noi are busier than the roads in Hue.<br>→ The roads in Ha Noi are busier than ____ in Hue.",["those"],"Thay cho danh từ số nhiều the roads: <b>those</b>."),
+T("No city in Viet Nam is bigger than Ho Chi Minh City.<br>→ Ho Chi Minh City is ____ city in Viet Nam.",["the biggest"],"So sánh nhất: <b>the biggest</b>."),
+T("As it gets darker, it becomes colder.<br>→ The darker it gets, the ____ it becomes.",["colder"],"the <b>colder</b>."),
+T("Life in the city is getting more stressful.<br>→ Life in the city is getting ____ stressful.",["more and more"],"<b>more and more</b> stressful."),
+T("Of the two jobs, this one is better paid.<br>→ This job is ____ of the two.",["the better paid"],"So sánh giữa hai đối tượng dùng the + so sánh hơn: <b>the better paid</b>.")]},
+{h:"Exercise 4.3 · Verbs with prepositions & relative clauses with which (Unit 3)",d:"Hoàn thành câu mới sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ. Chỉ gõ phần còn thiếu.",q:[
+T("Many students joined the clean-up campaign.<br>→ Many students took part ____ the clean-up campaign.",["in"],"take part <b>in</b>."),
+T("Please don't throw away your old clothes.<br>→ Please don't ____ your old clothes.",["throw away"],"<b>throw away</b>."),
+T("We must look after our planet.<br>→ We must take ____ our planet.",["care of"],"look after = take <b>care of</b>."),
+T("The town relies on tourism.<br>→ The town depends ____ tourism.",["on"],"rely on = depend <b>on</b>."),
+T("He quit smoking last year.<br>→ He gave ____ smoking last year.",["up"],"quit = give <b>up</b>."),
+T("Please turn off the tap after washing your hands.<br>→ Please ____ the tap after washing your hands.",["switch off"],"turn off = <b>switch off</b>."),
+T("They are conducting research on solar energy.<br>→ They are ____ research on solar energy.",["carrying out"],"conduct = <b>carry out</b>."),
+T("Leftover food can become compost.<br>→ Leftover food can be turned ____ compost.",["into"],"be turned <b>into</b>."),
+T("We need to find a solution to plastic waste.<br>→ We need to ____ a solution to plastic waste.",["come up with"],"find = <b>come up with</b> (nghĩ ra)."),
+T("The shop has no more reusable bags.<br>→ The shop has run ____ reusable bags.",["out of"],"run <b>out of</b>: hết."),
+T("My sister recycles all her bottles. This makes our house tidy.<br>→ My sister recycles all her bottles, ____ our house tidy.",["which makes"],"This ở câu sau thay bằng <b>which</b>, giữ động từ: <b>which makes</b>."),
+T("He left the lights on. This annoyed his father.<br>→ He left the lights on, ____ his father.",["which annoyed"],"<b>which annoyed</b>."),
+T("The school banned plastic straws. This pleased the students.<br>→ The school banned plastic straws, ____ the students.",["which pleased"],"<b>which pleased</b>."),
+T("Many people drive to work. This causes air pollution.<br>→ Many people drive to work, ____ air pollution.",["which causes"],"<b>which causes</b>."),
+T("She uses a cloth bag. This is good for the environment.<br>→ She uses a cloth bag, ____ good for the environment.",["which is"],"<b>which is</b>."),
+T("The river is polluted. This worries local people.<br>→ The river is polluted, ____ local people.",["which worries"],"<b>which worries</b>."),
+T("They planted 100 trees. That made the park greener.<br>→ They planted 100 trees, ____ the park greener.",["which made"],"<b>which made</b>."),
+T("Factories release smoke. This harms people's health.<br>→ Factories release smoke, ____ people's health.",["which harms"],"<b>which harms</b>."),
+T("He sorted all the waste. This surprised his teacher.<br>→ He sorted all the waste, ____ his teacher.",["which surprised"],"<b>which surprised</b>."),
+T("Our class won the green contest. That made us proud.<br>→ Our class won the green contest, ____ us proud.",["which made"],"<b>which made</b>.")]},
+{h:"Exercise 4.4 · Combine the sentences (Unit 5)",d:"Nối hai câu thành một câu bằng từ trong ngoặc (câu đơn, câu ghép, câu phức). Gõ cả câu.",q:[
+T("Lan works at a café. She studies at university. (and)",["Lan works at a café, and she studies at university.","Lan works at a café and studies at university."],"Câu ghép: S + V, <b>and</b> S + V.","Câu ghép: mệnh đề 1, and + mệnh đề 2."),
+T("The job is interesting. It is not well-paid. (but)",["The job is interesting, but it is not well-paid.","The job is interesting but not well-paid."],"Ý trái ngược: <b>but</b>.","Mệnh đề 1, but + mệnh đề 2."),
+T("He missed the bus. He was late for the interview. (so)",["He missed the bus, so he was late for the interview."],"Nguyên nhân, <b>so</b> + kết quả.","Nguyên nhân, so + kết quả."),
+T("You can call me. You can send me an email. (or)",["You can call me, or you can send me an email.","You can call me or send me an email."],"Lựa chọn: <b>or</b>.","Mệnh đề 1, or + mệnh đề 2."),
+T("She got the job. She speaks three languages. (because)",["She got the job because she speaks three languages.","Because she speaks three languages, she got the job."],"Câu phức: kết quả + <b>because</b> + nguyên nhân.","Kết quả + because + nguyên nhân."),
+T("He was tired. He finished the report. (although)",["Although he was tired, he finished the report.","He finished the report although he was tired."],"<b>Although</b> + mệnh đề nhượng bộ, mệnh đề chính.","Although + ý trái ngược, mệnh đề chính."),
+T("I was writing my CV. My sister was cooking. (while)",["I was writing my CV while my sister was cooking.","While I was writing my CV, my sister was cooking.","While my sister was cooking, I was writing my CV.","My sister was cooking while I was writing my CV."],"Hai hành động song song: <b>while</b>.","S + was V-ing while S + was V-ing."),
+T("You don't work hard. You will lose your job. (if)",["If you don't work hard, you will lose your job.","You will lose your job if you don't work hard."],"Câu điều kiện loại 1: <b>If</b> + hiện tại đơn, will + V.","If + hiện tại đơn, S + will + V."),
+T("He works overtime. He can save more money. (so that)",["He works overtime so that he can save more money."],"Mục đích: <b>so that</b> + S + can + V.","Mệnh đề chính + so that + S + can + V."),
+T("The interview started. Everyone stopped talking. (when)",["When the interview started, everyone stopped talking.","Everyone stopped talking when the interview started."],"<b>When</b> + mệnh đề thời gian, mệnh đề chính.","When + mệnh đề, mệnh đề chính."),
+T("The work is stressful. She loves it. (however)",["The work is stressful; however, she loves it.","The work is stressful. However, she loves it."],"S + V; <b>however</b>, S + V.","Mệnh đề 1; however, mệnh đề 2."),
+T("He had little experience. He got the job. (yet)",["He had little experience, yet he got the job."],"Ý trái ngược: <b>yet</b> (vậy mà).","Mệnh đề 1, yet + mệnh đề 2."),
+T("She resigned. She found a better job. (because)",["She resigned because she found a better job.","Because she found a better job, she resigned."],"Kết quả + <b>because</b> + nguyên nhân.","Kết quả + because + nguyên nhân."),
+T("He has a lot of experience. He didn't get the job. (although)",["Although he has a lot of experience, he didn't get the job.","He didn't get the job although he has a lot of experience."],"<b>Although</b> + ý trái ngược, mệnh đề chính.","Although + mệnh đề, mệnh đề chính."),
+T("The shop needs more staff. It is advertising a vacancy. (so)",["The shop needs more staff, so it is advertising a vacancy."],"Nguyên nhân, <b>so</b> + kết quả.","Nguyên nhân, so + kết quả."),
+T("My mother is a teacher. My father is an engineer. (and)",["My mother is a teacher, and my father is an engineer."],"Câu ghép với <b>and</b>.","Mệnh đề 1, and + mệnh đề 2."),
+T("We left early. We wanted to avoid the traffic. (for)",["We left early, for we wanted to avoid the traffic."],"<b>for</b> (vì) đứng sau dấu phẩy, nêu lý do.","Mệnh đề kết quả, for + lý do."),
+T("I will call you. I get the result. (when)",["I will call you when I get the result.","When I get the result, I will call you."],"Mệnh đề thời gian với <b>when</b> dùng hiện tại đơn, không dùng will.","S + will + V + when + S + V (hiện tại đơn)."),
+T("The salary is low. The working hours are long. (and)",["The salary is low, and the working hours are long."],"Câu ghép với <b>and</b>.","Mệnh đề 1, and + mệnh đề 2."),
+T("She is talented. She is not very confident. (however)",["She is talented; however, she is not very confident.","She is talented. However, she is not very confident."],"S + V; <b>however</b>, S + V.","Mệnh đề 1; however, mệnh đề 2.")]}
+];
+var KEY="gs12-hk1-revision-01",st=JSON.parse(localStorage.getItem(KEY)||"{}"),app=document.getElementById("app"),checked=false,no=0;
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","hasn't":"has not","haven't":"have not","wasn't":"was not","weren't":"were not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","they'll":"they will","it'll":"it will","i'm":"i am","they're":"they are"};
+function norm(s){s=String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ").replace(/'/g,"").replace(/\bhanoi\b/g,"ha noi").replace(/\bthirty five\b/g,"35").replace(/\bfifteen\b/g,"15")}
+function nq(q,v){var s=norm(v);return q.ord?s.replace(/ /g,""):s}
+function ok1(q,v){var s=nq(q,v);return s!==""&&q.ans.some(function(a){return nq(q,a)===s})}
+function FA(){st.F=st.F||{};return st.F}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+S.forEach(function(sec,si){
+  if(sec.part){var pt=document.createElement("div");pt.className="part";pt.textContent=sec.part;app.appendChild(pt)}
+  var c=document.createElement("div");c.className="card";var first=no+1;
+  var ps=sec.p?sec.p.replace(/\{(\d+)\}/g,function(_,k){return "<span class='gap'>("+(first+Number(k)-1)+")</span>"}):"";
+  c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.au?"<audio controls preload='none' src='"+sec.au+"'></audio>":"")+(sec.pre?"<div class='pass'>"+sec.pre+"</div>":"")+(ps?"<div class='pass'>"+ps+"</div>":"");
+  sec.q.forEach(function(q,qi){
+    var id=si+"_"+qi,d=document.createElement("div");d.className="q";q.id=id;
+    no++;q.no=no;
+    var stem="<span class='n'>"+no+"</span>"+(sec.p?q.stem.replace(/\((\d+)\)/,function(_,k){return "("+(first+Number(k)-1)+")"}):q.stem);
+    if(q.t==="mc"){
+      d.innerHTML="<p class='stem'>"+stem+"</p>";
+      var mx=Math.max.apply(null,q.opts.map(function(t){return t.length}));
+      var o=document.createElement("div");o.className="opts"+(q.tf?" two":mx>40?" one":mx>16?" two":"");
+      q.opts.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.innerHTML="<b>"+(q.tf?"":L[k]+".")+"</b>"+t;
+        b.onclick=function(){if(checked)return;var F=FA();if(!(id in F))F[id]=k;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
+      d.appendChild(o);
+    }else{
+      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='"+(q.ord?"off":"sentences")+"' spellcheck='false'>"+(q.hint?"<button class='btn btn-soft thint'>Gợi ý</button>":"")+"<button class='btn btn-soft tchk'>Kiểm tra câu</button><button class='btn btn-soft tsa'>Xem đáp án</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
+      var tc=function(){if(checked||!inp.value.trim())return;var F=FA();if(!(id in F))F[id]=inp.value;st.T=st.T||{};st.T[id]=1;save();paint()};
+      d.querySelector(".tchk").onclick=tc;var hb=d.querySelector(".hint");hb.innerHTML=q.hint||"";
+      d.querySelector(".tsa").onclick=function(){if(checked)return;if((st.SA||{})[id]){return}modal("Xem đáp án?","Xem đáp án thì câu này <b>không được tính điểm</b>.",[{t:"Thôi"},{t:"Xem đáp án",p:1,f:function(){st.SA=st.SA||{};st.SA[id]=1;var F=FA();if(!(id in F))F[id]="";save();paint()}}])};
+      if(q.hint)d.querySelector(".thint").onclick=function(){hb.classList.toggle("on")};inp.onkeydown=function(e){if(e.key==="Enter")tc()};
+    }
+    if(q.ex){var ex=document.createElement("div");ex.className="ex";ex.innerHTML="<b>Giải thích:</b> "+q.ex;d.appendChild(ex)}
+    q.el=d;c.appendChild(d);
+  });
+  app.appendChild(c);
+});
+function paint(){
+  var ok=0,tot=0;
+  S.forEach(function(sec){sec.q.forEach(function(q){
+    if(q.t==="mc"){tot++;var v=st[q.id],F=FA();q.el.classList.toggle("show",checked||v===q.ans);
+      q.opts.forEach(function(_,k){var b=q["b"+k];b.className="opt";
+        if(checked&&k===q.ans)b.classList.add("ok");else if(k===v)b.classList.add(v===q.ans?"ok":"bad")});
+      if(F[q.id]===q.ans)ok++;
+    }else{tot++;
+      var F=FA(),T=st.T||{},g=ok1(q,q.inp.value),f0=(q.id in F)&&ok1(q,F[q.id]);
+      var sa=(st.SA||{})[q.id];if(f0&&!sa)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",!!(checked||sa||(tried&&g)));q.el.classList.toggle("sa",!!sa);q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
+  })});
+  document.getElementById("score").textContent=checked?ok+" / "+tot:"";
+}
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs12-hk1-Revision",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của bạn.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+var _save=save;save=function(){_save();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)};
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){var n=q.no,F=FA();if(q.t==="mc"){var v=st[q.id];a["q"+n]=(q.id in F)?L[F[q.id]]:(v===undefined?"":L[v])}else{var raw=(st.SA||{})[q.id]?"":((q.id in F)?F[q.id]:(st[q.id]||""));
+  /* câu tự gõ đúng thì gửi đúng chuỗi key đầu tiên (đã chuẩn hóa) để máy chủ chấm khớp mọi cách viết được chấp nhận */
+  a["q"+n]=ok1(q,raw)?nq(q,q.ans[0]):nq(q,raw)}})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=document.createElement("button");e.className="btn "+(x.p?"btn-primary":"btn-soft");e.textContent=x.t;e.onclick=function(){o.remove();if(x.f)x.f()};b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+  if(me==="0000"){checked=true;st.__sub=1;_save();paint();return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. Điểm: "+document.getElementById("score").textContent)}
+  var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+  rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){
+    w.remove();checked=true;st.__sub=1;save();paint();window.scrollTo({top:0,behavior:"smooth"});
+    modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu.")+" Kéo xuống để xem đáp án và giải thích.")
+  }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích cho mọi câu.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>First-term revision – English 12</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
+  function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+    if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";checked=!!st.__sub;paint();o.remove();return}
+    rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+      me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+      if(pg.answers&&pg.answers.st){st=pg.answers.st;_save();refill()}
+      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){msg.textContent=errText(e)})}
+  o.querySelector("button").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};
+  document.body.appendChild(o);if(hc){try{history.replaceState(null,"",location.pathname)}catch(e){}go()}}
+function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.inp.value=st[q.id]||""})})}
+login();
+document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={F:st.F||{},SA:st.SA||{}};save();checked=false;
+  document.querySelectorAll("input.t").forEach(function(e){e.value=""});paint()};
+paint();
+window.__GB_KEYS=function(){var k={};S.forEach(function(sec){sec.q.forEach(function(q){var tmp=document.createElement("div");tmp.innerHTML=q.ex||"";k["q"+q.no]={answer:q.t==="mc"?L[q.ans]:[nq(q,q.ans[0])],explanation:tmp.textContent}})});return k};
+})();
+</script>
+<script src="../../back-to-portal.js?v=2"></script>
+</body></html>
