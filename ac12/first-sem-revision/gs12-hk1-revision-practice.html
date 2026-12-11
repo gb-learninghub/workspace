@@ -9,7 +9,14 @@ body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,s
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
 h1{font-size:28px;margin:8px 0 4px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 16px}
-.part{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--pri);margin:28px 0 -4px;text-transform:uppercase}
+#hd{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#hd .in{max-width:860px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:8px}
+#tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;font:inherit;font-size:15px;color:var(--mut);padding:10px 12px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--pri)}
+.tab small{font-size:12px;color:var(--mut);font-weight:400;margin-left:4px}
+.pane{display:none}.pane.on{display:block}
+.nextp{display:flex;justify-content:flex-end;margin:8px 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
 h2{font-size:20px;margin:0 0 6px}
 .dir{color:var(--mut);font-size:15px;margin:0 0 12px;font-style:italic}
@@ -47,14 +54,15 @@ input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid
 .ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
 .box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.ov.chk .box input,.ov.chk .box .row,.ov.chk .box p:not(.err){display:none}
 .box .err{color:var(--bad);min-height:20px;font-size:14px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
 </style></head>
-<body><div class="wrap">
+<body><header id="hd"><div class="in"><nav id="tabs" aria-label="Các phần"></nav></div></header><div class="wrap">
 <h1>First-term revision – English 12</h1>
 <p class="sub">Grade 12 · Global Success · Units 1–5 · Bộ 01</p>
-<p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Phần nghe có thể nghe lại nhiều lần.</p>
+<p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Bài có 4 phần, chuyển phần bằng các tab ở trên cùng. Phần nghe có thể nghe lại nhiều lần.</p>
 
 <div class="card">
 <h2>Nội dung ôn tập</h2>
@@ -392,8 +400,10 @@ function nq(q,v){var s=norm(v);return q.ord?s.replace(/ /g,""):s}
 function ok1(q,v){var s=nq(q,v);return s!==""&&q.ans.some(function(a){return nq(q,a)===s})}
 function FA(){st.F=st.F||{};return st.F}
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+var PARTS=[],pane=null;
 S.forEach(function(sec,si){
-  if(sec.part){var pt=document.createElement("div");pt.className="part";pt.textContent=sec.part;app.appendChild(pt)}
+  if(sec.part){pane=document.createElement("section");pane.className="pane";PARTS.push({name:sec.part.replace(/^Part \d+: /,""),el:pane,secs:[]});app.appendChild(pane)}
+  PARTS[PARTS.length-1].secs.push(sec);
   var c=document.createElement("div");c.className="card";var first=no+1;
   var ps=sec.p?sec.p.replace(/\{(\d+)\}/g,function(_,k){return "<span class='gap'>("+(first+Number(k)-1)+")</span>"}):"";
   c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.au?"<audio controls preload='none' src='"+sec.au+"'></audio>":"")+(sec.pre?"<div class='pass'>"+sec.pre+"</div>":"")+(ps?"<div class='pass'>"+ps+"</div>":"");
@@ -419,8 +429,18 @@ S.forEach(function(sec,si){
     if(q.ex){var ex=document.createElement("div");ex.className="ex";ex.innerHTML="<b>Giải thích:</b> "+q.ex;d.appendChild(ex)}
     q.el=d;c.appendChild(d);
   });
-  app.appendChild(c);
+  pane.appendChild(c);
 });
+var tabs=document.getElementById("tabs"),TK=KEY+"-tab";
+PARTS.forEach(function(P,i){
+  var b=document.createElement("button");b.className="tab";b.type="button";b.onclick=function(){showPart(i,true)};P.tab=b;tabs.appendChild(b);
+  if(i<PARTS.length-1){var nx=document.createElement("div");nx.className="nextp";nx.innerHTML="<button class='btn btn-soft'>Phần tiếp: "+PARTS[i+1].name+" →</button>";nx.firstChild.onclick=function(){showPart(i+1,true)};P.el.appendChild(nx)}
+});
+function showPart(i,scroll){PARTS.forEach(function(P,k){P.el.classList.toggle("on",k===i);P.tab.classList.toggle("on",k===i);P.tab.setAttribute("aria-selected",k===i?"true":"false")});
+  try{localStorage.setItem(TK,String(i))}catch(e){}
+  document.querySelectorAll("audio").forEach(function(a){if(!a.closest(".pane.on"))a.pause()});
+  if(scroll)window.scrollTo({top:0})}
+showPart(Math.min(PARTS.length-1,parseInt(localStorage.getItem(TK)||"0",10)||0));
 function paint(){
   var ok=0,tot=0;
   S.forEach(function(sec){sec.q.forEach(function(q){
@@ -433,6 +453,8 @@ function paint(){
       var sa=(st.SA||{})[q.id];if(f0&&!sa)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",!!(checked||sa||(tried&&g)));q.el.classList.toggle("sa",!!sa);q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
   })});
   document.getElementById("score").textContent=checked?ok+" / "+tot:"";
+  PARTS.forEach(function(P){var a=0,n=0;P.secs.forEach(function(sec){sec.q.forEach(function(q){n++;if(q.t==="mc"?st[q.id]!==undefined:String(st[q.id]||"").trim())a++})});
+    P.tab.innerHTML=P.name+"<small>"+a+"/"+n+"</small>"});
 }
 var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs12-hk1-Revision",me="",saveT=0;
 function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
@@ -451,17 +473,19 @@ function submit(){
   }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
 document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích cho mọi câu.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
 function login(){
-  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
+  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
+  var auto=hc||localStorage.getItem("gb_sc")||"";
   var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>First-term revision – English 12</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
-  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
+  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;
   function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
     if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";checked=!!st.__sub;paint();o.remove();return}
     rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
       me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
       if(pg.answers&&pg.answers.st){st=pg.answers.st;_save();refill()}
-      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){msg.textContent=errText(e)})}
+      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){o.classList.remove("chk");msg.textContent=errText(e);inp.focus()})}
   o.querySelector("button").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};
-  document.body.appendChild(o);if(hc){try{history.replaceState(null,"",location.pathname)}catch(e){}go()}}
+  /* có mã (từ link ?s=, #mã hoặc lần đăng nhập trước) thì tự kiểm, không hỏi; mã sai hoặc chưa giao bài mới hiện ô nhập */
+  if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)go();else inp.focus()}
 function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.inp.value=st[q.id]||""})})}
 login();
 document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={F:st.F||{},SA:st.SA||{}};save();checked=false;
