@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id), esc = LMS.esc;
   const PROGRAMS = [['GS8', 'GS8'], ['GS9', 'GS9'], ['GS10', 'GS10'], ['GS11', 'GS11'], ['GS12', 'GS12'], ['TN', 'AC12 · TN THPT'], ['DGNL', 'AC12 · ĐGNL V-ACT'], ['IE', 'IELTS'], ['TO', 'TOEIC'], ['GT', 'Giao tiếp']];
   const PNAME = Object.fromEntries(PROGRAMS);
-  const GS_PARTS = ['Từ vựng · Lý thuyết', 'Từ vựng · Bài tập', 'Ngữ pháp · Lý thuyết', 'Ngữ pháp · Bài tập', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
+  const GS_PARTS = ['Từ vựng', 'Ngữ pháp · Lý thuyết', 'Ngữ pháp · Bài tập', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
   const MPI = ['Mock', 'Practice', 'In-class'];
   const PARTS = { IE: ['Reading', 'Listening', 'Writing'].flatMap(s => MPI.map(t => s + ' · ' + t)), TO: MPI, TN: MPI, DGNL: MPI, GT: [] };
   const partsOf = p => PARTS[p] || GS_PARTS;
