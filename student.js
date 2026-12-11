@@ -246,15 +246,18 @@
       const WK_ROWS = {
         ielts: [['Reading', 'book-open', /reading/], ['Listening', 'headphones', /listening/], ['Writing', 'pencil', /writing/]],
         toeic: [['Listening', 'headphones', /listening/], ['Reading', 'book-open', /reading/]],
-        ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/]]
+        ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/], ['Ôn thi Học kì', 'notebook-pen', /-(ck|gk|hk)\d|học k[ìỳ]|hoc ki|cuối k[ìỳ]|giữa k[ìỳ]|ôn thi/]],
+        gs: [['Ôn thi Học kì', 'notebook-pen', /-(ck|gk|hk)\d|học k[ìỳ]|hoc ki|cuối k[ìỳ]|giữa k[ìỳ]|ôn thi/]]
       };
-      const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const i = (WK_ROWS[prog] || []).findIndex(r => r[2].test(t)); return i; };
-      const weekNote = isLesson => !WK_ROWS[prog] ? '' : `<p class="week-note">${isLesson ? 'Mở sau khi xong Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
+      const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const rs = WK_ROWS[prog] || [], last = rs.length - 1; /* AC12: hàng Ôn thi Học kì ưu tiên trước, vì tên bài ôn thi có thể chứa TN/ĐGNL */ if (last >= 0 && rs[last][0] === 'Ôn thi Học kì' && rs[last][2].test(t)) return last; return rs.findIndex(r => r[2].test(t)); };
+      const weekNote = isLesson => !WK_ROWS[prog] || prog === 'gs' ? '' : `<p class="week-note">${isLesson ? 'Mở sau khi xong Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
       const weekBody = (isLesson, assignments, links, emptyHtml) => {
         const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
         if (!WK_ROWS[prog]) return assignments.length || links.length ? `${assignments.map(a => asgRow(a)).join('')}${linkHtml}` : emptyHtml;
         const slots = WK_ROWS[prog].map(([name, icon], i) => { const list = assignments.filter(a => rowsOf(a) === i); return `<div class="skill-slot">${list.length ? list.map(a => asgRow(a, icon)).join('') : `<div class="asg-name has-ic skill-empty"><i data-lucide="${icon}"></i><span>${name}</span></div><div class="skill-slot-empty">Chưa có bài</div>`}</div>`; }).join('');
-        return `${slots}${assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, true)).join('')}${linkHtml}`;
+        const rest = assignments.filter(a => rowsOf(a) < 0).map(a => asgRow(a, prog === 'gs' ? undefined : true)).join('');
+        /* GS: bài thường lên trước, ô Ôn thi Học kì ở dưới */
+        return prog === 'gs' ? `${rest}${linkHtml}${slots}` : `${slots}${rest}${linkHtml}`;
       };
       const byKind = (kind, label, icon, title, ic, empty, allWeeks = false) => {
         const isLesson = kind === 'lesson', linkKey = isLesson ? 'lessons' : 'homeworks', asgKey = isLesson ? 'lessonAsg' : 'homeworkAsg';
