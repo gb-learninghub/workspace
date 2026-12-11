@@ -1244,3 +1244,10 @@ html body .student-rail .g-info .stat-grid .stat>svg{width:36px!important;aspect
 html body .student-rail .g-info .stat-grid .stat{column-gap:5px!important;padding:7px 5px!important}
 html body .student-rail .g-info .stat-grid .stat>div{padding:0!important}
 html body .student-rail .stat-mo .mo-r>.stat.s2{background:#fff!important;border-color:#E4E6EA!important}
+
+/* Student Demo (lớp 00.): tab chuyển chương trình để xem thử */
+.demo-prog{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:6px;border-radius:14px;background:#fff;border:1px solid var(--t-border)}
+.demo-prog span{font-size:13px;font-weight:600;color:var(--t-muted);padding:0 6px}
+.demo-prog button{min-height:36px;padding:0 16px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--t-ink);cursor:pointer}
+.demo-prog button:hover{background:#F4F5F7}
+.demo-prog button.on{background:#1B1D22;color:#fff}

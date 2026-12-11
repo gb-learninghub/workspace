@@ -91,6 +91,7 @@
         <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
           <input id="search" type="search" class="field m-fold w-full sm:w-56" placeholder="Tìm tên, mã hoặc lớp" aria-label="Tìm học viên">
           <select id="filter-class" class="field m-fold w-full sm:w-52" aria-label="Lọc theo lớp"></select>
+          <a href="student.html?s=0001" target="_blank" rel="noopener" class="btn-soft m-ico" aria-label="Xem trang Student Demo" title="Xem trang Student Demo (chuyển được từng chương trình)"><i data-lucide="eye" class="w-4 h-4"></i><span>Trang demo</span></a>
           <button id="btn-add" type="button" class="btn-primary m-ico" aria-label="Thêm học viên" title="Thêm học viên"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm học viên</span></button>
         </div>
       </div>
@@ -239,7 +240,7 @@
       async function load() {
         const [c, s, tr] = await Promise.all([
           state.client.from('classes').select('id,class_code,class_name').order('class_code'),
-          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition').order('id'),
+          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition').not('student_code', 'in', '(0000,0001)').order('id'),
           state.client.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle()
         ]);
         if (c.error) throw c.error;

@@ -374,7 +374,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (!S.cls) throw new Error('Lớp "' + code + '" chưa có trong hệ thống.');
       const id = S.cls.id;
       const [st, se, ss, wl, wm, ac] = await Promise.all([
-        S.c.from('students').select('id,student_name,student_code').eq('class_id', id).eq('is_active', true).order('id'),
+        S.c.from('students').select('id,student_name,student_code').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id'),
         S.c.from('class_settings').select('drive_url,meet_url,is_archived').eq('class_id', id).maybeSingle(),
         S.c.from('sessions').select('id,session_no,session_date,start_time,end_time,status,lesson,note,mode').eq('class_id', id).order('session_date').order('start_time'),
         S.c.from('week_links').select('week_start,lessons,homeworks').eq('class_id', id),
@@ -496,7 +496,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     const clsCode = id => { const c = (S.allClasses || []).find(v => v.id === id); return c ? c.class_code : 'lớp khác'; };
     async function openAddStu() {
       $('dad-err').textContent = ''; $('dad-q').value = ''; $('dad-list').innerHTML = '<div class="text-sm text-slate-400 p-3">Đang tải...</div>'; $('dad-info').textContent = '';
-      const r = await S.c.from('students').select('id,student_name,student_code,class_id').or('class_id.is.null,class_id.neq.' + S.cls.id).eq('is_active', true).order('student_name');
+      const r = await S.c.from('students').select('id,student_name,student_code,class_id').or('class_id.is.null,class_id.neq.' + S.cls.id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('student_name');
       if (r.error) { $('dad-list').innerHTML = ''; $('dad-err').textContent = LMS.friendlyError(r.error); return; }
       /* Chưa xếp lớp lên trước, rồi theo lớp, rồi theo tên */
       S.free = (r.data || []).sort((a, b) => (a.class_id ? 1 : 0) - (b.class_id ? 1 : 0) || clsCode(a.class_id).localeCompare(clsCode(b.class_id), 'vi', { numeric: true }) || String(a.student_name).localeCompare(String(b.student_name), 'vi'));

@@ -71,7 +71,7 @@
       const [a,b,d,p,n,mt,wk,fr]=await Promise.all([
         c.from('classes').select('id,class_code,class_name,is_active,group_code'),
         c.from('class_settings').select('class_id,is_archived,page_url'),
-        c.from('students').select('id,student_code,student_name,class_id,is_active').order('student_name'),
+        c.from('students').select('id,student_code,student_name,class_id,is_active').not('student_code','in','(0000,0001)').order('student_name'),
         c.from('app_settings').select('value').eq('key','class_programs').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_notes').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_month_sessions').maybeSingle(),
