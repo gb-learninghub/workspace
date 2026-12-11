@@ -251,11 +251,15 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-dh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#1B1D22;margin-bottom:6px}
 .t-ic-dh em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#E8B53A;color:#1B1D22}
 .t-ic-day:not(.is-today) .t-ic-dh{color:#475467}
-.t-ic-cls{display:grid;grid-template-columns:56px 120px 110px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0}
+.t-ic-cls{display:grid;grid-template-columns:56px 96px 150px 220px;gap:16px;align-items:start;padding:10px 0}
+.t-ic-cls>.t-ic-time,.t-ic-cls>.t-ic-cname,.t-ic-cls>.t-ic-grp{line-height:40px}
 .t-ic-time{font-size:14px;font-weight:600;color:#748196;font-variant-numeric:tabular-nums}
 .t-ic-cname{font-size:15px}
-.t-ic-grp{font-size:13px;color:#475467;background:#F4F5F7;border-radius:9999px;padding:3px 10px;justify-self:start;white-space:nowrap}
-.t-ic-cls .t-ic-files{display:flex;flex-wrap:wrap;gap:8px}
+.t-ic-grp{font-size:13px;color:#475467;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.t-ic-cls .t-ic-files{display:flex;flex-direction:column;gap:6px}
+.t-ic-cls .t-ic-file{width:100%;box-sizing:border-box}
+.t-ic-cname{font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-ic-cls .t-none{line-height:40px}
 .t-ic-cls .t-ic-file small{display:none}
 .t-ic-cls .t-none{font-size:13px;color:#9AA3B2}
 @media (max-width:780px){.t-ic-cls{grid-template-columns:56px minmax(0,1fr) auto}.t-ic-cls .t-ic-files{grid-column:1/-1}}
