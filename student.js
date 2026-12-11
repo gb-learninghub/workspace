@@ -243,7 +243,7 @@
         if (PRX) items = items.filter(x => PRX.test(x.program));
         if (!items.length) return '';
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
-        const pc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        const pcs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)), pc = pcs.includes(S.libProg) ? S.libProg : pcs[0];
         const GSP = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'], gsDef = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GSP });
         const DEF = [6, 7, 8, 9].map(n => gsDef(n, 12)).concat([10, 11, 12].map(n => gsDef(n, 10)), [{ code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: ['TN THPT'] }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: ['V-ACT'] }, { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: ['TOEIC'] }, { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'] }]);
         const P = (Array.isArray(L.programs) ? L.programs : []).concat(DEF).find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
@@ -277,7 +277,9 @@
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
           return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
-        return `<section class="card g-mat student-lib-path"><div class="lp-head"><h2><i data-lucide="map"></i>${esc(P.name)}</h2><span>Đang học: <b>${esc(cur.label)}</b></span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('')}</div></section>`;
+        const pName = c => ((Array.isArray(L.programs) ? L.programs : []).concat(DEF).find(x => x.code === c) || { name: c }).name;
+        const head = pcs.length > 1 ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
+        return `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>Đang học: <b>${esc(cur.label)}</b></span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}">${strip}</div><div class="lp-rows">${rowsN.map(rowHtml).join('')}</div></section>`;
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -646,6 +648,7 @@
         if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
         const step = e.target.closest('[data-material-week-step]');
         if (step) { const i = S.materialWeeks.indexOf(S.materialWeek), next = i + Number(step.dataset.materialWeekStep); if (S.materialWeeks[next]) { S.materialWeek = S.materialWeeks[next]; renderHome(); } return; }
+        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { S.libProg = lpr.dataset.libProg; S.libGroup = null; renderHome(); return; }
         const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); return; }
         if (e.target.closest('[data-material-week-current]')) { S.materialWeek = mondayKey(new Date()); renderHome(); return; }
         const cw = e.target.closest('[data-cal-week]');

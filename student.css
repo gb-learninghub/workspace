@@ -1280,3 +1280,6 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lp-btn.lock{color:#9AA3B2;background:#F7F8FA}
 .lp-row.done .lp-btn{color:#067647;border-color:#ABEFC6;background:#ECFDF3}
 @media (max-width:640px){.student-overview-view .student-materials.has-lib{grid-template-columns:1fr}.lp-row{grid-template-columns:minmax(0,1fr) auto}.lp-bits{grid-column:1/3;grid-row:2}}
+.lp-progs{display:inline-flex;gap:4px;padding:3px;border-radius:9999px;background:#F4F5F7}
+.lp-progs button{min-height:32px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:600;color:#475467;cursor:pointer}
+.lp-progs button.on{background:#1B1D22;color:#fff}
