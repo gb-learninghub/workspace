@@ -321,7 +321,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   /* ---------- passage ---------- */
   function vocabHTML(text) {
-    var t = esc(text);
+    var t = esc(text).replace(/&lt;(\/?)(b|i|u)&gt;/g, "<$1$2>");
     if (!TEACH) return t;
     (D.passages[state.p].vocab || []).forEach(function (v, i) {
       var re = new RegExp("(" + esc(v[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
