@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AC12 12 - In-class (TN THPT, ĐGNL V-ACT)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#bar{height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;background:#111;color:#fff}
+#bar b{font-size:14px;margin-right:12px;white-space:nowrap}
+#bar button{border:0;border-radius:9999px;background:transparent;color:#cfd2d8;font-size:14px;padding:7px 16px;cursor:pointer}
+#bar button[aria-selected=true]{background:#fff;color:#111;font-weight:600}
+#bar button:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
+#wrap{position:absolute;top:44px;left:0;right:0;bottom:0}
+#wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+#wrap iframe.on{display:block}
+</style>
+</head>
+<body>
+<div id="bar" role="tablist" aria-label="Kỹ năng">
+  <b>AC12 · Đề 12 · In-class</b>
+  <button role="tab" data-k="tn">TN THPT</button>
+  <button role="tab" data-k="dgnl">ĐGNL V-ACT</button>
+</div>
+<div id="wrap"></div>
+<script>
+/* Gộp 3 file In-class của AC12 12 vào một trang: mỗi kỹ năng là một iframe, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng file vẫn chạy như cũ). */
+(function () {
+  var FILES = { tn: '../w12/ac12-tn-12-inclass.html', dgnl: '../w12/ac12-dgnl-12-inclass.html' };
+  var qs = location.search || '?s=0000', wrap = document.getElementById('wrap'), frames = {};
+  var tabs = [].slice.call(document.querySelectorAll('#bar button'));
+  function show(k) {
+    if (!FILES[k]) k = Object.keys(FILES)[0];
+    if (!frames[k]) { var f = document.createElement('iframe'); f.title = k; f.src = FILES[k] + qs; f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
+    Object.keys(frames).forEach(function (x) { frames[x].classList.toggle('on', x === k); });
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === k ? 'true' : 'false'); });
+    if (location.hash.slice(1) !== k) history.replaceState(null, '', qs + '#' + k);
+  }
+  tabs.forEach(function (b) { b.onclick = function () { show(b.dataset.k); }; });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
