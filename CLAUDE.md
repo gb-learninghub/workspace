@@ -52,7 +52,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 
 ## Khuôn tên bài (chốt 12/2026)
 
-- `assignment_name` theo dạng `Chương trình · Nội dung · Loại`, ví dụ `IE · Reading 09 · Mock test`, `TO · Ôn tập HK1 Đề 02 · Practice test`, `AC12 · TN THPT 14 · Mock test`, `GS8 · Đề cương HK1 · Practice test`. Mã chương trình: IE, TO, AC12, GS8–GS11, GT. Không ghi tuần, năm. Số đề 2 chữ số, bài ôn thi học kì luôn có `Đề NN`. Loại: `Mock test`, `Practice test` (bài cũ không chia thì bỏ trống hoặc `Lesson`).
+- `assignment_name` theo dạng `Chương trình · Nội dung · Loại`, ví dụ `IE · Reading 09 · Mock test`, `TO · Ôn tập HK1 Đề 02 · Practice test`, `AC12 · TN THPT 14 · Mock test`, `GS8 · Đề cương HK1 01 · Practice test`. Mã chương trình: IE, TO, AC12, GS8–GS11, GT. Không ghi tuần, năm. Số đề 2 chữ số, bài ôn thi học kì luôn có `Đề NN`, đề cương chỉ ghi số (`Đề cương HK1 01`). Loại: `Mock test`, `Practice test` (bài cũ không chia thì bỏ trống hoặc `Lesson`).
 - Đăng ký bài ở `index-lib.js` tự tạo tên từ đường dẫn file (`stdName`); file chưa có mẫu thì giữ tên cũ. Bảng Học liệu bỏ phần loại và tiền tố (trừ GS) khi hiện tên.
 
 ## Supabase

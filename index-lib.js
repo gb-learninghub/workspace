@@ -530,7 +530,7 @@ window.GBL_LIB = function (ctx) {
           else if ((q = /^toeic-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['TO', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
           else if ((q = /^ac12-(tn|dgnl)-(\d+)$/.exec(stem))) a = ['AC12', (q[1] === 'tn' ? 'TN THPT ' : 'ĐGNL ') + q[2]];
           else if ((q = /^ac12-ck(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['AC12', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
-          else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-revision$/.exec(stem))) a = ['GS' + Number(q[1]), 'Đề cương HK' + q[2]];
+          else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-revision(?:-(\d+))?$/.exec(stem))) a = ['GS' + Number(q[1]), 'Đề cương HK' + q[2] + ' ' + String(q[3] || 1).padStart(2, '0')];
           else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['GS' + Number(q[1]), 'Ôn tập HK' + q[2] + ' ' + de(q[3])];
           return a ? a.concat(typ ? [typ] : []).join(' · ') : null;
         })();
