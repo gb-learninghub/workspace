@@ -23,7 +23,7 @@
   async function loadKho() {
     const r = await c.from('library_items').select('id,program,group_label,group_order,part,part_order,assignment_id,url,title,assignments(assignment_code,assignment_name,kind,page_path,is_active)').order('group_order').order('part_order').order('id');
     if (r.error) throw r.error;
-    return (r.data || []).map(x => Object.assign(x, { asg: x.assignments || null })).filter(x => !x.asg || x.asg.is_active);
+    return (r.data || []).map(x => Object.assign(x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
   }
   function groupKho(list) {
     const out = {};

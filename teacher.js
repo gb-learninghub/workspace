@@ -196,6 +196,40 @@
       LMS.toast('Đã duyệt điểm ' + rows.length + ' bài');
     }
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+    /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
+    async function loadInclass() {
+      const [a, b] = await Promise.all([S.c.from('week_materials').select('title,url,week_start').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order').not('url', 'is', null)]);
+      const seen = {}, out = [];
+      (b.data || []).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
+      T.ic = out;
+    }
+    function icPlace(u, x) {
+      const t = decodeURIComponent(u).toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
+      const sk = (/(reading|listening|writing|speaking)/.exec(t) || [])[1];
+      const skill = sk ? sk[0].toUpperCase() + sk.slice(1) : '';
+      if (x.program && x.group_label) return { prog: x.program, group: x.group_label, order: x.group_order || 0, skill };
+      if ((m = /ielts0*(\d+)/.exec(t))) return { prog: 'IE', group: 'Đề ' + p2(m[1]), order: +m[1] * 10, skill };
+      if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return { prog: m[1].toUpperCase(), group: 'Đề ' + p2(m[2]), order: +m[2] * 10, skill };
+      if (/ac12-ck1/.test(t)) return { prog: 'GS12', group: 'Review Cuối kì 1', order: 55, skill };
+      if ((m = /toeic-hk1-\d+(?:-0*(\d+))?/.exec(t))) return { prog: 'TO', group: 'Ôn tập HK1', order: 900, skill: 'Đề ' + p2(m[1] || 1) };
+      if ((m = /toeic0*(\d+)/.exec(t))) return { prog: 'TO', group: 'Đề ' + p2(m[1]), order: +m[1] * 10, skill };
+      if ((m = /(?:ac|gs)0*(6|7|8|9|10|11)\d?-u0*(\d+)/.exec(t))) return { prog: 'GS' + m[1], group: 'Unit ' + p2(m[2]), order: +m[2] * 10, skill };
+      if ((m = /(?:ac|gs)0*(6|7|8|9|10|11)-hk1/.exec(t))) return { prog: 'GS' + m[1], group: 'Review Cuối kì 1', order: 65, skill };
+      if (/\/gt\//.test(t)) { m = /gt0*\d+-0*(\d+)/.exec(t); return { prog: 'GT', group: m ? 'Chủ đề ' + p2(m[1]) : 'Chủ đề', order: m ? +m[1] * 10 : 999, skill }; }
+      return { prog: 'Khác', group: 'Khác', order: 0, skill };
+    }
+    function tInclassView() {
+      if (!T.ic) return '<section class="card text-center text-sm text-slate-500">Đang tải In-class...</section>';
+      const LP = window.GBLibPrograms, PS = (LP ? LP.DEFAULT_PROGRAMS : []), nameOf = c => (PS.find(x => x.code === c) || { name: c }).name;
+      const progs = [...new Set(T.ic.map(x => x.prog))].sort((a, b) => { const i = c => { const k = PS.findIndex(x => x.code === c); return k < 0 ? 99 : k; }; return i(a) - i(b); });
+      if (!progs.length) return '<section class="card text-center text-sm text-slate-500">Chưa có file In-class nào.</section>';
+      const pc = progs.includes(T.icProg) ? T.icProg : progs[0];
+      const groups = {}; T.ic.filter(x => x.prog === pc).forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.order, list: [] }).list.push(x); });
+      const gs = Object.values(groups).sort((a, b) => b.order - a.order);
+      const link = x => { const href = x.url + (x.url.includes('?') ? '&' : '?') + 's=0000'; return `<a class="t-ic-file" href="${esc(href)}" target="_blank" rel="noopener"><i data-lucide="monitor-play"></i><span>${esc(x.skill || x.title || 'In-class')}</span><small>${esc(x.title || '')}</small></a>`; };
+      return `<section class="card t-ic-head"><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div></section>
+        <section class="card t-ic-list">${gs.map(g => `<div class="t-ic-pack"><div class="t-ic-ph"><b>${esc(g.label)}</b><span>${g.list.length} file</span></div><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(link).join('')}</div></div>`).join('')}</section>`;
+    }
     function tSubView() {
       const D = T.sub || { students: [], subs: [], writing: [], classes: [] };
       const fmtDue = d => d ? 'Hạn ' + new Date(d).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : 'Không có hạn';
@@ -340,17 +374,17 @@
       const wk = Math.floor((mon - BASE_MONDAY) / 6048e5) + 1;
       const range = `${pad(mon.getDate())}.${pad(mon.getMonth() + 1)} – ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.${sun.getFullYear()}`;
       const wkCtl = `<div class="overview-week-controls" role="group" aria-label="Chọn tuần"><button type="button" class="icon-btn" data-t="wk" data-step="-7" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span class="overview-week-label"><b>Tuần ${pad(wk)}</b><span>${range}</span></span><button type="button" class="icon-btn" data-t="wk" data-step="7" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" class="t-thisweek${M === mondayKey(new Date()) ? ' on' : ''}" data-t="today" aria-label="Về tuần hiện tại" title="Tuần hiện tại">Tuần này</button></div>`;
-      const titles = { day: 'Lịch dạy', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển', rail: 'Tổng quan' };
+      const titles = { day: 'Lịch dạy', inclass: 'In-class', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển', rail: 'Tổng quan' };
       const nav = (k, label, icon, cls = '') => `<button type="button" class="${T.view === k ? 'active' : ''} ${cls}" data-t="view" data-view="${k}" ${T.view === k ? 'aria-current="page"' : ''}><i data-lucide="${icon}"></i><span>${label}</span></button>`;
       const pill = (k, label, icon, cls = '') => `<button type="button" class="t-pill ${T.view === k ? 'on' : ''} ${cls}" data-t="view" data-view="${k}" aria-pressed="${T.view === k}"><i data-lucide="${icon}"></i><span>${label}</span></button>`;
-      const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('lessons', 'Bài học', 'presentation')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
+      const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('inclass', 'In-class', 'monitor-play')}${pill('lessons', 'Bài học', 'presentation')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
       const gnav = (window.LMS_NAV_ITEMS || []).map(([h, l, ic, pg]) => { const on = pg === 'teacher'; return `<button type="button" class="${on ? 'active' : ''}" data-t="go" data-href="${h}" ${on ? 'aria-current="page"' : ''}><i data-lucide="${ic}"></i><span>${l}</span></button>`; }).join('');
       const cal = days.map((k, i) => `<button type="button" class="week-calendar-day${cnt(k) ? ' has-session' : ''}${k === today ? ' today' : ''}${k === T.date ? ' selected' : ''}${T.next && T.next.s && T.next.s.session_date === k ? ' next-day' : ''}" data-t="day" data-date="${k}" aria-label="${fmtDay(k)}, ${cnt(k)} lớp" title="${fmtDay(k)} · ${cnt(k)} lớp"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${pad(dOf(k).getDate())}</b></button>`).join('');
       const slots = []; list.forEach(x => { const key = hhmm(x.start_time); let g = slots.find(z => z.key === key); if (!g) { g = { key, all: [] }; slots.push(g); } g.all.push(x); });
       const tt = T.loading ? LD : slots.length ?`<div class="t-tt-title">${fmtDay(T.date)}</div>${slots.map(g => `<button type="button" class="t-tt-slot${g.all.every(x => x.status === 'done') ? ' done' : ''}${T.pick === g.key ? ' picked' : ''}" data-t="pick" data-key="${g.key}" aria-pressed="${T.pick === g.key}">${g.key}<span class="t-tt-cls">${g.all.map(x => esc((x.classes && (x.classes.class_name || x.classes.class_code)) || '')).join(' · ')}</span></button>`).join('')}` : `<div class="text-sm text-slate-500">${fmtDay(T.date)}: không có buổi học.</div>`;
       const done = T.sess.filter(s => s.status === 'done').length, left = T.sess.filter(s => s.status === 'planned' || s.status === 'makeup').length;
       const body = T.loading ? `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">…</span></section><section class="card text-center text-sm text-slate-500">Đang tải...</section>`
-        : T.view === 'rail' ? '' : T.view === 'lessons' ? tWeekList('lesson') : T.view === 'submissions' ? tSubView() : T.view === 'dict' ? '<section class="card" id="t-dict"></section>'
+        : T.view === 'rail' ? '' : T.view === 'inclass' ? tInclassView() : T.view === 'lessons' ? tWeekList('lesson') : T.view === 'submissions' ? tSubView() : T.view === 'dict' ? '<section class="card" id="t-dict"></section>'
         : `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">${list.length} lớp</span></section>${tSlots(list) || '<section class="card text-center text-sm text-slate-500">Không có lớp nào ngày này.</section>'}`;
       const hm = body.match(/^<section class="card t-daybar">[\s\S]*?<\/section>/), head = hm ? hm[0] : '', rest = body.slice(head.length);
       const railBase = `<section class="card"><h2><i data-lucide="bar-chart-3"></i>Tổng kết tuần</h2><div class="t-stats"><div class="t-stat c-all"><b>${T.loading ? '–' : T.sess.length}</b><span>Buổi</span></div><div class="t-stat c-done"><b>${T.loading ? '–' : done}</b><span>Đã dạy</span></div><div class="t-stat c-left"><b>${T.loading ? '–' : left}</b><span>Sắp tới</span></div></div></section>
@@ -416,7 +450,8 @@
           else if (k === 'pick-clear') { T.pick = null; drawTeacher(); }
           else if (k === 'pick-open') { T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
-          else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
+          else if (k === 'icprog') { T.icProg = b.dataset.prog; drawTeacher(); }
+          else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'inclass' && !T.ic) { drawTeacher(); try { await loadInclass(); } catch (_) { T.ic = []; } } if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'go') { document.documentElement.classList.add('lms-leaving'); location.href = b.dataset.href; }
           else if (k === 'grade') { await tGrade(Number(b.dataset.aid), Number(b.dataset.stid)); }
           else if (k === 'sub-approve') await approveAll();

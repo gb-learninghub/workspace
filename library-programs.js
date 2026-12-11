@@ -3,12 +3,12 @@
    kind: unit (Unit NN, có thể kèm Review), de (Đề NN), topic (Chủ đề, không dựng sẵn); count: số nhóm dựng sẵn */
 (() => {
   'use strict';
-  const MPI = ['Mock', 'Practice', 'In-class'];
+  const MPI = ['Mock', 'Practice']; /* In-class nằm ở trang giáo viên (mục In-class), không giao từ kho */
   const GS_PARTS = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
   const gsP = (n, u) => ({ code: 'GS' + n, name: 'AC' + String(n).padStart(2, '0'), kind: 'unit', count: u, parts: GS_PARTS, reviews: true });
   const DEFAULT_PROGRAMS = [gsP(6, 12), gsP(7, 12), gsP(8, 12), gsP(9, 12), gsP(10, 10), gsP(11, 10), gsP(12, 10),
     { code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: MPI }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: MPI },
-    { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)).concat(['In-class']) }, /* IELTS: 4 kỹ năng, một file In-class chung cho cả đề */
+    { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)) }, /* IELTS: 4 kỹ năng, mỗi kỹ năng Mock và Practice */
     { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: MPI }, { code: 'GT', name: 'Giao tiếp', kind: 'topic', count: 0, parts: [] }];
   const WORD = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' };
   const REVIEW_PARTS = ['Đề cương', 'Đề ôn tập'];

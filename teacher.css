@@ -229,3 +229,15 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .gr-trk ul{margin:4px 0 0;padding-left:18px}
 .gr-trk-watch{background:#fef9c3}
 .gr-trk-warn{background:#fee2e2}
+/* In-class: theo chương trình, gói Đề/Unit */
+.t-ic-progs{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:18px;background:#F4F5F7}
+.t-ic-progs button{min-height:36px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:600;color:#475467;cursor:pointer}
+.t-ic-progs button.on{background:#1B1D22;color:#fff}
+.t-ic-pack{padding:12px 0;border-top:1px solid #F0F1F3}.t-ic-pack:first-child{border-top:0}
+.t-ic-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.t-ic-ph b{font-size:15px}.t-ic-ph span{font-size:13px;color:#748196}
+.t-ic-files{display:flex;flex-wrap:wrap;gap:8px}
+.t-ic-file{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid #E4E6EA;background:#fff;color:#1B1D22;text-decoration:none;font-size:14px;font-weight:600}
+.t-ic-file:hover{border-color:#1B1D22}
+.t-ic-file svg{width:16px;height:16px}
+.t-ic-file small{font-size:12px;font-weight:500;color:#748196;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
