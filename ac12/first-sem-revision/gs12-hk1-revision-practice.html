@@ -69,13 +69,13 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 #brand{font-weight:700;font-size:16px;line-height:1.2;width:232px;flex:none}#brand small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 #gt{font-weight:700;font-size:16px;white-space:nowrap;margin-right:8px}#gt small{font-weight:400;color:var(--mut);font-size:13px;margin-left:8px}
 #tabs{flex:1;align-self:stretch;align-items:stretch}#tabs .tab{display:flex;align-items:center}
-#seg{display:flex;background:#eef0f3;border-radius:9999px;padding:3px;flex:none}
-#seg button{border:0;background:none;font:inherit;font-size:14px;padding:6px 14px;border-radius:9999px;cursor:pointer;color:var(--mut)}
-#seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#seg{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 24px}
+#seg button{border:0;background:none;font:inherit;font-size:16px;padding:12px 18px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut)}
+#seg button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--pri)}
 .lay{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr)}
 #side{overflow:auto;border-right:1px solid var(--line);background:#fff;padding:12px;display:flex;flex-direction:column;gap:6px}
 #main{overflow:auto;min-height:0}
-.lay .wrap{max-width:900px;margin:0 auto;padding:12px 20px 40px}
+.lay .wrap{max-width:none;margin:0;padding:12px 24px 40px}
 .bar{position:static;flex:none}
 .si{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;color:var(--ink)}
 .si b{font-size:15px}.si span{grid-column:1/-1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -86,9 +86,9 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 .qdl{display:block;font-size:13px;color:var(--mut);font-style:italic;margin:4px 0 2px}
 @media(max-width:900px){#brand{display:none}#gt small{display:none}#hd .in{height:auto;flex-wrap:wrap;padding:6px 12px}.lay{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.si{min-width:150px}}
 </style></head>
-<body><header id="hd"><div class="in"><div id="brand">First-term revision<small>English 12 · Bộ 01</small></div><div id="gt"></div><nav id="tabs" aria-label="Phần của unit"></nav><div id="seg" role="group" aria-label="Lý thuyết hoặc bài tập"></div></div></header>
-<div class="lay"><aside id="side" aria-label="Danh sách unit"></aside><main id="main"><div class="wrap">
-<p class="sub lead">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Mỗi unit chia <b>Từ vựng</b>, <b>Ngữ pháp</b> (đều có Lý thuyết và Bài tập) và <b>Kỹ năng</b> (nghe, đọc, viết).</p>
+<body><header id="hd"><div class="in"><div id="brand">First-term revision<small>English 12 · Bộ 01</small></div><div id="gt"></div><nav id="tabs" aria-label="Phần của unit"></nav></div></header>
+<div class="lay"><aside id="side" aria-label="Danh sách unit"></aside><main id="main"><div id="seg" role="tablist" aria-label="Lý thuyết hoặc bài tập"></div><div class="wrap">
+<p class="sub lead">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Mỗi unit chia <b>Từ vựng</b>, <b>Ngữ pháp</b>, <b>Kỹ năng</b>; phần nào cũng có hai thẻ <b>Lý thuyết</b> và <b>Bài tập</b>.</p>
 <div id="app"></div>
 </div></main></div>
 <div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
@@ -442,10 +442,10 @@ var GROUPS=[];["1","2","3","4","5"].forEach(function(u){var th=THU[Number(u)-1],
       if(v.length)vo.secs.push({h:"Vocabulary",d:sec.d,q:v});if(gq.length)gr.secs.push({h:"Grammar",d:sec.d,q:gq});return}
     sk.secs.push({h:clean(sec.h),d:sec.d,p:sec.p,au:sec.au,pre:sec.pre,q:qs})});
   if(!vo.secs.length)vo.secs.push({h:"Vocabulary",d:"Phần từ vựng của unit này được luyện trong tab Kỹ năng (điền từ, bài đọc).",q:[]});
-  GROUPS.push(g)});
-var GG={name:"Làm chung",sub:"Chia động từ · Dạng từ",parts:[{name:"Bài tập",th:null,secs:[]}]};S.forEach(function(sec){var qs=sec.q.filter(function(q){return q.u==="G"});if(!qs.length)return;
+  sk.th=th;GROUPS.push(g)});
+var GG={name:"Làm chung",sub:"Chia động từ · Dạng từ",parts:[{name:"Bài tập",th:THU.map(function(x){var k=x.indexOf("<h3>Grammar");return "<div class='card'>"+x.match(/<h2>[^<]*<\/h2>/)[0]+x.slice(k)}).join("")+TIPS,secs:[]}]};S.forEach(function(sec){var qs=sec.q.filter(function(q){return q.u==="G"});if(!qs.length)return;
   var n={h:sec.h.replace(/^[IV]+\. /,""),d:sec.d,q:qs};if(/^II\. Give the appropriate/.test(sec.h))n.pre=TIPS.replace(/^<div class='card'><h2>([^<]*)<\/h2>/,"<p class='tt'>$1</p>").replace(/<\/div>$/,"");GG.parts[0].secs.push(n)});GROUPS.push(GG);
-GROUPS.push({name:"Viết tổng hợp",sub:"Mixed writing practice",parts:[{name:"Bài tập",th:null,secs:[{h:"Mixed writing practice",d:"Các dạng bài Viết trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST}]}]});
+GROUPS.push({name:"Viết tổng hợp",sub:"Mixed writing practice",parts:[{name:"Bài tập",th:GG.parts[0].th.replace(TIPS,""),secs:[{h:"Mixed writing practice",d:"Các dạng bài Viết trộn lẫn. Đọc yêu cầu nhỏ ở đầu mỗi câu.",q:REST}]}]});
 S=[];GROUPS.forEach(function(g){g.secs=[];g.parts.forEach(function(P){P.secs.forEach(function(s){S.push(s);g.secs.push(s)})})});
 GROUPS.forEach(function(g){g.parts.forEach(function(P){P.ex=document.createElement("div");P.ex.className="sub";
   if(P.th){P.thel=document.createElement("div");P.thel.className="sub th";P.thel.innerHTML=P.th;app.appendChild(P.thel)}app.appendChild(P.ex);
@@ -490,12 +490,12 @@ GROUPS.forEach(function(g,i){var b=document.createElement("button");b.className=
   g.parts.forEach(function(P,p){
     var nxt=p<g.parts.length-1?[i,p+1,g.parts[p+1].name]:i<GROUPS.length-1?[i+1,0,GROUPS[i+1].name+(GROUPS[i+1].parts.length>1?" · "+GROUPS[i+1].parts[0].name:"")]:null;
     if(nxt){var nx=document.createElement("div");nx.className="nextp";nx.innerHTML="<button class='btn btn-soft'>Tiếp: "+nxt[2]+" →</button>";nx.firstChild.onclick=function(){show(nxt[0],nxt[1],first(nxt[0],nxt[1]),true)};P.ex.appendChild(nx)}
-    if(P.thel){var gx=document.createElement("div");gx.className="nextp";gx.innerHTML="<button class='btn btn-primary'>Làm bài tập "+P.name.toLowerCase()+" →</button>";gx.firstChild.onclick=function(){show(i,p,"ex",true)};P.thel.appendChild(gx)}})});
+    if(P.thel){var gx=document.createElement("div");gx.className="nextp";gx.innerHTML="<button class='btn btn-primary'>Làm bài tập"+(P.name==="Bài tập"?"":" "+P.name.toLowerCase())+" →</button>";gx.firstChild.onclick=function(){show(i,p,"ex",true)};P.thel.appendChild(gx)}})});
 function show(i,p,t,scroll){var g=GROUPS[i];p=Math.min(p,g.parts.length-1);var P=g.parts[p];if(!P.th)t="ex";cur=i;cp=p;sub=t;
   GROUPS.forEach(function(G,k){G.btn.classList.toggle("on",k===i);G.btn.setAttribute("aria-current",k===i?"true":"false");
     G.parts.forEach(function(Q,q){var on=k===i&&q===p;if(Q.thel)Q.thel.classList.toggle("on",on&&t==="th");Q.ex.classList.toggle("on",on&&t==="ex")})});
   tabs.innerHTML="";if(g.parts.length>1)g.parts.forEach(function(Q,q){var b=document.createElement("button");b.className="tab"+(q===p?" on":"");b.type="button";b.innerHTML=Q.name+"<small>"+Q.cnt+"</small>";b.onclick=function(){show(i,q,first(i,q),true)};tabs.appendChild(b)});
-  seg.style.display=P.th?"":"none";TB.th.classList.toggle("on",t==="th");TB.ex.classList.toggle("on",t==="ex");
+  TB.th.classList.toggle("on",t==="th");TB.ex.classList.toggle("on",t==="ex");
   document.getElementById("gt").innerHTML=g.name+"<small>"+g.sub+"</small>";
   try{localStorage.setItem(TK,i+","+p+","+t)}catch(e){}
   document.querySelectorAll("audio").forEach(function(a){if(!a.closest(".sub.on"))a.pause()});
