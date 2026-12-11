@@ -5,7 +5,7 @@
   'use strict';
   const MPI = ['Mock', 'Practice', 'In-class'];
   const GS_PARTS = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
-  const gsP = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GS_PARTS, reviews: true });
+  const gsP = (n, u) => ({ code: 'GS' + n, name: 'AC' + String(n).padStart(2, '0'), kind: 'unit', count: u, parts: GS_PARTS, reviews: true });
   const DEFAULT_PROGRAMS = [gsP(6, 12), gsP(7, 12), gsP(8, 12), gsP(9, 12), gsP(10, 10), gsP(11, 10), gsP(12, 10),
     { code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: MPI }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: MPI },
     { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)).concat(['In-class']) }, /* IELTS: 4 kỹ năng, một file In-class chung cho cả đề */
