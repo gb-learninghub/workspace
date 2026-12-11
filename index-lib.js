@@ -1,5 +1,14 @@
 /* Học liệu của trang Tổng quan (tách từ index.js). Nạp trước index.js; index.js gọi GBL_LIB(ctx) và nhận lại các hàm để nối sự kiện.
    ctx chứa những thứ dùng chung từ index.js; quick và sugUrl là biến bị gán lại nên trả qua getter. */
+/* Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: ielts/de10, toeic/de11, ac12/tn15, ac12/dgnl15, gs08/u05. Không khớp mẫu thì về thư mục tuần như cũ. */
+function setDir(f) {
+  const t = String(f || '').toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
+  if ((m = /^ielts0*(\d+)-/.exec(t))) return 'ielts/de' + p2(m[1]);
+  if ((m = /^ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return 'ac12/' + m[1] + p2(m[2]);
+  if ((m = /^toeic(?:-hk1-)?0*(\d+)/.exec(t))) return 'toeic/de' + p2(m[1]);
+  if ((m = /^(?:gs|ac)0*(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(t))) return 'gs' + p2(m[1]) + '/u' + p2(m[2]);
+  return '';
+}
 window.GBL_LIB = function (ctx) {
       'use strict';
       const { $, BASE_MONDAY, NOW_WEEK, classLabel, closeDlgs, esc, icons, natural, openDlg, pad, refresh, render, st, weekDates, ymd } = ctx;
@@ -306,7 +315,7 @@ window.GBL_LIB = function (ctx) {
           pre = g.length ? 'gs' + g.join('-') + '-' : 'gs-';
         }
         const file = (pre && name.indexOf(pre) === 0 ? '' : pre) + name + '.html';
-        return { url: SCAN_BASE + prog + '/w' + pad(weekNoOf($('dm-week').value)) + '/' + file };
+        return { url: SCAN_BASE + (setDir(file) || prog + '/w' + pad(weekNoOf($('dm-week').value))) + '/' + file };
       }
       function updateSuggest() {
         const s = suggestUrl(); sugUrl = s.url || '';
@@ -521,7 +530,7 @@ window.GBL_LIB = function (ctx) {
         const tn = code + ' ' + name, skill = kind === 'homework' ? (D.skill || (/thpt/i.test(tn) ? 'thpt' : /đgnl|dgnl|vact/i.test(tn) ? 'dgnl' : isListen ? 'listening' : /reading/i.test(tn) ? 'reading' : /writing/i.test(tn) ? 'writing' : null)) : null;
         const program = D.program || (/^ielts/i.test(code) ? 'ielts' : /^toeic/i.test(code) ? 'toeic' : (/^ac12/i.test(code) || /thpt|đgnl|dgnl|vact/i.test(tn)) ? 'ac12' : null);
         const folder = program || 'gt', wk = weekNoOf(curMon());
-        const page_path = (opt.path || $('da-path').value || '').trim().replace(/^\/+/, '') || (folder + '/w' + String(wk).padStart(2, '0') + '/' + file.name);
+        const page_path = (opt.path || $('da-path').value || '').trim().replace(/^\/+/, '') || (setDir(file.name) || folder + '/w' + String(wk).padStart(2, '0') + '/' + file.name);
         /* Khuôn tên chung (12/2026): "Chương trình · Nội dung · Loại", tự tạo từ đường dẫn file; file lạ thì giữ tên cũ */
         const stdName = (() => {
           const f = page_path.split('/').pop().toLowerCase().replace(/\.html?$/, ''), tm = /-(mock|practice|lesson)$/.exec(f), stem = tm ? f.slice(0, -tm[0].length) : f;
