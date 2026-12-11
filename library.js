@@ -5,16 +5,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), esc = LMS.esc;
-  /* Danh sách chương trình: lưu ở app_settings 'library_programs'; chưa lưu thì dùng mặc định dưới đây.
-     kind: unit (Unit NN, có thể kèm Review), de (Đề NN), topic (Chủ đề, không dựng sẵn); count: số nhóm dựng sẵn */
-  const MPI = ['Mock', 'Practice', 'In-class'];
-  const GS_PARTS = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
-  const gsP = (n, u) => ({ code: 'GS' + n, name: 'Global Success ' + n, kind: 'unit', count: u, parts: GS_PARTS, reviews: true });
-  const DEFAULT_PROGRAMS = [gsP(6, 12), gsP(7, 12), gsP(8, 12), gsP(9, 12), gsP(10, 10), gsP(11, 10), gsP(12, 10),
-    { code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: MPI }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: MPI },
-    { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)).concat(['In-class']) }, /* IELTS: 4 kỹ năng, một file In-class chung cho cả đề */
-    { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: MPI }, { code: 'GT', name: 'Giao tiếp', kind: 'topic', count: 0, parts: [] }];
-  const WORD = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' };
+  /* Danh sách chương trình mặc định ở library-programs.js (dùng chung với trang học viên) */
+  const { DEFAULT_PROGRAMS, WORD, REVIEW_PARTS } = window.GBLibPrograms;
   let PROGRAMS = DEFAULT_PROGRAMS;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };
   const partsOf = code => P(code).parts || [];
@@ -65,15 +57,8 @@
   const linkOf = x => x.asg ? (x.asg.page_path ? x.asg.page_path + (x.asg.page_path.includes('?') ? '&' : '?') + 's=0000' : '') : x.url;
   const kindOf = x => x.asg ? (x.asg.kind === 'homework' ? 'Bài tập' : 'Bài học') : 'In-class';
   /* Khung sẵn theo cấu hình chương trình. Thứ tự: Unit/Đề NN = NN*10; Review chen trong học kì (HK1 là nửa đầu số unit) */
-  const REVIEW_PARTS = ['Đề cương', 'Đề ôn tập'];
   const isReview = l => /^Review /.test(l);
-  function defGroups(code) {
-    const p = P(code), n = Number(p.count) || 0, out = [];
-    if (p.kind === 'topic') return out;
-    for (let i = 1; i <= n; i++) out.push([WORD[p.kind] + ' ' + pad(i), i * 10]);
-    if (p.kind === 'unit' && p.reviews && n >= 2) { const h = Math.floor(n / 2), mid = Math.ceil(h / 2), h2 = Math.ceil((n - h) / 2); out.push(['Review Giữa kì 1', mid * 10 + 5], ['Review Cuối kì 1', h * 10 + 5], ['Review Giữa kì 2', (h + h2) * 10 + 5], ['Review Cuối kì 2', n * 10 + 5]); }
-    return out;
-  }
+  const defGroups = code => window.GBLibPrograms.defGroups(P(code));
   function skeleton(code, have) {
     const byLabel = Object.fromEntries((have || []).map(g => [g.label, g])), def = Object.fromEntries(defGroups(code));
     Object.keys(def).forEach(l => { if (!byLabel[l]) byLabel[l] = { label: l, order: def[l], items: [] }; });
