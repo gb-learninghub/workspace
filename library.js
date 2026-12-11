@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), esc = LMS.esc;
-  const PROGRAMS = [['GS8', 'GS8'], ['GS9', 'GS9'], ['GS10', 'GS10'], ['GS11', 'GS11'], ['GS12', 'GS12'], ['TN', 'AC12 · TN THPT'], ['DGNL', 'AC12 · ĐGNL V-ACT'], ['IE', 'IELTS'], ['TO', 'TOEIC'], ['GT', 'Giao tiếp']];
+  const PROGRAMS = [['GS8', 'GS8'], ['GS9', 'GS9'], ['GS10', 'GS10'], ['GS11', 'GS11'], ['GS12', 'GS12'], ['TN', 'TN THPT'], ['DGNL', 'V-ACT'], ['IE', 'IELTS'], ['TO', 'TOEIC'], ['GT', 'Giao tiếp']];
   const PNAME = Object.fromEntries(PROGRAMS);
   const GS_PARTS = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập tăng cường'];
   const MPI = ['Mock', 'Practice', 'In-class'];
