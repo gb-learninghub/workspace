@@ -44,6 +44,9 @@ audio{width:100%;margin:0 0 14px}
 .opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
 .lines{margin:0 0 8px;padding:10px 14px;border-left:3px solid var(--line)}
 .lines div{margin:2px 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.split .pass{position:sticky;top:calc(var(--shd,140px) + 12px);max-height:calc(100dvh - 60px - var(--shd,140px) - 28px);overflow:auto;margin:0}
+.split .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
 .trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input.t{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
@@ -59,6 +62,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .nav .btn{white-space:normal;min-width:0;max-width:48%}
 .res{font-size:15px;font-weight:600;margin:16px 0 0}
 @media(max-width:900px){
+ .split{grid-template-columns:minmax(0,1fr)}.split .pass{position:static;max-height:none}
  .wrap{padding-top:0!important}.shd{padding-top:12px}
  #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
  .lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -423,20 +427,23 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
  if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
  h+="</div>";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
- app.innerHTML=h;var list=document.createElement("div");app.appendChild(list);
+ app.innerHTML=h;var list=document.createElement("div"),host=app;
+ /* Reading (cloze, passage): chia hai nửa, bài đọc bên trái đứng yên, câu hỏi bên phải cuộn */
+ if(sec.pre&&sec.g==="Reading"){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
+ host.appendChild(list);
  sec.q.forEach(function(q){list.appendChild(build(q,sec))});
  var tools=document.createElement("div");tools.className="tools";
- if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn("Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?"Ẩn lời thoại":"Xem lời thoại"});tools.appendChild(bs);app.appendChild(tools);app.appendChild(sc)}
- else app.appendChild(tools);
+ if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn("Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?"Ẩn lời thoại":"Xem lời thoại"});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
+ else host.appendChild(tools);
  tools.insertBefore(btn("Xem đáp án cả phần","btn-soft",function(){list.querySelectorAll(".q").forEach(function(x){x.classList.add("show")})}),tools.firstChild);
  tools.appendChild(btn("Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
- var r=document.createElement("p");r.className="res";app.appendChild(r);paintRes();
+ var r=document.createElement("p");r.className="res";host.appendChild(r);paintRes();
  var nv=document.createElement("div");nv.className="nav";
  nv.appendChild(i>0?btn("Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
  if(i<S.length-1)nv.appendChild(btn("Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
- app.appendChild(nv);
+ host.appendChild(nv);
  document.querySelectorAll("audio").forEach(function(a){a.pause()});
- main.scrollTop=0;paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
+ main.scrollTop=0;var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
 function btn(t,c,f){var b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=f;return b}
 function stemHtml(q,sec){var s=Array.isArray(q.s)?"<div class='lines'>"+q.s.map(function(x){return "<div>"+x+"</div>"}).join("")+"</div>":q.s;
  if(sec.cl)s="Question "+q.no;return s}
