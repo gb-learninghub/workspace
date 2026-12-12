@@ -483,11 +483,11 @@
           btn.disabled = true;
           try {
             const c = state.client;
-            if (!state.links.some(x => x.parent_id === to.id && x.student_id === s.id)) { const i = await c.from('parent_students').insert({ parent_id: to.id, student_id: s.id }); if (i.error) throw i.error; }
-            if (p) {
-              const d = await c.from('parent_students').delete().eq('parent_id', p.id).eq('student_id', s.id); if (d.error) throw d.error;
-              if (!left) { const r = await c.from('parents').delete().eq('id', p.id); if (r.error) throw r.error; }
-            }
+            /* Mỗi em chỉ gắn một trang (khóa parent_students_student_unique): gỡ trang cũ trước rồi mới gắn trang mới */
+            if (p) { const d = await c.from('parent_students').delete().eq('parent_id', p.id).eq('student_id', s.id); if (d.error) throw d.error; }
+            const i = await c.from('parent_students').insert({ parent_id: to.id, student_id: s.id });
+            if (i.error) { if (p) await c.from('parent_students').insert({ parent_id: p.id, student_id: s.id }); throw i.error; }
+            if (p && !left) { const r = await c.from('parents').delete().eq('id', p.id); if (r.error) throw r.error; }
             setMsg(''); await loadParents(); render(); renderPhBox(s); LMS.toast(s.student_name + ' đã dùng chung trang ' + to.label);
           } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
           return;
