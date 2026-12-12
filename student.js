@@ -275,10 +275,15 @@
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
           if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
-          if (list.length > 1) bits.push(`${list.filter(x => x.attempts).length}/${list.length} bước`);
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : 'Làm bài';
           window.__gbAsg[a.code] = a;
+          const mk = list.find(x => x.kind !== 'lesson'), pr = list.find(x => x.kind === 'lesson');
+          if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
+            const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
+            (window.__gbMode = window.__gbMode || {})[mk.code] = { n, mock: hr(mk), prac: hr(pr), mDone: !!mk.attempts, pDone: !!pr.attempts };
+            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${todo ? 'Làm bài' : 'Làm lại'}</button></div>`;
+          }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
           return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
@@ -667,6 +672,7 @@
         const gt = e.target.closest('[data-lib-goto]'); if (gt) { const k = gt.dataset.libGoto; (S.libPack || (S.libPack = {}))[k] = true; renderHome(); requestAnimationFrame(() => { const el = [...document.querySelectorAll('[data-lib-pack]')].find(x => x.dataset.libPack === k); if (el) { const h = document.querySelector('.lb-head'); const sc = el.closest('.lb-pack'); sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { sc.classList.add('flash'); setTimeout(() => sc.classList.remove('flash'), 1200); }, 300); void h; } }); return; }
         const pk = e.target.closest('[data-lib-pack]'); if (pk) { const k = pk.dataset.libPack, o = S.libPack || (S.libPack = {}); o[k] = pk.getAttribute('aria-expanded') !== 'true'; renderHome(); return; }
         const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
+        const mp = e.target.closest('[data-mode-pick]'); if (mp) { modePick(window.__gbMode[mp.dataset.modePick]); return; }
         const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); return; }
         if (e.target.closest('[data-material-week-current]')) { S.materialWeek = mondayKey(new Date()); renderHome(); return; }
         const cw = e.target.closest('[data-cal-week]');
@@ -692,3 +698,16 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   })();
   
+
+function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế độ */
+  if (!m) return; document.querySelector('.mp-wrap')?.remove();
+  const w = document.createElement('div'); w.className = 'mp-wrap';
+  const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
+<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>
+<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>Tính điểm, làm như thi thật${m.mDone ? ' · đã làm' : ''}</span></a>
+<button type="button" class="mp-x">Đóng</button></div>`;
+  w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x')) w.remove(); });
+  document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
+  document.body.appendChild(w); w.querySelector('.mp-opt').focus();
+}
