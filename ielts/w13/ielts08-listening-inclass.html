@@ -654,6 +654,7 @@ table.tb td{background:#faf8f4}
       } });
       b.innerHTML = on && st === "bad" ? IC_X : (ICON.check || "&#10003;");
       var gi = host.querySelector("input.gap"), old = host.querySelector(".ick"); if (old) old.remove(); var oldf = host.querySelector(".icf"); if (oldf) oldf.remove();
+      if (gi) gi.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); if (!ic.chk[n]) b.click(); } }; /* Enter trong ô điền = bấm Check câu đó */
       if (gi) { var gw = gi.parentNode; if (!gw.classList.contains("gw")) { gw = h("span", { cls: "gw" }); gi.parentNode.insertBefore(gw, gi); gw.appendChild(gi); } gw.appendChild(b); } else host.appendChild(b);
       if (ic.pop === n) popTick = b;
       /* tô xanh / đỏ: đáp án đúng xanh, lựa chọn sai (đang chọn) đỏ; ô điền thì đúng xanh, sai đỏ */
