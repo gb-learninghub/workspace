@@ -272,8 +272,11 @@
           return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
         const rowsOf = g => { const out = [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
         const rowsN = rowsOf(cur);
-        const rowHtml = (n, g = cur) => {
-          const list = g.list.filter(x => base(x.part) === n).sort((a, b) => a.part_order - b.part_order).map(x => byCode[x.code]);
+        const rowHtml = (n, g = cur, only) => {
+          let list = g.list.filter(x => base(x.part) === n).sort((a, b) => a.part_order - b.part_order).map(x => byCode[x.code]);
+          /* Đề cương có nhiều bài (Bài số 01, 02...): mỗi bài một hàng, không phải làm xong bài trước mới thấy bài sau */
+          if (!only && n === 'Đề cương' && list.length > 1) return list.map((x, i) => rowHtml(n, g, x.code).replace(`<span class="lp-name">${esc(n)}</span>`, `<span class="lp-name">${esc(n)} · Bài số ${pad(i + 1)}</span>`)).join('');
+          if (only) list = list.filter(x => x.code === only);
           if (!list.length) return `<div class="lp-row off"><span class="lp-name">${esc(n)}</span><span class="lp-off">Chưa mở</span></div>`;
           const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
