@@ -474,7 +474,7 @@ var curSec;
 function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
 function sm(){return !!(window.matchMedia&&matchMedia("(max-width:640px)").matches)} /* điện thoại: nhãn nút ngắn để vừa một hàng */
 function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
- var h="<div class='shd'><span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
+ var h="<div class='shd'><span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span>"+(sec.rd?"":"<h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1>")+"<p class='dir'>"+sec.d+"</p>";
  if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
  h+="</div>";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
