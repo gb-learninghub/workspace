@@ -471,7 +471,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 var icGo=go;go=function(i){icGo(i);icPaint()};
 function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.code,p_assignment_code:CODE}).then(function(r){IC.ok=1;IC.err="";IC.rows=(r&&r.students)||[];icPaint()}).catch(function(e){var m=String(e&&e.message||e);IC.err=m.indexOf("assignment_not_found")>-1?"Bài chưa được giao cho lớp nào nên chưa có bài làm.":m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ.";icPaint()})}
 function icLogin(){document.getElementById("who").textContent="Giáo viên";
- function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},2000);icLive()}
+ function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},1000);icLive()}
  var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
  if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
