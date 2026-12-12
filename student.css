@@ -1297,6 +1297,8 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lb-head .lb-title{margin:0!important;font-size:20px}
 .lb-head>span{font-size:13px;color:#748196}.lb-head>span b{color:#1B1D22}
 .lb-list{padding:6px 18px!important}
+.student-lib-page .lb-list{height:560px;overflow-y:auto;overscroll-behavior:contain;flex:none} /* cố định cỡ khung Học liệu, thẻ nào cũng cao như nhau; dài thì cuộn trong khung */
+@media (max-width:640px){.student-lib-page .lb-list{height:480px}}
 .lb-pack{border-top:1px solid #F0F1F3}.lb-pack:first-child{border-top:0}
 .lb-ph{width:100%;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) auto 20px;align-items:center;gap:12px;padding:14px 0;background:none;border:0;text-align:left;cursor:pointer;color:#1B1D22}
 .lb-pl{font-size:15px;font-weight:700;white-space:nowrap}
