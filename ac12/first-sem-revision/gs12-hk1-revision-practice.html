@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>First-term revision – Grade 12</title>
+<title>Đề Cương Ôn Tập Cuối Kì 01 English 12</title>
 <style>
 :root{--ink:#000;--mut:#000;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
 *{box-sizing:border-box}
@@ -86,7 +86,7 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 .qdl{display:block;font-size:13px;color:var(--mut);font-style:italic;margin:4px 0 2px}
 @media(max-width:900px){#brand{display:none}#gt small{display:none}#hd .in{height:auto;flex-wrap:wrap;padding:6px 12px}.lay{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.si{min-width:150px}}
 </style></head>
-<body><header id="hd"><div class="in"><div id="brand">First-term revision<small>English 12 · Bộ 01</small></div><div id="gt"></div><nav id="tabs" aria-label="Phần của unit"></nav></div></header>
+<body><header id="hd"><div class="in"><div id="brand">Đề Cương Ôn Tập Cuối Kì 01<small>English 12 Global Success</small></div><div id="gt"></div><nav id="tabs" aria-label="Phần của unit"></nav></div></header>
 <div class="lay"><aside id="side" aria-label="Danh sách unit"></aside><main id="main"><div id="seg" role="tablist" aria-label="Lý thuyết hoặc bài tập"></div><div class="wrap">
 <p class="sub lead">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Câu tự gõ thì bấm <b>Kiểm tra câu</b>. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>. Mỗi unit chia <b>Từ vựng</b>, <b>Ngữ pháp</b>, <b>Nghe</b>, <b>Đọc</b>, <b>Sắp xếp</b>, <b>Viết</b>; phần nào cũng có hai thẻ <b>Lý thuyết</b> và <b>Bài tập</b>.</p>
 <div id="app"></div>
@@ -537,7 +537,7 @@ document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp
 function login(){
   var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
   var auto=hc||localStorage.getItem("gb_sc")||"";
-  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>First-term revision – English 12</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương Ôn Tập Cuối Kì 01</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
   var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;
   function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
     if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";checked=!!st.__sub;paint();o.remove();return}

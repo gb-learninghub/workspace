@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revision for the 1st term test – Grade 8</title>
+<title>Đề Cương Ôn Tập Cuối Kì 01 English 8</title>
 <style>
 :root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
 *{box-sizing:border-box}
@@ -54,8 +54,8 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12
 @media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
 </style></head>
 <body><div class="wrap">
-<h1>Revision for the 1st term test</h1>
-<p class="sub">Grade 8 · Global Success · Units 4–6</p>
+<h1>Đề Cương Ôn Tập Cuối Kì 01</h1>
+<p class="sub">English 8 Global Success Units 4 to 6</p>
 <p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>.</p>
 
 <div class="card">
@@ -205,7 +205,7 @@ function submit(){
 document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích. Phần Writing giáo viên sẽ đọc sau.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
 function login(){
   var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
-  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Revision for the 1st term test</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương Ôn Tập Cuối Kì 01</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
   var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
   function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
     rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
