@@ -1050,14 +1050,14 @@ table.tb td{background:#faf8f4}
   var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
   function icLoad() {
     ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
-    icFetch(ic.pw || "0000").then(function (res) { icMap(Array.isArray(res) ? res : res.students); icPanels(); })
+    icFetch(ic.pw || "0000").then(function (res) { var hadKey = !!LK; if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); icPanels(); if (!hadKey && LK) paintAll(); })
       .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
   }
   var icBusy = false;
   function icPoll() {
     if (icBusy || document.hidden || !ic.pw || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
     icBusy = true;
-    icFetch(ic.pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
+    icFetch(ic.pw).then(function (res) { if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 10000);
   function icGate() {
