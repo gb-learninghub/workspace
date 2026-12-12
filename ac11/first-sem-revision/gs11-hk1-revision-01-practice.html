@@ -633,13 +633,13 @@ function liveStart(){if(!me||LV.code===me)return;LV.code=me;
  function go2(){try{var cl=window.supabase.createClient(SB.url,SB.key);if(LV.ch)cl.removeChannel(LV.ch);
   LV.ch=cl.channel("gs11rev-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1,mob:LV.mob}});if(LV.mob)livePush()}catch(e){}})}catch(e){}}
  if(window.supabase)go2();else if(!LV.lib){LV.lib=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";sc.onload=go2;document.head.appendChild(sc)}}
-function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},300)}
+function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},30)}
 /* chữ đang gõ (chưa Kiểm tra) cũng hiện ngay ở máy kia */
-function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},120)}
+function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},30)}
 function liveTy(m){if(!m||m.src===LV.me)return;LV.ty[m.id]=m.v;var e=app.querySelector('input[data-qid="'+m.id+'"]');if(e&&e!==document.activeElement){e.value=m.v;e.classList.remove("ok","bad")}}
 document.addEventListener("input",function(){LV.kt=Date.now()},true);
 function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){if(LV.mob||!m.mob)livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
- var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<2500){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},2500);return}
+ var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<1200){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},1200);return}
  /* đáp án lấy theo máy vừa đổi (kể cả Làm lại); phần và câu đang xem cũng theo nhau */
  var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),kch=m.k!=null&&m.k!==LV.rk&&m.k!==CURK,nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||kch);LV.rk=m.k;
  if(!ch&&!nav){hiCur();return}st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
