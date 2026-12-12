@@ -495,7 +495,7 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;K
  host.appendChild(list);
  var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
  if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
- if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(/^(Writing|Verb forms|Word forms)/.test(sec.n))oneQ(sec,QE,list);
+ if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(sm()&&/^(Writing|Verb forms|Word forms)/.test(sec.n))oneQ(sec,QE,list); /* từng câu chỉ trên điện thoại; máy tính hiện cả danh sách như cũ */
  var tools=document.createElement("div");tools.className="tools";
  if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
  else host.appendChild(tools);
