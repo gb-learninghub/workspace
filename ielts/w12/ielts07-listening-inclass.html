@@ -696,7 +696,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     icBusy = true;
     icFetch(ic.pw || "0000").then(function (res) { icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
-  setInterval(icPoll, 10000);
+  setInterval(icPoll, 2000);
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {

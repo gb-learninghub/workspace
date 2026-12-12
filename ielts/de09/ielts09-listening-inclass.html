@@ -1059,7 +1059,7 @@ table.tb td{background:#faf8f4}
     icBusy = true;
     icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
-  setInterval(icPoll, 10000);
+  setInterval(icPoll, 2000);
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {
