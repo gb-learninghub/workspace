@@ -692,9 +692,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   var icBusy = false;
   function icPoll() {
-    if (icBusy || document.hidden || !ic.pw || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
+    if (icBusy || document.hidden || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
     icBusy = true;
-    icFetch(ic.pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
+    icFetch(ic.pw || "0000").then(function (res) { icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 10000);
   function icGate() {
