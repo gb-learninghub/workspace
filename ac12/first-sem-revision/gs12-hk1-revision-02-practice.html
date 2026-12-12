@@ -110,6 +110,13 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .box .err{color:var(--bad);min-height:20px;font-size:14px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #who{font-size:14px;color:var(--mut);white-space:nowrap}
+
+/* Đề cương Bài số 02: học sinh không tự check đáp án (giáo viên chữa trên In-class). Đáp án đã chọn chỉ tô màu trung tính, không lộ đúng/sai, không hiện đáp án */
+.opt.ok,.opt.bad{border-color:#1B1D22;background:#eef0f4}
+input.t.ok,input.t.bad{border-color:#1B1D22;background:#fff}
+.wbar button.ok,.wbar button.bad,.qbar button.ok,.qbar button.bad{background:#1B1D22;border-color:#1B1D22;color:#fff}
+.gap.ok i,.gap.bad i{color:inherit}
+.key,.q.show .key,#tot,.res{display:none!important}
 </style></head>
 <body>
 <header id="hd"><div class="t">Đề Cương ôn tập Học kì 01 - Bài số 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
@@ -281,7 +288,7 @@ function unitPop(){var ov=document.createElement("div");ov.className="ov";var bx
   b.onclick=function(){ov.remove();if(u!==cu)go(S.findIndex(function(s){return (s.u||0)===u}))};bx.appendChild(b)});
  var cx=btn("Đóng","btn-soft",function(){ov.remove()});cx.style.marginTop="8px";bx.appendChild(cx);
  ov.onclick=function(e){if(e.target===ov)ov.remove()};ov.appendChild(bx);document.body.appendChild(ov)}
-function paintSide(){var D=0,C=0,N=0,cu=S[st.cur]?S[st.cur].u||0:0,ubt=document.getElementById("ub");if(ubt)ubt.textContent=uName(cu)+" ▾";var pbt=document.getElementById("pb");if(pbt&&S[st.cur])pbt.textContent=mLabel(S[st.cur],st.cur)+" ▾";SI.forEach(function(b,i){b.classList.toggle("ox",(S[i].u||0)!==cu)});S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
+function paintSide(){var D=0,C=0,N=0,cu=S[st.cur]?S[st.cur].u||0:0,ubt=document.getElementById("ub");if(ubt)ubt.textContent=uName(cu)+" ▾";var pbt=document.getElementById("pb");if(pbt&&S[st.cur])pbt.textContent=mLabel(S[st.cur],st.cur)+" ▾";SI.forEach(function(b,i){b.classList.toggle("ox",(S[i].u||0)!==cu)});S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.d+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
 
 function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paintSide();paintRes()}
 var curSec;
@@ -303,7 +310,6 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;K
  var tools=document.createElement("div");tools.className="tools";
  if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
  else host.appendChild(tools);
- tools.insertBefore(btn(sm()?"Đáp án":"Xem đáp án cả phần","btn-soft",function(){list.querySelectorAll(".q").forEach(function(x){x.classList.add("show")})}),tools.firstChild);
  tools.appendChild(btn(sm()?"Làm lại":"Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
  var wn=app.querySelector(".wnav"),kh=app.querySelector(".khint");if(wn){tools.classList.add("hasw");tools.insertBefore(wn,tools.firstChild);if(kh)tools.parentNode.insertBefore(kh,tools.nextSibling)} /* Writing: ‹ Kiểm tra › cùng hàng với Đáp án, Làm lại */
  var r=document.createElement("p");r.className="res";host.appendChild(r);paintRes();
@@ -387,11 +393,11 @@ function build(q,sec){var d=document.createElement("div");d.className="q";var st
  var check=function(){var v=inp.value.trim();if(!v)return;var ok=same(q,v);paint(ok);mark(q,v,ok);if(!ok&&q.long)d.classList.add("show")};
  inp.onkeydown=function(e){if(e.key==="Enter")check()};inp.setAttribute("data-qid",q.id);inp.oninput=function(){paint(null);liveType(q.id,inp.value)};
  if(q.t==="tx"&&!q.long&&q.s.indexOf("____")>-1){
-  inp.classList.add("il");var parts=q.s.split("____");var sr=document.createElement("div");sr.className="srow";var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]);sr.appendChild(sw);sr.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(sr);
+  inp.classList.add("il");var parts=q.s.split("____");var sr=document.createElement("div");sr.className="srow";var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]);sr.appendChild(sw);sr.appendChild(btn("Lưu","btn-soft",check));d.appendChild(sr);
  }else{
   if(q.t==="ord"){d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>Question "+q.no+"</div>"+st0;inp.placeholder="Ví dụ: d-c-a-b"}
   else{d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+st0+"</div>";inp.placeholder="Viết câu của em"}
-  var row=document.createElement("div");row.className="trow";row.appendChild(inp);row.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(row)}
+  var row=document.createElement("div");row.className="trow";row.appendChild(inp);row.appendChild(btn("Lưu","btn-soft",check));d.appendChild(row)}
  if(q.id in st.v){inp.value=st.v[q.id];paint(same(q,st.v[q.id]))}
  if(LV&&LV.ty&&q.id in LV.ty&&LV.ty[q.id]!==inp.value){inp.value=LV.ty[q.id];paint(null)}
  var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+(q.t==="ord"?q.a.split("").join(" – "):q.a.join(" / "))+"</b>";d.appendChild(ky);
@@ -433,6 +439,9 @@ function login(){
  inp.onkeydown=function(e){if(e.key==="Enter")gol()};
  if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)gol();else inp.focus()}
 login();
+/* Tự cập nhật: mỗi 60 giây hỏi lại file này; thấy VER khác (đã sửa trên GitHub) thì lưu bài rồi tải lại. Bài làm nằm trong máy và bản nháp server nên không mất. Sửa file thì tăng VER. */
+var VER="2";setInterval(function(){if(document.visibilityState!=="visible")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=/var VER="(\d+)"/.exec(x);if(!m||m[1]===VER)return;var a=document.activeElement;if(a&&a.tagName==="INPUT"&&Date.now()-LV.kt<3000)return;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
+ if(me&&me!=="0000")rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).then(go2,go2);else go2();function go2(){location.replace(location.pathname+"?s="+encodeURIComponent(me||""))}}).catch(function(){})},60000);
 /* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs12rev2-<mã>, không dùng bảng.
    Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
 var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
