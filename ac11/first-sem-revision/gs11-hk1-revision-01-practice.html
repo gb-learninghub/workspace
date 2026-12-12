@@ -54,7 +54,8 @@ audio{width:100%;margin:0 0 14px}
 .ml,.cline,.ub{display:none}
 .wbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.wbar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .wbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.wbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}.wbar button.cur{box-shadow:0 0 0 3px #e5c16b}
-.wnav{display:flex;justify-content:space-between;gap:8px;margin:16px 0 0}
+.wnav{display:flex;gap:8px;margin:12px 0 0}.wnav .btn-primary{flex:1}.wnav .wa{width:44px;padding:0;font-size:24px;line-height:1}.oneq .q{border-bottom:0;padding-bottom:0;margin-bottom:0}.oneq .srow>.btn,.oneq .trow>.btn{display:none}.oneq~.tools{margin-top:10px}
+@media(min-width:641px){.wnav{max-width:420px}}
 .upop{max-height:calc(100dvh - 32px);overflow:auto}.uo{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;margin:0 0 8px;text-align:left;cursor:pointer;font:inherit}
 .uo b{display:block;font-size:16px}.uo small{display:block;font-size:13px;color:#5b5f68}.uo>span:last-child{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#5b5f68}.uo.on{background:var(--pri);color:#fff;border-color:var(--pri)}.uo.on small,.uo.on>span:last-child{color:#d6d8dd}
 .srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
@@ -445,6 +446,7 @@ S.forEach(function(sec){var w=/^(Exercise [\d.]+) · (.*)$/.exec(sec.n);if(sec.g
  Object.keys(by).forEach(function(u){u=+u;S2.push({g:"Unit "+u+" · "+UN[u-1],n:"Writing · "+w[1]+" "+w[2],d:sec.d,q:by[u],u:u,o:sec.o})})});
 S=S2;
 S.sort(function(a,b){return (a.u||99)-(b.u||99)||a.o-b.o});
+S.forEach(function(sec){sec.q.forEach(function(q,k){q.no=k+1})}); /* số câu hiển thị đếm lại từ 1 trong mỗi phần; id và key không đổi */
 function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
 
 var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
@@ -536,7 +538,7 @@ function qRes(q){var v=st.v[q.id];if(v===undefined||v===""||v===null)return 0;if
 function wRes(q){if(q.id in st.f)return st.f[q.id]?1:2;return 0}
 function oneQ(sec,QE,list){var bar=document.createElement("div");bar.className="qbar wbar";list.parentNode.insertBefore(bar,list);var cur=0;
  var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
- var nv=document.createElement("div");nv.className="wnav";var pv=btn("Câu trước","btn-soft",function(){show(cur-1)}),nx=btn("Câu sau","btn-primary",function(){show(cur+1)});nv.appendChild(pv);nv.appendChild(nx);list.parentNode.insertBefore(nv,list.nextSibling);
+ list.classList.add("oneq");var nv=document.createElement("div");nv.className="wnav";var pv=btn("‹","btn-soft wa",function(){show(cur-1)}),nx=btn("›","btn-soft wa",function(){show(cur+1)}),ck=btn("Kiểm tra","btn-primary",function(){var c=[].filter.call(QE[cur].querySelectorAll("button"),function(x){return x.textContent==="Kiểm tra"})[0];if(c)c.click();setTimeout(paint,0)});pv.setAttribute("aria-label","Câu trước");nx.setAttribute("aria-label","Câu sau");nv.appendChild(pv);nv.appendChild(ck);nv.appendChild(nx);list.parentNode.insertBefore(nv,list.nextSibling);
  function paint(){sec.q.forEach(function(q,k){var r=wRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
  function show(k){cur=k;QE.forEach(function(e,j){e.style.display=j===k?"":"none"});pv.style.visibility=k>0?"":"hidden";nx.style.visibility=k<QE.length-1?"":"hidden";paint();main.scrollTop=0;bar.scrollLeft=Math.max(0,B[k].offsetLeft-bar.clientWidth/2);var inp=QE[k].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
  list.addEventListener("click",function(){setTimeout(paint,0)});list.addEventListener("keyup",function(){setTimeout(paint,0)});
