@@ -1257,7 +1257,8 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 @media (max-width:640px){.student-welcome-title .demo-prog span{display:none}.demo-prog button{padding:0 10px}}
 /* Kho theo chương trình: khung "Đang học" (student-lib-path) */
 .student-overview-view .student-materials.has-lib{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-.student-overview-view .student-materials>.student-lib-path{max-height:none}
+.student-overview-view .student-materials>.student-lib-path{max-height:none;height:460px;overflow-y:auto} /* cố định cỡ khung Học liệu, thẻ nào ít hay nhiều bài cũng cao như nhau; dài thì cuộn trong khung */
+@media (max-width:640px){.student-overview-view .student-materials>.student-lib-path{height:420px}}
 .lp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lp-head h2{margin:0!important}
 .lp-head span{font-size:13px;color:#748196}
