@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-class · Đề Cương Ôn Tập Cuối Kì 02 English 12</title>
+<style>
+:root{--ink:#1B1D22;--pri:#16181D;--mut:#5b606b;--line:#E4E6EA;--soft:#F4F5F7;--gold:#b38324;--ok:#2e7d4f;--okb:#e3f3e6;--bad:#b42b2b;--badb:#fbe6e6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;max-width:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font:16px/1.6 Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+button{font:inherit;color:inherit}
+#hd{flex:none;height:60px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+#hd .t{font-weight:700;font-size:16px;line-height:1.25}#hd .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+#hd .sp{flex:1}
+#tot,#tot2{font-size:15px;font-weight:600;background:var(--soft);border-radius:9999px;padding:6px 14px;white-space:nowrap}
+.lay{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
+#side{overflow:auto;border-right:1px solid var(--line);padding:12px 12px 24px;background:#fff}
+.gh{font-size:13px;font-weight:700;color:var(--mut);margin:16px 8px 6px}.gh small{display:block;font-weight:400}.gh:first-child{margin-top:4px}
+.si{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;cursor:pointer}
+.si:hover{background:var(--soft)}
+.si.on{background:var(--pri);color:#fff}
+.si .nm{flex:1;min-width:0;font-size:15px;line-height:1.3}.si .nm small{display:block;font-size:13px;color:var(--mut)}.si.on .nm small{color:#d5d7dc}
+h1 small{display:block;font-size:18px;font-weight:600;color:var(--mut);margin-top:2px}
+.si .pg{font-size:13px;color:var(--mut);white-space:nowrap}.si.on .pg{color:#d5d7dc}
+.si .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.si.part .dot{background:#e5c16b}.si.done .dot{background:var(--ok)}
+#main{overflow:auto;min-height:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px 40px}
+.shd{position:sticky;top:0;z-index:5;background:#fff;padding:20px 0 4px;margin-bottom:12px;border-bottom:1px solid var(--line)} /* header phần luôn đứng yên, câu hỏi cuộn bên dưới */
+.shd .dir{margin-bottom:10px}.shd audio{margin-bottom:10px}
+.q{font-size:18px}.q .opt,.q input.t{font-size:18px}.q .n{font-size:14px;min-width:30px;height:30px}
+.q.on .n{background:#1a1a1a;color:#fff;box-shadow:0 0 0 3px #e5c16b}.pass{font-size:18px}
+h1{font-size:24px;margin:0 0 4px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 14px}
+.pill{display:inline-block;font-size:13px;background:var(--soft);border-radius:9999px;padding:3px 12px;margin:0 0 8px;color:var(--mut)}
+audio{width:100%;margin:0 0 14px}
+.pass{background:var(--soft);border-radius:16px;padding:16px 20px;margin:0 0 16px}
+.pass p{margin:0 0 10px;text-align:justify}.pass p:last-child{margin:0}.pass .tt{text-align:center;font-weight:700}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9999px;background:var(--soft);font-size:13px;font-weight:700;margin-right:8px;padding:0 6px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer}
+.opt b{margin-right:6px}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
+.lines{margin:0 0 8px;padding:10px 14px;border-left:3px solid var(--line)}
+.lines div{margin:2px 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.split .pass{position:sticky;top:calc(var(--shd,140px) + 12px);max-height:calc(100dvh - 60px - var(--shd,140px) - 28px);overflow:auto;margin:0}
+.split .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gap{border-radius:6px;padding:0 4px;cursor:pointer}.gap i{font-style:normal;font-weight:700}.gap.ok i{color:var(--ok)}.gap.bad i{color:var(--bad)}.gap.hot{background:#f6e7b8;box-shadow:0 0 0 2px #e5c16b}
+.q.hot{background:#fdf8ea;border-radius:14px;box-shadow:0 0 0 2px #e5c16b;padding-left:12px;padding-right:12px}
+.q b.kwq{font-weight:800}
+.pass b.kw{cursor:pointer;font-weight:800;color:var(--pri);background:#f4f5f7;border-radius:4px;padding:0 2px}
+.ml,.cline,.ub{display:none}
+.wbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.wbar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.wbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.wbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}.wbar button.cur{box-shadow:0 0 0 3px #e5c16b}
+.khint{margin:8px 0 0;font-size:13px;color:#5b5f68}@media(pointer:coarse){.khint{display:none}}
+.wnav{display:flex;gap:8px;margin:12px 0 0}.wnav .btn-primary{flex:1}.wnav .wa{width:44px;padding:0;font-size:24px;line-height:1}.oneq .q{border-bottom:0;padding-bottom:0;margin-bottom:0}.oneq .srow>.btn,.oneq .trow>.btn{display:none}.oneq~.tools{margin-top:10px}
+@media(min-width:641px){.tools .wnav{margin:0}.tools .wnav .btn-primary{flex:none;min-width:140px}}
+@media(max-width:640px){.tools.hasw{flex-wrap:wrap}.tools.hasw>.btn{flex:1 1 0}.tools .wnav{flex:0 0 100%;margin:0}.tools .wnav .wa{flex:0 0 44px}.tools .wnav .btn-primary{flex:1 1 auto;font-size:15px}}
+@media(min-width:641px){.tools .btn{flex:none}}
+.upop{max-height:calc(100dvh - 32px);overflow:auto}.uo{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;margin:0 0 8px;text-align:left;cursor:pointer;font:inherit}
+.uo b{display:block;font-size:16px}.uo small{display:block;font-size:13px;color:#5b5f68}.uo>span:last-child{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#5b5f68}.uo.on{background:var(--pri);color:#fff;border-color:var(--pri)}.uo.on small,.uo.on>span:last-child{color:#d6d8dd}
+.srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
+.trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.t{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
+input.t.il{flex:none;width:200px;display:inline-block;margin:2px 4px;min-height:40px;padding:4px 10px}
+input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color:var(--bad);background:var(--badb)}
+.btn{border:0;border-radius:9999px;min-height:44px;padding:8px 18px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:var(--soft)}
+.key{display:none;margin-top:8px;font-size:15px;color:var(--ok)}.q.show .key{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.scr{display:none;background:var(--soft);border-radius:16px;padding:14px 18px;margin:0 0 16px;font-size:15px}.scr.on{display:block}
+.scr p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.nav .btn{white-space:normal;min-width:0;max-width:48%}
+.res{font-size:15px;font-weight:600;margin:16px 0 0}
+@media(max-width:900px){
+ .rdm .qlist{display:none}.rdm .shd{position:static;border-bottom:0}.rdm .shd::after{display:none}.rdm .shd .pass{max-height:none!important;overflow:visible!important;padding-bottom:14px!important}.rdm .shd .pass::after{display:none!important}.rdm .wrap,.rdm{padding-bottom:80px}
+ .qdock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(22,24,29,.06)}
+ .qbox{padding:12px 14px 4px;max-height:42dvh;overflow:auto}.qbox .q{border:0;margin:0;padding:0;background:none;box-shadow:none}.qbox .opts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.qbox .opt{min-height:44px;padding:8px 12px}
+ .qbar{display:flex;gap:8px;overflow-x:auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom));scrollbar-width:none}.qbar button.cur{box-shadow:0 0 0 3px #e5c16b}.qbar::-webkit-scrollbar{display:none}
+ .qbar button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+ .qbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.qbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+ .rdm .shd{margin-bottom:0;padding-bottom:10px;border-bottom:1px solid var(--line)}.rdm .shd::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(#fff 40%,rgba(255,255,255,0));pointer-events:none}.rdm .shd~div{padding-top:12px}
+ .rdm .shd .pass{max-height:34dvh;overflow:auto;margin:0;padding:12px 14px 22px;font-size:16px;scrollbar-width:none}.rdm .shd .pass::after{content:"";display:block;position:sticky;bottom:-22px;height:30px;margin:-30px -14px -22px;background:linear-gradient(rgba(244,245,247,0),var(--soft) 80%);pointer-events:none}.rdm .shd .pass::-webkit-scrollbar{display:none} /* bỏ thanh cuộn, mờ dần ở mép dưới báo còn chữ */.rdm .cline{display:none!important}.rdm.sc .shd h1{display:none}
+ .split{grid-template-columns:minmax(0,1fr)}.split .pass{position:static;max-height:none}
+ .wrap{padding-top:0!important}.shd{padding-top:12px}
+ #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
+ .lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #side{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .gh{display:none}.si{width:auto;flex:none}.si{display:none!important}.ub.pb{background:var(--pri);color:#fff}.ub{display:inline-flex;align-items:center;flex:none;min-height:44px;border:0;border-radius:9999px;background:var(--soft);padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}.si .nm{white-space:nowrap}.si .nm small{display:none}
+ .wrap{padding:14px 14px 32px}
+}
+@media(max-width:640px){
+ .wbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}.wbar button{flex:none}
+ .tools{flex-wrap:nowrap;gap:6px}.tools .btn{flex:1 1 0;min-width:0;white-space:normal;padding:6px 8px;font-size:14px;line-height:1.25}
+ .si .ml{display:inline;font-weight:600;white-space:nowrap}.si .nm{display:none}
+ .cline{display:block;margin:0 0 10px;padding:8px 12px;background:#fdf8ea;border:1px solid #e5c16b;border-radius:12px;font-size:15px;line-height:1.45}.cline b{background:#f6e7b8;border-radius:4px;padding:0 3px}
+ .srow{flex-direction:column;align-items:stretch;gap:8px}.srow>.btn{align-self:flex-end}
+ .sc .shd{padding-top:8px}.sc .shd .dir,.sc .shd h1 small{display:none}.sc .shd h1{font-size:16px;margin-bottom:6px}
+.shd .pill{display:none}.shd h1{font-size:20px}.shd h1 small{display:inline;font-size:16px;margin-left:6px}.shd .dir{font-size:14px}.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
+.ov{position:fixed;inset:0;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box input{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
+.ov.chk .box input,.ov.chk .box .row,.ov.chk .box p:not(.err){display:none}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#who{font-size:14px;color:var(--mut);white-space:nowrap}
+.icbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.icbar .icm{color:var(--mut)}.icp{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9999px;padding:3px 10px;cursor:pointer}.icp.off{opacity:.4;text-decoration:line-through}.icp i{font-style:normal;font-weight:700}.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.ics{color:var(--mut);margin-right:4px}.icc{border-radius:9999px;padding:2px 9px}.icc.y{background:#e3f4e8;color:#17663a}.icc.n{background:#fde7e7;color:#a32020}
+</style></head>
+<body>
+<header id="hd"><div class="t">Đề Cương Ôn Tập Cuối Kì 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
+<div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
+<script>
+(function(){
+var L="ABCD";
+function M(s,o,a){return{t:"mc",s:s,o:o.split("|"),a:L.indexOf(a)}}
+function T(s,a){return{t:"tx",s:s,a:a.split(" / ")}}
+function W(s,a){return{t:"tx",s:s,a:a.split(" / "),long:1}}
+function E(s,o,a){return M(s,o.split("|").map(function(x){return "<u>"+x+"</u>"}).join("|"),a)}
+function P(h){return h.split("\n").map(function(x,i){return i===0?"<p class='tt'>"+x+"</p>":"<p>"+x+"</p>"}).join("")}
+var MCD="Chọn đáp án đúng A, B, C hoặc D.";
+var S=[
+{g:"Vocabulary",n:"Multiple choice",d:MCD,um:"2222212555",q:[
+M("Living in their own country, people can easily acquire and ____ their cultural identity because they are fully exposed to different aspects of their native culture.","deplete|maintain|avoid|destroy","B"),
+M("Language is a vital part of culture and critical to a person's ____.","cultural identity|romantic relation|generation gap|family background","A"),
+M("____ are the traditional clothes worn by people from a particular country on special occasions.","Greenhouse effects|National costumes|Gap year|Cultural practices","B"),
+M("____ is a traditional way of behaving and doing things in a particular society.","Custom|Culture|Tradition|Value","A"),
+M("In conclusion, globalization has helped ____ cultural diversity in the world and made people appreciate different cultures and lifestyles.","strengthen|balance|render|demolish","A"),
+M("Thomas Edison's impressive ____ in science include the invention of the phonograph and development of the light bulb.","works|results|achievements|successes","C"),
+M("Cross-cultural styles that ____ both traditional and modern elements are on the rise.","dissolve|filter|decompose|blend","D"),
+M("You need to learn so many ____ and build good working relationships with clients.","provisions|features|regulations|principles","C"),
+M("You're good at Maths, so you should ____ in your father's footsteps.","follow|do|make|catch","A"),
+M("My father believed that if I got a(n) ____ to a proper trade I'd be financially secure for life.","practice|price|award|apprenticeship","D")]},
+{g:"Vocabulary",n:"Closest in meaning",d:"Chọn từ/cụm từ GẦN NGHĨA NHẤT với phần gạch chân.",um:"33455",q:[
+M("Remember to <u>rinse out</u> takeaway food containers properly before you put them in the recycling bins.","wipe|wash off|put away|throw away","B"),
+M("The To Lich River used to be a beautiful tourist destination, but now it is heavily <u>contaminated</u> with wastewater.","decomposed|destroyed|wasted|polluted","D"),
+M("The bus system in our city is very good and <u>reliable</u>. I often get around the city by bus.","can be trusted|changeable|can be seen|reasonable","A"),
+M("The company has a number of <u>regulations</u> that you must follow.","degrees|traditions|rules|ideas","C"),
+M("As the head chef of the restaurant, my brother is responsible for <u>supervising</u> the work of the kitchen staff.","greeting|promoting|managing|following","C")]},
+{g:"Vocabulary",n:"Opposite in meaning",d:"Chọn từ/cụm từ TRÁI NGHĨA với phần gạch chân.",um:"34455",q:[
+M("Don't forget to <u>turn off</u> the lights when you leave the room.","switch on|switch off|turn up|turn down","A"),
+M("Every year, millions of people from the countryside move to <u>urban</u> areas.","rural|disadvantaged|modern|developed","A"),
+M("Young couples are forced to find <u>affordable</u> housing outside the city.","spacious|high quality|cheap|expensive","D"),
+M("Mary is one of the most <u>hard-working</u> employees in the office and usually works overtime.","relaxed|patient|mean|lazy","D"),
+M("Working in the office can be boring and <u>repetitive</u>.","varied|uninteresting|ordinary|predictable","A")]},
+{g:"Vocabulary",n:"Word forms",d:"Viết dạng đúng của từ trong ngoặc.",um:"0",q:[
+T("As rural residents move into Ha Noi, the government is providing more affordable ____. (house)","housing"),
+T("Ha Noi has ____ its transport infrastructure, building new roads and bridges. (improvement)","improved"),
+T("I know how ____ it is to buy a bottle of water from a vending machine or a supermarket. (convenience)","convenient"),
+T("Burning dried leaves is not only ____ to the environment but also increasing fire risks. (pollution)","polluting / pollutive / polluted"),
+T("We all think we should try making compost piles from the garden and household waste in the future, which is more eco-friendly and ____. (sustainability)","sustainable"),
+T("Continuous learning and skill development are important for ____ in any career. (advance)","advancement"),
+T("His ____ in the engineering field are recognized internationally. (achieve)","achievements"),
+T("The company is offering ____ programs to help employees improve their skills. (train)","training"),
+T("The ____ of equality in the workplace is essential for a healthy work environment. (promote)","promotion"),
+T("Finding a good work-life balance is a common challenge for ____ in demanding jobs. (employ)","employees")]},
+
+{g:"Reading",n:"Cloze test 1 · Festivals and the environment",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,um:"3",
+pre:P("FESTIVALS AND THE ENVIRONMENT\nFestivals come with many traditions that bring happiness and joy. However, some of these (1) ____ may not be environmentally friendly, and may need to be changed for a sustainable future. In countries such as China, India, and Japan, releasing balloons or sky lanterns provides a spectacular (2) ____. However, the litter left behind the balloons and lanterns is hard to decompose. The frames of the lanterns can harm wild animals, and many animals (3) ____ the balloons for food. In Australia, the US, and many other countries, there are fascinating firework displays that people won't want to (4) ____. However, fireworks actually (5) ____ a lot of harmful chemicals into the air. Like sky lanterns, they can also cause fires."),q:[
+M("","wishes|customs|structures|patterns","B"),M("","scenario|viewer|audience|sight","D"),M("","replace|imagine|accept|mistake","D"),M("","watch|learn|miss|think","C"),M("","recycle|reuse|release|revise","C")]},
+{g:"Reading",n:"Cloze test 2 · Urbanisation in Viet Nam",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,um:"4",
+pre:P("URBANISATION IN VIET NAM\nUrbanisation in Vietnam is rapidly transforming cities across the country. With increasing (1) ____ in urban areas, more and more people are moving from rural areas to cities. As a result, cities are becoming more crowded, leading to a (2) ____ of affordable housing. However, to accommodate the growing population, cities are being (3) ____ with modern infrastructure such as high-rise buildings and improved healthcare facilities. (4) ____ these improvements, challenges remain, including the need for a reliable national grid and ensuring a living wage for urban workers. As Vietnam continues to urbanise, balancing economic growth with social welfare remains a (5) ____ priority for sustainable development."),q:[
+M("","trends|slums|opportunities|inequalities","C"),M("","density|lack|sanitation|concern","B"),M("","fluctuated|afforded|expanded|upgraded","D"),M("","Despite|Although|Because|Because of","A"),M("","steady|colonial|key|sharp","C")]},
+{g:"Reading",n:"Cloze test 3 · Ha Noi is growing",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,um:"4",
+pre:P("HA NOI IS GROWING\nHanoi is a modern city with a population of over 8 million people. Over the years, the urban area has gradually (1) ____ to over 3,000 sq km including many of the surrounding villages. As rural (2) ____ move into Ha Noi, the government is providing more affordable housing. More high-rise buildings have also been built. Ha Noi has improved its transport infrastructure, building new roads and bridges. It is modernising bus services using more electric ones. The Ha Noi Metro opened to the public in 2021 and is (3) ____ to include more lines by 2030. (4) ____, urbanisation has created new problems. As more people come to seek better job opportunities, the city is getting more and more crowded. This has (5) ____ to more traffic jams and higher unemployment rates. Air pollution is also causing concern among city residents."),q:[
+M("","afforded|expanded|modernised|concerned","B"),M("","housing|concerns|residents|convenience","C"),M("","expected|affected|imagined|structured","A"),M("","Therefore|In addition|However|For example","C"),M("","related|resulted|led|complied","C")]},
+{g:"Reading",n:"Cloze test 4 · Applying for a job",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,um:"5",
+pre:P("APPLYING FOR A JOB\nWhen applying for a job, the process involves several stages. Firstly, individuals need to apply for the position by (1) ____ their résumé and cover letter. Employers then review applications to identify candidates with (2) ____ qualifications and experience. (3) ____ employers receive numerous applications, it's essential to impress them with a well-written résumé and compelling cover letter.\nAfter initial screening, selected candidates may be invited for interviews to further (4) ____ their suitability for the role. During the interview stage, candidates have the opportunity to showcase their skills, experience, and personality, ultimately leading to the decision to employ the most (5) ____ candidate."),q:[
+M("","interfering|balancing|submitting|supervising","C"),M("","organised|patient|challenging|relevant","D"),M("","If|Whereas|Although|Because","D"),M("","assess|endure|recruit|employ","A"),M("","suit|suitable|suitability|suitably","B")]},
+{g:"Reading",n:"Passage 1 · Urban pollution: problems and actions",d:"Đọc bài, chọn đáp án đúng.",um:"4",
+pre:P("URBAN POLLUTION: PROBLEMS AND ACTIONS\nThe increase in urbanization causes different problems. Air and water pollution are amongst the major issues we have to tackle.\nIn the first place, cars, factories and burning waste emit dangerous gases that change the air quality in our cities and pose threats to our health. Dangerous gases such as carbon dioxide and nitrogen oxides cause respiratory diseases, for instance, bronchitis and asthma. Those are also proved to have long-term effects on the environment.\nFurthermore, with the increased population, it becomes difficult to manage the waste generated in cities. Most of the waste is discharged or dumped into rivers or onto streets. The waste pollutes water and makes it unfit for human consumption. Subsequently, it becomes more and more difficult for city dwellers to get clean water. Some cities in Africa are unable to provide adequate water supply because most of the water is lost in pipe leakages. In fact, most city dwellers in developing countries are forced to boil their water or to buy bottled water, which is very expensive.\nThere are several actions that could be taken to eradicate the problems described above. Firstly, a simple solution would be joining community efforts to address problems affecting your city. Ask your parents, friends and relatives to join in as well. These efforts might include clean-up campaigns, recycling projects and a signature campaign to ask the government to do something about the situation. A second measure would be encouraging your teacher to talk about these problems and to discuss how young people can help to solve them. Finally, writing to local organizations working on these issues for ideas on how you can contribute to solve them."),q:[
+M("The word “tackle” in paragraph 1 is closest in meaning to ____.","deal with|make up|try on|turn down","A"),
+M("The word “Those” in paragraph 2 refers to ____.","bronchitis and asthma|carbon dioxide and nitrogen oxides|dangerous gases|respiratory diseases","C"),
+M("According to the passage, in some cities in Africa ____.","people are allowed to dump waste into rivers and on streets|people aren't provided enough water due to leaking pipes|people have found some solutions to the problems|people would rather use boiling water and bottled water","B"),
+M("Which of the following is NOT true according to the passage?","City problems should be taught and be a topic for students to discuss at school.|Children must ask for their parents' permission before joining community efforts.|Participants might take part in different kinds of projects and campaigns.|People can contribute to solving the problems by writing to local organizations working on these issues.","B"),
+M("Which of the following would serve as the best title for the passage?","Environment degradation: Air and water pollution|Environmental pollution: Problems and actions|Increasing urbanization: Causes and effects|Increasing urbanization: Effects and solutions","D")]},
+{g:"Reading",n:"Passage 2 · Sustainable fashion",d:"Đọc bài, chọn đáp án đúng.",um:"3",
+pre:P("SUSTAINABLE FASHION\nThe concept of green living has blossomed in recent years. While reusable grocery bags and recycling programs are well-established aspects of this movement, green living can extend far beyond the kitchen. Our wardrobes, too, can be a canvas for environmental consciousness through the adoption of sustainable fashion.\nThe fast-fashion industry, characterized by its emphasis on cheap, trendy clothing with a short lifespan, has come under scrutiny for its environmental toll. From the excessive use of water and chemicals in textile production to the mountains of discarded clothing ending up in landfills, the industry's impact is undeniable. Sustainable fashion offers a compelling alternative, prioritizing practices that minimize environmental damage and promote ethical labour conditions.\nAt the core of sustainable fashion lies a shift in mindset. We must move away from the impulse purchases of fleeting trends and cultivate a preference for quality over quantity. Investing in well-made, timeless pieces crafted from durable materials ensures these garments will remain wardrobe staples for years to come. This not only reduces clothing waste but also allows for a more curated and personal style.\nPre-loved clothing offers another exciting avenue for sustainable fashion. Thrift stores and consignment shops are treasure troves brimming with unique finds, giving garments a second life and diverting them from landfills. The thrill of the hunt and the potential to unearth a “one-of-a-kind” piece add an element of fun and discovery to the shopping experience.\nWhen considering new additions to our wardrobes, opting for natural fibers like organic cotton, hemp, or linen is a responsible choice. These materials not only have a lower environmental impact compared to synthetic fabrics but also tend to be more breathable and comfortable to wear. Additionally, supporting brands that prioritize sustainable practices throughout the supply chain is crucial. These brands often utilize recycled materials, minimize water usage, and uphold fair labor standards, ensuring the well-being of workers involved in “their” garment production."),q:[
+M("What would be the best title for the passage?","The Importance of Recycling in Fashion|The Rise of Eco-Conscious Fashion Consumers|Fast Fashion: A Threat to the Environment|Greening Your Wardrobe: A Guide to Sustainable Fashion","D"),
+M("What does the phrase “one-of-a-kind” in the passage mostly mean?","replicated and mass-produced|common and ordinary|unique and unparalleled|high-quality and expensive","C"),
+M("What does the word “their” in the last paragraph refer to?","labor standards'|workers'|brands'|opportunity","C"),
+M("What are some materials mentioned as responsible choices in sustainable fashion?","Polyester and nylon|Recycled plastic|Organic cotton, hemp, and linen|Artificial leather","C"),
+M("It can be inferred from the passage that ____.","we should prioritize environmentally friendly practices over consumerism|our clothing choices can have a significant environmental impact|we should limit our shopping and use that money to help the environment|individuals ought to buy only new clothes and support sustainable brands","B")]},
+{g:"Reading",n:"Passage 3 · The rise of automation",d:"Đọc bài, chọn đáp án đúng.",um:"5",
+pre:P("THE RISE OF AUTOMATION\nThe rise of automation has become a hot topic in the world of work. Robots and AI are increasingly taking over tasks once done by humans, particularly in manufacturing and data processing. This has sparked concerns about job displacement, with some fearing a future where humans are no longer needed in the workforce.\nBut is automation all “doom and gloom”? Not necessarily. While some jobs will undoubtedly disappear, others will be created. The key will be for workers to adapt and develop new skills. The future workforce will likely demand a focus on creativity, critical thinking, and problem-solving – areas where humans still hold a significant advantage.\nFurthermore, automation can actually be a positive force. “It” can free up human workers from repetitive, mundane tasks, allowing them to focus on more complex and rewarding work. It can also increase efficiency and productivity, boosting economic growth.\nThe challenge for policymakers and businesses will be to ensure a smooth transition as automation continues to advance. This may involve investing in education and training programs to equip workers with the skills they need to thrive in the new economy. Additionally, social safety nets might need to be adapted to support those who are displaced from their jobs."),q:[
+M("What would be the best title for the passage?","The Threat of Automation in the Workforce|The Rise of Robots and AI in Manufacturing|The Benefits and Challenges of Automation|The Impact of Job Displacement on Society","C"),
+M("What does the phrase “doom and gloom” in paragraph 2 mostly mean?","Optimism and hope|Fear and pessimism|Excitement and enthusiasm|Insignificance and harm","B"),
+M("What does the word “It” in paragraph 3 refer to?","positive force|complex and rewarding work|automation|mundane tasks","C"),
+M("What is the primary concern raised about automation in the passage?","Decreased efficiency and productivity|Job displacement and human relevance in the workforce|Economic growth and investment in education|Development of new skills and adaptation by workers","B"),
+M("What is emphasized as a positive aspect of automation in the passage?","Increased demand for repetitive tasks|Reduction in economic growth|Boost in productivity and efficiency|Decrease in complexity of work tasks","C")]},
+{g:"Reading",n:"Passage 4 · Urban farming",d:"Đọc bài, chọn đáp án đúng.",um:"4",
+pre:P("URBAN FARMING\nUrban farming, or the practice of growing food within city limits, has gained popularity worldwide. As cities expand and populations grow, there is increasing pressure on food supplies, making urban farming an appealing solution. From rooftop gardens to community plots, urban farms can help produce fresh, local food in areas that are typically food deserts. Additionally, they provide green spaces in densely populated areas, contributing to environmental sustainability.\nUrban farming also has social benefits. It encourages community engagement and provides educational opportunities for residents. <u>People can learn about sustainable agriculture, food production, and environmental conservation.</u> Furthermore, urban farms can offer job opportunities, particularly in underprivileged neighborhoods, where employment options are often limited. By creating jobs and encouraging healthy eating, urban farms positively impact the health and well-being of local communities.\nHowever, urban farming is not without its challenges. One significant issue is space; cities are crowded, and land is “scarce”. Finding suitable plots for farming can be difficult and expensive. There are also regulatory hurdles, as some cities have strict zoning laws that limit agricultural activities. Additionally, urban soil can be contaminated with pollutants, making it unsuitable for food production. Despite these obstacles, innovative solutions, such as hydroponics and vertical farming, are making urban farming more “feasible”.\nIn the future, urban farming could play a vital role in food security. As climate change and urbanization continue, local food sources will become increasingly important. By reducing dependency on long supply chains, urban farming can ensure that cities remain resilient in the face of global challenges."),q:[
+M("Which of the following is NOT a benefit of urban farming mentioned in the passage?","Job creation|Reduced greenhouse gas emissions|Community engagement|Increased access to fresh food","B"),
+M("The word “feasible” in paragraph 3 is CLOSEST in meaning to ____.","affordable|impossible|achievable|expensive","C"),
+M("The word “scarce” in paragraph 3 is OPPOSITE in meaning to ____.","limited|abundant|necessary|rare","B"),
+M("Which of the following best paraphrases the underlined sentence in paragraph 2?","People can learn valuable agricultural techniques.|Urban farming leads to conservation efforts.|Urban farms create opportunities for local engagement.|Urban farming reduces employment opportunities.","A"),
+M("In which paragraph does the writer discuss social advantages of urban farming?","Paragraph 1|Paragraph 2|Paragraph 3|Paragraph 4","B")]},
+
+{g:"Writing",n:"Error identification · Present perfect",d:"Chọn phần gạch chân (A, B, C hoặc D) cần sửa.",um:"0",q:[
+M("I haven't <u>had</u> my hair <u>cutted</u> <u>since</u> <u>last</u> June.","had|cutted|since|last","B"),
+M("I am <u>worried</u> that I <u>hasn't</u> still <u>finished</u> my homework <u>yet</u>.","worried|finished|hasn't|yet","C"),
+M("<u>This is</u> the <u>worst</u> traffic I <u>have never</u> encountered. I'm stuck on the road <u>for hours</u>.","This is|worst|have never|for hours","C"),
+M("<u>Swimming</u> with dolphins was <u>the most</u> <u>amazing</u> experience I <u>had</u> ever had.","Swimming|the most|amazing|had","D")]},
+{g:"Writing",n:"Error identification · Compound sentences",d:"Chọn phần gạch chân (A, B, C hoặc D) cần sửa.",um:"5",q:[
+M("You may have an <u>allergy</u>, <u>but</u> be careful with <u>what</u> you eat <u>and</u> drink.","allergy|but|what|and","B"),
+M("The Japanese <u>eat</u> healthily, <u>and</u> <u>they</u> live <u>for</u> a long time.","and|eat|they|for","A"),
+M("Nadia <u>doesn't</u> like <u>to drive</u>, <u>nor</u> she <u>takes</u> the bus everywhere.","doesn't|to drive|nor|takes","C"),
+M("Nithi <u>is not</u> keeping <u>well</u>, <u>so</u> she decided <u>to go</u> to work.","is not|so|well|to go","B")]},
+{g:"Writing",n:"Rewrite · Double comparatives (more and more)",d:"Viết lại câu dùng so sánh kép (càng ngày càng). Chỉ gõ phần sau chữ cho sẵn.",um:"4",q:[
+W("The cost of living in big cities is getting more expensive every day.<br>→ The cost ____","of living in big cities is getting more and more expensive"),
+W("The demand for housing in major cities is becoming more intense every day.<br>→ The demand ____","for housing in major cities is becoming more and more intense"),
+W("The situation is becoming worse every day.<br>→ The situation ____","is becoming worse and worse / is getting worse and worse"),
+W("The weather is getting warmer every day.<br>→ The weather ____","is getting warmer and warmer / is becoming warmer and warmer")]},
+{g:"Writing",n:"Rewrite · Double comparatives (The…, the…)",d:"Viết lại câu dùng cấu trúc The + so sánh hơn…, the + so sánh hơn…. Chỉ gõ phần sau chữ cho sẵn.",um:"4",q:[
+W("The children are excited with the difficult games.<br>→ The more ____","difficult the games are, the more excited the children are / difficult the games are, the more excited the children become"),
+W("Her confidence grows with every song she sings.<br>→ The more ____","songs she sings, the more confident she becomes / songs she sings, the more confident she is / songs she sings, the more her confidence grows / she sings, the more confident she becomes / she sings, the more confident she is"),
+W("The joke is good. The laughter is loud.<br>→ The better ____","the joke is, the louder the laughter is / the joke, the louder the laughter"),
+W("She gets fat. She feels tired.<br>→ The fatter ____","she gets, the more tired she feels / she gets, the tireder she feels")]},
+{g:"Writing",n:"Rewrite · Complex sentences (so that)",d:"Nối hai câu bằng so that. Gõ cả câu.",um:"5",q:[
+W("She improved her public speaking skills. She can give presentations at work.<br>→ ____","She improved her public speaking skills so that she could give presentations at work / She improved her public speaking skills so that she can give presentations at work"),
+W("Anna took additional training courses. She could take on more advanced responsibilities in her new role.<br>→ ____","Anna took additional training courses so that she could take on more advanced responsibilities in her new role"),
+W("Government should upgrade public transportation. More people can use them instead of private vehicles.<br>→ ____","Government should upgrade public transportation so that more people can use them instead of private vehicles / The government should upgrade public transportation so that more people can use it instead of private vehicles / Government should upgrade public transportation so that more people can use it instead of private vehicles"),
+W("A large amount of forest was cut down. People can build new accommodations for tourists.<br>→ ____","A large amount of forest was cut down so that people could build new accommodations for tourists / A large amount of forest was cut down so that people can build new accommodations for tourists")]},
+{g:"Writing",n:"Sentence arrangement",d:"Chọn A, B, C hoặc D là cách sắp xếp đúng thành đoạn văn hoặc lá thư.",um:"555555444555555",q:[
+M(["a. Teenagers may want to work part-time while still in school. Let's look at the pros and cons of teens having part- time jobs.", "b. So, if teenagers fail to balance work and study, they may not be able to get good grades or may even drop out of school.", "c. Secondly, they can learn to manage their time better.", "d. First, a part-time job provides extra pocket money.", "e. In conclusion, teenagers should be aware of both the pros and cons of working part-time.", "f. On the other hand, working teens may become tired and stressed as they will have less time to rest and study."],"a – d – c – f – b – e|a – d – f – c – b – e|a – b – f – c – d – e|a – b – d – c – f – e","A"),
+M(["a. Also, volunteering helps students connect with the community, making them aware of the needs around them.", "b. Additionally, students develop such important skills as teamwork and communication ones while they volunteer.", "c. Firstly, students who do voluntary work gain valuable real-world experience which can help in their future careers.", "d. Finally, doing volunteer work can be a rewarding experience, as students feel good about helping others.", "e. High school students benefit from doing voluntary work in many ways."],"e – c – a – b – d|e – a – c – b – d|c – a – b – d – e|c – e – a – b – d","A"),
+M(["a. We are highly impressed with your experience and skills, which make you an ideal candidate for this role.", "b. I am writing to express my excitement in offering you the position of Marketing Manager at our esteemed company.", "c. We believe that you will bring immense value to our team and help us achieve our goals.", "d. Please let us know if you accept this offer by replying to this email at your earliest convenience.", "e. We look forward to your positive response and are eager to welcome you on board.", "f. Sincerely, John Smith"],"a – b – c – d – e – f|b – a – d – c – e – f|a – c – b – e – d – f|b – a – c – e – d – f","D"),
+M(["a. Your dedication, hard work, and exceptional performance have not gone unnoticed, and this promotion is a testament to your contributions.", "b. We believe that you will excel in this new role and continue to deliver outstanding results.", "c. I am delighted to inform you that after careful consideration, we have decided to promote you to the position of Senior Analyst.", "d. Congratulations on this well-deserved promotion, and we look forward to seeing you thrive in your new role.", "e. Best regards, Jane Doe", "f. Your new responsibilities will commence from the 1st of next month, and further details will be provided in a subsequent meeting."],"a – b – c – e – d – f|b – c – a – e – f – d|c – a – b – f – d – e|a – c – b – d – e – f","C"),
+M(["a. Therefore, job seekers should focus on building their skills and expanding their networks.", "b. Employers often look for candidates who can demonstrate adaptability and a strong work ethic.", "c. In today's competitive job market, possessing relevant skills and experience is crucial for securing employment.", "d. In conclusion, a combination of skills, experience, and networking is key to success in the job market.", "e. Networking and professional connections also play a significant role in the hiring process.", "f. Additionally, a well-crafted resume and cover letter are essential for making a positive impression."],"c – b – e – a – f – d|a – b – d – c – e – f|c – a – f – b – e – d|a – e – b – c – d – f","A"),
+M(["a. Urbanization often leads to the expansion of cities, increasing both population density and the demand for resources.", "b. This rapid growth can result in overpopulation, causing issues such as housing shortages, traffic congestion, and increased pollution.", "c. However, urbanization also brings numerous job opportunities and improves living standards for many residents.", "d. On the downside, the swift pace of urban growth can strain public services and infrastructure, making it difficult to provide adequate health care, education, and transportation.", "e. Therefore, sustainable urban development practices are crucial to managing these challenges effectively.", "f. In conclusion, while urbanization has its benefits, it also poses significant challenges that need careful consideration and planning."],"a – c – b – d – f – e|a – b – d – c – e – f|a – c – d – b – f – e|a – b – c – d – f – e","D"),
+M(["a. This influx of people can lead to overcrowded cities, placing immense pressure on housing, transportation, and public services.", "b. However, without proper planning, this migration can result in inadequate housing, poor sanitation, and insufficient public services.", "c. On the flip side, urban migration can drive economic growth and cultural exchange, enriching the social fabric of cities.", "d. Therefore, policies should aim to manage urban growth sustainably to ensure the well-being of all residents.", "e. In conclusion, urban migration has both positive and negative impacts that must be balanced.", "f. The migration to urban areas has increased significantly in recent years, with people seeking better job opportunities and living conditions."],"a – c – d – b – e – f|a – b – d – c – e – f|f – a – c – b – e – d|f – e – a – d – b – c","C"),
+M(["a. In conclusion, sustainable urban practices are crucial for protecting the environment and ensuring the health and well-being of urban residents.", "b. The impact of urbanization on the environment is a growing concern, as urban areas consume vast amounts of energy and resources.", "c. For example, urban areas can invest in renewable energy, green buildings, and efficient public transportation systems.", "d. Thus, promoting eco-friendly policies and investments is essential for future urban planning and development.", "e. This excessive consumption can lead to environmental degradation, including pollution, deforestation, and loss of biodiversity.", "f. However, cities also have the potential to implement green initiatives and sustainable practices to mitigate these environmental impacts."],"b – e – f – c – a – d|a – c – b – d – e – f|a – b – d – c – e – f|a – c – d – b – f – e","A"),
+M(["a. If my application is successful, I will be able to start work after 31 July.", "b. I am friendly, sociable and hard-working. I can also speak English, so I can wait on foreign customers.", "c. I am writing to apply for a part-time receptionist, which you advertised on your website on 11 July.", "d. I would be delighted to meet you in person to discuss my application and I am available for an interview on weekdays.", "e. I look forward to hearing from you soon.", "f. I am in my final year of high school. I have some experience in this job before. Last summer, I worked at a hotel as a receptionist. My duties included welcoming guests, making and confirming guest bookings."],"d – b – e – f – a – c|a – b – d – c – e – f|f – a – c – b – e – d|c – f – b – d – a – e","D"),
+M(["a. Additionally, part-time jobs provide experience and boost confidence. Students will become more confident if they have opportunities to work together with different groups of people.", "b. Today, more and more secondary school students are taking part-time jobs, which can benefit them in various ways.", "c. Firstly, working helps students develop valuable skills such as communication, teamwork, and problem-solving that may be useful in their future careers.", "d. For example, teaching assistants prepare lessons, mark assignments, and interact with teachers, pupils, and parents, building confidence and classroom experience.", "e. Finally, part-time jobs enable students to build relationships, forming connections that could benefit their future careers with potential employers, colleagues, or customers.", "f. For instance, a student working as a waiter or waitress can learn to greet and interact with customers, enhancing life skills."],"a – c – d – b – e – f|b – c – f – a – d – e|b – e – f – a – c – d|f – e – a – d – b – c","B"),
+M(["a. Many employees appreciate the flexibility of remote work, which allows them to manage their personal and professional lives better. It can improve work-life balance and job satisfaction.", "b. However, remote work can also lead to feelings of isolation and lack of team cohesion. Without daily interactions with colleagues, remote workers may feel disconnected.", "c. Firstly, remote work eliminates commuting time, reducing stress and improving productivity.", "d. On the other hand, it requires strong self-discipline to maintain productivity.", "e. In conclusion, remote work has both advantages and disadvantages.", "f. Additionally, remote workers must be proficient in using digital tools and technologies."],"a – c – f – d – b – e|a – c – d – f – b – e|a – f – c – d – b – e|a – d – c – f – b – e","A"),
+M(["a. Internships provide students with valuable work experience and industry insights. They bridge the gap between academic learning and practical application.", "b. For example, interns can develop communication skills and professional networks that are indispensable for their future careers.", "c. Firstly, internships allow students to apply theoretical knowledge in real-world settings, enhancing their understanding and skills.", "d. In conclusion, internships are beneficial for career development, preparing students for the demands of their chosen fields.", "e. However, balancing internships with academic responsibilities can be challenging, leading to stress and time management issues.", "f. Additionally, not all internships are paid, which can be a financial strain for some students."],"a – c – e – f – b – d|a – b – d – c – f – e|a – c – b – e – f – d|a – c – b – f – e – d","C"),
+M(["a. Job satisfaction is crucial for employee retention and productivity. It helps in maintaining a motivated workforce.", "b. Therefore, companies should prioritize creating a positive work environment. A supportive atmosphere encourages employees to stay longer.", "c. For example, offering career development opportunities can increase job satisfaction. Training programs and workshops are great ways to invest in employees' growth.", "d. In conclusion, job satisfaction has a significant impact on overall business success. Satisfied employees are more likely to be productive and loyal.", "e. However, if employees feel undervalued, they may seek opportunities elsewhere. A lack of recognition can lead to high turnover rates.", "f. Additionally, competitive salaries and benefits play a key role in job satisfaction. Financial incentives are important to retain top talent."],"a – c – f – b – e – d|a – f – c – e – b – d|a – c – f – e – b – d|a – f – e – c – b – d","C"),
+M(["a. Workplace diversity enhances creativity and innovation within a company. Diverse teams bring varied perspectives, leading to unique solutions.", "b. For instance, diverse teams bring different perspectives and ideas to the table. These different viewpoints can drive innovation.", "c. In conclusion, promoting diversity is essential for business growth and success. A diverse workforce can better serve a diverse customer base.", "d. However, achieving workplace diversity can be challenging. It requires commitment and strategic planning from leadership.", "e. Additionally, companies must ensure inclusive practices to support a diverse workforce. Inclusive policies help retain diverse talent.", "f. Therefore, continuous efforts are required to foster an inclusive work environment. Ongoing training and awareness programs are necessary to sustain inclusivity."],"a – b – e – d – f – c|a – d – e – b – f – c|a – e – b – d – f – c|a – b – d – e – f – c","A"),
+M(["a. Career advancement opportunities are important for employee motivation and retention. Clear growth paths encourage employees to stay with the company.", "b. For example, promoting employees based on merit fosters a culture of achievement. Recognition of hard work motivates others.", "c. In conclusion, companies should invest in their employees' career growth. Providing opportunities for advancement benefits both the employee and the company.", "d. Additionally, providing training and development programs can help employees acquire new skills. This investment in skills development can lead to higher job satisfaction.", "e. However, lack of advancement opportunities can lead to high turnover rates. Employees may leave if they see no future growth.", "f. Therefore, a structured career path within the company is essential. Clear progression plans help retain talent and boost morale."],"a – e – d – b – f – c|a – b – d – e – f – c|a – d – b – e – f – c|a – b – e – d – f – c","B")]}
+];
+
+function T1(n){return n.split(" · ")[0]}function T2(n){return n.split(" · ")[1]||""}
+var SKEY="gs12-hk1-revision-02-ic",st=JSON.parse(localStorage.getItem(SKEY)||"{}");st.v=st.v||{};st.f=st.f||{};st.cur=st.cur||0;
+function save(){localStorage.setItem(SKEY,JSON.stringify(st));srv()}
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","hasn't":"has not","haven't":"have not","wasn't":"was not","weren't":"were not","mustn't":"must not","shouldn't":"should not","needn't":"need not","i've":"i have","i'm":"i am"};
+function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ")}
+function same(q,v){if(q.t==="ord")return v.toLowerCase().replace(/[^a-e]/g,"")===q.a;var s=norm(v);return s!==""&&q.a.some(function(a){return norm(a)===s})}
+var GN=0;S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=b+qi;q.g=++GN})});
+/* danh mục theo đúng bố cục đề: I. Vocabulary, II. Reading, III. Writing. Số câu q1–q105 không đổi */
+var UN=["Vocabulary","Reading comprehension","Writing"],GI={Vocabulary:1,Reading:2,Writing:3};
+S.forEach(function(sec,si){sec.o=si;sec.u=GI[sec.g];var r=/^(Cloze test|Passage) (\d) · (.*)$/.exec(sec.n);if(sec.g==="Reading"){sec.rd=1;if(r)sec.n=r[1]+" "+r[2]+" · "+r[3]}sec.g=["","I","II","III"][sec.u]+" · "+UN[sec.u-1]});
+S.forEach(function(sec){sec.q.forEach(function(q,k){q.no=k+1})}); /* số câu hiển thị đếm lại từ 1 trong mỗi phần; id và key không đổi */
+function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
+
+var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
+main.addEventListener("scroll",function(){app.classList.toggle("sc",main.scrollTop>40)},{passive:true});
+function drawSide(){side.innerHTML="";SI=[];var lg="";S.forEach(function(sec,i){if(sec.g!==lg){lg=sec.g;var h=document.createElement("div");h.className="gh";h.textContent=T1(sec.g);if(T2(sec.g)){var hs=document.createElement("small");hs.textContent=T2(sec.g);h.appendChild(hs)}side.appendChild(h)}
+ var b=document.createElement("button");b.type="button";b.className="si";b.innerHTML="<span class='dot'></span><span class='nm'></span><span class='pg'></span>";var nm=b.querySelector(".nm");nm.textContent=T1(sec.n);var ml=document.createElement("span");ml.className="ml";ml.textContent=mLabel(sec,i);b.insertBefore(ml,nm);if(T2(sec.n)){var sm=document.createElement("small");sm.textContent=T2(sec.n);nm.appendChild(sm)}b.onclick=function(){go(i)};side.appendChild(b);SI.push(b)});
+ /* điện thoại: nút chọn Unit mở cửa sổ, thanh phần chỉ hiện phần của Unit đang chọn */
+ var ub=document.createElement("button");ub.type="button";ub.className="ub";ub.id="ub";ub.onclick=unitPop;side.insertBefore(ub,side.firstChild);
+ var pb=document.createElement("button");pb.type="button";pb.className="ub pb";pb.id="pb";pb.onclick=partPop;side.insertBefore(pb,ub.nextSibling);paintSide()}
+function partPop(){var ov=document.createElement("div");ov.className="ov";var bx=document.createElement("div");bx.className="box upop";var cu=S[st.cur].u||0;
+ var h3=document.createElement("h3");h3.textContent="Chọn phần · "+uName(cu);bx.appendChild(h3);
+ S.forEach(function(s,i){if((s.u||0)!==cu)return;var t=stat(s);var b=document.createElement("button");b.type="button";b.className="uo"+(i===st.cur?" on":"");
+  var t1=document.createElement("b");t1.textContent=mLabel(s,i);var t2=document.createElement("small");t2.textContent=T2(s.n)||"";var t3=document.createElement("span");t3.textContent=t.d?t.c+"/"+t.n:t.n+" câu";
+  var tx=document.createElement("span");tx.appendChild(t1);tx.appendChild(t2);b.appendChild(tx);b.appendChild(t3);
+  b.onclick=function(){ov.remove();if(i!==st.cur)go(i)};bx.appendChild(b)});
+ var cx=btn("Đóng","btn-soft",function(){ov.remove()});cx.style.marginTop="8px";bx.appendChild(cx);
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};ov.appendChild(bx);document.body.appendChild(ov)}
+function uName(u){return UN[u-1]||""}
+function unitPop(){var ov=document.createElement("div");ov.className="ov";var bx=document.createElement("div");bx.className="box upop";bx.innerHTML="<h3>Chọn mục</h3>";
+ var us=[];S.forEach(function(s){var u=s.u||0;if(us.indexOf(u)<0)us.push(u)});var cu=S[st.cur].u||0;
+ us.forEach(function(u){var d=0,n=0;S.forEach(function(s){if((s.u||0)===u){var t=stat(s);d+=t.d;n+=t.n}});
+  var b=document.createElement("button");b.type="button";b.className="uo"+(u===cu?" on":"");
+  var t1=document.createElement("b");t1.textContent=uName(u);var t2=document.createElement("small");t2.textContent=["","I","II","III"][u];var t3=document.createElement("span");t3.textContent=d+"/"+n;
+  var tx=document.createElement("span");tx.appendChild(t1);tx.appendChild(t2);b.appendChild(tx);b.appendChild(t3);
+  b.onclick=function(){ov.remove();if(u!==cu)go(S.findIndex(function(s){return (s.u||0)===u}))};bx.appendChild(b)});
+ var cx=btn("Đóng","btn-soft",function(){ov.remove()});cx.style.marginTop="8px";bx.appendChild(cx);
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};ov.appendChild(bx);document.body.appendChild(ov)}
+function paintSide(){var D=0,C=0,N=0,cu=S[st.cur]?S[st.cur].u||0:0,ubt=document.getElementById("ub");if(ubt)ubt.textContent=uName(cu)+" ▾";var pbt=document.getElementById("pb");if(pbt&&S[st.cur])pbt.textContent=mLabel(S[st.cur],st.cur)+" ▾";SI.forEach(function(b,i){b.classList.toggle("ox",(S[i].u||0)!==cu)});S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
+
+function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paintSide();paintRes()}
+var curSec;
+function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
+function sm(){return !!(window.matchMedia&&matchMedia("(max-width:640px)").matches)} /* điện thoại: nhãn nút ngắn để vừa một hàng */
+function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;KEY=null;CURK=null;app.classList.remove("rdm");app.style.paddingBottom="";
+ var h="<div class='shd'><span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span>"+(sec.rd?"":"<h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1>")+"<p class='dir'>"+sec.d+"</p>";
+ if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
+ h+="</div>";
+ if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
+ app.innerHTML=h;var list=document.createElement("div"),host=app;
+ /* Reading (cloze, passage): chia hai nửa, bài đọc bên trái đứng yên, câu hỏi bên phải cuộn */
+ if(sec.pre&&sec.rd&&matchMedia("(max-width:900px)").matches){app.querySelector(".shd").appendChild(app.querySelector(".pass"));app.classList.add("rdm")} /* điện thoại: bài đọc nằm trong header đứng yên, cuộn riêng; câu hỏi cuộn bên dưới */
+ else if(sec.pre&&sec.rd){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
+ host.appendChild(list);
+ var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
+ if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
+ if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(sm()&&/^(Writing|Rewrite|Word forms|Error|Sentence)/.test(sec.n))oneQ(sec,QE,list); /* từng câu chỉ trên điện thoại; máy tính hiện cả danh sách như cũ */
+ var tools=document.createElement("div");tools.className="tools";
+ if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
+ else host.appendChild(tools);
+ tools.insertBefore(btn(sm()?"Đáp án":"Xem đáp án cả phần","btn-soft",function(){list.querySelectorAll(".q").forEach(function(x){x.classList.add("show")})}),tools.firstChild);
+ tools.appendChild(btn(sm()?"Làm lại":"Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
+ var wn=app.querySelector(".wnav"),kh=app.querySelector(".khint");if(wn){tools.classList.add("hasw");tools.insertBefore(wn,tools.firstChild);if(kh)tools.parentNode.insertBefore(kh,tools.nextSibling)} /* Writing: ‹ Kiểm tra › cùng hàng với Đáp án, Làm lại */
+ var r=document.createElement("p");r.className="res";host.appendChild(r);paintRes();
+ var nv=document.createElement("div");nv.className="nav";
+ nv.appendChild(i>0?btn(sm()?"‹ Phần trước":"Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
+ if(i<S.length-1)nv.appendChild(btn(sm()?"Phần sau ›":"Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
+ host.appendChild(nv);
+ document.querySelectorAll("audio").forEach(function(a){a.pause()});
+ main.scrollTop=0;app.classList.remove("sc");if(!(sec.pre&&sec.rd))app.classList.remove("rdm");var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
+/* Cloze: chỗ trống (n) trong bài đọc nối với câu n; câu đang làm tô vàng cả hai bên, chọn đáp án thì chữ hiện vào chỗ trống */
+function clozeLink(sec,QE){var ps=app.querySelector(".pass");if(!ps)return;
+ ps.innerHTML=ps.innerHTML.replace(/\((\d)\) ____/g,function(m,n){return "<span class='gap' data-n='"+n+"'>("+n+") <i>____</i></span>"});
+ var G=[].slice.call(ps.querySelectorAll(".gap"));
+ function fill(){sec.q.forEach(function(q,k){var g=G[k];if(!g)return;var v=st.v[q.id];g.querySelector("i").textContent=v===undefined?"____":q.o[v];g.classList.toggle("ok",v===q.a);g.classList.toggle("bad",v!==undefined&&v!==q.a)});var hk=G.filter(function(g){return g.classList.contains("hot")})[0];if(hk&&typeof line==="function")line(hk)}
+ var cl=document.createElement("div");cl.className="cline";var sh=app.querySelector(".shd");if(sh)sh.appendChild(cl);
+ function line(g){var par=g.parentNode,all=par.textContent,pre="",x=par.firstChild;while(x&&x!==g){pre+=x.textContent;x=x.nextSibling}
+  var a=Math.max(pre.lastIndexOf(". "),pre.lastIndexOf("! "),pre.lastIndexOf("? "));a=a<0?0:a+2;var rest=all.slice(pre.length+g.textContent.length),m=/[.!?](\s|$)/.exec(rest),e=m?m.index+1:rest.length;
+  cl.innerHTML="";cl.appendChild(document.createTextNode(pre.slice(a)));var s=document.createElement("b");s.textContent=g.textContent;cl.appendChild(s);cl.appendChild(document.createTextNode(rest.slice(0,e)))}
+ function on(k){if(G[k])line(G[k]);QE.forEach(function(e,j){e.classList.toggle("hot",j===k)});G.forEach(function(g,j){g.classList.toggle("hot",j===k)});if(G[k]&&G[k].scrollIntoView)G[k].scrollIntoView({block:"nearest"})}
+ QE.forEach(function(e,k){e.addEventListener("pointerdown",function(){on(k)});e.addEventListener("focusin",function(){on(k)});e.addEventListener("click",function(){fill();var v=st.v[sec.q[k].id];if(v===sec.q[k].a&&k<QE.length-1)on(k+1)})});
+ G.forEach(function(g,k){g.addEventListener("click",function(){if(qShow){qShow(k);return}on(k);QE[k].scrollIntoView({block:"center",behavior:"smooth"})})});
+ fill();var first=sec.q.findIndex(function(q){return !(q.id in st.f)});on(first<0?0:first)}
+/* Passage: từ, câu trong ngoặc kép ở câu hỏi được in đậm trong bài đọc (đúng đoạn nếu câu hỏi ghi paragraph N) */
+function boldKeys(sec,QE){QE.forEach(function(e){var st0=e.querySelector(".stem");if(st0)st0.innerHTML=st0.innerHTML.replace(/“([^”]+)”/g,"“<b class='kwq'>$1</b>”")});var ps=app.querySelector(".pass");if(!ps)return;var P=[].slice.call(ps.querySelectorAll("p")).filter(function(x){return !x.classList.contains("tt")});
+ sec.q.forEach(function(q,qk){var s=Array.isArray(q.s)?"":q.s,pm=/paragraph (\d)/i.exec(s),qs=s.match(/“[^”]+”/g)||[];
+  qs.forEach(function(x){var w=x.slice(1,-1).replace(/[.,]$/,"");if(!w)return;var tg=pm&&P[+pm[1]-1]?[P[+pm[1]-1]]:P;
+   /* câu trích không khớp nguyên văn (câu paraphrase) thì thử 4 từ cuối */
+   var tries=[w];var ws=w.split(" ");if(ws.length>5)tries.push(ws.slice(-4).join(" "));
+   tries.some(function(t){var re=new RegExp("(^|[^A-Za-z])("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z])");
+    return tg.some(function(el){if(!re.test(el.innerHTML))return false;el.innerHTML=el.innerHTML.replace(re,"$1<b class='kw' data-k='"+qk+"'>$2</b>");return true})})})});
+ /* chạm từ in đậm trong bài thì mở câu hỏi tương ứng */
+ ps.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("b.kw");if(!b)return;var k=+b.getAttribute("data-k");if(qShow)qShow(k);else QE[k].scrollIntoView({block:"center",behavior:"smooth"})})}
+/* nhãn ngắn trên điện thoại: U1 · Writing 4.1, U1 · Passage 2 */
+function mLabel(sec,i){var n=T1(sec.n),w=/Exercise ([\d.]+)/.exec(sec.n),k=0,same=0;
+ S.forEach(function(x,j){if(x.u===sec.u&&T1(x.n)===n){same++;if(j<=i)k++}});
+ var t=n==="Lexico-grammar"&&sec.u?"Grammar":n;if(w)t+=" "+w[1];else if(same>1)t+=" "+k;return t}
+/* điện thoại, Cloze và Passage: dải số câu ở cạnh dưới; chạm số thì câu đó hiện trong cửa sổ; đúng xanh, sai đỏ, chưa làm không màu */
+function qRes(q){var v=st.v[q.id];if(v===undefined||v===""||v===null)return 0;if(q.o)return v===q.a?1:2;return q.id in st.f?(st.f[q.id]?1:2):0}
+/* Writing (sắp xếp, viết lại câu): mỗi lần một câu, dải số câu ở trên, nút câu trước/sau */
+function wRes(q){if(q.id in st.f)return st.f[q.id]?1:2;return 0}
+function oneQ(sec,QE,list){var bar=document.createElement("div");bar.className="qbar wbar";list.parentNode.insertBefore(bar,list);var cur=0;
+ var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
+ list.classList.add("oneq");var nv=document.createElement("div");nv.className="wnav";var pv=btn("‹","btn-soft wa",function(){show(cur-1)}),nx=btn("›","btn-soft wa",function(){show(cur+1)}),ck=btn("Kiểm tra","btn-primary",function(){var c=[].filter.call(QE[cur].querySelectorAll("button"),function(x){return x.textContent==="Kiểm tra"})[0];if(c)c.click();setTimeout(paint,0)});pv.setAttribute("aria-label","Câu trước");nx.setAttribute("aria-label","Câu sau");nv.appendChild(pv);nv.appendChild(ck);nv.appendChild(nx);list.parentNode.insertBefore(nv,list.nextSibling);
+ function paint(){sec.q.forEach(function(q,k){var r=wRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
+ function show(k){if(CURK!==k){CURK=k;livePush()}cur=k;QE.forEach(function(e,j){e.style.display=j===k?"":"none"});pv.style.display=k>0?"":"none";nx.style.display=k<QE.length-1?"":"none";paint();main.scrollTop=0;bar.scrollLeft=Math.max(0,B[k].offsetLeft-bar.clientWidth/2);var inp=QE[k].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
+ list.addEventListener("click",function(){setTimeout(paint,0)});list.addEventListener("keyup",function(){setTimeout(paint,0)});
+ /* bàn phím: Enter kiểm tra, đã kiểm thì Enter sang câu sau; ← → đổi câu (khi ô gõ trống hoặc không đang gõ) */
+ var hint=document.createElement("p");hint.className="khint";hint.textContent="Bàn phím: Enter để kiểm tra, Enter lần nữa sang câu sau · ← → đổi câu";nv.parentNode.insertBefore(hint,nv.nextSibling);
+ function focusIn(){var inp=QE[cur].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
+ KEY=function(e){if(document.querySelector(".ov"))return;var t=e.target,typing=t&&t.tagName==="INPUT"&&t.value!=="";
+  if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!(sec.q[cur].id in st.f))ck.click();else if(cur<QE.length-1){show(cur+1);focusIn()}}
+  else if(e.key==="ArrowRight"&&!typing&&cur<QE.length-1){e.preventDefault();show(cur+1);focusIn()}
+  else if(e.key==="ArrowLeft"&&!typing&&cur>0){e.preventDefault();show(cur-1);focusIn()}};
+ var first=KEEPK!=null&&KEEPK<QE.length?KEEPK:sec.q.findIndex(function(q){return !(q.id in st.f)});KEEPK=null;show(first<0?0:first)}
+var KEY=null;document.addEventListener("keydown",function(e){if(KEY)KEY(e)},true);
+var qShow=null;
+function qBar(sec,QE,list){list.classList.add("qlist");var dock=document.createElement("div");dock.className="qdock";var box=document.createElement("div");box.className="qbox";var bar=document.createElement("div");bar.className="qbar";dock.appendChild(box);dock.appendChild(bar);
+ var cur=-1,ph=null;
+ var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
+ function paint(){sec.q.forEach(function(q,k){var r=qRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
+ /* câu đang làm nằm cố định ở vùng dưới, bài đọc cuộn ở trên */
+ function show(k){if(CURK!==k){CURK=k;livePush()}if(ph){ph.parentNode.insertBefore(QE[cur],ph);ph.remove()}cur=k;var el=QE[k];ph=document.createComment("q");el.parentNode.insertBefore(ph,el);box.appendChild(el);el.dispatchEvent(new Event("pointerdown"));paint();if(B[k].scrollIntoView)B[k].scrollIntoView({block:"nearest",inline:"nearest"});fit()}
+ function fit(){app.style.paddingBottom=(dock.offsetHeight+16)+"px"}
+ QE.forEach(function(el){el.addEventListener("click",function(){setTimeout(paint,0)})});
+ qShow=show;app.appendChild(dock);var first=KEEPK!=null&&KEEPK<QE.length?KEEPK:sec.q.findIndex(function(q){return !qRes(q)});KEEPK=null;show(first<0?0:first)}
+function btn(t,c,f){var b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=f;return b}
+function stemHtml(q,sec){var s=Array.isArray(q.s)?"<div class='lines'>"+q.s.map(function(x){return "<div>"+x+"</div>"}).join("")+"</div>":q.s;
+ if(sec.cl)s="Question "+q.no;return s}
+function build(q,sec){var d=document.createElement("div");d.className="q";var st0=stemHtml(q,sec);
+ if(q.t==="mc"){
+  d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+(Array.isArray(q.s)?"</div>"+st0:st0+"</div>");
+  var o=document.createElement("div");o.className="opts"+(q.o.length===2||q.o.some(function(x){return x.length>28})?" two":"");
+  var bs=q.o.map(function(t,k){var b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML=(q.o.length>2?"<b>"+L[k]+".</b>":"")+t;
+   b.onclick=function(){bs.forEach(function(x){x.classList.remove("ok","bad")});var ok=k===q.a;b.classList.add(ok?"ok":"bad");mark(q,k,ok)};o.appendChild(b);return b});
+  d.appendChild(o);
+  if(q.id in st.v){var v=st.v[q.id];bs[v].classList.add(v===q.a?"ok":"bad")}
+  var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+(q.o.length>2?L[q.a]+". ":"")+q.o[q.a]+"</b>";d.appendChild(ky);
+  return d}
+ var inp=document.createElement("input");inp.className="t";inp.type="text";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;
+ var paint=function(ok){inp.classList.remove("ok","bad");if(ok!==null)inp.classList.add(ok?"ok":"bad")};
+ var check=function(){var v=inp.value.trim();if(!v)return;var ok=same(q,v);paint(ok);mark(q,v,ok);if(!ok&&q.long)d.classList.add("show")};
+ inp.onkeydown=function(e){if(e.key==="Enter")check()};inp.setAttribute("data-qid",q.id);inp.oninput=function(){paint(null);liveType(q.id,inp.value)};
+ if(q.t==="tx"&&!q.long&&q.s.indexOf("____")>-1){
+  inp.classList.add("il");var parts=q.s.split("____");var sr=document.createElement("div");sr.className="srow";var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]);sr.appendChild(sw);sr.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(sr);
+ }else{
+  if(q.t==="ord"){d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>Question "+q.no+"</div>"+st0;inp.placeholder="Ví dụ: d-c-a-b"}
+  else{d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+st0+"</div>";inp.placeholder="Viết câu của em"}
+  var row=document.createElement("div");row.className="trow";row.appendChild(inp);row.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(row)}
+ if(q.id in st.v){inp.value=st.v[q.id];paint(same(q,st.v[q.id]))}
+ if(LV&&LV.ty&&q.id in LV.ty&&LV.ty[q.id]!==inp.value){inp.value=LV.ty[q.id];paint(null)}
+ var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+(q.t==="ord"?q.a.split("").join(" – "):q.a.join(" / "))+"</b>";d.appendChild(ky);
+ return d}
+drawSide();go(Math.min(st.cur,S.length-1));
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs12-hk1-Revision-02",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của em.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+function srv(){livePush();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)}
+function ans1(q,v){if(v===undefined)return "";if(q.t==="mc")return L[v];if(q.t==="ord")return String(v).toLowerCase().replace(/[^a-e]/g,"");return same(q,v)?norm(q.a[0]):norm(v)}
+/* điểm tính theo lần trả lời đầu tiên: đúng lần đầu thì gửi đáp án đúng, sai lần đầu thì gửi câu đã chọn lần đầu (hoặc rỗng) */
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){var k="q"+q.g;if(!(q.id in st.f)){a[k]=ans1(q,st.v[q.id]);return}
+ if(st.f[q.id])a[k]=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);else{var v=ans1(q,st.v[q.id]),c=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);a[k]=v===c?"":v}})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=btn(x.t,x.p?"btn-primary":"btn-soft",function(){o.remove();if(x.f)x.f()});b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+ if(me==="0000")return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. "+tot.textContent+" câu.");
+ var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+ rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){w.remove();
+  modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu."))
+ }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){s+=stat(x).d});modal("Nộp bài?","Em đã làm "+s+"/"+GN+" câu. Câu chưa làm tính là sai. Chỉ lần nộp đầu tiên được tính điểm.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+ var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
+ var auto=hc||localStorage.getItem("gb_sc")||"";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương Ôn Tập Cuối Kì 02</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
+ var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
+ function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+  if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
+  rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+   me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+   if(pg&&pg.answers&&pg.answers.st&&pg.answers.st.v){var cur=st.cur;st=pg.answers.st;st.cur=cur;localStorage.setItem(SKEY,JSON.stringify(st));drawSide();go(st.cur)}
+   o.remove()})}).catch(function(e){o.classList.remove("chk");msg.textContent=errText(e);inp.focus()})}
+ inp.onkeydown=function(e){if(e.key==="Enter")gol()};
+ if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)gol();else inp.focus()}
+/* ===== In-class: giáo viên xem bài làm của học viên (bản nháp Practice qua teacher_review), tự làm mới mỗi 3 giây ===== */
+var IC={code:"",rows:[],ok:0,err:"",hide:{},t:0};
+document.getElementById("sub").style.display="none";
+function icEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function icSt(r){var d=r&&r.draft;return d&&d.st&&d.st.v?d.st:null}
+function icAns(q,v){if(v===undefined||v===null||v==="")return null;if(q.t==="mc")return{t:L[v]||"?",ok:v===q.a};return{t:String(v),ok:same(q,v)}}
+function icRows(){return IC.rows.filter(function(r){return icSt(r)&&!IC.hide[r.student_name+"|"+r.class_code]})}
+function icPaint(){if(!curSec)return;var rows=icRows();
+ var hd=app.querySelector(".shd"),bar=app.querySelector(".icbar");if(!bar&&hd){bar=document.createElement("div");bar.className="icbar";hd.appendChild(bar)}
+ if(bar){var h="<b>Bài làm của lớp</b>";
+  if(IC.err)h+="<span class='icm'>"+icEsc(IC.err)+"</span>";
+  else if(!IC.ok)h+="<span class='icm'>Đang tải…</span>";
+  else if(!IC.rows.length)h+="<span class='icm'>Chưa có học viên nào làm bài.</span>";
+  IC.rows.forEach(function(r){var s=icSt(r);if(!s)return;var k=r.student_name+"|"+r.class_code,d=0,c=0;curSec.q.forEach(function(q){var a=icAns(q,s.v[q.id]);if(a){d++;if(a.ok)c++}});
+   h+="<button type='button' class='icp"+(IC.hide[k]?" off":"")+"' data-k='"+icEsc(k)+"' title='Bấm để ẩn/hiện'>"+icEsc(r.student_name)+" <small>"+icEsc(r.class_code)+"</small> <i>"+c+"/"+d+"</i></button>"});
+  bar.innerHTML=h}
+ var QE=app.querySelectorAll(".q");curSec.q.forEach(function(q,k){var e=QE[k];if(!e)return;var box=e.querySelector(".ica");if(!box){box=document.createElement("div");box.className="ica";e.appendChild(box)}
+  var ok=0,n=0,h="",cnt={};rows.forEach(function(r){var a=icAns(q,icSt(r).v[q.id]);if(!a)return;n++;if(a.ok)ok++;if(q.t==="mc")cnt[a.t]=(cnt[a.t]||0)+1;
+   h+="<span class='icc "+(a.ok?"y":"n")+"'><b>"+icEsc(r.student_name)+":</b> "+icEsc(a.t)+"</span>"});
+  var sm0=n?"<span class='ics'>"+ok+"/"+n+" đúng"+(q.t==="mc"?" · "+Object.keys(cnt).sort().map(function(x){return x+": "+cnt[x]}).join(", "):"")+"</span>":"<span class='ics'>Chưa ai làm</span>";
+  box.innerHTML=sm0+h})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icp");if(!b)return;var k=b.getAttribute("data-k");IC.hide[k]=!IC.hide[k];icPaint()});
+var icGo=go;go=function(i){icGo(i);icPaint()};
+function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.code,p_assignment_code:CODE}).then(function(r){IC.ok=1;IC.err="";IC.rows=(r&&r.students)||[];icPaint()}).catch(function(e){var m=String(e&&e.message||e);IC.err=m.indexOf("assignment_not_found")>-1?"Bài chưa được giao cho lớp nào nên chưa có bài làm.":m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ.";icPaint()})}
+function icLogin(){document.getElementById("who").textContent="Giáo viên";
+ function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},3000)}
+ var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
+ if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương Ôn Tập Cuối Kì 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
+ var inp=o.querySelector("input"),msg=o.querySelector(".err");
+ function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+  rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(function(){o.remove();begin(v)}).catch(function(e){var m=String(e&&e.message||e);if(m.indexOf("assignment_not_found")>-1){o.remove();begin(v)}else msg.textContent=m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ."})}
+ o.querySelector(".row").appendChild(btn("Mở","btn-primary",g1));inp.onkeydown=function(e){if(e.key==="Enter")g1()};document.body.appendChild(o);setTimeout(function(){inp.focus()},50)}
+icLogin();
+/* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs12rev2-<mã>, không dùng bảng.
+   Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
+var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
+/* câu đang xem: tô số câu (danh sách cả phần trên máy tính) */
+function hiCur(){var qs=app.querySelectorAll(".q");[].forEach.call(qs,function(e,i){e.classList.toggle("on",i===CURK)})}
+function liveStart(){if(!me||LV.code===me)return;LV.code=me;
+ function go2(){try{var cl=window.supabase.createClient(SB.url,SB.key);if(LV.ch)cl.removeChannel(LV.ch);
+  LV.ch=cl.channel("gs12rev2-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1,mob:LV.mob}});if(LV.mob)livePush()}catch(e){}})}catch(e){}}
+ if(window.supabase)go2();else if(!LV.lib){LV.lib=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";sc.onload=go2;document.head.appendChild(sc)}}
+function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},30)}
+/* chữ đang gõ (chưa Kiểm tra) cũng hiện ngay ở máy kia */
+function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},30)}
+function liveTy(m){if(!m||m.src===LV.me)return;LV.ty[m.id]=m.v;var e=app.querySelector('input[data-qid="'+m.id+'"]');if(e&&e!==document.activeElement){e.value=m.v;e.classList.remove("ok","bad")}}
+document.addEventListener("input",function(){LV.kt=Date.now()},true);
+function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){if(LV.mob||!m.mob)livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
+ var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<1200){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},1200);return}
+ /* đáp án lấy theo máy vừa đổi (kể cả Làm lại); phần và câu đang xem cũng theo nhau */
+ var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),kch=m.k!=null&&m.k!==LV.rk&&m.k!==CURK,nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||kch);LV.rk=m.k;
+ if(!ch&&!nav){hiCur();return}st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
+ var sy=main.scrollTop,same=!nav;KEEPK=nav&&m.k!=null?m.k:CURK;go(st.cur);if(KEEPK!=null){CURK=KEEPK;KEEPK=null}
+ if(same)main.scrollTop=sy;else if(m.k!=null&&!app.querySelector(".qdock,.oneq")){var qs=app.querySelectorAll(".q");if(qs[m.k]){CURK=m.k;qs[m.k].scrollIntoView({block:"center"})}}hiCur()}
+/* máy tính (hiện cả danh sách): bấm vào câu nào thì báo câu đó cho máy kia */
+app.addEventListener("click",function(e){if(app.querySelector(".qdock,.oneq"))return;var q=e.target.closest&&e.target.closest(".q");if(!q)return;var k=[].indexOf.call(app.querySelectorAll(".q"),q);if(k>-1&&k!==CURK){CURK=k;hiCur();livePush()}},true);
+setInterval(function(){if(me&&LV&&LV.code!==me)liveStart()},1000);
+window.__GB_KEYS=function(){var k={};S.forEach(function(sec){sec.q.forEach(function(q){k["q"+q.g]={answer:q.t==="mc"?L[q.a]:q.t==="ord"?[q.a]:[norm(q.a[0])],explanation:""}})});return k};
+})();
+</script>
+<script src="../../back-to-portal.js?v=2"></script>
+</body></html>
