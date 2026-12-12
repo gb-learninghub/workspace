@@ -111,10 +111,10 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #who{font-size:14px;color:var(--mut);white-space:nowrap}
 .icbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.icbar .icm{color:var(--mut)}.icp{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9999px;padding:3px 10px;cursor:pointer}.icp.off{opacity:.4;text-decoration:line-through}.icp i{font-style:normal;font-weight:700}
-.opt{position:relative}.icn{position:absolute;top:-9px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:9999px;font-size:13px;font-weight:700;line-height:24px;text-align:center;color:#fff;cursor:default;z-index:2}.icn.y{background:#1f8a4c}.icn.n{background:#c0392b}
+.opt{position:relative}.icn{position:absolute;top:-9px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:9999px;font-size:13px;font-weight:700;line-height:24px;text-align:center;color:#fff;cursor:default;z-index:2}.icn{background:#5b6270}.icn.y{background:#1f8a4c}.icn.n{background:#c0392b}
 .icl{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:140px;max-width:260px;background:#1B1D22;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:500;text-align:left;line-height:1.45;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2)}.icl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icn:hover .icl,.icc:hover .icl{display:block}
-.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ics{color:var(--mut)}.icc{position:relative;border-radius:9999px;padding:3px 10px;cursor:default}.icc b{margin-left:4px}.icc.y{background:#e3f4e8;color:#17663a}.icc.n{background:#fde7e7;color:#a32020}.icc .icl{left:0;right:auto}
+.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ics{color:var(--mut)}.icc{position:relative;border-radius:9999px;padding:3px 10px;cursor:default}.icc b{margin-left:4px}.icc{background:#eef0f4;color:#333}.icc.y{background:#e3f4e8;color:#17663a}.icchk{margin-top:10px;font-size:14px;padding:5px 16px}.icchk.on{background:#1f8a4c;color:#fff}.icc.n{background:#fde7e7;color:#a32020}.icc .icl{left:0;right:auto}
 @media(max-width:640px){.icbar,.icn,.ica{display:none!important}}
 </style></head>
 <body>
@@ -434,7 +434,7 @@ function login(){
  inp.onkeydown=function(e){if(e.key==="Enter")gol()};
  if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)gol();else inp.focus()}
 /* ===== In-class: giáo viên xem bài làm của học viên (bản nháp Practice qua teacher_review), tự làm mới mỗi 3 giây ===== */
-var IC={code:"",rows:[],ok:0,err:"",hide:{},t:0};
+var IC={code:"",rows:[],ok:0,err:"",hide:{},chk:{},t:0};
 document.getElementById("sub").style.display="none";
 function icEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function icSt(r){var d=r&&r.draft;return d&&d.st&&d.st.v?d.st:null}
@@ -451,12 +451,17 @@ function icPaint(){if(!curSec)return;var rows=icRows();
    h+="<button type='button' class='icp"+(IC.hide[k]?" off":"")+"' data-k='"+icEsc(k)+"' title='Bấm để ẩn/hiện'>"+icEsc(r.student_name)+" <small>"+icEsc(r.class_code)+"</small> <i>"+c+"/"+d+"</i></button>"});
   bar.innerHTML=h}
  /* đáp án học viên hiện ngay trên trang: trắc nghiệm có số em chọn trên từng lựa chọn; câu gõ chữ gom các câu trả lời giống nhau. Rê chuột vào để xem tên */
- var QE=app.querySelectorAll(".q");curSec.q.forEach(function(q,k){var e=QE[k];if(!e)return;var by={},ok={},n=0;
+ var QE=app.querySelectorAll(".q");curSec.q.forEach(function(q,k){var e=QE[k];if(!e)return;var by={},ok={},n=0,on=!!IC.chk[q.id];
+  /* nút Check của giáo viên: bấm thì hiện đáp án đúng và tô xanh/đỏ đáp án của lớp; chưa Check thì số và chữ trung tính để không lộ đáp án trên TV */
+  var cb=e.querySelector(".icchk");if(!cb){cb=document.createElement("button");cb.type="button";cb.className="btn btn-soft icchk";cb.onclick=function(){if(IC.chk[q.id])delete IC.chk[q.id];else IC.chk[q.id]=1;icPaint()};
+   var ky0=e.querySelector(".key");e.insertBefore(cb,ky0)}
+  cb.textContent=on?"Bỏ Check":"Check";cb.classList.toggle("on",on);e.classList.toggle("show",on);e.classList.toggle("icon",on);
+  if(q.t==="mc"){var ob=e.querySelectorAll(".opt");if(ob[q.a])ob[q.a].classList.toggle("ok",on||st.v[q.id]===q.a)}
   rows.forEach(function(r){var v=icSt(r).v[q.id],a=icAns(q,v);if(!a)return;n++;var key=q.t==="mc"?v:(a.ok?"✓"+norm(q.a[0]):norm(a.t));(by[key]=by[key]||{t:a.t,ok:a.ok,names:[]}).names.push(r.student_name)});
   if(q.t==="mc"){[].forEach.call(e.querySelectorAll(".opt"),function(b,i){var x=b.querySelector(".icn");if(x)x.remove();var g=by[i];if(!g)return;
-    b.insertAdjacentHTML("beforeend","<span class='icn "+(i===q.a?"y":"n")+"'>"+g.names.length+icNames(g.names)+"</span>")});return}
+    b.insertAdjacentHTML("beforeend","<span class='icn "+(on?(i===q.a?"y":"n"):"")+"'>"+g.names.length+icNames(g.names)+"</span>")});return}
   var box=e.querySelector(".ica");if(!box){box=document.createElement("div");box.className="ica";var ky=e.querySelector(".key");e.insertBefore(box,ky)}
-  var h="";Object.keys(by).forEach(function(key){var g=by[key];h+="<span class='icc "+(g.ok?"y":"n")+"'>"+icEsc(g.ok?q.a[0]:g.t)+" <b>"+g.names.length+"</b>"+icNames(g.names)+"</span>"});
+  var h="";Object.keys(by).forEach(function(key){var g=by[key];h+="<span class='icc "+(on?(g.ok?"y":"n"):"")+"'>"+icEsc(g.ok?q.a[0]:g.t)+" <b>"+g.names.length+"</b>"+icNames(g.names)+"</span>"});
   box.innerHTML=n?h:"<span class='ics'>Chưa ai làm</span>"})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icp");if(!b)return;var k=b.getAttribute("data-k");IC.hide[k]=!IC.hide[k];icPaint()});
 var icGo=go;go=function(i){icGo(i);icPaint()};
@@ -464,17 +469,18 @@ function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.cod
 function icLogin(){document.getElementById("who").textContent="Giáo viên";
  function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},3000)}
  var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
+ if(c==="0000")c=""; /* 0000 là mã xem thử học viên cũng biết: không dùng để xem bài làm của lớp, phải nhập mã giáo viên thật */
  if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");
- function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+ function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}if(v==="0000"){msg.textContent="Mã giáo viên không đúng.";return}msg.textContent="Đang kiểm tra...";
   rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(function(){o.remove();begin(v)}).catch(function(e){var m=String(e&&e.message||e);if(m.indexOf("assignment_not_found")>-1){o.remove();begin(v)}else msg.textContent=m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ."})}
  o.querySelector(".row").appendChild(btn("Mở","btn-primary",g1));inp.onkeydown=function(e){if(e.key==="Enter")g1()};document.body.appendChild(o);setTimeout(function(){inp.focus()},50)}
 icLogin();
 /* Room: các máy của giáo viên (laptop/TV, iPad, điện thoại) mở file này đồng bộ phần đang xem, đáp án đã chọn, học viên đang ẩn và vị trí cuộn */
 if(window.GBRoom)GBRoom.mount({code:CODE,sb:SB},{scrollers:[{el:"#main",at:".q"}],
- get:function(){return{p:st.cur,v:st.v,f:st.f,h:IC.hide}},
- apply:function(s){var y=main.scrollTop,same=s.p===st.cur;st.v=s.v||{};st.f=s.f||{};IC.hide=s.h||{};try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}go(typeof s.p==="number"&&s.p<S.length?s.p:st.cur);if(same)main.scrollTop=y}});
+ get:function(){return{p:st.cur,v:st.v,f:st.f,h:IC.hide,c:IC.chk}},
+ apply:function(s){var y=main.scrollTop,same=s.p===st.cur;st.v=s.v||{};st.f=s.f||{};IC.hide=s.h||{};IC.chk=s.c||{};try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}go(typeof s.p==="number"&&s.p<S.length?s.p:st.cur);if(same)main.scrollTop=y}});
 /* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs12rev2-<mã>, không dùng bảng.
    Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
 var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
