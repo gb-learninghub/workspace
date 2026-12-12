@@ -13,7 +13,9 @@
     try { if (bc) bc.postMessage(JSON.stringify(m)); } catch (e) { }
     try { if (ch && ok) ch.send({ type: "broadcast", event: "icr", payload: m }); } catch (e) { }
   }
-  function typing() { var a = document.activeElement; return !!(a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type || "")))); }
+  /* đang gõ = con trỏ ở ô chữ VÀ vừa bấm phím trong 2,5 giây (trang Listening tự focus ô điền nên chỉ focus thì không tính) */
+  var lastKey = 0; document.addEventListener("keydown", function () { lastKey = Date.now(); }, true); document.addEventListener("input", function () { lastKey = Date.now(); }, true);
+  function typing() { var a = document.activeElement; return Date.now() - lastKey < 2500 && !!(a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type || "")))); }
   function tryApply() {
     if (!pend || typing()) return;
     /* đang bôi đen chữ (giữ để chọn): hoãn tối đa 3 giây để không làm mất vùng chọn */
