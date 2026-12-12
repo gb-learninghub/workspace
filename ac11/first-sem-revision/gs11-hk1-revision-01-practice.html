@@ -52,6 +52,9 @@ audio{width:100%;margin:0 0 14px}
 .q b.kwq{font-weight:800}
 .pass b.kw{cursor:pointer;font-weight:800;color:var(--pri);background:#f4f5f7;border-radius:4px;padding:0 2px}
 .ml,.cline,.ub{display:none}
+.wbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.wbar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.wbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.wbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}.wbar button.cur{box-shadow:0 0 0 3px #e5c16b}
+.wnav{display:flex;justify-content:space-between;gap:8px;margin:16px 0 0}
 .upop{max-height:calc(100dvh - 32px);overflow:auto}.uo{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;margin:0 0 8px;text-align:left;cursor:pointer;font:inherit}
 .uo b{display:block;font-size:16px}.uo small{display:block;font-size:13px;color:#5b5f68}.uo>span:last-child{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#5b5f68}.uo.on{background:var(--pri);color:#fff;border-color:var(--pri)}.uo.on small,.uo.on>span:last-child{color:#d6d8dd}
 .srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
@@ -87,6 +90,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
  .wrap{padding:14px 14px 32px}
 }
 @media(max-width:640px){
+ .wbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}.wbar button{flex:none}
  .tools{flex-wrap:nowrap;gap:6px}.tools .btn{flex:1 1 0;min-width:0;white-space:normal;padding:6px 8px;font-size:14px;line-height:1.25}
  .si .ml{display:inline;font-weight:600;white-space:nowrap}.si .nm{display:none}
  .cline{display:block;margin:0 0 10px;padding:8px 12px;background:#fdf8ea;border:1px solid #e5c16b;border-radius:12px;font-size:15px;line-height:1.45}.cline b{background:#f6e7b8;border-radius:4px;padding:0 3px}
@@ -486,7 +490,7 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;a
  host.appendChild(list);
  var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
  if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
- if(app.classList.contains("rdm"))qBar(sec,QE,list);
+ if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(/^Writing/.test(sec.n))oneQ(sec,QE,list);
  var tools=document.createElement("div");tools.className="tools";
  if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
  else host.appendChild(tools);
@@ -528,6 +532,15 @@ function mLabel(sec,i){var n=T1(sec.n),w=/Exercise ([\d.]+)/.exec(sec.n),k=0,sam
  var t=n==="Lexico-grammar"&&sec.u?"Grammar":n;if(w)t+=" "+w[1];else if(same>1)t+=" "+k;return t}
 /* điện thoại, Cloze và Passage: dải số câu ở cạnh dưới; chạm số thì câu đó hiện trong cửa sổ; đúng xanh, sai đỏ, chưa làm không màu */
 function qRes(q){var v=st.v[q.id];if(v===undefined||v===""||v===null)return 0;if(q.o)return v===q.a?1:2;return q.id in st.f?(st.f[q.id]?1:2):0}
+/* Writing (sắp xếp, viết lại câu): mỗi lần một câu, dải số câu ở trên, nút câu trước/sau */
+function wRes(q){if(q.id in st.f)return st.f[q.id]?1:2;return 0}
+function oneQ(sec,QE,list){var bar=document.createElement("div");bar.className="qbar wbar";list.parentNode.insertBefore(bar,list);var cur=0;
+ var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
+ var nv=document.createElement("div");nv.className="wnav";var pv=btn("Câu trước","btn-soft",function(){show(cur-1)}),nx=btn("Câu sau","btn-primary",function(){show(cur+1)});nv.appendChild(pv);nv.appendChild(nx);list.parentNode.insertBefore(nv,list.nextSibling);
+ function paint(){sec.q.forEach(function(q,k){var r=wRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
+ function show(k){cur=k;QE.forEach(function(e,j){e.style.display=j===k?"":"none"});pv.style.visibility=k>0?"":"hidden";nx.style.visibility=k<QE.length-1?"":"hidden";paint();main.scrollTop=0;bar.scrollLeft=Math.max(0,B[k].offsetLeft-bar.clientWidth/2);var inp=QE[k].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
+ list.addEventListener("click",function(){setTimeout(paint,0)});list.addEventListener("keyup",function(){setTimeout(paint,0)});
+ var first=sec.q.findIndex(function(q){return !(q.id in st.f)});show(first<0?0:first)}
 var qShow=null;
 function qBar(sec,QE,list){list.classList.add("qlist");var dock=document.createElement("div");dock.className="qdock";var box=document.createElement("div");box.className="qbox";var bar=document.createElement("div");bar.className="qbar";dock.appendChild(box);dock.appendChild(bar);
  var cur=-1,ph=null;
