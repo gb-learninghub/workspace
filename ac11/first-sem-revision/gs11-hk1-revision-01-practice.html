@@ -24,7 +24,10 @@ h1 small{display:block;font-size:18px;font-weight:600;color:var(--mut);margin-to
 .si .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
 .si.part .dot{background:#e5c16b}.si.done .dot{background:var(--ok)}
 #main{overflow:auto;min-height:0}
-.wrap{max-width:880px;margin:0 auto;padding:20px 24px 40px}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 40px}
+.shd{position:sticky;top:0;z-index:5;background:#fff;padding:20px 0 4px;margin-bottom:12px;border-bottom:1px solid var(--line)} /* header phần luôn đứng yên, câu hỏi cuộn bên dưới */
+.shd .dir{margin-bottom:10px}.shd audio{margin-bottom:10px}
+.q{font-size:18px}.q .opt,.q input.t{font-size:18px}.q .n{font-size:14px;min-width:30px;height:30px}.pass{font-size:18px}
 h1{font-size:24px;margin:0 0 4px}
 .dir{color:var(--mut);font-size:15px;margin:0 0 14px}
 .pill{display:inline-block;font-size:13px;background:var(--soft);border-radius:9999px;padding:3px 12px;margin:0 0 8px;color:var(--mut)}
@@ -55,13 +58,14 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .nav .btn{white-space:normal;min-width:0;max-width:48%}
 .res{font-size:15px;font-weight:600;margin:16px 0 0}
 @media(max-width:900px){
+ .wrap{padding-top:0!important}.shd{padding-top:12px}
  #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
  .lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  #side{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
  .gh{display:none}.si{width:auto;flex:none}.si .nm{white-space:nowrap}.si .nm small{display:none}
  .wrap{padding:14px 14px 32px}
 }
-@media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
+@media(max-width:640px){.shd .pill{display:none}.shd h1{font-size:20px}.shd h1 small{display:inline;font-size:16px;margin-left:6px}.shd .dir{font-size:14px}.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
 .ov{position:fixed;inset:0;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%}
 .box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
@@ -414,8 +418,9 @@ function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paint
 var curSec;
 function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
 function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
- var h="<span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
+ var h="<div class='shd'><span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
  if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
+ h+="</div>";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
  app.innerHTML=h;var list=document.createElement("div");app.appendChild(list);
  sec.q.forEach(function(q){list.appendChild(build(q,sec))});
