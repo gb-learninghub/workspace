@@ -400,10 +400,12 @@
              ${ib('rename-ok', 'check', 'Lưu tên gọi')}${ib('cancel', 'x', 'Hủy')}</div>`;
         } else if (mode === 'merge') {
           const kidsOf = pid => state.links.filter(x => x.parent_id === pid).map(x => (find(x.student_id) || {}).student_name).filter(Boolean);
-          const opts = (state.parents || []).filter(x => !p || x.id !== p.id).map(x => ({ x, k: kidsOf(x.id) })).filter(o => o.k.length)
-            .sort((a, b) => a.k[0].localeCompare(b.k[0], 'vi')).map(o => `<option value="${o.x.id}">${esc(o.k.join(', '))} (${esc(o.x.label)})</option>`).join('');
-          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><select id="ph-merge" class="field" style="flex:1;min-width:0" aria-label="Dùng chung trang phụ huynh với"><option value="">Dùng chung với…</option>${opts}</select>
+          const list = (state.parents || []).filter(x => !p || x.id !== p.id).map(x => ({ x, k: kidsOf(x.id) })).filter(o => o.k.length)
+            .sort((a, b) => a.k[0].localeCompare(b.k[0], 'vi'));
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><div style="flex:1;min-width:0;position:relative"><input id="ph-q" type="text" class="field" style="width:100%;font-size:16px" autocomplete="off" placeholder="Gõ tên anh chị em…" aria-label="Tìm học viên để dùng chung trang phụ huynh" role="combobox" aria-expanded="false" aria-controls="ph-sug"><input type="hidden" id="ph-merge" value="">
+             <div id="ph-sug" role="listbox" class="hidden" style="position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);max-height:240px;overflow-y:auto;padding:4px"></div></div>
              ${ib('merge-ok', 'check', 'Dùng chung trang này')}${ib('cancel', 'x', 'Hủy')}</div>`;
+          setTimeout(() => phSuggest(s, list), 0);
         } else if (p) {
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
              ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}${ib('rename', 'pencil', 'Đổi tên gọi')}${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
@@ -414,6 +416,34 @@
         $('ph-box').innerHTML = h;
         $('ph-row').classList.remove('hidden'); icons();
         const inp = $('ph-name'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); phAction($('ph-box').querySelector('[data-ph="rename-ok"]')); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); renderPhBox(s); } }); }
+      }
+      /* Ô tìm anh chị em (mục Dùng chung): gõ tên hoặc tên trang, gợi ý bên dưới, ↑↓ Enter để chọn */
+      function phSuggest(s, list) {
+        const q = $('ph-q'), box = $('ph-sug'), hid = $('ph-merge'); if (!q) return;
+        const norm = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+        let hits = [], cur = -1;
+        const show = () => {
+          const t = norm(q.value.trim());
+          hits = list.filter(o => !t || norm(o.k.join(' ') + ' ' + o.x.label).includes(t)).slice(0, 30);
+          cur = hits.length ? 0 : -1;
+          box.innerHTML = hits.length ? hits.map((o, i) => `<div role="option" data-i="${i}" style="padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px"><b style="font-weight:600">${esc(o.k.join(', '))}</b> <span class="text-slate-500" style="font-size:13px">${esc(o.x.label)}</span></div>`).join('')
+            : '<div class="text-slate-500" style="padding:8px 10px;font-size:14px">Không tìm thấy</div>';
+          paint(); box.classList.remove('hidden'); q.setAttribute('aria-expanded', 'true');
+        };
+        const paint = () => box.querySelectorAll('[data-i]').forEach(el => { const on = +el.dataset.i === cur; el.style.background = on ? '#f1f5f9' : ''; el.setAttribute('aria-selected', on); if (on) el.scrollIntoView({ block: 'nearest' }); });
+        const hide = () => { box.classList.add('hidden'); q.setAttribute('aria-expanded', 'false'); };
+        const pick = i => { const o = hits[i]; if (!o) return; hid.value = o.x.id; q.value = o.k.join(', '); hide(); };
+        q.addEventListener('input', () => { hid.value = ''; show(); });
+        q.addEventListener('focus', show);
+        q.addEventListener('blur', () => setTimeout(hide, 150));
+        q.addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (box.classList.contains('hidden')) return show(); if (hits.length) { cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; paint(); } }
+          else if (e.key === 'Enter') { e.preventDefault(); if (!box.classList.contains('hidden') && cur >= 0) pick(cur); else if (hid.value) phAction($('ph-box').querySelector('[data-ph="merge-ok"]')); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!box.classList.contains('hidden')) hide(); else renderPhBox(s); }
+        });
+        box.addEventListener('mousedown', e => { const el = e.target.closest('[data-i]'); if (el) { e.preventDefault(); pick(+el.dataset.i); } });
+        box.addEventListener('mousemove', e => { const el = e.target.closest('[data-i]'); if (el && +el.dataset.i !== cur) { cur = +el.dataset.i; paint(); } });
+        q.focus();
       }
       /* Tạo trang "Phụ huynh <tên>" và gắn với em (mã trang do Supabase tự tạo) */
       async function createParentFor(sid, name) {
