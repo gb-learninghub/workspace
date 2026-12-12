@@ -872,7 +872,7 @@ table.tb td{background:#faf8f4}
       var on = !!ic.chk[n], st = on ? icState(n) : "";
       var b = h("button", { cls: "ick" + (on ? " on" + (st ? " " + st : "") : ""), title: on ? (ic.pop === n ? "Hide answer" : "Show answer") : "Check", "data-n": String(n), onclick: function (ev) {
         ev.stopPropagation(); if (!LK || !LK["q" + n]) return;
-        if (!ic.chk[n]) { ic.chk[n] = true; ic.pop = null; icRelease(n); icFill(n); }
+        if (!ic.chk[n]) { ic.chk[n] = true; ic.pop = n; icRelease(n); icFill(n); }
         else if (ic.pop !== n) ic.pop = n; else ic.pop = null;
         ic.sel = n; icPaint();
       } });
