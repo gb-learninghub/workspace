@@ -69,6 +69,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .nav .btn{white-space:normal;min-width:0;max-width:48%}
 .res{font-size:15px;font-weight:600;margin:16px 0 0}
 @media(max-width:900px){
+ .rdm .shd .pass{max-height:34dvh;overflow:auto;margin:0 0 8px;padding:12px 14px;font-size:16px}.rdm .cline{display:none!important}.rdm.sc .shd h1{display:none}
  .split{grid-template-columns:minmax(0,1fr)}.split .pass{position:static;max-height:none}
  .wrap{padding-top:0!important}.shd{padding-top:12px}
  #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
@@ -472,7 +473,8 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
  app.innerHTML=h;var list=document.createElement("div"),host=app;
  /* Reading (cloze, passage): chia hai nửa, bài đọc bên trái đứng yên, câu hỏi bên phải cuộn */
- if(sec.pre&&sec.rd){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
+ if(sec.pre&&sec.rd&&matchMedia("(max-width:900px)").matches){app.querySelector(".shd").appendChild(app.querySelector(".pass"));app.classList.add("rdm")} /* điện thoại: bài đọc nằm trong header đứng yên, cuộn riêng; câu hỏi cuộn bên dưới */
+ else if(sec.pre&&sec.rd){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
  host.appendChild(list);
  var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
  if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
@@ -487,7 +489,7 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
  if(i<S.length-1)nv.appendChild(btn("Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
  host.appendChild(nv);
  document.querySelectorAll("audio").forEach(function(a){a.pause()});
- main.scrollTop=0;app.classList.remove("sc");var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
+ main.scrollTop=0;app.classList.remove("sc");if(!(sec.pre&&sec.rd))app.classList.remove("rdm");var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
 /* Cloze: chỗ trống (n) trong bài đọc nối với câu n; câu đang làm tô vàng cả hai bên, chọn đáp án thì chữ hiện vào chỗ trống */
 function clozeLink(sec,QE){var ps=app.querySelector(".pass");if(!ps)return;
  ps.innerHTML=ps.innerHTML.replace(/\((\d)\) ____/g,function(m,n){return "<span class='gap' data-n='"+n+"'>("+n+") <i>____</i></span>"});
