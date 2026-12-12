@@ -114,8 +114,8 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .opt{position:relative}.icn{position:absolute;top:-9px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:9999px;font-size:13px;font-weight:700;line-height:24px;text-align:center;color:#fff;cursor:default;z-index:2}.icn{background:#5b6270}.icn.y{background:#1f8a4c}.icn.n{background:#c0392b}
 .icl{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:140px;max-width:260px;background:#1B1D22;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:500;text-align:left;line-height:1.45;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2)}.icl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icn:hover .icl,.icc:hover .icl{display:block}
-.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ics{color:var(--mut)}.icc{position:relative;border-radius:9999px;padding:3px 10px;cursor:default}.icc b{margin-left:4px}.icc{background:#eef0f4;color:#333}.icc.y{background:#e3f4e8;color:#17663a}.icchk{margin-top:10px;font-size:14px;padding:5px 16px}.icchk.on{background:#1f8a4c;color:#fff}.icc.n{background:#fde7e7;color:#a32020}.icc .icl{left:0;right:auto}
-@media(max-width:640px){.icbar,.icn,.ica{display:none!important}}
+.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ics{color:var(--mut)}.icc{position:relative;border-radius:9999px;padding:3px 10px;cursor:default}.icc b{margin-left:4px}.icc{background:#eef0f4;color:#333}.icc.y{background:#e3f4e8;color:#17663a}.icchk{margin-top:10px;font-size:14px;padding:5px 16px}.icchk.on{background:#1f8a4c;color:#fff}.icc.n{background:#fde7e7;color:#a32020}.icc .icl{left:0;right:auto}.icf{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.icf .icn{position:relative;top:auto;right:auto;display:inline-block}.icf .icn:not(.y):not(.n){background:#5b5f68}.icf .icl{right:auto;left:0;max-width:320px}.icf .icl span{white-space:normal}
+@media(max-width:640px){.icbar,.icn,.ica,.icf{display:none!important}}
 </style></head>
 <body>
 <header id="hd"><div class="t">Đề Cương ôn tập Học kì 01 - Bài số 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
@@ -462,9 +462,11 @@ function icPaint(){if(!curSec)return;var rows=icRows();
   rows.forEach(function(r){var v=icSt(r).v[q.id],a=icAns(q,v);if(!a)return;n++;var key=q.t==="mc"?v:(a.ok?"✓"+norm(q.a[0]):norm(a.t));(by[key]=by[key]||{t:a.t,ok:a.ok,names:[]}).names.push(r.student_name)});
   if(q.t==="mc"){[].forEach.call(e.querySelectorAll(".opt"),function(b,i){var x=b.querySelector(".icn");if(x)x.remove();var g=by[i];if(!g)return;
     b.insertAdjacentHTML("beforeend","<span class='icn "+(on?(i===q.a?"y":"n"):"")+"'>"+g.names.length+icNames(g.names)+"</span>")});return}
-  var box=e.querySelector(".ica");if(!box){box=document.createElement("div");box.className="ica";var ky=e.querySelector(".key");e.insertBefore(box,ky)}
-  var h="";Object.keys(by).forEach(function(key){var g=by[key];h+="<span class='icc "+(on?(g.ok?"y":"n"):"")+"'>"+icEsc(g.ok?q.a[0]:g.t)+" <b>"+g.names.length+"</b>"+icNames(g.names)+"</span>"});
-  box.innerHTML=n?h:"<span class='ics'>Chưa ai làm</span>"})}
+  /* câu gõ chữ: giống trắc nghiệm, số em đã làm cạnh ô nhập (sau Check chia số đúng xanh, sai đỏ); rê chuột xem tên kèm câu trả lời */
+  var inp=e.querySelector("input.t"),f=e.querySelector(".icf");if(!f){f=document.createElement("span");f.className="icf";if(inp)inp.insertAdjacentElement("afterend",f);else e.insertBefore(f,e.querySelector(".key"))}
+  var Y=[],N=[];rows.forEach(function(r){var a=icAns(q,icSt(r).v[q.id]);if(!a)return;var t=r.student_name+": "+a.t;(a.ok?Y:N).push(t)});
+  var bd=function(list,c){return list.length?"<span class='icn "+c+"'>"+list.length+icNames(list)+"</span>":""};
+  f.innerHTML=on?bd(Y,"y")+bd(N,"n"):bd(Y.concat(N),"")})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icp");if(!b)return;var k=b.getAttribute("data-k");IC.hide[k]=!IC.hide[k];icPaint()});
 var icGo=go;go=function(i){icGo(i);icPaint()};
 function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.code,p_assignment_code:CODE}).then(function(r){IC.ok=1;IC.err="";IC.rows=(r&&r.students)||[];icPaint()}).catch(function(e){var m=String(e&&e.message||e);IC.err=m.indexOf("assignment_not_found")>-1?"Bài chưa được giao cho lớp nào nên chưa có bài làm.":m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ.";icPaint()})}
