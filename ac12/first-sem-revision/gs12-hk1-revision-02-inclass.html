@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>In-class · Đề Cương Ôn Tập Cuối Kì 02 English 12</title>
+<title>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02 English 12</title>
 <style>
 :root{--ink:#1B1D22;--pri:#16181D;--mut:#5b606b;--line:#E4E6EA;--soft:#F4F5F7;--gold:#b38324;--ok:#2e7d4f;--okb:#e3f3e6;--bad:#b42b2b;--badb:#fbe6e6}
 *{box-sizing:border-box}
@@ -113,7 +113,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .icbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.icbar .icm{color:var(--mut)}.icp{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9999px;padding:3px 10px;cursor:pointer}.icp.off{opacity:.4;text-decoration:line-through}.icp i{font-style:normal;font-weight:700}.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.ics{color:var(--mut);margin-right:4px}.icc{border-radius:9999px;padding:2px 9px}.icc.y{background:#e3f4e8;color:#17663a}.icc.n{background:#fde7e7;color:#a32020}
 </style></head>
 <body>
-<header id="hd"><div class="t">Đề Cương Ôn Tập Cuối Kì 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
+<header id="hd"><div class="t">Đề Cương ôn tập Học kì 01 - Bài số 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
 <div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
 <script>
 (function(){
@@ -417,7 +417,7 @@ document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){
 function login(){
  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
  var auto=hc||localStorage.getItem("gb_sc")||"";
- var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương Ôn Tập Cuối Kì 02</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
  function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
   if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
@@ -455,7 +455,7 @@ function icLogin(){document.getElementById("who").textContent="Giáo viên";
  function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},3000)}
  var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
  if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
- var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương Ôn Tập Cuối Kì 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");
  function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
   rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(function(){o.remove();begin(v)}).catch(function(e){var m=String(e&&e.message||e);if(m.indexOf("assignment_not_found")>-1){o.remove();begin(v)}else msg.textContent=m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ."})}
