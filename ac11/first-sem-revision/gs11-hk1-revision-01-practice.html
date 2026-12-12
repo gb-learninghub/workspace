@@ -416,6 +416,12 @@ var GN=0;S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,
 var UN=["A long and healthy life","The generation gap","Cities of the future","ASEAN and Viet Nam","Global warming"];
 S.forEach(function(sec,i){sec.o=i;var r=/^(Cloze test|Passage) (\d) · (.*)$/.exec(sec.n);if(r&&sec.g==="Reading"){sec.rd=1;var ru=+r[2]===6?1:+r[2];sec.u=ru;sec.g="Unit "+ru+" · "+UN[ru-1];sec.n=r[1]+" · "+r[3];return} /* Reading gắn theo Unit; Passage 6 (người chạy marathon 80 tuổi) thuộc Unit 1 */
  var m=/^(Task|Unit) (\d) · /.exec(sec.n);if(!m||!/^(Listening|Lexico-grammar)$/.test(sec.g))return;var u=+m[2];sec.u=u;sec.g="Unit "+u+" · "+UN[u-1];sec.n=m[1]==="Task"?"Listening · Task "+u:"Lexico-grammar · Multiple choice"});
+/* Writing chia vào Unit: bài sắp xếp gán từng câu theo nội dung; Ex 4.1 Unit 1, 4.2 Unit 2, 4.3 Unit 4, 4.4 Unit 5 */
+var WU={"Exercise 1":"111223435445","Exercise 2":"124345132531","Exercise 3":"12112345553414552514","Exercise 4.1":"1","Exercise 4.2":"2","Exercise 4.3":"4","Exercise 4.4":"5"},S2=[];
+S.forEach(function(sec){var w=/^(Exercise [\d.]+) · (.*)$/.exec(sec.n);if(sec.g!=="Writing"||!w||!WU[w[1]]){S2.push(sec);return}var map=WU[w[1]],by={};
+ sec.q.forEach(function(q,k){var u=+(map.length>1?map[k]:map);(by[u]=by[u]||[]).push(q)});
+ Object.keys(by).forEach(function(u){u=+u;S2.push({g:"Unit "+u+" · "+UN[u-1],n:"Writing · "+w[1]+" "+w[2],d:sec.d,q:by[u],u:u,o:sec.o})})});
+S=S2;
 S.sort(function(a,b){return (a.u||99)-(b.u||99)||a.o-b.o});
 function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
 
