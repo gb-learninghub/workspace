@@ -469,11 +469,10 @@ function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.cod
 function icLogin(){document.getElementById("who").textContent="Giáo viên";
  function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},3000)}
  var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
- if(c==="0000")c=""; /* 0000 là mã xem thử học viên cũng biết: không dùng để xem bài làm của lớp, phải nhập mã giáo viên thật */
  if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");
- function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}if(v==="0000"){msg.textContent="Mã giáo viên không đúng.";return}msg.textContent="Đang kiểm tra...";
+ function g1(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
   rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(function(){o.remove();begin(v)}).catch(function(e){var m=String(e&&e.message||e);if(m.indexOf("assignment_not_found")>-1){o.remove();begin(v)}else msg.textContent=m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ."})}
  o.querySelector(".row").appendChild(btn("Mở","btn-primary",g1));inp.onkeydown=function(e){if(e.key==="Enter")g1()};document.body.appendChild(o);setTimeout(function(){inp.focus()},50)}
 icLogin();
