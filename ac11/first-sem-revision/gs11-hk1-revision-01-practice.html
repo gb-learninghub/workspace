@@ -638,9 +638,9 @@ document.addEventListener("input",function(){LV.kt=Date.now()},true);
 function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
  var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<2500){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},2500);return}
  /* đáp án lấy theo máy vừa đổi (kể cả Làm lại); phần và câu đang xem cũng theo nhau */
- var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||(m.k!=null&&m.k!==CURK));
+ var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),kch=m.k!=null&&m.k!==LV.rk&&m.k!==CURK,nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||kch);LV.rk=m.k;
  if(!ch&&!nav)return;st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
- var sy=main.scrollTop,same=!nav;KEEPK=m.k!=null?m.k:CURK;go(st.cur);if(KEEPK!=null){CURK=KEEPK;KEEPK=null}
+ var sy=main.scrollTop,same=!nav;KEEPK=nav&&m.k!=null?m.k:CURK;go(st.cur);if(KEEPK!=null){CURK=KEEPK;KEEPK=null}
  if(same)main.scrollTop=sy;else if(m.k!=null&&!app.querySelector(".qdock,.oneq")){var qs=app.querySelectorAll(".q");if(qs[m.k]){CURK=m.k;qs[m.k].scrollIntoView({block:"center"})}}}
 /* máy tính (hiện cả danh sách): bấm vào câu nào thì báo câu đó cho máy kia */
 app.addEventListener("click",function(e){if(app.querySelector(".qdock,.oneq"))return;var q=e.target.closest&&e.target.closest(".q");if(!q)return;var k=[].indexOf.call(app.querySelectorAll(".q"),q);if(k>-1&&k!==CURK){CURK=k;livePush()}},true);
