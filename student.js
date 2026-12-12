@@ -581,6 +581,28 @@
       rs.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    /* Buổi ôn cuối kì 1 (12/12/2026): học viên lớp 12 vào trang thì hiện cửa sổ các bài ôn Đề cương HK1 (mỗi lần mở trang một lần) */
+    function revPopup(d) {
+      try {
+        if (ymd(new Date()) !== '2026-12-12' || document.getElementById('rev-pop')) return;
+        const list = (d.assignments || []).filter(a => /first-sem-revision\/gs12-/i.test(a.page_path || ''));
+        if (!list.length || sessionStorage.getItem('rev_pop_' + S.code)) return;
+        sessionStorage.setItem('rev_pop_' + S.code, '1');
+        list.sort((x, y) => String(x.page_path).localeCompare(String(y.page_path)));
+        const nm = a => String(a.name || a.assignment_name || a.code).replace(/^GS\d+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
+        const ov = document.createElement('div'); ov.id = 'rev-pop';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+        ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="rev-pop-t" style="background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%">
+          <h3 id="rev-pop-t" style="margin:0 0 6px;font-size:20px">Ôn tập cuối kì 1</h3>
+          <p style="margin:0 0 14px;font-size:15px;color:#5b5f68">Buổi hôm nay lớp mình ôn Đề cương HK1. Em chọn bài để làm:</p>
+          <div style="display:flex;flex-direction:column;gap:8px">${list.map(a => `<a class="btn-primary" style="text-decoration:none;justify-content:center;font-size:16px;min-height:44px" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}">${esc(nm(a))}</a>`).join('')}</div>
+          <div style="text-align:right;margin-top:12px"><button type="button" class="btn-soft" data-x style="min-height:44px">Để sau</button></div></div>`;
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
+        document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { ov.remove(); document.removeEventListener('keydown', k); } });
+        document.body.appendChild(ov);
+      } catch (_) {}
+    }
+
     /* Ghi lượt vào trang (âm thầm, học viên không thấy). Giáo viên mở trang học viên thì không ghi. */
     let visitLogged = '';
     /* Link "Xem bài làm" trong tin Telegram có ?tv=1: giáo viên mở từ Telegram, cả phiên này không ghi lượt vào */
@@ -624,7 +646,7 @@
           if (stale()) return;
           try { const lb = await S.c.rpc('student_library', { p_student_code: myCode }); S.lib = lb.error ? null : lb.data; } catch (_) { S.lib = null; }
           S.data = data;
-          renderHome(); logVisit(myCode);
+          renderHome(); logVisit(myCode); revPopup(data);
         }
       } catch (e) { if (!stale()) showError(errText(e)); }
       window.scrollTo(0, 0);
