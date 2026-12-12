@@ -8,6 +8,12 @@
   /* Danh sách chương trình mặc định ở library-programs.js (dùng chung với trang học viên) */
   const { DEFAULT_PROGRAMS, WORD, REVIEW_PARTS } = window.GBLibPrograms;
   let PROGRAMS = DEFAULT_PROGRAMS;
+  /* Thẻ Extra Exercises cho AC06–AC11 (AC12 có TN THPT và V-ACT); thêm nếu cấu hình chưa có */
+  const withExtra = list => list.concat([6, 7, 8, 9, 10, 11].map(n => 'GS' + n + 'X').filter(k => !list.some(p => p.code === k)).map(k => ({ code: k, name: 'AC' + k.slice(2, -1).padStart(2, '0') + ' · Extra Exercises', kind: 'topic', count: 0, parts: [] })));
+  PROGRAMS = withExtra(PROGRAMS);
+  /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
+  const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
+  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success' : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'TN THPT' : code === 'DGNL' ? 'V-ACT' : P(code).name;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };
   const partsOf = code => P(code).parts || [];
   const GROUP_WORD = code => WORD[P(code).kind] || 'Nhóm';
@@ -44,7 +50,7 @@
       c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle()
     ]);
     for (const r of [a, cl, cs, pg]) if (r.error) throw r.error;
-    if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = pg.data.value;
+    if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = withExtra(pg.data.value);
     progOptions();
     items = k; asgs = a.data || [];
     const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id));
@@ -76,9 +82,12 @@
     const all = PROGRAMS.concat(extra);
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
     const cnt = p => (G[p] || []).reduce((n, g) => n + g.items.length, 0);
-    $('kho-tabs').innerHTML = all.map(p => `<button type="button" role="tab" data-prog="${esc(p.code)}" aria-selected="${p.code === prog}">${esc(p.name)} <span>${cnt(p.code)}</span></button>`).join('')
+    const fams = [], fam = famOf(prog);
+    all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
+    $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + cnt(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
-    $('kho-prog-name').textContent = P(prog).name;
+    const sib = fams.find(y => y.f === fam).codes;
+    $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cnt(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
     const gs = skeleton(prog, G[prog]), word = GROUP_WORD(prog);
     const nums = gs.map(g => { const m = /^(?:Unit|Đề) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
@@ -278,6 +287,7 @@
   function wire() {
     $('kho-tabs').addEventListener('click', e => { if (e.target.closest('#btn-addprog')) return openProg(null); const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('btn-editprog').addEventListener('click', () => openProg(prog));
+    $('kho-prog-name').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
     $('pg-kind').addEventListener('change', syncProgForm);
