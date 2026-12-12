@@ -27,7 +27,8 @@ h1 small{display:block;font-size:18px;font-weight:600;color:var(--mut);margin-to
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px 40px}
 .shd{position:sticky;top:0;z-index:5;background:#fff;padding:20px 0 4px;margin-bottom:12px;border-bottom:1px solid var(--line)} /* header phần luôn đứng yên, câu hỏi cuộn bên dưới */
 .shd .dir{margin-bottom:10px}.shd audio{margin-bottom:10px}
-.q{font-size:18px}.q .opt,.q input.t{font-size:18px}.q .n{font-size:14px;min-width:30px;height:30px}.pass{font-size:18px}
+.q{font-size:18px}.q .opt,.q input.t{font-size:18px}.q .n{font-size:14px;min-width:30px;height:30px}
+.q.on .n{background:#1a1a1a;color:#fff;box-shadow:0 0 0 3px #e5c16b}.pass{font-size:18px}
 h1{font-size:24px;margin:0 0 4px}
 .dir{color:var(--mut);font-size:15px;margin:0 0 14px}
 .pill{display:inline-block;font-size:13px;background:var(--soft);border-radius:9999px;padding:3px 12px;margin:0 0 8px;color:var(--mut)}
@@ -625,25 +626,27 @@ function login(){
 login();
 /* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs10rev-<mã>, không dùng bảng.
    Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
-var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0};
+var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
+/* câu đang xem: tô số câu (danh sách cả phần trên máy tính) */
+function hiCur(){var qs=app.querySelectorAll(".q");[].forEach.call(qs,function(e,i){e.classList.toggle("on",i===CURK)})}
 function liveStart(){if(!me||LV.code===me)return;LV.code=me;
  function go2(){try{var cl=window.supabase.createClient(SB.url,SB.key);if(LV.ch)cl.removeChannel(LV.ch);
-  LV.ch=cl.channel("gs10rev-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1}})}catch(e){}})}catch(e){}}
+  LV.ch=cl.channel("gs10rev-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1,mob:LV.mob}});if(LV.mob)livePush()}catch(e){}})}catch(e){}}
  if(window.supabase)go2();else if(!LV.lib){LV.lib=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";sc.onload=go2;document.head.appendChild(sc)}}
-function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,v:st.v,f:st.f,cur:st.cur,k:CURK}})}catch(e){}},300)}
+function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},300)}
 /* chữ đang gõ (chưa Kiểm tra) cũng hiện ngay ở máy kia */
 function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},120)}
 function liveTy(m){if(!m||m.src===LV.me)return;LV.ty[m.id]=m.v;var e=app.querySelector('input[data-qid="'+m.id+'"]');if(e&&e!==document.activeElement){e.value=m.v;e.classList.remove("ok","bad")}}
 document.addEventListener("input",function(){LV.kt=Date.now()},true);
-function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
+function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){if(LV.mob||!m.mob)livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
  var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<2500){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},2500);return}
  /* đáp án lấy theo máy vừa đổi (kể cả Làm lại); phần và câu đang xem cũng theo nhau */
  var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),kch=m.k!=null&&m.k!==LV.rk&&m.k!==CURK,nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||kch);LV.rk=m.k;
- if(!ch&&!nav)return;st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
+ if(!ch&&!nav){hiCur();return}st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
  var sy=main.scrollTop,same=!nav;KEEPK=nav&&m.k!=null?m.k:CURK;go(st.cur);if(KEEPK!=null){CURK=KEEPK;KEEPK=null}
- if(same)main.scrollTop=sy;else if(m.k!=null&&!app.querySelector(".qdock,.oneq")){var qs=app.querySelectorAll(".q");if(qs[m.k]){CURK=m.k;qs[m.k].scrollIntoView({block:"center"})}}}
+ if(same)main.scrollTop=sy;else if(m.k!=null&&!app.querySelector(".qdock,.oneq")){var qs=app.querySelectorAll(".q");if(qs[m.k]){CURK=m.k;qs[m.k].scrollIntoView({block:"center"})}}hiCur()}
 /* máy tính (hiện cả danh sách): bấm vào câu nào thì báo câu đó cho máy kia */
-app.addEventListener("click",function(e){if(app.querySelector(".qdock,.oneq"))return;var q=e.target.closest&&e.target.closest(".q");if(!q)return;var k=[].indexOf.call(app.querySelectorAll(".q"),q);if(k>-1&&k!==CURK){CURK=k;livePush()}},true);
+app.addEventListener("click",function(e){if(app.querySelector(".qdock,.oneq"))return;var q=e.target.closest&&e.target.closest(".q");if(!q)return;var k=[].indexOf.call(app.querySelectorAll(".q"),q);if(k>-1&&k!==CURK){CURK=k;hiCur();livePush()}},true);
 setInterval(function(){if(me&&LV&&LV.code!==me)liveStart()},1000);
 window.__GB_KEYS=function(){var k={};S.forEach(function(sec){sec.q.forEach(function(q){k["q"+q.g]={answer:q.t==="mc"?L[q.a]:q.t==="ord"?[q.a]:[norm(q.a[0])],explanation:""}})});return k};
 })();
