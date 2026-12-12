@@ -478,6 +478,22 @@
           const to = (state.parents || []).find(x => x.id === Number($('ph-merge').value));
           if (!to) { setMsg('Chọn anh chị em để dùng chung trang.'); return; }
           const left = p ? state.links.filter(x => x.parent_id === p.id && x.student_id !== s.id).length : 0;
+          /* Trang của em có trước (id nhỏ hơn) và chỉ có mình em: giữ trang của em, chuyển anh chị em sang, xóa trang tạo sau */
+          if (p && !left && p.id < to.id) {
+            const sib = state.links.filter(x => x.parent_id === to.id).map(x => x.student_id);
+            const names = sib.map(id => (find(id) || {}).student_name).filter(Boolean).join(', ');
+            if (!(await LMS.confirm('Cho ' + names + ' dùng chung trang "' + p.label + '" của ' + s.student_name + '? Trang "' + to.label + '" tạo sau sẽ bị xóa, link của trang đó không mở được nữa.', { ok: 'Dùng chung' }))) return;
+            btn.disabled = true;
+            try {
+              const c = state.client;
+              const d = await c.from('parent_students').delete().eq('parent_id', to.id); if (d.error) throw d.error;
+              const i = await c.from('parent_students').insert(sib.map(id => ({ parent_id: p.id, student_id: id })));
+              if (i.error) { await c.from('parent_students').insert(sib.map(id => ({ parent_id: to.id, student_id: id }))); throw i.error; }
+              const r = await c.from('parents').delete().eq('id', to.id); if (r.error) throw r.error;
+              setMsg(''); await loadParents(); render(); renderPhBox(s); LMS.toast(names + ' đã dùng chung trang ' + p.label);
+            } catch (e) { setMsg(LMS.friendlyError(e)); btn.disabled = false; }
+            return;
+          }
           const msg = 'Cho ' + s.student_name + ' dùng chung trang "' + to.label + '"?' + (p ? (left ? ' Em sẽ được bỏ khỏi trang "' + p.label + '".' : ' Trang cũ "' + p.label + '" sẽ bị xóa, link cũ không mở được nữa.') : '');
           if (!(await LMS.confirm(msg, { ok: 'Dùng chung' }))) return;
           btn.disabled = true;
