@@ -275,7 +275,6 @@
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
           if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
-          if (list.length > 1) bits.push(`${list.filter(x => x.attempts).length}/${list.length} bước`);
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : 'Làm bài';
           window.__gbAsg[a.code] = a;
