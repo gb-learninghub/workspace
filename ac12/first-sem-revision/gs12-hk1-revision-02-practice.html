@@ -413,13 +413,19 @@ function submit(){
   modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu."))
  }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
 document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){s+=stat(x).d});modal("Nộp bài?","Em đã làm "+s+"/"+GN+" câu. Câu chưa làm tính là sai. Chỉ lần nộp đầu tiên được tính điểm.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function teach(){var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Giáo viên</h3><p>Nhập mật khẩu giáo viên để mở bản In-class.</p><input type='password' placeholder='Mật khẩu' autocomplete='off'><p class='err'></p><div class='row'></div></div>";
+ var inp=o.querySelector("input"),msg=o.querySelector(".err");
+ function g(){var v=inp.value.trim();if(!v){msg.textContent="Hãy nhập mật khẩu.";return}msg.textContent="Đang kiểm tra...";
+  rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(ok,function(e){if(String(e&&e.message||e).indexOf("assignment_not_found")>-1)ok();else msg.textContent=String(e&&e.message||e).indexOf("forbidden")>-1?"Mật khẩu không đúng.":"Không kết nối được máy chủ."});
+  function ok(){try{sessionStorage.setItem("ic_code",v)}catch(e){}location.href="gs12-hk1-revision-02-inclass.html"}}
+ o.querySelector(".row").appendChild(btn("Mở In-class","btn-primary",g));inp.onkeydown=function(e){if(e.key==="Enter")g()};document.body.appendChild(o);setTimeout(function(){inp.focus()},50)}
 function login(){
  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
  var auto=hc||localStorage.getItem("gb_sc")||"";
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
  function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
-  if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
+  if(c==="0000"){o.remove();teach();return} /* mã 0000 là giáo viên: hỏi mật khẩu rồi chuyển sang bản In-class */
   rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
    me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
    if(pg&&pg.answers&&pg.answers.st&&pg.answers.st.v){var cur=st.cur;st=pg.answers.st;st.cur=cur;localStorage.setItem(SKEY,JSON.stringify(st));drawSide();go(st.cur)}
