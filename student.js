@@ -248,7 +248,7 @@
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         const LP = window.GBLibPrograms, DEF = LP.DEFAULT_PROGRAMS; /* dùng chung với trang Học liệu (library-programs.js) */
         const ALLP = ((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
-        [6, 7, 8, 9, 10, 11].forEach(n => { if (!ALLP.some(x => x.code === 'GS' + n + 'X')) ALLP.push({ code: 'GS' + n + 'X', name: 'Extra Exercises', kind: 'topic', count: 0, parts: [] }); }); /* thẻ Extra Exercises AC06–AC11, giống trang Học liệu */
+        [6, 7, 8, 9, 10, 11].forEach(n => { if (!ALLP.some(x => x.code === 'GS' + n + 'X')) ALLP.push({ code: 'GS' + n + 'X', name: 'Extra Exercises', kind: 'ex', count: 0, parts: [] }); }); /* thẻ Extra Exercises AC06–AC11, giống trang Học liệu */
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
         let pcs = isAll ? ALLP.map(x => x.code).filter(c => !PRX || PRX.test(c)) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         if (isAll && prog === 'gs') { const b = String(S.libProg || 'GS6').replace(/X$/, ''); pcs = [b, b + 'X']; } /* Demo khối GS: chỉ hai thẻ của khối đang xem */
@@ -265,7 +265,7 @@
         const latest = gs.filter(g => g.list.length).sort((a, b) => wkMax(b).localeCompare(wkMax(a)) || b.order - a.order)[0];
         const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest || gs[0] || (gs[0] = { label: W + ' 01', order: 10, list: [] });
         const isDone = g => g.list.length && g.list.every(x => byCode[x.code].attempts);
-        const short = l => l.replace(/^(Unit|Đề|Chủ đề) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
+        const short = l => l.replace(/^(Unit|Đề|Chủ đề|Bài tập) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
         const strip = gs.map(g => { const st = g === cur ? 'cur' : isDone(g) ? 'done' : g.list.length ? 'has' : 'off';
           return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
         const rowsOf = g => { const out = [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };

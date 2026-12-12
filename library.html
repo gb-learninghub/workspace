@@ -20,7 +20,7 @@
     #kho-tabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px;background:#F4F5F7;border-radius:16px;padding:8px}
     #kho-tabs button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}
     #kho-tabs button:hover:not([aria-selected=true]){background:#E9EBEF}
-    @media(min-width:641px){#kho-list{max-height:calc(100dvh - var(--kho-top,240px));overflow:auto;overscroll-behavior:contain;padding-right:4px}#kho-tabs{position:static;max-height:calc(100dvh - var(--kho-top,240px));overflow:auto}}
+    @media(min-width:641px){#kho-list{height:calc(100dvh - var(--kho-top,240px));min-height:360px;overflow:auto;overscroll-behavior:contain;padding-right:4px}#kho-tabs{position:static;max-height:calc(100dvh - var(--kho-top,240px));overflow:auto}}
     @media(max-width:640px){.kho-wrap{grid-template-columns:1fr}#kho-tabs{flex-direction:row;overflow-x:auto;position:static}#kho-tabs button{width:auto;flex:none;gap:6px}}
     #kho-tabs button span{color:#778392;font-weight:600;margin-left:4px}
     #kho-tabs button[aria-selected=true]{background:#1B1D22;color:#fff;border-color:#1B1D22}#kho-tabs button[aria-selected=true] span{color:#cbd2da}
@@ -98,7 +98,7 @@
     <h2 id="pg-title">Thêm chương trình</h2>
     <label class="lb" for="pg-code">Mã</label><input id="pg-code" class="field" maxlength="12" autocomplete="off" placeholder="KET"><p class="hint">Chữ không dấu và số, viết liền. Không đổi được sau khi tạo.</p>
     <label class="lb" for="pg-name">Tên hiện</label><input id="pg-name" class="field" placeholder="Cambridge KET">
-    <label class="lb" for="pg-kind">Chia theo</label><select id="pg-kind" class="field"><option value="unit">Unit</option><option value="de">Đề</option><option value="topic">Chủ đề</option></select>
+    <label class="lb" for="pg-kind">Chia theo</label><select id="pg-kind" class="field"><option value="unit">Unit</option><option value="de">Đề</option><option value="topic">Chủ đề</option><option value="ex">Bài tập</option></select>
     <div id="pg-count-wrap"><label class="lb" for="pg-count">Số Unit hoặc Đề dựng sẵn</label><input id="pg-count" class="field" type="number" min="0" max="60"></div>
     <label class="lb kho-check" id="pg-rev-wrap"><input type="checkbox" id="pg-rev"> Có Review Giữa kì, Cuối kì (2 học kì)</label>
     <label class="lb" for="pg-parts">Các phần trong mỗi Unit, Đề <span class="hint">(mỗi dòng một phần)</span></label><textarea id="pg-parts" class="field" rows="6" placeholder="Từ vựng&#10;Ngữ pháp&#10;Nghe"></textarea>
@@ -106,6 +106,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=3"></script><script src="library.js?v=16"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=17"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Danh sách chương trình mặc định của kho Học liệu, dùng chung cho library.js (giáo viên) và student.js (học viên).
    Bảo lưu cấu hình ở app_settings 'library_programs' thì cấu hình đó thay danh sách này.
-   kind: unit (Unit NN, có thể kèm Review), de (Đề NN), topic (Chủ đề, không dựng sẵn); count: số nhóm dựng sẵn */
+   kind: unit (Unit NN, có thể kèm Review), de (Đề NN), topic (Chủ đề, không dựng sẵn), ex (Bài tập NN, không dựng sẵn: Extra Exercises); count: số nhóm dựng sẵn */
 (() => {
   'use strict';
   const MPI = ['Mock', 'Practice']; /* In-class nằm ở trang giáo viên (mục In-class), không giao từ kho */
@@ -10,7 +10,7 @@
     { code: 'TN', name: 'TN THPT', kind: 'de', count: 20, parts: MPI }, { code: 'DGNL', name: 'V-ACT', kind: 'de', count: 20, parts: MPI },
     { code: 'IE', name: 'IELTS', kind: 'de', count: 20, parts: ['Reading', 'Listening', 'Writing', 'Speaking'].flatMap(k => ['Mock', 'Practice'].map(t => k + ' · ' + t)) }, /* IELTS: 4 kỹ năng, mỗi kỹ năng Mock và Practice */
     { code: 'TO', name: 'TOEIC', kind: 'de', count: 20, parts: MPI }, { code: 'GT', name: 'Giao tiếp', kind: 'topic', count: 0, parts: [] }];
-  const WORD = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề' };
+  const WORD = { unit: 'Unit', de: 'Đề', topic: 'Chủ đề', ex: 'Bài tập' };
   const REVIEW_PARTS = ['Đề cương', 'Đề ôn tập'];
   const pad = n => String(n).padStart(2, '0');
   /* Khung sẵn của một chương trình: [nhãn, thứ tự]. Unit/Đề NN = NN*10; Review chen trong học kì (HK1 là nửa đầu số unit) */

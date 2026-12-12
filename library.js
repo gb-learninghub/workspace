@@ -9,7 +9,7 @@
   const { DEFAULT_PROGRAMS, WORD, REVIEW_PARTS } = window.GBLibPrograms;
   let PROGRAMS = DEFAULT_PROGRAMS;
   /* Thẻ Extra Exercises cho AC06–AC11 (AC12 có TN THPT và V-ACT); thêm nếu cấu hình chưa có */
-  const withExtra = list => list.concat([6, 7, 8, 9, 10, 11].map(n => 'GS' + n + 'X').filter(k => !list.some(p => p.code === k)).map(k => ({ code: k, name: 'AC' + k.slice(2, -1).padStart(2, '0') + ' · Extra Exercises', kind: 'topic', count: 0, parts: [] })));
+  const withExtra = list => list.concat([6, 7, 8, 9, 10, 11].map(n => 'GS' + n + 'X').filter(k => !list.some(p => p.code === k)).map(k => ({ code: k, name: 'AC' + k.slice(2, -1).padStart(2, '0') + ' · Extra Exercises', kind: 'ex', count: 0, parts: [] })));
   PROGRAMS = withExtra(PROGRAMS);
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
@@ -68,7 +68,7 @@
   function skeleton(code, have) {
     const byLabel = Object.fromEntries((have || []).map(g => [g.label, g])), def = Object.fromEntries(defGroups(code));
     Object.keys(def).forEach(l => { if (!byLabel[l]) byLabel[l] = { label: l, order: def[l], items: [] }; });
-    Object.values(byLabel).forEach(g => { const m = /^(?:Unit|Đề) 0*(\d+)$/.exec(g.label); g.order = def[g.label] != null ? def[g.label] : m ? +m[1] * 10 : 100000 + g.order; });
+    Object.values(byLabel).forEach(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); g.order = def[g.label] != null ? def[g.label] : m ? +m[1] * 10 : 100000 + g.order; });
     return Object.values(byLabel).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
   function slotsOf(p, g) {
@@ -89,7 +89,7 @@
     const sib = fams.find(y => y.f === fam).codes;
     $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cnt(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
     const gs = skeleton(prog, G[prog]), word = GROUP_WORD(prog);
-    const nums = gs.map(g => { const m = /^(?:Unit|Đề) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
+    const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     const row = (g, r) => r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name">${esc(nameOf(x))}<small>${kindOf(x)}</small></span>
@@ -182,7 +182,7 @@
 
   /* ---------- chương trình (thêm, sửa) ---------- */
   function progOptions() { $('ad-prog').innerHTML = PROGRAMS.map(p => `<option value="${esc(p.code)}">${esc(p.name)}</option>`).join(''); }
-  function syncProgForm() { $('pg-rev-wrap').hidden = $('pg-kind').value !== 'unit'; $('pg-count-wrap').hidden = $('pg-kind').value === 'topic'; }
+  function syncProgForm() { $('pg-rev-wrap').hidden = $('pg-kind').value !== 'unit'; $('pg-count-wrap').hidden = /^(topic|ex)$/.test($('pg-kind').value); }
   function openProg(code) {
     const f = $('pg-form'), x = code ? PROGRAMS.find(p => p.code === code) : null;
     f.reset(); f.dataset.code = x ? x.code : ''; $('pg-err').textContent = '';
@@ -201,7 +201,7 @@
     ev.preventDefault(); if (busy) return;
     const f = $('pg-form'), err = $('pg-err'), old = f.dataset.code;
     const x = { code: (old || $('pg-code').value.trim().toUpperCase()), name: $('pg-name').value.trim(), kind: $('pg-kind').value,
-      count: $('pg-kind').value === 'topic' ? 0 : Math.max(0, Math.min(60, Number($('pg-count').value || 0))),
+      count: /^(topic|ex)$/.test($('pg-kind').value) ? 0 : Math.max(0, Math.min(60, Number($('pg-count').value || 0))),
       parts: [...new Set($('pg-parts').value.split('\n').map(t => t.trim()).filter(Boolean))], reviews: $('pg-kind').value === 'unit' && $('pg-rev').checked };
     if (!/^[A-Z0-9]{1,12}$/.test(x.code)) { err.textContent = 'Mã chỉ gồm chữ không dấu và số, tối đa 12 ký tự (ví dụ KET, PET).'; return; }
     if (!old && PROGRAMS.some(p => p.code === x.code)) { err.textContent = 'Đã có chương trình mã ' + x.code + '.'; return; }
