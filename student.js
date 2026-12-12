@@ -1,6 +1,8 @@
   (function () {
     'use strict';
     const $ = id => document.getElementById(id), esc = LMS.esc, icons = () => { if (window.lucide) lucide.createIcons(); };
+    /* tên bài chỉ hiện chữ: "GS11 · Đề cương HK1 01 · Practice test" → "Đề cương HK1 01" (bỏ mã chương trình, loại bài, dấu chấm, gạch) */
+    const cleanName = s => { const a = String(s || '').split(/\s+[·•|]\s+/); const m = a.length >= 3 ? a.slice(1, -1) : a.length === 2 ? a.slice(1) : a; return m.join(' ').replace(/\s+[-–—:]\s+/g, ' ').trim(); };
     const DAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
     const BASE_MONDAY = new Date(2026, 8, 7);
     const tuiTone = st => st === 'Đã đóng' ? 'bg-emerald-50 text-emerald-700' : st === 'Chưa đóng' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600';
@@ -106,7 +108,7 @@
         absent: ['Buổi đã học', pills('absent') + (absList.length ? absList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.'))],
         month: ['Hoàn thành tháng ' + Number(selMonth.slice(5)), monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
         owed: ['Còn lại tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
-        asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(a.name)}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
+        asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
       const numB = (raw, pad) => `<b><span class="n-raw">${raw}</span><span class="n-pad" aria-hidden="true">${pad}</span></b>`;
@@ -163,7 +165,7 @@
           const line = (l, v) => v ? `<div class="gm-kv"><span>${l}</span><b>${v}</b></div>` : '';
           const locked = a.is_open === false;
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
-          window.__gbModal(a.name, line('Loại', a.kind === 'lesson' ? 'Bài học' : 'Bài tập về nhà') + line('Kỹ năng', a.skill ? esc(a.skill) : '') + line('Nội dung', multi ? `${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : '')) + line('Ngày học', esc(days)) + line('Hạn nộp', due ? esc(due.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })) : '') + line('Trạng thái', a.attempts ? (multi ? `Đã làm ${a.parts_done || 0}/${a.parts_total} phần` : `Đã làm ${a.attempts} lần`) : 'Chưa làm') + line('Điểm lần đầu', a.first_score != null ? `${a.first_score}/${a.first_total || a.question_count}` : '')
+          window.__gbModal(cleanName(a.name), line('Loại', a.kind === 'lesson' ? 'Bài học' : 'Bài tập về nhà') + line('Kỹ năng', a.skill ? esc(a.skill) : '') + line('Nội dung', multi ? `${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : '')) + line('Ngày học', esc(days)) + line('Hạn nộp', due ? esc(due.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })) : '') + line('Trạng thái', a.attempts ? (multi ? `Đã làm ${a.parts_done || 0}/${a.parts_total} phần` : `Đã làm ${a.attempts} lần`) : 'Chưa làm') + line('Điểm lần đầu', a.first_score != null ? `${a.first_score}/${a.first_total || a.question_count}` : '')
             + (locked ? '<p class="gm-note">Bài này mở sau khi bạn hoàn thành bài học Writing của tuần.</p>' : `<div class="gm-foot"><a class="gm-go" href="${esc(href)}">${a.attempts ? 'Làm lại' : 'Bắt đầu làm'}</a></div>`), 'eye');
         });
       }
@@ -190,7 +192,7 @@
             if (r.error) throw r.error;
             const x = r.data || {};
             if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
-            let h = head(x.name || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
+            let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
             if (x.locked) h += `<div style="background:#F4F5F7;border-radius:14px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
             else (x.parts || []).forEach(pt => {
               const it = (pt.results && pt.results.items) || [];
@@ -223,7 +225,7 @@
           ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành Mock test hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
           : `<a class="icon-btn" href="${esc(href)}" aria-label="${a.attempts ? 'Làm lại' : 'Làm bài'}" title="${a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
-        return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name)}</span></div>${dayTag(a.session_dates)}</div>
+        return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(cleanName(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name))}</span></div>${dayTag(a.session_dates)}</div>
           <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
       };
       /* Kho theo chương trình (library_items): một khung "Đang học" thay hai khung tuần; mỗi phần một nút tự dẫn tới bài cần làm */

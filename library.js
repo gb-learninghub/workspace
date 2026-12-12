@@ -59,7 +59,9 @@
   }
 
   /* ---------- hiển thị ---------- */
-  const nameOf = x => x.asg ? (x.asg.assignment_name || x.asg.assignment_code) : (x.title || x.url);
+  /* tên bài chỉ hiện chữ: bỏ mã chương trình, loại bài và dấu chấm, gạch ("GS11 · Đề cương HK1 01 · Practice test" → "Đề cương HK1 01") */
+  const cleanName = s => { const a = String(s || '').split(/\s+[·•|]\s+/); const m = a.length >= 3 ? a.slice(1, -1) : a.length === 2 ? a.slice(1) : a; return m.join(' ').replace(/\s+[-–—:]\s+/g, ' ').trim(); };
+  const nameOf = x => x.asg ? cleanName(x.asg.assignment_name || x.asg.assignment_code) : cleanName(x.title || x.url);
   const linkOf = x => x.asg ? (x.asg.page_path ? x.asg.page_path + (x.asg.page_path.includes('?') ? '&' : '?') + 's=0000' : '') : x.url;
   const kindOf = x => x.asg ? (x.asg.kind === 'homework' ? 'Bài tập' : 'Bài học') : 'In-class';
   /* Khung sẵn theo cấu hình chương trình. Thứ tự: Unit/Đề NN = NN*10; Review chen trong học kì (HK1 là nửa đầu số unit) */

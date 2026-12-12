@@ -11,14 +11,15 @@ button{font:inherit;color:inherit}
 #hd{flex:none;height:60px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
 #hd .t{font-weight:700;font-size:16px;line-height:1.25}#hd .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 #hd .sp{flex:1}
-#tot{font-size:15px;font-weight:600;background:var(--soft);border-radius:9999px;padding:6px 14px;white-space:nowrap}
+#tot,#tot2{font-size:15px;font-weight:600;background:var(--soft);border-radius:9999px;padding:6px 14px;white-space:nowrap}
 .lay{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr)}
 #side{overflow:auto;border-right:1px solid var(--line);padding:12px 12px 24px;background:#fff}
 .gh{font-size:13px;font-weight:700;color:var(--mut);margin:16px 8px 6px}.gh:first-child{margin-top:4px}
 .si{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;cursor:pointer}
 .si:hover{background:var(--soft)}
 .si.on{background:var(--pri);color:#fff}
-.si .nm{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.si .nm{flex:1;min-width:0;font-size:15px;line-height:1.3}.si .nm small{display:block;font-size:13px;color:var(--mut)}.si.on .nm small{color:#d5d7dc}
+h1 small{display:block;font-size:18px;font-weight:600;color:var(--mut);margin-top:2px}
 .si .pg{font-size:13px;color:var(--mut);white-space:nowrap}.si.on .pg{color:#d5d7dc}
 .si .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
 .si.part .dot{background:#e5c16b}.si.done .dot{background:var(--ok)}
@@ -57,7 +58,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
  #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
  .lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  #side{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
- .gh{display:none}.si{width:auto;flex:none}.si .nm{white-space:nowrap}
+ .gh{display:none}.si{width:auto;flex:none}.si .nm{white-space:nowrap}.si .nm small{display:none}
  .wrap{padding:14px 14px 32px}
 }
 @media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
@@ -71,7 +72,7 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 #who{font-size:14px;color:var(--mut);white-space:nowrap}
 </style></head>
 <body>
-<header id="hd"><div class="t">First-term revision · English 11<small>Global Success · Units 1–5 · Bộ 01</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
+<header id="hd"><div class="t">First-term revision<small>English 11 Global Success Bộ 01</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
 <div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
 <script>
 (function(){
@@ -85,35 +86,35 @@ function P(h){return h.split("\n").map(function(x,i){return i===0?"<p class='tt'
 var MCD="Chọn đáp án đúng A, B, C hoặc D.";
 var S=[
 // ===== LISTENING =====
-{g:"Part 1 · Listening",n:"Task 1 · A long and healthy life",au:1,d:"Nghe Lan nói chuyện với ông, chọn đáp án đúng A, B, C hoặc D. (Nghe hai lần)",
+{g:"Listening",n:"Task 1 · A long and healthy life",au:1,d:"Nghe Lan nói chuyện với ông, chọn đáp án đúng A, B, C hoặc D. (Nghe hai lần)",
 scr:"<p><b>Lan:</b> Grandpa, you're eighty-five, but you still look so fit! What's your secret?</p><p><b>Grandpa:</b> I get up at five every morning and do tai chi in the park for an hour.</p><p><b>Lan:</b> What about your diet?</p><p><b>Grandpa:</b> I eat lots of vegetables, fish and tofu. I've never smoked, and I stopped drinking coffee ten years ago.</p><p><b>Lan:</b> Do you have regular check-ups?</p><p><b>Grandpa:</b> Yes, I see the doctor twice a year. And I always try to stay positive. Worrying is bad for your health.</p>",q:[
 M("How old is Lan's grandfather?","Sixty-five|Eighty-five|Ninety-five|Seventy-five","B"),
 M("What does he do every morning?","Jogging|Yoga|Swimming|Tai chi","D"),
 M("Which food is NOT mentioned in his diet?","Vegetables|Fish|Red meat|Tofu","C"),
 M("When did he stop drinking coffee?","Ten years ago|Twenty years ago|Five years ago|Last year","A"),
 M("How often does he see the doctor?","Every week|Every month|Once a year|Twice a year","D")]},
-{g:"Part 1 · Listening",n:"Task 2 · The generation gap",au:2,d:"Nghe một học sinh kể về gia đình, chọn True hoặc False. (Nghe hai lần)",
+{g:"Listening",n:"Task 2 · The generation gap",au:2,d:"Nghe một học sinh kể về gia đình, chọn True hoặc False. (Nghe hai lần)",
 scr:"<p>Hi, I'm Mai. I live in an extended family with my parents, my younger brother and my grandparents. Living with three generations is wonderful, but sometimes we have conflicts.</p><p>For example, my grandmother thinks girls should stay at home in the evening, but I like going out with my friends. My grandfather doesn't understand why I spend so much time on my phone.</p><p>However, we always talk things through. My grandparents have taught me many traditional values, and I've taught them how to make video calls.</p>",q:[
 TF("Mai lives in a nuclear family.","F"),
 TF("There are three generations in her family.","T"),
 TF("Her grandmother thinks girls should stay at home in the evening.","T"),
 TF("Her grandfather spends a lot of time on his phone.","F"),
 TF("Mai has taught her grandparents how to make video calls.","T")]},
-{g:"Part 1 · Listening",n:"Task 3 · Cities of the future",au:3,d:"Nghe bài nói về thành phố thông minh, hoàn thành ghi chú. Mỗi chỗ trống KHÔNG QUÁ HAI TỪ HOẶC MỘT SỐ. (Nghe hai lần)",pre:"<p class='tt'>THE CITY OF THE FUTURE – NOTES</p>",
+{g:"Listening",n:"Task 3 · Cities of the future",au:3,d:"Nghe bài nói về thành phố thông minh, hoàn thành ghi chú. Mỗi chỗ trống KHÔNG QUÁ HAI TỪ HOẶC MỘT SỐ. (Nghe hai lần)",pre:"<p class='tt'>THE CITY OF THE FUTURE – NOTES</p>",
 scr:"<p>In my talk, I'll describe my idea of a city of the future. First, all buildings will have solar panels on their roofs to produce clean energy.</p><p>Second, there will be no petrol cars. People will travel by electric buses, driverless taxis and bicycles. The city will have 300 kilometres of cycle lanes.</p><p>Third, sensors will control traffic lights and street lights automatically. Finally, every neighbourhood will have a green space within five minutes' walk of every home.</p>",q:[
 T("All buildings will have ____ on their roofs.","solar panels"),
 T("People will travel by electric buses, driverless taxis and ____.","bicycles / bikes"),
 T("The city will have ____ kilometres of cycle lanes.","300 / three hundred"),
 T("____ will control traffic lights and street lights.","sensors"),
 T("Every home will be within ____ minutes' walk of a green space.","five / 5")]},
-{g:"Part 1 · Listening",n:"Task 4 · ASEAN and Viet Nam",au:4,d:"Nghe cuộc hội thoại về chương trình thanh niên ASEAN, chọn đáp án đúng. (Nghe hai lần)",
+{g:"Listening",n:"Task 4 · ASEAN and Viet Nam",au:4,d:"Nghe cuộc hội thoại về chương trình thanh niên ASEAN, chọn đáp án đúng. (Nghe hai lần)",
 scr:"<p><b>Hoa:</b> Nam, I've just been accepted into the ASEAN Youth Leaders Programme!</p><p><b>Nam:</b> Congratulations! Where will it take place?</p><p><b>Hoa:</b> In Kuala Lumpur, Malaysia. It lasts ten days in July.</p><p><b>Nam:</b> What will you do there?</p><p><b>Hoa:</b> We'll attend workshops on leadership and climate change, and we'll visit local communities. There will be students from all ASEAN countries.</p><p><b>Nam:</b> Do you have to pay?</p><p><b>Hoa:</b> No, the programme covers flights and accommodation. I just need to prepare a presentation about Vietnamese culture.</p>",q:[
 M("What has Hoa been accepted into?","A sports team|A music competition|A youth leaders programme|A university","C"),
 M("Where will the programme take place?","In Singapore|In Kuala Lumpur|In Jakarta|In Bangkok","B"),
 M("How long does it last?","Ten days|One month|Ten weeks|Two weeks","A"),
 M("What will the workshops be about?","Leadership and climate change|Music and art|Business and trade|Sports and health","A"),
 M("What does Hoa need to prepare?","A traditional costume|A presentation about Vietnamese culture|Her flight ticket|Money for accommodation","B")]},
-{g:"Part 1 · Listening",n:"Task 5 · Global warming",au:5,d:"Nghe bản tin về hiện tượng nóng lên toàn cầu, chọn đáp án đúng. (Nghe hai lần)",
+{g:"Listening",n:"Task 5 · Global warming",au:5,d:"Nghe bản tin về hiện tượng nóng lên toàn cầu, chọn đáp án đúng. (Nghe hai lần)",
 scr:"<p>Good evening. A new report says that last year was one of the hottest years ever recorded. The average global temperature was about 1.5 degrees Celsius higher than before the industrial era.</p><p>Scientists say the main cause is greenhouse gases from burning fossil fuels such as coal, oil and gas. As a result, ice in the Arctic is melting quickly, and sea levels are rising.</p><p>In Viet Nam, the Mekong Delta is one of the areas most at risk. Experts warn that by 2100, much of the delta could be under water if nothing is done.</p>",q:[
 M("What does the report say about last year?","It was a normal year.|It had the most rain.|It was the coldest year.|It was one of the hottest years ever.","D"),
 M("How much higher was the average temperature?","About 5°C|About 0.5°C|About 1.5°C|About 15°C","C"),
@@ -121,7 +122,7 @@ M("What is the main cause of global warming, according to scientists?","The sun|
 M("What is happening in the Arctic?","More ice is forming.|It is getting colder.|Forests are growing.|Ice is melting quickly.","D"),
 M("Which area of Viet Nam is most at risk?","Sa Pa|The Mekong Delta|Ha Noi|The Central Highlands","B")]},
 // ===== LEXICO-GRAMMAR MC =====
-{g:"Part 2 · Lexico-grammar",n:"Unit 1 · A long and healthy life",d:MCD,start:1,q:[
+{g:"Lexico-grammar",n:"Unit 1 · A long and healthy life",d:MCD,start:1,q:[
 M("Eating a ____ diet with plenty of fruit and vegetables is good for your health.","balancing|balance|balanced|balancedly","C"),
 M("Regular exercise can help you build ____ and stay fit.","muscles|calories|diseases|nutrients","A"),
 M("Vitamin C helps ____ your immune system.","ignore|damage|boost|reduce","C"),
@@ -132,7 +133,7 @@ M("My grandmother ____ tai chi every morning since she retired.","did|has done|i
 M("I ____ a cold last week, but I'm fine now.","have had|had|was having|have","B"),
 M("____ you ever ____ a marathon?","Have – run|Did – run|Do – run|Are – running","A"),
 M("He ____ smoking two years ago, and he feels much healthier now.","was giving up|has given up|gave up|gives up","C")]},
-{g:"Part 2 · Lexico-grammar",n:"Unit 2 · The generation gap",d:MCD,start:11,q:[
+{g:"Lexico-grammar",n:"Unit 2 · The generation gap",d:MCD,start:11,q:[
 M("The ____ gap often causes conflicts between parents and teenagers.","generator|generation|general|generous","B"),
 M("In an ____ family, grandparents, parents and children live together.","extended|small|single|nuclear","A"),
 M("My parents are quite ____; they don't like me wearing unusual clothes.","tech-savvy|open-minded|flexible|conservative","D"),
@@ -143,7 +144,7 @@ M("You look tired. You ____ go to bed earlier.","must not|don't have to|have to|
 M("Students ____ use their phones during the exam. It's not allowed.","needn't|should|don't have to|mustn't","D"),
 M("You ____ bring your own lunch. The school provides free meals.","have to|don't have to|mustn't|must","B"),
 M("My grandparents and I have different ____ about marriage.","rules|privacy|viewpoints|curfews","C")]},
-{g:"Part 2 · Lexico-grammar",n:"Unit 3 · Cities of the future",d:MCD,start:21,q:[
+{g:"Lexico-grammar",n:"Unit 3 · Cities of the future",d:MCD,start:21,q:[
 M("In the future, more cities will use ____ energy such as solar and wind power.","fossil|harmful|traditional|renewable","D"),
 M("The city has many ____ buildings, including a 100-storey tower.","high-rise|low-rise|traditional|rural","A"),
 M("____ cars will take people to work without a driver.","Fossil|Driverless|Rural|Electric","B"),
@@ -154,7 +155,7 @@ M("This apartment ____ a beautiful view of the river.","is having|are having|hav
 M("I ____ this new smart watch. It's amazing!","am loving|loves|love|am love","C"),
 M("I ____ you're right. Cities should have more parks.","think|thinks|am thinking|was thinking","A"),
 M("This soup ____ delicious. What's in it?","tasting|tastes|is tasting|taste","B")]},
-{g:"Part 2 · Lexico-grammar",n:"Unit 4 · ASEAN and Viet Nam",d:MCD,start:31,q:[
+{g:"Lexico-grammar",n:"Unit 4 · ASEAN and Viet Nam",d:MCD,start:31,q:[
 M("ASEAN was ____ in 1967 in Bangkok.","founder|found|finding|founded","D"),
 M("Viet Nam became a ____ of ASEAN in 1995.","membership|member|memorial|memory","B"),
 M("ASEAN aims to promote peace and ____ in the region.","stability|stably|stabilise|stable","A"),
@@ -165,7 +166,7 @@ M("She enjoys ____ about the cultures of other ASEAN countries.","learnt|learnin
 M("____ a scholarship to study in Singapore is her dream.","Won|To winning|Win|Winning","D"),
 M("They are interested in ____ part in the exchange programme.","taking|to take|taken|take","A"),
 M("I suggest ____ the ASEAN Youth Forum this year.","join|joined|joining|to join","C")]},
-{g:"Part 2 · Lexico-grammar",n:"Unit 5 · Global warming",d:MCD,start:41,q:[
+{g:"Lexico-grammar",n:"Unit 5 · Global warming",d:MCD,start:41,q:[
 M("Burning fossil fuels releases ____ gases into the atmosphere.","greenery|greenhouses|green|greenhouse","D"),
 M("____ is the cutting down of forests.","Deforestation|Emission|Pollution|Desertification","A"),
 M("Rising temperatures are causing the polar ice to ____.","release|freeze|melt|grow","C"),
@@ -176,7 +177,7 @@ M("He was praised for ____ so many trees in his village.","having planted|plante
 M("____ all the lights, they left the house.","Having turn off|Turned off|Have turned off|Having turned off","D"),
 M("She regretted ____ so much plastic in the past.","having use|used|having used|to have used","C"),
 M("____ about the problem, the students decided to start a green campaign.","Having learn|Having learnt|Learnt|Have learnt","B")]},
-{g:"Part 2 · Lexico-grammar",n:"Verb forms",d:"Chia đúng dạng động từ trong ngoặc. Gõ đáp án rồi bấm Kiểm tra hoặc Enter.",q:[
+{g:"Lexico-grammar",n:"Verb forms",d:"Chia đúng dạng động từ trong ngoặc. Gõ đáp án rồi bấm Kiểm tra hoặc Enter.",q:[
 T("My grandfather (live) ____ to the age of ninety-five. He died last year.","lived"),
 T("I (eat) ____ a lot of fruit since I started my new diet.","have eaten"),
 T("She (not have) ____ a cold for two years.","hasn't had"),
@@ -192,7 +193,7 @@ T("She avoids (eat) ____ fast food.","eating"),
 T("(Finish) ____ her homework, she went out with her friends.","Having finished"),
 T("He was accused of (cut) ____ down trees illegally.","having cut"),
 T("(Study) ____ global warming, the students know how serious it is.","Having studied")]},
-{g:"Part 2 · Lexico-grammar",n:"Word forms",d:"Viết dạng đúng của từ trong ngoặc.",start:16,q:[
+{g:"Lexico-grammar",n:"Word forms",d:"Viết dạng đúng của từ trong ngoặc.",start:16,q:[
 T("Smoking is ____ to your health. (harm)","harmful"),
 T("Regular exercise can improve your ____. (fit)","fitness"),
 T("A healthy diet helps people live ____. (long)","longer"),
@@ -209,57 +210,57 @@ T("Global warming is a ____ threat to our planet. (seriousness)","serious"),
 T("Carbon dioxide ____ come mainly from burning fossil fuels. (emit)","emissions"),
 T("Planting trees can help ____ global warming. (limitation)","limit")]},
 // ===== READING =====
-{g:"Part 3 · Reading",n:"Cloze test 1 · Healthy Living Club",d:"Đọc quảng cáo, chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
+{g:"Reading",n:"Cloze test 1 · Healthy Living Club",d:"Đọc quảng cáo, chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
 pre:P("JOIN OUR HEALTHY LIVING CLUB!\nDo you want to stay fit and (1) ____? Join the Healthy Living Club at our school! We meet every Tuesday afternoon in the sports hall.\nMembers learn how to plan a (2) ____ diet and do simple exercises. Since we started the club last year, more than fifty students (3) ____. Many of them have lost weight and feel more energetic. Doctors say that (4) ____ at least thirty minutes a day is good for your heart. Don't wait! Sign up today and take the first step (5) ____ a healthier life."),q:[
 M("","healthily|healthy|health|healthiness","B"),M("","balance|balances|balancing|balanced","D"),M("","join|have joined|were joining|joined","B"),M("","exercise|to exercising|exercising|exercised","C"),M("","towards|for|at|with","A")]},
-{g:"Part 3 · Reading",n:"Cloze test 2 · Living with my grandparents",d:"Chọn từ hoặc cụm từ đúng cho mỗi chỗ trống.",cl:1,
+{g:"Reading",n:"Cloze test 2 · Living with my grandparents",d:"Chọn từ hoặc cụm từ đúng cho mỗi chỗ trống.",cl:1,
 pre:P("LIVING WITH MY GRANDPARENTS\nI live with my parents and grandparents. My grandparents are very kind, but we sometimes disagree. For example, my grandmother says I (1) ____ wear jeans to the pagoda. She thinks I (2) ____ wear more traditional clothes.\nIn our house, everyone (3) ____ help with the housework. However, I (4) ____ do the cooking because my grandmother loves cooking for the whole family. Living with three generations teaches me to (5) ____ other people's opinions."),q:[
 M("","don't have to|needn't|mustn't|can","C"),M("","shouldn't|needn't|mustn't|should","D"),M("","has to|should to|must to|have to","A"),M("","mustn't|have to|must|don't have to","D"),M("","respectfully|respect|respectable|respectful","B")]},
-{g:"Part 3 · Reading",n:"Cloze test 3 · My city in 2050",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
+{g:"Reading",n:"Cloze test 3 · My city in 2050",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
 pre:P("MY CITY IN 2050\nI believe that in 2050, my city will be very different. There will be no traffic (1) ____, because people will use driverless cars and fast trains. Most buildings will be (2) ____-friendly and use solar energy.\nPeople will live in tall apartment buildings with gardens on every floor. At the moment, I (3) ____ that this idea is a little strange, but I am sure it will happen. City (4) ____ will have more green spaces, and the air will be much cleaner. I hope my city (5) ____ a better place to live."),q:[
 M("","rules|lights|jams|signs","C"),M("","ego|economy|echo|eco","D"),M("","thinks|think|thought|am thinking","B"),M("","dwellers|dwelling|dwell|dwelled","A"),M("","became|has become|will become|becomes","C")]},
-{g:"Part 3 · Reading",n:"Cloze test 4 · ASEAN Culture Week",d:"Đọc thông báo, chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
+{g:"Reading",n:"Cloze test 4 · ASEAN Culture Week",d:"Đọc thông báo, chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
 pre:P("ASEAN CULTURE WEEK\nOur school is holding an ASEAN Culture Week from 10 to 15 November. The event aims to help students learn more about our neighbours in (1) ____ Asia.\nEach class will represent one ASEAN country. Students will be responsible for (2) ____ traditional food, music and costumes from that country. (3) ____ part in the event is a great chance to improve your teamwork skills. We also encourage students to try (4) ____ a few words in other ASEAN languages. Prizes will be given to the classes with the most (5) ____ performances."),q:[
 M("","Northeast|Northwest|Southwest|Southeast","D"),M("","to introduce|introducing|introduced|introduce","B"),M("","Took|Taken|Taking|Take","C"),M("","saying|say|said|to saying","A"),M("","creatively|creative|create|creation","B")]},
-{g:"Part 3 · Reading",n:"Cloze test 5 · Teenagers and global warming",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
+{g:"Reading",n:"Cloze test 5 · Teenagers and global warming",d:"Chọn đáp án đúng cho mỗi chỗ trống.",cl:1,
 pre:P("WHAT CAN TEENAGERS DO ABOUT GLOBAL WARMING?\nGlobal warming is one of the biggest problems facing the world today. It is mainly caused by greenhouse gases (1) ____ trap heat in the atmosphere.\nTeenagers can help in many ways. (2) ____ learnt about the problem, many students now walk or cycle to school instead of going by motorbike. They also save energy by (3) ____ off lights and electrical devices when they are not in use. Planting trees is another useful action, because trees (4) ____ carbon dioxide. If everyone does a little, we can make a big (5) ____."),q:[
 M("","who|whose|which|what","C"),M("","Having|Had|Has|Have","A"),M("","to turn|turned|turning|turn","C"),M("","release|produce|emit|absorb","D"),M("","difference|different|differently|differ","A")]},
-{g:"Part 3 · Reading",n:"Passage 1 · The secrets of a long life",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 1 · The secrets of a long life",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("THE SECRETS OF A LONG LIFE\nOkinawa, an island in southern Japan, has one of the highest numbers of people over one hundred years old in the world. Scientists have studied the people there to find out the secrets of their long and healthy lives.\nDiet is one important factor. Okinawans eat a lot of vegetables, tofu, seaweed and sweet potatoes. They eat small amounts of meat and stop eating when they feel about 80% full.\nPhysical activity is also part of their daily life. Many elderly people work in their gardens, walk to the market and do traditional exercises. They rarely sit still for long.\nFinally, Okinawans have strong social connections. They meet friends regularly and have a sense of purpose, which they call “ikigai”. Scientists believe that happiness and friendship are just as important as diet and exercise."),q:[
 M("Which of the following is NOT mentioned as part of the Okinawan diet?","Sweet potatoes|Fast food|Seaweed|Tofu","B"),
 M("The word “factor” in paragraph 2 is closest in meaning to ____.","problem|result|food|reason","D"),
 M("The word “They” in paragraph 3 refers to ____.","gardens|markets|elderly people|scientists","C"),
 M("Which of the following best paraphrases the sentence “They stop eating when they feel about 80% full.”?","They eat only 80% of the time.|They never feel full.|They do not eat until they are completely full.|They eat until they are very full.","C"),
 M("In which paragraph does the writer mention the importance of friendship?","Paragraph 2|Paragraph 1|Paragraph 3|Paragraph 4","D")]},
-{g:"Part 3 · Reading",n:"Passage 2 · The generation gap in the digital age",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 2 · The generation gap in the digital age",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("THE GENERATION GAP IN THE DIGITAL AGE\nThe generation gap is the difference in values, attitudes and behaviour between younger and older people. Although it has always existed, many people think it has become wider in the digital age.\nToday's teenagers have grown up with smartphones and the Internet. They often communicate through social media and prefer texting to phone calls. Many older people, however, feel more comfortable talking face to face.\nThese differences can lead to misunderstandings. Parents may think their children spend too much time online, while teenagers may feel that their parents do not understand them.\nExperts say that both generations should try to listen to each other. Parents can learn about new technology from their children, and teenagers can learn valuable life lessons from older people."),q:[
 M("According to paragraph 1, what is the generation gap?","A type of family|The difference between younger and older people|A gap in the Internet|A problem at school","B"),
 M("The word “comfortable” in paragraph 2 is OPPOSITE in meaning to ____.","uneasy|calm|happy|relaxed","A"),
 M("The word “them” in paragraph 3 refers to ____.","children's phones|parents|misunderstandings|teenagers","D"),
 M("Which statement is TRUE according to the passage?","Many teenagers prefer texting to phone calls.|Parents never use technology.|Older people prefer social media.|The generation gap is a new problem.","A"),
 M("In which paragraph does the writer give advice?","Paragraph 1|Paragraph 3|Paragraph 2|Paragraph 4","D")]},
-{g:"Part 3 · Reading",n:"Passage 3 · Singapore – a city in a garden",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 3 · Singapore – a city in a garden",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("SINGAPORE – A CITY IN A GARDEN\nSingapore is often described as a “city in a garden”. Although it is one of the most crowded cities in the world, almost half of its land is covered with green spaces.\nThe government has planted millions of trees along roads and built many parks connected by green paths. Many tall buildings have gardens on their roofs and walls. One famous example is Gardens by the Bay, where giant “supertrees” collect solar energy and rainwater.\nThese green spaces bring many benefits. They help cool the city, clean the air and provide homes for birds and insects. They also give residents places to relax and exercise.\nOther cities around the world, including Ho Chi Minh City, are learning from Singapore's example to become greener and more liveable."),q:[
 M("According to paragraph 1, how much of Singapore's land is covered with green spaces?","About a quarter|Almost half|About ten percent|Almost all","B"),
 M("The word “giant” in paragraph 2 is closest in meaning to ____.","beautiful|artificial|very large|very old","C"),
 M("The word “They” in paragraph 3 refers to ____.","green spaces|supertrees|birds|residents","A"),
 M("Which of the following is NOT mentioned as a benefit of green spaces?","Cooling the city|Creating jobs|Cleaning the air|Providing homes for wildlife","B"),
 M("Which of the following best paraphrases the sentence “Other cities are learning from Singapore's example.”?","Other cities do not like Singapore.|Singapore is learning from other cities.|Singapore teaches in other cities.|Other cities are copying Singapore's good ideas.","D")]},
-{g:"Part 3 · Reading",n:"Passage 4 · Viet Nam and ASEAN",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 4 · Viet Nam and ASEAN",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("VIET NAM AND ASEAN\nThe Association of Southeast Asian Nations, or ASEAN, was founded in 1967 by five countries: Indonesia, Malaysia, the Philippines, Singapore and Thailand. Its main goals are to promote peace, economic growth and cultural exchange in the region.\nViet Nam joined ASEAN on 28 July 1995. Since then, the country has played an active role in the organisation. Viet Nam has chaired ASEAN several times, most recently in 2020, when it helped the region respond to the COVID-19 pandemic.\nBeing a member of ASEAN has brought many benefits to Viet Nam. Trade with other member countries has increased greatly, and many young Vietnamese have received scholarships to study in the region.\nASEAN's motto is “One Vision, One Identity, One Community”, which reflects the wish of its members to work together for a better future."),q:[
 M("How many countries founded ASEAN?","Five|Fifteen|Seven|Ten","A"),
 M("The word “promote” in paragraph 1 is closest in meaning to ____.","prevent|encourage|reduce|ignore","B"),
 M("The word “it” in paragraph 2 refers to ____.","the pandemic|ASEAN|the region|Viet Nam","D"),
 M("When did Viet Nam join ASEAN?","In 1975|In 1995|In 1967|In 2020","B"),
 M("In which paragraph does the writer mention ASEAN's motto?","Paragraph 1|Paragraph 4|Paragraph 3|Paragraph 2","B")]},
-{g:"Part 3 · Reading",n:"Passage 5 · The melting glaciers",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 5 · The melting glaciers",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("THE MELTING GLACIERS\nGlaciers are large masses of ice that move slowly over land. They are found in mountain areas and near the North and South Poles. Glaciers store about 70% of the world's fresh water.\nBecause of global warming, glaciers around the world are melting faster than ever before. Scientists say that some glaciers in the Himalayas have lost a third of their ice in the last forty years.\nThe melting of glaciers causes serious problems. In the short term, it can lead to floods in nearby areas. In the long term, millions of people who depend on glacier water for drinking and farming may face water shortages. Melting ice also contributes to rising sea levels.\nTo slow down this process, countries must cut their greenhouse gas emissions and switch to clean energy."),q:[
 M("How much of the world's fresh water do glaciers store?","About 30%|About 7%|About 70%|About 40%","C"),
 M("The word “masses” in paragraph 1 is closest in meaning to ____.","mountains|rivers|large amounts|small pieces","C"),
 M("The word “it” in paragraph 3 refers to ____.","the Himalayas|the long term|the melting of glaciers|water","C"),
 M("Which of the following is NOT mentioned as a problem caused by melting glaciers?","Earthquakes|Floods|Rising sea levels|Water shortages","A"),
 M("In which paragraph does the writer suggest a solution?","Paragraph 4|Paragraph 1|Paragraph 2|Paragraph 3","A")]},
-{g:"Part 3 · Reading",n:"Passage 6 · The 80-year-old marathon runner",d:"Đọc bài, chọn đáp án đúng.",
+{g:"Reading",n:"Passage 6 · The 80-year-old marathon runner",d:"Đọc bài, chọn đáp án đúng.",
 pre:P("THE 80-YEAR-OLD MARATHON RUNNER\nMr Nguyen Van Tam, an 80-year-old retired teacher from Nam Dinh, has become famous for running marathons. He started running at the age of sixty-five, after his doctor told him he needed to lose weight.\n“At first, I could only run five hundred metres,” he says. “But I kept practising every day.” Since then, he has completed twelve marathons, including races in Ha Noi, Singapore and Bangkok.\nMr Tam follows a simple routine. He wakes up at 4.30 a.m., runs for an hour and eats a healthy breakfast of rice porridge, eggs and vegetables. He also sleeps for eight hours every night.\n“Age is just a number,” he says. “If you take care of your body, it will take care of you.” He hopes his story will encourage older people to stay active."),q:[
 M("When did Mr Tam start running?","Last year|When he was a student|At the age of eighty|At the age of sixty-five","D"),
 M("What is the writer trying to do in the text?","Advertise a running competition|Describe an elderly man who runs marathons|Explain how to cook rice porridge|Persuade readers to become teachers","B"),
@@ -269,7 +270,7 @@ M("The word “it” in paragraph 4 refers to ____.","your body|the story|age|a 
 M("Why should someone read the text?","To buy running shoes|To learn how to teach|To learn about an inspiring old man who stays active|To find a doctor in Nam Dinh","C"),
 M("The word “routine” in paragraph 3 is closest in meaning to ____.","difficult race|holiday|strange idea|regular habit","D")]},
 // ===== WRITING =====
-{g:"Part 4 · Writing",n:"Exercise 1 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c…) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự chữ cái, ví dụ: d-c-a-b.",q:[
+{g:"Writing",n:"Exercise 1 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c…) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự chữ cái, ví dụ: d-c-a-b.",q:[
 O(["Dear Hannah,","a. I've started jogging every morning, and I've stopped eating junk food.","b. I feel much more energetic now.","c. I'm writing to tell you about my new healthy lifestyle.","d. How are you? I hope you are well.","e. Write back and tell me how you stay healthy.","Love, Thu"],"dcabe"),
 O(["a. Minh: Yes, I eat more vegetables and less sugar.","b. Minh: Thanks. I've been going to the gym three times a week.","c. Nam: Have you changed your diet too?","d. Nam: You look really fit these days!"],"dbca"),
 O(["a. Second, you should exercise regularly.","b. First, you should eat a balanced diet.","c. Finally, you should get enough sleep and avoid stress.","d. There are many ways to live a long and healthy life."],"dbac"),
@@ -282,7 +283,7 @@ O(["a. We must act now to protect our planet.","b. Global warming is causing ser
 O(["a. Mai: Yes, I went there last summer.","b. Lan: Have you ever been to Thailand?","c. Mai: The food and the friendly people.","d. Lan: What did you like most?"],"badc"),
 O(["Dear Sir or Madam,","a. I can speak English well and I enjoy working in teams.","b. I am writing to apply for the ASEAN Youth Exchange Programme.","c. I look forward to hearing from you.","d. I am a Grade 11 student at Tran Phu High School.","e. I am interested in learning about the cultures of Southeast Asia.","Yours faithfully, Pham Lan"],"bdeac"),
 O(["a. Having arrived at the hill, we were divided into small groups.","b. Each group planted twenty trees.","c. Last summer, our class went on a tree-planting trip.","d. We felt proud of helping to fight global warming."],"cabd")]},
-{g:"Part 4 · Writing",n:"Exercise 2 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c…) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự chữ cái, ví dụ: d-c-a-b.",q:[
+{g:"Writing",n:"Exercise 2 · Arrange the sentences",d:"Sắp xếp các câu (a, b, c…) thành đoạn văn, lá thư hoặc hội thoại hợp lý. Gõ thứ tự chữ cái, ví dụ: d-c-a-b.",q:[
 O(["Dear Dr Hoa,","a. I am writing to ask for some advice about my health.","b. Thank you for your help.","c. I sleep only five hours a night because I study late.","d. Recently, I have often felt tired and have had headaches.","e. Could you tell me what I should do?","Yours sincerely, Le Minh"],"adceb"),
 O(["a. Grandma: Why are you wearing those torn jeans?","b. Linh: Times have changed!","c. Linh: They're fashionable, Grandma.","d. Grandma: I suppose you're right.","e. Grandma: In my day, we never wore clothes like that."],"acebd"),
 O(["Dear Mr Kim,","a. I hope to take part again next year.","b. I am writing to thank you for organising the ASEAN Youth Camp.","c. I really enjoyed meeting students from other countries.","d. I learnt a lot about their cultures and traditions.","e. Thank you once again.","Yours sincerely, Hoang Nam"],"bcdae"),
@@ -295,7 +296,7 @@ O(["a. Teenagers, however, want more freedom.","b. This way, both sides will fee
 O(["a. Nam: That saves water.","b. Lan: To water the garden.","c. Nam: Why are you collecting rainwater?","d. Lan: Yes, and it reduces our water bill."],"cbad"),
 O(["Dear Sir or Madam,","a. I hope you will consider these ideas.","b. I am writing to suggest some ideas to make our city greener.","c. Second, there should be more bike lanes.","d. First, more trees should be planted along the roads.","e. Thank you for reading my letter.","Yours faithfully, Tran Ha"],"bdcae"),
 O(["a. Having heard that she still cooks her own meals, I was very surprised.","b. She also said that being happy is the key to a long life.","c. Last month, I visited my great-grandmother, who is ninety-eight.","d. She told me that she eats lots of vegetables and walks every day.","e. I want to live like her."],"cadbe")]},
-{g:"Part 4 · Writing",n:"Exercise 3 · Choose the correct arrangement",d:"Chọn A, B, C hoặc D là cách sắp xếp đúng.",q:[
+{g:"Writing",n:"Exercise 3 · Choose the correct arrangement",d:"Chọn A, B, C hoặc D là cách sắp xếp đúng.",q:[
 M(["a. Lan: How do you keep fit?","b. Lan: That sounds fun.","c. Tom: I play badminton twice a week."],"c – a – b|a – b – c|c – b – a|a – c – b","D"),
 M(["a. Mum: You mustn't go out after 10 p.m.","b. Mum: Rules are rules.","c. Hoa: But all my friends do!"],"c – b – a|a – c – b|c – a – b|a – b – c","B"),
 M(["a. This can lead to obesity and heart disease.","b. Therefore, we should eat more home-cooked meals.","c. It contains too much fat, sugar and salt.","d. Eating fast food too often is unhealthy."],"d – c – a – b|d – a – c – b|c – d – b – a|d – c – b – a","A"),
@@ -316,7 +317,7 @@ M(["Dear Sir or Madam,","a. I look forward to hearing from you.","b. I am intere
 M(["a. Long: But I've finished my homework, Dad.","b. Long: OK, I'll go and play football.","c. Dad: You should spend less time playing games.","d. Dad: Then why don't you go out and play sport?"],"c – a – b – d|c – a – d – b|c – d – a – b|c – d – b – a","B"),
 M(["a. They join gyms and follow healthy diets.","b. However, some of them still sleep too little.","c. Many young people now care about their health.","d. Sleep is just as important as diet and exercise."],"c – a – d – b|c – d – b – a|d – b – a – c|c – a – b – d","D"),
 M(["a. I hope to go back there one day.","b. Last year, I visited Indonesia for the first time.","c. Having arrived in Jakarta, I was surprised by the traffic.","d. However, the people were very friendly."],"b – a – d – c|b – c – d – a|b – d – c – a|c – a – d – b","B")]},
-{g:"Part 4 · Writing",n:"Exercise 4.1 · Past simple & present perfect",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
+{g:"Writing",n:"Exercise 4.1 · Past simple & present perfect",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
 T("I started doing yoga three years ago.<br>→ I have ____ yoga for three years.","done / been doing"),
 T("The last time I ate fast food was a month ago.<br>→ I haven't ____ fast food for a month.","eaten"),
 T("He has never been to a gym before.<br>→ This is the first time he ____ to a gym.","has been"),
@@ -332,7 +333,7 @@ T("My mother has had this bike since 2010.<br>→ My mother ____ this bike in 20
 T("This is the first time I have tried yoga.<br>→ I ____ yoga before.","have never tried / haven't tried / have not tried"),
 T("It's a long time since he last exercised.<br>→ He hasn't ____ for a long time.","exercised"),
 T("She joined the gym last month.<br>→ She has ____ a member of the gym since last month.","been")]},
-{g:"Part 4 · Writing",n:"Exercise 4.2 · Must, have to & should",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
+{g:"Writing",n:"Exercise 4.2 · Must, have to & should",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
 T("It is necessary for students to wear uniforms.<br>→ Students ____ wear uniforms.","have to / must"),
 T("It isn't necessary for you to come home early tonight.<br>→ You ____ come home early tonight.","don't have to / needn't / do not have to"),
 T("It's a good idea for you to talk to your parents.<br>→ You ____ talk to your parents.","should"),
@@ -347,7 +348,7 @@ T("My parents require me to be home by 10 p.m.<br>→ I ____ be home by 10 p.m."
 T("Visitors are forbidden to touch the paintings.<br>→ Visitors ____ touch the paintings.","mustn't / must not"),
 T("It would be better for you to apologise to your mother.<br>→ You ____ apologise to your mother.","should"),
 T("It's not necessary to wear formal clothes to the family dinner.<br>→ You ____ wear formal clothes to the family dinner.","don't have to / needn't / do not have to")]},
-{g:"Part 4 · Writing",n:"Exercise 4.3 · Gerunds",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
+{g:"Writing",n:"Exercise 4.3 · Gerunds",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi, KHÔNG QUÁ NĂM TỪ.",q:[
 T("It is interesting to learn about ASEAN cultures.<br>→ ____ about ASEAN cultures is interesting.","Learning"),
 T("It is important to protect peace in the region.<br>→ ____ peace in the region is important.","Protecting"),
 T("It is fun to travel to other ASEAN countries.<br>→ ____ to other ASEAN countries is fun.","Travelling / Traveling"),
@@ -368,7 +369,7 @@ T("My brother is keen on learning Vietnamese history.<br>→ My brother is inter
 T("I look forward to it: I will visit Cambodia next month.<br>→ I'm looking forward ____ Cambodia next month.","to visiting"),
 T("I don't like it when people talk loudly in public.<br>→ I dislike people ____ loudly in public.","talking"),
 T("They kept on talking about the trip.<br>→ They didn't stop ____ about the trip.","talking")]},
-{g:"Part 4 · Writing",n:"Exercise 4.4 · Perfect gerunds & participle clauses",d:"Viết lại câu dùng perfect gerund hoặc perfect participle clause với từ trong ngoặc. Đáp án là câu gợi ý; viết khác mà đúng thì vẫn được, tự đối chiếu.",q:[
+{g:"Writing",n:"Exercise 4.4 · Perfect gerunds & participle clauses",d:"Viết lại câu dùng perfect gerund hoặc perfect participle clause với từ trong ngoặc. Đáp án là câu gợi ý; viết khác mà đúng thì vẫn được, tự đối chiếu.",q:[
 W("She read the report. Then she understood the problem. (Having)","Having read the report, she understood the problem."),
 W("He finished planting the trees. Then he went home. (Having)","Having finished planting the trees, he went home."),
 W("They watched the documentary. They decided to save energy. (Having)","Having watched the documentary, they decided to save energy."),
@@ -391,6 +392,7 @@ W("They thanked us because we had helped them clean the park. (for)","They thank
 W("She mentioned that she had joined a climate campaign. (mentioned)","She mentioned having joined a climate campaign.")]}
 ];
 
+function T1(n){return n.split(" · ")[0]}function T2(n){return n.split(" · ")[1]||""}
 var KEY="gs11-hk1-revision-01",st=JSON.parse(localStorage.getItem(KEY)||"{}");st.v=st.v||{};st.f=st.f||{};st.cur=st.cur||0;
 function save(){localStorage.setItem(KEY,JSON.stringify(st));srv()}
 var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","hasn't":"has not","haven't":"have not","wasn't":"was not","weren't":"were not","mustn't":"must not","shouldn't":"should not","needn't":"need not","i've":"i have","i'm":"i am"};
@@ -401,14 +403,14 @@ function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if
 
 var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
 function drawSide(){side.innerHTML="";SI=[];var lg="";S.forEach(function(sec,i){if(sec.g!==lg){lg=sec.g;var h=document.createElement("div");h.className="gh";h.textContent=sec.g;side.appendChild(h)}
- var b=document.createElement("button");b.type="button";b.className="si";b.innerHTML="<span class='dot'></span><span class='nm'></span><span class='pg'></span>";b.querySelector(".nm").textContent=sec.n;b.onclick=function(){go(i)};side.appendChild(b);SI.push(b)});paintSide()}
-function paintSide(){var D=0,C=0,N=0;S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N+" · đã làm "+D}
+ var b=document.createElement("button");b.type="button";b.className="si";b.innerHTML="<span class='dot'></span><span class='nm'></span><span class='pg'></span>";var nm=b.querySelector(".nm");nm.textContent=T1(sec.n);if(T2(sec.n)){var sm=document.createElement("small");sm.textContent=T2(sec.n);nm.appendChild(sm)}b.onclick=function(){go(i)};side.appendChild(b);SI.push(b)});paintSide()}
+function paintSide(){var D=0,C=0,N=0;S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
 
 function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paintSide();paintRes()}
 var curSec;
 function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
 function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
- var h="<span class='pill'>"+sec.g+"</span><h1>"+sec.n+"</h1><p class='dir'>"+sec.d+"</p>";
+ var h="<span class='pill'>"+sec.g+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
  if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
  app.innerHTML=h;var list=document.createElement("div");app.appendChild(list);
@@ -420,8 +422,8 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
  tools.appendChild(btn("Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
  var r=document.createElement("p");r.className="res";app.appendChild(r);paintRes();
  var nv=document.createElement("div");nv.className="nav";
- nv.appendChild(i>0?btn("← "+S[i-1].n,"btn-soft",function(){go(i-1)}):document.createElement("span"));
- if(i<S.length-1)nv.appendChild(btn(S[i+1].n+" →","btn-primary",function(){go(i+1)}));
+ nv.appendChild(i>0?btn("Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
+ if(i<S.length-1)nv.appendChild(btn("Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
  app.appendChild(nv);
  document.querySelectorAll("audio").forEach(function(a){a.pause()});
  main.scrollTop=0;paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
@@ -462,7 +464,7 @@ function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){va
  if(st.f[q.id])a[k]=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);else{var v=ans1(q,st.v[q.id]),c=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);a[k]=v===c?"":v}})});return a}
 function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=btn(x.t,x.p?"btn-primary":"btn-soft",function(){o.remove();if(x.f)x.f()});b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
 function submit(){
- if(me==="0000")return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. "+tot.textContent+".");
+ if(me==="0000")return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. "+tot.textContent+" câu.");
  var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
  rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){w.remove();
   modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu."))
