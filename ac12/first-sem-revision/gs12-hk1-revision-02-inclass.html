@@ -437,7 +437,9 @@ function login(){
 var IC={code:"",rows:[],ok:0,err:"",hide:{},chk:{},t:0};
 document.getElementById("sub").style.display="none";
 function icEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function icSt(r){var d=r&&r.draft;return d&&d.st&&d.st.v?d.st:null}
+IC.live={};function icSt(r){var lv=IC.live[r.student_name+"|"+r.class_code];if(lv)return{v:lv};var d=r&&r.draft;return d&&d.st&&d.st.v?d.st:null}
+/* đáp án tức thời: học viên gửi qua kênh icv-<mã bài> mỗi lần chọn hoặc gõ; teacher_review chỉ còn để lấy danh sách và bài cũ */
+function icLive(){if(!window.supabase){setTimeout(icLive,300);return}try{var cl=window.supabase.createClient(SB.url,SB.key);cl.channel("icv-"+CODE,{config:{broadcast:{self:false}}}).on("broadcast",{event:"v"},function(m){var p=m.payload||{};if(!p.n||!p.v)return;var k=p.n+"|"+p.c;IC.live[k]=p.v;if(!IC.rows.some(function(r){return r.student_name+"|"+r.class_code===k}))IC.rows.push({student_name:p.n,class_code:p.c,draft:{st:{v:p.v}}});clearTimeout(IC.pt);IC.pt=setTimeout(icPaint,30)}).subscribe()}catch(e){}}
 function icAns(q,v){if(v===undefined||v===null||v==="")return null;if(q.t==="mc")return{t:L[v]||"?",ok:v===q.a};return{t:String(v),ok:same(q,v)}}
 function icRows(){return IC.rows.filter(function(r){return icSt(r)&&!IC.hide[r.student_name+"|"+r.class_code]})}
 function icNames(list){return "<span class='icl'>"+list.map(function(x){return "<span>"+icEsc(x)+"</span>"}).join("")+"</span>"}
@@ -467,7 +469,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 var icGo=go;go=function(i){icGo(i);icPaint()};
 function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.code,p_assignment_code:CODE}).then(function(r){IC.ok=1;IC.err="";IC.rows=(r&&r.students)||[];icPaint()}).catch(function(e){var m=String(e&&e.message||e);IC.err=m.indexOf("assignment_not_found")>-1?"Bài chưa được giao cho lớp nào nên chưa có bài làm.":m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ.";icPaint()})}
 function icLogin(){document.getElementById("who").textContent="Giáo viên";
- function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},3000)}
+ function begin(c){IC.code=c;try{sessionStorage.setItem("ic_code",c)}catch(e){}icPoll();setInterval(function(){if(document.visibilityState==="visible")icPoll()},2000);icLive()}
  var c="";try{c=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}if(!c)try{c=sessionStorage.getItem("ic_code")||""}catch(e){}
  if(c){begin(c);try{history.replaceState(null,"",location.pathname)}catch(e){}return}
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>In-class · Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã giáo viên để xem bài làm của học viên.</p><input type='password' placeholder='Mã giáo viên' autocomplete='off'><p class='err'></p><div class='row'></div></div>";

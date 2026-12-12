@@ -406,7 +406,7 @@ drawSide();go(Math.min(st.cur,S.length-1));
 var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs12-hk1-Revision-02",me="",saveT=0;
 function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
 function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của em.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
-function srv(){livePush();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)}
+function srv(){livePush();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},400)}
 function ans1(q,v){if(v===undefined)return "";if(q.t==="mc")return L[v];if(q.t==="ord")return String(v).toLowerCase().replace(/[^a-e]/g,"");return same(q,v)?norm(q.a[0]):norm(v)}
 /* điểm tính theo lần trả lời đầu tiên: đúng lần đầu thì gửi đáp án đúng, sai lần đầu thì gửi câu đã chọn lần đầu (hoặc rỗng) */
 function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){var k="q"+q.g;if(!(q.id in st.f)){a[k]=ans1(q,st.v[q.id]);return}
@@ -433,7 +433,7 @@ function login(){
  function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
   if(c==="0000"){o.remove();teach();return} /* mã 0000 là giáo viên: hỏi mật khẩu rồi chuyển sang bản In-class */
   rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
-   me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+   me=c;LV.nm=j.student_name||"";LV.cc=j.class_code||"";localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
    if(pg&&pg.answers&&pg.answers.st&&pg.answers.st.v){var cur=st.cur;st=pg.answers.st;st.cur=cur;localStorage.setItem(SKEY,JSON.stringify(st));drawSide();go(st.cur)}
    o.remove()})}).catch(function(e){o.classList.remove("chk");msg.textContent=errText(e);inp.focus()})}
  inp.onkeydown=function(e){if(e.key==="Enter")gol()};
@@ -449,11 +449,14 @@ var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).
 function hiCur(){var qs=app.querySelectorAll(".q");[].forEach.call(qs,function(e,i){e.classList.toggle("on",i===CURK)})}
 function liveStart(){if(!me||LV.code===me)return;LV.code=me;
  function go2(){try{var cl=window.supabase.createClient(SB.url,SB.key);if(LV.ch)cl.removeChannel(LV.ch);
+  /* kênh lớp: gửi ngay đáp án đang làm cho trang In-class của giáo viên (không đợi lưu server) */
+  try{LV.ic=cl.channel("icv-"+CODE,{config:{broadcast:{self:false}}}).subscribe(function(s){LV.icok=s==="SUBSCRIBED"?1:0;if(LV.icok)icSend()})}catch(e){}
   LV.ch=cl.channel("gs12rev2-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1,mob:LV.mob}});if(LV.mob)livePush()}catch(e){}})}catch(e){}}
  if(window.supabase)go2();else if(!LV.lib){LV.lib=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";sc.onload=go2;document.head.appendChild(sc)}}
-function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},30)}
+function icSend(){if(!LV||!LV.icok||!me||me==="0000")return;clearTimeout(LV.it);LV.it=setTimeout(function(){var v={};for(var k in st.v)v[k]=st.v[k];for(var k2 in LV.ty)if(LV.ty[k2]!=="")v[k2]=LV.ty[k2];try{LV.ic.send({type:"broadcast",event:"v",payload:{n:LV.nm,c:LV.cc,v:v}})}catch(e){}},80)}
+function livePush(){icSend();if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},30)}
 /* chữ đang gõ (chưa Kiểm tra) cũng hiện ngay ở máy kia */
-function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},30)}
+function liveType(id,v){LV.ty[id]=v;icSend();if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},30)}
 function liveTy(m){if(!m||m.src===LV.me)return;LV.ty[m.id]=m.v;var e=app.querySelector('input[data-qid="'+m.id+'"]');if(e&&e!==document.activeElement){e.value=m.v;e.classList.remove("ok","bad")}}
 document.addEventListener("input",function(){LV.kt=Date.now()},true);
 function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){if(LV.mob||!m.mob)livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
