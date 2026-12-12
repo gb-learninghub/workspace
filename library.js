@@ -94,10 +94,10 @@
     const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
-    const row = (g, r) => r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name">${esc(nameOf(x))}<small>${kindOf(x)}</small></span>
+    const row = (g, r) => r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name">${linkOf(x) ? `<a class="kho-link" href="${esc(linkOf(x))}" target="_blank" rel="noopener">${esc(nameOf(x))}</a>` : esc(nameOf(x))}</span>
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}
           <button type="button" class="icon-btn" data-edit="${x.id}" aria-label="Sửa trong kho" title="Sửa trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button></li>`).join('')
-      : `<li class="is-empty"><span class="kho-part">${esc(r.part)}</span><span class="kho-name">Chưa có bài</span><span></span>
+      : `<li class="is-empty"><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, r.part, r.order]))}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, r.part, r.order]))}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
     $('kho-list').innerHTML = gs.map(g => {
       const key = prog + '|' + g.label, on = open.has(key), slots = slotsOf(prog, g), filled = slots.filter(r => r.list.length).length;
@@ -105,7 +105,7 @@
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
         ${on ? `<ul class="kho-items">${slots.map(r => row(g, r)).join('')}
-          <li class="is-empty"><span class="kho-part"></span><span class="kho-name">Thêm phần khác</span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
+          <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '']))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
     lucide.createIcons(); fitList();
