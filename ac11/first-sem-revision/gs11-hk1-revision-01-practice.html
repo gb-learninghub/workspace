@@ -44,6 +44,7 @@ audio{width:100%;margin:0 0 14px}
 .opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
 .lines{margin:0 0 8px;padding:10px 14px;border-left:3px solid var(--line)}
 .lines div{margin:2px 0}
+.srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
 .trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input.t{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
 input.t.il{flex:none;width:200px;display:inline-block;margin:2px 4px;min-height:40px;padding:4px 10px}
@@ -454,7 +455,7 @@ function build(q,sec){var d=document.createElement("div");d.className="q";var st
  var check=function(){var v=inp.value.trim();if(!v)return;var ok=same(q,v);paint(ok);mark(q,v,ok);if(!ok&&q.long)d.classList.add("show")};
  inp.onkeydown=function(e){if(e.key==="Enter")check()};inp.oninput=function(){paint(null)};
  if(q.t==="tx"&&!q.long&&q.s.indexOf("____")>-1){
-  inp.classList.add("il");var parts=q.s.split("____");var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]+" ");sw.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(sw);
+  inp.classList.add("il");var parts=q.s.split("____");var sr=document.createElement("div");sr.className="srow";var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]);sr.appendChild(sw);sr.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(sr);
  }else{
   if(q.t==="ord"){d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>Question "+q.no+"</div>"+st0;inp.placeholder="Ví dụ: d-c-a-b"}
   else{d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+st0+"</div>";inp.placeholder="Viết câu của em"}
