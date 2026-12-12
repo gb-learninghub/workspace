@@ -410,7 +410,8 @@ function same(q,v){if(q.t==="ord")return v.toLowerCase().replace(/[^a-e]/g,"")==
 var GN=0;S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=b+qi;q.g=++GN})});
 /* danh mục gom theo Unit: phần nào cùng Unit (Task nghe, trắc nghiệm) đứng chung; các phần còn lại giữ nguyên ở sau. Số câu q1–q275 đã đánh trước khi gom nên không đổi */
 var UN=["A long and healthy life","The generation gap","Cities of the future","ASEAN and Viet Nam","Global warming"];
-S.forEach(function(sec,i){sec.o=i;var m=/^(Task|Unit) (\d) · /.exec(sec.n);if(!m||!/^(Listening|Lexico-grammar)$/.test(sec.g))return;var u=+m[2];sec.u=u;sec.g="Unit "+u+" · "+UN[u-1];sec.n=m[1]==="Task"?"Listening · Task "+u:"Lexico-grammar · Multiple choice"});
+S.forEach(function(sec,i){sec.o=i;var r=/^(Cloze test|Passage) (\d) · (.*)$/.exec(sec.n);if(r&&sec.g==="Reading"){sec.rd=1;var ru=+r[2]===6?1:+r[2];sec.u=ru;sec.g="Unit "+ru+" · "+UN[ru-1];sec.n=r[1]+" · "+r[3];return} /* Reading gắn theo Unit; Passage 6 (người chạy marathon 80 tuổi) thuộc Unit 1 */
+ var m=/^(Task|Unit) (\d) · /.exec(sec.n);if(!m||!/^(Listening|Lexico-grammar)$/.test(sec.g))return;var u=+m[2];sec.u=u;sec.g="Unit "+u+" · "+UN[u-1];sec.n=m[1]==="Task"?"Listening · Task "+u:"Lexico-grammar · Multiple choice"});
 S.sort(function(a,b){return (a.u||99)-(b.u||99)||a.o-b.o});
 function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
 
@@ -429,7 +430,7 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
  app.innerHTML=h;var list=document.createElement("div"),host=app;
  /* Reading (cloze, passage): chia hai nửa, bài đọc bên trái đứng yên, câu hỏi bên phải cuộn */
- if(sec.pre&&sec.g==="Reading"){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
+ if(sec.pre&&sec.rd){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
  host.appendChild(list);
  sec.q.forEach(function(q){list.appendChild(build(q,sec))});
  var tools=document.createElement("div");tools.className="tools";
