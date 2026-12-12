@@ -110,11 +110,16 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .box .err{color:var(--bad);min-height:20px;font-size:14px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #who{font-size:14px;color:var(--mut);white-space:nowrap}
-.icbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.icbar .icm{color:var(--mut)}.icp{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9999px;padding:3px 10px;cursor:pointer}.icp.off{opacity:.4;text-decoration:line-through}.icp i{font-style:normal;font-weight:700}.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.ics{color:var(--mut);margin-right:4px}.icc{border-radius:9999px;padding:2px 9px}.icc.y{background:#e3f4e8;color:#17663a}.icc.n{background:#fde7e7;color:#a32020}
+.icbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.icbar .icm{color:var(--mut)}.icp{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9999px;padding:3px 10px;cursor:pointer}.icp.off{opacity:.4;text-decoration:line-through}.icp i{font-style:normal;font-weight:700}
+.opt{position:relative}.icn{position:absolute;top:-9px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:9999px;font-size:13px;font-weight:700;line-height:24px;text-align:center;color:#fff;cursor:default;z-index:2}.icn.y{background:#1f8a4c}.icn.n{background:#c0392b}
+.icl{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:140px;max-width:260px;background:#1B1D22;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:500;text-align:left;line-height:1.45;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2)}.icl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icn:hover .icl,.icc:hover .icl{display:block}
+.ica{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ics{color:var(--mut)}.icc{position:relative;border-radius:9999px;padding:3px 10px;cursor:default}.icc b{margin-left:4px}.icc.y{background:#e3f4e8;color:#17663a}.icc.n{background:#fde7e7;color:#a32020}.icc .icl{left:0;right:auto}
 </style></head>
 <body>
 <header id="hd"><div class="t">Đề Cương ôn tập Học kì 01 - Bài số 02<small>English 12 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
 <div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
+<script src="../../inclass-room.js?v=11"></script>
 <script>
 (function(){
 var L="ABCD";
@@ -434,6 +439,7 @@ function icEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){retu
 function icSt(r){var d=r&&r.draft;return d&&d.st&&d.st.v?d.st:null}
 function icAns(q,v){if(v===undefined||v===null||v==="")return null;if(q.t==="mc")return{t:L[v]||"?",ok:v===q.a};return{t:String(v),ok:same(q,v)}}
 function icRows(){return IC.rows.filter(function(r){return icSt(r)&&!IC.hide[r.student_name+"|"+r.class_code]})}
+function icNames(list){return "<span class='icl'>"+list.map(function(x){return "<span>"+icEsc(x)+"</span>"}).join("")+"</span>"}
 function icPaint(){if(!curSec)return;var rows=icRows();
  var hd=app.querySelector(".shd"),bar=app.querySelector(".icbar");if(!bar&&hd){bar=document.createElement("div");bar.className="icbar";hd.appendChild(bar)}
  if(bar){var h="<b>Bài làm của lớp</b>";
@@ -443,11 +449,14 @@ function icPaint(){if(!curSec)return;var rows=icRows();
   IC.rows.forEach(function(r){var s=icSt(r);if(!s)return;var k=r.student_name+"|"+r.class_code,d=0,c=0;curSec.q.forEach(function(q){var a=icAns(q,s.v[q.id]);if(a){d++;if(a.ok)c++}});
    h+="<button type='button' class='icp"+(IC.hide[k]?" off":"")+"' data-k='"+icEsc(k)+"' title='Bấm để ẩn/hiện'>"+icEsc(r.student_name)+" <small>"+icEsc(r.class_code)+"</small> <i>"+c+"/"+d+"</i></button>"});
   bar.innerHTML=h}
- var QE=app.querySelectorAll(".q");curSec.q.forEach(function(q,k){var e=QE[k];if(!e)return;var box=e.querySelector(".ica");if(!box){box=document.createElement("div");box.className="ica";e.appendChild(box)}
-  var ok=0,n=0,h="",cnt={};rows.forEach(function(r){var a=icAns(q,icSt(r).v[q.id]);if(!a)return;n++;if(a.ok)ok++;if(q.t==="mc")cnt[a.t]=(cnt[a.t]||0)+1;
-   h+="<span class='icc "+(a.ok?"y":"n")+"'><b>"+icEsc(r.student_name)+":</b> "+icEsc(a.t)+"</span>"});
-  var sm0=n?"<span class='ics'>"+ok+"/"+n+" đúng"+(q.t==="mc"?" · "+Object.keys(cnt).sort().map(function(x){return x+": "+cnt[x]}).join(", "):"")+"</span>":"<span class='ics'>Chưa ai làm</span>";
-  box.innerHTML=sm0+h})}
+ /* đáp án học viên hiện ngay trên trang: trắc nghiệm có số em chọn trên từng lựa chọn; câu gõ chữ gom các câu trả lời giống nhau. Rê chuột vào để xem tên */
+ var QE=app.querySelectorAll(".q");curSec.q.forEach(function(q,k){var e=QE[k];if(!e)return;var by={},ok={},n=0;
+  rows.forEach(function(r){var v=icSt(r).v[q.id],a=icAns(q,v);if(!a)return;n++;var key=q.t==="mc"?v:(a.ok?"✓"+norm(q.a[0]):norm(a.t));(by[key]=by[key]||{t:a.t,ok:a.ok,names:[]}).names.push(r.student_name)});
+  if(q.t==="mc"){[].forEach.call(e.querySelectorAll(".opt"),function(b,i){var x=b.querySelector(".icn");if(x)x.remove();var g=by[i];if(!g)return;
+    b.insertAdjacentHTML("beforeend","<span class='icn "+(i===q.a?"y":"n")+"'>"+g.names.length+icNames(g.names)+"</span>")});return}
+  var box=e.querySelector(".ica");if(!box){box=document.createElement("div");box.className="ica";var ky=e.querySelector(".key");e.insertBefore(box,ky)}
+  var h="";Object.keys(by).forEach(function(key){var g=by[key];h+="<span class='icc "+(g.ok?"y":"n")+"'>"+icEsc(g.ok?q.a[0]:g.t)+" <b>"+g.names.length+"</b>"+icNames(g.names)+"</span>"});
+  box.innerHTML=n?h:"<span class='ics'>Chưa ai làm</span>"})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icp");if(!b)return;var k=b.getAttribute("data-k");IC.hide[k]=!IC.hide[k];icPaint()});
 var icGo=go;go=function(i){icGo(i);icPaint()};
 function icPoll(){if(!IC.code)return;rpc("teacher_review",{p_teacher_code:IC.code,p_assignment_code:CODE}).then(function(r){IC.ok=1;IC.err="";IC.rows=(r&&r.students)||[];icPaint()}).catch(function(e){var m=String(e&&e.message||e);IC.err=m.indexOf("assignment_not_found")>-1?"Bài chưa được giao cho lớp nào nên chưa có bài làm.":m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ.";icPaint()})}
@@ -461,6 +470,10 @@ function icLogin(){document.getElementById("who").textContent="Giáo viên";
   rpc("teacher_review",{p_teacher_code:v,p_assignment_code:CODE}).then(function(){o.remove();begin(v)}).catch(function(e){var m=String(e&&e.message||e);if(m.indexOf("assignment_not_found")>-1){o.remove();begin(v)}else msg.textContent=m.indexOf("forbidden")>-1?"Mã giáo viên không đúng.":"Không kết nối được máy chủ."})}
  o.querySelector(".row").appendChild(btn("Mở","btn-primary",g1));inp.onkeydown=function(e){if(e.key==="Enter")g1()};document.body.appendChild(o);setTimeout(function(){inp.focus()},50)}
 icLogin();
+/* Room: các máy của giáo viên (laptop/TV, iPad, điện thoại) mở file này đồng bộ phần đang xem, đáp án đã chọn, học viên đang ẩn và vị trí cuộn */
+if(window.GBRoom)GBRoom.mount({code:CODE,sb:SB},{scrollers:[{el:"#main",at:".q"}],
+ get:function(){return{p:st.cur,v:st.v,f:st.f,h:IC.hide}},
+ apply:function(s){var y=main.scrollTop,same=s.p===st.cur;st.v=s.v||{};st.f=s.f||{};IC.hide=s.h||{};try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}go(typeof s.p==="number"&&s.p<S.length?s.p:st.cur);if(same)main.scrollTop=y}});
 /* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs12rev2-<mã>, không dùng bảng.
    Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
 var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
