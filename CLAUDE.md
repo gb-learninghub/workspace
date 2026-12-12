@@ -10,12 +10,13 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Trang học viên: `student.html`, `parent.html`.
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
 - Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
-- Bài học theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08`, `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tn-11.html`.
+- Bài cũ (trước 12/2026) theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08`, `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tn-11.html`.
 - Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: `ielts/deNN/`, `toeic/deNN/`, `ac12/tnNN/`, `ac12/dgnlNN/`, `gsNN/uNN/`, `gt/topicNN/` (Giao tiếp theo chủ đề). File cũ giữ nguyên chỗ, không dời (đường dẫn nằm trong Supabase và `FILEKEY` của ghi chú). Đăng ký bài ở `index-lib.js` tự gợi ý thư mục bằng `setDir(tên file)`.
 - Menu là `<nav id="lms-nav">`, có ở mọi trang quản lý. Thêm hoặc đổi mục menu phải sửa ở tất cả các trang.
 
 ## Quy tắc không được phá
 
+- Mỗi bài chỉ có **một bản** trong repo. Trước khi sửa file bài, tra đường dẫn đang dùng trong Supabase (`assignments.page_path`, `week_materials.url`, `library_items.url`) và chỉ sửa đúng file đó. Bài đã dời sang thư mục bộ đề (ví dụ IELTS 09: `ielts/de09/`, không còn ở `ielts/w14/`) thì dời bằng `git mv`, không để lại bản sao ở thư mục tuần; dựng lại bằng script (`build_ielts.py`, `build_reading.py`) thì `--folder` là thư mục bộ đề. Sau khi dời hoặc dựng, kiểm không có tên file trùng: `git ls-files '*.html' | awk -F/ '{print $NF}' | sort | uniq -d` phải rỗng.
 - Đường dẫn bài học `<lớp>/w<số>/<file>` được lưu trong Supabase (`assignments.page_path`, `week_materials.url`) và `index.html` tự suy thư mục từ mã bài. Đổi tên hoặc dời thư mục tuần là phải sửa cả hai chỗ này.
 - Cache bust thủ công: mọi `<script>` và `<link>` dùng `?v=N`. Sửa file nào thì tăng `v` của file đó ở mọi trang gọi nó.
 - Mobile (<=640px) nav là thanh đen trên cùng, có scroll ngang. Tablet (641-1023px) nav ở dưới. Selector mobile phải là `body>#lms-nav` vì có rule `!important`.
