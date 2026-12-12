@@ -61,9 +61,17 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
  .wrap{padding:14px 14px 32px}
 }
 @media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
+.ov{position:fixed;inset:0;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box input{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
+.ov.chk .box input,.ov.chk .box .row,.ov.chk .box p:not(.err){display:none}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#who{font-size:14px;color:var(--mut);white-space:nowrap}
 </style></head>
 <body>
-<header id="hd"><div class="t">First-term revision · English 11<small>Global Success · Units 1–5 · Bộ 01</small></div><div class="sp"></div><span id="tot"></span></header>
+<header id="hd"><div class="t">First-term revision · English 11<small>Global Success · Units 1–5 · Bộ 01</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
 <div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
 <script>
 (function(){
@@ -384,11 +392,11 @@ W("She mentioned that she had joined a climate campaign. (mentioned)","She menti
 ];
 
 var KEY="gs11-hk1-revision-01",st=JSON.parse(localStorage.getItem(KEY)||"{}");st.v=st.v||{};st.f=st.f||{};st.cur=st.cur||0;
-function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+function save(){localStorage.setItem(KEY,JSON.stringify(st));srv()}
 var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","hasn't":"has not","haven't":"have not","wasn't":"was not","weren't":"were not","mustn't":"must not","shouldn't":"should not","needn't":"need not","i've":"i have","i'm":"i am"};
 function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ")}
 function same(q,v){if(q.t==="ord")return v.toLowerCase().replace(/[^a-e]/g,"")===q.a;var s=norm(v);return s!==""&&q.a.some(function(a){return norm(a)===s})}
-S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=b+qi})});
+var GN=0;S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=b+qi;q.g=++GN})});
 function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
 
 var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
@@ -444,6 +452,37 @@ function build(q,sec){var d=document.createElement("div");d.className="q";var st
  var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+(q.t==="ord"?q.a.split("").join(" – "):q.a.join(" / "))+"</b>";d.appendChild(ky);
  return d}
 drawSide();go(Math.min(st.cur,S.length-1));
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs11-hk1-Revision",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của em.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+function srv(){if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)}
+function ans1(q,v){if(v===undefined)return "";if(q.t==="mc")return L[v];if(q.t==="ord")return String(v).toLowerCase().replace(/[^a-e]/g,"");return same(q,v)?norm(q.a[0]):norm(v)}
+/* điểm tính theo lần trả lời đầu tiên: đúng lần đầu thì gửi đáp án đúng, sai lần đầu thì gửi câu đã chọn lần đầu (hoặc rỗng) */
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){var k="q"+q.g;if(!(q.id in st.f)){a[k]=ans1(q,st.v[q.id]);return}
+ if(st.f[q.id])a[k]=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);else{var v=ans1(q,st.v[q.id]),c=q.t==="mc"?L[q.a]:q.t==="ord"?q.a:norm(q.a[0]);a[k]=v===c?"":v}})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=btn(x.t,x.p?"btn-primary":"btn-soft",function(){o.remove();if(x.f)x.f()});b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+ if(me==="0000")return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. "+tot.textContent+".");
+ var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+ rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){w.remove();
+  modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu."))
+ }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){s+=stat(x).d});modal("Nộp bài?","Em đã làm "+s+"/"+GN+" câu. Câu chưa làm tính là sai. Chỉ lần nộp đầu tiên được tính điểm.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+ var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
+ var auto=hc||localStorage.getItem("gb_sc")||"";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>First-term revision – English 11</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
+ var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
+ function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+  if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
+  rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+   me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+   if(pg&&pg.answers&&pg.answers.st&&pg.answers.st.v){var cur=st.cur;st=pg.answers.st;st.cur=cur;localStorage.setItem(KEY,JSON.stringify(st));drawSide();go(st.cur)}
+   o.remove()})}).catch(function(e){o.classList.remove("chk");msg.textContent=errText(e);inp.focus()})}
+ inp.onkeydown=function(e){if(e.key==="Enter")gol()};
+ if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)gol();else inp.focus()}
+login();
+window.__GB_KEYS=function(){var k={};S.forEach(function(sec){sec.q.forEach(function(q){k["q"+q.g]={answer:q.t==="mc"?L[q.a]:q.t==="ord"?[q.a]:[norm(q.a[0])],explanation:""}})});return k};
 })();
 </script>
 <script src="../../back-to-portal.js?v=2"></script>
