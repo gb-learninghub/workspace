@@ -12,9 +12,9 @@ button{font:inherit;color:inherit}
 #hd .t{font-weight:700;font-size:16px;line-height:1.25}#hd .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 #hd .sp{flex:1}
 #tot,#tot2{font-size:15px;font-weight:600;background:var(--soft);border-radius:9999px;padding:6px 14px;white-space:nowrap}
-.lay{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr)}
+.lay{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
 #side{overflow:auto;border-right:1px solid var(--line);padding:12px 12px 24px;background:#fff}
-.gh{font-size:13px;font-weight:700;color:var(--mut);margin:16px 8px 6px}.gh:first-child{margin-top:4px}
+.gh{font-size:13px;font-weight:700;color:var(--mut);margin:16px 8px 6px}.gh small{display:block;font-weight:400}.gh:first-child{margin-top:4px}
 .si{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;cursor:pointer}
 .si:hover{background:var(--soft)}
 .si.on{background:var(--pri);color:#fff}
@@ -399,10 +399,14 @@ var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did n
 function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ")}
 function same(q,v){if(q.t==="ord")return v.toLowerCase().replace(/[^a-e]/g,"")===q.a;var s=norm(v);return s!==""&&q.a.some(function(a){return norm(a)===s})}
 var GN=0;S.forEach(function(sec,si){var b=sec.start||1;sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=b+qi;q.g=++GN})});
+/* danh mục gom theo Unit: phần nào cùng Unit (Task nghe, trắc nghiệm) đứng chung; các phần còn lại giữ nguyên ở sau. Số câu q1–q275 đã đánh trước khi gom nên không đổi */
+var UN=["A long and healthy life","The generation gap","Cities of the future","ASEAN and Viet Nam","Global warming"];
+S.forEach(function(sec,i){sec.o=i;var m=/^(Task|Unit) (\d) · /.exec(sec.n);if(!m||!/^(Listening|Lexico-grammar)$/.test(sec.g))return;var u=+m[2];sec.u=u;sec.g="Unit "+u+" · "+UN[u-1];sec.n=m[1]==="Task"?"Listening · Task "+u:"Lexico-grammar · Multiple choice"});
+S.sort(function(a,b){return (a.u||99)-(b.u||99)||a.o-b.o});
 function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
 
 var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
-function drawSide(){side.innerHTML="";SI=[];var lg="";S.forEach(function(sec,i){if(sec.g!==lg){lg=sec.g;var h=document.createElement("div");h.className="gh";h.textContent=sec.g;side.appendChild(h)}
+function drawSide(){side.innerHTML="";SI=[];var lg="";S.forEach(function(sec,i){if(sec.g!==lg){lg=sec.g;var h=document.createElement("div");h.className="gh";h.textContent=T1(sec.g);if(T2(sec.g)){var hs=document.createElement("small");hs.textContent=T2(sec.g);h.appendChild(hs)}side.appendChild(h)}
  var b=document.createElement("button");b.type="button";b.className="si";b.innerHTML="<span class='dot'></span><span class='nm'></span><span class='pg'></span>";var nm=b.querySelector(".nm");nm.textContent=T1(sec.n);if(T2(sec.n)){var sm=document.createElement("small");sm.textContent=T2(sec.n);nm.appendChild(sm)}b.onclick=function(){go(i)};side.appendChild(b);SI.push(b)});paintSide()}
 function paintSide(){var D=0,C=0,N=0;S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
 
@@ -410,7 +414,7 @@ function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paint
 var curSec;
 function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
 function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";
- var h="<span class='pill'>"+sec.g+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
+ var h="<span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span><h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1><p class='dir'>"+sec.d+"</p>";
  if(sec.au)h+="<audio controls preload='none' src='gs11-hk1-revision-01-task"+sec.au+".mp3'></audio>";
  if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
  app.innerHTML=h;var list=document.createElement("div");app.appendChild(list);
