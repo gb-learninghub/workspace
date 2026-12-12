@@ -315,7 +315,8 @@
   /* Desktop: chỉ vùng dữ liệu cuộn; chiều cao = màn hình trừ phần phía trên danh sách và lề dưới của khung */
   function fitList() {
     const l = $('kho-list'), sec = l.closest('section'); if (!sec) return;
-    const below = sec.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom + 24;
+    /* khoảng dưới khung lấy theo padding của section, không đo theo đáy danh sách (danh sách ngắn làm cột lớp bị cắt ngắn) */
+    const cs = getComputedStyle(sec), below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 24;
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   async function boot() {
