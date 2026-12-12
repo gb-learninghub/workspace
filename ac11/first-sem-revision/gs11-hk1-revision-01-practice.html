@@ -57,8 +57,8 @@ audio{width:100%;margin:0 0 14px}
 .khint{margin:8px 0 0;font-size:13px;color:#5b5f68}@media(pointer:coarse){.khint{display:none}}
 .wnav{display:flex;gap:8px;margin:12px 0 0}.wnav .btn-primary{flex:1}.wnav .wa{width:44px;padding:0;font-size:24px;line-height:1}.oneq .q{border-bottom:0;padding-bottom:0;margin-bottom:0}.oneq .srow>.btn,.oneq .trow>.btn{display:none}.oneq~.tools{margin-top:10px}
 @media(min-width:641px){.tools .wnav{margin:0}.tools .wnav .btn-primary{flex:none;min-width:140px}}
-@media(max-width:640px){.tools .wnav{width:100%;margin:0}}
-.tools .wnav+.btn,.tools .btn{flex:none}
+@media(max-width:640px){.tools.hasw{flex-wrap:wrap}.tools.hasw>.btn{flex:1 1 0}.tools .wnav{flex:0 0 100%;margin:0}.tools .wnav .wa{flex:0 0 44px}.tools .wnav .btn-primary{flex:1 1 auto;font-size:15px}}
+@media(min-width:641px){.tools .btn{flex:none}}
 .upop{max-height:calc(100dvh - 32px);overflow:auto}.uo{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;margin:0 0 8px;text-align:left;cursor:pointer;font:inherit}
 .uo b{display:block;font-size:16px}.uo small{display:block;font-size:13px;color:#5b5f68}.uo>span:last-child{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#5b5f68}.uo.on{background:var(--pri);color:#fff;border-color:var(--pri)}.uo.on small,.uo.on>span:last-child{color:#d6d8dd}
 .srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
@@ -495,17 +495,17 @@ function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;K
  host.appendChild(list);
  var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
  if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
- if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(/^Writing/.test(sec.n))oneQ(sec,QE,list);
+ if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(/^(Writing|Verb forms|Word forms)/.test(sec.n))oneQ(sec,QE,list);
  var tools=document.createElement("div");tools.className="tools";
  if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
  else host.appendChild(tools);
  tools.insertBefore(btn(sm()?"Đáp án":"Xem đáp án cả phần","btn-soft",function(){list.querySelectorAll(".q").forEach(function(x){x.classList.add("show")})}),tools.firstChild);
  tools.appendChild(btn(sm()?"Làm lại":"Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
- var wn=app.querySelector(".wnav"),kh=app.querySelector(".khint");if(wn){tools.insertBefore(wn,tools.firstChild);if(kh)tools.parentNode.insertBefore(kh,tools.nextSibling)} /* Writing: ‹ Kiểm tra › cùng hàng với Đáp án, Làm lại */
+ var wn=app.querySelector(".wnav"),kh=app.querySelector(".khint");if(wn){tools.classList.add("hasw");tools.insertBefore(wn,tools.firstChild);if(kh)tools.parentNode.insertBefore(kh,tools.nextSibling)} /* Writing: ‹ Kiểm tra › cùng hàng với Đáp án, Làm lại */
  var r=document.createElement("p");r.className="res";host.appendChild(r);paintRes();
  var nv=document.createElement("div");nv.className="nav";
- nv.appendChild(i>0?btn("Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
- if(i<S.length-1)nv.appendChild(btn("Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
+ nv.appendChild(i>0?btn(sm()?"‹ Phần trước":"Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
+ if(i<S.length-1)nv.appendChild(btn(sm()?"Phần sau ›":"Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
  host.appendChild(nv);
  document.querySelectorAll("audio").forEach(function(a){a.pause()});
  main.scrollTop=0;app.classList.remove("sc");if(!(sec.pre&&sec.rd))app.classList.remove("rdm");var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
