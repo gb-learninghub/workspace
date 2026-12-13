@@ -85,6 +85,7 @@ table.tb{table-layout:fixed}table.tb td{vertical-align:middle;overflow-wrap:brea
 .lst span b{margin-right:8px}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mrow .qi{flex:0 0 auto;min-width:150px;font-weight:600}
+.mrow.multi .qi{display:flex;align-items:center;gap:8px}.mrow.multi .qp{display:inline-flex;align-items:center;gap:4px}.mrow.multi .qp .ick{position:static;transform:none;margin:0}
 .ch{display:flex;gap:6px;flex-wrap:wrap}
 .cb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px}
 .cb.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -278,6 +279,7 @@ input.gap:focus{background:var(--acl);border-bottom:2px solid var(--ac)}
 input.gap.ok{background:var(--ok);border-bottom:2px solid var(--okl)}
 input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
 .cb.sel{background:var(--ac);border-color:var(--ac)}
+.cb.sel.ok,.cb.ok{background:var(--okl);color:#fff;border-color:var(--okl)}.cb.sel.bad,.cb.bad{background:var(--badl);color:#fff;border-color:var(--badl)}
 .t.cur{outline-color:var(--ac)}
 .t.on{border-color:var(--ac);background:var(--acl)}
 .pill{background:var(--ac);border-color:var(--ac)}
@@ -411,6 +413,24 @@ table.tb td{background:#faf8f4}
   /* dòng chỉ có chữ trong sent/match (tiêu đề nhóm hoặc gạch đầu dòng không có câu hỏi): giữ đúng bố cục đề gốc */
   (function () { var st = document.createElement("style"); st.textContent = ".txl{margin:6px 0;line-height:1.5}.txl.hd{font-weight:700;margin-top:12px}.txl.bl{padding-left:26px;position:relative}.txl.bl::before{content:\"\\2022\";position:absolute;left:8px}.tb .pre{white-space:pre-line}"; document.head.appendChild(st); })();
   function txtLine(t, hd) { return h("div", { cls: "txl " + (hd ? "hd" : "bl"), text: t }); }
+  function isMulti(b) { return b.kind === "match" && /Choose (TWO|THREE)/i.test(b.gi || "") && b.items.every(function (it) { return it[0] != null; }); }
+  function multiRow(b) {
+    var qs = b.items.map(function (it) { return it[0]; }), lk = qs.some(lockq), ch = h("div", { cls: "ch" });
+    var picked = qs.map(val).filter(function (x) { return x; });
+    b.list.forEach(function (x) {
+      var L = x[0], i = picked.indexOf(L), q = i > -1 ? qs.filter(function (n) { return val(n) === L; })[0] : null, mk = q ? qMark(q) : "";
+      var c = h("button", { cls: "cb" + (q ? " " + (mk || "sel") : ""), text: L, "aria-label": L + " " + x[1], "aria-pressed": q ? "true" : "false", onclick: function () {
+        if (lk) return;
+        var cur = qs.map(val).filter(function (v) { return v; }), j = cur.indexOf(L);
+        if (j > -1) cur.splice(j, 1); else if (cur.length < qs.length) cur.push(L); else return;
+        cur.sort(); qs.forEach(function (n, k) { state.ans[n] = cur[k] || ""; });
+        paintPage(false); updateTiles(); scheduleSave(); } });
+      if (lk) c.disabled = true; ch.appendChild(c);
+    });
+    var qi = h("div", { cls: "qi" }); qs.forEach(function (n) { qi.appendChild(h("span", { cls: "qp" }, h("span", { cls: "qn", text: String(n) }))); });
+    qi.appendChild(h("span", { text: "Choose " + (qs.length === 3 ? "THREE" : "TWO") }));
+    return h("div", { cls: "mrow multi" }, qi, ch);
+  }
   function buildBlock(b) {
     var el = h("div", { cls: "blk" });
     if (b.kind === "form") {
@@ -430,6 +450,8 @@ table.tb td{background:#faf8f4}
     else if (b.kind === "match") {
       var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
       if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
+      /* Choose TWO/THREE: gộp thành một câu, chọn nhiều chữ (mỗi chữ đúng vẫn chấm và check riêng theo từng số câu) */
+      if (isMulti(b)) { el.appendChild(multiRow(b)); return el; }
       b.items.forEach(function (it) {
         if (it[0] == null) { el.appendChild(txtLine(it[1], it[2])); return; }
         var q = it[0], lk = lockq(q), mk = qMark(q), v = val(q), ch = h("div", { cls: "ch" });
@@ -483,6 +505,7 @@ table.tb td{background:#faf8f4}
     else if (b.kind === "table") b.rows.forEach(function (r) { var c = cp(b); c.rows = [r]; c.qs = r.filter(function (x) { return typeof x !== "string"; }).map(function (x) { return x.q; }); out.push(c); });
     else if (b.kind === "list") b.qs.forEach(function (q) { var c = cp(b); c.qs = [q]; out.push(c); });
     else if (b.kind === "sent") b.items.forEach(function (it) { var c = cp(b); c.items = [it]; c.qs = it.q == null ? [] : [it.q]; out.push(c); });
+    else if (isMulti(b)) out.push(b);
     else if (b.kind === "match") b.items.forEach(function (it, i) { var c = cp(b); c.items = [it]; c.qs = it[0] == null ? [] : [it[0]]; c.cont = i > 0; out.push(c); });
     else out.push(b);
     return out;
@@ -843,7 +866,14 @@ table.tb td{background:#faf8f4}
     if (ic.stu) send(); else icFetch(pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); send(); }).catch(function () { delete icRel[n]; });
   }
   function icFill(n) {
-    if (val(n) !== "" || icAns(n) === "") return false; var a = String(icAns(n)); state.ans[n] = a;
+    if (val(n) !== "" || icAns(n) === "") return false; var a = String(icAns(n));
+    var qn0 = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn0 = x; });
+    var mrow = qn0 && qn0.closest(".mrow.multi");
+    if (mrow) { /* câu gộp: điền chữ đúng chưa có trong các số câu cùng nhóm */
+      var used = [].map.call(mrow.querySelectorAll(".qn"), function (x) { return val(+x.textContent.trim()); }), e = LK["q" + n], all = [].concat(e.a !== undefined ? e.a : e.answer);
+      a = all.filter(function (x) { return used.indexOf(x) < 0; })[0]; if (!a) return false; state.ans[n] = a; paintPage(false); try { updateTiles(); } catch (x) { } return true;
+    }
+    state.ans[n] = a;
     var qn = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn = x; });
     if (qn) {
       var box = qn.closest(".mq,.mrow"), gi = box ? null : qn.parentElement.querySelector("input.gap");
@@ -904,7 +934,9 @@ table.tb td{background:#faf8f4}
         o.classList.remove("ok", "bad"); if (!want) return;
         var t = lnorm((o.querySelector("b") ? o.querySelector("b").textContent : o.textContent).trim().split(/\s\s/)[0]), sel = o.classList.contains("sel"), good = icOk(n, t);
         /* chưa Check: chạm đáp án là tô xanh/đỏ ngay (không lộ đáp án đúng); đã Check: luôn tô đáp án đúng. icOk hiểu đáp án nhiều lựa chọn (Choose TWO) */
-        if (good && (on || sel)) o.classList.add("ok"); else if (sel) o.classList.add("bad");
+        /* câu gộp (Choose TWO): một số câu trong nhóm đã Check thì tô đáp án đúng cho cả nhóm */
+        var onG = on || (box2.classList.contains("multi") && [].some.call(box2.querySelectorAll(".qn"), function (x) { return ic.chk[+x.textContent.trim()]; }));
+        if (good && (onG || sel)) o.classList.add("ok"); else if (sel) o.classList.add("bad");
       });
     });
     icPanels();
