@@ -808,7 +808,7 @@ table.tb td{background:#faf8f4}
     modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
   }
   /* ---------- in-class (teacher) ---------- */
-  var ic = { tab: "stu", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
+  var ic = { on: {}, raw: [], onl: 0, tab: "stu", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
   function icNums(pi) { var r = D.parts[pi].range, o = []; for (var n = r[0]; n <= r[1]; n++) o.push(n); return o; }
   function icAns(n) { var e = LK && LK["q" + n]; if (!e) return ""; var a = e.a !== undefined ? e.a : e.answer; return Array.isArray(a) ? a[0] : a; }
   function icOk(n, given) {
@@ -975,6 +975,8 @@ table.tb td{background:#faf8f4}
   }
   function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.cls === ic.cls; }); }
   function icMap(list) {
+    /* chỉ hiện học viên đang mở Practice (presence) */
+    ic.raw = list || []; list = ic.raw.filter(function (s) { return ic.on[(s.student_name || "") + "|" + (s.class_code || "")]; });
     ic.all = (list || []).map(function (s) {
       var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });
       return { name: s.student_name || "Học sinh", cls: s.class_code || "", has: !!(s.draft || s.lesson_draft || (s.submissions || []).length),
@@ -985,7 +987,7 @@ table.tb td{background:#faf8f4}
     var sv = ""; try { sv = sessionStorage.getItem("gbic_cls") || ""; } catch (e) { }
     if (!ic.cls || ic.cl.indexOf(ic.cls) < 0) { var f = ic.all.filter(function (x) { return x.has; })[0]; ic.cls = ic.cl.indexOf(sv) > -1 ? sv : (f ? f.cls : ic.cl[0]); }
     icFilter();
-    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào được giao bài này."; ic.stu = null; }
+    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào đang mở bài Practice."; ic.stu = null; }
   }
 
 
@@ -1052,6 +1054,7 @@ table.tb td{background:#faf8f4}
   }
   var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
   function icLoad() {
+    if (!ic.onl) { ic.raw = []; icMap([]); icPanels(); return; }
     ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
     icFetch(ic.pw || "0000").then(function (res) { var hadKey = !!LK; if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); icPanels(); if (!hadKey && LK) paintAll(); })
       .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
@@ -1064,8 +1067,7 @@ table.tb td{background:#faf8f4}
   }
   setInterval(icPoll, 2000);
   /* chỉ tải danh sách học viên khi có em đang mở Practice (presence kênh ichl-) */
-  ic.onl = 0;
-  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var n = L.filter(function (m) { return m && m.n; }).length, was = ic.onl; ic.onl = n; if (!was && n) icPoll(); } });
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); var n = Object.keys(o).length, was = ic.onl; ic.on = o; ic.onl = n; if (!was && n) icLoad(); else { icMap(ic.raw); if (Object.keys(ic.chk).length) icPaint(); icPanels(); } } });
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {
