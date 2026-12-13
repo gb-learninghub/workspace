@@ -1685,7 +1685,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   /* chú thích màu: học viên đang bật có tô (bài đọc hoặc khung câu hỏi), đặt ở dải tiêu đề của bài đọc (phần không có bài đọc thì ở khung câu hỏi) */
   /* bấm tên trong chú thích để ẩn/hiện highlight của học viên đó (nhớ trên máy này) */
   /* học viên đang mở Practice (presence trên kênh ichl-): chỉ những người này được tô màu; màu giữ theo thứ tự vào */
-  IC.online = {}; var CSEQ = {}, CN = 0;
+  IC.online = {}; function icAnyOn() { return Object.keys(IC.online).length > 0; } var CSEQ = {}, CN = 0;
   /* Practice bản cũ không báo online: bản nháp của em đó vừa thay đổi (In-class thấy qua teacher_review mỗi 2 giây) thì coi là đang học 15 phút */
   var DSEEN = {}, DACT = {};
   function draftWatch() { IC.rows.forEach(function (s) { var k = sKey(s), j = JSON.stringify(s.draft || null); if (DSEEN[k] !== undefined && DSEEN[k] !== j) DACT[k] = Date.now(); DSEEN[k] = j; }); }
@@ -1708,7 +1708,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var TQQ = {};
   setInterval(function () { if (!window.GBClassHl) return; var R = state.hl["q" + state.p] || []; if (R.length) TQQ[state.p] = GBClassHl.quotes(qWalk(), R); else delete TQQ[state.p]; }, 600);
   if (window.GBClassHl) {
-    GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; }, function () { return []; }, { off: function () { return !!TOFF; }, presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); IC.online = o; stuHlRefresh(); stuLegend(); } });
+    GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; }, function () { return []; }, { off: function () { return !!TOFF; }, presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); var was = icAnyOn(); IC.online = o; if (!was && icAnyOn()) icPoll(); stuHlRefresh(); stuLegend(); } });
     GBClassHl.qKeep("#qs", qWalk, function () { var out = []; IC.rows.filter(isOn).forEach(function (s, i) { var Q = s.draft && s.draft.qq && s.draft.qq[state.p]; if (isLive(s) && !HLOFF[sKey(s)] && Q && Q.length) out.push({ name: s.student_name, Q: Q, color: stuColor(s) }); }); return out; }, false);
     setInterval(stuLegend, 1000);
   }
@@ -1735,7 +1735,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var who = $("#who"); if (who) who.textContent = "Teacher";
     function begin(code) {
       IC.code = code; try { sessionStorage.setItem("ic_code", code); } catch (e) { }
-      icPoll(); setInterval(function () { if (document.visibilityState === "visible") icPoll(); }, 2000);
+      /* chỉ tải danh sách học viên khi có em đang mở Practice (presence) */
+      setInterval(function () { if (document.visibilityState === "visible" && icAnyOn()) icPoll(); }, 2000);
     }
     if (c) { begin(c); try { history.replaceState(null, "", location.pathname); } catch (e) { } return; }
     var inp = h("input", { cls: "gap big", type: "password", autocomplete: "off", placeholder: "Teacher code", "aria-label": "Teacher code" }), msg = h("p", { cls: "err", text: "" });
