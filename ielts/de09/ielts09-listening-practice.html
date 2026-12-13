@@ -287,6 +287,7 @@ table.tb td{background:#faf8f4}
 #pw input.gap.ok{background:var(--ok)!important;border-bottom:2px solid var(--okl)!important}
 #pw input.gap.bad{background:var(--bad)!important;border-bottom:2px solid var(--badl)!important}
 </style>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body>
 <div id="app">
@@ -618,6 +619,8 @@ table.tb td{background:#faf8f4}
       if (msg) msg.textContent = "Checking...";
       rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        /* báo In-class biết em đang mở Practice (presence kênh ichl-), In-class chỉ tải danh sách khi có em online */
+        if (window.GBClassHl && !state.onl) { state.onl = 1; var cls = (j && j.class_code) || ""; GBClassHl.student(D, function () { return cls; }, function () { }, function () { return state.sname ? { n: state.sname, c: cls } : null; }); }
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           $("#who").textContent = state.sname; loadProgress(pg); if (ov) ov.remove(); afterLogin();
           if (qc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } }

@@ -300,6 +300,7 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 #pw .sentr .gw{flex:0 0 auto;width:200px;max-width:100%;vertical-align:middle}#pw .sentr .gw input.gap{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0}
 </style>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body>
 <div id="app">
@@ -1057,11 +1058,14 @@ table.tb td{background:#faf8f4}
   }
   var icBusy = false;
   function icPoll() {
-    if (icBusy || document.hidden || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
+    if (icBusy || document.hidden || !ic.onl || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
     icBusy = true;
     icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 2000);
+  /* chỉ tải danh sách học viên khi có em đang mở Practice (presence kênh ichl-) */
+  ic.onl = 0;
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var n = L.filter(function (m) { return m && m.n; }).length, was = ic.onl; ic.onl = n; if (!was && n) icPoll(); } });
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {
