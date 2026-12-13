@@ -1719,7 +1719,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function icPoll() {
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
-      var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
+      var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = icAnyOn() ? (r.students || []) : []; /* không ai online: chỉ lấy đáp án, không giữ danh sách */ if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
       draftWatch(); renderNotes(); icVerdicts(); stuHlRefresh(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
@@ -1735,6 +1735,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var who = $("#who"); if (who) who.textContent = "Teacher";
     function begin(code) {
       IC.code = code; try { sessionStorage.setItem("ic_code", code); } catch (e) { }
+      icPoll(); /* lần đầu: lấy đáp án (key) cho nút Check */
       /* chỉ tải danh sách học viên khi có em đang mở Practice (presence) */
       setInterval(function () { if (document.visibilityState === "visible" && icAnyOn()) icPoll(); }, 2000);
     }
