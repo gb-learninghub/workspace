@@ -825,6 +825,8 @@ table.tb td{background:#faf8f4}
   function icState(n) {
     var pi = QMAP[n].pi, bad = 0, ok = 0;
     (ic.stu || []).forEach(function (s) { var g = s.ans(pi)["q" + n] || ""; if (g === "") return; if (icOk(n, g)) ok++; else bad++; });
+    /* không có học viên online: tô theo đáp án đang chọn/điền trên trang (đúng xanh, sai đỏ) */
+    if (!ok && !bad) { var g0 = val(n); if (g0 !== "") return icOk(n, g0) ? "ok" : "bad"; return "ok"; }
     return bad ? "bad" : ok ? "ok" : "";
   }
   var icRel = {};
