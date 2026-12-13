@@ -1057,7 +1057,8 @@ table.tb td{background:#faf8f4}
   }
   var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
   function icLoad() {
-    if (!ic.onl) { ic.raw = []; icMap([]); icPanels(); return; }
+    /* không ai online: không tải danh sách, chỉ tải một lần để lấy đáp án (key) cho nút Check */
+    if (!ic.onl && LK) { ic.raw = []; icMap([]); icPanels(); return; }
     ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
     icFetch(ic.pw || "0000").then(function (res) { var hadKey = !!LK; if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); icPanels(); if (!hadKey && LK) paintAll(); })
       .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
