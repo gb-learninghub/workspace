@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đề Cương ôn tập Học kì 01 - Bài số 02 English 10</title>
+<style>
+:root{--ink:#1B1D22;--pri:#16181D;--mut:#5b606b;--line:#E4E6EA;--soft:#F4F5F7;--gold:#b38324;--ok:#2e7d4f;--okb:#e3f3e6;--bad:#b42b2b;--badb:#fbe6e6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;max-width:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font:16px/1.6 Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+button{font:inherit;color:inherit}
+#hd{flex:none;height:60px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+#hd .t{font-weight:700;font-size:16px;line-height:1.25}#hd .t small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+#hd .sp{flex:1}
+#tot,#tot2{font-size:15px;font-weight:600;background:var(--soft);border-radius:9999px;padding:6px 14px;white-space:nowrap}
+.lay{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
+#side{overflow:auto;border-right:1px solid var(--line);padding:12px 12px 24px;background:#fff}
+.gh{font-size:13px;font-weight:700;color:var(--mut);margin:16px 8px 6px}.gh small{display:block;font-weight:400}.gh:first-child{margin-top:4px}
+.si{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;cursor:pointer}
+.si:hover{background:var(--soft)}
+.si.on{background:var(--pri);color:#fff}
+.si .nm{flex:1;min-width:0;font-size:15px;line-height:1.3}.si .nm small{display:block;font-size:13px;color:var(--mut)}.si.on .nm small{color:#d5d7dc}
+h1 small{display:block;font-size:18px;font-weight:600;color:var(--mut);margin-top:2px}
+.si .pg{font-size:13px;color:var(--mut);white-space:nowrap}.si.on .pg{color:#d5d7dc}
+.si .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.si.part .dot{background:#e5c16b}.si.done .dot{background:var(--ok)}
+#main{overflow:auto;min-height:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px 40px}
+.shd{position:sticky;top:0;z-index:5;background:#fff;padding:20px 0 4px;margin-bottom:12px;border-bottom:1px solid var(--line)} /* header phần luôn đứng yên, câu hỏi cuộn bên dưới */
+.shd .dir{margin-bottom:10px}.shd audio{margin-bottom:10px}
+.q{font-size:18px}.q .opt,.q input.t{font-size:18px}.q .n{font-size:14px;min-width:30px;height:30px}
+.q.on .n{background:#1a1a1a;color:#fff;box-shadow:0 0 0 3px #e5c16b}.pass{font-size:18px}
+h1{font-size:24px;margin:0 0 4px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 14px}
+.pill{display:inline-block;font-size:13px;background:var(--soft);border-radius:9999px;padding:3px 12px;margin:0 0 8px;color:var(--mut)}
+audio{width:100%;margin:0 0 14px}
+.pass{background:var(--soft);border-radius:16px;padding:16px 20px;margin:0 0 16px}
+.pass p{margin:0 0 10px;text-align:justify}.pass p:last-child{margin:0}.pass .tt{text-align:center;font-weight:700}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9999px;background:var(--soft);font-size:13px;font-weight:700;margin-right:8px;padding:0 6px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer}
+.opt b{margin-right:6px}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
+.lines{margin:0 0 8px;padding:10px 14px;border-left:3px solid var(--line)}
+.lines div{margin:2px 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.split .pass{position:sticky;top:calc(var(--shd,140px) + 12px);max-height:calc(100dvh - 60px - var(--shd,140px) - 28px);overflow:auto;margin:0}
+.split .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gap{border-radius:6px;padding:0 4px;cursor:pointer}.gap i{font-style:normal;font-weight:700}.gap.ok i{color:var(--ok)}.gap.bad i{color:var(--bad)}.gap.hot{background:#f6e7b8;box-shadow:0 0 0 2px #e5c16b}
+.q.hot{background:#fdf8ea;border-radius:14px;box-shadow:0 0 0 2px #e5c16b;padding-left:12px;padding-right:12px}
+.q b.kwq{font-weight:800}
+.pass b.kw{cursor:pointer;font-weight:800;color:var(--pri);background:#f4f5f7;border-radius:4px;padding:0 2px}
+.ml,.cline,.ub{display:none}
+.wbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.wbar button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.wbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.wbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}.wbar button.cur{box-shadow:0 0 0 3px #e5c16b}
+.khint{margin:8px 0 0;font-size:13px;color:#5b5f68}@media(pointer:coarse){.khint{display:none}}
+.wnav{display:flex;gap:8px;margin:12px 0 0}.wnav .btn-primary{flex:1}.wnav .wa{width:44px;padding:0;font-size:24px;line-height:1}.oneq .q{border-bottom:0;padding-bottom:0;margin-bottom:0}.oneq .srow>.btn,.oneq .trow>.btn{display:none}.oneq~.tools{margin-top:10px}
+@media(min-width:641px){.tools .wnav{margin:0}.tools .wnav .btn-primary{flex:none;min-width:140px}}
+@media(max-width:640px){.tools.hasw{flex-wrap:wrap}.tools.hasw>.btn{flex:1 1 0}.tools .wnav{flex:0 0 100%;margin:0}.tools .wnav .wa{flex:0 0 44px}.tools .wnav .btn-primary{flex:1 1 auto;font-size:15px}}
+@media(min-width:641px){.tools .btn{flex:none}}
+.upop{max-height:calc(100dvh - 32px);overflow:auto}.uo{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;margin:0 0 8px;text-align:left;cursor:pointer;font:inherit}
+.uo b{display:block;font-size:16px}.uo small{display:block;font-size:13px;color:#5b5f68}.uo>span:last-child{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#5b5f68}.uo.on{background:var(--pri);color:#fff;border-color:var(--pri)}.uo.on small,.uo.on>span:last-child{color:#d6d8dd}
+.th{max-width:900px}.th .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 16px}.th h2{font-size:20px;margin:0 0 8px}.th h3{font-size:16px;margin:14px 0 6px}.th ul{margin:0 0 8px;padding-left:20px;font-size:15px}.th p,.th .tip{font-size:15px;margin:6px 0}
+.vt{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px}.vt th,.vt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.vt th{background:#f3f4f6;font-size:14px}
+.exx{margin-top:6px;font-size:15px;color:#1b1d22;font-weight:400}.qdl{display:block;font-size:13px;color:#5b5f68;font-style:italic;margin:2px 0 4px}
+@media(max-width:640px){.vt{display:block;overflow-x:auto}.th .card{padding:14px}}
+.srow{display:flex;align-items:center;gap:12px}.srow .stem{flex:1;min-width:0;margin:0}.srow>.btn{flex:none} /* nút Kiểm tra thẳng hàng bên phải */
+.trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.t{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
+input.t.il{flex:none;width:200px;display:inline-block;margin:2px 4px;min-height:40px;padding:4px 10px}
+input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color:var(--bad);background:var(--badb)}
+.btn{border:0;border-radius:9999px;min-height:44px;padding:8px 18px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:var(--soft)}
+.key{display:none;margin-top:8px;font-size:15px;color:var(--ok)}.q.show .key{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.scr{display:none;background:var(--soft);border-radius:16px;padding:14px 18px;margin:0 0 16px;font-size:15px}.scr.on{display:block}
+.scr p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.nav .btn{white-space:normal;min-width:0;max-width:48%}
+.res{font-size:15px;font-weight:600;margin:16px 0 0}
+@media(max-width:900px){
+ .rdm .qlist{display:none}.rdm .shd{position:static;border-bottom:0}.rdm .shd::after{display:none}.rdm .shd .pass{max-height:none!important;overflow:visible!important;padding-bottom:14px!important}.rdm .shd .pass::after{display:none!important}.rdm .wrap,.rdm{padding-bottom:80px}
+ .qdock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(22,24,29,.06)}
+ .qbox{padding:12px 14px 4px;max-height:42dvh;overflow:auto}.qbox .q{border:0;margin:0;padding:0;background:none;box-shadow:none}.qbox .opts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.qbox .opt{min-height:44px;padding:8px 12px}
+ .qbar{display:flex;gap:8px;overflow-x:auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom));scrollbar-width:none}.qbar button.cur{box-shadow:0 0 0 3px #e5c16b}.qbar::-webkit-scrollbar{display:none}
+ .qbar button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+ .qbar button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.qbar button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+ .rdm .shd{margin-bottom:0;padding-bottom:10px;border-bottom:1px solid var(--line)}.rdm .shd::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(#fff 40%,rgba(255,255,255,0));pointer-events:none}.rdm .shd~div{padding-top:12px}
+ .rdm .shd .pass{max-height:34dvh;overflow:auto;margin:0;padding:12px 14px 22px;font-size:16px;scrollbar-width:none}.rdm .shd .pass::after{content:"";display:block;position:sticky;bottom:-22px;height:30px;margin:-30px -14px -22px;background:linear-gradient(rgba(244,245,247,0),var(--soft) 80%);pointer-events:none}.rdm .shd .pass::-webkit-scrollbar{display:none} /* bỏ thanh cuộn, mờ dần ở mép dưới báo còn chữ */.rdm .cline{display:none!important}.rdm.sc .shd h1{display:none}
+ .split{grid-template-columns:minmax(0,1fr)}.split .pass{position:static;max-height:none}
+ .wrap{padding-top:0!important}.shd{padding-top:12px}
+ #hd{height:auto;padding:8px 12px;flex-wrap:wrap}
+ .lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #side{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .gh{display:none}.si{width:auto;flex:none}.si{display:none!important}.ub.pb{background:var(--pri);color:#fff}.ub{display:inline-flex;align-items:center;flex:none;min-height:44px;border:0;border-radius:9999px;background:var(--soft);padding:8px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}.si .nm{white-space:nowrap}.si .nm small{display:none}
+ .wrap{padding:14px 14px 32px}
+}
+@media(max-width:640px){
+ .wbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}.wbar button{flex:none}
+ .tools{flex-wrap:nowrap;gap:6px}.tools .btn{flex:1 1 0;min-width:0;white-space:normal;padding:6px 8px;font-size:14px;line-height:1.25}
+ .si .ml{display:inline;font-weight:600;white-space:nowrap}.si .nm{display:none}
+ .cline{display:block;margin:0 0 10px;padding:8px 12px;background:#fdf8ea;border:1px solid #e5c16b;border-radius:12px;font-size:15px;line-height:1.45}.cline b{background:#f6e7b8;border-radius:4px;padding:0 3px}
+ .srow{flex-direction:column;align-items:stretch;gap:8px}.srow>.btn{align-self:flex-end}
+ .sc .shd{padding-top:8px}.sc .shd .dir,.sc .shd h1 small{display:none}.sc .shd h1{font-size:16px;margin-bottom:6px}
+.shd .pill{display:none}.shd h1{font-size:20px}.shd h1 small{display:inline;font-size:16px;margin-left:6px}.shd .dir{font-size:14px}.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}input.t.il{width:150px}}
+.ov{position:fixed;inset:0;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box input{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px}
+.ov.chk .box input,.ov.chk .box .row,.ov.chk .box p:not(.err){display:none}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#who{font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:900px){.qbox .opts.lg{grid-template-columns:minmax(0,1fr)!important}}
+</style></head>
+<body>
+<header id="hd"><div class="t">Đề Cương ôn tập Học kì 01 - Bài số 02<small>English 10 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Nộp bài</button></header>
+<div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
+<script>
+(function(){
+var L="ABCD";
+function M(stem,opts,ans,ex){return{t:"mc",stem:stem,opts:opts.split("|"),ans:L.indexOf(ans),ex:ex}}
+function TF(stem,ans,ex){return{t:"mc",stem:stem,opts:["True","False"],ans:ans==="T"?0:1,ex:ex,tf:1}}
+function T(stem,ans,ex,hint){return{t:"tx",stem:stem,ans:ans,ex:ex,hint:hint}}
+function O(stem,ans){return{t:"tx",stem:stem+"<br><i>Gõ thứ tự các chữ cái, ví dụ: a-b-c-d</i>",ans:[ans],ord:1,ex:"Thứ tự đúng: <b>"+ans+"</b>."}}
+function br(a){return a.join("<br>")}
+var MCD="Chọn đáp án đúng A, B, C hoặc D.";
+function MM(s,o,a,ex){return{t:"mc",s:s,o:o.split("|"),a:L.indexOf(a),ex:ex}}
+function TT(s,a,ex,lg){return{t:"tx",s:s,a:a.split(" / "),ex:ex,long:lg?1:0}}
+var S=[
+{u:1,g:"Part 2 · Lexico and Grammar",n:"Multiple choice · Q21–40",d:MCD,start:21,q:[
+MM("More people ____ a green lifestyle because it is good for the environment.","adopt|conclude|compose|create","A","Adopt a green lifestyle = áp dụng lối sống xanh. Conclude = kết luận; compose = sáng tác; create = tạo ra. Dịch: Ngày càng nhiều người áp dụng lối sống xanh vì điều đó tốt cho môi trường."),
+MM("Every month, the volunteer group go to ____ and mountainous areas to help those in need.","empty|remote|crowded|poor","B","Remote areas = các vùng xa xôi, hẻo lánh; remote and mountainous areas là cách kết hợp tự nhiên. Dịch: Mỗi tháng nhóm tình nguyện đến các vùng xa xôi, miền núi để giúp người khó khăn."),
+MM("I am ____ in community development activities.","interested|interesting|exciting|excited","A","Be interested in + danh từ/V-ing = quan tâm, hứng thú với. Interested nói cảm xúc của người; interesting/ exciting nói tính chất gây hứng thú. Dịch: Tôi quan tâm đến các hoạt động phát triển cộng đồng."),
+MM("Most of my friends enjoy ____ football on television.","watch|to watch|watching|watched","C","Enjoy + V-ing → enjoy watching. Cấu trúc này cần nhớ cùng avoid, mind, finish, practise + V-ing. Dịch: Hầu hết bạn của tôi thích xem bóng đá trên TV."),
+MM("Thomas ____ for Google since 2014.","has worked|is working|was working|worked","A","Since 2014 là dấu hiệu của thì hiện tại hoàn thành: S + has/have + V3. Chủ ngữ Thomas là ngôi thứ ba số ít nên dùng has worked. Dịch: Thomas đã làm việc cho Google từ năm 2014."),
+MM("We lost the keys while we ____ in the garden.","was playing|were playing|are playing|played","B","Hành động đang diễn ra trong quá khứ dùng quá khứ tiếp diễn: while + S + was/were + V-ing. “We” đi với were → were playing. Hành động “lost the keys” xen vào dùng quá khứ đơn."),
+MM("Would you like to go to the cinema ____ watch at home?","so|for|but|or","D","Or nối hai sự lựa chọn: go to the cinema or watch at home. Dịch: Bạn muốn ra rạp hay xem ở nhà?"),
+MM("Judges travel all round America ____ search of the best singers and bring them to Hollywood.","in|on|for|at","A","In search of = để tìm kiếm (một cụm giới từ cố định). Dịch: Các giám khảo đi khắp nước Mỹ để tìm những ca sĩ giỏi nhất."),
+MM("The teacher asked all her students ____ the music performance.","to attend|attend|attending|attended","A","Ask somebody to do something = yêu cầu ai làm việc gì → asked ... to attend. Dịch: Giáo viên yêu cầu mọi học sinh tham dự buổi biểu diễn âm nhạc."),
+MM("The laptop is not working because you haven’t ____ it yet.","put|charged|pressed|changed","B","Charge a laptop = sạc máy tính xách tay. Have not + V3 → haven’t charged. Dịch: Máy tính không hoạt động vì bạn vẫn chưa sạc."),
+MM("My mother ____ the responsibility for running the household.","bears|makes|runs|does","A","Bear the responsibility for + N/V-ing = gánh vác trách nhiệm đối với việc gì. “My mother bears the responsibility for running the household” = Mẹ tôi gánh vác trách nhiệm quán xuyến gia đình."),
+MM("Our club needs more ____ to clean up the park at the weekend.","spectators|electrician|assistants|volunteers","D","Volunteers = tình nguyện viên; là người tham gia dọn công viên. Spectators = khán giả; electrician = thợ điện; assistants = trợ lý."),
+MM("If you can do something to help others, you will find your life ____.","interested|helpless|meaningless|meaningful","D","Meaningful = có ý nghĩa; find + O + adjective = thấy điều gì như thế nào. Dịch: Khi giúp đỡ người khác, bạn sẽ thấy cuộc sống của mình ý nghĩa hơn."),
+MM("Cutting down ____ energy use is the best way to help reduce global warming.","of|about|on|to","C","Cut down on + danh từ = cắt giảm (tiêu thụ/sử dụng) → cut down on energy use. Dịch: Giảm sử dụng năng lượng là cách tốt nhất giúp hạn chế nóng lên toàn cầu."),
+MM("I’m not feeling well. In fact, I think I ____.","am being sick|won’t be sick|am going to be sick|will being sick","C","“I’m not feeling well” là dấu hiệu hiện tại cho thấy điều gì đó sắp xảy ra, nên dùng be going to + V: “I think I am going to be sick” (Tôi nghĩ mình sắp bị nôn/ốm). Chủ ngữ I đi với am, không phải are."),
+MM("My classmates decided ____ the music contest at the end of this year.","to attend|attends|attend|attending","A","Decide + to V = quyết định làm gì → decided to attend. Dịch: Các bạn cùng lớp quyết định tham dự cuộc thi âm nhạc vào cuối năm."),
+MM("They ask the children in their family to ____ the housework every day.","make|prepare|take|do","D","Do the housework = làm việc nhà (collocation). Không dùng make the housework."),
+MM("It is ____ that all students in class 10A4 choose to do a project on ‘Helping the needy’.","surprised|surprise|surprising|surprisingly","C","It is surprising that... = thật đáng ngạc nhiên khi ...; surprising mô tả sự việc. Surprised dùng cho cảm xúc của người. Dịch: Thật bất ngờ khi tất cả học sinh 10A4 chọn dự án giúp người khó khăn."),
+MM("I was revising for my civics class when my dad ____ me about the volunteer job.","tell|has told|told|was telling","C","“Was revising ... when ...” dùng quá khứ tiếp diễn cho hành động nền và quá khứ đơn cho hành động xảy đến → told."),
+MM("A ____ is the member of a family who earns the money that the family need to live.","homemaker|home-builder|bread-maker|breadwinner","D","Breadwinner = người trụ cột kiếm tiền nuôi gia đình; homemaker = người chăm lo nhà cửa. Từ cần điền đúng định nghĩa là breadwinner.")]},
+{u:2,g:"Part 3 · Sentences arrangement",n:"Sentences arrangement · Q41–48",d:"Chọn A, B, C hoặc D là cách sắp xếp đúng thành lá thư hoặc đoạn văn.",start:41,q:[
+MM(["a. The festival took place on Nguyen Hue and Le Loi streets from Dec 22 up to Christmas Eve.", "b. Last night, I and my brother went to HOZO Super Fest to enjoy performances by famous bands and singers.", "c. We all felt excited that we made new friends and saw our idols perform live.", "d. The last show by The Moffatts ended late at night, but no one seemed to stop dancing on the streets.", "e. It was the biggest musical event in Viet Nam in 2023."],"b – e – a – c – d|a – b – c – d – e|c – d – e – a – b|d – e – a – c – b","A","Mở bằng b (tối qua hai anh em đi lễ hội), sau đó e (giới thiệu quy mô), a (địa điểm và thời gian), c (cảm xúc), d (đêm diễn kết thúc). Trật tự b–e–a–c–d."),
+MM(["a. I am interested in helping parentless children and ready to have their hair cut.", "b. My name is Van and I have been a barber for 15 years.", "c. To whom it may concern,", "d. I am looking forward to hearing from you and joining you on the trip.", "e. I have been informed about your voluntary trip to an orphanage in Quang Binh on Dec 26, 2023."],"c – b – d – e – a|d – b – c – a – e|a – c – b – c – d|c – b – e – a – d","D","Đây là thư đăng ký tình nguyện: c lời chào → b giới thiệu người viết và nghề → e thông tin chuyến đi → a mong muốn giúp đỡ → d lời kết. Trật tự c–b–e–a–d."),
+MM(["a. She was angry then, but now we are close friends.", "b. When I was 9, I used to fall in love with a girl in my class.", "c. I hoped she would like it. However, I didn’t know that she was allergic to pollen.", "d. One day, I bought a bunch of flowers to give her.", "e. She coughed terribly when she smelt the flowers."],"a – e – b – d – c|c – d – b – e – a|b – d – c – e – a|a – e – c – d – b","C","Kể chuyện theo thời gian: b (thích bạn cùng lớp) → d (tặng hoa) → c (không biết bạn dị ứng phấn hoa) → e (bạn ho dữ dội) → a (tình bạn về sau)."),
+MM(["a. In the afternoon, we are going to try cooking rice in bamboo tubes.", "b. Dear Jimmy; We are going to have the annual Spring Fair this Sunday. Can you join us?", "c. PS: We have arranged everything, so you don’t have to bring anything.", "d. All the students are going to enjoy an enormous concert in the morning.", "e. Late at night, making Banh Chung must be the key activity for a foreigner like you."],"b – c – d – e – a|b – d – a – e – c|a – e – d – c – b|c – e – a – d – b","B","Một thư mời: b lời chào và lời mời → d hoạt động buổi sáng → a hoạt động buổi chiều → e hoạt động đêm → c tái bút. Trật tự b–d–a–e–c."),
+MM(["a. Finally, doing exercise daily helps in producing cells in the hippocampus, which helps you to learn and control memory.", "b. In addition, it helps in developing your muscles. It also helps in improving the oxygen level and blood flow of the body.", "c. First of all, it helps in maintaining your weight.", "d. Exercise has a lot of benefits in today’s world.", "e. Moreover, it helps you reduce weight if you are overweight."],"b – e – d – a – c|d – e – c – b – a|d – a – b – e – c|d – c – e – b – a","D","Đoạn nghị luận lợi ích vận động: d câu chủ đề → c lợi ích thứ nhất → e ý bổ sung → b “In addition” → a “Finally”. Trật tự d–c–e–b–a."),
+MM(["a. First, what are the university entry requirements for international students in the UK?", "b. Regards,", "c. Dear Kevin, I hope you well! I am writing to ask you for some information and advice on higher education in your country.", "d. What’s more, what types of accommodation are available for international students?", "e. Do I have to take any university entrance examinations if I have a certificate of secondary school graduation and a transcript of marks for all subjects.", "f. I wish you and your family the best"],"c – e – a – d – f – b|c – a – e – f – d – b|c – a – e – d – f – b|c – a – b – f – d – e","C","Thư hỏi thông tin: c lời mở → a “First” → e hỏi thêm điều kiện thi tuyển → d “What’s more” hỏi nơi ở → f chúc → b ký thư. Trật tự c–a–e–d–f–b."),
+MM(["a. I went with my friend, Mr. Trung, as he loves Xuan Nam, a famous comedian.", "b. Thanks for your email you sent 5 days ago and sorry I didn’t reply sooner.", "c. Last Sunday, I enjoyed a live improvised comedy program called “Thank God you are here.”", "d. Binh Minsk, a famous singer, won the show when she had an impressive performance with Giang Thanh, the host of Room 2.", "e. The contestants were Binh Minsk, Manh Quy and Phuc Quang."],"b – c – a – d – e|b – c – a – e – d|c – b – a – d – e|c – b – a – e – d","B","Thư hồi đáp: b cảm ơn và xin lỗi hồi âm trễ → c giới thiệu show → a người cùng xem → e giới thiệu thí sinh → d kết quả người chiến thắng. Trật tự b–c–a–e–d."),
+MM(["a. More than 300 students attended the fair and enjoyed Vietnamese dishes, songs and games.", "b. In my view, the day was a great success. All the attendees felt happy.", "c. There were 30 stalls where various activities were offered.", "d. Yesterday, our school organised the Spring Fair in the playground.", "e. However, it would be better if we could make Banh Chung during the night."],"d – a – c – b – e|d – b – a – c – e|b – d – a – e – c|b – c – d – e – a","A","Bài tường thuật: d sự kiện diễn ra hôm qua → a số người tham gia → c số gian hàng → b đánh giá kết quả → e góp ý (“However”). Trật tự d–a–c–b–e.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 1 · Q49–51",d:"Đọc thông báo, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:49,pre:"<p class='tt'>ANNOUNCEMENT OF THE TEAM BUILDING EVENT</p><p>The school Young Pioneer Manager would like to announce</p><p>✦  All pioneers are (1) ____ present by 5:30 on Dec 29.</p><p>✦  No mobile devices. Just put on the organization’s (2) ____.</p><p>✦  (3) ____ parents have any questions, please contact the Manager at 0989588837 for further information.</p>",q:[
+MM("Question 1","had to be|must be|required to be|going to","C","Cụm bị động “be required to + V” = được yêu cầu phải... “All pioneers are required to be present” (tất cả đội viên phải có mặt)."),
+MM("Question 2","participant|uniform|member|event","B","Put on the organisation’s uniform = mặc đồng phục của tổ chức. Uniform là danh từ chỉ trang phục."),
+MM("Question 3","Had|Do|If|Were","C","If + mệnh đề hiện tại đơn, ... = nếu... “If parents have any questions, please contact ...”.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 2 · Q52–54",d:"Đọc e-mail, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:52,pre:"<p>To: Customer Service Department<br>From: Kenneth Venkman<br>Subject: Incorrect billing statement<br>Date: July 20</p><p>I am contacting you once (1) ____ after receiving no reply to my prior e-mail regarding the problem with my gas bill for the month of June. After receiving my bill for last month, I queried the charge that was included for unpaid gas in May. When I called your department about the issue, I (2) ____ that the incorrect charges would be removed and that a new bill would be sent to me by e-mail.</p><p>However, the new bill still includes these erroneous charges, which I have no intention of paying. Therefore, I have attached an image of a (3) ____ confirming that I paid my bill for the month of May in full on June 12. I will send the requested payment at my earliest convenience.</p><p>Sincerely,<br>Kenneth Venkman</p>",q:[
+MM("Question 1","after|much|before|again","D","Once again = một lần nữa. Câu hoàn chỉnh: “I am contacting you once again after receiving no reply to my prior e-mail ...” (Tôi liên hệ lại một lần nữa sau khi không nhận được phản hồi cho e-mail trước)."),
+MM("Question 2","will be informed|was informed|had been informed|would have informed","B","“When I called your department..., I was informed that ...” = khi tôi gọi, tôi được thông báo. Quá khứ đơn bị động: was/were + V3."),
+MM("Question 3","receipt|bill|charge|statement","A","Receipt = biên lai thanh toán. Cụm “a receipt confirming that I paid my bill ...” nghĩa là biên lai xác nhận tôi đã thanh toán hóa đơn.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 3 · Q55–57",d:"Đọc thông báo, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:55,pre:"<p class='tt'>ANNOUNCEMENT OF SCHOOL TRIP</p><p>We are excited to announce an upcoming educational excursion that promises to be both enriching and memorable! Our school trip (1) ____ to provide students with valuable learning opportunities outside the classroom, fostering personal growth and creating lasting memories.</p><p>Trip Highlights:</p><p>1. Educational Excursions: Explore Son Doong Cave and its cultural, historical and natural attractions through guided tours and interactive activities.</p><p>2. Hands-On Learning: Engage (2) ____ experiential learning opportunities that complement classroom studies, enhancing understanding and retention of academic concepts.</p><p>3. Team Building Activities: Participate in team-building exercises and challenges that promote collaboration, leadership, and communication skills.</p><p>4. Cultural Immersion: Immerse yourself in the local culture, customs, and traditions of local people, gaining valuable insights into global perspectives.</p><p>We encourage all students (3) ____ advantage of this valuable learning opportunity and look forward to embarking on this exciting adventure together!</p>",q:[
+MM("Question 1","was designed|designing|is designed|designed","C","“Our school trip is designed to provide...” = chuyến tham quan được thiết kế nhằm cung cấp... Thì hiện tại đơn bị động: is + V3."),
+MM("Question 2","for|at|in|on","C","Engage in = tham gia vào hoạt động nào đó. “Engage in experiential learning opportunities”."),
+MM("Question 3","to fill|to have|to take|to make","C","Take advantage of = tận dụng cơ hội. Encourage somebody to V → “encourage all students to take advantage of...”.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 4 · Q58–60",d:"Đọc thông báo, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:58,pre:"<p class='tt'>VOLUNTEERS NEEDED</p><p>Our Heart to Heart Charitable Organisation needs (1) ____ and hard-working volunteers (2) ____ at our head office.</p><p>The job will involve welcoming guests and visitors to the office, and (3) ____ and sorting donations.</p>",q:[
+MM("Question 1","relied|relying|reliant|reliable","D","Reliable (tính từ) = đáng tin cậy, phù hợp đi với hard-working (chăm chỉ) để bổ nghĩa cho volunteers."),
+MM("Question 2","work|worked|to work|working","C","Need somebody to V = cần ai đó làm việc gì → needs reliable ... volunteers to work at our head office."),
+MM("Question 3","providing|offering|receiving|giving","C","Involve + V-ing; parallel: welcoming ... and receiving and sorting donations. “Receiving donations” = tiếp nhận đồ quyên góp.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 5 · Q61–65",d:"Đọc bài, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:61,pre:"<p>According to psychologists, most people do not realize the (1) ____ that come to a family when husbands and children shares the housework. Children (2) ____ share the housework with their mums and dads do better at school, become more sociable, and have better relationship with their teacher and friends. They learn good skills, are more (3) ____, and tend to be overall good people. When men share the housework, they tend to have better relationship with their wives. Women often feel happy when they see their husband doing housework (4) ____ it says, “He cares about me and he doesn’t want to put all the housework on me”. Women whose husbands do not contribute to the household chores are more vulnerable to illness and tend to think (5) ____ divorce.</p>",q:[
+MM("Question 1","problems|disadvantages|benefits|differences","C","Toàn đoạn nói lợi ích chia sẻ việc nhà → benefits (những lợi ích), không phải problems/disadvantages."),
+MM("Question 2","which|whom|who|whose","C","Children là người và làm chủ ngữ cho “share” trong mệnh đề quan hệ → who. “Children who share...” = trẻ em biết chia sẻ việc nhà..."),
+MM("Question 3","responsible|irresponsible|responsibility|responsibly","A","“Are more + adjective” → responsible (có trách nhiệm). Responsibility là danh từ; responsibly là trạng từ."),
+MM("Question 4","but|for|because|although","C","Because nêu nguyên nhân phụ nữ vui khi thấy chồng làm việc nhà: điều đó cho thấy chồng quan tâm và chia sẻ."),
+MM("Question 5","for|into|with|about","D","Think about + danh từ/V-ing = nghĩ về vấn đề gì; “think about divorce” = nghĩ đến ly hôn.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 6 · Q66–70",d:"Đọc bài, chọn đáp án đúng cho mỗi chỗ trống.",rd:1,cl:1,start:66,pre:"<p class='tt'>GREEN LIVING</p><p>The most obvious advantage of living green is that it helps reduce environmental (1) ____. This is done by practising the 3Rs. The first R means choosing products very carefully to reduce waste as much as possible. Reusing involves the repeated use of items. The third R is about separating materials (2) ____ can be recycled and later used for a new purpose.</p><p>There are also economic benefits of (3) ____ a greener lifestyle. Reducing the use of energy and water can help save money (4) ____ household bills. Reusing products and materials is another way to make savings. It helps save on production costs since creating new products wastes materials and is expensive. (5) ____, recycled products last longer than new ones, making them a better and more eco-friendly option.</p>",q:[
+MM("Question 1","pollution|pollute|polluted|pollutant","A","Environmental pollution = ô nhiễm môi trường. Sau environmental (tính từ) cần danh từ pollution."),
+MM("Question 2","whom|who|where|which","D","Materials (vật) làm tiền tố cho mệnh đề quan hệ xác định → which can be recycled."),
+MM("Question 3","sustaining|adapting|adopting|protecting","C","Adopt a greener lifestyle = thực hiện/áp dụng lối sống xanh hơn. Sau of dùng V-ing → adopting."),
+MM("Question 4","with|about|from|on","D","Save money on bills = tiết kiệm tiền chi trả hóa đơn. Đây là cụm giới từ “save ... on”."),
+MM("Question 5","Furthermore|Nevertheless|Therefore|However","A","Furthermore = hơn nữa, thêm một lợi ích cùng chiều. Các câu trước nói tái sử dụng tiết kiệm chi phí; câu sau bổ sung độ bền sản phẩm tái chế.")]},
+{u:3,g:"Part 4 · Reading",n:"Cloze test 7 · Q71–76",d:"Chọn câu hoặc cụm từ đúng điền vào chỗ trống.",rd:1,cl:1,start:71,pre:"<p>Many children have music classes when they attend school. (1) ____. Research has shown that it can improve children’s performance in certain subjects.</p><p>Some studies have shown that music training can help you understand your own language better. It could also help you with learning a second one. Moreover, young people (2) ____ also seem to get higher scores in other subjects like maths. So it could be that (3) ____.</p><p>Music also helps you think of new ideas, (4) ____. If you are learning the guitar, for example, it can be really exciting (5) ____. One of the biggest benefits, of course, is that listening to music can reduce (6) ____. And composing music can make you feel the same way. Maybe your musical knowledge will even open up a great career path for you in the future!</p>",q:[
+MM("Question 1","And it is thought that music can help them learn other subjects better|And which makes them learn other subjects better|Making them learn other subjects better easily|And it thought that music can help them learn other subjects better","A","Cần một câu hoàn chỉnh bổ sung ý: “And it is thought that music can help them learn other subjects better.” Dạng bị động it is thought that ... (người ta cho rằng...)."),
+MM("Question 2","who have studied music|studied music|which studied music|who were studying music","A","Who have studied music là mệnh đề quan hệ xác định, bổ nghĩa cho young people, diễn tả những người trẻ đã học nhạc. Động từ have phù hợp danh từ số nhiều people."),
+MM("Question 3","these school subjects connecting in some way|these school subjects are connected in some way|students are connected in some way|it makes it easier to connect in some way","B","Sau “it could be that” cần mệnh đề đủ chủ ngữ + động từ: “these school subjects are connected in some way” (các môn học có liên hệ)."),
+MM("Question 4","believing more in yourself|and believe more in yourself|so believe more in yourself|but believe more in yourself","B","“Music also helps you think of new ideas, and believe more in yourself.” → hai động từ nguyên mẫu think/believe song song sau helps you."),
+MM("Question 5","to start composed your own pieces of music|when having able to start composing your own pieces of music|when you are able to start composing your own pieces of music|when you started composing your own pieces of music","C","“It can be really exciting when you are able to start composing ...” = rất thú vị khi bạn có thể bắt đầu tự sáng tác. Câu cần mệnh đề when + S + V."),
+MM("Question 6","their stress|her stress|this stress|your stress","D","Đoạn đang hướng trực tiếp đến you/your → “reduce your stress” (giảm căng thẳng của bạn).")]},
+{u:3,g:"Part 4 · Reading",n:"Passage 1 · Q77–84",d:"Đọc bài, chọn đáp án đúng.",rd:1,start:77,pre:"<p class='tt'>THE BENEFITS OF FLYING CARS</p><p>Flying cars, once considered science fiction, are now becoming a potential solution for modern transportation problems. Thanks to advances in aviation and battery technology, companies in countries like the U.S. and Japan are testing flying car prototypes. These vehicles, which can travel both on roads and in the air, may reduce traffic jams in crowded cities and shorten long-distance travel times.</p><p>One major benefit of flying cars is faster travel. In large cities, people often spend hours stuck in traffic. Flying cars can avoid roads entirely, helping commuters save valuable time. For example, a 2-hour car journey could be reduced to just 20 minutes by air. In addition, flying cars may support emergency services. Ambulances or fire trucks that fly could reach disaster areas much faster.</p><p>Another advantage involves the environment. Many flying cars are electric and produce zero emissions. This means they can help reduce air pollution and dependence on fossil fuels. Flying over cities also reduces road congestion, which lowers noise and carbon emissions. If used widely, flying cars could play a role in creating greener and quieter cities.</p><p>However, there are still challenges. Flying cars are expensive to produce, and air traffic laws are still developing. Safety and training are also concerns. But with continued innovation and regulation, these vehicles could become part of everyday life.</p>",q:[
+MM("Which of the following is NOT mentioned as a benefit of flying cars?","Faster travel|Lower emissions|Emergency services|Cheaper fuel","D","Bài nêu faster travel, lower emissions, emergency services, nhưng không nêu cheaper fuel (nhiên liệu rẻ hơn)."),
+MM("The word “reduce” in paragraph 1 is CLOSEST in meaning to:","increase|lower|replace|block","B","Reduce = làm giảm → lower; increase = tăng, replace = thay thế, block = ngăn chặn."),
+MM("The word “which” in paragraph 1 refers to:","crowded cities|battery technology|vehicles|countries","C","Trong câu “These vehicles, which can travel both on roads and in the air ...”, đại từ quan hệ which thay cho these vehicles (những phương tiện này). Chọn C."),
+MM("The word “zero” in paragraph 3 can be replaced by:","low|equal|no|safe","C","Zero emissions = không có khí thải, zero ≈ no. Không phải “low” (thấp nhưng vẫn có)."),
+MM("Which of the following best paraphrases the sentence “Flying cars can avoid roads entirely, helping commuters save valuable time.”","Flying cars can bypass roads and help commuters save time.|Roads are safer thanks to flying car traffic.|Flying cars will replace all road systems.|People can save energy by walking instead of driving.","A","Câu gốc: “Flying cars can avoid roads entirely, helping commuters save valuable time.” Nghĩa là ô tô bay có thể tránh đường bộ, qua đó giúp người đi lại tiết kiệm thời gian. Phương án A “Flying cars can bypass roads and help commuters save time” diễn đạt tương đương, giữ nguyên ý."),
+MM("Which of the following is TRUE according to the passage?","Flying cars are already used in everyday life.|All flying cars use gasoline to operate.|Flying cars may help reduce noise pollution.|Flying cars are cheaper than traditional cars.","C","Đoạn 3 viết “lowers noise and carbon emissions” → có thể giảm ô nhiễm tiếng ồn. Những phương án khác trái với đoạn văn."),
+MM("In which paragraph does the writer explain how electric flying cars may reduce air pollution?","Paragraph 1|Paragraph 2|Paragraph 3|Paragraph 4","C","Đoạn 3 trình bày ô tô bay chạy điện không thải khí trực tiếp và góp phần giảm ô nhiễm không khí; phần này giải thích rõ tác động môi trường của xe bay chạy điện. Đáp án C (Paragraph 3)."),
+MM("In which paragraph does the writer discuss modern technology used in flying cars?","Paragraph 1|Paragraph 2|Paragraph 3|Paragraph 4","A","Đoạn 1 nói về tiến bộ trong công nghệ hàng không và pin (“advances in aviation and battery technology”) → Paragraph 1.")]},
+{u:3,g:"Part 4 · Reading",n:"Passage 2 · Q85–92",d:"Đọc bài, chọn đáp án đúng.",rd:1,start:85,pre:"<p class='tt'>FOR A BETTER SOCIETY IN VIETNAM</p><p>Vietnam is a country with a rich culture and a fast-growing economy. However, like many countries, it faces challenges such as pollution, traffic congestion, and social inequality. These issues affect daily life and the well-being of many people. Finding solutions to improve society is important for Vietnam’s future.</p><p>One key factor for a better society is education. Schools in Vietnam have been working hard to improve the quality of teaching and learning. New programs encourage students to think creatively and solve problems. Education not only helps young people get good jobs but also helps them understand the importance of protecting the environment and respecting others.</p><p>Community involvement is another important part of making Vietnam better. Many local groups organize activities like cleaning streets, planting trees, and helping poor families. These activities bring people together and create a sense of belonging. When everyone works together, small efforts can make big changes.</p><p>Finally, technology plays a role in improving society. Many apps and websites now help people report problems such as broken streetlights or illegal dumping. This makes it easier for the government to respond quickly. Also, social media connects people across the country, spreading awareness about social and environmental issues. By combining education, community action, and technology, Vietnam can become a healthier and happier place for all.</p>",q:[
+MM("Which of the following is NOT mentioned as a problem in Vietnam?","Pollution|Traffic congestion|Unemployment|Social inequality","C","Đoạn đầu kể pollution, traffic congestion, social inequality. Unemployment (thất nghiệp) không nằm trong danh sách."),
+MM("The word “well-being” in paragraph 1 means","health and happiness|wealth and power|education and work|culture and tradition","A","Well-being = tình trạng khỏe mạnh và hạnh phúc → health and happiness."),
+MM("The word “these” in paragraph 1 refers to","challenges|people|culture|economy","A","These issues chỉ “challenges such as pollution, traffic congestion, and social inequality” → challenges."),
+MM("The word “encourage” in paragraph 2 could be best replaced by","force|support|stop|punish","B","Encourage = khuyến khích, thúc đẩy/hỗ trợ → support. Trái nghĩa: force (ép buộc), stop (dừng), punish (trừng phạt)."),
+MM("Which of the following best paraphrases the underlined sentence in paragraph 2?","Education helps people find work and care for society.|Education is only useful for finding jobs.|Education ignores environmental issues.|Education makes people selfish.","A","Câu gạch chân nói giáo dục vừa giúp tìm việc tốt vừa giúp hiểu tầm quan trọng của môi trường và tôn trọng người khác → A bao quát cả việc làm lẫn trách nhiệm xã hội."),
+MM("Which of the following is TRUE according to the passage?","Local groups only help poor families.|Technology has no effect on society.|People in Vietnam use technology to report community problems.|Education is not important for social improvement.","C","Đoạn 4 nêu apps/websites giúp người dân báo đèn đường hỏng hoặc đổ rác trái phép → C đúng."),
+MM("In which paragraph does the writer mention how community activities help society?","Paragraph 1|Paragraph 2|Paragraph 3|Paragraph 4","C","Đoạn 3 nói các nhóm địa phương dọn phố, trồng cây, giúp người nghèo; hoạt động gắn kết cộng đồng."),
+MM("In which paragraph does the writer describe modern tools to improve Vietnam’s society?","Paragraph 1|Paragraph 2|Paragraph 3|Paragraph 4","D","Đoạn 4 giới thiệu apps, websites và social media làm công cụ cải thiện xã hội.")]},
+{u:4,g:"Part 5 · Writing",n:"Rewrite · Q93–103",d:"Hoàn thành câu thứ hai sao cho nghĩa không đổi. Chỉ gõ phần sau chữ cho sẵn.",start:93,q:[
+TT("My friends had studied hard for the exam. They passed it with flying colors. (conjunction)<br>→ My friends ____","had studied hard for the exam, so they passed it with flying colors / had studied hard for the exam, so they passed it with flying colours","Câu hoàn chỉnh: <b>My friends had studied hard for the exam, so they passed it with flying colours.</b><br>Dùng liên từ chỉ kết quả so (vì vậy) để nối hai mệnh đề. “Pass with flying colours” = thi đỗ/đạt kết quả rất cao; “colours” theo Anh–Anh, “colors” theo Anh–Mỹ. Có thể dùng because với cách đảo mệnh đề phù hợp.",1),
+TT("Schools don’t let students use smartphones in class.<br>→ Students are not ____","allowed to use smartphones in class / permitted to use smartphones in class","Câu hoàn chỉnh: <b>Students are not allowed to use smartphones in class.</b><br>Let somebody do something = cho phép ai làm gì. Chuyển sang bị động phủ định dùng be not allowed to + V: không được phép làm việc gì.",1),
+TT("The last time I saw Rose was three years ago.<br>→ I have ____","not seen Rose for three years / not seen Rose for 3 years","Câu hoàn chỉnh: <b>I have not seen Rose for three years.</b><br>The last time + quá khứ đơn ... was + thời gian + ago ↔ S + have/has not + V3 + for + khoảng thời gian.",1),
+TT("During their argument about task division, Peter came.<br>→ While they ____","were arguing about task division, Peter came / were arguing about the task division, Peter came","Câu hoàn chỉnh: <b>While they were arguing about task division, Peter came.</b><br>During + danh từ (during their argument) ↔ while + S + was/were + V-ing. Peter came là hành động xen vào ở quá khứ đơn.",1),
+TT("Is it all right if I come to the club with you tonight?<br>→ Would you mind ____","if I came to the club with you tonight / my coming to the club with you tonight","Câu hoàn chỉnh: <b>Would you mind if I came to the club with you tonight?</b><br>Would you mind if + S + V2 (quá khứ đơn dùng để nói lời xin phép lịch sự). Dạng quá khứ ở đây chỉ để xin phép lịch sự, không nói về quá khứ. Cũng có thể nói “Would you mind my coming ...?” nhưng mẫu if rõ ràng hơn.",1),
+TT("Jane tries not to watch Tommy race in competitions because she gets nervous.<br>→ Jane avoids ____","watching Tommy race in competitions because she gets nervous / watching Tommy racing in competitions because she gets nervous","Câu hoàn chỉnh: <b>Jane avoids watching Tommy race in competitions because she gets nervous.</b><br>Try not to watch ≈ avoid watching; sau avoid phải dùng V-ing. “Watch somebody do something” → watching Tommy race.",1),
+TT("It was so embarrassing – my face was completely red!<br>→ I was so ____","embarrassed that my face was completely red","Câu hoàn chỉnh: <b>I was so embarrassed that my face was completely red!</b><br>Embarrassing mô tả tình huống gây ngượng; embarrassed mô tả cảm xúc của người. So + adjective + that + clause.",1),
+TT("She was telling me about her party when she started to laugh loudly.<br>→ She started ____","to laugh loudly while she was telling me about her party / laughing loudly while she was telling me about her party / to laugh loudly when she was telling me about her party / laughing loudly when she was telling me about her party","Câu hoàn chỉnh: <b>She started to laugh loudly while she was telling me about her party.</b><br>Đảo vị trí hai mệnh đề; hành động đang diễn ra dùng past continuous (was telling), hành động bắt đầu xen vào dùng past simple (started). Có thể dùng “started laughing”.",1),
+TT("Ms. Hoa started teaching English in 2000.<br>→ Ms. Hoa has ____","taught English since 2000 / been teaching English since 2000","Câu hoàn chỉnh: <b>Ms. Hoa has taught English since 2000.</b><br>Started teaching in 2000 ↔ has taught/has been teaching ... since 2000 (hiểu là việc dạy còn tiếp diễn tới nay).",1),
+TT("This is the first time I have spoken in front of so many people.<br>→ I have never ____","spoken in front of so many people before","Câu hoàn chỉnh: <b>I have never spoken in front of so many people before.</b><br>This is the first time + S + have/has + V3 ↔ S + have/has never + V3 + before. Câu gốc nghĩa là đây là lần đầu tôi nói trước đông người như vậy; câu viết lại “I have never spoken ... before” giữ nguyên thời điểm và ý nghĩa.",1),
+TT("Our company spent thousands of dollars upgrading our computer systems.<br>→ It cost ____","our company thousands of dollars to upgrade our computer systems / our company thousands of dollars to upgrade its computer systems","Câu hoàn chỉnh: <b>It cost our company thousands of dollars to upgrade our computer systems.</b><br>Spend + an amount of money + V-ing ↔ It costs/cost + somebody + an amount of money + to V. “Cost” có cùng hình thức ở hiện tại và quá khứ; trong câu này là quá khứ. Nói chi phí tiền bạc thường dùng cost thay cho took.",1)]},
+{u:4,g:"Part 5 · Writing",n:"Word forms · Q104–117",d:"Viết dạng đúng của từ trong ngoặc.",start:104,q:[
+TT("Her story is nonsense. It seems ____ to me. (MEANING)","meaningless","Nonsense = vô nghĩa; seem + adjective → meaningless (vô nghĩa), không dùng meaningful.",0),
+TT("We received a ____ of 30 million VND from an anonymous donor yesterday. (DONATE)","donation","A + danh từ số ít: a donation of 30 million VND (một khoản quyên góp 30 triệu đồng).",0),
+TT("Quality education should be a top ____ in developing countries. (PRIORITIZE)","priority","A top priority = một ưu tiên hàng đầu. Prioritize (động từ) → priority (danh từ).",0),
+TT("The Princess attended a ____ of The Magic Flute at the London Coliseum. (PERFORM)","performance","A performance of The Magic Flute = một buổi biểu diễn vở The Magic Flute. Perform → performance.",0),
+TT("If you want to volunteer, there are ____ opportunities for getting involved. (END)","endless","Endless opportunities = vô số cơ hội. Đứng trước opportunities cần tính từ.",0),
+TT("The Internet has become a very ____ learning tool. (VALUE)","valuable","A very valuable learning tool = công cụ học tập rất có giá trị; very + tính từ.",0),
+TT("Vaccination has been considered among the most important ____ in medicine. (INVENT)","inventions","“Among the most important + plural countable noun” → inventions (những phát minh quan trọng nhất).",0),
+TT("Most people think that housework is boring and is the ____ of wives and mothers only. (RESPONSIBLE)","responsibility","The responsibility of ... = trách nhiệm của ...; responsibility là danh từ.",0),
+TT("Carbon footprint often also includes the ____ of other greenhouse gases. (EMIT)","emission / emissions","The emission of other greenhouse gases = sự phát thải các khí nhà kính khác. “Emissions” cũng thường dùng để nói lượng khí thải; với mẫu “the ___ of” thì emission tự nhiên hơn.",0),
+TT("Community service not only benefits the local area but can also boost our ____ and help us learn many useful skills. (CONFIDENT)","confidence","Boost our confidence = nâng cao sự tự tin của chúng ta; sau tính từ sở hữu our cần danh từ.",0),
+TT("This non-profit ____ supports local people and communities. (ORGANISE)","organisation / organization","Non-profit organisation = tổ chức phi lợi nhuận; tiếng Anh Mỹ: organization cũng đúng, đề dùng organise theo Anh–Anh.",0),
+TT("People whose application is successful will be trained by ____ volunteers (EXPERIENCE)","experienced","Experienced volunteers = những tình nguyện viên giàu kinh nghiệm; experienced là tính từ.",0),
+TT("The apps allow students to ____ and learn at the same time. (COMMUNICATION)","communicate","Allow somebody to + V nguyên mẫu → communicate (giao tiếp).",0),
+TT("Did you hear the ____ news about the accident? (SHOCK)","shocking","Shocking news = tin gây sốc; shocking mô tả bản chất của tin, shocked mô tả cảm xúc của người.",0)]},
+{u:4,g:"Part 5 · Writing",n:"Prepositions · Q118–130",d:"Điền giới từ thích hợp vào chỗ trống.",start:118,q:[
+TT("I put ____ the rubbish whenever the bin is full.","out","Put out the rubbish = đem rác ra ngoài để thu gom; “take out the rubbish” cũng rất thông dụng nhưng đề cho put.",0),
+TT("We’re practicing the presentation ____ environmental protection.","on / about","A presentation on environmental protection = bài thuyết trình về bảo vệ môi trường; “about” cũng đúng trong tiếng Anh thông dụng.",0),
+TT("My dad will help to cook if my mum shops ____ groceries.","for","Shop for groceries = đi mua thực phẩm, đồ dùng thiết yếu.",0),
+TT("Doing housework can bring a lot of benefits ____ children.","to","Bring benefits to somebody = mang lại lợi ích cho ai (benefits to children).",0),
+TT("Famous singers from all ____ the world came to the International Youth Music Festival.","over","All over the world = khắp thế giới.",0),
+TT("He often has to run many large programs ____ the same time.","at","At the same time = đồng thời, cùng một lúc.",0),
+TT("You have to fill ____ the online application form and send it to the NGO.","in / out","Fill in a form / fill out a form = điền biểu mẫu. Cả “in” và “out” đều đúng; “fill in” thường gặp trong sách học.",0),
+TT("Nowadays, robots have been used in various areas ____ life.","of","Various areas of life = những lĩnh vực khác nhau của đời sống.",0),
+TT("I got information about the job ____ the Internet, and I applied for it.","on","On the Internet = trên Internet; giới từ chuẩn là on.",0),
+TT("Travelling has become much more convenient thanks ____ AI.","to","Thanks to AI = nhờ có trí tuệ nhân tạo.",0),
+TT("We can help poor children ____ providing them with school materials.","by","Help somebody by V-ing = giúp ai bằng cách làm gì → by providing.",0),
+TT("Understanding basic information ____ computer hardware is very helpful.","about / on","Information about computer hardware = thông tin về phần cứng máy tính; “on” cũng có thể dùng trong ngữ cảnh thông tin chuyên môn.",0),
+TT("I met many teenagers ____ similar interests during the volunteer program.","with","Teenagers with similar interests = những thanh thiếu niên có sở thích tương tự.",0)]}
+];
+S.forEach(function(sec){sec.rd=sec.rd||0});
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","hasn't":"has not","haven't":"have not","wasn't":"was not","weren't":"were not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","they'll":"they will","it'll":"it will","i'm":"i am","they're":"they are"};
+function norm(s){s=String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ").replace(/'/g,"").replace(/\bhanoi\b/g,"ha noi").replace(/\bthirty five\b/g,"35").replace(/\bfifteen\b/g,"15")}
+function nq(q,v){var s=norm(v);return q.ord?s.replace(/ /g,""):s}
+function same(q,v){var s=nq(q,v);return s!==""&&q.a.some(function(a){return nq(q,a)===s})}
+var UN=["Lexico and Grammar","Sentences arrangement","Reading","Writing"],UNAME=["","Part 2","Part 3","Part 4","Part 5"],QID={},GQ=0,GN=0;
+/* số câu hiển thị đếm lại từ 1 mỗi phần; q.g là số câu gốc của đề (Question 21–130) dùng làm khóa q21…q130 */
+S.forEach(function(sec,si){sec.q.forEach(function(q,qi){q.id=si+"_"+qi;q.no=qi+1;q.g=sec.start+qi;QID[q.id]=q;GN++})});
+/* bài làm cũ của trang trước (dạng {"0_1":2, F:{...}}) chuyển sang dạng mới {v, f} */
+function mig(o){o=o||{};if(o.v)return o;var v={},f={},F=o.F||{};Object.keys(o).forEach(function(k){if(/^\d+_\d+$/.test(k)&&QID[k])v[k]=o[k]});
+ Object.keys(F).forEach(function(k){var q=QID[k];if(!q)return;f[k]=q.t==="mc"?F[k]===q.a:same(q,F[k])});return {v:v,f:f,cur:0}}
+
+function T1(n){return n.split(" · ")[0]}function T2(n){return n.split(" · ")[1]||""}
+var SKEY="gs10-hk1-revision-02",st=mig(JSON.parse(localStorage.getItem(SKEY)||"{}"));st.v=st.v||{};st.f=st.f||{};st.cur=st.cur||0;
+function save(){localStorage.setItem(SKEY,JSON.stringify(st));srv()}
+function stat(sec){var d=0,c=0;sec.q.forEach(function(q){if(q.id in st.f){d++;if(st.f[q.id])c++}});return{d:d,c:c,n:sec.q.length}}
+
+var side=document.getElementById("side"),app=document.getElementById("app"),main=document.getElementById("main"),tot=document.getElementById("tot"),SI=[];
+main.addEventListener("scroll",function(){app.classList.toggle("sc",main.scrollTop>40)},{passive:true});
+function drawSide(){side.innerHTML="";SI=[];var lg="";S.forEach(function(sec,i){if(sec.g!==lg){lg=sec.g;var h=document.createElement("div");h.className="gh";h.textContent=T1(sec.g);if(T2(sec.g)){var hs=document.createElement("small");hs.textContent=T2(sec.g);h.appendChild(hs)}side.appendChild(h)}
+ var b=document.createElement("button");b.type="button";b.className="si";b.innerHTML="<span class='dot'></span><span class='nm'></span><span class='pg'></span>";var nm=b.querySelector(".nm");nm.textContent=T1(sec.n);var ml=document.createElement("span");ml.className="ml";ml.textContent=mLabel(sec,i);b.insertBefore(ml,nm);if(T2(sec.n)){var sm=document.createElement("small");sm.textContent=T2(sec.n);nm.appendChild(sm)}b.onclick=function(){go(i)};side.appendChild(b);SI.push(b)});
+ /* điện thoại: nút chọn Unit mở cửa sổ, thanh phần chỉ hiện phần của Unit đang chọn */
+ var ub=document.createElement("button");ub.type="button";ub.className="ub";ub.id="ub";ub.onclick=unitPop;side.insertBefore(ub,side.firstChild);
+ var pb=document.createElement("button");pb.type="button";pb.className="ub pb";pb.id="pb";pb.onclick=partPop;side.insertBefore(pb,ub.nextSibling);paintSide()}
+function partPop(){var ov=document.createElement("div");ov.className="ov";var bx=document.createElement("div");bx.className="box upop";var cu=S[st.cur].u||0;
+ var h3=document.createElement("h3");h3.textContent="Chọn phần · "+uName(cu);bx.appendChild(h3);
+ S.forEach(function(s,i){if((s.u||0)!==cu)return;var t=stat(s);var b=document.createElement("button");b.type="button";b.className="uo"+(i===st.cur?" on":"");
+  var t1=document.createElement("b");t1.textContent=mLabel(s,i);var t2=document.createElement("small");t2.textContent=T2(s.n)||"";var t3=document.createElement("span");t3.textContent=t.d?t.c+"/"+t.n:t.n+" câu";
+  var tx=document.createElement("span");tx.appendChild(t1);tx.appendChild(t2);b.appendChild(tx);b.appendChild(t3);
+  b.onclick=function(){ov.remove();if(i!==st.cur)go(i)};bx.appendChild(b)});
+ var cx=btn("Đóng","btn-soft",function(){ov.remove()});cx.style.marginTop="8px";bx.appendChild(cx);
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};ov.appendChild(bx);document.body.appendChild(ov)}
+function uName(u){return UNAME[u]||"Unit "+u}
+function unitPop(){var ov=document.createElement("div");ov.className="ov";var bx=document.createElement("div");bx.className="box upop";bx.innerHTML="<h3>Chọn Part</h3>";
+ var us=[];S.forEach(function(s){var u=s.u||0;if(us.indexOf(u)<0)us.push(u)});var cu=S[st.cur].u||0;
+ us.forEach(function(u){var d=0,n=0;S.forEach(function(s){if((s.u||0)===u){var t=stat(s);d+=t.d;n+=t.n}});
+  var b=document.createElement("button");b.type="button";b.className="uo"+(u===cu?" on":"");
+  var t1=document.createElement("b");t1.textContent=uName(u);var t2=document.createElement("small");t2.textContent=UN[u-1]||"";var t3=document.createElement("span");t3.textContent=d+"/"+n;
+  var tx=document.createElement("span");tx.appendChild(t1);tx.appendChild(t2);b.appendChild(tx);b.appendChild(t3);
+  b.onclick=function(){ov.remove();if(u!==cu)go(S.findIndex(function(s){return (s.u||0)===u}))};bx.appendChild(b)});
+ var cx=btn("Đóng","btn-soft",function(){ov.remove()});cx.style.marginTop="8px";bx.appendChild(cx);
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};ov.appendChild(bx);document.body.appendChild(ov)}
+function paintSide(){var D=0,C=0,N=0,cu=S[st.cur]?S[st.cur].u||0:0,ubt=document.getElementById("ub");if(ubt)ubt.textContent=uName(cu)+" ▾";var pbt=document.getElementById("pb");if(pbt&&S[st.cur])pbt.textContent=mLabel(S[st.cur],st.cur)+" ▾";SI.forEach(function(b,i){b.classList.toggle("ox",(S[i].u||0)!==cu)});S.forEach(function(sec,i){var s=stat(sec),b=SI[i];D+=s.d;C+=s.c;N+=s.n;b.classList.toggle("on",i===st.cur);b.classList.toggle("done",!!s.n&&s.d===s.n);b.classList.toggle("part",s.d>0&&s.d<s.n);b.querySelector(".pg").textContent=!s.n?"":s.d?s.c+"/"+s.n:s.n+" câu"});tot.textContent="Đúng "+C+"/"+N;document.getElementById("tot2").textContent="Đã làm "+D}
+
+function mark(q,v,ok){if(!(q.id in st.f))st.f[q.id]=ok;st.v[q.id]=v;save();paintSide();paintRes()}
+var curSec;
+function paintRes(){var r=app.querySelector(".res");if(!r)return;var s=stat(curSec);r.textContent=s.d?"Phần này: đúng "+s.c+"/"+s.n+" câu (tính lần trả lời đầu tiên)":""}
+function sm(){return !!(window.matchMedia&&matchMedia("(max-width:640px)").matches)} /* điện thoại: nhãn nút ngắn để vừa một hàng */
+function go(i){st.cur=i;save();var sec=curSec=S[i];app.innerHTML="";qShow=null;KEY=null;CURK=null;app.classList.remove("rdm");app.style.paddingBottom="";
+ if(sec.th){app.innerHTML="<div class='shd'><span class='pill'>"+T1(sec.g)+" "+T2(sec.g)+"</span><h1>Lý thuyết<small>"+uName(sec.u)+"</small></h1><p class='dir'>"+sec.d+"</p></div><div class='th'>"+sec.th+"</div>";
+  var tn=document.createElement("div");tn.className="nav";tn.appendChild(i>0?btn(sm()?"‹ Phần trước":"Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
+  if(i<S.length-1)tn.appendChild(btn(sm()?"Vào bài tập ›":"Vào bài tập: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));app.appendChild(tn);
+  main.scrollTop=0;app.classList.remove("sc");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"});return}
+ var h="<div class='shd'><span class='pill'>"+T1(sec.g)+(T2(sec.g)?" "+T2(sec.g):"")+"</span>"+(sec.rd?"":"<h1>"+T1(sec.n)+(T2(sec.n)?"<small>"+T2(sec.n)+"</small>":"")+"</h1>")+"<p class='dir'>"+sec.d+"</p>";
+ if(sec.au)h+="<audio controls preload='none' src='"+sec.au+"'></audio>";
+ h+="</div>";
+ if(sec.pre)h+="<div class='pass'>"+sec.pre+"</div>";
+ app.innerHTML=h;var list=document.createElement("div"),host=app;
+ /* Reading (cloze, passage): chia hai nửa, bài đọc bên trái đứng yên, câu hỏi bên phải cuộn */
+ if(sec.pre&&sec.rd&&matchMedia("(max-width:900px)").matches){app.querySelector(".shd").appendChild(app.querySelector(".pass"));app.classList.add("rdm")} /* điện thoại: bài đọc nằm trong header đứng yên, cuộn riêng; câu hỏi cuộn bên dưới */
+ else if(sec.pre&&sec.rd){var sp=document.createElement("div");sp.className="split";sp.appendChild(app.querySelector(".pass"));host=document.createElement("div");host.className="sq";sp.appendChild(host);app.appendChild(sp)}
+ host.appendChild(list);
+ var QE=sec.q.map(function(q){var e=build(q,sec);list.appendChild(e);return e});
+ if(sec.cl)clozeLink(sec,QE);else if(sec.rd)boldKeys(sec,QE);
+ if(app.classList.contains("rdm"))qBar(sec,QE,list);else if(sm()&&/^(Writing|Verb forms|Word forms|Prepositions|Sentences|Rewrite)/.test(sec.n))oneQ(sec,QE,list); /* từng câu chỉ trên điện thoại; máy tính hiện cả danh sách như cũ */
+ var tools=document.createElement("div");tools.className="tools";
+ if(sec.scr){var sc=document.createElement("div");sc.className="scr";sc.innerHTML=sec.scr;var bs=btn(sm()?"Lời thoại":"Xem lời thoại","btn-soft",function(){sc.classList.toggle("on");bs.textContent=sc.classList.contains("on")?(sm()?"Ẩn thoại":"Ẩn lời thoại"):(sm()?"Lời thoại":"Xem lời thoại")});tools.appendChild(bs);host.appendChild(tools);host.appendChild(sc)}
+ else host.appendChild(tools);
+ tools.insertBefore(btn(sm()?"Đáp án":"Xem đáp án cả phần","btn-soft",function(){list.querySelectorAll(".q").forEach(function(x){x.classList.add("show")})}),tools.firstChild);
+ tools.appendChild(btn(sm()?"Làm lại":"Làm lại phần này","btn-soft",function(){sec.q.forEach(function(q){delete st.v[q.id];delete st.f[q.id]});save();paintSide();go(i)}));
+ var wn=app.querySelector(".wnav"),kh=app.querySelector(".khint");if(wn){tools.classList.add("hasw");tools.insertBefore(wn,tools.firstChild);if(kh)tools.parentNode.insertBefore(kh,tools.nextSibling)} /* Writing: ‹ Kiểm tra › cùng hàng với Đáp án, Làm lại */
+ var r=document.createElement("p");r.className="res";host.appendChild(r);paintRes();
+ var nv=document.createElement("div");nv.className="nav";
+ nv.appendChild(i>0?btn(sm()?"‹ Phần trước":"Phần trước: "+T1(S[i-1].n),"btn-soft",function(){go(i-1)}):document.createElement("span"));
+ if(i<S.length-1)nv.appendChild(btn(sm()?"Phần sau ›":"Phần sau: "+T1(S[i+1].n),"btn-primary",function(){go(i+1)}));
+ host.appendChild(nv);
+ document.querySelectorAll("audio").forEach(function(a){a.pause()});
+ main.scrollTop=0;app.classList.remove("sc");if(!(sec.pre&&sec.rd))app.classList.remove("rdm");var sh=app.querySelector(".shd");if(sh)app.style.setProperty("--shd",sh.offsetHeight+"px");paintSide();if(SI[i]&&SI[i].scrollIntoView)SI[i].scrollIntoView({block:"nearest",inline:"nearest"})}
+/* Cloze: chỗ trống (n) trong bài đọc nối với câu n; câu đang làm tô vàng cả hai bên, chọn đáp án thì chữ hiện vào chỗ trống */
+function clozeLink(sec,QE){var ps=app.querySelector(".pass");if(!ps)return;
+ ps.innerHTML=ps.innerHTML.replace(/\((\d)\) ____/g,function(m,n){return "<span class='gap' data-n='"+n+"'>("+n+") <i>____</i></span>"});
+ var G=[].slice.call(ps.querySelectorAll(".gap"));
+ function fill(){sec.q.forEach(function(q,k){var g=G[k];if(!g)return;var v=st.v[q.id];g.querySelector("i").textContent=v===undefined?"____":q.o[v];g.classList.toggle("ok",v===q.a);g.classList.toggle("bad",v!==undefined&&v!==q.a)});var hk=G.filter(function(g){return g.classList.contains("hot")})[0];if(hk&&typeof line==="function")line(hk)}
+ var cl=document.createElement("div");cl.className="cline";var sh=app.querySelector(".shd");if(sh)sh.appendChild(cl);
+ function line(g){var par=g.parentNode,all=par.textContent,pre="",x=par.firstChild;while(x&&x!==g){pre+=x.textContent;x=x.nextSibling}
+  var a=Math.max(pre.lastIndexOf(". "),pre.lastIndexOf("! "),pre.lastIndexOf("? "));a=a<0?0:a+2;var rest=all.slice(pre.length+g.textContent.length),m=/[.!?](\s|$)/.exec(rest),e=m?m.index+1:rest.length;
+  cl.innerHTML="";cl.appendChild(document.createTextNode(pre.slice(a)));var s=document.createElement("b");s.textContent=g.textContent;cl.appendChild(s);cl.appendChild(document.createTextNode(rest.slice(0,e)))}
+ function on(k){if(G[k])line(G[k]);QE.forEach(function(e,j){e.classList.toggle("hot",j===k)});G.forEach(function(g,j){g.classList.toggle("hot",j===k)});if(G[k]&&G[k].scrollIntoView)G[k].scrollIntoView({block:"nearest"})}
+ QE.forEach(function(e,k){e.addEventListener("pointerdown",function(){on(k)});e.addEventListener("focusin",function(){on(k)});e.addEventListener("click",function(){fill();var v=st.v[sec.q[k].id];if(v===sec.q[k].a&&k<QE.length-1)on(k+1)})});
+ G.forEach(function(g,k){g.addEventListener("click",function(){if(qShow){qShow(k);return}on(k);QE[k].scrollIntoView({block:"center",behavior:"smooth"})})});
+ fill();var first=sec.q.findIndex(function(q){return !(q.id in st.f)});on(first<0?0:first)}
+/* Passage: từ, câu trong ngoặc kép ở câu hỏi được in đậm trong bài đọc (đúng đoạn nếu câu hỏi ghi paragraph N) */
+function boldKeys(sec,QE){QE.forEach(function(e){var st0=e.querySelector(".stem");if(st0)st0.innerHTML=st0.innerHTML.replace(/“([^”]+)”/g,"“<b class='kwq'>$1</b>”")});var ps=app.querySelector(".pass");if(!ps)return;var P=[].slice.call(ps.querySelectorAll("p")).filter(function(x){return !x.classList.contains("tt")});
+ sec.q.forEach(function(q,qk){var s=Array.isArray(q.s)?"":q.s,pm=/paragraph (\d)/i.exec(s),qs=s.match(/“[^”]+”/g)||[];
+  qs.forEach(function(x){var w=x.slice(1,-1).replace(/[.,]$/,"");if(!w)return;var tg=pm&&P[+pm[1]-1]?[P[+pm[1]-1]]:P;
+   /* câu trích không khớp nguyên văn (câu paraphrase) thì thử 4 từ cuối */
+   var tries=[w];var ws=w.split(" ");if(ws.length>5)tries.push(ws.slice(-4).join(" "));
+   tries.some(function(t){var re=new RegExp("(^|[^A-Za-z])("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![A-Za-z])");
+    return tg.some(function(el){if(!re.test(el.innerHTML))return false;el.innerHTML=el.innerHTML.replace(re,"$1<b class='kw' data-k='"+qk+"'>$2</b>");return true})})})});
+ /* chạm từ in đậm trong bài thì mở câu hỏi tương ứng */
+ ps.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("b.kw");if(!b)return;var k=+b.getAttribute("data-k");if(qShow)qShow(k);else QE[k].scrollIntoView({block:"center",behavior:"smooth"})})}
+/* nhãn ngắn trên điện thoại: U1 · Writing 4.1, U1 · Passage 2 */
+function mLabel(sec,i){var n=T1(sec.n),w=/Exercise ([\d.]+)/.exec(sec.n),k=0,same=0;
+ S.forEach(function(x,j){if(x.u===sec.u&&T1(x.n)===n){same++;if(j<=i)k++}});
+ var t=n==="Lexico-grammar"&&sec.u?"Grammar":n;if(w)t+=" "+w[1];else if(same>1)t+=" "+k;return t}
+/* điện thoại, Cloze và Passage: dải số câu ở cạnh dưới; chạm số thì câu đó hiện trong cửa sổ; đúng xanh, sai đỏ, chưa làm không màu */
+function qRes(q){var v=st.v[q.id];if(v===undefined||v===""||v===null)return 0;if(q.o)return v===q.a?1:2;return q.id in st.f?(st.f[q.id]?1:2):0}
+/* Writing (sắp xếp, viết lại câu): mỗi lần một câu, dải số câu ở trên, nút câu trước/sau */
+function wRes(q){if(q.id in st.f)return st.f[q.id]?1:2;return 0}
+function oneQ(sec,QE,list){var bar=document.createElement("div");bar.className="qbar wbar";list.parentNode.insertBefore(bar,list);var cur=0;
+ var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
+ list.classList.add("oneq");var nv=document.createElement("div");nv.className="wnav";var pv=btn("‹","btn-soft wa",function(){show(cur-1)}),nx=btn("›","btn-soft wa",function(){show(cur+1)}),ck=btn("Kiểm tra","btn-primary",function(){var c=[].filter.call(QE[cur].querySelectorAll("button"),function(x){return x.textContent==="Kiểm tra"})[0];if(c)c.click();setTimeout(paint,0)});pv.setAttribute("aria-label","Câu trước");nx.setAttribute("aria-label","Câu sau");nv.appendChild(pv);nv.appendChild(ck);nv.appendChild(nx);list.parentNode.insertBefore(nv,list.nextSibling);
+ function paint(){sec.q.forEach(function(q,k){var r=wRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
+ function show(k){if(CURK!==k){CURK=k;livePush()}cur=k;QE.forEach(function(e,j){e.style.display=j===k?"":"none"});pv.style.display=k>0?"":"none";nx.style.display=k<QE.length-1?"":"none";paint();main.scrollTop=0;bar.scrollLeft=Math.max(0,B[k].offsetLeft-bar.clientWidth/2);var inp=QE[k].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
+ list.addEventListener("click",function(){setTimeout(paint,0)});list.addEventListener("keyup",function(){setTimeout(paint,0)});
+ /* bàn phím: Enter kiểm tra, đã kiểm thì Enter sang câu sau; ← → đổi câu (khi ô gõ trống hoặc không đang gõ) */
+ var hint=document.createElement("p");hint.className="khint";hint.textContent="Bàn phím: Enter để kiểm tra, Enter lần nữa sang câu sau · ← → đổi câu";nv.parentNode.insertBefore(hint,nv.nextSibling);
+ function focusIn(){var inp=QE[cur].querySelector("input");if(inp&&!matchMedia("(pointer:coarse)").matches)inp.focus({preventScroll:true})}
+ KEY=function(e){if(document.querySelector(".ov"))return;var t=e.target,typing=t&&t.tagName==="INPUT"&&t.value!=="";
+  if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!(sec.q[cur].id in st.f))ck.click();else if(cur<QE.length-1){show(cur+1);focusIn()}}
+  else if(e.key==="ArrowRight"&&!typing&&cur<QE.length-1){e.preventDefault();show(cur+1);focusIn()}
+  else if(e.key==="ArrowLeft"&&!typing&&cur>0){e.preventDefault();show(cur-1);focusIn()}};
+ var first=KEEPK!=null&&KEEPK<QE.length?KEEPK:sec.q.findIndex(function(q){return !(q.id in st.f)});KEEPK=null;show(first<0?0:first)}
+var KEY=null;document.addEventListener("keydown",function(e){if(KEY)KEY(e)},true);
+var qShow=null;
+function qBar(sec,QE,list){list.classList.add("qlist");var dock=document.createElement("div");dock.className="qdock";var box=document.createElement("div");box.className="qbox";var bar=document.createElement("div");bar.className="qbar";dock.appendChild(box);dock.appendChild(bar);
+ var cur=-1,ph=null;
+ var B=sec.q.map(function(q,k){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){show(k)};bar.appendChild(b);return b});
+ function paint(){sec.q.forEach(function(q,k){var r=qRes(q);B[k].classList.toggle("ok",r===1);B[k].classList.toggle("bad",r===2);B[k].classList.toggle("cur",k===cur)})}
+ /* câu đang làm nằm cố định ở vùng dưới, bài đọc cuộn ở trên */
+ function show(k){if(CURK!==k){CURK=k;livePush()}if(ph){ph.parentNode.insertBefore(QE[cur],ph);ph.remove()}cur=k;var el=QE[k];ph=document.createComment("q");el.parentNode.insertBefore(ph,el);box.appendChild(el);el.dispatchEvent(new Event("pointerdown"));paint();if(B[k].scrollIntoView)B[k].scrollIntoView({block:"nearest",inline:"nearest"});fit()}
+ function fit(){app.style.paddingBottom=(dock.offsetHeight+16)+"px"}
+ QE.forEach(function(el){el.addEventListener("click",function(){setTimeout(paint,0)})});
+ qShow=show;app.appendChild(dock);var first=KEEPK!=null&&KEEPK<QE.length?KEEPK:sec.q.findIndex(function(q){return !qRes(q)});KEEPK=null;show(first<0?0:first)}
+function btn(t,c,f){var b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=f;return b}
+function stemHtml(q,sec){var s=Array.isArray(q.s)?"<div class='lines'>"+q.s.map(function(x){return "<div>"+x+"</div>"}).join("")+"</div>":q.s;
+ if(sec.cl)s="Question "+q.no;if(q.dl)s="<span class='qdl'>"+q.dl+"</span>"+s;return s}
+function build(q,sec){var d=document.createElement("div");d.className="q";var st0=stemHtml(q,sec);
+ if(q.t==="mc"){
+  d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+(Array.isArray(q.s)?"</div>"+st0:st0+"</div>");
+  var o=document.createElement("div");o.className="opts"+(q.o.length===2||q.o.some(function(x){return x.length>28})?" two":"")+(q.o.some(function(x){return x.length>45})?" lg":"");
+  var bs=q.o.map(function(t,k){var b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML=(q.o.length>2?"<b>"+L[k]+".</b>":"")+t;
+   b.onclick=function(){bs.forEach(function(x){x.classList.remove("ok","bad")});var ok=k===q.a;b.classList.add(ok?"ok":"bad");mark(q,k,ok)};o.appendChild(b);return b});
+  d.appendChild(o);
+  if(q.id in st.v){var v=st.v[q.id];bs[v].classList.add(v===q.a?"ok":"bad")}
+  var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+(q.o.length>2?L[q.a]+". ":"")+q.o[q.a]+"</b>"+(q.ex?"<div class='exx'>"+q.ex+"</div>":"");d.appendChild(ky);
+  return d}
+ var inp=document.createElement("input");inp.className="t";inp.type="text";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;
+ var paint=function(ok){inp.classList.remove("ok","bad");if(ok!==null)inp.classList.add(ok?"ok":"bad")};
+ var check=function(){var v=inp.value.trim();if(!v)return;var ok=same(q,v);paint(ok);mark(q,v,ok);if(!ok&&q.long)d.classList.add("show")};
+ inp.onkeydown=function(e){if(e.key==="Enter")check()};inp.setAttribute("data-qid",q.id);inp.oninput=function(){paint(null);liveType(q.id,inp.value)};
+ if(q.t==="tx"&&!q.long&&q.s.indexOf("____")>-1){
+  inp.classList.add("il");var parts=q.s.split("____");var sr=document.createElement("div");sr.className="srow";var sw=document.createElement("div");sw.className="stem";sw.innerHTML="<span class='n'>"+q.no+"</span>"+parts[0];sw.appendChild(inp);sw.insertAdjacentHTML("beforeend",parts[1]);sr.appendChild(sw);sr.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(sr);
+ }else{
+  if(q.ord){d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>Question "+q.no+"</div>"+st0;inp.placeholder="Ví dụ: d-c-a-b"}
+  else{d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+st0+"</div>";inp.placeholder="Viết câu của em"}
+  var row=document.createElement("div");row.className="trow";row.appendChild(inp);row.appendChild(btn("Kiểm tra","btn-soft",check));d.appendChild(row)}
+ if(q.id in st.v){inp.value=st.v[q.id];paint(same(q,st.v[q.id]))}
+ if(LV&&LV.ty&&q.id in LV.ty&&LV.ty[q.id]!==inp.value){inp.value=LV.ty[q.id];paint(null)}
+ var ky=document.createElement("div");ky.className="key";ky.innerHTML="Đáp án: <b>"+q.a.join(" / ")+"</b>"+(q.hint?"<div class='exx'>Gợi ý: "+q.hint+"</div>":"")+(q.ex?"<div class='exx'>"+q.ex+"</div>":"");d.appendChild(ky);
+ return d}
+drawSide();go(Math.min(st.cur,S.length-1));
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs10-hk1-Revision-02",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của em.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+function srv(){livePush();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)}
+function ans1(q,v){if(v===undefined)return "";if(q.t==="mc")return L[v];return same(q,v)?nq(q,q.a[0]):nq(q,v)}
+/* điểm tính theo lần trả lời đầu tiên: đúng lần đầu thì gửi đáp án đúng, sai lần đầu thì gửi câu đã chọn lần đầu (hoặc rỗng) */
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q){var k="q"+q.g;if(!(q.id in st.f)){a[k]=ans1(q,st.v[q.id]);return}
+ if(st.f[q.id])a[k]=q.t==="mc"?L[q.a]:nq(q,q.a[0]);else{var v=ans1(q,st.v[q.id]),c=q.t==="mc"?L[q.a]:nq(q,q.a[0]);a[k]=v===c?"":v}})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=btn(x.t,x.p?"btn-primary":"btn-soft",function(){o.remove();if(x.f)x.f()});b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+ if(me==="0000")return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. "+tot.textContent+" câu.");
+ var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+ rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){w.remove();
+  modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu."))
+ }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){s+=stat(x).d});modal("Nộp bài?","Em đã làm "+s+"/"+GN+" câu. Câu chưa làm tính là sai. Chỉ lần nộp đầu tiên được tính điểm.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+ var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
+ var auto=hc||localStorage.getItem("gb_sc")||"";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề Cương ôn tập Học kì 01 - Bài số 02</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
+ var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
+ function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+  if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
+  rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+   me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+   if(pg&&pg.answers&&pg.answers.st){var cur=st.cur;st=mig(pg.answers.st);st.v=st.v||{};st.f=st.f||{};st.cur=cur;localStorage.setItem(SKEY,JSON.stringify(st));drawSide();go(st.cur)}
+   o.remove()})}).catch(function(e){o.classList.remove("chk");msg.textContent=errText(e);inp.focus()})}
+ inp.onkeydown=function(e){if(e.key==="Enter")gol()};
+ if(auto)o.classList.add("chk");document.body.appendChild(o);if(auto)gol();else inp.focus()}
+login();
+/* Đồng bộ trực tiếp giữa các máy cùng mã học viên: Supabase Realtime broadcast kênh gs12rev-<mã>, không dùng bảng.
+   Gửi đáp án (v) và kết quả lần đầu (f); máy nhận gộp lại, giữ phần và câu đang xem của mình; đang gõ thì hoãn. */
+var CURK=null,KEEPK=null,LV={ch:null,ok:0,code:"",me:Math.random().toString(36).slice(2),t:null,pend:null,lib:0,ty:{},kt:0,mob:matchMedia("(max-width:640px),(pointer:coarse)").matches};
+/* câu đang xem: tô số câu (danh sách cả phần trên máy tính) */
+function hiCur(){var qs=app.querySelectorAll(".q");[].forEach.call(qs,function(e,i){e.classList.toggle("on",i===CURK)})}
+function liveStart(){if(!me||LV.code===me)return;LV.code=me;
+ function go2(){try{var cl=window.supabase.createClient(SB.url,SB.key);if(LV.ch)cl.removeChannel(LV.ch);
+  LV.ch=cl.channel("gs10rev2-"+me,{config:{broadcast:{self:false}}}).on("broadcast",{event:"st"},function(m){liveRecv(m.payload)}).on("broadcast",{event:"ty"},function(m){liveTy(m.payload)}).subscribe(function(s){LV.ok=s==="SUBSCRIBED"?1:0;if(LV.ok)try{LV.ch.send({type:"broadcast",event:"st",payload:{src:LV.me,hi:1,mob:LV.mob}});if(LV.mob)livePush()}catch(e){}})}catch(e){}}
+ if(window.supabase)go2();else if(!LV.lib){LV.lib=1;var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";sc.onload=go2;document.head.appendChild(sc)}}
+function livePush(){if(!LV||!LV.ok)return;clearTimeout(LV.t);LV.t=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"st",payload:LV.mob?{src:LV.me,mob:1,v:st.v,f:st.f,cur:st.cur,k:CURK}:{src:LV.me,v:st.v,f:st.f}})}catch(e){}},30)}
+/* chữ đang gõ (chưa Kiểm tra) cũng hiện ngay ở máy kia */
+function liveType(id,v){LV.ty[id]=v;if(!LV.ok)return;clearTimeout(LV.tt);LV.tt=setTimeout(function(){try{LV.ch.send({type:"broadcast",event:"ty",payload:{src:LV.me,id:id,v:v}})}catch(e){}},30)}
+function liveTy(m){if(!m||m.src===LV.me)return;LV.ty[m.id]=m.v;var e=app.querySelector('input[data-qid="'+m.id+'"]');if(e&&e!==document.activeElement){e.value=m.v;e.classList.remove("ok","bad")}}
+document.addEventListener("input",function(){LV.kt=Date.now()},true);
+function liveRecv(m){if(!m||m.src===LV.me)return;if(m.hi){if(LV.mob||!m.mob)livePush();return} /* máy mới vào: máy đang mở gửi lại toàn bộ trạng thái */
+ var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value!==""&&Date.now()-LV.kt<1200){LV.pend=m;clearTimeout(LV.pt);LV.pt=setTimeout(function(){var x=LV.pend;LV.pend=null;if(x)liveRecv(x)},1200);return}
+ /* đáp án lấy theo máy vừa đổi (kể cả Làm lại); phần và câu đang xem cũng theo nhau */
+ var ch=JSON.stringify(st.v)!==JSON.stringify(m.v||{})||JSON.stringify(st.f)!==JSON.stringify(m.f||{}),kch=m.k!=null&&m.k!==LV.rk&&m.k!==CURK,nav=typeof m.cur==="number"&&m.cur<S.length&&(m.cur!==st.cur||kch);LV.rk=m.k;
+ if(!ch&&!nav){hiCur();return}st.v=m.v||{};st.f=m.f||{};if(typeof m.cur==="number"&&m.cur<S.length)st.cur=m.cur;try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}
+ var sy=main.scrollTop,same=!nav;KEEPK=nav&&m.k!=null?m.k:CURK;go(st.cur);if(KEEPK!=null){CURK=KEEPK;KEEPK=null}
+ if(same)main.scrollTop=sy;else if(m.k!=null&&!app.querySelector(".qdock,.oneq")){var qs=app.querySelectorAll(".q");if(qs[m.k]){CURK=m.k;qs[m.k].scrollIntoView({block:"center"})}}hiCur()}
+/* máy tính (hiện cả danh sách): bấm vào câu nào thì báo câu đó cho máy kia */
+app.addEventListener("click",function(e){if(app.querySelector(".qdock,.oneq"))return;var q=e.target.closest&&e.target.closest(".q");if(!q)return;var k=[].indexOf.call(app.querySelectorAll(".q"),q);if(k>-1&&k!==CURK){CURK=k;hiCur();livePush()}},true);
+setInterval(function(){if(me&&LV&&LV.code!==me)liveStart()},1000);
+window.__GB_KEYS=function(){var k={};S.forEach(function(sec){sec.q.forEach(function(q){var t=document.createElement("div");t.innerHTML=q.ex||"";k["q"+q.g]={answer:q.t==="mc"?L[q.a]:[nq(q,q.a[0])],explanation:t.textContent}})});return k};
+})();
+
+</script>
+<script src="../../back-to-portal.js?v=2"></script>
+</body></html>
