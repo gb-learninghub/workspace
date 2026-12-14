@@ -588,7 +588,7 @@
         if (todoPopShown || document.getElementById('rev-pop') || S.code === '0001') return;
         const now = new Date();
         const isDC = a => /đề cương|first-sem-revision|-hk1-/i.test((a.name || a.assignment_name || '') + ' ' + (a.page_path || ''));
-        const list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (
+        const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
           (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts)));
         if (!list.length) return;
         todoPopShown = true;
@@ -597,8 +597,8 @@
         const nm = a => String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
         const row = a => {
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
-          const tag = a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total}` : (due ? `${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : '');
-          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${late ? ' late' : ''}">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
+          const tag = a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total}` : (due && !late ? `${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : '');
+          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
         };
         const dc = list.filter(isDC), bt = list.filter(a => !isDC(a));
         const sec = (t, arr) => arr.length ? `<div class="rp-h">${t}</div>` + arr.slice(0, 5).map(row).join('') + (arr.length > 5 ? `<div class="rp-more">và ${arr.length - 5} bài khác</div>` : '') : '';
