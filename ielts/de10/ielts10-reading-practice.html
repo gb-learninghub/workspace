@@ -1297,9 +1297,15 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 (function () {
   var box = document.getElementById("modepick"), cur = "practice";
   var files = { practice: "ielts10-reading-practice.html", mock: "ielts10-reading-mock.html" };
-  if (location.hash === "#m") { box.remove(); history.replaceState(null, "", location.pathname + location.search); return; }
+  var MK = "ielts10r_mode", picked = null;
+  try { picked = localStorage.getItem(MK); } catch (e) { }
+  function keep(m) { try { localStorage.setItem(MK, m); } catch (e) { } }
+  /* đã chọn một lần rồi thì không hỏi lại */
+  if (picked && location.hash !== "#m") { box.remove(); return; }
+  if (location.hash === "#m") { keep(cur); box.remove(); history.replaceState(null, "", location.pathname + location.search); return; }
   [].forEach.call(box.querySelectorAll("button"), function (b) {
     b.onclick = function () {
+      keep(b.dataset.m);
       if (b.dataset.m === cur) box.remove();
       else { var s = ""; try { s = new URLSearchParams(location.search).get("s") || localStorage.getItem("sc") || ""; } catch (e) { } location.href = files[b.dataset.m] + (s ? "?s=" + encodeURIComponent(s) : "") + "#m"; }
     };
