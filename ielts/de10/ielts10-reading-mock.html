@@ -642,7 +642,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }
     function tick() { if (!st || !st.on) return; edge(st.y, st.x); var s2 = slotAt(st.x, st.y); if (s2 !== st.over) { if (st.over) st.over.classList.remove("over"); st.over = s2; if (s2) s2.classList.add("over"); } st.raf = requestAnimationFrame(tick); }
     c.addEventListener("pointerdown", function (e) { if (e.button > 0) return; st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: null, touch: e.pointerType === "touch" }; });
-    c.addEventListener("pointermove", function (e) {
+    window.addEventListener("pointermove", function (e) {
       if (!st || e.pointerId !== st.id) return; st.x = e.clientX; st.y = e.clientY;
       var dx = Math.abs(e.clientX - st.x0), dy = Math.abs(e.clientY - st.y0);
       if (!st.on) {
@@ -659,13 +659,15 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     function end(e, drop) {
       if (!st || e.pointerId !== st.id) return; var s = st; st = null;
       if (!s.on) return;
-      cancelAnimationFrame(s.raf); s.gh.remove(); c.classList.remove("dragging"); document.body.classList.remove("hdragging");
+      cancelAnimationFrame(s.raf); [].forEach.call(document.querySelectorAll(".hghost"), function (x) { x.remove(); }); c.classList.remove("dragging"); document.body.classList.remove("hdragging");
       if (s.over) s.over.classList.remove("over");
       HP.justDragged = true; setTimeout(function () { HP.justDragged = false; }, 50);
       var t = drop ? slotAt(e.clientX, e.clientY) : null; if (t) hpPlace(g, t._hp, val);
     }
-    c.addEventListener("pointerup", function (e) { end(e, true); });
-    c.addEventListener("pointercancel", function (e) { end(e, false); });
+    /* nghe ở window: chip có thể bị vẽ lại giữa lúc kéo, khi đó chip cũ không nhận pointerup và bóng kéo bị kẹt lại */
+    window.addEventListener("pointerup", function (e) { end(e, true); });
+    window.addEventListener("pointercancel", function (e) { end(e, false); });
+    c.addEventListener("lostpointercapture", function (e) { if (st && st.on && !c.isConnected) end(e, false); });
     c.addEventListener("dragstart", function (e) { e.preventDefault(); });
   }
   function hpPaint(g) {
