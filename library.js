@@ -240,7 +240,7 @@
   }
   function openAssign(key) {
     const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
-    asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; $('as-stu-q').value = '';
+    asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; $('as-stu-q').value = ''; $('as-stu-note').textContent = ''; stus = null; have = new Set();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
     $('as-items').innerHTML = g.items.map(x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`).join('');
     $('as-classes').innerHTML = classes.map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
@@ -250,30 +250,45 @@
     $('as-due-wrap').hidden = !g.items.some(x => x.asg && x.asg.kind === 'homework');
     $('dlg-assign').hidden = false;
   }
-  /* Giao cho học sinh: danh sách tick, tick em nào thì chọn lớp của em đó */
-  let stus = null;
+  /* Giao cho học sinh: danh sách tick. Lớp đang giao thì mọi em của lớp hiện tick; tick em nào thì chọn lớp của em đó;
+     bỏ tick hết học sinh của một lớp đang giao thì gỡ bài khỏi lớp đó khi bấm Giao (bài giao theo lớp nên không gỡ riêng từng em) */
+  let stus = null, have = new Set();
   const classChip = id => document.querySelector('#as-classes input[value="' + id + '"]');
+  const stuBoxes = () => [...document.querySelectorAll('#as-stu-list input')];
   function renderStus() {
     const q = $('as-stu-q').value.trim().toLowerCase(), box = $('as-stu-list');
-    const keep = new Set([...box.querySelectorAll('input:checked')].map(i => i.value));
+    const st = new Map(stuBoxes().map(i => [i.value, i.checked]));
     const by = {};
     stus.filter(s => !q || s.student_name.toLowerCase().includes(q)).forEach(s => (by[s.class_id] = by[s.class_id] || []).push(s));
-    box.innerHTML = classes.filter(x => by[x.id]).map(x => `<div class="lb" style="margin:6px 0 2px">${esc(x.class_code)}</div>` + by[x.id].map(s => `<label class="kho-row"><input type="checkbox" value="${s.id}" data-cls="${s.class_id}"${keep.has(String(s.id)) ? ' checked' : ''}><span>${esc(s.student_name)}</span></label>`).join('')).join('') || '<p class="hint">Không có học sinh.</p>';
+    box.innerHTML = classes.filter(x => by[x.id]).map(x => `<div class="lb" style="margin:6px 0 2px">${esc(x.class_code)}${have.has(x.id) ? ' <span class="hint">(đang giao)</span>' : ''}</div>` + by[x.id].map(s => `<label class="kho-row"><input type="checkbox" value="${s.id}" data-cls="${s.class_id}"${(st.has(String(s.id)) ? st.get(String(s.id)) : have.has(s.class_id)) ? ' checked' : ''}><span>${esc(s.student_name)}</span></label>`).join('')).join('') || '<p class="hint">Không có học sinh.</p>';
   }
   async function openStus() {
     const p = $('as-stu'); p.hidden = !p.hidden; if (p.hidden) return;
     if (!stus) {
-      const r = await c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name');
-      if (r.error) { $('as-err').textContent = LMS.friendlyError(r.error); p.hidden = true; return; }
+      const aids = asgGroup.items.filter(x => x.assignment_id).map(x => x.assignment_id);
+      const [r, ac] = await Promise.all([
+        c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name'),
+        aids.length ? c.from('assignment_classes').select('class_id').in('assignment_id', aids).eq('is_active', true) : Promise.resolve({ data: [] })
+      ]);
+      if (r.error || ac.error) { $('as-err').textContent = LMS.friendlyError(r.error || ac.error); p.hidden = true; return; }
       const ok = new Set(classes.map(x => x.id));
       stus = (r.data || []).filter(s => ok.has(s.class_id) && !/^000[01]$/.test(s.student_code));
+      have = new Set((ac.data || []).map(x => x.class_id));
     }
     renderStus();
   }
-  function syncStusToClasses() {
-    const ids = new Set([...document.querySelectorAll('#as-stu-list input:checked')].map(i => i.dataset.cls));
-    if (!ids.size) return;
-    ids.forEach(id => { const k = classChip(id); if (k) k.checked = true; });
+  function onStuChange(e) {
+    const i = e.target, k = classChip(i.dataset.cls); if (!k) return;
+    const mine = stuBoxes().filter(x => x.dataset.cls === i.dataset.cls);
+    if (i.checked) { if (!have.has(Number(i.dataset.cls))) k.checked = true; }
+    else if (!have.has(Number(i.dataset.cls)) && !mine.some(x => x.checked)) k.checked = false;
+    const part = [...have].filter(id => { const m = stuBoxes().filter(x => x.dataset.cls === String(id)); return m.some(x => x.checked) && m.some(x => !x.checked); });
+    $('as-stu-note').textContent = part.length ? 'Lớp đang giao chỉ gỡ được khi bỏ tick hết học sinh của lớp.' : '';
+  }
+  /* lớp đang giao mà đã bỏ tick hết học sinh (chỉ tính khi đã mở danh sách) */
+  function dropClasses() {
+    if (!stus || $('as-stu').hidden) return [];
+    return [...have].filter(id => { const m = stuBoxes().filter(x => x.dataset.cls === String(id)); return m.length && m.every(x => !x.checked) && !$('as-stu-q').value.trim(); });
   }
   /* Mỗi lớp chỉ lưu những ngày trùng buổi học thật của lớp (chép từ index-lib.js saveClassDates) */
   async function saveClassDates(assignmentId, ids, dts) {
@@ -311,13 +326,16 @@
     const ids = new Set(pick('#as-items').map(i => Number(i.value))), list = asgGroup.items.filter(x => ids.has(x.id));
     const cls = pick('#as-classes'), classIds = cls.map(i => Number(i.value)), codes = cls.map(i => i.dataset.code);
     if (!list.length) { err.textContent = 'Chọn ít nhất một bài.'; return; }
-    if (!classIds.length) { err.textContent = 'Chọn ít nhất một lớp.'; return; }
+    const drop = dropClasses();
+    if (!classIds.length && !drop.length) { err.textContent = 'Chọn ít nhất một lớp.'; return; }
     const weekStart = $('as-week').value, dates = pick('#as-days').map(i => i.value), due = $('as-due').value;
     busy = true; err.textContent = ''; $('as-save').disabled = true;
     try {
-      const r = await assignGroup({ list, classIds, codes, weekStart, dates, dueAt: due ? new Date(due).toISOString() : null });
+      const r = classIds.length ? await assignGroup({ list, classIds, codes, weekStart, dates, dueAt: due ? new Date(due).toISOString() : null }) : { given: 0 };
       if (r.error) { err.textContent = (r.given ? 'Đã giao ' + r.given + ' bài, dừng ở bài kế tiếp: ' : '') + LMS.friendlyError(r.error); return; }
-      $('dlg-assign').hidden = true; LMS.toast('Đã giao ' + r.given + ' bài cho ' + classIds.length + ' lớp.');
+      const aids = list.filter(x => x.assignment_id).map(x => x.assignment_id);
+      if (drop.length && aids.length) { const d = await c.from('assignment_classes').update({ is_active: false }).in('assignment_id', aids).in('class_id', drop); if (d.error) { err.textContent = LMS.friendlyError(d.error); return; } }
+      $('dlg-assign').hidden = true; LMS.toast((classIds.length ? 'Đã giao ' + r.given + ' bài cho ' + classIds.length + ' lớp.' : '') + (drop.length ? (classIds.length ? ' ' : '') + 'Đã gỡ khỏi ' + drop.length + ' lớp.' : ''));
     } finally { busy = false; $('as-save').disabled = false; }
   }
 
@@ -348,7 +366,7 @@
     $('as-form').addEventListener('submit', saveAssign);
     $('as-stu-btn').addEventListener('click', openStus);
     $('as-stu-q').addEventListener('input', renderStus);
-    $('as-stu-list').addEventListener('change', syncStusToClasses);
+    $('as-stu-list').addEventListener('change', onStuChange);
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.dlg').hidden = true; }));
     addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
     $('btn-logout').addEventListener('click', () => LMS.signOut());
