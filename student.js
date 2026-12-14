@@ -296,7 +296,7 @@
           return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
         const pName = c => /^GS\d+$/.test(c) ? 'Global Success' : /^GS\d+X$/.test(c) ? 'Extra Exercises' : (ALLP.find(x => x.code === c) || { name: c }).name;
-        const head = pcs.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
+        const head = pcs.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${/^GS\d+$/.test(c) ? '<span class="pn-full">Global Success</span><span class="pn-short">GS</span>' : esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
         const placed = new Set(items.map(x => x.code)), thisWk = mondayKey(now); let other = asg.filter(a => !placed.has(a.code) && (a.week_start ? mondayKey(dOf(a.week_start)) : thisWk) === thisWk);
         const gn = /^GS(\d+)$/.exec(pc); if (isAll && gn) { const re = new RegExp('(?:gs|ac)0?' + gn[1] + '(?!\\d)'); other = other.filter(a => re.test(String(a.page_path || '').toLowerCase())); } /* Demo: chỉ bài của khối đang xem */
         const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
