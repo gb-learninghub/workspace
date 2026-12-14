@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập học kì 01 - Trắc Nghiệm</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+h2{font-size:20px;margin:0 0 6px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 12px;font-style:italic}
+ul.th{margin:0;padding-left:20px;font-size:15px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:9999px;background:#eef0f3;font-size:13px;font-weight:600;margin-right:8px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.opt b{margin-right:6px}
+.opt.sel{border-color:var(--pri);background:#eff6ff}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+.err u{position:relative}
+.err sub{font-size:12px;font-weight:700;color:var(--mut)}
+.pass{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.gap{display:inline-block;min-width:36px;border-bottom:2px solid var(--pri);text-align:center;font-weight:600;color:var(--pri)}
+input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
+.show .key{display:block}
+.hint{display:none;margin-top:8px;padding:8px 12px;background:#eff6ff;border-left:3px solid var(--pri);border-radius:8px;font-size:15px}.hint.on{display:block}
+.q.sa .tsa{opacity:.5}.q.sa .key:before{content:"Đã xem đáp án (câu này không tính điểm)";display:block;color:var(--mut);font-size:13px}
+.trow{flex-wrap:wrap}
+@media(max-width:640px){.trow{flex-wrap:wrap}.trow input{flex:1 1 100%}}
+.trow{display:flex;gap:8px}.trow input{flex:1;min-width:0}.tchk{white-space:nowrap;padding:8px 14px}
+.ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
+.show .ex{display:block}
+.wc{font-size:13px;color:var(--mut);text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:#eef0f3;color:var(--ink)}
+#score{font-size:18px;font-weight:700}
+#who{font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
+</style></head>
+<body><div class="wrap">
+<h1>Ôn tập học kì 01 - Trắc Nghiệm</h1>
+<p class="sub">English 8 Global Success Units 1 to 6</p>
+<p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>.</p>
+
+<div class="card"><h2>Nội dung ôn tập</h2><ul class="th"><li><b>Từ vựng, ngữ pháp, giao tiếp:</b> 100 câu trắc nghiệm Units 1 to 6, gồm 50 câu hội thoại và 50 câu đơn.</li></ul></div>
+
+<div id="app"></div>
+</div>
+<div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
+
+<script>
+(function(){
+var L="ABCD";
+function mc(stem,opts,ans){return{t:"mc",stem:stem,opts:opts,ans:ans}}
+var S=[
+{h:"Hội thoại",d:"Chọn từ, cụm từ hoặc câu (A, B, C hoặc D) điền đúng vào chỗ trống.",q:[
+mc("Mai: “What do you usually do in your leisure time?”<br>Nam: “I'm keen ____ doing DIY.”",["with", "in", "at", "on"],3),
+mc("Lan: “Do you like surfing the net?”<br>Hoa: “Yes, I spend about an hour ____ online every evening.”",["to chat", "chatting", "chatted", "chat"],1),
+mc("Tom: “Do you fancy ____ to the cinema tonight?”<br>Ben: “Sure. What's on?”",["to go", "went", "going", "go"],2),
+mc("Linh: “My brother is ____ to computer games.”<br>Minh: “That's bad for his eyes.”",["fond", "keen", "addicted", "interested"],2),
+mc("Anna: “I detest ____ in the kitchen.”<br>Lucy: “Really? I love cooking.”",["work", "working", "worked", "to working"],1),
+mc("Peter: “What do you think about knitting?”<br>Mary: “I find it ____. It helps me calm down.”",["relaxing", "relaxation", "relax", "relaxed"],0),
+mc("Kim: “Why don't we do a jigsaw puzzle?”<br>Sam: “____ It'll be fun.”",["You're welcome.", "Good idea!", "I'm sorry.", "Not at all."],1),
+mc("Nick: “Life in the countryside is ____ than life in the city.”<br>Jack: “Yes, it's slower and quieter.”",["peacefuller", "more peaceful", "most peaceful", "peaceful"],1),
+mc("Hoa: “What do farmers do in harvest time?”<br>Lan: “They ____ the rice and dry it.”",["herd", "milk", "plough", "harvest"],3),
+mc("Mai: “My grandfather ____ the buffaloes every morning.”<br>Tom: “He must get up early.”",["looks", "watches up", "herds", "feeds up"],2),
+mc("Linh: “Do people in the village ride horses?”<br>Minh: “Some do. Horse riding is ____ there.”",["popularly", "popularity", "popular", "populate"],2),
+mc("Anna: “Is the countryside ____ than it was ten years ago?”<br>Lucy: “Yes, there are more roads and shops now.”",["most developed", "developeder", "developing", "more developed"],3),
+mc("Peter: “The villagers are friendly and ____.”<br>Mary: “Yes, they always help each other.”",["hospital", "hospitality", "hospitable", "hospitably"],2),
+mc("Kim: “Look! The children ____ kites in the field.”<br>Sam: “They look happy.”",["fly", "flew", "are flying", "flies"],2),
+mc("Nick: “What do you do when you feel stressed?”<br>Jack: “I talk to my parents. They help me feel ____.”",["relaxing", "relaxed", "relaxation", "relax"],1),
+mc("Hoa: “I'm worried ____ my exams.”<br>Ben: “Don't worry. You've studied hard.”",["on", "with", "about", "at"],2),
+mc("Mai: “Many teens feel ____ from their parents to get good grades.”<br>Nam: “I know. It's stressful.”",["press", "pressed", "pressure", "pressing"],2),
+mc("Linh: “Do you use social ____?”<br>Minh: “Yes, I use it to keep in touch with friends.”",["mediate", "medial", "medium", "media"],3),
+mc("Anna: “Why did you join the school club?”<br>Lucy: “____ I wanted to make new friends.”",["But", "Although", "So", "Because"],3),
+mc("Peter: “She studies hard; ____, she gets good marks.”<br>Mary: “She deserves them.”",["although", "therefore", "however", "but"],1),
+mc("Kim: “I like playing games online, ____ I never play too long.”<br>Sam: “That's good.”",["because", "or", "so", "but"],3),
+mc("Nick: “Teenagers should ____ their time well.”<br>Jack: “Yes, between study and play.”",["manager", "management", "manage", "managing"],2),
+mc("Hoa: “Is bullying a problem at your school?”<br>Lan: “Not really. We have a ____ to stop it.”",["notice", "club", "forum", "share"],1),
+mc("Mai: “How many ethnic groups are there in Viet Nam?”<br>Tom: “There are ____.”",["fifty", "forty-five", "sixty-four", "fifty-four"],3),
+mc("Linh: “Which ethnic group has the ____ population?”<br>Minh: “The Kinh.”",["larger", "most large", "largest", "large"],2),
+mc("Anna: “Where do the Ede live?”<br>Lucy: “They live ____ the Central Highlands.”",["to", "on", "in", "at"],2),
+mc("Peter: “What's a stilt house?”<br>Mary: “It's a house built ____ strong posts.”",["in", "at", "by", "on"],3),
+mc("Kim: “The Tay people have a rich ____.”<br>Sam: “Yes, they have many beautiful folk songs.”",["cultural", "culturally", "cultures", "culture"],3),
+mc("Nick: “What do the H'mong grow on the mountains?”<br>Jack: “They grow rice on ____ fields.”",["terrace", "terraces", "terracing", "terraced"],3),
+mc("Hoa: “Do the Cham celebrate Kate Festival?”<br>Ben: “Yes, they ____ it every year.”",["celebrating", "celebrated", "celebrate", "celebrates"],2),
+mc("Mai: “Is the gong important to the Ba Na?”<br>Nam: “Yes, it plays an important role ____ their festivals.”",["at", "with", "on", "in"],3),
+mc("Linh: “What do you do on the first day of Tet?”<br>Minh: “We visit our grandparents and ____ them a happy new year.”",["hope", "tell", "wish", "say"],2),
+mc("Anna: “In Japan, you ____ give gifts with both hands.”<br>Lucy: “That's interesting.”",["mustn't", "can't", "shouldn't", "should"],3),
+mc("Peter: “Is it a custom to eat with chopsticks in Viet Nam?”<br>Mary: “Yes, we ____ eat with chopsticks.”",["tradition", "traditionally", "traditional", "traditions"],1),
+mc("Kim: “You ____ point at people. It's rude.”<br>Sam: “Thanks for telling me.”",["have to", "must", "shouldn't", "should"],2),
+mc("Nick: “What do people do at the Mid-Autumn Festival?”<br>Jack: “They eat mooncakes and ____ the moon.”",["admiration", "admire", "admirable", "admiring"],1),
+mc("Hoa: “We have to take ____ our shoes before entering the pagoda.”<br>Lan: “I know.”",["out", "up", "off", "on"],2),
+mc("Mai: “Families ____ together for a big meal on New Year's Eve.”<br>Tom: “It's my favourite moment.”",["gather", "to gather", "gathered", "gathering"],0),
+mc("Linh: “Do you think lifestyles in Viet Nam are changing?”<br>Minh: “Yes, people are getting busier and ____.”",["busy", "more busy", "busiest", "busier"],3),
+mc("Anna: “The Inuit used to live in ____.”<br>Lucy: “Yes, houses made of snow.”",["igloos", "gers", "stilt houses", "tents"],0),
+mc("Peter: “More people now work ____ home.”<br>Mary: “Yes, because of the internet.”",["from", "at the", "on", "in"],0),
+mc("Kim: “Online learning will become more ____ in the future.”<br>Sam: “I agree. It's convenient.”",["popularise", "popularity", "popular", "popularly"],2),
+mc("Nick: “What's your favourite way to relax?”<br>Jack: “I love ____ with my family at weekends.”",["eat out", "to eating out", "ate out", "eating out"],3),
+mc("Hoa: “Many families ____ fast food more often now.”<br>Ben: “It's not very healthy.”",["eating", "to eat", "eat", "eats"],2),
+mc("Mai: “In Denmark, people light ____ to make their homes cosy.”<br>Nam: “That sounds nice.”",["lamps", "lanterns", "fires", "candles"],3),
+mc("Linh: “Shall we go on a picnic this weekend?”<br>Minh: “____”",["Never mind.", "Thank you.", "That's a good idea.", "You're welcome."],2),
+mc("Anna: “Thanks for the lovely gift!”<br>Lucy: “____”",["Good idea.", "Yes, please.", "I'm glad you like it.", "No, thanks."],2),
+mc("Peter: “Would you prefer to live in the city ____ the countryside?”<br>Mary: “The countryside, I think.”",["or", "but", "so", "and"],0),
+mc("Kim: “I can't stand ____ in traffic jams.”<br>Sam: “Me neither.”",["be stuck", "to stuck", "stuck", "being stuck"],3),
+mc("Nick: “How was your stay in the village?”<br>Jack: “It was great. I learned to ____ a buffalo.”",["ride", "fly", "sail", "drive"],0)]},
+{h:"Câu đơn",d:"Chọn từ, cụm từ hoặc câu (A, B, C hoặc D) điền đúng vào chỗ trống.",q:[
+mc("My brother is keen on ____ computer games in his free time.",["play", "to play", "played", "playing"],3),
+mc("I don’t mind ____ my mum with the housework.",["helped", "help", "helping", "to helping"],2),
+mc("She detests ____ in the rain.",["goes out", "go out", "to going out", "going out"],3),
+mc("Teenagers often ____ out with their friends at weekends.",["take", "have", "hang", "hold"],2),
+mc("Doing DIY is a good way to ____ creative.",["do", "have", "be", "make"],2),
+mc("Life in the countryside is ____ than life in the city.",["most peaceful", "more peaceful", "peaceful", "peacefuller"],1),
+mc("Farmers work ____ during the harvest time.",["harder", "more hard", "hardly", "hardest"],0),
+mc("Nomadic children learn to ride horses ____ than city children.",["early", "more early", "earliest", "earlier"],3),
+mc("In the countryside, people ____ cattle and grow vegetables.",["raise", "raising", "arise", "rise"],0),
+mc("The ____ fields stretch to the foot of the mountain.",["pasture", "harvest", "paddy", "cattle"],2),
+mc("She felt a lot of ____ before the final exam.",["stress", "stressed", "stressing", "stressful"],0),
+mc("I wanted to go to the party, ____ I had to study.",["or", "so", "but", "and"],2),
+mc("He was tired; ____, he finished his homework.",["so", "however", "and", "therefore"],1),
+mc("Many teenagers are under ____ to do well at school.",["stress", "anxiety", "pressure", "worry"],2),
+mc("You should ____ on your lessons in class.",["concentrate", "look", "pay", "take"],0),
+mc("____ ethnic groups are there in Viet Nam? – Fifty-four.",["How many", "How much", "Which", "What"],0),
+mc("The Ede people live in ____ houses.",["high", "short", "long", "tall"],2),
+mc("____ do the Thai people celebrate their New Year? – In spring.",["When", "What", "Where", "Who"],0),
+mc("____ the Kinh the largest ethnic group? – Yes, they are.",["Is", "Does", "Do", "Are"],3),
+mc("The Hmong women wear ____ clothes at festivals.",["colouring", "colourful", "colour", "colourless"],1),
+mc("We visited ____ Temple of Literature last week.",["a", "an", "Ø", "the"],3),
+mc("____ moon goes round the earth.",["A", "An", "The", "Ø"],2),
+mc("In my family, we follow ____ tradition of eating together.",["Ø", "the", "an", "a"],1),
+mc("It is a ____ to give lucky money at Tet.",["law", "rule", "habit", "custom"],3),
+mc("You ____ wear shorts when you visit a pagoda.",["must", "shouldn't", "should", "have to"],1),
+mc("If it ____ tomorrow, we will stay at home.",["rained", "rains", "will rain", "raining"],1),
+mc("If people use public transport, there ____ less pollution.",["will be", "be", "were", "is"],0),
+mc("In the future, more students ____ online.",["will study", "study", "studying", "studied"],0),
+mc("The Inuit live in ____ areas near the North Pole.",["cold", "tropical", "dry", "hot"],0),
+mc("Online learning is becoming more and more ____.",["popular", "popularly", "popularise", "popularity"],0),
+mc("I’m fond ____ making crafts.",["in", "at", "on", "of"],3),
+mc("Kids in the countryside fly kites ____ than kids in the city.",["often", "most often", "oftener", "more often"],3),
+mc("____ do you feel about living in a big city?",["Why", "How", "Which", "What"],1),
+mc("My parents want me to ____ time on my phone.",["spend less", "use fewer", "take less", "spend fewer"],0),
+mc("Mai is very ____ about her exam results.",["worry", "worried", "worries", "worrying"],1),
+mc("The Gong Festival is part of the ____ heritage of the Central Highlands.",["cultural", "culture", "culturally", "cultures"],0),
+mc("____ language do the Tay people speak? – Tay.",["Where", "What", "How", "Who"],1),
+mc("We have ____ family dinner every Sunday.",["Ø", "the", "an", "a"],3),
+mc("If you ____ hard, you will pass the exam.",["studied", "will study", "studies", "study"],3),
+mc("Many people in Alaska travel ____ dog sled in winter.",["with", "on", "by", "in"],2),
+mc("She prefers reading books ____ watching TV.",["to", "with", "from", "than"],0),
+mc("The weather in the countryside is ____ than in the city.",["cooler", "more cool", "coolest", "cool"],0),
+mc("I have no time ____ my hobbies because of homework.",["with", "in", "to", "for"],3),
+mc("____ the Cham people live? – Mainly in Ninh Thuan and Binh Thuan.",["Where do", "What do", "Where are", "Who do"],0),
+mc("It is ____ honour to be invited to their wedding.",["a", "the", "an", "Ø"],2),
+mc("Children should show ____ to the elderly.",["respect", "respectful", "respectfully", "respecting"],0),
+mc("If we don’t protect the forest, many animals ____.",["disappeared", "disappear", "will disappear", "disappearing"],2),
+mc("Teenagers who spend too much time online may become ____.",["interested", "excited", "addicted", "relaxed"],2),
+mc("I enjoy ____ to the countryside because the air is fresh.",["to go", "went", "go", "going"],3),
+mc("Please be ____ when you visit a minority village.",["polite", "careless", "noisy", "rude"],0)]}
+];
+var EX=[];
+var KEY="gs08-hk1-revision-tn",st=JSON.parse(localStorage.getItem(KEY)||"{}"),app=document.getElementById("app"),checked=false,no=0;
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","they'll":"they will","it'll":"it will"};
+function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ").replace(/'/g,"").replace(/\bhanoi\b/g,"ha noi")}
+function FA(){st.F=st.F||{};return st.F}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+S.forEach(function(sec,si){
+  var c=document.createElement("div");c.className="card";
+  c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.p?"<div class='pass'>"+sec.p+"</div>":"");
+  sec.q.forEach(function(q,qi){
+    var id=si+"_"+qi,d=document.createElement("div");d.className="q"+(sec.err?" err":"");q.id=id;
+    if(q.t!=="wr")no++;q.no=no;
+    var stem=(q.t!=="wr"?"<span class='n'>"+no+"</span>":"")+q.stem;
+    if(q.t==="mc"){
+      d.innerHTML=(q.stem||!sec.q[0].stem?"<p class='stem'>"+(q.stem?stem:"<span class='n'>"+no+"</span>")+"</p>":"");
+      var o=document.createElement("div");o.className="opts"+(sec.two?" two":"");
+      q.opts.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.innerHTML="<b>"+L[k]+".</b>"+t;
+        b.onclick=function(){if(checked)return;var F=FA();if(!(id in F))F[id]=k;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
+      d.appendChild(o);
+    }else if(q.t==="tx"){
+      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='sentences'><button class='btn btn-soft thint'>Gợi ý</button><button class='btn btn-soft tchk'>Kiểm tra câu</button><button class='btn btn-soft tsa'>Xem đáp án</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
+      var tc=function(){if(checked||!inp.value.trim())return;var F=FA();if(!(id in F))F[id]=inp.value;st.T=st.T||{};st.T[id]=1;save();paint()};
+      d.querySelector(".tchk").onclick=tc;var hb=d.querySelector(".hint");hb.innerHTML=String(EX[no-1]||"").split("<br>")[0];d.querySelector(".tsa").onclick=function(){if(checked)return;if((st.SA||{})[id]){return}modal("Xem đáp án?","Xem đáp án thì câu này <b>không được tính điểm</b>.",[{t:"Thôi"},{t:"Xem đáp án",p:1,f:function(){st.SA=st.SA||{};st.SA[id]=1;var F=FA();if(!(id in F))F[id]="";save();paint()}}])};d.querySelector(".thint").onclick=function(){hb.classList.toggle("on")};inp.onkeydown=function(e){if(e.key==="Enter")tc()};
+    }else{
+      d.innerHTML="<p class='stem'>"+q.stem+"</p><textarea placeholder='Viết bài ở đây...'></textarea><div class='wc'>0 từ</div>";
+      var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";q.ta=ta;
+      var cnt=function(){var n=(ta.value.trim().match(/\S+/g)||[]).length;wc.textContent=n+" từ"};cnt();
+      ta.oninput=function(){st[id]=ta.value;save();cnt()};
+    }
+    if(q.t!=="wr"&&EX[no-1]){var ex=document.createElement("div");ex.className="ex";ex.innerHTML="<b>Giải thích:</b> "+EX[no-1];d.appendChild(ex)}
+    q.el=d;c.appendChild(d);
+  });
+  app.appendChild(c);
+});
+function paint(){
+  var ok=0,tot=0;
+  S.forEach(function(sec){sec.q.forEach(function(q){
+    if(q.t==="mc"){tot++;var v=st[q.id],F=FA();q.el.classList.toggle("show",checked||v===q.ans);
+      q.opts.forEach(function(_,k){var b=q["b"+k];b.className="opt";
+        if(checked&&k===q.ans)b.classList.add("ok");else if(k===v)b.classList.add(v===q.ans?"ok":"bad")});
+      if(F[q.id]===q.ans)ok++;
+    }else if(q.t==="tx"){tot++;q.el.classList.toggle("show",checked);
+      var F=FA(),T=st.T||{},g=q.ans.some(function(a){return norm(a)===norm(q.inp.value)}),f0=(q.id in F)&&q.ans.some(function(a){return norm(a)===norm(F[q.id])});
+      var sa=(st.SA||{})[q.id];if(f0&&!sa)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",!!(checked||sa||(tried&&g)));q.el.classList.toggle("sa",!!sa);q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
+  })});
+  document.getElementById("score").textContent=checked?ok+" / "+tot:"";
+}
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs08-hk1-Revision-TN",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của bạn.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+var _save=save;save=function(){_save();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)};
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q,i){var n=q.no;if(q.t==="mc"){var v=st[q.id];var F=FA();a["q"+n]=(q.id in F)?L[F[q.id]]:(v===undefined?"":L[v])}else if(q.t==="tx"){var F2=FA();a["q"+n]=(st.SA||{})[q.id]?"":norm((q.id in F2)?F2[q.id]:(st[q.id]||""))}else a.writing=st[q.id]||""})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=document.createElement("button");e.className="btn "+(x.p?"btn-primary":"btn-soft");e.textContent=x.t;e.onclick=function(){o.remove();if(x.f)x.f()};b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+  if(me==="0000"){checked=true;st.__sub=1;_save();paint();return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. Điểm: "+document.getElementById("score").textContent)}
+  var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+  rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){
+    w.remove();checked=true;st.__sub=1;save();paint();window.scrollTo({top:0,behavior:"smooth"});
+    modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu.")+" Kéo xuống để xem đáp án và giải thích.")
+  }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Ôn tập học kì 01 - Trắc Nghiệm</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
+  function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+    rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+      me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+      if(c!=="0000"&&pg.answers&&pg.answers.st){st=pg.answers.st;_save();refill()}
+      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){msg.textContent=errText(e)})}
+  o.querySelector("button").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};
+  document.body.appendChild(o);if(hc){try{history.replaceState(null,"",location.pathname)}catch(e){}go()}}
+function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.inp.value=st[q.id]||"";if(q.ta){q.ta.value=st[q.id]||"";q.ta.oninput()}})})}
+login();
+document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={F:st.F||{},SA:st.SA||{}};save();checked=false;
+  document.querySelectorAll("input.t,textarea").forEach(function(e){e.value=""});paint()};
+paint();
+})();
+</script>
+<script src="../../back-to-portal.js?v=2"></script>
+</body></html>
