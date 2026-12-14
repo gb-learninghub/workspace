@@ -133,7 +133,7 @@ body.mock #selb>button:first-child{display:none!important}
 .grp.wide .qt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.grp.wide .qt>span:not(.qn){display:contents}.grp.wide .qt>.qn{align-self:flex-start}.grp.wide .pr{flex:1 1 calc(100% - 50px);line-height:1.5}.grp.wide .ar{margin-left:40px;font-weight:700}.grp.wide .gap{flex:1;min-width:0;max-width:680px;margin:0}
 .pill.sm{height:38px;padding:0 16px;font-size:15px}
 .qi.tf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.qi.tf .qt{flex:1 1 320px}.qi.tf .opts{margin:0;flex:none;display:flex;flex-direction:row;gap:8px}#qs .qi.tf .opts{gap:10px}#qs .qi.tf .opts .opt{width:auto!important;min-width:140px!important;min-height:48px;padding:10px 22px!important;font-size:16px;justify-content:center;border-radius:14px}.qi.tf .ex{flex:1 0 100%;margin-left:40px}
-.qi.cur{background:#f8efcf;border-radius:12px;box-shadow:0 0 0 6px #f8efcf}.blk.on{background:#fff0a8;border-radius:4px}
+.qi.cur{background:#f8efcf;border-radius:12px;box-shadow:0 0 0 6px #f8efcf}.blk.on{background:#fff0a8;border-radius:4px}@media (max-width:700px){#passage .blk{cursor:pointer}}
 #main.stack{flex-direction:column}#main.stack #passage{width:100%;height:38%;flex:none;border-bottom:1px solid var(--line)}#main.stack #split{display:none}#main.stack #qs{flex:1;min-height:0}
 .rdwrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin:0 0 10px}
 .rdwrap .grp.rdp{position:sticky;top:0;max-height:calc(100dvh - 190px);overflow:auto;margin:0}
@@ -583,6 +583,11 @@ body.np-open #tiles .tg{padding:3px 2px}
     var id = m.g.kind === "multi" ? m.g.firstq : n, e = document.getElementById("q" + id);
     if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
   }
+  document.addEventListener("click", function (e) {
+    var bl = e.target.closest && e.target.closest("#passage .blk"); if (!bl || !isMob()) return;
+    var sg = window.getSelection(); if (sg && !sg.isCollapsed && String(sg).trim()) return;
+    var n = parseInt(bl.getAttribute("data-n"), 10); if (n && QMAP[n]) go(n);
+  });
   function paint() { try { qnpRender(); } catch (e) { } try { var rb0 = $("#rvBtn"); if (rb0) rb0.hidden = !isSubmitted(); } catch (e) { }
     document.querySelectorAll(".tab").forEach(function (t, i) { t.classList.toggle("on", i === state.p); });
     var P0 = D.passages[state.p]; $("#main").classList.toggle("nop", !!P0.nop); document.body.classList.toggle("nopass", !!P0.nop);
@@ -1120,7 +1125,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     items.push(li(T("Bài thi gồm 8 phần (tab): Nghe (câu 1–10), Trắc nghiệm (11–20), Cloze test 1 (21–23), Cloze test 2 (24–28), Reading (29–33), Sắp xếp hội thoại (34–35), Viết câu (36–40) và Viết bài. Chuyển qua lại giữa các phần tự do.")));
     items.push(li(T("Bài nghe chỉ phát một lần, không tạm dừng, không tua lại. Bài nghe dài khoảng 13 phút, nên đeo tai nghe và bấm nghe khi đã sẵn sàng.")));
     items.push(li(T("Bài làm được lưu tự động. Bạn có thể làm lại nhiều lần, nhưng chỉ lần nộp đầu tiên được tính điểm.")));
-    items.push(li(T("Lần nộp 1 chỉ báo điểm phần Trắc nghiệm. Lần 2 hiện câu đúng, câu sai. Lần 3 hiện đáp án và giải thích. Phần Viết giáo viên chấm và gửi sau.")));
+    items.push(li(T("Lần nộp 1 báo điểm trắc nghiệm và Viết câu (mỗi câu 0,25 điểm). Lần 2 hiện câu đúng, câu sai. Lần 3 hiện đáp án và giải thích. Đoạn văn giáo viên chấm và gửi sau.")));
     items.push(li(T("Khung Student's notes bên phải có một ô cho mỗi câu. Không tra từ vựng.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
     var wrap = h("div", null, h("p", { text: "Lưu ý khi làm bài" }), ul);
