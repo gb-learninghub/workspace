@@ -52,6 +52,17 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12
 .box .err{color:var(--bad);min-height:20px;font-size:14px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
+
+#qnav{position:fixed;top:12px;right:16px;width:208px;max-height:calc(100vh - 90px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;z-index:20}
+#qnav h4{margin:0 0 2px;font-size:15px}#qnav .qc{font-size:13px;color:var(--mut);margin:0 0 8px}
+#qnav .g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#qnav .g button{height:28px;border:1px solid var(--line);border-radius:9999px;background:#f3f4f6;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:0}
+#qnav .g button.an{background:#dbeafe;border-color:#93c5fd}
+#qnav .g button.ok{background:var(--okb);border-color:var(--ok);color:#166534}
+#qnav .g button.bad{background:var(--badb);border-color:var(--bad);color:#991b1b}
+#qtg{display:none}
+@media(min-width:641px){body{padding-right:240px}}
+@media(max-width:640px){#qnav{display:none;top:auto;bottom:70px;right:10px;width:calc(100vw - 20px);max-height:50vh}#qnav.on{display:block}#qnav .g{grid-template-columns:repeat(8,1fr)}#qtg{display:block;position:fixed;right:10px;bottom:70px;z-index:21;border:0;border-radius:9999px;background:var(--pri);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:8px 14px}#qnav.on~#qtg{display:none}}
 </style></head>
 <body><div class="wrap">
 <h1>Ôn tập học kì 01 - Trắc Nghiệm</h1>
@@ -62,6 +73,7 @@ textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12
 
 <div id="app"></div>
 </div>
+<aside id="qnav" aria-label="Số câu"><h4>Số câu</h4><p class="qc" id="qcnt"></p><div class="g" id="qgrid"></div></aside><button id="qtg" type="button">Số câu</button>
 <div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
 
 <script>
@@ -249,6 +261,13 @@ function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.i
 login();
 document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={F:st.F||{},SA:st.SA||{}};save();checked=false;
   document.querySelectorAll("input.t,textarea").forEach(function(e){e.value=""});paint()};
+(function(){var g=document.getElementById("qgrid"),nv=document.getElementById("qnav"),qs=[];S.forEach(function(s){s.q.forEach(function(q){if(q.t==="mc")qs.push(q)})});
+qs.forEach(function(q){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){q.el.scrollIntoView({behavior:"smooth",block:"center"});nv.classList.remove("on")};q.nb=b;g.appendChild(b)});
+document.getElementById("qtg").onclick=function(){nv.classList.add("on")};
+nv.querySelector("h4").onclick=function(){nv.classList.remove("on")};
+function np(){var n=0,F=FA();qs.forEach(function(q){var v=F[q.id]!==undefined?F[q.id]:st[q.id],c="";if(v!==undefined){n++;c=v===q.ans?"ok":"bad"}q.nb.className=c})
+document.getElementById("qcnt").textContent="Đã làm "+n+" / "+qs.length}
+var _p=paint;paint=function(){_p();np()};})();
 paint();
 })();
 </script>
