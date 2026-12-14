@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập học kì 01 - Từ vựng, ngữ pháp, giao tiếp</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--pri:#2563eb;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+h2{font-size:20px;margin:0 0 6px}
+.dir{color:var(--mut);font-size:15px;margin:0 0 12px;font-style:italic}
+ul.th{margin:0;padding-left:20px;font-size:15px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.stem{margin:0 0 8px}
+.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:9999px;background:#eef0f3;font-size:13px;font-weight:600;margin-right:8px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.opt b{margin-right:6px}
+.opt.sel{border-color:var(--pri);background:#eff6ff}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+.err u{position:relative}
+.err sub{font-size:12px;font-weight:700;color:var(--mut)}
+.pass{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.gap{display:inline-block;min-width:36px;border-bottom:2px solid var(--pri);text-align:center;font-weight:600;color:var(--pri)}
+input.t{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.key{display:none;margin-top:6px;font-size:15px;color:var(--ok)}
+.show .key{display:block}
+.hint{display:none;margin-top:8px;padding:8px 12px;background:#eff6ff;border-left:3px solid var(--pri);border-radius:8px;font-size:15px}.hint.on{display:block}
+.q.sa .tsa{opacity:.5}.q.sa .key:before{content:"Đã xem đáp án (câu này không tính điểm)";display:block;color:var(--mut);font-size:13px}
+.trow{flex-wrap:wrap}
+@media(max-width:640px){.trow{flex-wrap:wrap}.trow input{flex:1 1 100%}}
+.trow{display:flex;gap:8px}.trow input{flex:1;min-width:0}.tchk{white-space:nowrap;padding:8px 14px}
+.ex{display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:15px}
+.show .ex{display:block}
+.wc{font-size:13px;color:var(--mut);text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--pri);color:#fff}.btn-soft{background:#eef0f3;color:var(--ink)}
+#score{font-size:18px;font-weight:700}
+#who{font-size:14px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:20px}.box p{margin:0 0 12px;font-size:15px}
+.box .err{color:var(--bad);min-height:20px;font-size:14px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,1fr)}.opts.two{grid-template-columns:1fr}h1{font-size:24px}.card{padding:14px}}
+
+#qnav{position:fixed;top:12px;right:16px;width:208px;max-height:calc(100vh - 90px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;z-index:20}
+#qnav h4{margin:0 0 2px;font-size:15px}#qnav .qc{font-size:13px;color:var(--mut);margin:0 0 8px}
+#qnav .g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#qnav .g button{height:28px;border:1px solid var(--line);border-radius:9999px;background:#f3f4f6;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:0}
+#qnav .g button.an{background:#dbeafe;border-color:#93c5fd}
+#qnav .g button.ok{background:var(--okb);border-color:var(--ok);color:#166534}
+#qnav .g button.bad{background:var(--badb);border-color:var(--bad);color:#991b1b}
+#qtg{display:none}
+@media(min-width:641px){body{padding-right:240px}}
+@media(max-width:640px){body{padding-bottom:56px}#qnav{top:auto;bottom:62px;left:0;right:0;width:auto;max-height:none;border-radius:0;border-width:1px 0 0;padding:6px 10px;overflow-x:auto;overflow-y:hidden;display:block}#qnav h4,#qnav .qc,#qtg{display:none}#qnav .g{display:flex;gap:6px;width:max-content}#qnav .g button{flex:none;width:36px;height:36px}}
+</style></head>
+<body><div class="wrap">
+<h1>Ôn tập học kì 01 - Từ vựng, ngữ pháp, giao tiếp</h1>
+<p class="sub">English 7 Global Success · Đề cương ôn tập cuối học kì I</p>
+<p class="sub">Chạm vào đáp án để biết đúng hay sai, sai thì chọn lại. Chỉ đáp án <b>đầu tiên</b> của mỗi câu được tính điểm. Làm xong bấm <b>Nộp bài</b>.</p>
+
+<div class="card"><h2>Nội dung ôn tập</h2><ul class="th"><li><b>Từ vựng và ngữ pháp:</b> Exercise 5 đến 10 (chọn đáp án, chia động từ, điền từ).</li><li><b>Giao tiếp:</b> Exercise 11 và 12 (chọn câu đáp lại, ý nghĩa biển báo).</li></ul></div>
+
+<div id="app"></div>
+</div>
+<aside id="qnav" aria-label="Số câu"><h4>Số câu</h4><p class="qc" id="qcnt"></p><div class="g" id="qgrid"></div></aside><button id="qtg" type="button">Số câu</button>
+<div class="bar"><button class="btn btn-primary" id="chk">Nộp bài</button><span id="score"></span><span id="who"></span><button class="btn btn-soft" id="rst">Làm lại</button></div>
+
+<script>
+(function(){
+var L="ABCD";
+function mc(stem,opts,ans){return{t:"mc",stem:stem,opts:opts,ans:ans}}
+var S=[
+{h:"Exercise 5 · Từ vựng và ngữ pháp",d:"Chọn đáp án đúng (A, B, C hoặc D) điền vào chỗ trống.",q:[
+mc("My sister loves ____ dolls. She has more than 50 dolls.",["collecting", "collects", "collect", "collected"],0),
+mc("I find building dollhouses ____ because I can use my creativity.",["boring", "interesting", "bored", "interested"],1),
+mc("My dad enjoys ____ in his free time. He grows a lot of vegetables.",["gardening", "horse riding", "skating", "painting"],0),
+mc("Mai's hobby is ____ photos of nature.",["taking", "making", "doing", "having"],0),
+mc("You should eat less ____ food to stay healthy.",["fresh", "junk", "healthy", "green"],1),
+mc("If you have sunburn, you ____ wear a hat when you go out.",["should", "shouldn't", "don't", "can't"],0),
+mc("Washing your face often helps you ____ acne.",["get", "avoid", "have", "make"],1),
+mc("I have a ____, so I can't speak loudly.",["sore throat", "toothache", "stomachache", "sunburn"],0),
+mc("We ____ trees in the park last Sunday.",["plant", "planted", "plants", "planting"],1),
+mc("They ____ old clothes to homeless people last month.",["donate", "donated", "donating", "donates"],1),
+mc("Volunteers ____ litter on the beach every weekend.",["pick up", "put on", "take off", "turn on"],0),
+mc("Did you ____ the Green Summer project last year?",["join", "joined", "joins", "joining"],0),
+mc("My brother ____ a volunteer at the local hospital two years ago.",["is", "was", "were", "be"],1),
+mc("Water puppetry is a traditional ____ of Viet Nam.",["art form", "food", "sport", "festival"],0),
+mc("My taste in music is the same ____ my sister's.",["like", "as", "from", "with"],1),
+mc("This painting is different ____ that one.",["as", "like", "from", "with"],2),
+mc("Pop music is not ____ exciting as rock music to me.",["more", "as", "like", "than"],1),
+mc("She plays the piano ____ a professional pianist.",["as", "like", "same", "from"],1),
+mc("I prefer listening to music ____ watching TV.",["than", "to", "from", "as"],1),
+mc("How ____ eggs do you need for the omelette?",["much", "many", "any", "some"],1)]},
+{h:"Exercise 6 · Từ vựng và ngữ pháp",d:"Chọn đáp án đúng (A, B, C hoặc D) điền vào chỗ trống.",q:[
+mc("How ____ milk do we need? – Two cartons.",["much", "many", "lot", "few"],0),
+mc("There are ____ apples in the fridge.",["much", "lots of", "a", "any"],1),
+mc("Would you like ____ lemonade? – Yes, please.",["some", "any", "many", "a"],0),
+mc("Pho is a popular Vietnamese ____.",["dish", "drink", "fruit", "vegetable"],0),
+mc("How much ____ a kilo of beef? – It's 250,000 dong.",["is", "are", "do", "does"],0),
+mc("We need some ____ to make spring rolls.",["pork", "milk", "water", "tea"],0),
+mc("My school's sports day is ____ October.",["in", "on", "at", "from"],0),
+mc("The meeting starts ____ 8 a.m. ____ Monday.",["at / on", "on / at", "in / on", "at / in"],0),
+mc("We have English lessons in the computer room ____ the second floor.",["at", "on", "in", "under"],1),
+mc("My school has many modern ____, such as a gym and a library.",["facilities", "subjects", "teachers", "uniforms"],0),
+mc("Students take part in many ____ activities after school.",["outdoor", "outside", "out", "outer"],0),
+mc("Our school ____ 50 years old this year.",["is", "are", "was", "were"],0),
+mc("My mum is ____ at cooking. She makes delicious food.",["bad", "good", "fond", "interested"],1),
+mc("I don't like horse riding ____ it is dangerous.",["so", "but", "because", "and"],2),
+mc("To keep fit, you should ____ more exercise.",["do", "make", "play", "go"],0),
+mc("Eating too many sweets can ____ your teeth.",["damage", "help", "clean", "improve"],0),
+mc("Last summer, we ____ to a village and taught children to read.",["go", "went", "goes", "going"],1),
+mc("The children were happy because they ____ new books.",["get", "got", "gets", "getting"],1),
+mc("What ____ you do last weekend?",["do", "did", "does", "are"],1),
+mc("She ____ go to the concert yesterday because she was ill.",["doesn't", "didn't", "isn't", "wasn't"],1)]},
+{h:"Exercise 7 · Từ vựng và ngữ pháp",d:"Chia đúng dạng của động từ trong ngoặc.",q:[
+{t:"tx",stem:"My brother likes (build) ____ dollhouses.",ans:["building"]},
+{t:"tx",stem:"She (not enjoy) ____ horse riding. She thinks it's dangerous.",ans:["does not enjoy"]},
+{t:"tx",stem:"How often (you / go) ____ swimming?",ans:["do you go"]},
+{t:"tx",stem:"My dad (do) ____ exercise every morning.",ans:["does"]},
+{t:"tx",stem:"Last summer, we (visit) ____ an orphanage in Ha Noi.",ans:["visited"]},
+{t:"tx",stem:"They (not plant) ____ trees last week. They (clean) ____ the beach. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["did not plant cleaned"]},
+{t:"tx",stem:"(you / join) ____ the volunteer club last year?",ans:["did you join"]},
+{t:"tx",stem:"Mai (write) ____ a song for her school last month.",ans:["wrote"]},
+{t:"tx",stem:"I hate (get) ____ up early on Sundays.",ans:["getting"]},
+{t:"tx",stem:"We (be) ____ at the art exhibition yesterday.",ans:["were"]},
+{t:"tx",stem:"My grandmother (make) ____ spring rolls for us last Tet.",ans:["made"]},
+{t:"tx",stem:"What (your mum / usually / cook) ____ for dinner?",ans:["does your mum usually cook"]}]},
+{h:"Exercise 8 · Từ vựng và ngữ pháp",d:"Chia đúng dạng của động từ trong ngoặc.",q:[
+{t:"tx",stem:"The students (give) ____ books to children in the village two weeks ago.",ans:["gave"]},
+{t:"tx",stem:"You should (eat) ____ more vegetables.",ans:["eat"]},
+{t:"tx",stem:"Mark (not like) ____ pop music very much.",ans:["does not like"]},
+{t:"tx",stem:"When (you / start) ____ collecting stamps?",ans:["did you start"]},
+{t:"tx",stem:"Mozart (compose) ____ his first music when he was five.",ans:["composed"]},
+{t:"tx",stem:"My friends love (play) ____ badminton after school.",ans:["playing"]},
+{t:"tx",stem:"Our school (have) ____ a new library this year.",ans:["has"]},
+{t:"tx",stem:"She (be) ____ ill last week, so she (not go) ____ to school. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["was did not go"]},
+{t:"tx",stem:"Lan (buy) ____ some butter at the supermarket yesterday.",ans:["bought"]},
+{t:"tx",stem:"We usually (have) ____ our sports day in November.",ans:["have"]},
+{t:"tx",stem:"My mum enjoys (cook) ____ for the whole family.",ans:["cooking"]},
+{t:"tx",stem:"They (build) ____ the school in 1995.",ans:["built"]}]},
+{h:"Exercise 9 · Từ vựng và ngữ pháp",d:"Điền like, as, different from hoặc (not) as … as. Câu có hai chỗ trống thì ghi cả hai, ngăn cách bằng dấu /.",q:[
+{t:"tx",stem:"My new school is very ____ my old school. They're not the same. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["different from"]},
+{t:"tx",stem:"This song is ____ beautiful ____ that one. I love them both. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["as as"]},
+{t:"tx",stem:"She sings ____ a famous singer. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["like"]},
+{t:"tx",stem:"My hobby is the same ____ yours. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["as"]},
+{t:"tx",stem:"The film was ____ interesting ____ the book. The book was better. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["not as as"]},
+{t:"tx",stem:"Water puppetry is ____ other kinds of puppetry. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["different from"]},
+{t:"tx",stem:"My brother's taste in music is ____ mine. We both love pop music. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["like", "the same as"]},
+{t:"tx",stem:"Art is ____ difficult ____ maths for me. Maths is harder. <i>(2 chỗ trống, ngăn cách bằng dấu /)</i>",ans:["not as as"]}]},
+{h:"Exercise 10 · Từ vựng và ngữ pháp",d:"Điền How many, How much, some, any hoặc a lot of / lots of.",q:[
+{t:"tx",stem:"____ bananas do you want? – Six, please.",ans:["how many"]},
+{t:"tx",stem:"____ sugar do we need for the cake?",ans:["how much"]},
+{t:"tx",stem:"There isn't ____ milk left in the fridge.",ans:["any"]},
+{t:"tx",stem:"I'd like ____ orange juice, please.",ans:["some"]},
+{t:"tx",stem:"My mum bought ____ vegetables at the market.",ans:["some", "a lot of", "lots of"]},
+{t:"tx",stem:"____ is a bowl of pho? – It's 40,000 dong.",ans:["how much"]},
+{t:"tx",stem:"Are there ____ eggs in the basket?",ans:["any"]},
+{t:"tx",stem:"____ cartons of milk are there on the table?",ans:["how many"]}]},
+{h:"Exercise 11 · Giao tiếp",d:"Chọn câu trả lời phù hợp hoặc ý nghĩa đúng của biển báo.",q:[
+mc("\"I love collecting stamps. What about you?\" – \"____\"",["I like it too.", "Yes, I do.", "No, thanks.", "Here you are."],0),
+mc("\"I have a sore throat.\" – \"____\"",["You should drink warm water.", "You should eat ice cream.", "That's great.", "Good idea."],0),
+mc("\"You look great in that dress!\" – \"____\"",["Thank you. It's nice of you to say so.", "Yes, I do.", "No, I'm not.", "You're welcome."],0),
+mc("\"Which do you prefer, pop or rock?\" – \"____\"",["I prefer pop.", "Yes, I prefer.", "I don't know them.", "No, I don't."],0),
+mc("\"How much is a carton of milk?\" – \"____\"",["It's 30,000 dong.", "There are two.", "It's delicious.", "Some, please."],0),
+mc("\"Can you tell me more about your school?\" – \"____\"",["Sure. It has a big library and a modern gym.", "No, I don't.", "Yes, I am.", "It was yesterday."],0),
+mc("\"Well done! You did a great job.\" – \"____\"",["Thanks.", "Never mind.", "Sorry.", "OK. Let's go."],0),
+mc("What does the sign \"NO SMOKING\" mean?",["You can smoke here.", "You mustn't smoke here.", "You should smoke here.", "Smoking is good."],1)]},
+{h:"Exercise 12 · Giao tiếp",d:"Chọn câu trả lời phù hợp hoặc ý nghĩa đúng của biển báo.",q:[
+mc("\"What do you think of water puppetry?\" – \"____\"",["I think it's very interesting.", "Yes, I think so.", "I go to the theatre.", "It was in 2020."],0),
+mc("\"Would you like some more soup?\" – \"____\"",["No, thanks. I'm full.", "Yes, I like.", "No, I don't like.", "Here you are."],0),
+mc("\"I often feel tired.\" – \"____\"",["You should sleep more.", "You should stay up late.", "You shouldn't sleep.", "That's interesting."],0),
+mc("\"What did you do at the community centre?\" – \"____\"",["We taught children to read.", "We teach children.", "We will teach children.", "Yes, we did."],0),
+mc("What does the sign \"KEEP OFF THE GRASS\" mean?",["You can play on the grass.", "You mustn't walk on the grass.", "You should cut the grass.", "You must water the grass."],1),
+mc("\"What's your hobby?\" – \"____\"",["I like making models.", "I'm twelve.", "It's on Sunday.", "I'm fine, thanks."],0),
+mc("\"Your painting is beautiful!\" – \"____\"",["I'm glad you like it.", "No, it isn't.", "Don't mention it.", "That's a good idea."],0),
+mc("\"When does the school year start?\" – \"____\"",["In September.", "On September.", "At September.", "From September 5 to September."],0)]}
+];
+var EX=["Sau love dùng động từ V-ing để chỉ sở thích: love collecting dolls = thích sưu tầm búp bê.", "Vật/việc làm ta thấy thú vị dùng interesting; interested thường miêu tả cảm xúc của người. “I find + V-ing + adjective”.", "Câu sau nói bố trồng nhiều rau, vì vậy sở thích là gardening (làm vườn).", "Cụm cố định take photos (chụp ảnh); sau “hobby is” dùng taking photos.", "junk food = đồ ăn không lành mạnh/đồ ăn nhanh nhiều đường, muối, dầu mỡ; eat less junk food.", "Có cháy nắng nên nên đội mũ khi ra ngoài: should + V nguyên mẫu.", "avoid acne = tránh bị mụn; rửa mặt thường xuyên giúp hạn chế mụn.", "Không nói to được vì đau họng: have a sore throat.", "“last Sunday” báo hiệu quá khứ đơn; plant → planted.", "“last month” báo hiệu quá khứ đơn; donate → donated.", "pick up litter = nhặt rác; “every weekend” chỉ thói quen, dùng hiện tại đơn.", "Sau Did, động từ chính phải nguyên mẫu: Did you join…?", "“two years ago” là quá khứ; chủ ngữ “My brother” số ít nên dùng was.", "Water puppetry (múa rối nước) là một art form = loại hình nghệ thuật truyền thống.", "Cấu trúc the same as = giống với; “my sister’s” viết tắt taste in music của chị/em gái.", "Cấu trúc be different from = khác với.", "Cấu trúc not as + tính từ + as: không … bằng.", "like + danh từ: giống như; chơi đàn giống một nghệ sĩ dương cầm chuyên nghiệp.", "Cấu trúc prefer A to B = thích A hơn B; A và B phải cùng dạng.", "eggs là danh từ đếm được số nhiều, dùng How many.", "milk là danh từ không đếm được: How much milk…? Dù trả lời bằng hai hộp sữa vẫn dùng much để hỏi lượng sữa.", "apples số nhiều; lots of = nhiều; much đi với danh từ không đếm được, a không đi với số nhiều.", "Lời mời lịch sự “Would you like some …?” thường dùng some, dù là câu hỏi.", "Phở là một dish (món ăn), không phải đồ uống hay trái cây.", "Hỏi giá: How much is + danh từ số ít? “A kilo” là số ít.", "pork = thịt lợn, là nguyên liệu phù hợp để làm nem rán; các đáp án khác là đồ uống.", "in + tháng: in October.", "at + giờ (at 8 a.m.); on + thứ/ngày (on Monday).", "on + tầng của tòa nhà: on the second floor.", "facilities = cơ sở vật chất; gym và library là các cơ sở vật chất của trường.", "outdoor activities = hoạt động ngoài trời; outdoor là tính từ bổ nghĩa cho activities.", "“this year” nói tuổi hiện tại của trường; chủ ngữ “Our school” số ít → is.", "be good at + V-ing = giỏi làm việc gì; be good at cooking.", "because = bởi vì, nêu nguyên nhân không thích cưỡi ngựa.", "Cụm đúng là do exercise = tập thể dục.", "damage your teeth = làm hại răng; nhiều đồ ngọt có thể gây hại.", "“Last summer” dùng quá khứ đơn; go → went.", "Câu thuật lại thời điểm quá khứ cùng với were happy; get → got.", "“last weekend” là quá khứ: What did you do…?", "Phủ định quá khứ: didn’t + V nguyên mẫu (didn’t go).", "like + V-ing: likes building dollhouses.", "She là ngôi 3 số ít; phủ định hiện tại đơn dùng doesn’t + enjoy (không thêm -s).", "Hỏi thói quen với you: How often do you go swimming?", "My dad là ngôi 3 số ít; do → does trong câu khẳng định.", "Last summer → quá khứ đơn; visit → visited.", "Last week → quá khứ; phủ định didn’t plant, câu khẳng định cleaned.", "Last year → Did + you + join nguyên mẫu.", "Last month → quá khứ đơn; write → wrote (bất quy tắc).", "hate + V-ing: hate getting up early.", "Yesterday → quá khứ; we đi với were.", "Last Tet → quá khứ; make → made.", "Usually → hiện tại đơn; câu hỏi với your mum là does + S + V nguyên mẫu.", "Two weeks ago → quá khứ; give → gave.", "Sau should luôn dùng động từ nguyên mẫu không “to”: should eat.", "Mark là ngôi 3 số ít; phủ định hiện tại đơn doesn’t like.", "Hỏi thời điểm bắt đầu một sở thích trong quá khứ: When did you start…?", "Sự kiện về Mozart lúc lên 5 thuộc quá khứ: compose → composed.", "love + V-ing: love playing badminton.", "Chủ ngữ Our school số ít; năm nay là hiện tại → has.", "Last week → quá khứ; she was ill, so she didn’t go to school.", "Yesterday → quá khứ; buy → bought.", "Usually → hiện tại đơn; we + have.", "enjoy + V-ing: enjoys cooking.", "In 1995 → quá khứ; build → built.", "Hai trường không giống nhau; be different from = khác với.", "Cấu trúc ngang bằng: as beautiful as (đẹp bằng).", "Sings like + danh từ = hát giống như một ca sĩ nổi tiếng.", "Cấu trúc the same as; đứng sau the same phải dùng as.", "Cuốn sách hay hơn nên phim không hay bằng: not as interesting as.", "Múa rối nước khác những loại múa rối khác: different from.", "Cùng thích nhạc pop nên thị hiếu âm nhạc của anh/em trai giống tôi: is like mine. Có thể viết “is the same as mine” nếu thêm “the same”.", "Toán khó hơn mỹ thuật với tôi → mỹ thuật không khó bằng toán: not as difficult as.", "bananas đếm được số nhiều; hỏi bao nhiêu quả.", "sugar không đếm được; hỏi lượng đường.", "Câu phủ định There isn’t… dùng any trước milk.", "Lời yêu cầu gọi đồ “I’d like…” dùng some + orange juice.", "Cả ba điền được: bought some vegetables (mua một ít rau) hoặc a lot of/lots of vegetables (mua nhiều rau). Đề thiếu ngữ cảnh để chọn duy nhất.", "Hỏi giá một bát phở: How much is a bowl of pho?", "Câu hỏi Are there any eggs…? dùng any.", "cartons là danh từ số nhiều đếm được.", "“What about you?” hỏi sở thích của người đối thoại; “I like it too” đáp đúng.", "Bị đau họng nên lời khuyên phù hợp là uống nước ấm: You should drink warm water.", "Khi được khen, đáp “Thank you. It’s nice of you to say so.”", "“Which do you prefer, A or B?” trả lời “I prefer pop.”", "“How much is…?” hỏi giá tiền; 30,000 dong là câu trả lời phù hợp.", "“Can you tell me more…?” cần cung cấp thông tin về trường, ví dụ thư viện và nhà thể dục.", "Được khen “Well done!” thì đáp “Thanks.”", "NO SMOKING = không được hút thuốc: mustn’t smoke here.", "“What do you think of…?” hỏi ý kiến; “I think it’s very interesting.”", "Lời mời thêm súp: từ chối lịch sự “No, thanks. I’m full.”", "Người kia hay mệt; lời khuyên phù hợp là nên ngủ nhiều hơn.", "“What did you do…?” hỏi việc đã làm, trả lời ở quá khứ: taught.", "KEEP OFF THE GRASS = không đi lên cỏ.", "“What’s your hobby?” hỏi sở thích; “I like making models.”", "Nhận lời khen: “I’m glad you like it.” = Mình vui vì bạn thích nó.", "Hỏi khi nào năm học bắt đầu; “in September” dùng đúng giới từ trước tháng."];
+var KEY="gs07-hk1-revision-vngp",st=JSON.parse(localStorage.getItem(KEY)||"{}"),app=document.getElementById("app"),checked=false,no=0;
+var CT={"won't":"will not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","isn't":"is not","aren't":"are not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","they'll":"they will","it'll":"it will"};
+function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();return s.split(" ").map(function(w){return CT[w]||w}).join(" ").replace(/'/g,"").replace(/\bhanoi\b/g,"ha noi")}
+function FA(){st.F=st.F||{};return st.F}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+S.forEach(function(sec,si){
+  var c=document.createElement("div");c.className="card";
+  c.innerHTML="<h2>"+sec.h+"</h2><p class='dir'>"+sec.d+"</p>"+(sec.p?"<div class='pass'>"+sec.p+"</div>":"");
+  sec.q.forEach(function(q,qi){
+    var id=si+"_"+qi,d=document.createElement("div");d.className="q"+(sec.err?" err":"");q.id=id;
+    if(q.t!=="wr")no++;q.no=no;
+    var stem=(q.t!=="wr"?"<span class='n'>"+no+"</span>":"")+q.stem;
+    if(q.t==="mc"){
+      d.innerHTML=(q.stem||!sec.q[0].stem?"<p class='stem'>"+(q.stem?stem:"<span class='n'>"+no+"</span>")+"</p>":"");
+      var o=document.createElement("div");o.className="opts"+(sec.two?" two":"");
+      q.opts.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.innerHTML="<b>"+L[k]+".</b>"+t;
+        b.onclick=function(){if(checked)return;var F=FA();if(!(id in F))F[id]=k;st[id]=k;save();paint()};q["b"+k]=b;o.appendChild(b)});
+      d.appendChild(o);
+    }else if(q.t==="tx"){
+      d.innerHTML="<p class='stem'>"+stem+"</p><div class='trow'><input class='t' autocomplete='off' autocapitalize='sentences'><button class='btn btn-soft thint'>Gợi ý</button><button class='btn btn-soft tchk'>Kiểm tra câu</button><button class='btn btn-soft tsa'>Xem đáp án</button></div><div class='hint'></div><div class='key'>✓ "+q.ans.join("<br>✓ ")+"</div>";
+      var inp=d.querySelector("input");inp.value=st[id]||"";inp.oninput=function(){st[id]=inp.value;st.T=st.T||{};delete st.T[id];save();paint()};q.inp=inp;
+      var tc=function(){if(checked||!inp.value.trim())return;var F=FA();if(!(id in F))F[id]=inp.value;st.T=st.T||{};st.T[id]=1;save();paint()};
+      d.querySelector(".tchk").onclick=tc;var hb=d.querySelector(".hint");hb.innerHTML=String(EX[no-1]||"").split("<br>")[0];d.querySelector(".tsa").onclick=function(){if(checked)return;if((st.SA||{})[id]){return}modal("Xem đáp án?","Xem đáp án thì câu này <b>không được tính điểm</b>.",[{t:"Thôi"},{t:"Xem đáp án",p:1,f:function(){st.SA=st.SA||{};st.SA[id]=1;var F=FA();if(!(id in F))F[id]="";save();paint()}}])};d.querySelector(".thint").onclick=function(){hb.classList.toggle("on")};inp.onkeydown=function(e){if(e.key==="Enter")tc()};
+    }else{
+      d.innerHTML="<p class='stem'>"+q.stem+"</p><textarea placeholder='Viết bài ở đây...'></textarea><div class='wc'>0 từ</div>";
+      var ta=d.querySelector("textarea"),wc=d.querySelector(".wc");ta.value=st[id]||"";q.ta=ta;
+      var cnt=function(){var n=(ta.value.trim().match(/\S+/g)||[]).length;wc.textContent=n+" từ"};cnt();
+      ta.oninput=function(){st[id]=ta.value;save();cnt()};
+    }
+    if(q.t!=="wr"&&EX[no-1]){var ex=document.createElement("div");ex.className="ex";ex.innerHTML="<b>Giải thích:</b> "+EX[no-1];d.appendChild(ex)}
+    q.el=d;c.appendChild(d);
+  });
+  app.appendChild(c);
+});
+function paint(){
+  var ok=0,tot=0;
+  S.forEach(function(sec){sec.q.forEach(function(q){
+    if(q.t==="mc"){tot++;var v=st[q.id],F=FA();q.el.classList.toggle("show",checked||v===q.ans);
+      q.opts.forEach(function(_,k){var b=q["b"+k];b.className="opt";
+        if(checked&&k===q.ans)b.classList.add("ok");else if(k===v)b.classList.add(v===q.ans?"ok":"bad")});
+      if(F[q.id]===q.ans)ok++;
+    }else if(q.t==="tx"){tot++;q.el.classList.toggle("show",checked);
+      var F=FA(),T=st.T||{},g=q.ans.some(function(a){return norm(a)===norm(q.inp.value)}),f0=(q.id in F)&&q.ans.some(function(a){return norm(a)===norm(F[q.id])});
+      var sa=(st.SA||{})[q.id];if(f0&&!sa)ok++;var tried=checked||T[q.id];q.el.classList.toggle("show",!!(checked||sa||(tried&&g)));q.el.classList.toggle("sa",!!sa);q.inp.style.borderColor=tried?(g?"var(--ok)":"var(--bad)"):"";q.inp.style.background=tried?(g?"var(--okb)":"var(--badb)"):"";q.inp.readOnly=checked;}
+  })});
+  document.getElementById("score").textContent=checked?ok+" / "+tot:"";
+}
+var SB={url:"https://bumaiagvgpewhvczgwio.supabase.co",key:"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},CODE="gs07-hk1-Revision-VNGP",me="",saveT=0;
+function rpc(fn,body){return fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB.key},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||"error");return j})})}
+function errText(e){var m=String(e&&e.message||e);if(m.indexOf("student_not_found")>-1)return "Không tìm thấy mã học viên. Kiểm tra lại mã.";if(m.indexOf("assignment_not_found")>-1)return "Bài này chưa được giao cho lớp của bạn.";return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}
+var _save=save;save=function(){_save();if(!me||me==="0000")return;clearTimeout(saveT);saveT=setTimeout(function(){rpc("save_draft",{p_student_code:me,p_assignment_code:CODE,p_answers:{st:st}}).catch(function(){})},1500)};
+function answers(){var a={};S.forEach(function(sec){sec.q.forEach(function(q,i){var n=q.no;if(q.t==="mc"){var v=st[q.id];var F=FA();a["q"+n]=(q.id in F)?L[F[q.id]]:(v===undefined?"":L[v])}else if(q.t==="tx"){var F2=FA();a["q"+n]=(st.SA||{})[q.id]?"":norm((q.id in F2)?F2[q.id]:(st[q.id]||""))}else a.writing=st[q.id]||""})});return a}
+function modal(title,text,btns){var o=document.createElement("div");o.className="ov";var b=document.createElement("div");b.className="box";b.innerHTML="<h3>"+title+"</h3><p>"+text+"</p><div class='row'></div>";(btns||[{t:"OK"}]).forEach(function(x){var e=document.createElement("button");e.className="btn "+(x.p?"btn-primary":"btn-soft");e.textContent=x.t;e.onclick=function(){o.remove();if(x.f)x.f()};b.querySelector(".row").appendChild(e)});o.appendChild(b);document.body.appendChild(o);return o}
+function submit(){
+  if(me==="0000"){checked=true;st.__sub=1;_save();paint();return modal("Chế độ xem thử","Mã 0000 không lưu bài lên LMS. Điểm: "+document.getElementById("score").textContent)}
+  var w=modal("Đang nộp bài...","Vui lòng chờ.",[]);
+  rpc("submit_assignment_part",{p_student_code:me,p_assignment_code:CODE,p_part:1,p_answers:answers()}).then(function(j){
+    w.remove();checked=true;st.__sub=1;save();paint();window.scrollTo({top:0,behavior:"smooth"});
+    modal("Đã nộp bài","Điểm: <b>"+j.score+" / "+j.total+"</b>. "+(j.counts_for_score?"Đây là lần nộp đầu tiên nên điểm này được tính.":"Lần nộp này chỉ để luyện thêm, không thay điểm lần đầu.")+" Kéo xuống để xem đáp án và giải thích.")
+  }).catch(function(e){w.remove();modal("Chưa nộp được",errText(e)+" Bài làm vẫn được lưu.")})}
+document.getElementById("chk").onclick=function(){if(checked)return;modal("Nộp bài?","Nộp xong sẽ hiện đáp án và giải thích.",[{t:"Làm tiếp"},{t:"Nộp bài",p:1,f:submit}])};
+function login(){
+  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||"").trim()}catch(e){}
+  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Ôn tập học kì 01 - Từ vựng, ngữ pháp, giao tiếp</h3><p>Nhập mã học viên để bắt đầu.</p><input class='t' placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'><button class='btn btn-primary'>Bắt đầu</button></div></div>";
+  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=hc||localStorage.getItem("gb_sc")||"";
+  function go(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
+    rpc("student_assignment",{p_student_code:c,p_assignment_code:CODE}).then(function(j){return rpc("get_progress",{p_student_code:c,p_assignment_code:CODE}).then(function(pg){
+      me=c;localStorage.setItem("gb_sc",c);document.getElementById("who").textContent=j.student_name||"";
+      if(c!=="0000"&&pg.answers&&pg.answers.st){st=pg.answers.st;_save();refill()}
+      checked=!!st.__sub;paint();o.remove()})}).catch(function(e){msg.textContent=errText(e)})}
+  o.querySelector("button").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};
+  document.body.appendChild(o);if(hc){try{history.replaceState(null,"",location.pathname)}catch(e){}go()}}
+function refill(){S.forEach(function(sec){sec.q.forEach(function(q){if(q.inp)q.inp.value=st[q.id]||"";if(q.ta){q.ta.value=st[q.id]||"";q.ta.oninput()}})})}
+login();
+document.getElementById("rst").onclick=function(){if(!confirm("Xoá hết bài làm?"))return;st={F:st.F||{},SA:st.SA||{}};save();checked=false;
+  document.querySelectorAll("input.t,textarea").forEach(function(e){e.value=""});paint()};
+(function(){var g=document.getElementById("qgrid"),nv=document.getElementById("qnav"),qs=[];S.forEach(function(s){s.q.forEach(function(q){if(q.t!=="wr")qs.push(q)})});
+qs.forEach(function(q){var b=document.createElement("button");b.type="button";b.textContent=q.no;b.onclick=function(){q.el.scrollIntoView({behavior:"smooth",block:"center"});nv.classList.remove("on")};q.nb=b;g.appendChild(b)});
+document.getElementById("qtg").onclick=function(){nv.classList.add("on")};
+nv.querySelector("h4").onclick=function(){nv.classList.remove("on")};
+function np(){var n=0,F=FA();qs.forEach(function(q){var c="";if(q.t==="mc"){var v=F[q.id]!==undefined?F[q.id]:st[q.id];if(v!==undefined){n++;c=v===q.ans?"ok":"bad"}}else if(q.id in F){n++;c=(!(st.SA||{})[q.id]&&q.ans.some(function(a){return norm(a)===norm(F[q.id])}))?"ok":"bad"}else if(String(st[q.id]||"").trim()){c="an"}q.nb.className=c})
+document.getElementById("qcnt").textContent="Đã làm "+n+" / "+qs.length}
+var _p=paint;paint=function(){_p();np()};})();
+paint();
+})();
+</script>
+<script src="../../back-to-portal.js?v=2"></script>
+</body></html>
