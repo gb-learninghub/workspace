@@ -356,6 +356,7 @@ body.np-open #tiles .tg{padding:3px 2px}
           var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
           inp.value = state.ans[n] != null ? state.ans[n] : ((D.pre && D.pre[n]) || "");
           if (!TEACH && locked(n)) inp.disabled = true;
+          (function () { var rr = state.byId["q" + n]; if (!TEACH && state.res && lvl() >= 2 && rr && rr.correct != null) inp.classList.add(rr.correct ? "right" : "wrong"); })();
           inp.addEventListener("input", function () { state.ans[n] = inp.value; updateTiles(); });
           if (TEACH) {
             inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { state.chk[n] = true; draw(); updateTiles(); } });
@@ -1133,7 +1134,9 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (!graded) body.appendChild(h("p", { cls: "err", text: "Bản xem thử này không có đáp án nên không chấm được." }));
     else { body.appendChild(h("p", { cls: "score", text: pts(c) + " / 8,75" })); body.appendChild(h("p", { text: c + "/35 câu trắc nghiệm đúng (Nghe, Language, Reading)." })); }
     body.appendChild(h("p", { text: state.n <= 1 ? "Đây là lần nộp đầu tiên, điểm này được tính." : "Đây là lần nộp thứ " + state.n + ". Chỉ lần nộp đầu tiên được tính điểm" + (state.first && state.first.s != null ? " (lần 1: " + pts(state.first.s) + "/8,75)." : ".") }));
-    body.appendChild(h("p", { cls: "muted", text: "Phần Viết (câu 36–40 và đoạn văn) giáo viên chấm và gửi kết quả sau." }));
+    var wc2 = 0, wg = false; IDS2.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct != null) { wg = true; if (r.correct) wc2++; } });
+    if (wg) body.appendChild(h("p", { text: "Viết câu (câu 36–40): " + wc2 + "/" + IDS2.length + " câu khớp đáp án mẫu." }));
+    body.appendChild(h("p", { cls: "muted", text: "Giáo viên xem lại phần Viết câu (đối chiếu đáp án mẫu), chấm đoạn văn và gửi kết quả sau." }));
     body.appendChild(h("p", { cls: "muted", text: L === 1 ? "Lần nộp sau bạn sẽ thấy câu nào đúng, câu nào sai." : L === 2 ? "Câu đúng tô xanh, câu sai tô đỏ. Lần nộp sau bạn sẽ thấy đáp án và giải thích." : "Đã hiện đáp án và giải thích ở từng câu." }));
     modal("Kết quả bài thi thử", body, [{ t: "Xem bài", ghost: true }, { t: "Làm lại", f: retake }]);
   }
