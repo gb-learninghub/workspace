@@ -599,6 +599,8 @@
           const sub = [a.parts_total > 1 ? `${a.parts_done || 0}/${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : ''), due ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}${late ? ' (quá hạn)' : ''}` : ''].filter(Boolean).join(' · ');
           return `<a class="btn-primary" style="text-decoration:none;justify-content:space-between;gap:10px;font-size:16px;min-height:44px;text-align:left" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span>${esc(nm(a))}</span>${sub ? `<span style="font-size:12px;opacity:.85;white-space:nowrap">${esc(sub)}</span>` : ''}</a>`;
         };
+        const openPop = () => {
+        if (document.getElementById('rev-pop')) return;
         const ov = document.createElement('div'); ov.id = 'rev-pop';
         ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px';
         ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="rev-pop-t" style="background:#fff;border-radius:20px;padding:22px;max-width:460px;width:100%;max-height:85dvh;overflow:auto">
@@ -607,9 +609,30 @@
           <div style="display:flex;flex-direction:column;gap:8px">${shown.map(row).join('')}</div>
           ${more > 0 ? `<p style="margin:10px 0 0;font-size:13px;color:#5b5f68">Và ${more} bài khác trong mục Bài tập.</p>` : ''}
           <div style="text-align:right;margin-top:12px"><button type="button" class="btn-soft" data-x style="min-height:44px">Để sau</button></div></div>`;
-        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
-        document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { ov.remove(); document.removeEventListener('keydown', k); } });
-        document.body.appendChild(ov);
+        const shut = () => { ov.remove(); syncFab(); };
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) shut(); });
+        document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { shut(); document.removeEventListener('keydown', k); } });
+        document.body.appendChild(ov); syncFab();
+        };
+        /* Điện thoại (<=640px): tắt cửa sổ thì còn một nút nhỏ ở góc phải trang tổng quan, bấm để mở lại */
+        let fab = document.getElementById('todo-fab');
+        if (!fab) {
+          fab = document.createElement('button'); fab.type = 'button'; fab.id = 'todo-fab';
+          fab.setAttribute('aria-label', 'Bài chưa làm');
+          fab.innerHTML = '<span style="font-size:16px;font-weight:700">' + list.length + '</span><span style="font-size:12px">bài chưa làm</span>';
+          fab.style.cssText = 'display:none;position:fixed;right:12px;bottom:76px;z-index:900;min-height:44px;padding:6px 14px;border-radius:9999px;border:0;background:#1B1D22;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:6px;cursor:pointer';
+          document.body.appendChild(fab);
+          fab.addEventListener('click', openPop);
+        }
+        window.__syncFab = syncFab;
+        document.addEventListener('click', () => setTimeout(syncFab, 50));
+        window.addEventListener('hashchange', syncFab);
+        function syncFab() {
+          const f = document.getElementById('todo-fab'); if (!f) return;
+          const mob = window.matchMedia('(max-width:640px)').matches, home = !location.hash.split('/')[1] && (!S.view || S.view === 'overview');
+          f.style.display = mob && home && !document.getElementById('rev-pop') ? 'flex' : 'none';
+        }
+        openPop();
       } catch (_) {}
     }
 
