@@ -734,9 +734,9 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
 <a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>
-<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>Tính điểm, làm như thi thật${m.mDone ? ' · đã làm' : ''}</span></a>
+${m.mDone ? `<span class="mp-opt off" aria-disabled="true"><b><i data-lucide="lock"></i>Thi thử</b><span>Đã làm, chỉ được làm một lần</span></span>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>Tính điểm, làm như thi thật</span></a>`}
 <button type="button" class="mp-x">Đóng</button></div>`;
   w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x')) w.remove(); });
   document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
-  document.body.appendChild(w); w.querySelector('.mp-opt').focus();
+  document.body.appendChild(w); window.lucide?.createIcons?.(); w.querySelector('.mp-opt').focus();
 }
