@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đề cương ôn tập Cuối kì 1 (Bộ 2) English 10</title>
+<title>Đề cương ôn tập Cuối kì 1 (Bộ 2) English 10</title>
 <style>
 :root{--ink:#1B1D22;--pri:#16181D;--mut:#5b606b;--line:#E4E6EA;--soft:#F4F5F7;--gold:#b38324;--ok:#2e7d4f;--okb:#e3f3e6;--bad:#b42b2b;--badb:#fbe6e6}
 *{box-sizing:border-box}
@@ -114,11 +114,12 @@ input.t.ok{border-color:var(--ok);background:var(--okb)}input.t.bad{border-color
 .box .err{color:var(--bad);min-height:20px;font-size:14px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #who{font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:640px){#hd{flex-wrap:nowrap;gap:8px;padding:6px 10px}#hd .t{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.2}#hd .t small,#who,#tot2,#hd .sp{display:none}#tot{display:none}#sub{min-height:36px;padding:4px 14px;font-size:14px}#side{padding:6px 8px;gap:6px}.ub{min-height:36px;padding:4px 12px;font-size:14px}.wrap{padding:6px 12px 20px}.shd{padding-top:6px;margin-bottom:6px}.shd h1{font-size:17px;margin:0 0 2px}.shd h1 small{font-size:14px}.shd .dir{font-size:13px;line-height:1.35;margin:0 0 6px}.q{font-size:16px;padding:8px 0}.q .opt,.q input.t{font-size:16px}.opt{min-height:38px;padding:5px 10px}.opts{gap:6px}.opts.sx{grid-template-columns:repeat(2,minmax(0,1fr))}.wbar{margin:0 0 8px}.wbar button{width:36px;height:36px;font-size:14px}.wnav{margin:8px 0 0}.pass{font-size:16px;padding:10px 12px;margin:0 0 10px}.nav{margin-top:8px}}
 .pfw{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;min-height:44px}.pfw .pf{flex:none;font-weight:700;white-space:nowrap}.pfw input.t{border:0;padding:8px 0;min-height:40px;outline:0}.pfw:focus-within{border-color:var(--pri)}.pfw input.t,.pfw input.t.ok,.pfw input.t.bad{background:transparent;border:0}.pfw:has(.ok){background:var(--okb);border-color:var(--ok)}.pfw:has(.bad){background:var(--badb);border-color:var(--bad)}
 @media(max-width:900px){.qbox .opts.lg{grid-template-columns:minmax(0,1fr)!important}}
 </style></head>
 <body>
-<header id="hd"><div class="t">Đề cương ôn tập Cuối kì 1 (Bộ 2)<small>English 10 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Hoàn thành</button></header>
+<header id="hd"><div class="t">Đề cương ôn tập Cuối kì 1 (Bộ 2)<small>English 10 Global Success</small></div><div class="sp"></div><span id="who"></span><span id="tot"></span><span id="tot2"></span><button class="btn btn-primary" id="sub" type="button">Hoàn thành</button></header>
 <div class="lay"><aside id="side" aria-label="Danh mục bài"></aside><main id="main"><div class="wrap" id="app"></div></main></div>
 <script>
 (function(){
@@ -397,7 +398,7 @@ function stemHtml(q,sec){var s=Array.isArray(q.s)?"<div class='lines'>"+q.s.map(
 function build(q,sec){var d=document.createElement("div");d.className="q";var st0=stemHtml(q,sec);
  if(q.t==="mc"){
   d.innerHTML="<div class='stem'><span class='n'>"+q.no+"</span>"+(Array.isArray(q.s)?"</div>"+st0:st0+"</div>");
-  var o=document.createElement("div");o.className="opts"+(q.o.length===2||q.o.some(function(x){return x.length>28})?" two":"")+(q.o.some(function(x){return x.length>45})?" lg":"");
+  var o=document.createElement("div");o.className="opts"+(q.o.length===2||q.o.some(function(x){return x.length>28})?" two":"")+(q.o.some(function(x){return x.length>45})?" lg":"")+(q.o.length===4&&q.o.every(function(x){return x.length<=16})?" sx":"");
   var bs=q.o.map(function(t,k){var b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML=(q.o.length>2?"<b>"+L[k]+".</b>":"")+t;
    b.onclick=function(){bs.forEach(function(x){x.classList.remove("ok","bad")});var ok=k===q.a;b.classList.add(ok?"ok":"bad");mark(q,k,ok)};o.appendChild(b);return b});
   d.appendChild(o);
@@ -438,7 +439,7 @@ document.getElementById("sub").onclick=function(){var s=0;S.forEach(function(x){
 function login(){
  var hc="";try{hc=(new URLSearchParams(location.search).get("s")||decodeURIComponent((location.hash||"").slice(1)).split("/")[0]||"").trim()}catch(e){}
  var auto=hc||localStorage.getItem("gb_sc")||"";
- var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề cương ôn tập Cuối kì 1 (Bộ 2)</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='box'><h3>Đề cương ôn tập Cuối kì 1 (Bộ 2)</h3><p>Nhập mã học viên để bắt đầu.</p><input placeholder='Mã học viên' autocomplete='off' autocapitalize='off'><p class='err'></p><div class='row'></div></div>";
  var inp=o.querySelector("input"),msg=o.querySelector(".err");inp.value=auto;o.querySelector(".row").appendChild(btn("Bắt đầu","btn-primary",function(){gol()}));
  function gol(){var c=inp.value.trim();if(!c){msg.textContent="Hãy nhập mã.";return}msg.textContent="Đang kiểm tra...";
   if(c==="0000"){me=c;document.getElementById("who").textContent="Xem thử";o.remove();return}
