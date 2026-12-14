@@ -598,7 +598,7 @@
         const row = a => {
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
           const tag = a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total}` : (due && !late ? `${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : '');
-          const key = x => String(x.page_path || '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && (x.page_path === a.page_path || key(x) === key(a))) : null;
+          const key = x => String(x.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
           if (pr) {
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
             (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: !!a.attempts, pDone: !!pr.attempts };
