@@ -581,21 +581,31 @@
       rs.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    /* Buổi ôn cuối kì 1 (12/12/2026): học viên lớp 12 vào trang thì hiện cửa sổ các bài ôn Đề cương HK1 (mỗi lần mở trang một lần) */
+    /* Mỗi lần mở trang (tải lại trang mới hiện lại): cửa sổ liệt kê bài tập chưa làm, bấm vào để làm. Cơ chế lấy từ buổi ôn HK1 12/12/2026 */
+    let todoPopShown = false;
     function revPopup(d) {
       try {
-        if (ymd(new Date()) !== '2026-12-12' || document.getElementById('rev-pop')) return;
-        const list = (d.assignments || []).filter(a => /first-sem-revision\/gs12-/i.test(a.page_path || ''));
-        if (!list.length || sessionStorage.getItem('rev_pop_' + S.code)) return;
-        sessionStorage.setItem('rev_pop_' + S.code, '1');
-        list.sort((x, y) => String(x.page_path).localeCompare(String(y.page_path)));
-        const nm = a => String(a.name || a.assignment_name || a.code).replace(/^GS\d+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
+        if (todoPopShown || document.getElementById('rev-pop') || S.code === '0001') return;
+        const now = new Date();
+        const list = (d.assignments || []).filter(a => a.kind === 'homework' && a.page_path && a.is_open !== false && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total)));
+        if (!list.length) return;
+        todoPopShown = true;
+        const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
+        list.sort((x, y) => dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
+        const MAX = 8, shown = list.slice(0, MAX), more = list.length - shown.length;
+        const nm = a => String(a.name || a.assignment_name || a.code).replace(/\s*·\s*(Practice|Mock) test$/i, '');
+        const row = a => {
+          const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
+          const sub = [a.parts_total > 1 ? `${a.parts_done || 0}/${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : ''), due ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}${late ? ' (quá hạn)' : ''}` : ''].filter(Boolean).join(' · ');
+          return `<a class="btn-primary" style="text-decoration:none;justify-content:space-between;gap:10px;font-size:16px;min-height:44px;text-align:left" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span>${esc(nm(a))}</span>${sub ? `<span style="font-size:12px;opacity:.85;white-space:nowrap">${esc(sub)}</span>` : ''}</a>`;
+        };
         const ov = document.createElement('div'); ov.id = 'rev-pop';
         ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px';
-        ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="rev-pop-t" style="background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%">
-          <h3 id="rev-pop-t" style="margin:0 0 6px;font-size:20px">Ôn tập cuối kì 1</h3>
-          <p style="margin:0 0 14px;font-size:15px;color:#5b5f68">Buổi hôm nay lớp mình ôn Đề cương HK1. Em chọn bài để làm:</p>
-          <div style="display:flex;flex-direction:column;gap:8px">${list.map(a => `<a class="btn-primary" style="text-decoration:none;justify-content:center;font-size:16px;min-height:44px" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}">${esc(nm(a))}</a>`).join('')}</div>
+        ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="rev-pop-t" style="background:#fff;border-radius:20px;padding:22px;max-width:460px;width:100%;max-height:85dvh;overflow:auto">
+          <h3 id="rev-pop-t" style="margin:0 0 6px;font-size:20px">Bài em chưa làm</h3>
+          <p style="margin:0 0 14px;font-size:15px;color:#5b5f68">Em còn ${list.length} bài chưa hoàn thành. Bấm vào bài để làm:</p>
+          <div style="display:flex;flex-direction:column;gap:8px">${shown.map(row).join('')}</div>
+          ${more > 0 ? `<p style="margin:10px 0 0;font-size:13px;color:#5b5f68">Và ${more} bài khác trong mục Bài tập.</p>` : ''}
           <div style="text-align:right;margin-top:12px"><button type="button" class="btn-soft" data-x style="min-height:44px">Để sau</button></div></div>`;
         ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
         document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { ov.remove(); document.removeEventListener('keydown', k); } });
