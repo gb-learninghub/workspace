@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Success 12 - Đề ôn tập cuối học kì I - Đề 01 (Mock test)</title>
+<style>
+:root{--ink:#111;--mut:#6b6b6b;--line:#dcdcdc;--soft:#f3f3f3;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--on:#e4e8ef}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+#hd{display:flex;align-items:center;gap:14px;padding:6px 16px;min-height:56px;border-bottom:1px solid var(--line);background:#fff}
+.brand{font-weight:700;font-size:16px;white-space:nowrap;line-height:1.25}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:4px;margin:0 auto}
+.tab{border:0;background:none;padding:14px 16px 12px;font-size:16px;border-bottom:3px solid transparent;color:var(--mut);white-space:nowrap}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.tab small{font-size:13px;margin-left:4px;font-weight:400}
+.tools{display:flex;align-items:center;gap:10px}
+.who2{font-size:14px;color:var(--mut);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;min-width:64px;text-align:center;background:var(--soft);border-radius:20px;padding:6px 12px}
+.clock.low{background:var(--bad);color:var(--badl)}
+.pill{white-space:nowrap;border:0;border-radius:9999px;background:#111;color:#fff;height:44px;padding:0 22px;font-size:16px;font-weight:600}
+.pill.ghost{background:var(--soft);color:#111}
+.pill.sm{height:38px;padding:0 16px;font-size:15px}
+#main{overflow:auto;padding:22px 28px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:820px;margin:0 auto}
+h2{margin:0 0 6px;font-size:24px;line-height:1.25}
+.sec{margin:26px 0 8px;font-size:20px;font-weight:700}
+.sec small{font-size:14px;font-weight:400;color:var(--mut);margin-left:8px}
+.ins{margin:0 0 12px;font-size:16px;line-height:1.5;font-style:italic}
+.qi{margin:0 0 20px;padding:0}
+.qt{display:flex;gap:10px;font-size:16px;line-height:1.55;align-items:flex-start}
+.qt .tx{flex:1;min-width:0}
+.qn{display:inline-flex;min-width:30px;height:28px;padding:0 6px;align-items:center;justify-content:center;border-radius:8px;background:#e8eef7;font-weight:700;font-size:15px;flex:none}
+.opts{display:flex;flex-direction:column;gap:7px;margin:8px 0 0 40px}
+.opts.two{display:grid;grid-template-columns:1fr 1fr}
+.opts.row{flex-direction:row;flex-wrap:wrap}
+.opt{display:flex;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:16px;line-height:1.45;width:100%}
+.opts.row .opt{width:auto;min-width:120px}
+.opt b{flex:none;width:18px}
+.opt:hover:not(:disabled){border-color:#111}
+.opt.sel{background:var(--on);border-color:#111}
+.opt.right{background:var(--ok);border-color:var(--okl)}
+.opt.wrong{background:var(--bad);border-color:var(--badl)}
+.opt:disabled{cursor:default;color:inherit}
+.ex{margin:8px 0 0 40px;padding:10px 16px;border-radius:10px;font-size:15px;line-height:1.55;background:var(--soft)}
+.ex.ok{background:var(--ok)}.ex.bad{background:var(--bad)}
+.ex b{font-weight:700}
+.sl{margin:8px 0 0;padding:10px 14px;background:var(--soft);border-radius:10px;font-size:16px;line-height:1.5}
+.sl p{margin:0 0 4px}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;margin-bottom:10px}
+.ps{font-size:16px;line-height:1.65;border:1px solid var(--line);border-radius:14px;padding:16px 20px;position:sticky;top:0;max-height:calc(100dvh - 190px);overflow:auto;background:#fff}
+.ps p{margin:0 0 12px;text-align:justify}
+.ps ul{margin:0 0 12px;padding-left:22px}
+.ps .pc{text-align:center}
+.au{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--soft);margin:0 0 18px}
+.au .st{flex:1;min-width:220px;font-size:15px;line-height:1.5}
+.bar{flex:1 0 100%;height:8px;border-radius:4px;background:#d8d8d8;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#111;transition:width .5s linear}
+.wl{display:block;width:100%;font:inherit;font-size:16px;line-height:1.5;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 0;background:#fff;resize:vertical}
+.wl:focus{outline:0;border-color:#111}
+.pre{font-weight:700;margin-right:6px}
+.wc{font-size:14px;color:var(--mut);margin-top:4px}
+.chk{background:#fff1c9;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5;margin:10px 0}
+#tiles{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--line);overflow-x:auto;background:#fff;justify-content:center;flex-wrap:wrap}
+.tile{width:34px;height:34px;border:0;border-radius:50%;background:#e8eef7;font-size:13px;font-weight:600;flex:none}
+.tile.on{background:#b9c7de}
+.tile.ok{background:#bfe3c7}.tile.bad{background:#f2b9b9}
+.ov{position:fixed;inset:0;background:rgba(255,255,255,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.ov.solid{background:#fff}
+.card{width:min(520px,94vw);max-height:94dvh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px}
+.card h3{margin:0 0 10px;font-size:22px}
+.card p{margin:8px 0;line-height:1.5;font-size:16px}
+.card p.score{font-size:44px;font-weight:700;margin:6px 0}
+.card ul{margin:8px 0;padding-left:22px;line-height:1.6;font-size:16px}
+.card li{margin:0 0 8px}
+.err{color:var(--badl)}
+.mut{color:var(--mut);font-size:14px}
+.gap{font:inherit;font-size:18px;border:0;border-bottom:2px solid #111;background:var(--soft);padding:10px 12px;margin:10px 0;width:100%;border-radius:6px 6px 0 0;outline:none}
+.brow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:16px;z-index:60}
+.rv{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:15px;line-height:1.55;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.rv .sp{flex:1}
+@media (max-width:900px){.rd{grid-template-columns:1fr}.ps{position:static;max-height:none}.brand small{display:none}}
+@media (max-width:700px){#hd{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}.tabs{order:3;flex:1 0 100%;margin:0;justify-content:space-between}.tab{flex:1;padding:8px 4px;font-size:15px}.tab small{display:none}.tools{margin-left:auto}.who2{display:none}#main{padding:16px 14px 50px}.opts,.ex{margin-left:0}.opts.two{grid-template-columns:1fr}.pill{height:40px;padding:0 16px}}
+</style></head><body>
+<div id="app">
+<header id="hd"><div class="brand">Global Success 12<small>Đề ôn tập cuối học kì I · Đề 01 · Mock test</small></div>
+<div class="tabs" id="tabs"></div>
+<div class="tools"><span class="who2" id="who"></span><span class="clock" id="clock" hidden>60:00</span><button class="pill" id="subBtn" hidden>Nộp bài</button><button class="pill ghost" id="rvBtn" hidden>Làm lại</button></div></header>
+<main id="main"></main>
+<footer id="tiles"></footer>
+</div>
+<audio id="au" preload="auto" src="gs12-hk1-de01-listening.mp3"></audio>
+<script>window.DATA={"code": "gs12-hk1-De01-Mock", "title": "Global Success 12 - Đề ôn tập cuối học kì I - Đề 01 (Mock test)", "sb": {"url": "https://bumaiagvgpewhvczgwio.supabase.co", "key": "sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"}, "q": {"1": {"n": 1, "t": "What is the talk about?", "o": [["A", "The world’s urbanisation"], ["B", "Advantages of urbanisation"], ["C", "Urban population"], ["D", "Rural development"]]}, "2": {"n": 2, "t": "How has the urban population changed over the past few decades?", "o": [["A", "It has grown rapidly"], ["B", "It has increased slightly"], ["C", "It has remained stable"], ["D", "It has decreased gradually"]]}, "3": {"n": 3, "t": "Which of the following is a disadvantage of urbanisation mentioned in the talk?", "o": [["A", "Better healthcare services"], ["B", "Increased access to public transport"], ["C", "Higher levels of pollution"], ["D", "Lower salaries in urban areas"]]}, "4": {"n": 4, "t": "Which of the following is mentioned as an advantage of urbanisation?", "o": [["A", "City dwellers can afford expensive houses"], ["B", "City residents have better health"], ["C", "Road conditions are improved"], ["D", "Buses and trains run more often"]]}, "5": {"n": 5, "t": "What does the speaker say about the air quality in big cities?", "o": [["A", "Smog and higher carbon emissions in the air are making traffic conditions worse"], ["B", "Pollution levels are being controlled"], ["C", "Air quality is improving because the number of private cars has decreased"], ["D", "City residents can develop health problems if exposed to air pollution over a long period"]]}, "6": {"n": 6, "t": "Kevin is wearing a green T-shirt.", "o": [["A", "True"], ["B", "False"]]}, "7": {"n": 7, "t": "The Go Green campaign promotes a lifestyle friendly to the environment.", "o": [["A", "False"], ["B", "True"]]}, "8": {"n": 8, "t": "Green technology uses renewable resources and creates eco-friendly products.", "o": [["A", "False"], ["B", "True"]]}, "9": {"n": 9, "t": "The schools participating in the campaign use regular cleaning products.", "o": [["A", "False"], ["B", "True"]]}, "10": {"n": 10, "t": "Kevin is unsure how he can contribute to the Go Green campaign.", "o": [["A", "True"], ["B", "False"]]}, "11": {"n": 11, "t": "Mark the letter A, B, C or D to indicate the word whose underlined part differs from the other three in pronunciation.", "o": [["A", "<u>a</u>pplicant"], ["B", "ch<u>a</u>llenging"], ["C", "f<u>a</u>ctory"], ["D", "qu<u>a</u>lity"]]}, "12": {"n": 12, "t": "Mark the letter A, B, C or D to indicate the word that differs from the other three in the position of primary stress.", "o": [["A", "military"], ["B", "volunteer"], ["C", "habitat"], ["D", "medicine"]]}, "13": {"n": 13, "t": "He is on the night ________ at the hospital, which means he starts work at 10 p.m. and finishes at 6 a.m.", "o": [["A", "rest"], ["B", "shift"], ["C", "break"], ["D", "meal"]]}, "14": {"n": 14, "t": "Many people move to the city seeking better ________ that they can’t find in rural areas.", "o": [["A", "friendships"], ["B", "tips"], ["C", "traditions"], ["D", "opportunities"]]}, "15": {"n": 15, "t": "People in small towns or villages live a happy life ________ they lack modern facilities.", "o": [["A", "therefore"], ["B", "despite"], ["C", "although"], ["D", "because of"]]}, "16": {"n": 16, "t": "While it is very hard to ________ plastic completely, you can always reduce your plastic waste.", "o": [["A", "give up"], ["B", "rinse out"], ["C", "throw away"], ["D", "put away"]]}, "17": {"n": 17, "t": "________ air makes people unpleasant to breathe.", "o": [["A", "Polluting"], ["B", "Pollute"], ["C", "Polluted"], ["D", "Pollution"]]}, "18": {"n": 18, "t": "The green space in this city is getting ________.", "o": [["A", "smallest and smallest"], ["B", "more small and small"], ["C", "small and small"], ["D", "smaller and smaller"]]}, "19": {"n": 19, "t": "I ________ him again since we ________ school ten years ago.", "o": [["A", "hadn’t met – leave"], ["B", "didn’t meet – left"], ["C", "haven’t met – had left"], ["D", "haven’t met – left"]]}, "20": {"n": 20, "t": "Mark the letter A, B, C or D to indicate the word(s) closest in meaning to the underlined word. <br><i>The bus system in our city is very good and <u>reliable</u>. I often get around the city by bus.</i>", "o": [["A", "changeable"], ["B", "can be trusted"], ["C", "inconvenient"], ["D", "can be seen"]]}, "21": {"n": 21, "t": "Blank (21)", "o": [["A", "an"], ["B", "the"], ["C", "Ø (no article)"], ["D", "a"]]}, "22": {"n": 22, "t": "Blank (22)", "o": [["A", "disgusting"], ["B", "delicious"], ["C", "rude"], ["D", "stunning"]]}, "23": {"n": 23, "t": "Blank (23)", "o": [["A", "spicy"], ["B", "insulting"], ["C", "connected"], ["D", "unique"]]}, "24": {"n": 24, "t": "Blank (24)", "o": [["A", "accepted"], ["B", "popular"], ["C", "famous"], ["D", "common"]]}, "25": {"n": 25, "t": "Blank (25)", "o": [["A", "who"], ["B", "what"], ["C", "that"], ["D", "whom"]]}, "26": {"n": 26, "t": "Blank (26)", "o": [["A", "Little"], ["B", "Many"], ["C", "Few"], ["D", "Much"]]}, "27": {"n": 27, "t": "Blank (27)", "o": [["A", "and"], ["B", "but"], ["C", "so"], ["D", "for"]]}, "28": {"n": 28, "t": "Blank (28)", "o": [["A", "early"], ["B", "opening"], ["C", "first"], ["D", "advance"]]}, "29": {"n": 29, "t": "What is the main idea of the passage?", "o": [["A", "The importance of dressing appropriately"], ["B", "Tips for increasing your chances of success in a job interview"], ["C", "The benefits of researching the company before an interview"], ["D", "The challenges of answering common interview questions"]]}, "30": {"n": 30, "t": "The word “<u>tailor</u>” in paragraph 1 is closest in meaning to ________.", "o": [["A", "create"], ["B", "adjust"], ["C", "disregard"], ["D", "follow"]]}, "31": {"n": 31, "t": "The word “<u>them</u>” in paragraph 2 refers to ________.", "o": [["A", "questions"], ["B", "interviewees"], ["C", "interviewers"], ["D", "responses"]]}, "32": {"n": 32, "t": "According to the passage, why is it important to practice common interview questions?", "o": [["A", "To make a good first impression"], ["B", "To show off your skills"], ["C", "To avoid any difficult questions"], ["D", "To feel more confident during the interview"]]}, "33": {"n": 33, "t": "It can be inferred from the passage that ________.", "o": [["A", "Preparing for an interview can help reduce nervousness."], ["B", "Researching the company guarantees you will get the job."], ["C", "Asking questions during an interview is unnecessary."], ["D", "Interviews are always stressful and impossible to prepare for."]]}, "34": {"n": 34, "t": "Arrange the sentences into a meaningful conversation.<div class='sl'><p>a. Emma: Hey, Jack! I haven’t seen you in ages.</p><p>b. Emma: That’s fantastic! I need to get back to the gym, too.</p><p>c. Jack: Hi, Emma! Yeah, I’ve been busy with work, but I’ve also started going to the gym regularly.</p></div>", "o": [["A", "a – c – b"], ["B", "c – a – b"], ["C", "a – b – c"], ["D", "b – c – a"]]}, "35": {"n": 35, "t": "Arrange the sentences into a meaningful paragraph.<div class='sl'><p>a. Second, it prevents environmental destruction by promoting sustainable practices.</p><p>b. Making small changes today can lead to a more sustainable and prosperous tomorrow.</p><p>c. By reducing single-use items, we conserve resources and minimise waste.</p><p>d. Going green offers numerous advantages for both individuals and the planet.</p><p>e. First, it helps reduce our carbon footprint, lessening the harm caused by greenhouse gases.</p><p>f. Additionally, going green raises awareness about environmental issues, fostering a sense of responsibility towards the Earth.</p><p>g. Finally, embracing eco-friendly habits not only benefits the environment but also promotes healthier lifestyles for ourselves and future generations.</p></div>", "o": [["A", "d – e – a – b – c – f – g"], ["B", "d – b – e – a – c – f – g"], ["C", "d – e – a – c – f – g – b"], ["D", "d – e – a – c – g – f – b"]]}}, "w": {"36": ["The", "We clear more land for buildings, so we have less land for farming. <i>(Use Double comparatives)</i>"], "37": ["She has", "She last saw her best friend two months ago. <i>(Use the Present perfect)</i>"], "38": ["The job", "The job requires vocational qualifications. It also requires work experience. <i>(Use not only … but also)</i>"], "39": ["He", "He performed his duty at work very efficiently. He was promoted after only one month. <i>(Use as a result)</i>"], "40": ["Plastic", "Plastic takes hundreds of years to decompose. It is certainly not good for the environment. <i>(Use which)</i>"]}, "ids1": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], "ids2": [36, 37, 38, 39, 40], "passA": "<p class='pc'><b>Welcome to the International Cultural Festival in Hanoi!</b></p><p><b>Date:</b> 5th March 2024<br><b>Location:</b> Hanoi Cultural Center</p><p>Experience a vibrant celebration of global cultures:</p><ul><li>Enjoy traditional dances from around <b>(21)</b> ________ world.</li><li>Taste <b>(22)</b> ________ cuisines from different countries.</li><li>Engage in interactive cultural workshops.</li><li>Shop for <b>(23)</b> ________ crafts and souvenirs.</li><li>Fun activities for the whole family.</li></ul><p>Don’t miss this exciting event showcasing diversity and unity!</p>", "passB": ["Rock began in the USA in the early 1950s. At that time ‘rhythm and blues’ music was very <b>(24)</b> ________ with black Americans. ‘R&amp;B’ was a mixture of black religious music and jazz. It had strong rhythms <b>(25)</b> ________ you could dance to and simple, fast music.", "Noticing the success of R&amp;B music, white musicians started to copy the same style. By the mid 1950s, this new white R&amp;B music, called ‘rock ’n’ roll’ had become very popular. Singers like Elvis Presley and Bill Haley attracted millions of teenage fans. Their music was fast and loud. <b>(26)</b> ________ older people thought that rock ’n’ roll was very dangerous.", "By the early 1960s, even rock ’n’ roll had become old-fashioned. Many of the songs had begun to sound the same. It was at that time that a new group from England became popular: The Beatles.", "The Beatles first started by singing American style songs, <b>(27)</b> ________ they soon developed their own style, with more complicated melodies. They also introduced different instruments, such as the Indian sitar. Groups like The Beatles had a very important influence on the style of popular music. By the <b>(28)</b> ________ 1970s, rock ’n’ roll had developed into a new form of music. Electronics had replaced the amplified guitars and drums of rock ’n’ roll. Rock had arrived."], "passC": ["Job interviews can be challenging, but with the right preparation, you can significantly increase your chances of success. One of the most crucial steps is to research the company thoroughly. Understanding their mission, values, and recent achievements will help you <u>tailor</u> your answers to align with their goals. This effort shows the interviewers that you are genuinely interested in the position and that you’ve taken the time to learn about them.", "Practicing common interview questions is another essential tip. Questions like “Tell me about yourself” or “What are your strengths and weaknesses?” are often asked, and having well-prepared responses will make you feel more confident. It’s also wise to prepare a few questions to ask <u>them</u> about the role or the company. This not only shows your engagement but also helps you determine if the job is the right fit for you.", "Dressing appropriately and arriving early are simple yet effective ways to make a good impression. First impressions matter, so wearing professional attire and being punctual demonstrate respect for the interview process. Arriving a few minutes early also gives you time to relax and compose yourself before the interview begins. During the interview, maintain a positive and confident attitude, even if you feel nervous. They are evaluating not just your skills but also how you handle pressure and interact with others.", "By following these tips, you can approach your interview with confidence and increase your chances of securing the job. Preparation and a positive mindset are key to making a strong impression.", "<i>(Reference: huzzle)</i>"]};</script>
+
+<script src="../../mock-track.js?v=2"></script>
+<script>(function () {
+  "use strict";
+  var D = window.DATA, FILEKEY = "ac12/hk1-de01/gs12-hk1-de01-mock.html";
+  var LIMIT = 3600; // 60 phút
+  var $ = function (s) { return document.querySelector(s); };
+  function h(tag, a, kids) {
+    var e = document.createElement(tag); a = a || {};
+    for (var k in a) { if (k === "cls") e.className = a[k]; else if (k === "html") e.innerHTML = a[k]; else if (k === "text") e.textContent = a[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem("gbck_" + k); localStorage.setItem("gbck_" + k, v); } catch (e) { } return null; }
+
+  var TABS = [{ id: "L", name: "Nghe", r: [1, 10] }, { id: "M", name: "Trắc nghiệm", r: [11, 35] }, { id: "W", name: "Viết", r: [36, 40] }];
+  var S = { code: "", name: "", ans: {}, t0: 0, au: { p: 0, d: 0 }, tab: 0, phase: "login", n: 0, byId: {}, first: null, counts: false, sub: false, timer: null, loading: false, saved: "", ld: null };
+
+  /* ---------- rpc ---------- */
+  function rpcNet(fn, body, keep) {
+    return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  var KEYEL = document.getElementById("gb-key"), KEY = null;
+  try { KEY = KEYEL ? JSON.parse(KEYEL.textContent) : null; } catch (e) { KEY = null; }
+  var LS = { lp: [], ld: null };
+  try { var sv = JSON.parse(store("local") || "null"); if (sv) LS = sv; } catch (e) { }
+  function lsSave() { store("local", JSON.stringify(LS)); }
+  function norm(v) { return String(v == null ? "" : v).toLowerCase().replace(/\s+/g, " ").trim(); }
+  function keyOk(k, v) { v = norm(v); if (v === "") return false; var a = Array.isArray(k) ? k : [k]; return a.some(function (x) { return norm(x) === v; }); }
+  var LOCAL = {
+    student_assignment: function () { return { student_name: "Giáo viên (xem thử)" }; },
+    get_progress: function () { return { answers: LS.ld || {}, parts: LS.lp }; },
+    save_draft: function (b) { LS.ld = b.p_answers; lsSave(); return {}; },
+    submit_assignment_part: function (b) {
+      var P = null; LS.lp.forEach(function (x) { if (x.part === b.p_part) P = x; });
+      var at = (P ? P.attempts : 0) + 1, items = [], sc = 0, ids = b.p_part === 1 ? D.ids1 : D.ids2;
+      ids.forEach(function (n) {
+        var e = KEY && KEY["q" + n], ok = e ? keyOk(e.answer, (b.p_answers || {})["q" + n]) : null;
+        if (ok) sc++;
+        items.push({ id: "q" + n, correct: ok, answer: e ? e.answer : null, explanation: e ? e.explanation : null });
+      });
+      var res = { score: KEY ? sc : null, total: items.length, is_late: false, counts_for_score: at === 1, items: items, attempt_no: at };
+      var np = { part: b.p_part, attempts: at, first_score: P ? P.first_score : res.score, first_total: items.length, latest: res };
+      LS.lp = LS.lp.filter(function (x) { return x.part !== b.p_part; }).concat([np]); lsSave();
+      return res;
+    }
+  };
+  function rpc(fn, body, keep) {
+    if (String(body && body.p_student_code || "").trim() === "0000" && LOCAL[fn]) return Promise.resolve(LOCAL[fn](body));
+    return rpcNet(fn, body, keep);
+  }
+  function errText(e) {
+    var m = String(e && e.message || e);
+    if (m.indexOf("student_not_found") > -1) return "Không tìm thấy mã học viên. Em kiểm tra lại mã nhé.";
+    if (m.indexOf("assignment_not_found") > -1) return "Bài này chưa được giao cho lớp của em.";
+    return "Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại.";
+  }
+
+  /* ---------- helpers ---------- */
+  function Qn(n) { return D.q[String(n)]; }
+  function val(n) { return S.ans["q" + n] || ""; }
+  function isAns(n) { return n <= 35 ? !!val(n) : !!(S.ans["q" + n] || "").trim(); }
+  function elapsed() { return S.t0 ? Math.max(0, Math.floor((Date.now() - S.t0) / 1000)) : 0; }
+  function level() { return S.n >= 3 ? 3 : S.n; }
+  function pts(c) { return (c * 0.25).toString().replace(".", ","); }
+  function fmt(s) { s = Math.max(0, s); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  function toast(t) { var e = h("div", { cls: "toast", text: t }); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
+  function modal(title, body, btns, solid) {
+    var card = h("div", { cls: "card" }, [h("h3", { text: title })]);
+    if (typeof body === "string") card.appendChild(h("p", { text: body })); else if (body) card.appendChild(body);
+    var ov = h("div", { cls: "ov" + (solid ? " solid" : "") }, [card]);
+    if (btns && btns.length) {
+      var row = h("div", { cls: "brow" });
+      btns.forEach(function (b) { row.appendChild(h("button", { cls: "pill" + (b.ghost ? " ghost" : ""), text: b.t, onclick: function () { ov.remove(); if (b.f) b.f(); } })); });
+      card.appendChild(row);
+    }
+    document.body.appendChild(ov); return ov;
+  }
+
+  /* ---------- draft ---------- */
+  function draftBody() { return { ans: S.ans, t0: S.t0, au: S.au, done: S.phase === "review" ? 1 : 0, trk: window.GBTrack ? GBTrack.get() : null }; }
+  function sig() { return JSON.stringify([S.ans, S.t0, S.au.d, Math.floor(S.au.p / 10), S.phase]); }
+  var saveT;
+  function schedSave() { if (S.loading || !S.code || sig() === S.saved) return; clearTimeout(saveT); saveT = setTimeout(function () { saveNow(false); }, 1200); }
+  function saveNow(keep, force) {
+    if (!S.code || S.sub) return Promise.resolve();
+    clearTimeout(saveT); var cur = sig(); if (cur === S.saved && !force) return Promise.resolve();
+    return rpc("save_draft", { p_student_code: S.code, p_assignment_code: D.code, p_answers: draftBody() }, keep).then(function () { S.saved = cur; }).catch(function () { });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && S.phase === "doing") saveNow(true, true); });
+  window.addEventListener("pagehide", function () { if (S.phase === "doing") saveNow(true, true); });
+
+  /* ---------- login / load ---------- */
+  function login() {
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Mã học viên", "aria-label": "Mã học viên" });
+    var hc = ""; try { hc = (new URLSearchParams(location.search).get("s") || decodeURIComponent((location.hash || "").slice(1))).trim(); } catch (e) { }
+    inp.value = hc || store("sc") || "";
+    var msg = h("p", { cls: "err" });
+    var ov = h("div", { cls: "ov solid" }, [h("div", { cls: "card" }, [h("h3", { text: D.title }), h("p", { text: "Nhập mã học viên để vào bài." }), inp, msg, h("div", { cls: "brow" }, [h("button", { cls: "pill", text: "Vào bài", onclick: go })])])]);
+    function go() {
+      var c = inp.value.trim(); if (!c) { msg.textContent = "Em nhập mã học viên nhé."; return; }
+      msg.textContent = "Đang kiểm tra...";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
+        S.code = c; S.name = j.student_name || ""; store("sc", c);
+        return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) { $("#who").textContent = S.name; ov.remove(); load(pg); });
+      }).catch(function (e) { msg.textContent = errText(e); });
+    }
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+    if (hc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } go(); }
+  }
+  function load(pg) {
+    S.loading = true;
+    var d = pg.answers || {}, p1 = null, p2 = null;
+    (pg.parts || []).forEach(function (x) { if (x.part === 1) p1 = x; if (x.part === 2) p2 = x; });
+    S.ans = d.ans || {}; S.t0 = d.t0 || 0; S.au = d.au || { p: 0, d: 0 }; S.n = p1 ? p1.attempts : 0;
+    S.first = p1 && p1.first_total != null ? { s: p1.first_score, t: p1.first_total } : null;
+    S.byId = {};
+    [p1, p2].forEach(function (x) { if (x && x.latest) (x.latest.items || []).forEach(function (it) { S.byId[it.id] = it; }); });
+    S.counts = p1 && p1.latest ? !!p1.latest.counts_for_score : false;
+    if (window.GBTrack) GBTrack.load(d.trk);
+    S.loading = false;
+    if (d.t0 && !d.done) { S.phase = "doing"; startRun(); if (elapsed() >= LIMIT) { render(); autoSubmit(); return; } }
+    else if (S.n > 0) { S.phase = "review"; if (!d.done) { /* nháp cũ không còn dùng */ } }
+    else { S.phase = "intro"; }
+    render(); if (S.phase === "intro") intro(); else if (S.phase === "review") showResult(true);
+  }
+
+  function intro() {
+    var ul = h("ul", {}, [
+      h("li", { text: "Thời gian làm bài là 60 phút, tính từ lúc em bấm Bắt đầu. Hết giờ, bài tự động nộp." }),
+      h("li", { text: "Đề gồm 3 tab: Nghe (câu 1–10), Trắc nghiệm (câu 11–35) và Viết (câu 36–40 và đoạn văn). Em chuyển tab bất kỳ lúc nào." }),
+      h("li", { text: "Bài nghe chỉ phát một lần, không tạm dừng, không tua lại. Bài nghe dài khoảng 13 phút, em nên đeo tai nghe và bấm nghe khi đã sẵn sàng." }),
+      h("li", { text: "Bài làm được lưu tự động. Em có thể làm lại nhiều lần, nhưng chỉ lần nộp đầu tiên được tính điểm." }),
+      h("li", { text: "Lần nộp 1 chỉ báo điểm phần Trắc nghiệm. Lần 2 hiện câu đúng, câu sai. Lần 3 hiện đáp án và giải thích. Phần Viết giáo viên chấm và gửi sau." })]);
+    modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài", f: begin }], true);
+  }
+  function begin() {
+    S.ans = {}; S.t0 = Date.now(); S.au = { p: 0, d: 0 }; S.phase = "doing"; S.byId = {};
+    startRun(); render(); saveNow(false);
+  }
+  function startRun() {
+    if (window.GBTrack) GBTrack.start({ answers: function () { var a = {}; for (var n = 1; n <= 35; n++) a["q" + n] = val(n); return a; }, used: elapsed });
+    clearInterval(S.timer); S.timer = setInterval(tick, 1000); tick();
+  }
+  function tick() {
+    if (S.phase !== "doing") return;
+    var rem = LIMIT - elapsed(), c = $("#clock"); c.hidden = false; c.textContent = fmt(rem); c.classList.toggle("low", rem <= 300);
+    if (rem === 300) toast("Còn 5 phút");
+    if (rem <= 0) autoSubmit();
+    schedSave();
+  }
+
+  /* ---------- audio: một lần, không tua ---------- */
+  var AU = $("#au"), lastT = 0, auMsg = null, auBar = null, auBtn = null;
+  AU.addEventListener("timeupdate", function () {
+    if (AU.seeking) return; lastT = AU.currentTime; S.au.p = lastT;
+    if (auBar && AU.duration) auBar.style.width = Math.min(100, lastT / AU.duration * 100) + "%";
+  });
+  AU.addEventListener("seeking", function () { if (Math.abs(AU.currentTime - lastT) > 1) AU.currentTime = lastT; });
+  AU.addEventListener("ended", function () { S.au.d = 1; saveNow(false); if (S.phase === "doing") paintAu(); });
+  AU.addEventListener("pause", function () { if (!AU.ended && S.phase === "doing") paintAu(); });
+  AU.addEventListener("play", function () { paintAu(); });
+  function playAu() {
+    if (S.au.d || S.phase !== "doing") return;
+    var go = function () { AU.play().catch(function () { toast("Không phát được âm thanh. Em thử bấm lại."); }); };
+    if (S.au.p > 1 && AU.currentTime < 1) {
+      lastT = S.au.p;
+      var set = function () { AU.currentTime = S.au.p; go(); };
+      if (AU.readyState >= 1) set(); else AU.addEventListener("loadedmetadata", set, { once: true });
+    } else go();
+  }
+  function paintAu() {
+    if (!auMsg) return;
+    var playing = !AU.paused && !AU.ended;
+    if (S.au.d) { auMsg.textContent = "Bài nghe đã kết thúc. Em làm tiếp các câu 1–10."; auBtn.hidden = true; return; }
+    auBtn.hidden = playing; auBtn.textContent = S.au.p > 1 ? "Nghe tiếp" : "Bắt đầu nghe";
+    auMsg.textContent = playing ? "Đang phát. Bài nghe không tạm dừng và không tua lại." : (S.au.p > 1 ? "Bài nghe bị dừng giữa chừng. Bấm Nghe tiếp để nghe từ chỗ đang dừng." : "Bài nghe chỉ phát một lần, không tạm dừng, không tua. Em bấm khi đã sẵn sàng.");
+  }
+
+  /* ---------- render ---------- */
+  function blockQ(n) {
+    var Q = Qn(n), L = level(), rev = S.phase === "review", it = S.byId["q" + n], key = it && it.answer;
+    var opts = h("div", { cls: "opts" + (Q.o.every(function (o) { return o[1].length <= 14; }) ? " row" : (Q.o.every(function (o) { return o[1].length <= 34; }) && Q.o.length === 4 ? " two" : "")) });
+    Q.o.forEach(function (o) {
+      var cls = "opt", sel = val(n) === o[0];
+      if (sel) cls += " sel";
+      if (rev && L >= 2 && it && it.correct != null) {
+        if (sel) cls = "opt " + (it.correct ? "right" : "wrong");
+        else if (L >= 3 && key === o[0]) cls = "opt right";
+      }
+      var b = h("button", { cls: cls, "data-n": n, "data-v": o[0], onclick: pick }, [h("b", { text: o[0] + "." }), h("span", { html: o[1] })]);
+      if (rev) b.disabled = true; opts.appendChild(b);
+    });
+    var box = h("div", { cls: "qi", id: "qi" + n }, [h("div", { cls: "qt" }, [h("span", { cls: "qn", text: String(n) }), h("div", { cls: "tx", html: Q.t })]), opts]);
+    if (rev && L >= 3 && it) {
+      var c = key, ok = it.correct;
+      box.appendChild(h("div", { cls: "ex " + (ok ? "ok" : "bad"), html: "<b>Đáp án: " + c + ".</b> " + (it.explanation || "") }));
+    }
+    return box;
+  }
+  function pick(e) {
+    if (S.phase !== "doing") return; var b = e.currentTarget, n = +b.getAttribute("data-n"), v = b.getAttribute("data-v");
+    S.ans["q" + n] = S.ans["q" + n] === v ? "" : v;
+    var p = b.parentNode; [].forEach.call(p.children, function (x) { x.classList.toggle("sel", x.getAttribute("data-v") === S.ans["q" + n]); });
+    tiles(); tabs(); schedSave();
+  }
+  function blockW(n) {
+    var W = D.w[String(n)], rev = S.phase === "review", L = level(), it = S.byId["q" + n];
+    var ta = h("textarea", { cls: "wl", rows: "2", "data-n": n, placeholder: "Viết tiếp câu...", oninput: function (e) { S.ans["q" + n] = e.target.value; tiles(); tabs(); schedSave(); } });
+    ta.value = S.ans["q" + n] || ""; if (rev) ta.readOnly = true;
+    var box = h("div", { cls: "qi", id: "qi" + n }, [h("div", { cls: "qt" }, [h("span", { cls: "qn", text: String(n) }), h("div", { cls: "tx" }, [h("div", { html: W[1] }), h("div", { cls: "mut", html: "<span class='pre'>" + W[0] + "</span> ..." })])]), h("div", { style: "margin-left:40px" }, [ta])]);
+    if (rev && L >= 3 && it && it.answer) { var a = Array.isArray(it.answer) ? it.answer[0] : it.answer; box.appendChild(h("div", { cls: "ex", html: "<b>Đáp án mẫu:</b> " + a + "<br>" + (it.explanation || "") })); }
+    return box;
+  }
+  function render() {
+    tabs(); var m = $("#main"); m.innerHTML = ""; var wrap = h("div", { cls: "wrap" }); m.appendChild(wrap);
+    var rev = S.phase === "review";
+    $("#subBtn").hidden = S.phase !== "doing"; $("#rvBtn").hidden = !rev; $("#clock").hidden = S.phase !== "doing";
+    if (rev) wrap.appendChild(revBar());
+    var t = TABS[S.tab].id;
+    if (t === "L") renderL(wrap); else if (t === "M") renderM(wrap); else renderW(wrap);
+    tiles(); m.scrollTop = 0;
+  }
+  function revBar() {
+    var L = level(), c = 0; for (var n = 1; n <= 35; n++) { var it = S.byId["q" + n]; if (it && it.correct) c++; }
+    var txt = "Lần nộp thứ " + S.n + ". " + (S.n === 1 ? "Lần này được tính điểm." : "Chỉ lần nộp đầu được tính điểm" + (S.first && S.first.s != null ? " (lần 1: " + pts(S.first.s) + "/" + pts(S.first.t) + " điểm)." : "."));
+    var sc = S.byId.q1 && S.byId.q1.correct != null ? " Điểm lần này: " + pts(c) + "/8,75." : "";
+    return h("div", { cls: "rv" }, [h("span", { text: txt + sc }), h("span", { cls: "sp" }), h("button", { cls: "pill ghost sm", text: "Xem kết quả", onclick: function () { showResult(false); } })]);
+  }
+  function renderL(w) {
+    var rev = S.phase === "review";
+    w = h("div", { cls: "narrow" }); $("#main .wrap").appendChild(w);
+    w.appendChild(h("h2", { text: "Section I: Listening" }));
+    if (!rev) {
+      auBar = h("i"); auMsg = h("div", { cls: "st" }); auBtn = h("button", { cls: "pill", text: "Bắt đầu nghe", onclick: playAu });
+      w.appendChild(h("div", { cls: "au" }, [auBtn, auMsg, h("div", { cls: "bar" }, [auBar])])); paintAu();
+      if (AU.duration && S.au.p) auBar.style.width = Math.min(100, S.au.p / AU.duration * 100) + "%";
+    }
+    w.appendChild(h("div", { cls: "sec", html: "Part 1 <small>Câu 1–5</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "For questions 1-5, listen to a radio talk about urbanisation. Choose the correct answer A, B, C or D." }));
+    for (var n = 1; n <= 5; n++) w.appendChild(blockQ(n));
+    w.appendChild(h("div", { cls: "sec", html: "Part 2 <small>Câu 6–10</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Listen to a conversation between Mai and Kevin about the Go Green campaign. Mark the letter A or B to indicate whether the following statements are True or False." }));
+    for (n = 6; n <= 10; n++) w.appendChild(blockQ(n));
+  }
+  function rdBlock(pass, from, to) {
+    var left = h("div", { cls: "ps", html: pass }), right = h("div", {});
+    for (var n = from; n <= to; n++) right.appendChild(blockQ(n));
+    return h("div", { cls: "rd" }, [left, right]);
+  }
+  function renderM(parent) {
+    var w = parent;
+    w.appendChild(h("h2", { text: "Section II: Language" }));
+    w.appendChild(h("div", { cls: "sec", html: "Câu 11–20" }));
+    var nw = h("div", { cls: "narrow" }); w.appendChild(nw);
+    w.appendChild(h("div", { cls: "sec", html: "Section III: Reading <small>Part 1 · Câu 21–28</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks from 21 to 28." }));
+    w.appendChild(rdBlock(D.passA, 21, 23));
+    w.appendChild(rdBlock(D.passB.map(function (p) { return "<p>" + p + "</p>"; }).join(""), 24, 28));
+    w.appendChild(h("div", { cls: "sec", html: "Section III: Reading <small>Part 2 · Câu 29–33</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Read the following passage and mark the letter A, B, C or D to indicate the correct answer to each of the questions from 29 to 33." }));
+    w.appendChild(rdBlock(D.passC.map(function (p) { return "<p>" + p + "</p>"; }).join(""), 29, 33));
+    w.appendChild(h("div", { cls: "sec", html: "Section IV: Writing <small>Part 1 · Câu 34–35</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Mark the letter A, B, C or D to indicate the correct arrangement of the sentences." }));
+    var nw2 = h("div", { cls: "narrow" }); w.appendChild(nw2);
+    for (var n = 11; n <= 20; n++) nw.appendChild(blockQ(n));
+    for (n = 34; n <= 35; n++) nw2.appendChild(blockQ(n));
+  }
+  function wcount(s) { s = (s || "").trim(); return s ? s.split(/\s+/).length : 0; }
+  function renderW(parent) {
+    var w = h("div", { cls: "narrow" }); parent.appendChild(w); var rev = S.phase === "review";
+    w.appendChild(h("h2", { text: "Section IV: Writing" }));
+    w.appendChild(h("div", { cls: "sec", html: "Part 2 <small>Câu 36–40</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Finish each of the following sentences as instructed in such a way that it means the same as the sentence printed before it. Combine the simple sentences using the words in brackets." }));
+    for (var n = 36; n <= 40; n++) w.appendChild(blockW(n));
+    w.appendChild(h("div", { cls: "sec", html: "Part 3 <small>Đoạn văn · 10 điểm</small>" }));
+    w.appendChild(h("p", { cls: "ins", text: "Urbanization has led to an increase in the number of people living in cities. Write a paragraph (about 120-150 words) about the disadvantages of this trend." }));
+    w.appendChild(h("div", { cls: "sl", html: "<p><b>You should include:</b></p><p>• The pressure on infrastructure and public services</p><p>• Environmental impacts</p><p>• Social issues</p><p>• Economic challenges</p>" }));
+    var wc = h("div", { cls: "wc" });
+    var ta = h("textarea", { cls: "wl", rows: "12", placeholder: "Viết đoạn văn của em ở đây...", oninput: function (e) { S.ans.w1 = e.target.value; wc.textContent = wcount(e.target.value) + " từ"; tiles(); tabs(); schedSave(); } });
+    ta.value = S.ans.w1 || ""; if (rev) ta.readOnly = true; wc.textContent = wcount(ta.value) + " từ";
+    w.appendChild(ta); w.appendChild(wc);
+    w.appendChild(h("p", { cls: "mut", text: rev ? "Phần Viết giáo viên chấm và gửi kết quả sau." : "Phần Viết không có điểm tức thì. Giáo viên sẽ chấm và gửi kết quả sau." }));
+  }
+  function tabs() {
+    var t = $("#tabs"); t.innerHTML = "";
+    TABS.forEach(function (T, i) {
+      var c = 0, tot = T.r[1] - T.r[0] + 1; for (var n = T.r[0]; n <= T.r[1]; n++) if (isAns(n)) c++;
+      if (T.id === "W" && (S.ans.w1 || "").trim()) { c++; } if (T.id === "W") tot++;
+      var b = h("button", { cls: "tab" + (i === S.tab ? " on" : ""), onclick: function () { S.tab = i; render(); } }, [T.name, h("small", { text: S.phase === "doing" ? c + "/" + tot : "" })]);
+      t.appendChild(b);
+    });
+  }
+  function tiles() {
+    var f = $("#tiles"); f.innerHTML = ""; var T = TABS[S.tab], L = level(), rev = S.phase === "review";
+    for (var n = T.r[0]; n <= T.r[1]; n++) (function (n) {
+      var cls = "tile", it = S.byId["q" + n];
+      if (rev && L >= 2 && n <= 35 && it && it.correct != null) cls += it.correct ? " ok" : " bad"; else if (isAns(n)) cls += " on";
+      f.appendChild(h("button", { cls: cls, text: String(n), onclick: function () { var e = document.getElementById("qi" + n); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
+    })(n);
+    if (T.id === "W") f.appendChild(h("button", { cls: "tile" + ((S.ans.w1 || "").trim() ? " on" : ""), text: "¶", onclick: function () { var a = document.querySelector("textarea[placeholder^='Viết đoạn']"); if (a) a.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
+  }
+
+  /* ---------- nộp bài ---------- */
+  $("#subBtn").addEventListener("click", function () {
+    var un = 0; for (var n = 1; n <= 35; n++) if (!isAns(n)) un++;
+    var rest = LIMIT - elapsed();
+    modal("Nộp bài?", "Còn " + fmt(rest) + ". " + (un ? "Em còn " + un + " câu trắc nghiệm chưa trả lời. " : "") + ((S.ans.w1 || "").trim() ? "" : "Đoạn văn chưa viết. ") + "Nộp xong em không sửa được bài này nữa.", [{ t: "Làm tiếp", ghost: true }, { t: "Nộp bài", f: function () { doSubmit(false); } }]);
+  });
+  $("#rvBtn").addEventListener("click", retake);
+  function retake() {
+    modal("Làm lại bài?", "Em sẽ làm lại từ đầu: xóa bài làm cũ, 60 phút bắt đầu tính ngay và bài nghe phát lại từ đầu (một lần). Chỉ lần nộp đầu tiên được tính điểm.", [{ t: "Hủy", ghost: true }, { t: "Làm lại", f: begin }]);
+  }
+  function autoSubmit() { if (S.sub) return; doSubmit(true); }
+  function doSubmit(auto) {
+    if (S.sub || S.phase !== "doing") return; S.sub = true; try { AU.pause(); } catch (e) { }
+    var wait = modal(auto ? "Hết giờ" : "Đang nộp bài...", auto ? "Đã hết 60 phút. Đang nộp bài của em..." : "Em chờ một chút.", []);
+    var a1 = {}, ids1 = D.ids1, ids2 = D.ids2, a2 = {};
+    ids1.forEach(function (n) { a1["q" + n] = val(n); });
+    ids2.forEach(function (n) { a2["q" + n] = (S.ans["q" + n] || "").trim(); });
+    a2.w1 = (S.ans.w1 || "").trim();
+    var secs = Math.min(LIMIT, elapsed()), pk = window.GBTrack ? GBTrack.pack(a1, ids1) : { answers: a1 };
+    rpc("submit_assignment_part", { p_student_code: S.code, p_assignment_code: D.code, p_part: 1, p_answers: pk.answers, p_duration_seconds: secs })
+      .then(function (j1) {
+        return rpc("submit_assignment_part", { p_student_code: S.code, p_assignment_code: D.code, p_part: 2, p_answers: a2, p_duration_seconds: secs }).then(function (j2) { return [j1, j2]; });
+      }).then(function (r) {
+        var j1 = r[0], j2 = r[1]; wait.remove(); clearInterval(S.timer);
+        S.byId = {}; (j1.items || []).concat(j2.items || []).forEach(function (it) { S.byId[it.id] = it; });
+        S.n = j1.attempt_no || (S.n + 1); S.counts = !!j1.counts_for_score; S.noKey = j1.score == null;
+        if (S.counts || !S.first) S.first = { s: j1.score, t: j1.total };
+        S.phase = "review"; S.sub = false; S.saved = "";
+        saveNow(false).then(function () { render(); showResult(false); });
+      }).catch(function (e) { S.sub = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm của em vẫn còn, em bấm Nộp bài lại nhé.", [{ t: "OK" }]); });
+  }
+  function showResult(onLoad) {
+    var L = level(), c = 0, wrongN = 0, shown = false; for (var n = 1; n <= 35; n++) { var it = S.byId["q" + n]; if (it && it.correct != null) { shown = true; if (it.correct) c++; else wrongN++; } }
+    var body = h("div", {});
+    if (!shown && S.n > 0 && !S.byId.q1) { /* tải lại: lấy từ server */ }
+    var first = S.first;
+    var noGrade = S.byId.q1 && S.byId.q1.correct == null;
+    if (noGrade) body.appendChild(h("p", { cls: "err", text: "Bản xem thử này không có đáp án, nên không chấm được." }));
+    else {
+      body.appendChild(h("p", { cls: "score", text: pts(c) + " / 8,75" }));
+      body.appendChild(h("p", { text: c + "/35 câu trắc nghiệm đúng (phần Nghe, Language, Reading)." }));
+    }
+    body.appendChild(h("p", { text: S.n === 1 ? "Đây là lần nộp đầu tiên, điểm này được tính." : "Đây là lần nộp thứ " + S.n + ". Chỉ lần nộp đầu tiên được tính điểm" + (first && first.s != null ? " (lần 1: " + pts(first.s) + "/8,75)." : ".") }));
+    body.appendChild(h("p", { cls: "mut", text: "Phần Viết (câu 36–40 và đoạn văn) giáo viên chấm và gửi kết quả sau." }));
+    body.appendChild(h("p", { cls: "mut", text: L === 1 ? "Lần nộp sau em sẽ thấy câu nào đúng, câu nào sai." : L === 2 ? "Câu đúng tô xanh, câu sai tô đỏ. Lần nộp sau em sẽ thấy đáp án và giải thích." : "Đã hiện đáp án và giải thích ở từng câu. Em kéo xuống để xem." }));
+    modal(onLoad ? "Kết quả bài đã nộp" : "Đã nộp bài", body, [{ t: "Xem bài", ghost: true }, { t: "Làm lại", f: retake }]);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () { render(); $("#main").innerHTML = ""; login(); });
+  window.addEventListener("beforeunload", function (e) { if (S.phase === "doing" && !S.sub) { e.preventDefault(); e.returnValue = ""; } });
+})();
+</script><script src="../../back-to-portal.js?v=2"></script>
+</body></html>
