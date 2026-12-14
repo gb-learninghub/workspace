@@ -290,7 +290,7 @@
     if (ch.del.length) { const r = await c.from('assignment_excluded').delete().in('assignment_id', aids).in('student_id', ch.del); if (r.error) return r; }
     return {};
   }
-  /* Xem danh sách học sinh đang được giao (chỉ xem): theo lớp, em bị loại ghi mờ và gạch */
+  /* Xem danh sách học sinh đang được giao (chỉ xem): theo lớp, em bị loại thì không hiện */
   async function openSeen(key) {
     const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
@@ -306,9 +306,9 @@
     const fd = v => { if (!v) return ''; const d = new Date(v); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
     const cl = classes.filter(x => info[x.id]);
     box.innerHTML = cl.map(x => {
-      const m = (st.data || []).filter(s => s.class_id === x.id && !/^000[01]$/.test(s.student_code)), n = m.filter(s => !out.has(s.id)).length, o = info[x.id];
-      return `<div class="lb" style="margin:10px 0 2px">${esc(x.class_code)} <span class="hint">${n}/${m.length} học sinh${o.wk ? ' · tuần ' + fd(o.wk) : ''}${o.due ? ' · hạn ' + fd(o.due) : ''}</span></div>` +
-        (m.map(s => `<div class="kho-row" style="${out.has(s.id) ? 'opacity:.5;text-decoration:line-through' : ''}">${esc(s.student_name)}</div>`).join('') || '<p class="hint">Lớp chưa có học sinh.</p>');
+      const m = (st.data || []).filter(s => s.class_id === x.id && !/^000[01]$/.test(s.student_code) && !out.has(s.id)), o = info[x.id];
+      return `<div class="lb" style="margin:10px 0 2px">${esc(x.class_code)} <span class="hint">${m.length} học sinh${o.wk ? ' · tuần ' + fd(o.wk) : ''}${o.due ? ' · hạn ' + fd(o.due) : ''}</span></div>` +
+        (m.map(s => `<div class="kho-row">${esc(s.student_name)}</div>`).join('') || '<p class="hint">Không có học sinh.</p>');
     }).join('') || '<p class="hint">Chưa giao cho lớp nào.</p>';
   }
   /* Mỗi lớp chỉ lưu những ngày trùng buổi học thật của lớp (chép từ index-lib.js saveClassDates) */
