@@ -1335,4 +1335,4 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 
 .lp-progs .pn-short{display:none}
 @media(max-width:640px){.lp-progs .pn-full{display:none}.lp-progs .pn-short{display:inline}}
-@media(max-width:640px){.lp-progs{flex-wrap:nowrap}.lp-progs button{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap}}
+@media(max-width:640px){.lp-progs{flex-wrap:nowrap}.lp-progs{flex:1 1 auto;gap:2px}.lp-progs button{flex:1 1 auto;min-width:max-content;padding:0 12px;white-space:nowrap}.lp-head:has(.lp-progs){gap:8px}}
