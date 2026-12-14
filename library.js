@@ -114,6 +114,7 @@
       const key = prog + '|' + g.label, on = open.has(key), slots = slotsOf(prog, g), filled = slots.filter(r => r.list.length).length;
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span></button>
+        <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
         ${on ? `<ul class="kho-items">${slots.map(r => row(g, r)).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
@@ -289,6 +290,27 @@
     if (ch.del.length) { const r = await c.from('assignment_excluded').delete().in('assignment_id', aids).in('student_id', ch.del); if (r.error) return r; }
     return {};
   }
+  /* Xem danh sách học sinh đang được giao (chỉ xem): theo lớp, em bị loại ghi mờ và gạch */
+  async function openSeen(key) {
+    const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
+    const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
+    $('sn-title').textContent = 'Đã giao ' + P(p).name + ' · ' + g.label; box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
+    const [ac, ex, st] = await Promise.all([
+      c.from('assignment_classes').select('class_id,week_start,due_at').in('assignment_id', aids).eq('is_active', true),
+      c.from('assignment_excluded').select('student_id').in('assignment_id', aids),
+      c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name')
+    ]);
+    const er = ac.error || ex.error || st.error; if (er) { box.innerHTML = `<p class="err">${esc(LMS.friendlyError(er))}</p>`; return; }
+    const out = new Set((ex.data || []).map(x => x.student_id)), info = {};
+    (ac.data || []).forEach(x => { const o = info[x.class_id] = info[x.class_id] || { wk: x.week_start, due: x.due_at }; if (!o.wk) o.wk = x.week_start; if (!o.due) o.due = x.due_at; });
+    const fd = v => { if (!v) return ''; const d = new Date(v); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
+    const cl = classes.filter(x => info[x.id]);
+    box.innerHTML = cl.map(x => {
+      const m = (st.data || []).filter(s => s.class_id === x.id && !/^000[01]$/.test(s.student_code)), n = m.filter(s => !out.has(s.id)).length, o = info[x.id];
+      return `<div class="lb" style="margin:10px 0 2px">${esc(x.class_code)} <span class="hint">${n}/${m.length} học sinh${o.wk ? ' · tuần ' + fd(o.wk) : ''}${o.due ? ' · hạn ' + fd(o.due) : ''}</span></div>` +
+        (m.map(s => `<div class="kho-row" style="${out.has(s.id) ? 'opacity:.5;text-decoration:line-through' : ''}">${esc(s.student_name)}</div>`).join('') || '<p class="hint">Lớp chưa có học sinh.</p>');
+    }).join('') || '<p class="hint">Chưa giao cho lớp nào.</p>';
+  }
   /* Mỗi lớp chỉ lưu những ngày trùng buổi học thật của lớp (chép từ index-lib.js saveClassDates) */
   async function saveClassDates(assignmentId, ids, dts) {
     const per = {}; ids.forEach(id => { per[id] = []; });
@@ -348,10 +370,11 @@
     $('pg-del').addEventListener('click', delProg);
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
-      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]');
+      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]');
       if (sl) return openAdd(null, JSON.parse(sl.dataset.slot));
       if (t) { const k = t.dataset.key; open.has(k) ? open.delete(k) : open.add(k); renderKho(); }
       else if (a) openAssign(a.dataset.assign);
+      else if (sn) openSeen(sn.dataset.seen);
       else if (ed) openAdd(Number(ed.dataset.edit));
     });
     $('btn-add').addEventListener('click', () => openAdd(null));
