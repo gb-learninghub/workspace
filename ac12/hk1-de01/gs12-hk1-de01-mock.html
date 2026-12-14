@@ -658,8 +658,9 @@ body.np-open #tiles .tg{padding:3px 2px}
   function loadProgress(pg) {
     state.loading = true;
     var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; state.qn = d.qn || {};
-    state.lock = {}; state.byId = {}; state.pres = {}; state.res = null; state.n = 0; state.first = null;
+    state.lock = {}; state.byId = {}; state.pres = {}; state.res = null; state.n = 0; state.first = null; state.first2 = null;
     var x = null, x2 = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; if (y.part === 2) x2 = y; });
+    if (x2) state.first2 = x2.first_score != null ? x2.first_score : null;
     if (x) { state.n = x.attempts || 0; state.first = x.first_total != null ? { s: x.first_score, t: x.first_total } : null; }
     if (x && !state.open.length) {
       state.res = x.latest; lockAll();
@@ -714,7 +715,7 @@ body.np-open #tiles .tg{padding:3px 2px}
       .then(function (r) {
         var j1 = r[0], j2 = r[1]; wait.remove(); state.busy = false; lockAll();
         state.byId = {}; (j1.items || []).concat(j2.items || []).forEach(function (it) { state.byId[it.id] = it; });
-        state.n = j1.attempt_no || (state.n + 1); if (j1.counts_for_score || !state.first) state.first = { s: j1.score, t: j1.total };
+        state.n = j1.attempt_no || (state.n + 1); if (j1.counts_for_score || !state.first) state.first = { s: j1.score, t: j1.total }; if (j1.counts_for_score || state.first2 == null) state.first2 = j2.score;
         state.res = { score: j1.score, total: j1.total, is_late: j1.is_late, counts_for_score: j1.counts_for_score, items: j1.items };
         state.open = []; state.done = true; state.running = false; paintTimer();
         saveNow(false).then(function () { paint(); tabMarks(); showMockResult(); });
@@ -1130,13 +1131,13 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   function showMockResult() {
     var L = lvl(), c = 0, graded = false; IDS1.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct != null) { graded = true; if (r.correct) c++; } });
-    var body = h("div", null);
+    var wc2 = 0; IDS2.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct) wc2++; });
+    var tot = pts(IDS1.length + IDS2.length), body = h("div", null);
     if (!graded) body.appendChild(h("p", { cls: "err", text: "Bản xem thử này không có đáp án nên không chấm được." }));
-    else { body.appendChild(h("p", { cls: "score", text: pts(c) + " / 8,75" })); body.appendChild(h("p", { text: c + "/35 câu trắc nghiệm đúng (Nghe, Language, Reading)." })); }
-    body.appendChild(h("p", { text: state.n <= 1 ? "Đây là lần nộp đầu tiên, điểm này được tính." : "Đây là lần nộp thứ " + state.n + ". Chỉ lần nộp đầu tiên được tính điểm" + (state.first && state.first.s != null ? " (lần 1: " + pts(state.first.s) + "/8,75)." : ".") }));
-    var wc2 = 0, wg = false; IDS2.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct != null) { wg = true; if (r.correct) wc2++; } });
-    if (wg) body.appendChild(h("p", { text: "Viết câu (câu 36–40): " + wc2 + "/" + IDS2.length + " câu khớp đáp án mẫu." }));
-    body.appendChild(h("p", { cls: "muted", text: "Giáo viên xem lại phần Viết câu (đối chiếu đáp án mẫu), chấm đoạn văn và gửi kết quả sau." }));
+    else { body.appendChild(h("p", { cls: "score", text: pts(c + wc2) + " / " + tot })); body.appendChild(h("p", { text: c + "/" + IDS1.length + " câu trắc nghiệm đúng (Nghe, Language, Reading" + (IDS1.length > 35 ? "" : ", Sắp xếp") + ")." })); body.appendChild(h("p", { text: wc2 + "/" + IDS2.length + " câu Viết câu (câu 36–40) khớp đáp án mẫu." })); }
+    var f1 = state.first && state.first.s != null ? (state.first.s + (state.first2 || 0)) : null;
+    body.appendChild(h("p", { text: state.n <= 1 ? "Đây là lần nộp đầu tiên, điểm này được tính." : "Đây là lần nộp thứ " + state.n + ". Chỉ lần nộp đầu tiên được tính điểm" + (f1 != null ? " (lần 1: " + pts(f1) + "/" + tot + ")." : ".") }));
+    body.appendChild(h("p", { cls: "muted", text: "Mỗi câu 0,25 điểm. Điểm Viết câu máy tính theo đáp án mẫu, giáo viên có thể điều chỉnh nếu câu đúng nghĩa nhưng diễn đạt khác. Đoạn văn giáo viên chấm và gửi kết quả sau." }));
     body.appendChild(h("p", { cls: "muted", text: L === 1 ? "Lần nộp sau bạn sẽ thấy câu nào đúng, câu nào sai." : L === 2 ? "Câu đúng tô xanh, câu sai tô đỏ. Lần nộp sau bạn sẽ thấy đáp án và giải thích." : "Đã hiện đáp án và giải thích ở từng câu." }));
     modal("Kết quả bài thi thử", body, [{ t: "Xem bài", ghost: true }, { t: "Làm lại", f: retake }]);
   }
