@@ -598,6 +598,12 @@
         const row = a => {
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
           const tag = a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total}` : (due && !late ? `${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : '');
+          const key = x => String(x.page_path || '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && (x.page_path === a.page_path || key(x) === key(a))) : null;
+          if (pr) {
+            const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
+            (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: !!a.attempts, pDone: !!pr.attempts };
+            return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
+          }
           return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
         };
         const dc = list.filter(isDC), bt = list.filter(a => !isDC(a));
@@ -612,7 +618,7 @@
           ${sec('Đề cương', dc)}${sec('Bài tập', bt)}
           <div style="text-align:right;margin-top:10px"><button type="button" class="btn-soft" data-x style="min-height:44px">Để sau</button></div></div>`;
         const shut = () => { ov.remove(); syncFab(); };
-        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) shut(); });
+        ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { shut(); document.removeEventListener('keydown', k); } });
         document.body.appendChild(ov); syncFab();
         };
