@@ -1269,42 +1269,33 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 })();
 </script><script src="../../student-notes.js?v=18"></script><script src="../../back-to-portal.js?v=2"></script>
 <style id="modepick-css">
-#modepick{position:fixed;inset:0;z-index:99999;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}
-#modepick .mp{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-#modepick h3{margin:0 0 4px;font-size:20px}
-#modepick p{margin:0 0 16px;color:#555;font-size:15px}
-#modepick .mpg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#modepick button{text-align:left;border:2px solid #eee4d8;background:#faf8f4;border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:#111}
-#modepick button:hover,#modepick button:focus-visible{border-color:#e8742c;outline:none}
-#modepick button b{display:block;font-size:18px;margin-bottom:6px}
-#modepick button span{display:block;font-size:14px;color:#555;line-height:1.5}
-@media(max-width:640px){#modepick .mpg{grid-template-columns:1fr}}
+.mpick{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;background:#faf8f4;border:1px solid #eee4d8;border-radius:12px;font-size:14px}
+.mpick span{color:#555;margin-right:4px}
+.mpick button{border:1.5px solid #e2d8cb;background:#fff;color:#111;border-radius:9999px;padding:6px 16px;font:inherit;font-size:14px;cursor:pointer}
+.mpick button[aria-pressed=true]{background:#e8742c;border-color:#e8742c;color:#fff;font-weight:600}
+.mpick button:focus-visible{outline:2px solid #e8742c;outline-offset:2px}
 </style>
-<div id="modepick" role="dialog" aria-modal="true" aria-label="Chọn chế độ làm bài"><div class="mp">
-<h3>IELTS Reading Test 10</h3><p>Chọn chế độ trước khi làm bài.</p>
-<div class="mpg">
-<button type="button" data-m="practice"><b>Practice</b><span>Không tính giờ, nộp từng passage, có tra từ, giải thích và làm lại câu sai. Không tính điểm.</span></button>
-<button type="button" data-m="mock"><b>Mock test</b><span>60 phút như thi thật, nộp một lần, có chấm điểm. Không tra từ.</span></button>
-</div></div></div>
 <script>
-/* Chọn chế độ Practice / Mock: hai file cùng thư mục, chọn chế độ kia thì chuyển sang file kia (giữ ?s=), thêm #m để không hỏi lại. */
+/* Chọn chế độ ngay trong hộp hướng dẫn (một hộp duy nhất): bấm chế độ kia thì chuyển sang file kia, giữ mã học viên. */
 (function () {
-  var box = document.getElementById("modepick"), cur = "mock";
-  var files = { practice: "ielts10-reading-practice.html", mock: "ielts10-reading-mock.html" };
-  var MK = "ielts10r_mode", picked = null;
-  try { picked = localStorage.getItem(MK); } catch (e) { }
-  function keep(m) { try { localStorage.setItem(MK, m); } catch (e) { } }
-  /* đã chọn một lần rồi thì không hỏi lại */
-  if (picked && location.hash !== "#m") { box.remove(); return; }
-  if (location.hash === "#m") { keep(cur); box.remove(); history.replaceState(null, "", location.pathname + location.search); return; }
-  [].forEach.call(box.querySelectorAll("button"), function (b) {
-    b.onclick = function () {
-      keep(b.dataset.m);
-      if (b.dataset.m === cur) box.remove();
-      else { var s = ""; try { s = new URLSearchParams(location.search).get("s") || localStorage.getItem("sc") || ""; } catch (e) { } location.href = files[b.dataset.m] + (s ? "?s=" + encodeURIComponent(s) : "") + "#m"; }
-    };
-  });
-  box.querySelector('button[data-m="' + cur + '"]').focus();
+  var cur = "mock", files = { practice: "ielts10-reading-practice.html", mock: "ielts10-reading-mock.html" };
+  function add(card) {
+    if (card.querySelector(".mpick")) return;
+    var row = document.createElement("div"); row.className = "mpick"; row.innerHTML = "<span>Chế độ:</span>";
+    [["practice", "Practice"], ["mock", "Mock test"]].forEach(function (x) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = x[1]; b.setAttribute("aria-pressed", x[0] === cur ? "true" : "false");
+      b.onclick = function () {
+        if (x[0] === cur) return;
+        var s = ""; try { s = new URLSearchParams(location.search).get("s") || localStorage.getItem("sc") || ""; } catch (e) { }
+        location.href = files[x[0]] + (s ? "?s=" + encodeURIComponent(s) : "");
+      };
+      row.appendChild(b);
+    });
+    var h3 = card.querySelector("h3"); if (h3 && h3.parentNode === card) h3.after(row); else card.insertBefore(row, card.firstChild);
+  }
+  new MutationObserver(function () {
+    var ul = document.querySelector(".card ul.intro"); if (ul) add(ul.closest(".card"));
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body></html>
