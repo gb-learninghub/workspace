@@ -86,7 +86,12 @@
   <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
     <h2 id="as-title">Giao bài</h2>
     <label class="lb">Bài sẽ giao <span class="hint">(bỏ tick phần chưa muốn mở)</span></label><div id="as-items"></div>
-    <label class="lb">Lớp</label><div id="as-classes" class="kho-chips"></div>
+    <label class="lb">Lớp <button type="button" id="as-stu-btn" class="btn-soft" style="margin-left:8px;padding:2px 10px;font-size:13px">Giao cho học sinh</button></label><div id="as-classes" class="kho-chips"></div>
+    <div id="as-stu" hidden style="border:1px solid #E4E6EA;border-radius:12px;padding:8px;margin-top:8px">
+      <input id="as-stu-q" class="field" placeholder="Tìm học sinh" autocomplete="off" style="font-size:16px">
+      <div id="as-stu-list" style="max-height:220px;overflow:auto;margin-top:6px"></div>
+      <p class="hint" style="margin:6px 0 0">Bài được giao theo lớp: tick học sinh nào thì lớp của em đó được chọn, cả lớp sẽ thấy bài.</p>
+    </div>
     <label class="lb" for="as-week">Tuần</label><select id="as-week" class="field"></select>
     <label class="lb">Ngày học <span class="hint">(không chọn thì tính mọi buổi học của lớp trong tuần)</span></label><div id="as-days" class="kho-chips"></div>
     <div id="as-due-wrap"><label class="lb" for="as-due">Hạn nộp bài tập</label><input id="as-due" class="field" type="datetime-local"></div>
@@ -106,6 +111,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=20"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=21"></script>
 </body>
 </html>
