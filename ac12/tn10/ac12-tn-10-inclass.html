@@ -1375,7 +1375,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     });
     [].forEach.call(document.querySelectorAll(".icnb"), function (e) {
       var c = cnt[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))] || 0;
-      e.firstChild.data = c ? "+" + c : ""; e.style.display = c ? "" : "none";
+      e.firstChild.data = c ? String(c) : ""; e.style.display = c ? "" : "none";
     });
   }
   function icVerdicts() {
