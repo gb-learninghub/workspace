@@ -19,6 +19,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .ib,.fsb{height:38px;min-width:38px;border:0;border-radius:19px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
 .fsb{font-weight:700;font-size:15px}
 .ib.dark{background:#111;color:#fff}
+.icnb:hover:after{content:attr(data-names);position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font-weight:600;font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}
 .ib.off{opacity:.4}
 .ib.bare{background:none;min-width:30px;height:30px;color:var(--ink)}
 #main{--lw:52%;display:flex;min-height:0}
@@ -183,7 +184,7 @@ mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
 #qs .gap:not(.big):focus{background:none;border-bottom-color:#111}
 #qs .gap.icok,#qs .gap.icbad{border-bottom-color:transparent;font-weight:700}#qs .gap.icok{color:#1f6b3f}#qs .gap.icbad{color:#a32626}
 .icc:not(.on){color:#9aa0aa}
-.opt .icnb{margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
+.opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
 #qs .chip.icr,#qs .opt.icr,#qs .hslot.icr{background:#e3f3e6;border-color:#2e7d4f;color:#1B1D22;font-weight:700}
 #qs .chip.icw,#qs .opt.icw,#qs .hslot.icw{background:#fbe6e6;border-color:#b42b2b;color:#1B1D22;font-weight:700}
 </style><style id="fitfix">
@@ -1369,13 +1370,13 @@ body.np-open #tiles .tg{padding:3px 2px}
     });
   }
   function icCounts() {
-    var cnt = {};
+    var cnt = {}, nm = {};
     IC.rows.filter(isOn).forEach(function (s) {
-      for (var n in QMAP) { var k = QMAP[n].g.kind; if (k !== "mcq" && k !== "multi") continue; var v = stuAns(s, +n); (Array.isArray(v) ? v : [v]).forEach(function (x) { if (x === "" || x == null) return; var key = n + "|" + icCan(x); cnt[key] = (cnt[key] || 0) + 1; }); }
+      for (var n in QMAP) { var k = QMAP[n].g.kind; if (k !== "mcq" && k !== "multi") continue; var v = stuAns(s, +n); (Array.isArray(v) ? v : [v]).forEach(function (x) { if (x === "" || x == null) return; var key = n + "|" + icCan(x); cnt[key] = (cnt[key] || 0) + 1; (nm[key] = nm[key] || []).push(s.student_name); }); }
     });
     [].forEach.call(document.querySelectorAll(".icnb"), function (e) {
       var c = cnt[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))] || 0;
-      e.firstChild.data = c ? String(c) : ""; e.style.display = c ? "" : "none";
+      e.firstChild.data = c ? String(c) : ""; e.style.display = c ? "" : "none"; e.setAttribute("data-names", c ? nm[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))].join("\n") : "");
     });
   }
   function icVerdicts() {
