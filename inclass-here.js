@@ -86,13 +86,15 @@
     pop.style.display = "block"; var h = pop.offsetHeight, y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
     pop.style.top = y + "px"; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
   }
-  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn,.rn") : null; return t && root && root.contains(t) ? t : null; }
+  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn") : null; return t && root && root.contains(t) ? t : null; }
   document.addEventListener("pointerover", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
   document.addEventListener("pointerout", function (e) { if (e.pointerType !== "touch" && at && numOf(e) === at && !at.contains(e.relatedTarget)) closePop(); });
   document.addEventListener("pointerdown", function (e) { if (at && numOf(e) !== at) closePop(); });
   document.addEventListener("scroll", function (e) { if (at && e.target.contains(at)) closePop(); }, true);
   var st = document.createElement("style");
-  st.textContent = ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
+  /* .rn: số câu lặp ở đầu dòng câu điền từ, đã có số cạnh ô điền nên ẩn */
+  st.textContent = "#qs .rn,#pw .rn{display:none!important}#pw .sentr:not(.qa):has(.rn){padding-left:0!important}" +
+    ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
     ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .ghg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}" +
     ".gbhere .ghr{min-height:44px;padding:6px 10px;border-radius:22px;background:#111;color:#fff;font-size:14px;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{background:#f1f2f4;color:#737881;font-weight:400}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
