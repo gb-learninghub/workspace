@@ -54,7 +54,7 @@
   /* bấm ở tab hoặc khung khác (trang In-class gộp) thì ở đây đổi theo */
   window.addEventListener("storage", function (e) { if (e.key === KEY) { st = load(); paint(); if (cb) cb(); } });
   /* câu trả lời của các em, không cần Check.
-     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút], bank: [[mã, nội dung]...]}]. chips: số em ở góc nút.
+     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút], bank: [[mã, nội dung]...]}]. chips: số em ở góc nút, rê vào số hiện tên, câu đó không có nút Students.
      Chỉ một vùng hover: rê chuột (hoặc chạm) vào nút "Students" thì hiện khung ghi từng câu trả lời, số em và tên; bank để ghi kèm nội dung của mã.
      Số ở góc nút nằm trong data-*, CSS vẽ ra, để không lẫn vào chữ của đề (highlight và chấm đọc chữ của đề). */
   var ans = {}, root = null, pop = null, at = null;
@@ -65,8 +65,9 @@
       if (it.chips) [].forEach.call(it.chips, function (b) {
         var g = by[norm(b.textContent.trim())], c = b.querySelector(".icnc"); if (!g) { if (c) c.remove(); return; }
         if (!c) { c = el("i", "icnc"); b.appendChild(c); b.classList.add("ichas"); }
-        c.setAttribute("data-c", g.m.length);
+        c.setAttribute("data-c", g.m.length); c.setAttribute("data-names", g.m.join("\n"));
       });
+      if (it.chips && it.chips.length) return; /* đã có số trên từng nút (rê vào số hiện tên) thì không thêm nút Students */
       gs.sort(function (a, b) { return b.m.length - a.m.length; });
       gs.forEach(function (g) { (it.bank || []).forEach(function (b) { if (b[0] === g.t) g.x = b[1]; }); });
       ans[it.n] = gs;
@@ -168,6 +169,7 @@
     ".icrow{position:relative!important;box-sizing:border-box}:is(#pw,#qs) .icrow.icrow.icrow.icrow{padding-right:calc(138px + var(--icr,0px))!important}:is(#pw,#qs) .icrow.icrow.icrow.icrow1.icrow1{padding-right:calc(40px + var(--icr,0px))!important}#pw .mrow.icrow.icrow.icrow:not(.multi)>.qi{max-width:100%!important;flex-shrink:1!important}.icrow .qi,.icrow .qg{position:static!important}.icpr.side{position:absolute;margin:0}td .qi:has(.icpr){flex-wrap:wrap!important}@media(max-width:640px){:is(#pw,#qs) .icrow.icrow.icrow.icrow.icrow{padding-right:calc(40px + var(--icr,0px))!important}}" +
     ".icst{display:inline-flex;align-items:center;flex:none;justify-content:center;width:94px!important;min-width:0!important;height:24px!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid #d5d8dd!important;border-radius:12px!important;background:#fff!important;color:#555!important;font:600 12px/1 Aptos,-apple-system,sans-serif!important;white-space:nowrap;vertical-align:middle;cursor:default}.icst:before{content:\"Students\"}.icst:not([data-c=\"\"]):after{content:attr(data-c);margin-left:5px;color:#111}.icst:hover,.icst:focus-visible{background:#111!important;color:#fff!important;border-color:#111!important}.icst:hover:after,.icst:focus-visible:after{color:#fff!important}@media(max-width:640px){.icst{display:none!important}}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
+    ".icnc:hover:after{content:attr(data-names);position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font:600 14px/1.4 Aptos,-apple-system,sans-serif;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}" +
     ".icqp{position:fixed;z-index:9999;display:none;box-sizing:border-box;min-width:200px;max-width:360px;padding:10px 14px 12px;border-radius:14px;background:#fff;border:1px solid #dcdfe4;box-shadow:0 8px 28px rgba(0,0,0,.16);color:#111;font:400 15px/1.35 Aptos,-apple-system,sans-serif;text-align:left;pointer-events:none}" +
     ".icqh{font-size:13px;font-weight:700;color:#666}.icqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;margin-top:8px}.icqr+.icqr{margin-top:10px;padding-top:10px;border-top:1px solid #e3e5e9}.icqa{overflow-wrap:anywhere;font-size:16px!important;color:#111}.icqn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.icqn span{padding:3px 9px;border-radius:12px;background:#eceef1;color:#4a4f57;font-size:13px!important;font-weight:400;line-height:1.35}.icqc{padding:4px 7px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icqm{grid-column:1/-1;font-size:14px;color:#555}.icqh+.icqm{margin-top:4px}" +
     "@media(max-width:640px){.icnc{display:none!important}}";
