@@ -632,7 +632,7 @@ body.np-open #tiles .tg{padding:3px 2px}
         wait.remove(); lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
         if (!MOCK) j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = [];
-        saveNow(false); paint(); tabMarks(); if (MOCK) { state.done = true; state.running = false; paintTimer(); showMockResult(); } else showResult(j);
+        saveNow(false); paint(); tabMarks(); if (MOCK) { state.done = true; state.total = { score: j.score, total: j.total }; state.running = false; paintTimer(); showMockResult(); } else showResult(j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
   }
   function showResult(j) {
