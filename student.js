@@ -603,10 +603,10 @@
     let todoPopShown = false;
     function revPopup(d) {
       try {
-        if (todoPopShown || document.getElementById('rev-pop') || S.code === '0001' || !d.class) return;
+        if (todoPopShown || document.getElementById('rev-pop') || !d.class) return;
         const now = new Date();
         const isDC = a => /đề cương|first-sem-revision|-hk1-/i.test((a.name || a.assignment_name || '') + ' ' + (a.page_path || ''));
-        const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
+        const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')) /* mã xem thử có bài của mọi lớp: chỉ lấy chương trình đang xem */ && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
           (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts)));
         todoPopShown = true;
         const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
