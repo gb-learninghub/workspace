@@ -697,6 +697,10 @@ body.student-dashboard-view .m-pi i{color:#64748b}
 body.student-dashboard-view .m-pi em{background:#F4F5F7}
 body.student-dashboard-view .t-desk{display:none}
 body.student-dashboard-view .t-mob{display:inline}
+/* header điện thoại: ẩn tên mục (menu bên dưới đã tô sáng, trình đọc màn hình vẫn đọc được), gom nút vào một pill */
+body.student-dashboard-view .student-shell>.student-welcome>.student-welcome-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.student-dashboard-view .student-welcome-tools{gap:0;padding:0;border-radius:9999px;background:#F4F5F7}
+body.student-dashboard-view .student-welcome-tools .icon-btn{width:44px;min-width:44px;height:40px;min-height:40px;border-radius:9999px}
 body.student-dashboard-view .student-welcome-title .demo-prog{display:none}
 body.student-dashboard-view .m-demo{display:block;margin:0 0 10px}
 .m-demo .demo-prog{display:flex;gap:0;padding:3px;border-radius:9999px;background:#fff;border:1px solid #E4E6EA}
