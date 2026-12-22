@@ -1,7 +1,7 @@
-/* Điện thoại cầm đứng: mọi máy dùng chung khổ 390px (iPhone 14), trình duyệt tự thu/phóng cho vừa màn hình nên bố cục không đổi giữa các máy.
+/* Điện thoại cầm đứng: mọi máy dùng chung khổ 430px (iPhone Pro Max), máy nhỏ hơn thì trình duyệt tự thu nhỏ cho vừa màn hình nên bố cục không đổi giữa các máy.
    Cầm ngang, iPad, máy tính giữ như cũ. Ô nhập trên máy nhỏ được bù cỡ để hiện đúng 16px, không thì Safari tự phóng to khi gõ. */
 (function () {
-  var BASE = 390, meta = document.querySelector('meta[name=viewport]'), st = document.createElement('style'), last = '';
+  var BASE = 430, meta = document.querySelector('meta[name=viewport]'), st = document.createElement('style'), last = '';
   document.head.appendChild(st);
   function fit() {
     var o = screen.orientation && screen.orientation.type, up = o ? o.indexOf('portrait') === 0 : Math.abs(window.orientation || 0) !== 90;
