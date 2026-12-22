@@ -1366,5 +1366,5 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-cnt{position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px 8px 5px 12px;border:0;border-radius:9999px;background:#FEE4E2;color:#B42318;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .rp-cnt:after{content:"";position:absolute;inset:-8px 0}.rp-cnt:focus-visible{outline:2px solid #1B1D22;outline-offset:2px}
 .rp-cnt svg{width:16px;height:16px;transition:transform .15s}.rp-cnt[aria-expanded="true"] svg{transform:rotate(180deg)}
-#rp-todo{margin-top:12px}#rp-todo[hidden]{display:none}.rp-todo-t{margin:0;font-size:13px;font-weight:700;color:#475467}
+#rp-todo{margin-top:12px}#rp-todo[hidden]{display:none}.rp-h.c-oth{box-sizing:border-box;height:32px;padding-top:0;padding-bottom:0;background:#FEE4E2;color:#B42318}
 .rp-none{margin:0;padding:6px 0;font-size:13px;color:#667085}
