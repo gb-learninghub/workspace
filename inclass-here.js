@@ -71,11 +71,26 @@
       gs.forEach(function (g) { (it.bank || []).forEach(function (b) { if (b[0] === g.t) g.x = b[1]; }); });
       ans[it.n] = gs;
     });
+    buttons(rt);
     if (at) { if (document.contains(at)) openPop(at); else closePop(); }
+  }
+  /* nút "Students" ở mỗi câu có trong items: rê chuột (hoặc chạm) thì hiện khung như rê vào số câu.
+     Chữ và số nằm trong CSS, không phải chữ của trang, để không lệch highlight. */
+  function buttons(rt) {
+    [].forEach.call(rt.querySelectorAll(".qn"), function (t) {
+      var n = parseInt(t.textContent, 10), gs = ans[n]; if (!gs || t.closest(".exb")) return;
+      var row = t.closest(".mrow,.hrow,.qcell,.qt,.sentr,.qi") || t.parentNode, gap = rt.querySelector('input.gap[data-q="' + n + '"]') || row.querySelector("input.gap");
+      var a = gap ? gap.closest(".gw") || gap : null, cell = a && a.closest("td"), b = rt.querySelector('.icst[data-n="' + n + '"]');
+      if (!b) { b = el("button", "icst"); b.type = "button"; b.setAttribute("data-n", n); }
+      if (cell) { var q = a.closest(".qi"); if (q && cell.contains(q) && getComputedStyle(q).display === "block") cell = q; if (b.parentNode !== cell) cell.appendChild(b); }
+      else if (a) { if (b.previousElementSibling !== a) a.parentNode.insertBefore(b, a.nextSibling); }
+      else if (b.parentNode !== row) row.appendChild(b);
+      var c = gs.reduce(function (x, g) { return x + g.m.length; }, 0); b.setAttribute("data-c", c || ""); b.setAttribute("aria-label", "Students, câu " + n + ": " + c + " em đã trả lời");
+    });
   }
   function closePop() { at = null; if (pop) pop.style.display = "none"; }
   function openPop(t) {
-    var n = parseInt(t.textContent, 10), gs = ans[n], r = t.getBoundingClientRect(); if (!gs || window.innerWidth <= 640) return closePop();
+    var n = parseInt(t.getAttribute("data-n") || t.textContent, 10), gs = ans[n], r = t.getBoundingClientRect(); if (!gs || window.innerWidth <= 640) return closePop();
     at = t; if (!pop) { pop = el("div", "icqp"); document.body.appendChild(pop); }
     pop.innerHTML = ""; pop.appendChild(el("div", "icqh", "Câu " + n));
     if (!gs.length) pop.appendChild(el("div", "icqm", "Chưa có em nào trả lời"));
@@ -86,8 +101,10 @@
     pop.style.display = "block"; var h = pop.offsetHeight, y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
     pop.style.top = y + "px"; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
   }
-  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn") : null; return t && root && root.contains(t) ? t : null; }
+  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn,.icst") : null; return t && root && root.contains(t) ? t : null; }
   document.addEventListener("pointerover", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
+  document.addEventListener("focusin", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
+  document.addEventListener("focusout", function (e) { if (at && numOf(e) === at) closePop(); });
   document.addEventListener("pointerout", function (e) { if (e.pointerType !== "touch" && at && numOf(e) === at && !at.contains(e.relatedTarget)) closePop(); });
   document.addEventListener("pointerdown", function (e) { if (at && numOf(e) !== at) closePop(); });
   document.addEventListener("scroll", function (e) { if (at && e.target.contains(at)) closePop(); }, true);
@@ -97,6 +114,7 @@
     ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
     ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .ghg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}" +
     ".gbhere .ghr{min-height:44px;padding:6px 8px;border-radius:22px;background:#111;color:#fff;font-size:13px!important;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{background:#f1f2f4;color:#737881;font-weight:400}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
+    ".icst{display:inline-flex;align-items:center;flex:none;width:auto!important;min-width:0!important;height:24px!important;min-height:0!important;margin:0 6px!important;padding:0 9px!important;border:1px solid #d5d8dd!important;border-radius:12px!important;background:#fff!important;color:#555!important;font:600 12px/1 Aptos,-apple-system,sans-serif!important;white-space:nowrap;vertical-align:middle;cursor:default}.icst:before{content:\"Students\"}.icst:not([data-c=\"\"]):after{content:attr(data-c);margin-left:5px;color:#111}.icst:hover,.icst:focus-visible{background:#111!important;color:#fff!important;border-color:#111!important}.icst:hover:after,.icst:focus-visible:after{color:#fff!important}td .icst{display:flex;margin:4px 0 0!important}@media(max-width:640px){.icst{display:none!important}}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
     ".icqp{position:fixed;z-index:9999;display:none;box-sizing:border-box;min-width:200px;max-width:360px;padding:10px 14px 12px;border-radius:14px;background:#fff;border:1px solid #dcdfe4;box-shadow:0 8px 28px rgba(0,0,0,.16);color:#111;font:400 15px/1.35 Aptos,-apple-system,sans-serif;text-align:left;pointer-events:none}" +
     ".icqh{font-size:13px;font-weight:700;color:#666}.icqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;margin-top:8px}.icqr+.icqr{margin-top:10px;padding-top:10px;border-top:1px solid #e3e5e9}.icqa{overflow-wrap:anywhere;font-size:16px!important;color:#111}.icqn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.icqn span{padding:3px 9px;border-radius:12px;background:#eceef1;color:#4a4f57;font-size:13px!important;font-weight:400;line-height:1.35}.icqc{padding:4px 7px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icqm{grid-column:1/-1;font-size:14px;color:#555}.icqh+.icqm{margin-top:4px}" +
