@@ -104,11 +104,11 @@
     const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
-    const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '';
+    const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
       const btn = (z, t, o) => z ? `<button type="button" class="icon-btn" data-edit="${z.id}" aria-label="Sửa ${t} trong kho" title="Sửa ${t} trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
         : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, r.part + ' · ' + t, o.order == null ? '' : o.order]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i];
-        return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><span class="kho-pname">${esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
+        return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
           ${btn(y, 'Practice', Q)}
           ${btn(x, 'Mock', M)}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
