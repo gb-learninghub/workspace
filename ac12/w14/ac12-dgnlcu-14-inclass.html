@@ -263,7 +263,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 .opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
 </style>
 <script src="../../save-submit.js?v=1"></script>
-<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=11"></script>
+<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=12"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1341,6 +1341,7 @@ body.np-open #tiles .tg{padding:3px 2px}
       var c = cnt[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))] || 0;
       e.firstChild.data = c ? String(c) : ""; e.style.display = c ? "" : "none"; e.setAttribute("data-names", c ? nm[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))].join("\n") : "");
     });
+    GBHere.show(document.getElementById("qs"), [], icCan); /* xếp nút Check vào chỗ cố định */
   }
   function icVerdicts() {
     icCounts();
