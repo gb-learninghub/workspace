@@ -34,5 +34,6 @@ Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương 
 - Kiểm trên bản sao có `fetch` giả và `inclass-room.js` rỗng: số đúng ở mọi part, đổi đáp án thì số đổi mà không cần Check, Check câu Choose TWO vẫn tô đúng chữ.
 
 ## Sau khi sửa
+- Chạy `node tools/check-inclass.mjs <tên đề>` trong repo: In-class phải giống hệt Practice và Mock (chữ đề, lời dẫn, bảng giải thích, nút chọn). `git push` cũng tự chạy và chặn nếu lệch; kiểm `git config core.hooksPath` ra `.githooks`, không dùng `--no-verify`, không nới bộ kiểm để cho qua.
 - Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.
 - Kiểm bằng Playwright hai cửa sổ cùng context (BroadcastChannel). Listening cần server nên chưa kiểm được trong sandbox. Báo rõ phần chưa thử: thiết bị thật, Supabase Realtime thật, eslint `no-undef`.

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Trước khi đẩy lên web: In-class nào vừa đổi (hoặc bài học sinh của nó vừa đổi) phải giống hệt Practice, Mock. Lệch thì chặn.
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+z=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$z" ] && continue
+  [ "$rsha" = "$z" ] && rsha=$(git merge-base "$lsha" origin/main 2>/dev/null || git rev-list --max-parents=0 "$lsha" | tail -1)
+  node tools/check-inclass.mjs --rev "$lsha" --base "$rsha" </dev/null >&2 || {
+    echo "ĐÃ CHẶN: chưa đẩy gì lên web. Sửa In-class cho khớp bài học sinh rồi đẩy lại." >&2; exit 1; }
+done
+exit 0
