@@ -95,6 +95,7 @@ mark.v{background:none;color:inherit}
 .hchip{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font-size:16px;cursor:grab;text-align:left;max-width:100%;user-select:none}
 .hchip b{flex:none;min-width:22px}
 .hchip.used{opacity:.4}
+.bank.reuse{display:flex;flex-direction:column;align-items:flex-start}
 .hchip.pick{border-color:#111;background:var(--on)}
 .hrow{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}
 .hrow .hl{font-size:16px;min-width:110px}
@@ -838,9 +839,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       box.innerHTML = "";
       var used = {}; g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
       var lg = h("div", { cls: "legend" }, h("b", { text: g.bankTitle || "List of headings" }));
-      var bank = h("div", { cls: "bank" });
+      var bank = h("div", { cls: "bank" + (g.reuse ? " reuse" : "") });
       g.bank.forEach(function (b) {
-        var c = h("div", { cls: "hchip" + (used[b[0]] ? " used" : "") + (pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
+        var c = h("div", { cls: "hchip" + (used[b[0]] && !g.reuse ? " used" : "") + (pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
         c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", b[0]); });
         c.addEventListener("click", function () { if (lockedAll) return; pick = pick === b[0] ? null : b[0]; draw(); });
         bank.appendChild(c);
