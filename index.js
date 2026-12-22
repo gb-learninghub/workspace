@@ -561,8 +561,9 @@
         $('dc-group').value = c ? (c.group_code || '') : ''; $('dc-url').value = c ? c.page_url : '';
         $('dc-program').value = c ? (c.program || '') : '';
         $('dc-program').dataset.manual = c && c.program ? '1' : '';
-        $('dc-total').value = c && (st.monthTotals || {})[c.id] ? st.monthTotals[c.id] : '';
-        $('dc-week').value = c && (st.weekTotals || {})[c.id] ? st.weekTotals[c.id] : '';
+        const mv = c && (st.monthTotals || {})[c.id] ? st.monthTotals[c.id] : '', wv = c && (st.weekTotals || {})[c.id] ? st.weekTotals[c.id] : '';
+        st.dcVals = { month: mv, week: wv }; st.dcBasis = !mv && wv ? 'week' : 'month'; dcBasisUi();
+        $('dc-basis').onclick = e => { const b = e.target.closest('button[data-b]'); if (!b || b.dataset.b === st.dcBasis) return; st.dcVals[st.dcBasis] = $('dc-num').value; st.dcBasis = b.dataset.b; dcBasisUi(); };
         $('dc-state').value = c ? classState(c) : 'active';
         $('dc-title').textContent = c ? 'Sửa lớp' : 'Thêm lớp'; $('dc-del').hidden = !c;
         openDlg('dlg-class'); setTimeout(() => $('dc-code').focus(), 30);
@@ -582,18 +583,25 @@
         if (!res.error) res = await st.c.from('class_settings').upsert(Object.assign({ class_id: cid }, settings));
         if (!res.error) { st.programs[cid] = program; res = await st.c.from('app_settings').upsert({ key: 'class_programs', value: st.programs }); }
         if (!res.error) {
-          const tot = Math.floor(Number($('dc-total').value)), mts = Object.assign({}, st.monthTotals || {});
+          st.dcVals[st.dcBasis] = $('dc-num').value;
+          const tot = st.dcBasis === 'month' ? Math.floor(Number(st.dcVals.month)) : 0, mts = Object.assign({}, st.monthTotals || {});
           if (tot > 0) mts[cid] = tot; else delete mts[cid];
           if (JSON.stringify(mts) !== JSON.stringify(st.monthTotals || {})) res = await st.c.from('app_settings').upsert({ key: 'class_month_sessions', value: mts });
         }
         if (!res.error) {
-          const wkn = Math.floor(Number($('dc-week').value)), wts = Object.assign({}, st.weekTotals || {});
+          const wkn = st.dcBasis === 'week' ? Math.floor(Number(st.dcVals.week)) : 0, wts = Object.assign({}, st.weekTotals || {});
           if (wkn > 0) wts[cid] = wkn; else delete wts[cid];
           if (JSON.stringify(wts) !== JSON.stringify(st.weekTotals || {})) res = await st.c.from('app_settings').upsert({ key: 'class_week_sessions', value: wts });
         }
         st.busy = false;
         if (res.error) { err.textContent = LMS.friendlyError(res.error); return; }
         closeDlgs(); await loadClasses(); await refresh(id ? 'Đã cập nhật lớp.' : 'Đã thêm lớp.');
+      }
+      function dcBasisUi() {
+        const wk = st.dcBasis === 'week', n = $('dc-num');
+        $('dc-basis').querySelectorAll('button').forEach(b => { const on = b.dataset.b === st.dcBasis; b.className = on ? 'btn-primary' : 'btn-soft'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        $('dc-num-l').textContent = wk ? 'Số buổi mỗi tuần (để trống = không áp dụng)' : 'Tổng số buổi mỗi tháng (để trống = không áp dụng)';
+        n.max = wk ? 7 : 31; n.placeholder = wk ? 'Ví dụ 2' : 'Ví dụ 8'; n.value = st.dcVals[st.dcBasis] || '';
       }
       async function deleteClass() {
         const id = Number($('dc-id').value), c = st.classes.find(x => x.id === id); if (!c) return;
