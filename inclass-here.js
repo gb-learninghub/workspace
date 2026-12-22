@@ -54,8 +54,8 @@
   /* bấm ở tab hoặc khung khác (trang In-class gộp) thì ở đây đổi theo */
   window.addEventListener("storage", function (e) { if (e.key === KEY) { st = load(); paint(); if (cb) cb(); } });
   /* câu trả lời của các em, không cần Check.
-     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút], bank: [[mã, nội dung]...]}]. chips: số em ở góc nút, rê chuột hiện tên.
-     Mọi dạng: rê chuột (hoặc chạm) vào số câu thì hiện khung ghi từng câu trả lời, số em và tên; bank để ghi kèm nội dung của mã.
+     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút], bank: [[mã, nội dung]...]}]. chips: số em ở góc nút.
+     Chỉ một vùng hover: rê chuột (hoặc chạm) vào nút "Students" thì hiện khung ghi từng câu trả lời, số em và tên; bank để ghi kèm nội dung của mã.
      Số ở góc nút nằm trong data-*, CSS vẽ ra, để không lẫn vào chữ của đề (highlight và chấm đọc chữ của đề). */
   var ans = {}, root = null, pop = null, at = null;
   function show(rt, items, norm) {
@@ -65,7 +65,7 @@
       if (it.chips) [].forEach.call(it.chips, function (b) {
         var g = by[norm(b.textContent.trim())], c = b.querySelector(".icnc"); if (!g) { if (c) c.remove(); return; }
         if (!c) { c = el("i", "icnc"); b.appendChild(c); b.classList.add("ichas"); }
-        c.setAttribute("data-c", g.m.length); c.setAttribute("data-names", g.m.join("\n"));
+        c.setAttribute("data-c", g.m.length);
       });
       gs.sort(function (a, b) { return b.m.length - a.m.length; });
       gs.forEach(function (g) { (it.bank || []).forEach(function (b) { if (b[0] === g.t) g.x = b[1]; }); });
@@ -74,7 +74,7 @@
     buttons(rt);
     if (at) { if (document.contains(at)) openPop(at); else closePop(); }
   }
-  /* nút "Students" ở mỗi câu có trong items: rê chuột (hoặc chạm) thì hiện khung như rê vào số câu.
+  /* nút "Students" ở mỗi câu có trong items: rê chuột (hoặc chạm) thì hiện khung câu trả lời.
      Chữ và số nằm trong CSS, không phải chữ của trang, để không lệch highlight. */
   function buttons(rt) {
     [].forEach.call(rt.querySelectorAll(".qn"), function (t) {
@@ -90,7 +90,7 @@
   }
   function closePop() { at = null; if (pop) pop.style.display = "none"; }
   function openPop(t) {
-    var n = parseInt(t.getAttribute("data-n") || t.textContent, 10), gs = ans[n], r = t.getBoundingClientRect(); if (!gs || window.innerWidth <= 640) return closePop();
+    var n = parseInt(t.getAttribute("data-n"), 10), gs = ans[n], r = t.getBoundingClientRect(); if (!gs || window.innerWidth <= 640) return closePop();
     at = t; if (!pop) { pop = el("div", "icqp"); document.body.appendChild(pop); }
     pop.innerHTML = ""; pop.appendChild(el("div", "icqh", "Câu " + n));
     if (!gs.length) pop.appendChild(el("div", "icqm", "Chưa có em nào trả lời"));
@@ -101,7 +101,7 @@
     pop.style.display = "block"; var h = pop.offsetHeight, y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
     pop.style.top = y + "px"; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
   }
-  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn,.icst") : null; return t && root && root.contains(t) ? t : null; }
+  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".icst") : null; return t && root && root.contains(t) ? t : null; }
   document.addEventListener("pointerover", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
   document.addEventListener("focusin", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
   document.addEventListener("focusout", function (e) { if (at && numOf(e) === at) closePop(); });
@@ -118,7 +118,6 @@
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
     ".icqp{position:fixed;z-index:9999;display:none;box-sizing:border-box;min-width:200px;max-width:360px;padding:10px 14px 12px;border-radius:14px;background:#fff;border:1px solid #dcdfe4;box-shadow:0 8px 28px rgba(0,0,0,.16);color:#111;font:400 15px/1.35 Aptos,-apple-system,sans-serif;text-align:left;pointer-events:none}" +
     ".icqh{font-size:13px;font-weight:700;color:#666}.icqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;margin-top:8px}.icqr+.icqr{margin-top:10px;padding-top:10px;border-top:1px solid #e3e5e9}.icqa{overflow-wrap:anywhere;font-size:16px!important;color:#111}.icqn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.icqn span{padding:3px 9px;border-radius:12px;background:#eceef1;color:#4a4f57;font-size:13px!important;font-weight:400;line-height:1.35}.icqc{padding:4px 7px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icqm{grid-column:1/-1;font-size:14px;color:#555}.icqh+.icqm{margin-top:4px}" +
-    ".icnc:hover:after{content:attr(data-names);position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font:600 14px/1.4 Aptos,-apple-system,sans-serif;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}" +
     "@media(max-width:640px){.icnc{display:none!important}}";
   document.head.appendChild(st);
   window.GBHere = { on: on, list: list, show: show, start: start };
