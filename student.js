@@ -598,7 +598,7 @@
       if (!list.length) return '<p class="rp-none">Chưa có lịch học sắp tới.</p>';
       return list.slice(0, 4).map(x => { const off = x.status === 'cancel' || x.status === 'cancel_free' || x.status === 'holiday', st = STATUS[x.status] || STATUS.planned;
         const tag = x.status === 'planned' ? `<span class="rp-t">${x.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : `<span class="tag ${st[1]}">${st[0]}</span>`;
-        return `<div class="rp-row${off ? ' off' : ''}"><span class="rp-n">${x.date === today ? '<em>Hôm nay</em>' : fmtDay(x.date)}</span><span class="rp-time">${esc(x.start)} – ${esc(x.end)}</span>${tag}</div>`; }).join('');
+        return `<div class="rp-row${off ? ' off' : ''}"><span class="rp-n rp-day">${x.date === today ? '<em>Hôm nay</em>' : `<b>${DAY[dOf(x.date).getDay()]}</b>`}<i>${x.date.slice(8)}/${x.date.slice(5, 7)}</i></span><span class="rp-time">${esc(x.start)} – ${esc(x.end)}</span>${tag}</div>`; }).join('');
     }
     let todoPopShown = false;
     function revPopup(d) {
@@ -628,11 +628,11 @@
         const openPop = () => {
         if (document.getElementById('rev-pop')) return;
         const ov = document.createElement('div'); ov.id = 'rev-pop';
-        const head = (ic, t) => `<h4 class="rp-h"><i data-lucide="${ic}"></i>${t}</h4>`;
-        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t">Thông báo</h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
-          <div class="rp-body"><section>${head('calendar-days', 'Lịch học')}${popSchedHtml(d, new Date())}</section>
-          <section>${head('clipboard-list', 'Bài chưa làm' + (list.length ? ` (${list.length})` : ''))}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài tập' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
-          <section>${head('wallet', 'Học phí')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
+        const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
+        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i>Thông báo</h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
+          <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
+          <section>${head('clipboard-list', 'Bài chưa làm' + (list.length ? ` (${list.length})` : ''), 'c-hw')}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài tập' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
+          <section>${head('wallet', 'Học phí', 'c-tui')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
         ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
