@@ -198,8 +198,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="text-sm text-slate-600" id="dss-info"></div>
       <label for="dss-status">Trạng thái</label>
       <select id="dss-status" class="field">
-        <option value="planned">Chưa cập nhật</option><option value="done">Hoàn thành</option><option value="cancel">Hủy (tính nợ)</option>
-        <option value="makeup">Bù (trừ nợ)</option><option value="holiday">Nghỉ lễ (không tính nợ)</option><option value="cancel_free">Hủy (không bù)</option>
+        <option value="planned">Chưa cập nhật</option><option value="done">Hoàn thành</option><option value="cancel">Hủy (còn nợ buổi)</option>
+        <option value="makeup">Bù (trừ nợ)</option><option value="holiday">Nghỉ lễ (không tính nợ)</option><option value="cancel_free" hidden>Hủy (cũ: không bù, không nợ)</option>
       </select>
       <label for="dss-mode">Hình thức</label>
       <select id="dss-mode" class="field"><option value="offline">Trực tiếp</option><option value="online">Online</option></select>
