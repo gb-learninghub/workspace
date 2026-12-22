@@ -302,6 +302,9 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi input.gap{flex:1 1 60px!important;min-width:60px!important}
 #pw table.tb td:empty{display:table-cell!important}
 #pw table.tb tbody tr:has(+ tr>td:first-child:empty)>td:first-child{border-bottom-color:transparent!important}
+/* câu nối A-D: cột tên rộng bằng nhau để các ô A B C D thẳng hàng dọc */
+#pw .mrow:not(.multi){flex-wrap:nowrap!important}#pw .mrow:not(.multi)>.qi{flex:0 0 150px!important;width:150px!important;min-width:0!important}
+@media(max-width:640px){#pw .mrow:not(.multi){gap:4px!important}#pw .mrow:not(.multi)>.qi{flex-basis:131px!important;width:131px!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap}#pw .mrow:not(.multi) .ch{flex-wrap:nowrap!important;gap:3px!important}#pw .mrow:not(.multi) .cb{width:36px!important;min-width:0!important;height:36px!important;flex:none}}
 /* chia vùng: đường dọc giữa các cột; bảng có hàng nối tiếp thì đường đậm giữa các nhóm, đường mảnh trong nhóm */
 #pw table.tb tr>th:not(:last-child),#pw table.tb tr>td:not(:last-child){border-right:1px solid #c3c7ce!important;box-shadow:none!important}
 #pw table.tb thead th,#pw table.tb tr>th{background:#f3f0ea!important;border-bottom:1.5px solid #6b7078!important}
