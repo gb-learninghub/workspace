@@ -1388,3 +1388,30 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-cnt svg{width:16px;height:16px;transition:transform .15s}.rp-cnt[aria-expanded="true"] svg{transform:rotate(180deg)}
 #rp-todo{margin-top:12px}#rp-todo[hidden]{display:none}.rp-h.c-oth{box-sizing:border-box;height:32px;padding-top:0;padding-bottom:0;background:#FEE4E2;color:#B42318}
 .rp-none{margin:0;padding:6px 0;font-size:13px;color:#667085}
+/* iPad (781-1199px): ô số liệu dùng nhãn ngắn, bỏ biểu tượng cho đủ chỗ chữ. Dọc: hồ sơ + buổi tiếp theo một hàng, 5 ô số liệu một hàng. Ngang: 3 ô trên, Tháng dưới */
+@media(min-width:781px) and (max-width:1199px){
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat .l-full,html body.student-dashboard-view.student-dashboard-view .student-shell .student-overview-top .stat-grid.stat-grid .stat.stat>svg{display:none!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat .l-short{display:block!important;font-size:.75rem!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat{display:flex!important;align-items:center;justify-content:center;padding:4px!important;min-height:0!important;height:100%!important;text-align:center}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat>div{display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;min-width:0;width:auto}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat>div>b,html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat>div>b>span.n-pad{display:inline!important;font-size:1.125rem!important;line-height:1.3!important;color:inherit!important;font-weight:800!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat .n-raw{display:none!important}
+html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="done"]{background:#E7F5EC;border-color:#CBE8D6}html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="done"] b{color:#1F6B3F}
+html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="asg"]{background:#F0EBFD;border-color:#D9CDF8}html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="asg"] b{color:#5B3FB0}
+html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="owed"]{background:#FDEBE3;border-color:#F7CDB9}html body.student-dashboard-view .student-overview-content .g-info .stat[data-stat="owed"] b{color:#9A3F1D}
+html body.student-dashboard-view .student-overview-content .g-info .stat.is-zero[data-stat]{background:#F7F8FA;border-color:var(--t-border)}html body.student-dashboard-view .student-overview-content .g-info .stat.is-zero[data-stat] b{color:var(--t-ink)}
+html body.student-dashboard-view .student-overview-content .g-prog .prog-body,html body.student-dashboard-view .student-overview-content .g-prog .prog-body>*{min-width:0;max-width:100%;box-sizing:border-box}html body.student-dashboard-view .student-overview-content .g-prog .prog-body>*{grid-template-columns:minmax(0,1fr)!important}html body.student-dashboard-view .student-overview-content .g-prog .sk-title{min-width:0;max-width:100%;box-sizing:border-box}html body.student-dashboard-view .student-overview-content .g-prog .sk-grid{width:100%!important;min-width:0}html body.student-dashboard-view .student-overview-content .g-prog .sk-grid:has(>.sk:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important}
+}
+@media(min-width:1051px) and (max-width:1199px){
+html body.student-dashboard-view .student-overview-content{grid-template-rows:176px 290px 190px!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
+html body.student-dashboard-view .student-overview-content .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;min-height:0}
+html body.student-dashboard-view .student-overview-content .g-info .stat-mo .mo-t{flex:none;width:64px}
+html body.student-dashboard-view .student-overview-content .g-info .stat-mo .mo-r{height:100%}
+}
+@media(min-width:781px) and (max-width:1050px){
+html body.student-dashboard-view .student-overview-content .student-overview-top{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:132px 108px!important;grid-template-areas:"profile next" "metrics metrics"!important;height:auto!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat-grid{grid-area:metrics!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;min-height:0!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-profile,html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero{min-height:0!important;height:100%!important}
+html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero{position:relative;padding:16px 18px!important}html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero .hero-actions{position:absolute;right:16px;bottom:16px;margin:0!important}
+}
