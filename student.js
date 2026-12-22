@@ -465,15 +465,16 @@
       Promise.all([S.c.rpc('student_tuition_status', { p_student_code: S.code, p_month: curMonth }), Promise.all(monthsAll.map(m => S.c.rpc('student_tuition_amounts', { p_student_code: S.code, p_month: m }).then(x => ({ m, row: Array.isArray(x.data) ? x.data[0] : x.data, err: x.error }))))]).then(([r, ams]) => {
         const el = $('tuition-status-text'); if (!el || S.data !== d || ($('student-tuition') || {}).dataset?.m !== curMonth) return;
         const row = Array.isArray(r.data) ? r.data[0] : r.data;
-        if (r.error || !row) { el.textContent = 'Chưa có thông tin học phí tháng này.'; return; }
+        if (r.error || !row) { el.textContent = 'Chưa có thông tin học phí tháng này.'; popTuition({ code: S.code, none: true }); return; }
         const date = row.paid_on ? new Date(row.paid_on + 'T00:00:00').toLocaleDateString('vi-VN') : '';
         const good = row.status === 'Đã đóng';
         const money = ams.filter(x => x.row && !x.err), cur = money.find(x => x.m === curMonth), old = money.filter(x => x.m < curMonth).reduce((a, x) => a + Math.max(Number(x.row.fee) - Number(x.row.paid), 0), 0);
         const fee = cur ? Number(cur.row.fee) : 0, rest = old + (cur ? Math.max(fee - Number(cur.row.paid), 0) : 0);
         const tg = $('tuition-tag'); if (tg) tg.innerHTML = `<span class="tag ${tuiTone(row.status)}">${esc(row.status || 'Chưa có thông tin')}</span>`;
         const paidNow = cur ? Number(cur.row.paid) : 0;
+        popTuition({ code: S.code, month: curMonth, status: row.status, date, old, rest });
         el.innerHTML = money.length ? amtLines(old, fee, paidNow, rest, date) : (good && date ? (document.querySelector('.student-rail #student-tuition') ? `<div class="tuition-amts compact"><span class="ta-date" style="grid-row:1">${esc(date)}</span></div>` : `<div class="tuition-bar-cap"><span>Ngày đóng: ${esc(date)}</span></div>`) : '');
-      }).catch(() => { const el = $('tuition-status-text'); if (el) el.textContent = 'Chưa có thông tin học phí tháng này.'; });
+      }).catch(() => { const el = $('tuition-status-text'); if (el) el.textContent = 'Chưa có thông tin học phí tháng này.'; if (S.data === d) popTuition({ code: S.code, none: true }); });
       if (S.view === 'overview' && window.GBVocabTab) GBVocabTab.wotd($('wotd-root'), { c: S.c, code: S.code });
       if (S.view === 'vocab' && window.GBVocabTab) GBVocabTab.mount($('vocab-root'), { c: S.c, code: S.code });
       if (S.view === 'tuition' && S.tuitionHistory === null && !S.tuitionHistoryLoading) {
@@ -581,23 +582,39 @@
       rs.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    /* Mỗi lần mở trang (tải lại trang mới hiện lại): cửa sổ liệt kê bài tập chưa làm, bấm vào để làm. Cơ chế lấy từ buổi ôn HK1 12/12/2026 */
+    /* Mỗi lần mở trang (tải lại trang mới hiện lại): cửa sổ Thông báo gồm lịch học 7 ngày tới, bài tập chưa làm, học phí tháng này */
+    function popTuition(t) { if (t) S.popTui = t; const el = $('rp-tui'); if (el) el.innerHTML = popTuitionHtml(); }
+    function popTuitionHtml() {
+      const t = S.popTui && S.popTui.code === S.code ? S.popTui : null, vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+      if (!t) return '<p class="rp-none">Đang tải học phí...</p>';
+      if (t.none) return '<p class="rp-none">Chưa có thông tin học phí tháng này.</p>';
+      const owe = Number(t.rest) > 0, sub = owe ? `Còn lại <b>${vnd(t.rest)}</b>${Number(t.old) > 0 ? ` (tháng cũ ${vnd(t.old)})` : ''}` : t.date ? 'Ngày đóng: ' + esc(t.date) : '';
+      return `<button type="button" class="rp-row" data-rp-tui><span class="rp-n">Tháng ${t.month.slice(5)}/${t.month.slice(0, 4)}${sub ? `<small>${sub}</small>` : ''}</span><span class="tag ${tuiTone(t.status)}">${esc(t.status || 'Chưa có thông tin')}</span><span class="rp-go">›</span></button>`;
+    }
+    function popSchedHtml(d, now) {
+      const today = ymd(now), hmNow = pad(now.getHours()) + ':' + pad(now.getMinutes()), lim = new Date(now); lim.setDate(lim.getDate() + 7);
+      const up = (d.sessions || []).filter(x => x.status !== 'done' && (x.date > today || (x.date === today && x.end > hmNow)));
+      let list = up.filter(x => x.date <= ymd(lim)); if (!list.some(x => x.status === 'planned' || x.status === 'makeup')) { const n = up.find(x => x.status === 'planned' || x.status === 'makeup'); if (n) list = list.concat(n); }
+      if (!list.length) return '<p class="rp-none">Chưa có lịch học sắp tới.</p>';
+      return list.slice(0, 4).map(x => { const off = x.status === 'cancel' || x.status === 'cancel_free' || x.status === 'holiday', st = STATUS[x.status] || STATUS.planned;
+        const tag = x.status === 'planned' ? `<span class="rp-t">${x.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : `<span class="tag ${st[1]}">${st[0]}</span>`;
+        return `<div class="rp-row${off ? ' off' : ''}"><span class="rp-n">${x.date === today ? '<em>Hôm nay</em>' : fmtDay(x.date)}</span><span class="rp-time">${esc(x.start)} – ${esc(x.end)}</span>${tag}</div>`; }).join('');
+    }
     let todoPopShown = false;
     function revPopup(d) {
       try {
-        if (todoPopShown || document.getElementById('rev-pop') || S.code === '0001') return;
+        if (todoPopShown || document.getElementById('rev-pop') || S.code === '0001' || !d.class) return;
         const now = new Date();
         const isDC = a => /đề cương|first-sem-revision|-hk1-/i.test((a.name || a.assignment_name || '') + ' ' + (a.page_path || ''));
         const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
           (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts)));
-        if (!list.length) return;
         todoPopShown = true;
         const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
         list.sort((x, y) => dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
         const nm = a => String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
         const row = a => {
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
-          const tag = a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total}` : (due && !late ? `${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : '');
+          const tag = [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
           const key = x => String(x.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
           if (pr) {
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
@@ -607,24 +624,23 @@
           return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
         };
         const dc = list.filter(isDC), bt = list.filter(a => !isDC(a));
-        const sec = (t, arr) => arr.length ? `<div class="rp-h">${t}</div>` + arr.slice(0, 5).map(row).join('') + (arr.length > 5 ? `<div class="rp-more">và ${arr.length - 5} bài khác</div>` : '') : '';
+        const sec = (t, arr) => arr.length ? (t ? `<div class="rp-h2">${t}</div>` : '') + arr.slice(0, 5).map(row).join('') + (arr.length > 5 ? `<div class="rp-more">và ${arr.length - 5} bài khác</div>` : '') : '';
         const openPop = () => {
         if (document.getElementById('rev-pop')) return;
-        if (!document.getElementById('rp-css')) { const st = document.createElement('style'); st.id = 'rp-css'; st.textContent = '#rev-pop .rp-h{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}#rev-pop .rp-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border-bottom:1px solid #EEF0F3;text-decoration:none;color:#1B1D22;font-size:15px}#rev-pop .rp-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rev-pop .rp-t{font-size:12px;color:#6b7280;background:#F3F4F6;border-radius:9999px;padding:2px 8px}#rev-pop .rp-t.late{color:#B42318;background:#FEE4E2}#rev-pop .rp-go{color:#9aa0a8;font-size:18px}#rev-pop .rp-more{font-size:12px;color:#6b7280;padding:6px 4px}'; document.head.appendChild(st); }
         const ov = document.createElement('div'); ov.id = 'rev-pop';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(22,24,29,.45);display:flex;align-items:center;justify-content:center;padding:16px';
-        ov.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="rev-pop-t" style="background:#fff;border-radius:20px;padding:20px 18px 14px;max-width:400px;width:100%;max-height:80dvh;overflow:auto">
-          <h3 id="rev-pop-t" style="margin:0;font-size:18px">Bài chưa làm (${list.length})</h3>
-          ${sec('Đề cương', dc)}${sec('Bài tập', bt)}
-          <div style="text-align:right;margin-top:10px"><button type="button" class="btn-soft" data-x style="min-height:44px">Để sau</button></div></div>`;
-        const shut = () => { ov.remove(); syncFab(); };
-        ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
-        document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { shut(); document.removeEventListener('keydown', k); } });
-        document.body.appendChild(ov); syncFab();
+        const head = (ic, t) => `<h4 class="rp-h"><i data-lucide="${ic}"></i>${t}</h4>`;
+        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t">Thông báo</h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
+          <div class="rp-body"><section>${head('calendar-days', 'Lịch học')}${popSchedHtml(d, new Date())}</section>
+          <section>${head('clipboard-list', 'Bài chưa làm' + (list.length ? ` (${list.length})` : ''))}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài tập' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
+          <section>${head('wallet', 'Học phí')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
+        const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
+        ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
+        document.addEventListener('keydown', esck);
+        document.body.appendChild(ov); icons(); syncFab(); ov.querySelector('.rp-box').focus({ preventScroll: true });
         };
         /* Điện thoại (<=640px): tắt cửa sổ thì còn một nút nhỏ ở góc phải trang tổng quan, bấm để mở lại */
         let fab = document.getElementById('todo-fab');
-        if (!fab) {
+        if (!fab && list.length) {
           fab = document.createElement('button'); fab.type = 'button'; fab.id = 'todo-fab';
           fab.setAttribute('aria-label', 'Bài chưa làm');
           fab.innerHTML = '<span style="font-size:16px;font-weight:700">' + list.length + '</span><span style="font-size:12px">bài chưa làm</span>';
