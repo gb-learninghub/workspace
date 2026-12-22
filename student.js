@@ -628,8 +628,9 @@
         const openPop = () => {
         if (document.getElementById('rev-pop')) return;
         const ov = document.createElement('div'); ov.id = 'rev-pop';
+        const hiName = String(d.student_name || '').toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, sp, ch) => sp + ch.toLocaleUpperCase('vi'));
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
-        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i>Thông báo</h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
+        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
           <section>${head('clipboard-list', 'Bài tập' + (list.length ? ` (${list.length})` : ''), 'c-hw')}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài về nhà' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
           <section>${head('wallet', 'Học phí', 'c-tui')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
