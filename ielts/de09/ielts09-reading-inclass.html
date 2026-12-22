@@ -309,7 +309,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
 </style>
 <script src="../../class-hl.js?v=10"></script>
-<style>body.tchoff #passage mark.hl,body.tchoff #qs mark.qhl{background:none!important;box-shadow:none!important}</style>
+<style>body.tchoff #passage mark.hl,body.tchoff #qs mark.qhl{background:none!important;box-shadow:none!important}/* điện thoại: thanh trên gọn 2 hàng (tên bài + nút, rồi P1 P2 P3 + Passage/Questions) */
+@media (max-width:700px){#hd{gap:2px 6px;padding:2px 10px 6px;min-height:0}#hd:before{content:"";order:2;flex:0 0 100%;height:0}#hd .brand{display:block;flex:1 1 0;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis}#hd .gb-back{width:34px!important}#hd .brand.two{display:flex;font-size:14px}#hd .brand.two span{overflow:hidden;text-overflow:ellipsis}#hd .brand.two .bsub{font-size:12px}#hd .tools{flex:none;flex-wrap:nowrap;gap:4px}#hd .tabs{flex:none;gap:2px}#hd .tab{flex:none;min-width:42px;height:36px;padding:3px 6px 0;font-size:0}#hd .tab:before{content:attr(data-s);font-size:15px}#hd .mv{flex:1 1 0;min-width:0;gap:0;padding:0;background:var(--soft);border-radius:18px}#hd .mvb{height:36px;padding:0 6px;border-radius:18px;font-size:14px;background:none}#hd .mvb.on{background:#111}#passage .ptag,#qs .ptag{padding:8px 16px 7px;margin-bottom:14px}}
+</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -707,6 +709,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], r = state.pres[i];
       t.textContent = "Passage " + P.id + (state.lock[i] && r ? "  " + r.score + "/" + r.total : "");
+      t.setAttribute("data-s", t.textContent.replace("Passage ", "P"));
     });
   }
   function partAnswers(pi) { var a = {}, r = pr(pi); for (var n = r[0]; n <= r[1]; n++) a["q" + n] = qValue(n); return a; }
@@ -1757,7 +1760,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function boot() {
     var fs = parseFloat(store("fs") || "18"); document.documentElement.style.setProperty("--fs", fs + "px");
     var tabs = h("nav", { cls: "tabs" });
-    D.passages.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab" + (i === 0 ? " on" : ""), text: "Passage " + P.id, onclick: function () { state.p = i; paint(); } })); });
+    D.passages.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab" + (i === 0 ? " on" : ""), text: "Passage " + P.id, "aria-label": "Passage " + P.id, "data-s": "P" + P.id, onclick: function () { state.p = i; paint(); } })); });
     var tools = h("div", { cls: "tools" }, h("span", { id: "sv", cls: "who2" }), h("span", { id: "who", cls: "who2" }),
       h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
       h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }));
