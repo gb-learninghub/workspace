@@ -108,6 +108,7 @@ mark.v{background:none;color:inherit}
 .hslot.hin .hx{min-width:24px;height:24px;font-size:16px}
 .hrow.tx{align-items:flex-start;flex-wrap:nowrap}.htx{flex:1;min-width:0;font-size:16px;line-height:2.1}.hnote{font-style:italic;margin:0 0 12px;font-size:16px}
 .hchip{touch-action:pan-y;-webkit-user-select:none;-webkit-touch-callout:none}.hchip.dragging{opacity:.4}.hghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);margin:0;background:#fff}body.hdragging,body.hdragging *{cursor:grabbing!important;user-select:none!important}
+.hphone{display:none}@media (max-width:700px){.hphone{display:block}.hdesk{display:none}.hphone .hrow{gap:6px 10px;margin:0 0 12px}.hphone .hslot.hin{flex:1 0 100%;box-sizing:border-box;min-height:44px;margin:0}}
 .hmenu{position:fixed;z-index:60;background:#fff;border:1px solid #111;border-radius:12px;padding:6px;max-width:min(520px,calc(100vw - 16px));max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .hmi{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:16px;cursor:pointer}.hmi:hover{background:var(--on)}.hmi b{min-width:26px}
 .hslot.right{background:var(--ok);border-color:var(--okl)}
@@ -617,16 +618,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }
     state.ans[n] = val; HP.pick = null; if (HP.redraw) HP.redraw(); updateTiles(); autoCheck(n);
   }
-  function hpSlot(g, it) {
+  function hpSlot(g, it, hint) {
     var n = it[0], v = state.ans[n], slot = h("div", { cls: "hslot hin" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Answer " + n });
     if (v) {
       mark(slot, n);
       var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
       slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
       if (!locked(n)) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; if (HP.redraw) HP.redraw(); updateTiles(); } }));
-    } else slot.appendChild(h("span", { cls: "muted", text: g.dropText || "Drop a heading here" }));
+    } else slot.appendChild(h("span", { cls: "muted", text: hint || g.dropText || "Drop a heading here" }));
     slot._hp = n;
-    slot.addEventListener("click", function () { if (HP.pick) hpPlace(g, n, HP.pick); else if (!locked(n)) hpMenu(g, n, slot); });
+    slot.addEventListener("click", function (e) { e.stopPropagation(); /* không để lần bấm này đóng luôn bảng chọn vừa mở */ hpMenuClose(); if (HP.pick) hpPlace(g, n, HP.pick); else if (!locked(n)) hpMenu(g, n, slot); });
     return slot;
   }
   /* kéo bằng pointer (chuột, ngón tay, Apple Pencil): kéo ngang để bắt đầu, vuốt dọc vẫn cuộn; tới mép khung thì tự cuộn */
@@ -698,7 +699,11 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
           line.appendChild(document.createTextNode(parts[0])); line.appendChild(hpSlot(g, it)); line.appendChild(document.createTextNode(parts[1] || ""));
           row.appendChild(numTile(it[0])); row.appendChild(line); box.appendChild(row);
         });
-      } else { box.appendChild(h("p", { cls: "hnote", text: "Drop each heading on its paragraph in the passage, or tap the box above a paragraph to choose one." })); hpPaint(g); }
+      } else { box.appendChild(h("p", { cls: "hnote hdesk", text: "Drop each heading on its paragraph in the passage, or tap the box above a paragraph to choose one." })); hpPaint(g);
+        /* điện thoại: Passage và Questions là hai màn hình riêng, nên có thêm ô chọn heading ngay dưới danh sách */
+        var pr = h("div", { cls: "hphone" }, h("p", { cls: "hnote", text: "Tap a box to choose a heading for each paragraph." }));
+        g.items.forEach(function (it) { pr.appendChild(h("div", { cls: "hrow" }, h("span", { cls: "qn", text: String(it[0]) }), h("span", { cls: "hl", text: it[1] }), hpSlot(g, it, "Tap to choose a heading"))); });
+        box.appendChild(pr); }
     }
     HP.redraw = draw; draw(); w.appendChild(box); return w;
   };
