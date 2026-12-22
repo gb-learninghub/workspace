@@ -244,6 +244,14 @@
 
   /* ---------- giao bài ---------- */
   let asgGroup = null;
+  const asRow = x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`;
+  /* IELTS: mỗi kỹ năng một hàng, nút Mock và Practice thẳng cột, đậm là được chọn; bài không theo dạng "Kỹ năng · Mock/Practice" vẫn là hàng tick */
+  function skillRows(list) {
+    const by = new Map(), rest = [];
+    list.forEach(x => { const m = /^(.*) · (Mock|Practice)$/.exec(x.part || ''); if (!m) return rest.push(x); if (!by.has(m[1])) by.set(m[1], { Mock: [], Practice: [] }); by.get(m[1])[m[2]].push(x); });
+    const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => `<label class="as-pick" title="${esc(nameOf(x))}"><input type="checkbox" checked value="${x.id}" aria-label="${esc(k + ' ' + t)}"><span>${t}</span></label>`).join('')}</span>`;
+    return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('') + rest.map(asRow).join('');
+  }
   function renderAsgDays() {
     const k = $('as-week').value;
     $('as-days').innerHTML = k ? weekDays(k).map(d => `<label class="kho-chip"><input type="checkbox" value="${ymd(d)}"><span>${DAY[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}</span></label>`).join('') : '';
@@ -252,7 +260,8 @@
     const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
-    $('as-items').innerHTML = g.items.map(x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`).join('');
+    $('as-items').innerHTML = p === 'IE' ? skillRows(g.items) : g.items.map(asRow).join('');
+    $('as-items-hint').textContent = p === 'IE' ? '(nút đậm là được chọn, bấm để chọn hoặc bỏ)' : '(bỏ tick phần chưa muốn mở)';
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
     const m0 = monOf(new Date());
     $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
