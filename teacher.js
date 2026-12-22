@@ -201,7 +201,7 @@
       a.data = (a.data || []).filter(x => !(x.class_ids || []).length || (x.class_ids || []).some(id => !arch.has(id)));
       /* Bài thuộc Đề/Unit nào: theo kho; bài cũ chưa vào kho thì suy từ đường dẫn file */
       T.libPos = {}; (as.data || []).forEach(x => { const p = icPlace(String(x.page_path || ''), {}); if (p.prog !== 'Khác') T.libPos[x.id] = { prog: p.prog, group: p.group }; });
-      lib.forEach(x => { if (x.assignment_id) T.libPos[x.assignment_id] = { prog: x.program, group: x.group_label }; });
+      lib.forEach(x => { if (x.assignment_id) { const p = icPlace('', x); T.libPos[x.assignment_id] = { prog: p.prog, group: p.group }; } });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
       T.ic = out;
     }
@@ -222,8 +222,10 @@
       a.concat(b).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p || !(progs[r.student_id] || []).includes(p.prog)) return; const k = p.prog + '|' + p.group; (g[k] = g[k] || new Set()).add(r.student_id); });
       T.icTot = { n, g: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.size])) };
     }
-    const icProgsOf = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? (+m[1] === 12 ? ['GS12', 'TN', 'DGNL'] : ['GS' + +m[1]]) : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
-    function icPlace(u, x) {
+    const icProgsOf = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]] : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
+    /* Mục In-class: TN THPT và ĐGNL V-ACT nằm chung trong AC12 (Đề xếp trên Unit và Review). Kho Học liệu vẫn tách riêng */
+    function icPlace(u, x) { const p = icPlaceRaw(u, x); return p.prog === 'TN' || p.prog === 'DGNL' ? Object.assign(p, { prog: 'GS12', order: p.order + 1000 }) : p; }
+    function icPlaceRaw(u, x) {
       const t = decodeURIComponent(u).toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
       const sk = (/(reading|listening|writing|speaking)/.exec(t) || [])[1];
       const skill = sk ? sk[0].toUpperCase() + sk.slice(1) : '';
@@ -254,9 +256,9 @@
     /* Mọi Đề/Unit có In-class thuộc chương trình của lớp, mới nhất ở trên */
     const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p).forEach(f => { (g[f.group] = g[f.group] || { prog: p, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
     function icPanel(cid, packs) {
-      const d = T.icDone[String(cid)], many = new Set(packs.map(g => g.prog)).size > 1, inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group));
+      const d = T.icDone[String(cid)], inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group));
       return `<div class="t-ic-pick">${packs.map(g => { const k = g.prog + '|' + g.label, n = d ? d.g[k] || 0 : 0;
-        return `<div class="t-ic-opt${g.list.length > 1 ? ' multi' : ''}"><b>${esc((many ? icName(g.prog) + ' · ' : '') + g.label)}</b><span class="t-ic-ph">${!inLib.has(k) ? '' : !d ? 'Đang đếm...' : d.n ? `<em class="${n ? 'has' : 'none'}">${n}/${d.n} em đã làm</em>` : ''}</span><div class="t-ic-files">${[...g.list].sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, g.list.length > 1 ? f.title : 'Mở In-class')).join('')}</div></div>`; }).join('')}</div>`;
+        return `<div class="t-ic-opt${g.list.length > 1 ? ' multi' : ''}"><b>${esc(g.label)}</b><span class="t-ic-ph">${!inLib.has(k) ? '' : !d ? 'Đang đếm...' : d.n ? `<em class="${n ? 'has' : 'none'}">${n}/${d.n} em đã làm</em>` : ''}</span><div class="t-ic-files">${[...g.list].sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, g.list.length > 1 ? f.title : 'Mở In-class')).join('')}</div></div>`; }).join('')}</div>`;
     }
     /* Tải danh sách In-class một lần, dùng chung; lỗi thì lần gọi sau tải lại */
     function ensureIc() {
