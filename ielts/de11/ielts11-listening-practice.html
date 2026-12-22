@@ -293,6 +293,10 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi input.gap{flex:1 1 60px!important;min-width:60px!important}
 #pw table.tb td:empty{display:table-cell!important}
 #pw table.tb tbody tr:has(+ tr>td:first-child:empty)>td:first-child{border-bottom-color:transparent!important}
+/* khung Student's notes rộng 1/3 màn hình, vạch ngăn ở thanh dưới thẳng với khung */
+@media(min-width:701px){#ft .fr{width:max(33.333vw, 300px)!important;box-sizing:border-box}}
+/* trong bảng: số câu luôn đi liền ô điền, không bị tách sang hai dòng */
+#pw table.tb td .qi .qn:has(+ input.gap){margin-right:60px!important}#pw table.tb td .qi .qn + input.gap{margin-left:-60px!important}
 /* câu nối A-D: cột tên rộng bằng nhau để các ô A B C D thẳng hàng dọc */
 #pw .mrow:not(.multi){flex-wrap:nowrap!important}#pw .mrow:not(.multi)>.qi{flex:0 0 150px!important;width:150px!important;min-width:0!important}
 @media(max-width:640px){#pw .mrow:not(.multi){gap:4px!important}#pw .mrow:not(.multi)>.qi{flex-basis:131px!important;width:131px!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap}#pw .mrow:not(.multi) .ch{flex-wrap:nowrap!important;gap:3px!important}#pw .mrow:not(.multi) .cb{width:36px!important;min-width:0!important;height:36px!important;flex:none}}
@@ -777,7 +781,7 @@ table.tb td{background:#faf8f4}
   /* practice.js: lớp riêng của Practice (không tính điểm, làm lại được, sửa câu sai rồi Check changes). */
   var FILEKEY = "ielts/de11/ielts11-listening-practice.html";
   function notesCfg(cfg) {
-    cfg.split = "50vw";
+    cfg.split = "max(33.333vw, 300px)";
     cfg.qrows = function () { return nums(state.pi); }; cfg.qfocus = function () { return state.fq; };
     cfg.placeholder = "Write your notes here while you listen. Type a word and it appears below if it is in the word bank.";
     cfg.onNotes = function (pi, text) { try { localStorage.setItem("gbnote_" + D.code + "_" + pi, text); } catch (e) { } };

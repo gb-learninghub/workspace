@@ -302,6 +302,10 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi input.gap{flex:1 1 60px!important;min-width:60px!important}
 #pw table.tb td:empty{display:table-cell!important}
 #pw table.tb tbody tr:has(+ tr>td:first-child:empty)>td:first-child{border-bottom-color:transparent!important}
+/* khung Student's notes rộng 1/3 màn hình, vạch ngăn ở thanh dưới thẳng với khung */
+@media(min-width:701px){#ft .fr{width:max(33.333vw, 300px)!important;box-sizing:border-box}}
+/* trong bảng: số câu luôn đi liền ô điền, không bị tách sang hai dòng */
+#pw table.tb td .qi .qn:has(+ input.gap){margin-right:60px!important}#pw table.tb td .qi .qn + input.gap{margin-left:-60px!important}
 /* câu nối A-D: cột tên rộng bằng nhau để các ô A B C D thẳng hàng dọc */
 #pw .mrow:not(.multi){flex-wrap:nowrap!important}#pw .mrow:not(.multi)>.qi{flex:0 0 150px!important;width:150px!important;min-width:0!important}
 @media(max-width:640px){#pw .mrow:not(.multi){gap:4px!important}#pw .mrow:not(.multi)>.qi{flex-basis:131px!important;width:131px!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap}#pw .mrow:not(.multi) .ch{flex-wrap:nowrap!important;gap:3px!important}#pw .mrow:not(.multi) .cb{width:36px!important;min-width:0!important;height:36px!important;flex:none}}
@@ -752,7 +756,7 @@ table.tb td{background:#faf8f4}
   LAY.cg = function (b) { return state.pi === 0 && b.kind === "mcq" && !b.imgs && b.opts.length === 3 ? " side" : ""; };
   LAY.wrap = function (wrap) { if (!state.review && state.pi === 0 && wrap.children.length === 3) wrap.className += " p1"; if (!state.review && state.pi === 3) wrap.className += " p4"; };
   function notesCfg(cfg) {
-    cfg.qnotes = { fixed: true, width: "50vw", hint: function () { return D.parts[state.pi].label + ": ghi nhanh từ khóa và thông tin nghe được ở từng câu để điền đáp án và soát lại sau khi nghe."; }, list: function () { var r = D.parts[state.pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return state.fq; } };
+    cfg.qnotes = { fixed: true, width: "max(33.333vw, 300px)", hint: function () { return D.parts[state.pi].label + ": ghi nhanh từ khóa và thông tin nghe được ở từng câu để điền đáp án và soát lại sau khi nghe."; }, list: function () { var r = D.parts[state.pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return state.fq; } };
     cfg.onNotes = function (k, text) { try { localStorage.setItem("gbnote_" + D.code + "_" + k, text); } catch (e) { } };
   }
   function brandName() { return "Mock Test"; }
