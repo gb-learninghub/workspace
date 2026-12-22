@@ -293,6 +293,11 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi input.gap{flex:1 1 60px!important;min-width:60px!important}
 #pw table.tb td:empty{display:table-cell!important}
 #pw table.tb tbody tr:has(+ tr>td:first-child:empty)>td:first-child{border-bottom-color:transparent!important}
+/* chia vùng: đường dọc giữa các cột; bảng có hàng nối tiếp thì đường đậm giữa các nhóm, đường mảnh trong nhóm */
+#pw table.tb tr>th:not(:last-child),#pw table.tb tr>td:not(:last-child){border-right:1px solid #c3c7ce!important;box-shadow:none!important}
+#pw table.tb thead th,#pw table.tb tr>th{background:#f3f0ea!important;border-bottom:1.5px solid #6b7078!important}
+#pw table.tb:has(td:first-child:empty) tbody tr:not(:last-child):not(:has(+ tr>td:first-child:empty))>td{border-bottom:1.5px solid #6b7078!important}
+#pw table.tb tbody tr:has(+ tr>td:last-child:empty)>td:last-child{border-bottom-color:transparent!important}
 </style>
 </head>
 <body>
