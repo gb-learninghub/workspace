@@ -335,7 +335,7 @@
     const cl = classes.filter(x => info[x.id]);
     box.innerHTML = cl.map(x => {
       const m = (st.data || []).filter(s => s.class_id === x.id && !/^000[01]$/.test(s.student_code) && !out.has(s.id)), o = info[x.id];
-      return `<div class="lb" style="margin:10px 0 2px">${esc(x.class_code)} <span class="hint">${m.length} học sinh${o.wk ? ' · tuần ' + fd(o.wk) : ''}${o.due ? ' · hạn ' + fd(o.due) : ''}</span></div>` +
+      return `<div class="sn-head"><b>${esc(x.class_code)}</b><span>${m.length} học sinh</span>${o.wk ? `<span>Tuần ${fd(o.wk)}</span>` : ''}${o.due ? `<span>Hạn ${fd(o.due)}</span>` : ''}</div>` +
         (m.map(s => `<div class="kho-row">${esc(s.student_name)}</div>`).join('') || '<p class="hint">Không có học sinh.</p>');
     }).join('') || '<p class="hint">Chưa giao cho lớp nào.</p>';
   }
