@@ -245,12 +245,18 @@
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])X?$/, comm: /^GT$/ }[prog];
         if (PRX) items = items.filter(x => PRX.test(x.program));
         const cc = String((cls && (cls.code || cls.class_code)) || '').toUpperCase(), cm = /^AC0*(\d+)/.exec(cc);
-        const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN', 'DGNL'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12, TN, V-ACT */
+        const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12 và TN (đã gộp V-ACT) */
         if (!items.length && !isAll && !clsP.length) return null;
-        const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         const LP = window.GBLibPrograms, DEF = LP.DEFAULT_PROGRAMS; /* dùng chung với trang Học liệu (library-programs.js) */
         const ALLP = ((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
         [6, 7, 8, 9, 10, 11].forEach(n => { if (!ALLP.some(x => x.code === 'GS' + n + 'X')) ALLP.push({ code: 'GS' + n + 'X', name: 'Extra Exercises', kind: 'ex', count: 0, parts: [] }); }); /* thẻ Extra Exercises AC06–AC11, giống trang Học liệu */
+        /* AC12: V-ACT và TN THPT chung một thẻ (mã TN), mỗi Đề NN gồm cả hai loại cùng số, giống trang Học liệu; phần thành "TN THPT · Mock", "V-ACT · Mock" để mỗi loại một hàng */
+        const DUO = ['TN', 'DGNL'], duoPart = (c, part) => /^(Mock|Practice)$/.test(part) ? ALLP.find(x => x.code === c).name + ' · ' + part : part;
+        items = items.map(x => DUO.includes(x.program) ? Object.assign({}, x, { program: 'TN', part: duoPart(x.program, x.part) }) : x);
+        const duo = DUO.map(c => ALLP.find(x => x.code === c));
+        ALLP.splice(ALLP.indexOf(duo[0]), 1, Object.assign({}, duo[0], { name: 'V-ACT & TN THPT', count: Math.max(...duo.map(x => Number(x.count) || 0)), parts: duo.flatMap(x => (x.parts || []).map(t => duoPart(x.code, t))), titles: Object.assign({}, duo[1].titles, duo[0].titles) }));
+        ALLP.splice(ALLP.indexOf(duo[1]), 1);
+        const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
         let pcs = isAll ? ALLP.map(x => x.code).filter(c => !PRX || PRX.test(c)) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         if (isAll && prog === 'gs') { const b = String(S.libProg || 'GS6').replace(/X$/, ''); pcs = [b, b + 'X']; } /* Demo khối GS: chỉ hai thẻ của khối đang xem */
