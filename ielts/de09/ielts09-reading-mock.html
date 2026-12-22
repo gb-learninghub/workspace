@@ -133,7 +133,7 @@ ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.in
 .notesline.sub{margin-left:38px;gap:12px}
 .notesline.sub:before{content:"–";font-weight:700;font-size:19px;width:18px}
 .notesline.section{font-weight:700;margin-top:12px;margin-bottom:8px}
-.notesline.section:before{content:"▪"}
+.notesline.section:before,.notesheet.plain .notesline:before{display:none}
 .notesline .notecontent{min-width:0;flex:1}
 .notesline .qcell{display:inline-flex;align-items:center;vertical-align:middle;gap:5px}
 .notesline .qn{min-width:24px;height:24px;font-size:13px;border-radius:5px}
@@ -771,7 +771,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   };
   KINDS.notes = function (g, w) {
     w.appendChild(h("div", { cls: "notestitle", text: g.notesTitle || NOTES_TITLE }));
-    var sheet = h("div", { cls: "notesheet" });
+    var sheet = h("div", { cls: "notesheet" + (/summary/i.test((g.lines || []).join(" ")) ? " plain" : "") });
     g.notes.forEach(function (line) {
       var row = h("div", { cls: "notesline " + line.type });
       var content = h("div", { cls: "notecontent" });
