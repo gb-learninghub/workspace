@@ -245,10 +245,16 @@
   /* ---------- giao bài ---------- */
   let asgGroup = null;
   const asRow = x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`;
-  /* IELTS: mỗi kỹ năng một hàng, nút Mock và Practice thẳng cột, đậm là được chọn; bài không theo dạng "Kỹ năng · Mock/Practice" vẫn là hàng tick */
-  function skillRows(list) {
+  /* IELTS, TOEIC, AC12 (TN THPT, V-ACT, Global Success 12): mỗi kỹ năng hoặc mỗi bài một hàng, nút Mock và Practice thẳng cột, đậm là được chọn.
+     Phần "Kỹ năng · Mock" lấy tên kỹ năng, phần chỉ "Mock" lấy tên chương trình, còn lại (Đề cương, Đề ôn tập) lấy tên bài và loại ở cuối tên; không rõ loại thì là hàng tick */
+  const PICK_ROWS = /^(IE|TO|TN|DGNL|GS12X?)$/;
+  function rowOf(p, x) {
+    const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || P(p).name, m[2]];
+    const t = /(Mock|Practice)(?: test)?\s*$/i.exec((x.asg && x.asg.assignment_name) || ''); return t ? [nameOf(x), /^m/i.test(t[1]) ? 'Mock' : 'Practice'] : null;
+  }
+  function skillRows(p, list) {
     const by = new Map(), rest = [];
-    list.forEach(x => { const m = /^(.*) · (Mock|Practice)$/.exec(x.part || ''); if (!m) return rest.push(x); if (!by.has(m[1])) by.set(m[1], { Mock: [], Practice: [] }); by.get(m[1])[m[2]].push(x); });
+    list.forEach(x => { const m = rowOf(p, x); if (!m) return rest.push(x); if (!by.has(m[0])) by.set(m[0], { Mock: [], Practice: [] }); by.get(m[0])[m[1]].push(x); });
     const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => `<label class="as-pick" title="${esc(nameOf(x))}"><input type="checkbox" checked value="${x.id}" aria-label="${esc(k + ' ' + t)}"><span>${t}</span></label>`).join('')}</span>`;
     return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('') + rest.map(asRow).join('');
   }
@@ -260,8 +266,8 @@
     const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
-    $('as-items').innerHTML = p === 'IE' ? skillRows(g.items) : g.items.map(asRow).join('');
-    $('as-items-hint').textContent = p === 'IE' ? '(nút đậm là được chọn, bấm để chọn hoặc bỏ)' : '(bỏ tick phần chưa muốn mở)';
+    $('as-items').innerHTML = PICK_ROWS.test(p) ? skillRows(p, g.items) : g.items.map(asRow).join('');
+    $('as-items-hint').textContent = PICK_ROWS.test(p) ? '(nút đậm là được chọn, bấm để chọn hoặc bỏ)' : '(bỏ tick phần chưa muốn mở)';
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
     const m0 = monOf(new Date());
     $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
