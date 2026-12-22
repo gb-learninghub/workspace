@@ -653,8 +653,8 @@
         if (!fab && list.length) {
           fab = document.createElement('button'); fab.type = 'button'; fab.id = 'todo-fab';
           fab.setAttribute('aria-label', list.length + ' bài chưa làm'); fab.title = list.length + ' bài chưa làm';
-          fab.textContent = list.length;
-          fab.style.cssText = 'display:none;position:fixed;right:8px;bottom:76px;z-index:900;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:9999px;border:2px solid #fff;font-size:16px;font-weight:700;background:#1B1D22;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;justify-content:center;cursor:pointer';
+          fab.textContent = list.length > 99 ? '99+' : list.length;
+          fab.style.cssText = 'display:none;position:fixed;right:0;bottom:76px;z-index:900;box-sizing:border-box;width:24px;height:64px;padding:0;border-radius:12px 0 0 12px;border:0;font-size:' + (list.length > 99 ? 12 : 14) + 'px;font-weight:700;background:#1B1D22;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);align-items:center;justify-content:center;cursor:pointer';
           document.body.appendChild(fab);
           fab.addEventListener('click', () => openPop(true));
         }
