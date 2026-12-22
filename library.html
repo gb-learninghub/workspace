@@ -42,16 +42,12 @@
     .kho-sub{display:inline-flex;gap:4px;background:#F4F5F7;border-radius:9999px;padding:4px;flex-wrap:wrap}.kho-sub button{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}.kho-sub button span{color:#778392;font-weight:600;margin-left:4px}.kho-sub button[aria-selected=true]{background:#1B1D22;color:#fff}.kho-sub button[aria-selected=true] span{color:#cbd2da}
     .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
     .kho-phead .icon-btn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
-    .dlg label.kho-check{display:flex;gap:8px;align-items:center;font-weight:600}
     .dlg textarea.field{font-size:16px;line-height:1.5;resize:vertical}
     .kho-empty{padding:28px 8px;text-align:center;color:#778392;font-size:14px}
     .kho-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-top:1px solid #F4F5F7}.kho-row b{margin-right:4px}
-    .kho-chips{display:flex;flex-wrap:wrap;gap:6px}
-    #as-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}#as-classes .kho-chip{white-space:nowrap}
-    .kho-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #E4E6EA;border-radius:9999px;padding:5px 12px;font-size:14px;cursor:pointer}
-    .kho-chip:has(input:checked){background:#1B1D22;color:#fff;border-color:#1B1D22}.kho-chip input{margin:0}
-    .as-skill{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #F4F5F7}.as-sname{font-size:14px;font-weight:700;color:#1B1D22}.as-cell{display:grid;gap:6px}
-    .as-pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #E4E6EA;border-radius:9999px;font-size:14px;font-weight:500;color:#64748b;cursor:pointer}.as-pick:hover{border-color:#1B1D22}
+    .as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.as-grid.as-names{grid-template-columns:repeat(2,minmax(0,1fr));padding:3px}
+    .as-skill{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #F4F5F7}.as-sname{font-size:14px;font-weight:700;color:#1B1D22}.as-sname small{font-size:14px;font-weight:400;margin-left:4px}.as-cell{display:grid;gap:6px}.as-one{grid-column:2/-1}
+    .as-pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;text-align:center;border:1px solid #E4E6EA;border-radius:9999px;font-size:14px;font-weight:500;color:#64748b;cursor:pointer}.as-pick:hover{border-color:#1B1D22}
     .as-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.as-pick:has(input:checked){background:#1B1D22;border-color:#1B1D22;color:#fff;font-weight:700}.as-pick:has(input:focus-visible){outline:2px solid #2563eb;outline-offset:2px}
     @media(max-width:640px){.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}.kho-part{grid-column:1/-1}}
   </style>
@@ -91,14 +87,14 @@
 
   <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
     <h2 id="as-title">Giao bài</h2>
-    <label class="lb">Bài sẽ giao <span class="hint" id="as-items-hint">(bỏ tick phần chưa muốn mở)</span></label><div id="as-items"></div>
-    <label class="lb">Lớp</label><div id="as-classes" class="kho-chips"></div>
+    <label class="lb">Bài sẽ giao <span class="hint">(nút đậm là được chọn, bấm để chọn hoặc bỏ)</span></label><div id="as-items"></div>
+    <label class="lb">Lớp</label><div id="as-classes" class="as-grid"></div>
     <div id="as-stu" hidden style="border:1px solid #E4E6EA;border-radius:12px;padding:8px;margin-top:8px">
-      <div class="lb" style="margin:0 0 2px">Học sinh <span class="hint">(bỏ tick để loại em đó khỏi bài)</span></div>
+      <div class="lb" style="margin:0 0 2px">Học sinh <span class="hint">(bấm để bỏ chọn, tên nhạt là không được giao)</span></div>
       <div id="as-stu-list" style="max-height:240px;overflow:auto"></div>
     </div>
     <label class="lb" for="as-week">Tuần</label><select id="as-week" class="field"></select>
-    <label class="lb">Ngày học <span class="hint">(không chọn thì tính mọi buổi học của lớp trong tuần)</span></label><div id="as-days" class="kho-chips"></div>
+    <label class="lb">Ngày học <span class="hint">(không chọn thì tính mọi buổi học của lớp trong tuần)</span></label><div id="as-days" class="as-grid"></div>
     <div id="as-due-wrap"><label class="lb" for="as-due">Hạn nộp bài tập</label><input id="as-due" class="field" type="datetime-local"></div>
     <p class="err" id="as-err" role="alert"></p>
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
@@ -116,12 +112,12 @@
     <label class="lb" for="pg-name">Tên hiện</label><input id="pg-name" class="field" placeholder="Cambridge KET">
     <label class="lb" for="pg-kind">Chia theo</label><select id="pg-kind" class="field"><option value="unit">Unit</option><option value="de">Đề</option><option value="topic">Chủ đề</option><option value="ex">Bài tập</option></select>
     <div id="pg-count-wrap"><label class="lb" for="pg-count">Số Unit hoặc Đề dựng sẵn</label><input id="pg-count" class="field" type="number" min="0" max="60"></div>
-    <label class="lb kho-check" id="pg-rev-wrap"><input type="checkbox" id="pg-rev"> Có Review Giữa kì, Cuối kì (2 học kì)</label>
+    <div id="pg-rev-wrap"><div class="lb" style="font-size:13px;font-weight:700;margin:14px 0 6px">Review <span class="hint">(nút đậm là có)</span></div><label class="as-pick"><input type="checkbox" id="pg-rev"><span>Có Review Giữa kì, Cuối kì (2 học kì)</span></label></div>
     <label class="lb" for="pg-parts">Các phần trong mỗi Unit, Đề <span class="hint">(mỗi dòng một phần)</span></label><textarea id="pg-parts" class="field" rows="6" placeholder="Từ vựng&#10;Ngữ pháp&#10;Nghe"></textarea>
     <p class="err" id="pg-err" role="alert"></p>
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=31"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=32"></script>
 </body>
 </html>

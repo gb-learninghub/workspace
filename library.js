@@ -244,10 +244,10 @@
 
   /* ---------- giao bài ---------- */
   let asgGroup = null;
-  const asRow = x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`;
-  /* IELTS, TOEIC, AC12 (TN THPT, V-ACT, Global Success 12): mỗi kỹ năng hoặc mỗi bài một hàng, nút Mock và Practice thẳng cột, đậm là được chọn.
-     Phần "Kỹ năng · Mock" lấy tên kỹ năng, phần chỉ "Mock" lấy tên chương trình, còn lại (Đề cương, Đề ôn tập) lấy tên bài và loại ở cuối tên; không rõ loại thì là hàng tick */
-  const PICK_ROWS = /^(IE|TO|TN|DGNL|GS12X?)$/;
+  /* mọi lựa chọn trong hộp là nút: đậm là được chọn, nhạt là không (ô checkbox vẫn có bên trong, chỉ ẩn đi) */
+  const pickBtn = (val, text, on, attr) => `<label class="as-pick"><input type="checkbox" value="${esc(val)}"${on ? ' checked' : ''}${attr || ''}><span>${esc(text)}</span></label>`;
+  /* Bài sẽ giao: mỗi kỹ năng hoặc mỗi bài một hàng, nút Mock và Practice thẳng cột.
+     Phần "Kỹ năng · Mock" lấy tên kỹ năng, phần chỉ "Mock" lấy tên chương trình, còn lại (Đề cương, Đề ôn tập) lấy tên bài và loại ở cuối tên; không rõ loại thì một nút "Giao" */
   function rowOf(p, x) {
     const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || P(p).name, m[2]];
     const t = /(Mock|Practice)(?: test)?\s*$/i.exec((x.asg && x.asg.assignment_name) || ''); return t ? [nameOf(x), /^m/i.test(t[1]) ? 'Mock' : 'Practice'] : null;
@@ -255,27 +255,27 @@
   function skillRows(p, list) {
     const by = new Map(), rest = [];
     list.forEach(x => { const m = rowOf(p, x); if (!m) return rest.push(x); if (!by.has(m[0])) by.set(m[0], { Mock: [], Practice: [] }); by.get(m[0])[m[1]].push(x); });
-    const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => `<label class="as-pick" title="${esc(nameOf(x))}"><input type="checkbox" checked value="${x.id}" aria-label="${esc(k + ' ' + t)}"><span>${t}</span></label>`).join('')}</span>`;
-    return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('') + rest.map(asRow).join('');
+    const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => pickBtn(x.id, t, true, ` aria-label="${esc(k + ' ' + t)}" title="${esc(nameOf(x))}"`)).join('')}</span>`;
+    return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('')
+      + rest.map(x => `<div class="as-skill"><span class="as-sname">${esc(x.part)} <small>${esc(nameOf(x))}</small></span><span class="as-cell as-one">${pickBtn(x.id, 'Giao', true, ` aria-label="${esc(x.part + ' ' + nameOf(x))}"`)}</span></div>`).join('');
   }
   function renderAsgDays() {
     const k = $('as-week').value;
-    $('as-days').innerHTML = k ? weekDays(k).map(d => `<label class="kho-chip"><input type="checkbox" value="${ymd(d)}"><span>${DAY[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}</span></label>`).join('') : '';
+    $('as-days').innerHTML = k ? weekDays(k).map(d => pickBtn(ymd(d), DAY[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1))).join('') : '';
   }
   function openAssign(key) {
     const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
-    $('as-items').innerHTML = PICK_ROWS.test(p) ? skillRows(p, g.items) : g.items.map(asRow).join('');
-    $('as-items-hint').textContent = PICK_ROWS.test(p) ? '(nút đậm là được chọn, bấm để chọn hoặc bỏ)' : '(bỏ tick phần chưa muốn mở)';
-    $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
+    $('as-items').innerHTML = skillRows(p, g.items);
+    $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
     const m0 = monOf(new Date());
     $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
     renderAsgDays(); $('as-due').value = '';
     $('as-due-wrap').hidden = !g.items.some(x => x.asg && x.asg.kind === 'homework');
     $('dlg-assign').hidden = false;
   }
-  /* Học sinh trong bài giao: chọn lớp thì hiện danh sách học sinh của lớp, tick sẵn; bỏ tick = loại em đó khỏi bài (bảng assignment_excluded).
+  /* Học sinh trong bài giao: chọn lớp thì hiện danh sách học sinh của lớp, chọn sẵn; bỏ chọn = loại em đó khỏi bài (bảng assignment_excluded).
      Lớp đang giao cũng hiện sẵn. Chỉ áp cho bài có assignment_id (In-class không loại từng em được). */
   let stus = [], excl = new Set(), have = new Set(), ticks = new Map();
   const asgIds = () => asgGroup.items.filter(x => x.assignment_id).map(x => x.assignment_id);
@@ -299,9 +299,9 @@
     document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
     const cl = shownClasses().filter(x => stus.some(s => s.class_id === x.id)), box = $('as-stu-list');
     $('as-stu').hidden = !cl.length;
-    box.innerHTML = cl.map(x => { const m = stus.filter(s => s.class_id === x.id); return `<div class="lb" style="margin:6px 0 2px">${esc(x.class_code)}${have.has(x.id) ? ' <span class="hint">(đang giao)</span>' : ''}</div>` + m.map(s => `<label class="kho-row"><input type="checkbox" value="${s.id}"${(ticks.has(s.id) ? ticks.get(s.id) : !excl.has(s.id)) ? ' checked' : ''}><span>${esc(s.student_name)}</span></label>`).join(''); }).join('');
+    box.innerHTML = cl.map(x => { const m = stus.filter(s => s.class_id === x.id); return `<div class="lb" style="margin:6px 0 2px">${esc(x.class_code)}${have.has(x.id) ? ' <span class="hint">(đang giao)</span>' : ''}</div>` + `<div class="as-grid as-names">${m.map(s => pickBtn(s.id, s.student_name, ticks.has(s.id) ? ticks.get(s.id) : !excl.has(s.id))).join('')}</div>`; }).join('');
   }
-  /* học sinh đổi trạng thái so với lúc mở: loại thêm (bỏ tick) hoặc cho vào lại (tick lại) */
+  /* học sinh đổi trạng thái so với lúc mở: loại thêm (bỏ chọn) hoặc cho vào lại (chọn lại) */
   function stuChanges() {
     document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
     const out = { add: [], del: [] };
