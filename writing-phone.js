@@ -1,6 +1,6 @@
 /* Writing Mock/Practice trên điện thoại: đề và ô viết chung một màn hình, đề luôn thấy khi gõ (kể cả khi bàn phím bật) */
 (function () {
-  var css = '#task .tp:not(.hint):not(.q){font-weight:700}#task .tp.q{font-weight:400;font-style:italic}' + /* mọi khổ màn hình: câu hỏi đậm, yêu cầu nghiêng */
+  var css = '#task .tp:not(.hint):not(.q){font-weight:700}#task .tp.q{font-weight:400;font-style:italic;border:0;border-radius:0;padding:0}' + /* mọi khổ màn hình: câu hỏi đậm, yêu cầu nghiêng */
     '@media (max-width:700px){' +
     '#hd .mv,#hd .tabs:has(.tab:only-child){display:none!important}' +
     '#app{position:fixed;left:0;right:0;top:0}' +
@@ -9,7 +9,6 @@
     '#main[data-v] #task{flex:0 0 auto;height:auto;max-height:50%;overflow:auto;padding:10px 16px;border-bottom:1px solid var(--cl)}' +
     '#task .ptag,#work .ptag,#task .ptag~.hint{display:none}' +
     '#task .tp{text-align:left;margin:0 0 6px;line-height:1.45;font-size:min(var(--fs),20px)}#task .tp:last-child{margin:0}' +
-    '#task .tp.q{padding:8px 12px}' +
     '#ta{min-height:120px;padding:12px 14px;line-height:1.6;font-size:max(var(--fs),16px)}' +
     'body.kb #work .banner,body.kb #tn{display:none}' +
     '}';

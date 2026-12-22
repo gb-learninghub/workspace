@@ -95,7 +95,8 @@ h2{margin:0 0 8px;font-size:20px;line-height:1.25}
 .ptag:before{content:"";width:20px;height:2px;background:var(--ac);flex:none}
 #task h2{display:none}
 .tp{line-height:1.9}
-.tp.q{background:#fff;border:1px solid var(--cl);border-radius:14px;padding:12px 16px}
+.tp:not(.hint):not(.q){font-weight:700}
+.tp.q{font-weight:400;font-style:italic}
 #fig{border-color:var(--cl);border-radius:14px}
 .banner{border:1px solid var(--cl);border-radius:14px}
 .banner.fb{background:#fff}
@@ -104,6 +105,8 @@ h2{margin:0 0 8px;font-size:20px;line-height:1.25}
 #task .ptag{margin:0 0 14px;padding:0 0 12px}
 #side{background:var(--cream)}
 .pill{background:var(--ac)}
+/* điện thoại: đề gọn, hiện đủ câu hỏi và yêu cầu */
+@media (max-width:700px){#task{max-height:50%;padding:10px 16px}#task .ptag,#task .hint,.tabs:has(.tab:only-child){display:none}#task .tp{line-height:1.45;margin:0 0 6px;text-align:left}}
 </style>
 </head>
 <body><div id="app"><header id="hd"></header>
