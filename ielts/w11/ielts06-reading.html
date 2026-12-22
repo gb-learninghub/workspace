@@ -146,6 +146,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
 <script src="../../save-submit.js?v=1"></script>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -460,6 +461,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       msg.textContent = "Checking...";
       rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        /* báo In-class biết em đang mở Practice (presence kênh ichl-) để nhận feedback */
+        if (window.GBClassHl && !state.onl) { state.onl = 1; var cls = (j && j.class_code) || ""; GBClassHl.student(D, function () { return cls; }, function () { }, function () { return state.sname ? { n: state.sname, c: cls } : null; }); }
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
         });

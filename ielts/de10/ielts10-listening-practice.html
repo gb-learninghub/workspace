@@ -291,6 +291,7 @@ table.tb td{background:#faf8f4}
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
 <script src="../../save-submit.js?v=1"></script>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body>
 <div id="app">
@@ -622,6 +623,8 @@ table.tb td{background:#faf8f4}
       if (msg) msg.textContent = "Checking...";
       rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        /* báo In-class biết em đang mở Practice (presence kênh ichl-) để nhận feedback */
+        if (window.GBClassHl && !state.onl) { state.onl = 1; var cls = (j && j.class_code) || ""; GBClassHl.student(D, function () { return cls; }, function () { }, function () { return state.sname ? { n: state.sname, c: cls } : null; }); }
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           $("#who").textContent = state.sname; loadProgress(pg); if (ov) ov.remove(); afterLogin();
           if (qc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } }

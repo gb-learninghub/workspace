@@ -315,6 +315,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <style id="phonechips">/* điện thoại: dãy chữ A–H (từ 6 ô trở lên) nằm gọn một hàng */
 @media (max-width:700px){#qs .chips:has(>.chip:nth-child(6)){flex-wrap:nowrap;gap:5px}#qs .chips:has(>.chip:nth-child(6))>.chip{flex:1 1 0;min-width:0;height:36px;padding:0;font-size:14px}}
 </style>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1621,13 +1622,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (e.target.closest && e.target.closest(".icc")) return; icClosePop();
   });
   document.addEventListener("scroll", function (e) { if (IC.pop && e.target && e.target.id === "qs" && Date.now() - (IC.t0 || 0) > 400) icClosePop(); }, true);
+  /* học viên đang mở Practice (presence trên kênh ichl-, class-hl.js) */
+  IC.online = {}; function isLive(s) { return !!IC.online[sKey(s)]; }
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); IC.online = o; icFlush(); } });
   var icRel = {};
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
-    var q = n, lt = m.g.kind === "multi" ? icLets(n)[n - m.g.firstq] : ""; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
-    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: (m.g.kind === "multi" && txt && icK(n)) ? txt + " | " + lt : txt, correct: txt ? (m.g.kind === "multi" ? Array.isArray(v) && v.indexOf(lt) > -1 : stuOk(n, v)) : null }; });
-    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
+    var q = n, lt = m.g.kind === "multi" ? icLets(n)[n - m.g.firstq] : ""; var sent = icRel[q] || (icRel[q] = {}), rs = IC.rows.filter(function (s) { return isLive(s) && !sent[sKey(s)]; }); if (!rs.length) return; rs.forEach(function (s) { sent[sKey(s)] = 1; });
+    var items = rs.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: (m.g.kind === "multi" && txt && icK(n)) ? txt + " | " + lt : txt, correct: txt ? (m.g.kind === "multi" ? Array.isArray(v) && v.indexOf(lt) > -1 : stuOk(n, v)) : null }; });
+    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { rs.forEach(function (s) { delete sent[sKey(s)]; }); });
   }
+  /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icPoll gọi mỗi 2 giây) */
+  function icFlush() { if (document.visibilityState !== "visible") return; Object.keys(QMAP).forEach(function (n) { if (IC.chk[chkKey(+n)]) icRelease(+n); }); evSync(); }
   /* gửi cho học viên biết câu nào đang mở Evidence (Practice sẽ tô vùng đó trong bài đọc) */
   var evSent = {};
   function evSync() {
@@ -1637,7 +1643,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var ns = key.charAt(0) === "g" ? (function () { var f = parseInt(key.slice(1), 10), c = QMAP[f].g.n || 3, r2 = []; for (var i = 0; i < c; i++) r2.push(f + i); return r2; })() : [parseInt(key, 10)];
       ns.forEach(function (n) { if (ELOC[n]) want[n] = 1; });
     });
-    Object.keys(want).forEach(function (n) { if (evSent[n]) return; evSent[n] = 1; rpcNet("teacher_evidence_set", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: +n, p_on: true }).catch(function () { delete evSent[n]; }); });
+    Object.keys(want).forEach(function (n) { if (evSent[n] || !IC.rows.some(isLive)) return; evSent[n] = 1; rpcNet("teacher_evidence_set", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: +n, p_on: true }).catch(function () { delete evSent[n]; }); });
     Object.keys(evSent).forEach(function (n) { if (want[n]) return; delete evSent[n]; rpcNet("teacher_evidence_set", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: +n, p_on: false }).catch(function () { evSent[n] = 1; }); });
   }
   function icRefresh() { icDecorate(); renderNotes(); renderPassage(); evSync(); }
@@ -1673,7 +1679,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      renderNotes(); icVerdicts(); return first;
+      renderNotes(); icVerdicts(); icFlush(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";

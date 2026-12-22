@@ -243,6 +243,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
 <script src="../../save-submit.js?v=1"></script>
+<script src="../../class-hl.js?v=10"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1377,13 +1378,18 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (e.target.closest && e.target.closest(".icc")) return; icClosePop();
   });
   document.addEventListener("scroll", function (e) { if (IC.pop && e.target && e.target.id === "qs") icClosePop(); }, true);
+  /* học viên đang mở Practice (presence trên kênh ichl-, class-hl.js) */
+  IC.online = {}; function isLive(s) { return !!IC.online[sKey(s)]; }
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); IC.online = o; icFlush(); } });
   var icRel = {};
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
-    var q = m.g.kind === "multi" ? m.g.firstq : n; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
-    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
-    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
+    var q = m.g.kind === "multi" ? m.g.firstq : n; var sent = icRel[q] || (icRel[q] = {}), rs = IC.rows.filter(function (s) { return isLive(s) && !sent[sKey(s)]; }); if (!rs.length) return; rs.forEach(function (s) { sent[sKey(s)] = 1; });
+    var items = rs.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
+    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { rs.forEach(function (s) { delete sent[sKey(s)]; }); });
   }
+  /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icPoll gọi mỗi 2 giây) */
+  function icFlush() { if (document.visibilityState !== "visible") return; Object.keys(QMAP).forEach(function (n) { if (IC.chk[chkKey(+n)]) icRelease(+n); }); }
   function icRefresh() { icDecorate(); renderNotes(); renderPassage(); }
 
   /* evidence highlight in the passage */
@@ -1417,7 +1423,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      renderNotes(); icVerdicts(); return first;
+      renderNotes(); icVerdicts(); icFlush(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";

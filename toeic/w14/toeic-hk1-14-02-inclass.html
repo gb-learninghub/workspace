@@ -1422,10 +1422,12 @@ body.np-open #tiles .tg{padding:3px 2px}
   var icRel = {};
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
-    var q = m.g.kind === "multi" ? m.g.firstq : n; if (icRel[q] || !IC.rows.length) return; icRel[q] = 1;
-    var items = IC.rows.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
-    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { delete icRel[q]; });
+    var q = m.g.kind === "multi" ? m.g.firstq : n; var sent = icRel[q] || (icRel[q] = {}), rs = IC.rows.filter(function (s) { return isLive(s) && !sent[sKey(s)]; }); if (!rs.length) return; rs.forEach(function (s) { sent[sKey(s)] = 1; });
+    var items = rs.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
+    rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { rs.forEach(function (s) { delete sent[sKey(s)]; }); });
   }
+  /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icPoll gọi mỗi 2 giây) */
+  function icFlush() { if (document.visibilityState !== "visible") return; Object.keys(QMAP).forEach(function (n) { if (IC.chk[chkKey(+n)]) icRelease(+n); }); }
   function icRefresh() { icDecorate(); renderNotes(); renderPassage(); }
 
   /* evidence highlight in the passage */
@@ -1493,7 +1495,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
       var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
-      draftWatch(); renderNotes(); icVerdicts(); stuHlRefresh(); return first;
+      draftWatch(); renderNotes(); icVerdicts(); stuHlRefresh(); icFlush(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);
       IC.err = m.indexOf("assignment_not_found") > -1 ? "This test is not assigned to any class yet, so there are no student answers." : m.indexOf("forbidden") > -1 ? "Teacher code not accepted." : "Could not reach the server.";

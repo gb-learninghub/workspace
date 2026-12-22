@@ -834,7 +834,7 @@ table.tb td{background:#faf8f4}
     modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
   }
   /* ---------- in-class (teacher) ---------- */
-  var ic = { on: {}, raw: [], onl: 0, tab: "stu", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
+  var ic = { on: {}, tab: "stu", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
   function icNums(pi) { var r = D.parts[pi].range, o = []; for (var n = r[0]; n <= r[1]; n++) o.push(n); return o; }
   function icAns(n) { var e = LK && LK["q" + n]; if (!e) return ""; var a = e.a !== undefined ? e.a : e.answer; return Array.isArray(a) ? a[0] : a; }
   function icOk(n, given) {
@@ -856,18 +856,23 @@ table.tb td{background:#faf8f4}
     return bad ? "bad" : ok ? "ok" : "";
   }
   var icRel = {};
+  function icLive(x) { return !!(ic.on || {})[x.name + "|" + x.cls]; }
+  /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icFlush) */
   function icRelease(n) {
-    if (!LK || !LK["q" + n] || icRel[n]) return; icRel[n] = 1; var pw = ic.pw || "0000";
-    function send() {
-      if (!ic.onl || !ic.stu || !ic.stu.length) { delete icRel[n]; return; }
-      var pi = QMAP[n].pi, items = ic.stu.map(function (s) { var g = s.ans(pi)["q" + n] || ""; return { student_name: s.name, class_code: s.cls, given: g, correct: g === "" ? null : icOk(n, g) }; });
-      fetch(D.sb.url + "/rest/v1/rpc/teacher_check_release", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: pw, p_assignment_code: "IELTS09-Listening-Practice", p_q: n, p_results: items }) })
-        .then(function (r) { if (!r.ok) throw new Error("x"); }).catch(function () { delete icRel[n]; });
-      icPaint();
-    }
-    if (!ic.onl) { delete icRel[n]; return; } /* không ai online: chỉ check trên trang, không gửi cho lớp */
-    if (ic.stu) send(); else icFetch(pw).then(function (res) { icMap(Array.isArray(res) ? res : res.students); send(); }).catch(function () { delete icRel[n]; });
+    if (!LK || !LK["q" + n]) return;
+    var sent = icRel[n] || (icRel[n] = {}), rs = (ic.all || []).filter(function (x) { return icLive(x) && !sent[x.name + "|" + x.cls]; }); if (!rs.length) return;
+    rs.forEach(function (x) { sent[x.name + "|" + x.cls] = 1; });
+    var pi = QMAP[n].pi, items = rs.map(function (x) { var g = x.ans(pi)["q" + n] || ""; return { student_name: x.name, class_code: x.cls, given: g, correct: g === "" ? null : icOk(n, g) }; });
+    fetch(D.sb.url + "/rest/v1/rpc/teacher_check_release", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: ic.pw || "0000", p_assignment_code: "IELTS09-Listening-Practice", p_q: n, p_results: items }) })
+      .then(function (r) { if (!r.ok) throw new Error("x"); }).catch(function () { rs.forEach(function (x) { delete sent[x.name + "|" + x.cls]; }); });
   }
+  /* có em online ở lớp khác lớp đang xem thì chuyển sang lớp đó một lần; không còn ai online thì tính lại */
+  function icPickCls() {
+    var lc = (ic.all || []).filter(icLive).map(function (x) { return x.cls; });
+    if (!lc.length) { ic.picked = false; return; } if (ic.picked) return; ic.picked = true;
+    if (lc.indexOf(ic.cls) < 0) { ic.cls = lc[0]; icFilter(); if (Object.keys(ic.chk).length) icPaint(); icPanels(); }
+  }
+  function icFlush() { if (document.hidden) return; icPickCls(); Object.keys(ic.chk).forEach(function (n) { if (ic.chk[n]) icRelease(+n); }); }
   function icFill(n) {
     if (val(n) !== "" || icAns(n) === "") return false; var a = String(icAns(n));
     var qn0 = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn0 = x; });
@@ -1013,8 +1018,6 @@ table.tb td{background:#faf8f4}
   }
   function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.cls === ic.cls; }); }
   function icMap(list) {
-    /* chỉ hiện học viên đang mở Practice (presence) */
-    ic.raw = list || []; list = ic.raw.filter(function (s) { return ic.on[(s.student_name || "") + "|" + (s.class_code || "")]; });
     ic.all = (list || []).map(function (s) {
       var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });
       return { name: s.student_name || "Học sinh", cls: s.class_code || "", has: !!(s.draft || s.lesson_draft || (s.submissions || []).length),
@@ -1025,7 +1028,7 @@ table.tb td{background:#faf8f4}
     var sv = ""; try { sv = sessionStorage.getItem("gbic_cls") || ""; } catch (e) { }
     if (!ic.cls || ic.cl.indexOf(ic.cls) < 0) { var f = ic.all.filter(function (x) { return x.has; })[0]; ic.cls = ic.cl.indexOf(sv) > -1 ? sv : (f ? f.cls : ic.cl[0]); }
     icFilter();
-    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào đang mở bài Practice."; ic.stu = null; }
+    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào làm bài này."; ic.stu = null; }
   }
 
 
@@ -1092,21 +1095,22 @@ table.tb td{background:#faf8f4}
   }
   var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
   function icLoad() {
-    /* không ai online: không tải danh sách, chỉ tải một lần để lấy đáp án (key) cho nút Check */
-    if (!ic.onl && LK) { ic.raw = []; icMap([]); icPanels(); return; }
     ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
     icFetch(ic.pw || "0000").then(function (res) { var hadKey = !!LK; if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); icPanels(); if (!hadKey && LK) paintAll(); })
       .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
   }
   var icBusy = false;
   function icPoll() {
-    if (icBusy || document.hidden || !ic.onl || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
+    if (icBusy || document.hidden || !(ic.tab === "stu" || ic.ov || Object.keys(ic.chk).length)) return;
     icBusy = true;
-    icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
+    icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; var sg = JSON.stringify(Array.isArray(res) ? res : res.students); if (sg === ic.sig) { icFlush(); return; } ic.sig = sg; icMap(Array.isArray(res) ? res : res.students); icFlush(); if (Object.keys(ic.chk).length) icPaint(); else if (ic.tab === "stu" || ic.ov) icPanels(); }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 2000);
-  /* chỉ tải danh sách học viên khi có em đang mở Practice (presence kênh ichl-) */
-  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) { var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); var n = Object.keys(o).length, was = ic.onl; ic.on = o; ic.onl = n; if (!was && n) icLoad(); else { icMap(ic.raw); if (Object.keys(ic.chk).length) icPaint(); icPanels(); } } });
+  /* biết em nào đang mở Practice (presence kênh ichl-) để gửi feedback; danh sách thì luôn tải */
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) {
+    var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); ic.on = o;
+    icFlush();
+  } });
   function icGate() {
     var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
     function go(p, msg) {
