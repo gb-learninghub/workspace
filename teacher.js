@@ -283,7 +283,8 @@
       const groups = {}; T.ic.filter(x => x.prog === pc).forEach(x => { (groups[x.group] = groups[x.group] || { label: x.group, order: x.order, list: [] }).list.push(x); });
       const gs = Object.values(groups).sort((a, b) => b.order - a.order);
       return `<section class="card t-ic-head"><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div></section>
-        <section class="card t-ic-list">${gs.map(g => `<div class="t-ic-pack"><div class="t-ic-ph"><b>${esc(g.label)}</b><span>${g.list.length} file</span></div><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f)).join('')}</div></div>`).join('')}</section>`;
+        <section class="card t-ic-list">${gs.map(g => { const one = g.list.length === 1, t = one ? String(g.list[0].title || '') : '';
+          return `<div class="t-ic-pack${one ? '' : ' multi'}"><b>${esc(g.label)}</b>${one ? `<span>${/· In-class$/.test(t) ? '' : esc(t)}</span>` : ''}<div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, one ? 'Mở In-class' : f.title)).join('')}</div></div>`; }).join('')}</section>`;
     }
     function tSubView() {
       const D = T.sub || { students: [], subs: [], writing: [], classes: [] };

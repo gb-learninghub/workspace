@@ -233,7 +233,12 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-progs{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:18px;background:#F4F5F7}
 .t-ic-progs button{min-height:36px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:600;color:#475467;cursor:pointer}
 .t-ic-progs button.on{background:#1B1D22;color:#fff}
-.t-ic-pack{padding:12px 0;border-top:1px solid #F0F1F3}.t-ic-pack:first-child{border-top:0}
+.t-ic-list{padding-top:8px!important;padding-bottom:8px!important}
+.t-ic-pack{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid #F0F1F3}.t-ic-pack:first-child{border-top:0}
+.t-ic-pack.multi{grid-template-columns:150px minmax(0,1fr)}.t-ic-pack.multi .t-ic-files{justify-content:flex-end}
+.t-ic-pack>b{font-size:15px}.t-ic-pack>span{font-size:13px;color:#667085;overflow-wrap:anywhere}
+.t-ic-list .t-ic-file{min-height:36px}.t-ic-list .t-ic-file small{display:none}
+@media (max-width:780px){.t-ic-pack{grid-template-columns:minmax(0,1fr) auto}.t-ic-pack>span{grid-row:2;grid-column:1/-1}.t-ic-pack>span:empty{display:none}.t-ic-pack.multi{grid-template-columns:minmax(0,1fr)}.t-ic-pack.multi .t-ic-files{justify-content:flex-start}}
 .t-ic-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .t-ic-ph b{font-size:15px}.t-ic-ph span{font-size:13px;color:#748196}
 .t-ic-files{display:flex;flex-wrap:wrap;gap:8px}
