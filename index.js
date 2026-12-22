@@ -601,7 +601,7 @@
         const wk = st.dcBasis === 'week', n = $('dc-num');
         $('dc-basis').querySelectorAll('button').forEach(b => { const on = b.dataset.b === st.dcBasis; b.className = on ? 'btn-primary' : 'btn-soft'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         $('dc-num-l').textContent = wk ? 'Số buổi mỗi tuần (để trống = không áp dụng)' : 'Tổng số buổi mỗi tháng (để trống = không áp dụng)';
-        n.max = wk ? 7 : 31; n.placeholder = wk ? 'Ví dụ 2' : 'Ví dụ 8'; n.value = st.dcVals[st.dcBasis] || '';
+        n.max = wk ? 7 : 31; n.placeholder = wk ? 'Số buổi/tuần, ví dụ 2' : 'Số buổi/tháng, ví dụ 8'; n.value = st.dcVals[st.dcBasis] || '';
       }
       async function deleteClass() {
         const id = Number($('dc-id').value), c = st.classes.find(x => x.id === id); if (!c) return;

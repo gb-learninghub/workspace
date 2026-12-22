@@ -384,12 +384,14 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         <option value="all">Tất cả</option>
       </select>
       <label id="dc-basis-l">Cách tính số buổi</label>
-      <div id="dc-basis" role="group" aria-labelledby="dc-basis-l" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn-primary" data-b="month" aria-pressed="true">Theo tháng</button>
-        <button type="button" class="btn-soft" data-b="week" aria-pressed="false">Theo tuần</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="dc-basis" role="group" aria-labelledby="dc-basis-l" style="display:flex;gap:8px;flex:none">
+          <button type="button" class="btn-primary" data-b="month" aria-pressed="true">Theo tháng</button>
+          <button type="button" class="btn-soft" data-b="week" aria-pressed="false">Theo tuần</button>
+        </div>
+        <label for="dc-num" id="dc-num-l" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tổng số buổi mỗi tháng (để trống = không áp dụng)</label>
+        <input id="dc-num" type="number" min="1" max="31" inputmode="numeric" class="field" placeholder="Số buổi/tháng, ví dụ 8" style="flex:1;min-width:0;width:auto;margin:0">
       </div>
-      <label for="dc-num" id="dc-num-l">Tổng số buổi mỗi tháng (để trống = không áp dụng)</label>
-      <input id="dc-num" type="number" min="1" max="31" inputmode="numeric" class="field" placeholder="Ví dụ 8">
       <label for="dc-state">Trạng thái</label>
       <select id="dc-state" class="field">
         <option value="active">Đang hoạt động</option>
@@ -522,7 +524,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
   </div>
 
   <script src="index-lib.js?v=26"></script>
-  <script src="index.js?v=39"></script>
+  <script src="index.js?v=40"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>
