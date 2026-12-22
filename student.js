@@ -588,8 +588,8 @@
       const t = S.popTui && S.popTui.code === S.code ? S.popTui : null, vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
       if (!t) return '<p class="rp-none">Đang tải học phí...</p>';
       if (t.none) return '<p class="rp-none">Chưa có thông tin học phí tháng này.</p>';
-      const owe = Number(t.rest) > 0, sub = owe ? `Còn lại <b>${vnd(t.rest)}</b>${Number(t.old) > 0 ? ` (tháng cũ ${vnd(t.old)})` : ''}` : t.date ? 'Ngày đóng: ' + esc(t.date) : '';
-      return `<button type="button" class="rp-row rp-tuirow" data-rp-tui><span class="rp-n">Tháng ${t.month.slice(5)}/${t.month.slice(0, 4)}</span><span class="tag ${tuiTone(t.status)}">${esc(t.status || 'Chưa có thông tin')}</span><span class="rp-go">›</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
+      const owe = Number(t.rest) > 0, main = owe ? `Còn lại <b>${vnd(t.rest)}</b>` : t.date ? 'Ngày đóng: ' + esc(t.date) : 'Chưa có mức học phí', old = owe && Number(t.old) > 0 ? `<small>Gồm tháng cũ ${vnd(t.old)}</small>` : '';
+      return `<button type="button" class="rp-row rp-tuirow" data-rp-tui><span class="rp-n">${main}</span><span class="tag ${tuiTone(t.status)}">${esc(t.status || 'Chưa có thông tin')}</span><span class="rp-go">›</span>${old}</button>`;
     }
     function popSchedHtml(d, now) {
       const today = ymd(now), hmNow = pad(now.getHours()) + ':' + pad(now.getMinutes()), lim = new Date(now); lim.setDate(lim.getDate() + 7);
@@ -639,7 +639,7 @@
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
           <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${list.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="${showTodo === true}">${list.length} bài chưa làm<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(row).join('') : '<p class="rp-none">Tuần này chưa có bài được giao.</p>'}${list.length ? `<div id="rp-todo"${showTodo === true ? '' : ' hidden'}><div class="rp-h2 rp-todo-t">Bài chưa làm</div>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
-          <section>${head('wallet', 'Học phí', 'c-tui')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
+          <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
         ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
