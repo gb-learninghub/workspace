@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>V-ACT 2026 - Tuần 14 (Practice)</title>
+<title>V-ACT Đề 14</title>
 <style>
 :root{--fs:18px;--ink:#111;--mut:#6b6b6b;--line:#dcdcdc;--soft:#f3f3f3;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--on:#e4e8ef}
 *{box-sizing:border-box}
@@ -43,6 +43,27 @@ mark.v{background:none;color:inherit}
 .gl{margin:0 0 6px;font-style:italic;font-size:16px}
 .legend{border:1px solid #111;border-radius:8px;padding:10px 14px;margin:8px 0 14px}
 .lr{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:15px;padding:2px 0}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none!important}#tiles .tg.cur{flex:1 1 auto!important}#tiles .tile{max-width:44px!important;height:34px!important;font-size:14px!important}}
+@media (min-width:701px){#tiles{flex-wrap:wrap!important;justify-content:center!important;row-gap:4px!important;gap:6px!important;padding:6px 8px!important}#tiles .tg{display:flex!important;flex:0 0 auto!important;padding:3px 2px!important;gap:1px!important}#tiles .tile{flex:0 0 auto!important;width:min(30px,calc((100vw - 190px)/30))!important;min-width:0!important;max-width:none!important;height:32px!important;font-size:min(13px,calc((100vw - 190px)/30*.55))!important;padding:0!important}#tiles .sbar{flex:1 1 100%!important;margin:0!important;padding:0!important;justify-content:flex-end;order:2}}
+.bl{border-radius:4px}.bl.cur{background:#f8efcf;font-weight:700}@media (max-width:700px){.bl{background:#eef0f3;padding:0 3px}.bl.cur{background:#f3e6bd}}
+#qnp{position:fixed;right:0;top:104px;bottom:64px;width:260px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);z-index:6}
+#qnp .qh{padding:12px 16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--line);flex:none}
+#qnp .qhint{padding:8px 16px 10px;font-size:14px;line-height:1.4;color:var(--mut);flex:none}
+#qnp .qb{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column}
+#qnp .qbox{flex:1 0 auto;display:flex;flex-direction:column;border:2px solid #16181D;border-radius:18px;overflow:hidden;background:#fff}
+#qnp .qr{flex:1 0 46px;display:flex;border-top:1px solid #dcdee3;min-height:46px}
+#qnp .qr:first-child{border-top:0}
+#qnp .qr b{flex:none;width:44px;background:#f2f2f2;border-right:1px solid #dcdee3;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:16px;font-weight:700;color:#666}
+#qnp .qr.cur b{background:#efe3bd;color:#16181D}
+#qnp textarea{flex:1;min-width:0;border:0;border-radius:0;resize:none;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;background:#fff}
+#qnp .qr.cur textarea{background:#fffaf0}
+#qnp textarea:focus{outline:0}
+body.qnp-on #main{margin-right:260px}
+#qnx{display:none}
+@media (max-width:999px){#qnp{display:none;width:min(320px,86vw);border:1px solid var(--line);border-radius:14px 0 0 14px}#qnp.open{display:flex}body.qnp-on #main{margin-right:0}#qnx{display:inline-flex}}
+@media (min-width:701px){#tiles .tile{border-radius:50%!important}}
+@media (min-width:1000px){#tiles .sbar .pill.ghost{font-size:0!important;width:44px;min-width:44px;padding:0!important;background:#f2f2f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316181D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E") center/22px no-repeat!important;border-color:transparent!important}}
+@media (min-width:1000px){#tiles{flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important}#tiles .tg{padding:3px 2px!important}#tiles .tile{width:min(30px,calc((100vw - 365px)/30))!important;height:min(32px,calc((100vw - 365px)/30))!important;font-size:min(13px,calc((100vw - 365px)/30*.55))!important}#tiles .sbar{flex:0 0 auto!important;margin-left:auto!important;order:2;justify-content:flex-end}}
 .qi{margin:0 0 18px}
 .qt{display:block;font-size:16px;line-height:1.9}
 .qt>*{vertical-align:middle}
@@ -115,6 +136,11 @@ mark.v{background:none;color:inherit}
 ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li{margin:0 0 14px;line-height:2.2}ul.intro li::marker{font-size:1.1em}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.tile.sm{width:24px;height:24px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px;white-space:nowrap;line-height:1.6}
 .tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
 .ckv{margin-left:8px;font-weight:700}.ckv.ok{color:#1f6b3f}.ckv.bad{color:#a32626}.ckv.blank{color:#888}.tnq b{font-weight:800}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0}.mtile{width:38px;height:38px;justify-self:center;padding:0;border:1.5px solid transparent;border-radius:50%;background:#f1f3f6;color:#9aa3b2;font-size:14px;font-weight:600}.mtile.miss{border-color:#c0392b;background:#fff;color:#111}.tile.miss{box-shadow:inset 0 0 0 2px #c0392b;background:#fff;border-radius:50%}.tm{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;padding:0 6px}.tm.low{color:#b42b2b}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:18px;z-index:60}
+.brand.two{display:flex;flex-direction:column;line-height:1.2}.brand.two .bsub{font-size:14px;font-weight:400;color:var(--mut)}
+body.mock #np,body.mock #npt,body.mock #fcard{display:none!important}
+body.mock #selb>button:first-child{display:none!important}
 </style><style id="fitfix">
 html,body{max-width:100%;overflow-x:hidden}
 img,svg,video,canvas{max-width:100%}
@@ -196,11 +222,11 @@ body.np-open #tiles .tg{padding:3px 2px}
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
 <footer id="tiles"></footer></div>
-<script>window.DATA={"mode": "practice", "title": "V-ACT 2026 - Tuần 14", "code": "dgnl2627-w14-Practice", "tfng": [], "legend": [], "sb": {"url": "https://bumaiagvgpewhvczgwio.supabase.co", "key": "sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"}, "passages": [{"id": 1, "label": "Trắc nghiệm", "short": "Phần 1", "nop": true, "range": [31, 35], "groups": [{"kind": "mcq", "step": "choose", "title": "Questions 31-35", "lines": ["Choose a suitable word or phrase (A, B, C, or D) to fill in each blank."], "items": [[31, "The manager wants to go _______ the budget report carefully before approving it.", [["A", "under"], ["B", "off"], ["C", "away"], ["D", "over"]]], [32, "“Your phone is ringing, Dad. I _______ it for you.” – “Oh, thanks! I’m a bit busy.”", [["A", "will answer"], ["B", "am going to answer"], ["C", "answer"], ["D", "answered"]]], [33, "Unlike Mercury and Venus, the gas giants are _______ the terrestrial planets and consist mostly of gases like hydrogen and helium.", [["A", "bigger than"], ["B", "the biggest"], ["C", "so big as"], ["D", "too big to"]]], [34, "His _______ helped him secure the job despite his lack of experience.", [["A", "confidently communication"], ["B", "confident communication"], ["C", "communicate confidently"], ["D", "communicating confident"]]], [35, "The police discovered a vast _______ of weapons hidden under the floor of a disused building in a rural area.", [["A", "quantity"], ["B", "quantities"], ["C", "plenty"], ["D", "lot"]]]]}]}, {"id": 2, "label": "Tìm lỗi sai", "short": "Phần 2", "nop": true, "range": [36, 40], "groups": [{"kind": "mcq", "step": "error", "title": "Questions 36-40", "lines": ["Each of the following sentences has one error (A, B, C, or D). Find it and blacken your choice on your answer sheet."], "items": [[36, "Mary <u>bought</u> a T-shirt and <u>a</u> sweater yesterday. Unluckily, <u>a</u> T-shirt is <u>too</u> tight.", [["A", "bought"], ["B", "a"], ["C", "a"], ["D", "too"]]], [37, "<u>Neither</u> the team members <u>nor</u> the manager <u>were</u> <u>present</u> at the meeting.", [["A", "Neither"], ["B", "nor"], ["C", "were"], ["D", "present"]]], [38, "How <u>far</u> is the <u>nearest</u> police station? - <u>Only</u> a <u>5-minutes</u> walk.", [["A", "far"], ["B", "nearest"], ["C", "Only"], ["D", "5-minutes"]]], [39, "The students <u>in the class</u> <u>were</u> excited about the project, but <u>she</u> didn’t know <u>how to start</u> it.", [["A", "in the class"], ["B", "were"], ["C", "she"], ["D", "how to start"]]], [40, "The key to the success of the project <u>is</u> the dedication of the team, <u>all</u> of whom tirelessly <u>working</u> to <u>meet</u> the deadline.", [["A", "is"], ["B", "all"], ["C", "working"], ["D", "meet"]]]]}]}, {"id": 3, "label": "Câu đồng nghĩa", "short": "Phần 3", "nop": true, "range": [41, 45], "groups": [{"kind": "mcq", "step": "restate", "title": "Questions 41-45", "lines": ["Which of the following best restates each of the given sentences?"], "items": [[41, "“I am terribly sorry. I shouldn’t have said such hurtful words yesterday,” said Alex.", [["A", "Alex admitted that he was terribly sorry and he shouldn’t said such hurtful words on the day before."], ["B", "Alex apologized for his hurtful words the day before."], ["C", "Alex deeply regretted the hurtful words that he said the day before and offered his apology."], ["D", "Alex feels so sorry about his hurtful words that he said the day before."]]], [42, "Get up now or you’ll be late for school.", [["A", "If you don’t get up now, you will be late for school."], ["B", "If you get up now, you will be late for school."], ["C", "Unless you get up now, you won’t be late for school."], ["D", "Should you not get up now, you won’t be late for school."]]], [43, "It is more difficult to learn to speak Chinese than to learn to write it.", [["A", "To speak Chinese is more difficult than to write Chinese."], ["B", "Learning to speak Chinese is as difficult as learning to write it."], ["C", "Learning to speak Chinese is more difficult than learning to write it."], ["D", "Learning to speak Chinese is not so difficult as learning to write it."]]], [44, "I didn’t realise that somebody was recording our conversation.", [["A", "I didn’t realise that our conversation was recording."], ["B", "I didn’t realise that our conversation was being recorded."], ["C", "I didn’t realise that our conversation was recorded by someone."], ["D", "Our conversation wasn’t realized to be recorded."]]], [45, "You were supposed to hand in your assignment last week.", [["A", "You must have handed in your assignment last week."], ["B", "You should have handed in your assignment last week."], ["C", "You can’t have handed in your assignment last week."], ["D", "You may have handed in your assignment last week."]]]]}]}, {"id": 4, "label": "Câu 46–52", "short": "46–52", "range": [46, 52], "paras": [["1", "The sport has inherent discipline and physical demands so that enthusiasts tend to maintain a healthy lifestyle. Weight loss, more energy, better mobility and a lot of things can come from the sport. All of <b>this</b> can describe a good person’s health. People are taught by sports and games to appreciate their health. The energy and vitality necessary to participate cannot be sustained without health. For professional athletes, their fitness and health depend on their livelihood. Sport also aims to keep individuals in good health and endurance."], ["2", "Water is the most important nutrient that we cannot live without. If you do sports, you tend to sweat more thus increase your metabolic rate. If you do not replace these fluids, you can have very serious health problems or you can even die. To have a healthy and active body we need to eat essential nutrients. Participating in sports activities will encourage you to drink more water since we develop the urge to do so when we participate in tedious activities. When participating in sports activities we come to learn new things. It makes us learn how to tackle things in the difficult situations. Sports develop a sense of unity and brotherliness. It develops team spirit in us. It helps in developing mental and physical toughness. It improves our efficiency. With our day-in day-out activities, we tend to become exhausted the more reason we need sports in our lives to help us forget stressful things we go through. Everybody should always play a sport once a week to keep themselves fit and healthy."], ["3", "Sport is a <b>fundamental</b> phase for a child who is learning. In education, it helps the students keep their value in life, students are taught various games in the very early stage of life at school. Naturing sports talents from school encourages a lot of talented children and it affirms the sportsmanship in them. Those students who perform well are promoted to play at the national and international level. Sports can be a career developing option for many students."]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 46-52", "lines": ["Read the passage carefully. Choose an option (A, B, C, or D) that best answers each question."], "items": [[46, "The reading passage is mainly about _______.", [["A", "The importance of sports"], ["B", "Water and sports"], ["C", "The role of water sports"], ["D", "Athletes do sports"]]], [47, "The word <b>this</b> in paragraph 1 refers to _______.", [["A", "health"], ["B", "lifestyle"], ["C", "types of sports"], ["D", "benefits of sports"]]], [48, "According to paragraph 2, what can bring you serious health problems?", [["A", "drinking much water"], ["B", "lack of doing sport"], ["C", "lack of water"], ["D", "doing tedious activities"]]], [49, "In paragraph 3, <b>fundamental</b> is closest in meaning to _______.", [["A", "basic"], ["B", "late"], ["C", "normal"], ["D", "promising"]]], [50, "According to the passage, how does participating in sports benefit students in their education?", [["A", "It ensures that all students will become professional athletes."], ["B", "It teaches students important values and promotes sportsmanship."], ["C", "It replaces the need for academic learning."], ["D", "It helps students avoid all stressful situations in school."]]], [51, "According to paragraph 2, which of the following is a benefit of participating in sports?", [["A", "It helps individuals avoid all types of stress."], ["B", "It teaches people how to handle difficult situations."], ["C", "It guarantees a successful professional career."], ["D", "It eliminates the need for a healthy diet."]]], [52, "It can be inferred from the passage that _______.", [["A", "drinking more water means helping to boost our metabolic rate."], ["B", "professional athletes always keep themselves healthy without tiredness."], ["C", "participating in sports can help us solve the challenging problems both mentally and physically."], ["D", "children should be encouraged to nurture their interest in sports from a very early age."]]]]}]}, {"id": 5, "label": "Câu 53–60", "short": "53–60", "range": [53, 60], "paras": [["1", "Biodiversity refers to the variety of life on Earth, encompassing all species of plants, animals, fungi, and microorganisms, as well as the ecosystems in which they live. It plays a critical role in maintaining ecological balance and providing essential services to humanity, such as clean air, fresh water, and fertile soil for crops."], ["2", "Unfortunately, biodiversity is declining at an alarming rate due to human activities. <b>Habitat destruction</b>, driven by deforestation, urban expansion, and agriculture, is one of the primary causes. Pollution, climate change, and overexploitation of natural resources further threaten many species. According to a report by the World Wildlife Fund (WWF), nearly one million species are at risk of extinction within the next few decades."], ["3", "The loss of biodiversity has severe consequences. It <b>disrupts</b> ecosystems, making them less resilient to environmental changes. For example, the decline of pollinators such as bees and butterflies endangers food production, as these insects are essential for pollinating many crops. Additionally, the extinction of species can lead to the collapse of entire ecosystems, affecting humans who depend on these systems for survival."], ["4", "Protecting biodiversity requires <b>immediate</b> action. Governments must enforce stricter regulations on deforestation and illegal wildlife trade. Conservation programs, such as creating protected areas and restoring degraded habitats, are essential. On an individual level, people can contribute by reducing waste, supporting sustainable products, and educating others about the importance of biodiversity."], ["5", "The health of our planet depends on the collective efforts of all stakeholders to preserve the rich diversity of life on Earth. Without biodiversity, the natural systems that sustain life would collapse, putting humanity’s future in jeopardy."]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 53-60", "lines": ["Read the passage carefully. Choose an option (A, B, C, or D) that best answers each question."], "items": [[53, "The best title of the passage can be _______.", [["A", "The Role of Biodiversity in Ecosystems."], ["B", "The Impact of Human Activities on Biodiversity."], ["C", "Threats to Biodiversity and How to Address Them."], ["D", "Conservation Programs for Wildlife Protection."]]], [54, "The phrase <b>Habitat destruction</b> in paragraph 2 refers to _______.", [["A", "Urban development"], ["B", "Loss of natural living spaces"], ["C", "The decline of ecosystems"], ["D", "Overexploitation of resources"]]], [55, "In paragraph 2, biodiversity is declining because _______.", [["A", "humans are restoring degraded habitats."], ["B", "species are adapting to climate change."], ["C", "pollution levels are decreasing."], ["D", "natural resources are overexploited."]]], [56, "In paragraph 3, the word <b>disrupts</b> can be replaced by _______.", [["A", "protects"], ["B", "stabilizes"], ["C", "enhances"], ["D", "disturbs"]]], [57, "In paragraph 3, it is <b>NOT</b> mentioned that _______.", [["A", "pollinators play a key role in food production."], ["B", "biodiversity loss affects ecosystem resilience."], ["C", "environmental changes have no impact on biodiversity."], ["D", "the extinction of species can collapse ecosystems."]]], [58, "In paragraph 4, the author uses the word <b>immediate</b> to _______.", [["A", "highlight the urgency of protecting biodiversity."], ["B", "criticize governments for inaction."], ["C", "emphasize long-term goals for conservation."], ["D", "propose delaying conservation programs."]]], [59, "It can be inferred from paragraph 4 that conservation programs _______.", [["A", "can only be implemented by governments."], ["B", "require collaboration."], ["C", "rely solely on reducing waste."], ["D", "focus mainly on urban areas."]]], [60, "It can be seen in paragraphs 3 and 4 that _______.", [["A", "human activities are the sole cause of biodiversity loss."], ["B", "the extinction of species is irreversible."], ["C", "governments and individuals must work together."], ["D", "environmental changes are beyond human control."]]]]}]}]};</script>
+<script>window.DATA={"mode": "practice", "title": "V-ACT Đề 14", "code": "dgnl2627-14-Practice", "tfng": [], "legend": [], "sb": {"url": "https://bumaiagvgpewhvczgwio.supabase.co", "key": "sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"}, "passages": [{"id": 1, "label": "Trắc nghiệm", "short": "Phần 1", "nop": true, "range": [31, 35], "groups": [{"kind": "mcq", "step": "choose", "title": "Questions 31-35", "lines": ["Choose a suitable word or phrase (A, B, C, or D) to fill in each blank."], "items": [[31, "He ran _______ his old classmates at the mall yesterday.", [["A", "over"], ["B", "into"], ["C", "out"], ["D", "after"]]], [32, "When the first settlers moved into the area, they _______ immense hardship.", [["A", "faced"], ["B", "was faced"], ["C", "was facing"], ["D", "had faced"]]], [33, "It seems that the more you do for these people, _______.", [["A", "the more they expect from you"], ["B", "the less they expect from you"], ["C", "they want more from you"], ["D", "they expect less from you"]]], [34, "Her refined _______ earned her international recognition.", [["A", "photograph taking"], ["B", "photographing"], ["C", "photographic artistry"], ["D", "photo processing"]]], [35, "_______ the children in my village prefer watching football to participating in a football game.", [["A", "Many"], ["B", "Mostly"], ["C", "Most of"], ["D", "Most"]]]]}]}, {"id": 2, "label": "Tìm lỗi sai", "short": "Phần 2", "nop": true, "range": [36, 40], "groups": [{"kind": "mcq", "step": "error", "title": "Questions 36-40", "lines": ["Each of the following sentences has one error (A, B, C, or D). Find it and blacken your choice on your answer sheet."], "items": [[36, "Lionel Sebastián Scaloni, who is the <u>head</u> coach of <u>an</u> Argentina <u>national</u> football team, is very young and <u>talented</u>.", [["A", "head"], ["B", "an"], ["C", "national"], ["D", "talented"]]], [37, "Every <u>student</u> of this class <u>were</u> asked <u>different</u> questions by the <u>form</u> teacher.", [["A", "student"], ["B", "were"], ["C", "different"], ["D", "form"]]], [38, "The <u>childrens’</u> toys were <u>scattered</u> all <u>over</u> the living room after their <u>playtime</u>.", [["A", "childrens’"], ["B", "scattered"], ["C", "over"], ["D", "playtime"]]], [39, "These shoes <u>belong to</u> Sarah, and <u>she said</u> that they are <u>her</u>, so please don’t take them <u>by mistake</u>.", [["A", "belong to"], ["B", "she said"], ["C", "her"], ["D", "by mistake"]]], [40, "The woman <u>who</u> I <u>interviewed for</u> the position impressed me <u>with</u> <u>her experience</u>.", [["A", "who"], ["B", "interviewed for"], ["C", "with"], ["D", "her experience"]]]]}]}, {"id": 3, "label": "Câu đồng nghĩa", "short": "Phần 3", "nop": true, "range": [41, 45], "groups": [{"kind": "mcq", "step": "restate", "title": "Questions 41-45", "lines": ["Which of the following best restates each of the given sentences?"], "items": [[41, "My mother exclaimed that I had composed such a romantic song.", [["A", "“How romantic is a song was produced by you!”, said my mother"], ["B", "“It’s good that you have composed a romantic song!”, said my mother"], ["C", "“What a romantic song you have written!”, said my mother"], ["D", "“What you have done is a such romantic song!”, said my mother"]]], [42, "She doesn’t have enough money to buy a new car.", [["A", "If she had more money, she would buy a new car"], ["B", "If she has more money, she will buy a new car"], ["C", "If she had had more money, she would have bought a new car"], ["D", "If she has enough money, she buys a new car"]]], [43, "This new model of car is more fuel-efficient than the previous one.", [["A", "The previous model of car is as fuel-efficient as this new one"], ["B", "This new model of car is less fuel-efficient than the previous one"], ["C", "The previous model of car is less fuel-efficient than this new one"], ["D", "This new model of car is the least fuel-efficient of all models"]]], [44, "The teacher announced the exam results to the class.", [["A", "The exam results were announced by the teacher to the class"], ["B", "The teacher was announced the exam results to the class"], ["C", "The class was announced to the exam results by the teacher"], ["D", "The class announced the exam results to the teacher"]]], [45, "It was unwise of Sarah to lend him her car.", [["A", "Sarah mustn’t have lent him her car"], ["B", "Sarah couldn’t have lent him her car"], ["C", "Sarah needn’t have lent him her car"], ["D", "Sarah shouldn’t have lent him her car"]]]]}]}, {"id": 4, "label": "Câu 46–52", "short": "46–52", "range": [46, 52], "paras": [["1", "Marriage is an ancient religious and legal practice celebrated around the world. However, wedding customs vary from country to country."], ["2", "<i>The Wedding Dress</i>: In many countries, it is customary for the bride to wear a white dress as a symbol of purity. The tradition of wearing a special white dress only for the wedding ceremony started around 150 years ago. Before that, most women could not afford to buy a dress that <b>they</b> would only wear once. Now, bridal dresses can be bought in a variety of styles. In some Asian countries and in the Middle East, colors of joy and happiness like red or orange other than white are worn by the bride or used as part of the wedding ceremony."], ["3", "<i>The Wedding Rings</i>: In many cultures, couples exchange rings, usually made of gold or silver and worn on the third finger of the left or right hand, during the marriage ceremony. The circular shape of the ring is symbolic of the couple’s eternal union. In Brazil, it is traditional to have the rings <b>engraved</b> with the bride’s name on the groom’s ring, and vice versa."], ["4", "<i>Flowers</i>: Flowers play an important role in most weddings. Roses are said to be the flowers of love, and because they usually bloom in June, this has become the most popular month for weddings in many countries. After the wedding ceremony, in many countries the bride throws her bouquet into a crowd of well-wishers - usually her single female friends. The person who catches this bouquet will be the next one to marry."], ["5", "<i>Gifts</i>: In Chinese cultures, wedding guests give gifts of money to the newly-weds in small red envelopes. Money is also an appropriate gift at Korean and Japanese weddings. In many Western countries, for example in the U.K, wedding guests give the bride and groom household items that they may need for their new home. In Russia, rather than receiving gifts, the bride and groom provide gifts to their guests instead."], ["6", "With the continued internationalization of the modern world, wedding customs that originated in one part of the world are crossing national boundaries and have been incorporated into marriage ceremonies in other countries."]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 46-52", "lines": ["Read the passage carefully. Choose an option (A, B, C, or D) that best answers each question."], "items": [[46, "Which of the following is the best title of the passage?", [["A", "Wedding customs in Asian countries"], ["B", "Wedding customs by country"], ["C", "Wedding celebration in different countries"], ["D", "Wedding preparation across many cultures"]]], [47, "According to paragraph 2, what does the word “<b>they</b>” refer to?", [["A", "bridal dresses"], ["B", "most women"], ["C", "Asian countries"], ["D", "wedding ceremonies"]]], [48, "In paragraph 2, which of the following is NOT mentioned as a wedding color in Asia and the Middle East?", [["A", "red"], ["B", "orange"], ["C", "white"], ["D", "gold"]]], [49, "The word “<b>engraved</b>” in paragraph 3 is closest in meaning to _______.", [["A", "painted"], ["B", "printed"], ["C", "stuck"], ["D", "carved"]]], [50, "In paragraph 4, why is June mentioned as a popular month for weddings?", [["A", "Because it is the month when brides throw their bouquets"], ["B", "Because it is the month when roses bloom"], ["C", "Because it is the month when most couples get engaged"], ["D", "Because it is the month with the best weather for weddings"]]], [51, "In paragraph 5, what can be inferred about the primary difference between gift-giving traditions in Western countries and Russia?", [["A", "Western countries focus on money, while Russia focuses on household items"], ["B", "Western countries involve guests giving gifts, while Russia involves the couple giving gifts"], ["C", "Western countries have no gift-giving traditions, while Russia has many"], ["D", "Western countries give gifts before the wedding, while Russia gives gifts after"]]], [52, "According to paragraph 6, which of the following is a characteristic of wedding customs in the modern world?", [["A", "They are becoming increasingly localized"], ["B", "They are being influenced by global trends"], ["C", "They are losing their cultural significance"], ["D", "They are completely unique to each country"]]]]}]}, {"id": 5, "label": "Câu 53–60", "short": "53–60", "range": [53, 60], "paras": [["1", "Although electric vehicles will not be truly practical until a powerful, compact battery or another dependable source of current is available, transportation experts foresee <b>a new assortment</b> of electric vehicles entering everyday life: shorter-range commuter electric cars, three-wheeled neighborhood cars, electric delivery vans, bikes, and trolleys."], ["2", "As automakers work to develop practical electric vehicles, urban planners and utility engineers are focusing on infrastructure systems to support and make the best use of the new cars. Public charging <b>facilities</b> will need to be as common as today’s gas stations. Public parking spots on the street or in commercial lots will need to be equipped with devices that allow drivers to charge their batteries while they stop, dine, or attend a concert."], ["3", "To encourage the use of electric vehicles, the most convenient parking in transportation centers might be reserved for electric cars. Planners foresee electric shuttle buses, trains, and neighborhood vehicles all meeting at transit centers that <b>would</b> have facilities for charging and renting."], ["4", "Commuters will be able to rent a variety of electric cars to suit their needs: light trucks, one-person three-wheelers, small cars, or electric gasoline hybrid cars for longer trips, which will no doubt take place on automated freeways capable of handling five times the number of vehicles that can be carried by a freeway today."]], "groups": [{"kind": "mcq", "step": "read", "title": "Questions 53-60", "lines": ["Read the passage carefully. Choose an option (A, B, C, or D) that best answers each question."], "items": [[53, "The best title of the passage can be _______.", [["A", "The Future of Electric Vehicles: Challenges and Solutions"], ["B", "Electric Vehicles: A Practical Guide for Commuters"], ["C", "The Impact of Electric Vehicles on Urban Planning"], ["D", "The Evolution of Transportation: Electric Vehicles and Infrastructure"]]], [54, "The phrase “<b>a new assortment</b>” in paragraph 1 refers to _______.", [["A", "a single, improved model"], ["B", "a wide variety of types"], ["C", "a small, exclusive collection"], ["D", "a series of experimental prototypes"]]], [55, "In paragraph 1, transportation experts _______.", [["A", "are currently developing a new type of compact battery"], ["B", "believe electric vehicles are already practical for everyday use"], ["C", "predict a variety of electric vehicles will become common"], ["D", "are focused on improving existing gasoline-powered vehicles"]]], [56, "In paragraph 2, the word “<b>facilities</b>” can be replaced by _______.", [["A", "buildings"], ["B", "equipment"], ["C", "services"], ["D", "amenities"]]], [57, "In paragraph 2, it is NOT mentioned that _______.", [["A", "multiple sectors are involved in supporting the growth of electric vehicle use"], ["B", "automakers have already successfully developed fully practical electric vehicles"], ["C", "infrastructure development is essential for the successful adoption of electric vehicles"], ["D", "public charging facilities are envisioned to be widely accessible"]]], [58, "In paragraph 3, the author uses the word “<b>would</b>” in order to _______.", [["A", "describe a currently existing condition"], ["B", "express a future possibility or conditional outcome"], ["C", "state a definite and certain fact"], ["D", "suggest a past action that did not occur"]]], [59, "It can be inferred from paragraph 4 that, in the future, _______.", [["A", "personal vehicle customization will be a primary focus of commuters"], ["B", "short trips and local commutes are excluded from electric vehicle rental services"], ["C", "long-distance travel will likely become more convenient in the future"], ["D", "automated freeways will decrease the number of vehicles that can be carried"]]], [60, "It can be seen in paragraphs 2, 3, and 4 that _______.", [["A", "electric vehicles are currently replacing all gasoline-powered cars"], ["B", "infrastructure development is crucial for the success of electric vehicles"], ["C", "the transition to electric vehicles will be seamless and without any challenges"], ["D", "urban planners are solely responsible for the success of electric vehicle adoption"]]]]}]}]};</script>
 
 <script>(function () {
   "use strict";
-  var D = window.DATA, TEACH = D.mode === "teaching";
+  var D = window.DATA, TEACH = D.mode === "teaching", MOCK = D.mode === "mock", LIMIT = 2400;
   var state = { p: 0, ans: {}, chk: {}, lock: {}, byId: {}, pres: {}, open: [], vocab: true, code: "", sname: "", saved: "", timer: null, loading: false };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function h(tag, a) {
@@ -275,7 +301,7 @@ body.np-open #tiles .tg{padding:3px 2px}
       var row = h("div", { cls: "para" + (L === "q" ? " quote" : "") + (L === "s" ? " src" : "") });
       var tag = (L && L !== "q") ? L : (TEACH && !L ? String(i + 1) : "");
       if (L !== "q" && L !== "s" && (L || TEACH)) row.appendChild(h("span", { cls: "pl" + (L ? "" : " pn"), text: tag }));
-      var body = h("div", { cls: "pt" }); body.innerHTML = vocabHTML(T);
+      var body = h("div", { cls: "pt" }); body.innerHTML = vocabHTML(T); body.innerHTML = body.innerHTML.replace(/\((\d+)\) ______/g, '<span class="bl" data-b="$1">($1) ______</span>');
       row.appendChild(body);
       if (name) body.appendChild(h("div", { cls: "who", text: name }));
       box.appendChild(row);
@@ -313,7 +339,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (g.kind === "head") return renderHead(g, w);
     if (g.tbl || g.flow) return renderCells(g, w);
     var itemsBox = h("div", { cls: "items" }); w.appendChild(itemsBox);
-    var gmax = 0; g.items.forEach(function (it) { if (Array.isArray(it[2])) it[2].forEach(function (o) { if (o[1].length > gmax) gmax = o[1].length; }); });
+    var gmax = 0, wmax = 0; g.items.forEach(function (it) { if (Array.isArray(it[2])) it[2].forEach(function (o) { if (o[1].length > gmax) gmax = o[1].length; o[1].split(/\s+/).forEach(function (w) { if (w.length > wmax) wmax = w.length; }); }); });
     g.items.forEach(function (it) {
       var slot = h("div", { cls: "qi" });
       function draw() {
@@ -343,7 +369,7 @@ body.np-open #tiles .tg{padding:3px 2px}
           if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2] + ". " + it[3], correctOf(n)));
         } else if (g.kind === "mcq") {
           slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { html: it[1] })));
-          var four = gmax <= 15, two = !four && gmax <= 26;
+          var choose = MOCK && g.step === "choose", four = !choose && gmax <= 15 && wmax < 10, two = choose || (!four && gmax <= 26);
           var col = h("div", { cls: "opts" + (four ? " four" : two ? " two" : "") });
           it[2].forEach(function (o) {
             var pick = function () { var sg = window.getSelection(); if (sg && !sg.isCollapsed && String(sg).trim()) return; if (locked(n)) return; state.ans[n] = o[0]; draw(); updateTiles(); };
@@ -362,6 +388,23 @@ body.np-open #tiles .tg{padding:3px 2px}
     return w;
   }
 
+  /* Student's note cố định bên phải, một hàng cho mỗi câu của phần đang làm (không tra từ) */
+  var QCUR = 0;
+  function qnpRender() {
+    if (!MOCK) return;
+    var p = $("#qnp"); if (!p) { p = h("aside", { id: "qnp", "aria-label": "Student's notes" }, h("div", { cls: "qh", text: "Student's notes" }), h("div", { cls: "qhint", id: "qhint" }), h("div", { cls: "qb" })); document.body.appendChild(p); document.body.classList.add("qnp-on"); }
+    var hd = $("#hd"), ft = $("#tiles"); p.style.setProperty("--hdh", "0"); p.style.top = (hd ? hd.getBoundingClientRect().bottom : 104) + "px"; p.style.bottom = (ft ? ft.offsetHeight : 64) + "px";
+    var P = D.passages[state.p], b0 = p.querySelector(".qb"); b0.innerHTML = ""; var b = h("div", { cls: "qbox" }); b0.appendChild(b); state.qn = state.qn || {}; p.querySelector("#qhint").textContent = "Ghi nhanh từ khóa hoặc lý do chọn đáp án ở từng câu để soát lại trước khi nộp. Ghi chú không tính điểm.";
+    for (var n = P.range[0]; n <= P.range[1]; n++) (function (n) {
+      var ta = h("textarea", { rows: "1", "aria-label": "Note for question " + n, placeholder: "" }); ta.value = state.qn[n] || "";
+      ta.addEventListener("input", function () { state.qn[n] = ta.value; scheduleSave(); });
+      ta.addEventListener("focus", function () { qnpMark(n); });
+      b.appendChild(h("div", { cls: "qr" + (n === QCUR ? " cur" : ""), "data-n": String(n) }, h("b", { text: String(n) }), ta));
+    })(n);
+  }
+  function qnpMark(n) { QCUR = n; [].forEach.call(document.querySelectorAll("#qnp .qr"), function (r) { r.classList.toggle("cur", r.getAttribute("data-n") === String(n)); }); }
+  document.addEventListener("click", function (e) { if (!MOCK) return; var q = e.target.closest && e.target.closest("#qs .qi"); if (!q) return; var t = q.querySelector(".qn"); var n = t && parseInt((t.id || "").slice(1), 10); if (n) { qnpMark(n); var r = document.querySelector('#qnp .qr[data-n="' + n + '"]'); if (r && r.scrollIntoView) r.scrollIntoView({ block: "nearest" }); } }, true);
+  window.addEventListener("resize", function () { if (MOCK) qnpRender(); });
   function renderMulti(g, w) {
     var slot = h("div", { cls: "qi" });
     function draw() {
@@ -434,7 +477,8 @@ body.np-open #tiles .tg{padding:3px 2px}
     box.querySelectorAll(".qi").forEach(function (q) { q.classList.toggle("pn", on && !!q.querySelector("#q" + POP.n)); });
     box.querySelectorAll(".grp").forEach(function (g) { g.style.display = on && !g.querySelector(".pn") ? "none" : ""; });
     var old = box.querySelector(".popbar"); if (old) old.parentNode.removeChild(old);
-    if (!on) return;
+    if (!on) { [].forEach.call(document.querySelectorAll("#passage .bl.cur"), function (e) { e.classList.remove("cur"); }); return; }
+    setTimeout(focusBlank, 0);
     var P = D.passages[state.p], n = POP.n;
     function step(d) { POP.open = false; var lo = D.passages[0].range[0], hi = D.passages[D.passages.length - 1].range[1], k = n + d; while (k >= lo && k <= hi && !(QMAP[k] && QMAP[k].g.kind === "mcq" && (!D.passages[QMAP[k].pi].nop || QMAP[k].g.step === "order"))) k += d; if (k >= lo && k <= hi) { POP.n = k; if (QMAP[k].pi !== state.p) { state.p = QMAP[k].pi; paint(); } else renderQuestions(); } }
     var bar = h("div", { cls: "popbar" },
@@ -444,6 +488,14 @@ body.np-open #tiles .tg{padding:3px 2px}
       h("button", { text: "›", "aria-label": "Next question", onclick: function () { step(1); } }),);
     box.insertBefore(bar, box.firstChild); box.scrollTop = 0;
   }
+  function focusBlank() {
+    var ps = $("#passage"), qs = $("#qs"); if (!ps || !qs || !POP.n) return;
+    [].forEach.call(ps.querySelectorAll(".bl"), function (e) { e.classList.toggle("cur", e.getAttribute("data-b") === String(POP.n)); });
+    var e = ps.querySelector('.bl[data-b="' + POP.n + '"]'); if (!e) return;
+    var pr = ps.getBoundingClientRect(), er = e.getBoundingClientRect(), vis = Math.min(qs.getBoundingClientRect().top, pr.bottom) - pr.top;
+    ps.scrollTop += (er.top - pr.top) - Math.max(24, (vis - er.height) / 2);
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#passage .bl"); if (!b || !isMob()) return; var n = parseInt(b.getAttribute("data-b"), 10); if (QMAP[n]) go(n); });
   function setView(v) { if (v === "q") closePop(); $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
   function go(n) {
     var m = QMAP[n];
@@ -453,7 +505,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var id = m.g.kind === "multi" ? m.g.firstq : n, e = document.getElementById("q" + id);
     if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
   }
-  function paint() {
+  function paint() { try { qnpRender(); } catch (e) { }
     document.querySelectorAll(".tab").forEach(function (t, i) { t.classList.toggle("on", i === state.p); });
     var P0 = D.passages[state.p]; $("#main").classList.toggle("nop", !!P0.nop); document.body.classList.toggle("nopass", !!P0.nop);
     var lk = !!P0.nop && window.innerWidth >= 1000; document.body.classList.toggle("np-lock", lk); if (lk && state.npEl && state.npEl.hasAttribute("hidden")) toggleNotes();
@@ -493,10 +545,8 @@ body.np-open #tiles .tg{padding:3px 2px}
     function go1() {
       var c = inp.value.trim(); if (!c) { msg.textContent = "Please enter your code."; return; }
       msg.textContent = "Checking...";
-      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || ""; state.sname2 = (j && j.student_name) || "";
         state.code = c; state.sname = j.student_name || ""; store("sc", c);
-        /* báo In-class biết em đang mở Practice (presence kênh ichl-) để nhận feedback */
-        if (window.GBClassHl && !state.onl) { state.onl = 1; var cls = (j && j.class_code) || ""; GBClassHl.student(D, function () { return cls; }, function () { }, function () { return state.sname ? { n: state.sname, c: cls } : null; }); }
         return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
           loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
         });
@@ -508,13 +558,14 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
 
   function showIntro() {
+    if (MOCK) return mockIntro();
     if (isSubmitted()) return;
     function T(x) { return document.createTextNode(x); }
     function I(e) { e.className += " in"; return e; }
     function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
     var ul = h("ul", { cls: "intro" },
       li(T("Đề gồm 5 phần: Trắc nghiệm (31–35), Tìm lỗi sai (36–40), Câu đồng nghĩa (41–45), Reading 1 (46–52) và Reading 2 (53–60). Chuyển phần bằng các tab ở trên.")),
-      li(T("Ở phần Reading, bài đọc nằm bên trái, câu hỏi bên phải. Kéo thanh ở giữa để đổi kích thước hai khung.")),
+      li(T("Ở các phần có bài đọc, bài đọc nằm bên trái, câu hỏi bên phải. Kéo thanh ở giữa để đổi kích thước hai khung.")),
       li(T("Bôi đen chữ để Look up. Trong bài đọc còn có Highlight, dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác highlight.")),
       li(T("Bấm nút "), I(ibtn("note", "", null, "")), T(" để mở khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(": các bước làm bài đã điền sẵn, bạn có thể ghi chú và tra từ ngay trong đó.")),
       li(T("Số câu "), I(h("span", { cls: "tile on sm", text: "31" })), T(" chuyển màu khi bạn đã trả lời. Bấm vào số để nhảy tới câu đó.")),
@@ -528,27 +579,30 @@ body.np-open #tiles .tg{padding:3px 2px}
   function lockAll() { D.passages.forEach(function (P, i) { state.lock[i] = true; }); }
   function loadProgress(pg) {
     state.loading = true;
-    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {};
+    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; QQ = d.qq || {}; state.qn = d.qn || {};
     state.lock = {}; state.byId = {}; state.pres = {}; state.res = null;
     var x = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; });
     if (x && !state.open.length) {
       state.res = x.latest; lockAll();
-      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
+      if (!MOCK) (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
     }
-    state.p = 0; state.saved = JSON.stringify(draftBody()); state.loading = false;
+    state.used = d.t || 0; state.started = !!d.s;
+    state.p = 0; state.saved = sig(); state.loading = false; if (MOCK) mockLoaded();
     paint(); tabMarks(); setSave(""); renderNotes(); tnPoll();
   }
-  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {} }; }
+  function sig() { return JSON.stringify(draftBody()) + "|" + Math.floor((state.used || 0) / 15) + (state.started ? "s" : ""); }
+  function fullBody() { var b = draftBody(); if (MOCK) { b.t = Math.floor(state.used || 0); b.s = state.started ? 1 : 0; } return b; }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qn: state.qn || {}, qq: QQ }; }
   function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (TEACH || !state.code || state.loading) return;
-    var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
+    var cur = sig(); if (cur === state.saved) return;
     setSave("Saving..."); clearTimeout(state.timer); state.timer = setTimeout(function () { saveNow(false); }, 1200);
   }
   function saveNow(keep) {
     if (TEACH || !state.code) return Promise.resolve();
     clearTimeout(state.timer);
-    var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
+    var body = fullBody(), cur = sig(); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
       .then(function () { state.saved = cur; setSave("Saved"); })
       .catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
@@ -559,7 +613,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], c = 0, tot = P.range[1] - P.range[0] + 1;
       if (isSubmitted()) for (var n = P.range[0]; n <= P.range[1]; n++) if (state.byId["q" + n] === true) c++;
-      var sc = isSubmitted() ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
+      var sc = isSubmitted() && !MOCK ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
     });
   }
   function partAnswers() { var a = {}; allQ().forEach(function (n) { a["q" + n] = qValue(n); }); return a; }
@@ -574,9 +628,9 @@ body.np-open #tiles .tg{padding:3px 2px}
     rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: partAnswers() })
       .then(function (j) {
         wait.remove(); lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
+        if (!MOCK) j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = [];
-        saveNow(false); paint(); tabMarks(); showResult(j);
+        saveNow(false); paint(); tabMarks(); if (MOCK) { state.done = true; state.running = false; paintTimer(); showMockResult(); } else showResult(j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
   }
   function showResult(j) {
@@ -729,6 +783,8 @@ body.np-open #tiles .tg{padding:3px 2px}
   ICON.note = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/></svg>';
 
   var STEPTXT = {
+    cloze: ["Điền từ vào bài đọc", ["Đọc cả đoạn để nắm ngữ cảnh, không chỉ đọc câu có chỗ trống.", "Xác định loại từ hoặc cấu trúc cần điền: danh từ, động từ, giới từ, mệnh đề...", "Loại các đáp án sai ngữ pháp hoặc sai nghĩa, rồi đọc lại cả câu với đáp án đã chọn."]],
+    order: ["Sắp xếp câu", ["Tìm câu mở đầu: lời chào, câu giới thiệu chủ đề hoặc câu nêu bối cảnh.", "Tìm các cặp liên kết: this, these, however, for example, đại từ, từ nối.", "Đọc lại cả thứ tự đã chọn xem có mạch lạc không."]],
     choose: ["Chọn từ hoặc cụm từ", ["Đọc cả câu, xác định chỗ trống cần loại từ nào: noun, verb, preposition, mệnh đề...", "Nhìn các từ trước và sau chỗ trống: mạo từ, giới từ, chủ ngữ, thì của câu.", "Loại các options sai ngữ pháp hoặc sai nghĩa.", "Đọc lại cả câu với đáp án đã chọn."]],
     error: ["Tìm lỗi sai", ["Đọc cả câu một lần để hiểu nghĩa.", "Kiểm tra từng phần gạch chân: thì, hòa hợp chủ vị, giới từ, từ loại, đại từ.", "Chọn phần duy nhất sai. Các phần còn lại phải đúng."]],
     restate: ["Câu đồng nghĩa", ["Xác định cấu trúc và thì của câu gốc: điều kiện, tường thuật, so sánh, bị động...", "Loại các options đổi nghĩa hoặc sai ngữ pháp.", "Với các options còn lại, đối chiếu nghĩa với câu gốc."]],
@@ -753,21 +809,71 @@ body.np-open #tiles .tg{padding:3px 2px}
       var list = (H[i] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
       var ul = (P.paras && P.paras[i] && P.paras[i][2]) || [];
       if (!list.length && !ul.length) return;
-      var t = pt.textContent, cuts = [0, t.length];
+      var t = pt.textContent, cuts = [0, t.length], fm = { b: [], i: [], u: [] };
+      (function () { /* giữ chữ đậm, nghiêng, gạch chân gốc: đọc vị trí từ văn bản nguồn */
+        var raw = (P.paras[i] && P.paras[i][1]) || "", pos = 0, open = {}, m, re = /<(\/?)(b|i|u)>|[^<]+|</g;
+        while ((m = re.exec(raw))) {
+          if (m[2]) { if (m[1]) { if (open[m[2]] != null) fm[m[2]].push([open[m[2]], pos]); open[m[2]] = null; } else open[m[2]] = pos; }
+          else pos += m[0].length;
+        }
+        fm.b.concat(fm.i, fm.u).forEach(function (r) { cuts.push(r[0], r[1]); });
+      })();
       list.concat(ul).forEach(function (r) { cuts.push(r[0], r[1]); });
       cuts = cuts.filter(function (x, k, a) { return x >= 0 && x <= t.length && a.indexOf(x) === k; }).sort(function (a, b) { return a - b; });
       var html = "";
       for (var k = 0; k < cuts.length - 1; k++) {
         var s = cuts[k], e = cuts[k + 1], seg = esc(t.slice(s, e));
         if (ul.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<u>" + seg + "</u>";
+        ["b", "i", "u"].forEach(function (g) { if (fm[g].some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<" + g + ">" + seg + "</" + g + ">"; });
         if (list.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = '<mark class="hl">' + seg + "</mark>";
         html += seg;
       }
-      pt.innerHTML = html;
+      pt.innerHTML = html.replace(/\((\d+)\) ______/g, '<span class="bl" data-b="$1">($1) ______</span>');
     });
   }
   var renderPassage0 = renderPassage;
   renderPassage = function () { renderPassage0(); applyHl(); };
+
+  /* highlight của giáo viên (In-class gửi qua kênh ichl-<mã bài>): màu riêng, gắn "Teacher", học viên không xóa được */
+  var TCH = {}, tchWait = 0;
+  renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], false); }; })(renderPassage);
+  /* bạn cùng lớp đang mở Practice (presence mang theo hl và qq của từng bạn): mỗi bạn một màu theo tên, rê chuột hiện tên, bấm tên ở chú thích để ẩn/hiện */
+  var PEERS = [], PSIG = "", POFF = {}; try { POFF = JSON.parse(store("p_peeroff") || "{}") || {}; } catch (e) { POFF = {}; }
+  function peerKey(m) { return m.n + "|" + (m.c || ""); }
+  function peersShown() { return PEERS.filter(function (m) { return !POFF[peerKey(m)]; }); }
+  renderPassage = (function (f) { return function () { f(); if (!window.GBClassHl) return; var L = []; peersShown().forEach(function (m) { var H = m.hl && m.hl[state.p]; if (GBClassHl.hasAny(H)) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), H: H }); }); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, false); }; })(renderPassage);
+  function onPeers(L) {
+    var me = state.sname2 + "|" + (state.cls || ""), seen = {};
+    PEERS = L.filter(function (m) { if (!m || !m.n || peerKey(m) === me || (state.cls && m.c !== state.cls) || seen[peerKey(m)]) return false; seen[peerKey(m)] = 1; return true; });
+    var k = JSON.stringify(PEERS.map(function (m) { return [peerKey(m), m.hl, POFF[peerKey(m)] ? 1 : 0]; })); if (k !== PSIG) { PSIG = k; tchApply(); pLegend(); }
+  }
+  function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
+  /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
+  var QQ = {}, TQQ = {};
+  function qqNodes() { return qNodes().map(function (o) { return o.n; }); }
+  setInterval(function () {
+    if (!window.GBClassHl || state.loading) return;
+    var R = (state.hl[state.p] || {}).q || [], k = R.length ? GBClassHl.quotes(qqNodes(), R) : null, old = JSON.stringify(QQ[state.p] || null);
+    if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
+  }, 1000);
+  /* chú thích ở dải tiêu đề: bấm "Của em" / "Teacher" để ẩn/hiện highlight (nhớ trên máy này); rê chuột vào vùng tô của giáo viên thì hiện "Teacher" */
+  var HOFF = { me: store("p_meoff") === "1", t: store("p_toff") === "1" };
+  (function () { var st = document.createElement("style"); st.textContent = "body.meoff #passage mark.hl,body.meoff #qs mark.hl{background:none!important;box-shadow:none!important}body.ptoff mark.shl.tch{background:none!important;box-shadow:none!important}"; document.head.appendChild(st); })();
+  function pLegend() {
+    if (!window.GBClassHl) return;
+    document.body.classList.toggle("meoff", HOFF.me); document.body.classList.toggle("ptoff", HOFF.t);
+    var tag = ["#passage .ptag", "#qs .ptag", "#hd .tools"].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && e.offsetParent; })[0];
+    var items = [["Của em", "#ffe14d", HOFF.me, "me"], ["Teacher", GBClassHl.TEACHER, HOFF.t, "t"]];
+    PEERS.forEach(function (m) { var d = m.hl && m.hl[state.p], q = m.qq && m.qq[state.p]; if (GBClassHl.hasAny(d) || (q && q.length)) items.push([m.n, GBClassHl.colorOf(m.n), !!POFF[peerKey(m)], "p:" + peerKey(m)]); });
+    GBClassHl.legend(tag, items, function (k) {
+      if (k.indexOf("p:") === 0) { k = k.slice(2); if (POFF[k]) delete POFF[k]; else POFF[k] = 1; store("p_peeroff", JSON.stringify(POFF)); PSIG = ""; onPeers(PEERS); return; }
+      HOFF[k] = !HOFF[k]; store(k === "me" ? "p_meoff" : "p_toff", HOFF[k] ? "1" : ""); pLegend(); });
+  }
+  setInterval(pLegend, 800);
+  if (window.GBClassHl) {
+    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { if (!state.sname2) return null; var o = {}; Object.keys(state.hl || {}).forEach(function (p) { if (/^\d+$/.test(p) && GBClassHl.hasAny(state.hl[p])) { var H = {}; Object.keys(state.hl[p]).forEach(function (i) { if (/^\d+$/.test(i) && (state.hl[p][i] || []).length) H[i] = state.hl[p][i]; }); o[p] = H; } }); return { n: state.sname2, c: state.cls || "", hl: o, qq: QQ }; }, onPeers);
+    GBClassHl.qKeep("#qs", qqNodes, function () { var L = TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; peersShown().forEach(function (m) { var Q = m.qq && m.qq[state.p]; if (Q && Q.length) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), Q: Q }); }); return L; }, false);
+  }
 
   /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
   var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";
@@ -921,6 +1027,70 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   setInterval(ckPoll, 5000);
 
+  /* ---------- mock test: timer and one-shot submit ---------- */
+  state.used = state.used || 0; state.running = false; state.done = false; state.total = null;
+  var lastTick = Date.now(), warned = {};
+  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec / 60), s = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+  function paintTimer() { var e = $("#tm"); if (!e) return; var left = LIMIT - state.used; e.textContent = fmt(left); e.classList.toggle("low", left <= 300); }
+  function toast(t) { var e = h("div", { cls: "toast", text: t }); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 4500); }
+  function tick() {
+    var now = Date.now();
+    if (MOCK && state.running && !state.done && document.visibilityState === "visible") {
+      state.used += Math.min((now - lastTick) / 1000, 2);
+      paintTimer();
+      var left = LIMIT - state.used;
+      if (left <= 600 && !warned[600]) { warned[600] = 1; toast("10 minutes left"); }
+      if (left <= 300 && !warned[300]) { warned[300] = 1; toast("5 minutes left"); }
+      if (left <= 0) { state.running = false; autoSubmit(); } else { var bk = Math.floor(state.used / 15); if (bk !== state.bk) { state.bk = bk; scheduleSave(); } }
+    }
+    lastTick = now;
+  }
+  setInterval(tick, 1000);
+  function mockLoaded() {
+    state.done = isSubmitted();
+    if (state.done) state.total = { score: state.res.score, total: state.res.total };
+    paintTimer();
+  }
+  function startMock() { state.started = true; lastTick = Date.now(); state.running = true; saveNow(false); }
+  function autoSubmit() {
+    if (state.done || state.busy) return;
+    state.busy = true;
+    var wait = modal("Hết giờ", "Đang nộp bài của bạn.", []);
+    rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: partAnswers() })
+      .then(function (j) {
+        wait.remove(); state.busy = false; lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        state.open = []; state.done = true; state.total = { score: j.score, total: j.total };
+        saveNow(false); paint(); tabMarks(); showMockResult();
+      }).catch(function (e) { state.busy = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm đã được lưu. Hãy thử lại.", [{ t: "OK", f: autoSubmit }]); });
+  }
+  function mockIntro() {
+    if (state.done) { paint(); showMockResult(); return; }
+    if (state.used >= LIMIT) { autoSubmit(); return; }
+    function T(x) { return document.createTextNode(x); }
+    function I(e) { e.className += " in"; return e; }
+    function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
+    var resume = !!state.started, items = [];
+    if (resume) items.push(li(T("Bạn còn " + fmt(LIMIT - state.used) + " để hoàn thành bài.")));
+    items.push(li(T("Đây là một lượt thi (test attempt) duy nhất và được tính điểm vào kết quả của bạn.")));
+    items.push(li(T("Bài thi thử gồm 5 phần, 30 câu, thời gian 40 phút. Chuyển qua lại giữa các phần tự do.")));
+    items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
+    items.push(li(T("Bài làm được lưu tự động.")));
+    items.push(li(T("Làm xong, bấm nút Submit để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
+    items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
+    var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
+    var ins = h("ul", { cls: "intro" }, li(T("Làm cả 30 câu.")), li(T("Đề gồm 5 phần: Trắc nghiệm (31–35), Tìm lỗi sai (36–40), Câu đồng nghĩa (41–45), Reading 1 (46–52) và Reading 2 (53–60).")), li(T("Tổng thời gian làm bài là 40 phút. Không tra từ vựng. Khung Student's note bên phải có một ô cho mỗi câu.")));
+    var wrap = h("div", null, h("p", { text: "Hướng dẫn làm bài" }), ins, h("p", { text: "Lưu ý khi làm bài" }), ul);
+    wrap.querySelectorAll("p").forEach(function (p) { p.style.fontWeight = "600"; p.style.margin = "6px 0 2px"; });
+    paintTimer();
+    var mo = modal(resume ? "Tiếp tục làm bài" : "", wrap, [{ t: resume ? "Tiếp tục" : "Bắt đầu làm bài", f: startMock }]);
+    if (!resume) { var h3 = mo.querySelector("h3"); if (h3) h3.remove(); }
+  }
+  function showMockResult() {
+    var body = h("div", null, h("p", { cls: "score", text: state.total.score + " / " + state.total.total }),
+      h("p", { cls: "muted", text: "Đáp án đúng sai sẽ mở sau hạn làm bài." }));
+    modal("Kết quả bài thi thử", body, [{ t: "Đóng" }]);
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var fs = parseFloat(store("fs") || (window.innerWidth <= 700 ? "16" : "18")); document.documentElement.style.setProperty("--fs", fs + "px");
@@ -929,20 +1099,22 @@ body.np-open #tiles .tg{padding:3px 2px}
     var tools = h("div", { cls: "tools" }, h("span", { id: "sv", cls: "who2" }), h("span", { id: "who", cls: "who2" }),
       h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
       h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }));
+    if (MOCK) tools.insertBefore(h("span", { id: "tm", cls: "tm", text: fmt(LIMIT) }), tools.firstChild);
     if (TEACH) {
       tools.appendChild(ibtn("book", "Show or hide new words", function (e) { state.vocab = !state.vocab; e.currentTarget.classList.toggle("off", !state.vocab); renderPassage(); }));
       tools.appendChild(ibtn("reset", "Start again", reset));
-    } else tools.appendChild(ibtn("tick", "Submit the test", submit, "dark"));
-    if (!TEACH) tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll));
+    } else if (!MOCK) tools.appendChild(ibtn("tick", "Submit the test", submit, "dark"));
+    if (!TEACH && !MOCK) tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll));
     tools.appendChild(ibtn("undo", "Undo highlight", function () { undoHl(); }, "off"));
-    tools.appendChild(ibtn("note", "Student's notes", toggleNotes));
+    if (!MOCK) tools.appendChild(ibtn("note", "Student's notes", toggleNotes)); if (MOCK) { var qb = ibtn("note", "Student's notes", function () { var p = $("#qnp"); if (p) p.classList.toggle("open"); }); qb.id = "qnx"; tools.appendChild(qb); }
     tools.appendChild(ibtn("full", "Full screen", function () {
       try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { }
     }, "hide-m"));
-    $("#hd").appendChild(h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    $("#hd").appendChild(MOCK ? h("div", { cls: "brand two" }, h("span", { text: D.title.split(" (")[0] }), h("span", { cls: "bsub", text: "Mock test" })) : h("div", { cls: "brand", text: D.title })); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
     var mv = h("div", { cls: "mv" }); ["p", "q"].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v === "p" ? " on" : ""), "data-v": v, text: v === "p" ? "Passage" : "Questions", onclick: function () { setView(v); } })); });
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "p");
-    setupSplit(); if (TEACH) setupVocab(); buildNotes(); if (window.innerWidth >= 1000) toggleNotes();
+    if (MOCK) document.body.classList.add("mock");
+    setupSplit(); if (TEACH) setupVocab(); if (!MOCK && window.GBNotes) buildNotes(); if (!MOCK && window.innerWidth >= 1000) toggleNotes();
     paint();
     if (!TEACH) login();
   }
