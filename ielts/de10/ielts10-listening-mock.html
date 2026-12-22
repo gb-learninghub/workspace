@@ -301,7 +301,7 @@ table.tb td{background:#faf8f4}
 </style>
 <script src="../../save-submit.js?v=1"></script>
 <style id="onenum">/* mỗi câu một số: ẩn số lặp ở đầu dòng, giữ số cạnh ô điền */
-#pw .rn{display:none!important}#pw .sentr:not(.qa):has(.rn){padding-left:0!important}</style>
+#pw .rn{display:none!important}#pw .sentr:not(.qa):has(.rn){padding-left:0!important}@media(min-width:641px){#pw .blk.figside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:0;align-content:start}#pw .figside>img{grid-column:1;grid-row:1/span 12;width:100%;margin:0!important;max-height:none!important;align-self:start}#pw .figside>.sentr{grid-column:2;margin:0!important}}#pw .figside>.sentr{flex-wrap:wrap}#pw .figside .pre:empty{display:none}#pw .figside .qi{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px;flex:1 1 180px;min-width:180px}#pw .figside .qn{flex:none;margin:0}#pw .figside .gw,#pw .figside .qi>input.gap{flex:1 1 130px!important;width:auto!important;min-width:130px!important;max-width:260px;margin:0}#pw .figside .gw input.gap{flex:1 1 0!important;width:100%!important;min-width:0!important}</style>
 </head>
 <body>
 <div id="app">
@@ -427,7 +427,7 @@ table.tb td{background:#faf8f4}
       t.appendChild(tb); el.appendChild(t);
     } else if (b.kind === "mcq") return mcqEl(b);
     else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
-    else if (b.kind === "sent") b.items.forEach(function (it, ix) { if (ix === 0 && b.img) el.appendChild(h("img", { src: b.img, alt: b.imgAlt || "Map", style: "display:block;max-width:100%;height:auto;max-height:40vh;object-fit:contain;margin:4px 0 10px" })); if (it.q == null) { el.appendChild(txtLine(it.pre, it.h)); return; } el.appendChild(h("div", { cls: "sentr" + LAY.sentCls(it) }, LAY.sentRn(it) ? h("span", { cls: "rn", text: String(it.q) }) : null, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "sent") b.items.forEach(function (it, ix) { if (ix === 0 && b.img) el.className += " figside"; if (ix === 0 && b.img) el.appendChild(h("img", { src: b.img, alt: b.imgAlt || "Map", style: "display:block;max-width:100%;height:auto;max-height:40vh;object-fit:contain;margin:4px 0 10px" })); if (it.q == null) { el.appendChild(txtLine(it.pre, it.h)); return; } el.appendChild(h("div", { cls: "sentr" + LAY.sentCls(it) }, LAY.sentRn(it) ? h("span", { cls: "rn", text: String(it.q) }) : null, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
     else if (b.kind === "match") {
       var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
       if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));

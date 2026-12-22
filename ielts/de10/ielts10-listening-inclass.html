@@ -308,7 +308,7 @@ table.tb td{background:#faf8f4}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 .cb{position:relative}.cb .icnb{position:absolute;top:-9px;right:-9px;z-index:2;cursor:default;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 6px;border-radius:10px;background:#111;color:#fff}.cb .icnb:before{content:attr(data-c)}
-</style>
+@media(min-width:641px){#pw .blk.figside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:0;align-content:start}#pw .figside>img{grid-column:1;grid-row:1/span 12;width:100%;margin:0!important;max-height:none!important;align-self:start}#pw .figside>.sentr{grid-column:2;margin:0!important}}#pw .figside>.sentr{flex-wrap:wrap}#pw .figside .pre:empty{display:none}#pw .figside .qi{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px;flex:1 1 180px;min-width:180px}#pw .figside .qn{flex:none;margin:0}#pw .figside .gw,#pw .figside .qi>input.gap{flex:1 1 130px!important;width:auto!important;min-width:130px!important;max-width:260px;margin:0}#pw .figside .gw input.gap{flex:1 1 0!important;width:100%!important;min-width:0!important}#pw .figside .icpr.cell{flex:1 0 100%}#pw .figside .icvr{position:absolute;left:144px;bottom:14px;height:28px;margin:0;display:flex;align-items:center}</style>
 <script src="../../save-submit.js?v=1"></script>
 </head>
 <body>
@@ -453,7 +453,7 @@ table.tb td{background:#faf8f4}
       t.appendChild(tb); el.appendChild(t);
     } else if (b.kind === "mcq") return mcqEl(b);
     else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
-    else if (b.kind === "sent") b.items.forEach(function (it, ix) { if (ix === 0 && b.img) el.appendChild(h("img", { src: b.img, alt: b.imgAlt || "Map", style: "display:block;max-width:100%;height:auto;max-height:40vh;object-fit:contain;margin:4px 0 10px" })); if (it.q == null) { el.appendChild(txtLine(it.pre, it.h)); return; } el.appendChild(h("div", { cls: "sentr" + LAY.sentCls(it) }, LAY.sentRn(it) ? h("span", { cls: "rn", text: String(it.q) }) : null, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "sent") b.items.forEach(function (it, ix) { if (ix === 0 && b.img) el.className += " figside"; if (ix === 0 && b.img) el.appendChild(h("img", { src: b.img, alt: b.imgAlt || "Map", style: "display:block;max-width:100%;height:auto;max-height:40vh;object-fit:contain;margin:4px 0 10px" })); if (it.q == null) { el.appendChild(txtLine(it.pre, it.h)); return; } el.appendChild(h("div", { cls: "sentr" + LAY.sentCls(it) }, LAY.sentRn(it) ? h("span", { cls: "rn", text: String(it.q) }) : null, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
     else if (b.kind === "match") {
       var lst = h("div", { cls: "lst" }); b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); el.appendChild(lst);
       if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
