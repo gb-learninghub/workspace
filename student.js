@@ -278,12 +278,15 @@
           return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
         const rowsOf = g => { const out = [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
         const rowsN = rowsOf(cur);
+        /* Hàng mang tên chương trình (TN THPT, V-ACT, TOEIC) thì kèm số đề, giống trang Học liệu: "TN THPT 13" */
+        const numbered = (n, g) => { const m = /^Đề 0*(\d+)$/.exec(g.label); return m && (pc === 'TN' ? duo.some(x => x.name === n) : P.name === n) ? n + ' ' + pad(+m[1]) : n; };
         const rowHtml = (n, g = cur, only) => {
+          const nm = numbered(n, g);
           let list = g.list.filter(x => base(x.part) === n).sort((a, b) => a.part_order - b.part_order).map(x => byCode[x.code]);
           /* Đề cương có nhiều bài (Bài số 01, 02...): mỗi bài một hàng, không phải làm xong bài trước mới thấy bài sau */
           if (!only && n === 'Đề cương' && list.length > 1) return list.map((x, i) => rowHtml(n, g, x.code).replace(`<span class="lp-name">${esc(n)}</span>`, `<span class="lp-name">${esc(n)} · Bài số ${pad(i + 1)}</span>`)).join('');
           if (only) list = list.filter(x => x.code === only);
-          if (!list.length) return `<div class="lp-row off"><span class="lp-name">${esc(n)}</span><span class="lp-off">Chưa mở</span></div>`;
+          if (!list.length) return `<div class="lp-row off"><span class="lp-name">${esc(nm)}</span><span class="lp-off">Chưa mở</span></div>`;
           const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
@@ -294,12 +297,12 @@
           const mk = list.find(x => x.kind !== 'lesson'), pr = list.find(x => x.kind === 'lesson');
           if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
-            (window.__gbMode = window.__gbMode || {})[mk.code] = { n, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), pDone: !!pr.attempts };
-            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${todo ? 'Làm bài' : 'Làm lại'}</button></div>`;
+            (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), pDone: !!pr.attempts };
+            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${todo ? 'Làm bài' : 'Làm lại'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
-          return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(n)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
+          return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
         const pName = c => /^GS\d+$/.test(c) ? 'Global Success' : /^GS\d+X$/.test(c) ? 'Extra Exercises' : (ALLP.find(x => x.code === c) || { name: c }).name;
         const head = pcs.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${/^GS\d+$/.test(c) ? '<span class="pn-full">Global Success</span><span class="pn-short">GS</span>' : esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
