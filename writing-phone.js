@@ -1,6 +1,7 @@
 /* Writing Mock/Practice trên điện thoại: đề và ô viết chung một màn hình, đề luôn thấy khi gõ (kể cả khi bàn phím bật) */
 (function () {
-  var css = '@media (max-width:700px){' +
+  var css = '#task .tp:not(.hint):not(.q){font-weight:700}#task .tp.q{font-weight:400;font-style:italic}' + /* mọi khổ màn hình: câu hỏi đậm, yêu cầu nghiêng */
+    '@media (max-width:700px){' +
     '#hd .mv,#hd .tabs:has(.tab:only-child){display:none!important}' +
     '#app{position:fixed;left:0;right:0;top:0}' +
     '#main[data-v] #task,#main[data-v] #work{display:block!important}' +
