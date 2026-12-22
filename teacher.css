@@ -234,11 +234,11 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-progs button{min-height:36px;padding:0 14px;border-radius:9999px;border:0;background:transparent;font-size:14px;font-weight:600;color:#475467;cursor:pointer}
 .t-ic-progs button.on{background:#1B1D22;color:#fff}
 .t-ic-list{padding-top:8px!important;padding-bottom:8px!important}
-.t-ic-pack{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid #F0F1F3}.t-ic-pack:first-child{border-top:0}
-.t-ic-pack.multi{grid-template-columns:150px minmax(0,1fr)}.t-ic-pack.multi .t-ic-files{justify-content:flex-end}
+.t-ic-pack{display:grid;grid-template-columns:150px minmax(0,1fr) auto 134px;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid #F0F1F3}.t-ic-pack:first-child{border-top:0}
+.t-ic-pack .t-ic-files{justify-content:flex-end}.t-ic-pack.multi{grid-template-columns:150px auto minmax(0,1fr)}
 .t-ic-pack>b{font-size:15px}.t-ic-pack>span{font-size:13px;color:#667085;overflow-wrap:anywhere}
 .t-ic-list .t-ic-file{min-height:36px}.t-ic-list .t-ic-file small{display:none}
-@media (max-width:780px){.t-ic-pack{grid-template-columns:minmax(0,1fr) auto}.t-ic-pack>span{grid-row:2;grid-column:1/-1}.t-ic-pack>span:empty{display:none}.t-ic-pack.multi{grid-template-columns:minmax(0,1fr)}.t-ic-pack.multi .t-ic-files{justify-content:flex-start}}
+@media (max-width:780px){.t-ic-pack{grid-template-columns:minmax(0,1fr) auto auto}.t-ic-pack>span:not(.t-ic-n){grid-row:2;grid-column:1/-1}.t-ic-pack>span:not(.t-ic-n):empty{display:none}.t-ic-pack.multi{grid-template-columns:minmax(0,1fr) auto}.t-ic-pack.multi .t-ic-files{grid-column:1/-1;justify-content:flex-start}}
 .t-ic-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .t-ic-ph b{font-size:15px}.t-ic-ph span{font-size:13px;color:#748196}
 .t-ic-files{display:flex;flex-wrap:wrap;gap:8px}
@@ -258,4 +258,4 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-day-ic .t-ic-opt.multi{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr)}
 .t-ic-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}.t-ic-mine>span{font-size:13px;font-weight:600;color:#475467}
 @media (max-width:780px){.t-day-ic .t-ic-pick{grid-template-columns:minmax(0,1fr)}.t-day-ic .t-ic-opt .t-ic-files{grid-column:auto}.t-day-ic .t-ic-opt.multi{grid-template-columns:minmax(0,1fr) auto}.t-day-ic .t-ic-opt.multi .t-ic-files{grid-column:1/-1}}
-.t-ic-ph em{font-style:normal;font-weight:600}.t-ic-ph em.none{color:#067647}.t-ic-ph em.has{color:#B54708}
+.t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em.none,.t-ic-n em.none{color:#067647}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
