@@ -589,7 +589,7 @@
       if (!t) return '<p class="rp-none">Đang tải học phí...</p>';
       if (t.none) return '<p class="rp-none">Chưa có thông tin học phí tháng này.</p>';
       const owe = Number(t.rest) > 0, sub = owe ? `Còn lại <b>${vnd(t.rest)}</b>${Number(t.old) > 0 ? ` (tháng cũ ${vnd(t.old)})` : ''}` : t.date ? 'Ngày đóng: ' + esc(t.date) : '';
-      return `<button type="button" class="rp-row" data-rp-tui><span class="rp-n">Tháng ${t.month.slice(5)}/${t.month.slice(0, 4)}${sub ? `<small>${sub}</small>` : ''}</span><span class="tag ${tuiTone(t.status)}">${esc(t.status || 'Chưa có thông tin')}</span><span class="rp-go">›</span></button>`;
+      return `<button type="button" class="rp-row rp-tuirow" data-rp-tui><span class="rp-n">Tháng ${t.month.slice(5)}/${t.month.slice(0, 4)}</span><span class="tag ${tuiTone(t.status)}">${esc(t.status || 'Chưa có thông tin')}</span><span class="rp-go">›</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
     }
     function popSchedHtml(d, now) {
       const today = ymd(now), hmNow = pad(now.getHours()) + ':' + pad(now.getMinutes()), lim = new Date(now); lim.setDate(lim.getDate() + 7);
@@ -631,7 +631,7 @@
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i>Thông báo</h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
-          <section>${head('clipboard-list', 'Bài chưa làm' + (list.length ? ` (${list.length})` : ''), 'c-hw')}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài tập' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
+          <section>${head('clipboard-list', 'Bài tập' + (list.length ? ` (${list.length})` : ''), 'c-hw')}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài về nhà' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
           <section>${head('wallet', 'Học phí', 'c-tui')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
         ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });

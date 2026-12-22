@@ -1354,7 +1354,7 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-n{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-n em{font-style:normal;font-size:13px;padding:3px 10px;border-radius:9999px;background:#E8B53A}
 .rp-day{display:grid;grid-template-columns:84px 1fr;align-items:center}.rp-day b{font-weight:700}.rp-day em{justify-self:start;font-weight:700}.rp-day i{font-style:normal;font-size:14px;font-weight:500;color:#667085;font-variant-numeric:tabular-nums}
-.rp-n small{display:block;font-size:13px;font-weight:500;color:#667085;white-space:normal}.rp-n small b{color:#B42318}
+.rp-tuirow{flex-wrap:wrap}.rp-tuirow small{flex-basis:100%;margin-top:6px;font-size:14px;font-weight:500;color:#667085}.rp-tuirow small b{color:#B42318}
 .rp-time{font-size:14px;color:#475467;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp-row.off .rp-n,.rp-row.off .rp-time{color:#667085;text-decoration:line-through}
 .rp-t{font-size:12px;font-weight:600;color:#475467;background:#F3F4F6;border-radius:9999px;padding:2px 8px;white-space:nowrap}
