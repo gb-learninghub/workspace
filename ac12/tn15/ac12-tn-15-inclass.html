@@ -272,7 +272,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 <script src="../../save-submit.js?v=1"></script>
 <script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=13"></script>
 <style>body.tchoff #passage mark.hl,body.tchoff #qs mark.qhl{background:none!important;box-shadow:none!important}</style>
-<style id="partname">/* tên phần thay cho khoảng câu; chữ cũ vẫn nằm trong trang (ẩn) để vị trí highlight đã lưu không lệch */.rng{display:none!important}#qs .ptag[data-p]:before{content:attr(data-p)}</style>
+<style id="partname">/* tên phần thay cho khoảng câu; chữ cũ vẫn nằm trong trang (ẩn) để vị trí highlight đã lưu không lệch */.rng{display:none!important}</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -480,7 +480,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   function renderQuestions() {
     var P = D.passages[state.p], box = $("#qs"), top = box.scrollTop; box.innerHTML = "";
-    box.appendChild(h("div", { cls: "ptag", "data-p": P.label }, h("span", { cls: "rng", text: "Questions " + P.range[0] + "–" + P.range[1] })));
+    box.appendChild(h("div", { cls: "ptag" }, h("span", { cls: "rng", text: "Questions " + P.range[0] + "–" + P.range[1] })));
     P.groups.forEach(function (g) { box.appendChild(renderGroup(g)); });
     if (!TEACH) {
       var bar = h("div", { cls: "sbar" });

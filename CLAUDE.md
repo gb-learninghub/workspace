@@ -68,9 +68,9 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - `assignment_name` theo dạng `Chương trình · Nội dung · Loại`, ví dụ `IE · Reading 09 · Mock test`, `TO · Ôn tập HK1 Đề 02 · Practice test`, `AC12 · TN THPT 14 · Mock test`, `GS8 · Đề cương HK1 01 · Practice test`. Mã chương trình: IE, TO, AC12, GS8–GS11, GT. Không ghi tuần, năm. Số đề 2 chữ số, bài ôn thi học kì luôn có `Đề NN`, đề cương chỉ ghi số (`Đề cương HK1 01`). Loại: `Mock test`, `Practice test` (bài cũ không chia thì bỏ trống hoặc `Lesson`).
 - Đăng ký bài ở `index-lib.js` tự tạo tên từ đường dẫn file (`stdName`); file chưa có mẫu thì giữ tên cũ. Bảng Học liệu bỏ phần loại và tiền tố khi hiện tên (cả GS); khối GS hiện ở cột Chương trình (GS08, GS09...).
 
-## Tên phần đề TN THPT (chốt 22/12/2026)
+## Tên phần đề TN THPT và V-ACT (chốt 22/12/2026)
 
-- Tab ghi tên phần, không ghi khoảng câu: Điền từ 1, Điền từ 2, Sắp xếp, Điền câu, Đọc hiểu 1, Đọc hiểu 2 (`label`); điện thoại ghi P1 đến P6 (`short`, dài hơn thì thanh trên bị thêm một hàng). Áp dụng cho Mock, Practice, In-class, Lesson. Chữ "Questions 1–6" trong khung câu hỏi chỉ ẩn bằng `.rng`, không xoá khỏi trang, vì highlight đã lưu tính theo vị trí ký tự của `#qs`.
+- Tab ghi tên phần, không ghi khoảng câu: Điền từ 1, Điền từ 2, Sắp xếp, Điền câu, Đọc hiểu 1, Đọc hiểu 2 (`label`). V-ACT: Trắc nghiệm, Tìm lỗi sai, Câu đồng nghĩa, Đọc hiểu 1, Đọc hiểu 2. Điện thoại ghi P1 đến P6 (V-ACT đến P5) (`short`, dài hơn thì thanh trên bị thêm một hàng). Áp dụng cho Mock, Practice, In-class, Lesson. Chữ "Questions 1–6" trong khung câu hỏi chỉ ẩn bằng `.rng`, không xoá khỏi trang, vì highlight đã lưu tính theo vị trí ký tự của `#qs`.
 
 ## Kho Học liệu (từ 11/12/2026)
 
