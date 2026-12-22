@@ -609,33 +609,39 @@
         const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')) /* mã xem thử có bài của mọi lớp: chỉ lấy chương trình đang xem */ && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
           (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts)));
         todoPopShown = true;
+        const isDone = a => !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total);
         const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
         list.sort((x, y) => dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
         const nm = a => String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
         const row = a => {
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
-          const tag = [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
+          const tag = isDone(a) ? 'Đã làm' : [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
           const key = x => String(x.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
           if (pr) {
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
             (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: !!a.attempts, pDone: !!pr.attempts };
-            return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
+            return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
           }
-          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
+          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}<span class="rp-go">›</span></a>`;
         };
+        /* Bài được giao trong tuần: giáo viên bấm Giao thì có week_start; bài kho tự giao để trống week_start nên chỉ nằm ở danh sách bài chưa làm */
+        const pathKey = a => String(a.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, '');
+        const inWeek = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && a.week_start && mondayKey(dOf(a.week_start)) === wk0 && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')));
+        const hwKeys = new Set(inWeek.filter(a => a.kind === 'homework').map(pathKey));
+        const week = inWeek.filter(a => a.kind === 'homework' || !hwKeys.has(pathKey(a))).sort((x, y) => isDone(x) - isDone(y) || dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
         const dc = list.filter(isDC), bt = list.filter(a => !isDC(a));
-        const sec = (t, arr) => arr.length ? (t ? `<div class="rp-h2">${t}</div>` : '') + arr.slice(0, 5).map(row).join('') + (arr.length > 5 ? `<div class="rp-more">và ${arr.length - 5} bài khác</div>` : '') : '';
-        const openPop = () => {
+        const sec = (t, arr) => arr.length ? (t ? `<div class="rp-h2">${t}</div>` : '') + arr.map(row).join('') : '';
+        const openPop = showTodo => {
         if (document.getElementById('rev-pop')) return;
         const ov = document.createElement('div'); ov.id = 'rev-pop';
         const hiName = String(d.student_name || '').toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, sp, ch) => sp + ch.toLocaleUpperCase('vi'));
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
-          <section>${head('clipboard-list', 'Bài tập' + (list.length ? ` (${list.length})` : ''), 'c-hw')}${list.length ? sec(dc.length && bt.length ? 'Đề cương' : '', dc) + sec(dc.length && bt.length ? 'Bài về nhà' : '', bt) : '<p class="rp-none">Em đã làm hết bài tập.</p>'}</section>
+          <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${list.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="${showTodo === true}">${list.length} bài chưa làm<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(row).join('') : '<p class="rp-none">Tuần này chưa có bài được giao.</p>'}${list.length ? `<div id="rp-todo"${showTodo === true ? '' : ' hidden'}><div class="rp-h2 rp-todo-t">Bài chưa làm</div>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section>${head('wallet', 'Học phí', 'c-tui')}<div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
-        ov.addEventListener('click', e => { const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
+        ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
         document.body.appendChild(ov); icons(); syncFab(); ov.querySelector('.rp-box').focus({ preventScroll: true });
         };
@@ -647,7 +653,7 @@
           fab.innerHTML = '<span style="font-size:16px;font-weight:700">' + list.length + '</span><span style="font-size:12px">bài chưa làm</span>';
           fab.style.cssText = 'display:none;position:fixed;right:12px;bottom:76px;z-index:900;min-height:44px;padding:6px 14px;border-radius:9999px;border:0;background:#1B1D22;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:6px;cursor:pointer';
           document.body.appendChild(fab);
-          fab.addEventListener('click', openPop);
+          fab.addEventListener('click', () => openPop(true));
         }
         window.__syncFab = syncFab;
         document.addEventListener('click', () => setTimeout(syncFab, 50));
