@@ -1403,7 +1403,7 @@ html body.student-dashboard-view .student-overview-content .g-info .stat.is-zero
 html body.student-dashboard-view .student-overview-content .g-prog .prog-body,html body.student-dashboard-view .student-overview-content .g-prog .prog-body>*{min-width:0;max-width:100%;box-sizing:border-box}html body.student-dashboard-view .student-overview-content .g-prog .prog-body>*{grid-template-columns:minmax(0,1fr)!important}html body.student-dashboard-view .student-overview-content .g-prog .sk-title{min-width:0;max-width:100%;box-sizing:border-box}html body.student-dashboard-view .student-overview-content .g-prog .sk-grid{width:100%!important;min-width:0}html body.student-dashboard-view .student-overview-content .g-prog .sk-grid:has(>.sk:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important}
 }
 @media(min-width:1051px) and (max-width:1199px){
-html body.student-dashboard-view .student-overview-content{grid-template-rows:176px 290px 190px!important}
+html body.student-dashboard-view .student-overview-content{grid-template-rows:176px 340px 190px!important}
 html body.student-dashboard-view .student-overview-content .student-overview-top .g-info .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 html body.student-dashboard-view .student-overview-content .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;min-height:0}
 html body.student-dashboard-view .student-overview-content .g-info .stat-mo .mo-t{flex:none;width:64px}
@@ -1415,3 +1415,18 @@ html body.student-dashboard-view .student-overview-content .student-overview-top
 html body.student-dashboard-view .student-overview-content .student-overview-top .g-profile,html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero{min-height:0!important;height:100%!important}
 html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero{position:relative;padding:16px 18px!important}html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero .hero-actions{position:absolute;right:16px;bottom:16px;margin:0!important}
 }
+/* iPad: khung Tiến độ. TOEIC 2 ô điểm chia đôi; cột hẹp (dọc 781-900, ngang 1051-1199): GS bỏ biểu tượng trong ô chủ điểm, AC12 xếp hai mục tiêu trên dưới */
+@media(min-width:781px) and (max-width:1199px){
+html body.student-dashboard-view .student-overview-content .g-prog .sk-grid:has(>.sk:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+}
+@media(min-width:781px) and (max-width:900px),(min-width:1051px) and (max-width:1199px){
+html body.student-dashboard-view .student-overview-content .g-prog .sk:not([data-sk]) .sl svg{display:none}
+html body.student-dashboard-view .student-overview-content .g-prog .sk:not([data-sk]){padding:5px 2px!important}
+html body.student-dashboard-view .student-overview-content .g-prog .sk:not([data-sk]) .sl{letter-spacing:-.4px!important}
+html body.student-dashboard-view .student-overview-content .g-prog .goal-pair{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html body.student-dashboard-view .student-overview-content .g-prog .goal-pair .gv{flex-wrap:nowrap;margin-top:0!important}
+html body.student-dashboard-view .student-overview-content .g-prog .goal-pair .gv b{white-space:nowrap}
+}
+@media(min-width:781px) and (max-width:900px){html body.student-dashboard-view .student-overview-content .g-prog .sk-grid:has(>.sk:not([data-sk]):nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* iPad ngang: khung cao cố định nên bỏ dòng chú thích dưới điểm cho đủ chỗ (bấm vào khung vẫn xem chi tiết) */
+@media(min-width:1051px) and (max-width:1199px){html body.student-dashboard-view .student-overview-content .g-prog .goal .gs{display:none}html body.student-dashboard-view .student-overview-content .g-prog .goal-pair>.goal{padding:9px 12px!important}html body.student-dashboard-view .student-overview-content .g-prog .goal-pair{margin-top:8px}}
