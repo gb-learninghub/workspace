@@ -73,14 +73,16 @@
     Object.values(byLabel).forEach(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); g.order = def[g.label] != null ? def[g.label] : m ? +m[1] * 10 : 100000 + g.order; });
     return Object.values(byLabel).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
+  /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): tên hàng là tên chương trình kèm số đề, ví dụ "TN THPT 11" */
+  const progNo = (p, label) => { const m = /^Đề 0*(\d+)$/.exec(label || ''); return P(p).name + (m ? ' ' + pad(m[1]) : ''); };
   function slotsOf(p, g) {
     const def = isReview(g.label) ? REVIEW_PARTS : partsOf(p), rows = def.map((part, i) => ({ part, order: i + 1, list: g.items.filter(x => x.part === part) }));
     g.items.filter(x => !def.includes(x.part)).forEach(x => rows.push({ part: x.part, order: x.part_order, list: [x] }));
     /* Mock và Practice cùng kỹ năng là một bài hai chế độ: luôn gộp thành một hàng theo kỹ năng, kể cả khi chưa có bài */
     const out = [];
     rows.forEach(r => {
-      /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): phần chỉ là "Mock", "Practice", hàng mang tên chương trình */
-      const m = /^(.*) · (Mock|Practice)$/.exec(r.part) || (/^(Mock|Practice)$/.test(r.part) && def.includes(r.part) ? [r.part, P(p).name, r.part] : null);
+      /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): phần chỉ là "Mock", "Practice", hàng mang tên chương trình và số đề */
+      const m = /^(.*) · (Mock|Practice)$/.exec(r.part) || (/^(Mock|Practice)$/.test(r.part) && def.includes(r.part) ? [r.part, progNo(p, g.label), r.part] : null);
       if (!m) { out.push(r); return; }
       let k = out.find(o => o.modes && o.part === m[1]);
       if (!k) out.push(k = { part: m[1], list: [], modes: { Mock: { list: [] }, Practice: { list: [] } } });
@@ -109,7 +111,7 @@
       const btn = (z, t, o) => z ? `<button type="button" class="icon-btn" data-edit="${z.id}" aria-label="Sửa ${t} trong kho" title="Sửa ${t} trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
         : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i];
-        return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
+        return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${nameOf(x || y) === r.part ? '' : esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
           ${btn(y, 'Practice', Q)}
           ${btn(x, 'Mock', M)}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
@@ -249,7 +251,7 @@
   /* Bài sẽ giao: mỗi kỹ năng hoặc mỗi bài một hàng, nút Mock và Practice thẳng cột.
      Phần "Kỹ năng · Mock" lấy tên kỹ năng, phần chỉ "Mock" lấy tên chương trình, còn lại (Đề cương, Đề ôn tập) lấy tên bài và loại ở cuối tên; không rõ loại thì một nút "Giao" */
   function rowOf(p, x) {
-    const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || P(p).name, m[2]];
+    const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || progNo(p, x.group_label), m[2]];
     const t = /(Mock|Practice)(?: test)?\s*$/i.exec((x.asg && x.asg.assignment_name) || ''); return t ? [nameOf(x), /^m/i.test(t[1]) ? 'Mock' : 'Practice'] : null;
   }
   function skillRows(p, list) {
