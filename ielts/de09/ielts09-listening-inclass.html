@@ -302,7 +302,7 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 #pw .sentr .gw{flex:0 0 auto;width:200px;max-width:100%;vertical-align:middle}#pw .sentr .gw input.gap{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0}
 </style>
-<script src="../../class-hl.js?v=10"></script>
+<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=1"></script>
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 .opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
@@ -913,7 +913,7 @@ table.tb td{background:#faf8f4}
       var n = parseInt(qn[0].textContent, 10);
       [].forEach.call(box.querySelectorAll(".opt"), function (o) {
         var bb = o.querySelector("b"); if (!bb) return;
-        var L = lnorm(bb.textContent.trim()), names = (ic.all || []).filter(function (s) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }).map(function (s) { return s.name; });
+        var L = lnorm(bb.textContent.trim()), names = (ic.stu || []).filter(function (s) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }).map(function (s) { return s.name; });
         var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
         e.textContent = names.length ? String(names.length) : ""; e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
       });
@@ -922,7 +922,7 @@ table.tb td{background:#faf8f4}
     [].forEach.call(document.querySelectorAll("#pw .mrow.multi"), function (box) {
       var qs = [].map.call(box.querySelectorAll(".qn"), function (x) { return parseInt(x.textContent, 10); });
       [].forEach.call(box.querySelectorAll(".cb"), function (o) {
-        var L = lnorm(o.textContent), names = (ic.all || []).filter(function (s) { return qs.some(function (n) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }); }).map(function (s) { return s.name; });
+        var L = lnorm(o.textContent), names = (ic.stu || []).filter(function (s) { return qs.some(function (n) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }); }).map(function (s) { return s.name; });
         var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
         /* số nằm ở data-c (CSS vẽ) để không lẫn vào chữ A, B, C của nút */
         e.setAttribute("data-c", names.length); e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
@@ -1008,28 +1008,11 @@ table.tb td{background:#faf8f4}
       p.appendChild(sc); nt.appendChild(p);
       var cur = sc.querySelector('.qm[data-q="' + n + '"]'); if (cur) { cur.className += " cur"; }
     } else if (ic.tab === "stu") {
-      var p2 = h("div", { cls: "icp" });
-      if (!ic.stu) { p2.appendChild(h("div", { cls: "icm", text: ic.stuMsg || "Đang tải dữ liệu học sinh..." })); }
-      else {
-        var ctl2 = h("div", { cls: "icc" });
-        ctl2.appendChild(h("button", { cls: "icb", text: "Tải lại", onclick: function () { icLoad(); } }));
-        ctl2.appendChild(h("button", { cls: "icb" + (ic.ov ? " on" : ""), text: "Đối chiếu ghi chú với script", onclick: function () { ic.ov = !ic.ov; ic.tab = ic.ov ? "script" : "stu"; icPanels(); } }));
-        var cs = h("select", { cls: "icb" }); (ic.cl || []).forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; if (c === ic.cls) o.selected = true; cs.appendChild(o); });
-        cs.onchange = function () { ic.cls = cs.value; try { sessionStorage.setItem("gbic_cls", ic.cls); } catch (e) { } icFilter(); icPanels(); };
-        ctl2.insertBefore(cs, ctl2.firstChild);
-        p2.appendChild(ctl2);
-        var grid = h("div", { cls: "icg" });
-        ic.stu.forEach(function (s) {
-          var col = h("div", { cls: "icgc" }); col.appendChild(h("div", { cls: "icgn", text: s.name }));
-          var a = s.ans(pi), items = h("div", { cls: "icgl" }), ck = 0, cc = 0;
-          icNums(pi).forEach(function (n) { var g = a["q" + n] || "", mk = ic.chk[n] && g !== "" && LK && LK["q" + n] ? (icOk(n, g) ? " ok" : " bad") : ""; if (ic.chk[n]) { ck++; if (mk === " ok") cc++; } items.appendChild(h("div", { cls: "icr" + mk + (tnGet(s.name, s.cls, n) ? " hn" : ""), title: tnGet(s.name, s.cls, n), text: n + ". " + (g === "" ? "—" : g), onclick: function (ev) { tnBar(s.name, s.cls, n, ev.currentTarget, icPanels); } })); });
-          if (ck) col.appendChild(h("div", { cls: "icgs", text: cc + " / " + ck })); col.appendChild(items);
-          col.appendChild(h("div", { cls: "icgt", text: s.notes(pi) || (s.has ? "(chưa có ghi chú)" : "(chưa làm)") }));
-          grid.appendChild(col);
-        });
-        p2.appendChild(grid);
-      }
-      nt.appendChild(p2);
+      var p2 = h("div", { cls: "icp" }), hs = (ic.all || []).filter(function (s) { return s.has; });
+      /* danh sách học sinh đã làm bài, tick em có mặt (inclass-here.js); câu trả lời hiện ngay trên bài */
+      if (!hs.length) p2.appendChild(h("div", { cls: "icm", text: ic.all && ic.all.length ? "Chưa có học sinh nào làm bài này." : ic.stuMsg || "Đang tải dữ liệu học sinh..." }));
+      else p2.appendChild(GBHere.list(hs, function () { icFilter(); icPaint(); }));
+      nt.appendChild(p2); p2.scrollTop = ic.st || 0; p2.addEventListener("scroll", function () { ic.st = p2.scrollTop; });
     }
   }
   var IC_STOP = {};
@@ -1042,7 +1025,8 @@ table.tb td{background:#faf8f4}
       if (!a && !b) return w; return '<span class="' + (a && b ? "sab" : a ? "sa" : "sb") + '">' + w + "</span>";
     });
   }
-  function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.cls === ic.cls; }); }
+  /* em có mặt: tick ở khung In-class; chưa tick ai thì tính tất cả em đã làm */
+  function icFilter() { var hs = (ic.all || []).filter(function (x) { return x.has; }), ks = hs.map(function (x) { return x.name + "|" + x.cls; }); ic.stu = hs.filter(function (x) { return GBHere.on(x.name + "|" + x.cls, ks); }); }
   function icMap(list) {
     ic.all = (list || []).map(function (s) {
       var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });

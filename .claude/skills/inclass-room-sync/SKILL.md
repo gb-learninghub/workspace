@@ -30,6 +30,7 @@ Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương 
 - Listening: chép `icBadges` và CSS `.icnb` từ `ielts/de13/ielts13-listening-inclass.html`. Gọi đầu `icPaint` và trong `icPoll`. `icPoll` phải luôn chạy ở mọi tab, không chỉ tab In-class.
 - Listening "Choose TWO/THREE" (`.mrow.multi .cb`): đếm theo cả nhóm câu; số để ở `data-c`, CSS vẽ bằng `:before`, không ghi vào chữ của nút vì `icPaint` đọc chữ A, B, C từ đó.
 - Chưa làm: True/False/Not Given, nối tiêu đề, nối đoạn, điền từ.
+- Khung In-class không có bảng bài làm, chỉ có danh sách học sinh đã làm bài để tick em có mặt (chốt 22/12/2026). Nạp `inclass-here.js?v=N` ngay sau `class-hl.js`; Reading, TN, ĐGNL gọi `GBHere.list` trong `renderNotes`, `isOn` gọi `GBHere.on`; Listening gọi trong `icPanels`, lọc ở `icFilter`. Nhãn đếm và kết quả sau Check chỉ tính em được tick, chưa tick ai thì tính tất cả. Listening vẫn giữ tab Script.
 - Kiểm trên bản sao có `fetch` giả và `inclass-room.js` rỗng: số đúng ở mọi part, đổi đáp án thì số đổi mà không cần Check, Check câu Choose TWO vẫn tô đúng chữ.
 
 ## Sau khi sửa
