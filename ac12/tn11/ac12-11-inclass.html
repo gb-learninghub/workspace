@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-appl
 <script>
 /* Gộp 3 file In-class của AC12 11 vào một trang: mỗi kỹ năng là một iframe, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng file vẫn chạy như cũ). */
 (function () {
-  var FILES = { tn: '../w11/ac12-tn-11-inclass.html', dgnl: '../w11/ac12-dgnl-11-inclass.html' };
+  var FILES = { tn: 'ac12-tn-11-inclass.html', dgnl: '../dgnl11/ac12-vact-11-inclass.html' };
   var qs = location.search || '?s=0000', wrap = document.getElementById('wrap'), frames = {};
   var tabs = [].slice.call(document.querySelectorAll('#bar button'));
   function show(k) {
