@@ -217,7 +217,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 .opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
 </style>
 <script src="../../save-submit.js?v=1"></script>
-<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=2"></script>
+<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=3"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1129,7 +1129,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   /* students */
   function sKey(s) { return s.student_name + "|" + (s.class_code || ""); }
   /* em có mặt: tick ở khung In-class; chưa tick ai thì tính tất cả */
-  function isOn(s) { return GBHere.on(sKey(s), IC.rows.map(sKey)); }
+  function isOn(s) { return GBHere.on(sKey(s)); }
   function renderNotes() {
     var p = state.npEl; if (!p) return;
     var msg = IC.err ? IC.err : IC.t ? "Updated " + new Date(IC.t).toTimeString().slice(0, 8) : "Loading...";
@@ -1145,8 +1145,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var body = h("div", { cls: "npb icb" }); p.appendChild(body);
     if (!sw._fit && p.offsetHeight) { sw._fit = 1; setTimeout(function () { try { sw.firstChild.fit(); } catch (e) { } }, 30); }
     body.appendChild(h("div", { cls: "npm", text: msg }));
-    /* danh sách học sinh đã làm bài, tick em có mặt (inclass-here.js); câu trả lời hiện ngay trên bài */
-    if (IC.rows.length) body.appendChild(here);
+    /* danh sách học sinh được giao bài, bấm tên để đậm/nhạt (inclass-here.js); câu trả lời hiện ngay trên bài */
+    if (here._n) body.appendChild(here);
     else if (!IC.err && IC.t) body.appendChild(h("div", { cls: "npm", text: "No student has started this test yet." }));
   }
   function buildNotes() {
@@ -1323,7 +1323,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function icPoll() {
     if (!IC.code) return Promise.resolve();
     return Promise.all([rpcNet("teacher_review", { p_teacher_code: IC.code, p_assignment_code: D.code }), rpcNet("teacher_notes_get", { p_teacher_code: IC.code, p_assignment_code: D.code }).catch(function () { return null; })]).then(function (rr) { var r = rr[0]; if (rr[1]) tnMerge(rr[1]);
-      var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
+      var first = !IC.ok; IC.ok = true; IC.err = ""; IC.rows = r.students || []; GBHere.start(D.sb, IC.code, D.code, function () { renderNotes(); icVerdicts(); stuHlRefresh(); }); if (r.key && !KEY) { var had = !!IC.key; IC.key = r.key; if (!had) icDecorate(); } IC.t = Date.now();
       renderNotes(); icVerdicts(); icFlush(); return first;
     }).catch(function (e) {
       var m = String(e && e.message || e);

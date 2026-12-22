@@ -1,45 +1,64 @@
-/* In-class: danh sách học sinh đã làm bài, tick em có mặt trong buổi học.
-   Nhãn đếm và kết quả trên bài chỉ tính em được tick; chưa tick ai thì tính tất cả.
-   Tick lưu trên máy theo ngày, dùng chung cho mọi file In-class (Reading, Listening, AC12...). */
+/* In-class: danh sách học sinh được giao bài (hàm teacher_roster ở Supabase, kể cả em chưa làm).
+   Bấm vào tên để đậm (đang trong buổi học) hoặc nhạt. Số đếm và kết quả trên bài chỉ tính em đang đậm.
+   Mặc định: lớp đang trong giờ học thì đậm, lớp khác nhạt; không lớp nào trong giờ học thì đậm hết.
+   Lưu trên máy theo ngày, dùng chung cho mọi file In-class. */
 (function () {
-  var KEY = "gbic_here", cb = null, box = null, sig = "", rows = [];
+  var KEY = "gbic_on", cb = null, box = null, sig = "", rows = [], roster = null, job = null;
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && o.d === today() && o.s) return o.s; } catch (e) { } return {}; }
-  var sel = load(), day = today();
-  function save() { day = today(); try { localStorage.setItem(KEY, JSON.stringify({ d: day, s: sel })); } catch (e) { } }
+  /* s: em đã bấm (1 đậm, 0 nhạt); l: các lớp trong giờ học lần gần nhất */
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && o.d === today() && o.s) return { d: o.d, s: o.s, l: o.l || [] }; } catch (e) { } return { d: today(), s: {}, l: [] }; }
+  var st = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
   function key(r) { return r.name + "|" + r.cls; }
-  /* list: khóa "tên|lớp" của mọi em trong bài đang mở */
-  function on(k, list) { if (day !== today()) { sel = load(); day = today(); } return !!sel[k] || !list.some(function (x) { return sel[x]; }); }
+  function on(k) {
+    if (st.d !== today()) st = load();
+    if (roster && !roster.some(function (r) { return key(r) === k; })) return false;
+    if (k in st.s) return !!st.s[k];
+    return !rows.some(function (r) { return st.l.indexOf(r.cls) > -1; }) || st.l.indexOf(k.slice(k.lastIndexOf("|") + 1)) > -1;
+  }
+  function isOn(r) { return on(key(r)); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function changed() { save(); paint(); if (cb) cb(); }
-  function setAll(list, v) { list.forEach(function (r) { if (v) sel[key(r)] = 1; else delete sel[key(r)]; }); changed(); }
   function paint() {
-    if (!box) return; var n = rows.filter(function (r) { return sel[key(r)]; }).length;
-    box.querySelector(".ghn").textContent = n ? "Có mặt " + n + "/" + rows.length : "Chưa tick ai, đang tính tất cả " + rows.length + " em";
-    box.querySelector(".ghx").style.visibility = n ? "" : "hidden";
-    [].forEach.call(box.querySelectorAll("input"), function (i) { i.checked = !!sel[i._k]; });
-    [].forEach.call(box.querySelectorAll(".gha"), function (b) { b.textContent = b._r.every(function (r) { return sel[key(r)]; }) ? "Bỏ cả lớp" : "Tick cả lớp"; });
+    if (!box) return;
+    box.querySelector(".ghn").textContent = "Trong buổi học " + rows.filter(isOn).length + "/" + rows.length + " em";
+    [].forEach.call(box.querySelectorAll(".ghr"), function (b) { b.setAttribute("aria-pressed", isOn(b._r) ? "true" : "false"); });
+    [].forEach.call(box.querySelectorAll(".gha"), function (b) { b.textContent = b._r.every(isOn) ? "Bỏ cả lớp" : "Chọn cả lớp"; });
   }
-  /* trả về cùng một khung nếu danh sách không đổi, để không mất thao tác đang bấm */
+  function order(rs) { return rs.slice().sort(function (a, b) { return a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name, "vi"); }); }
+  /* rs: em đã làm bài, chỉ dùng khi chưa lấy được danh sách giao bài. Danh sách không đổi thì trả về đúng khung cũ. */
   function list(rs, change) {
-    cb = change; var s = JSON.stringify(rs.map(key).sort()); if (box && s === sig) return box;
-    sig = s; rows = rs.slice().sort(function (a, b) { return a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name, "vi"); });
-    box = el("div", "gbhere"); var top = el("div", "ght"); top.appendChild(el("span", "ghn"));
-    var x = el("button", "ghb ghx", "Bỏ tick hết"); x.onclick = function () { setAll(rows, false); }; top.appendChild(x); box.appendChild(top);
-    var by = {}, order = []; rows.forEach(function (r) { if (!by[r.cls]) { by[r.cls] = []; order.push(r.cls); } by[r.cls].push(r); });
-    order.forEach(function (c) {
-      var g = by[c], hd = el("div", "ghc"); hd.appendChild(el("b", "", c || "Chưa có lớp"));
-      var a = el("button", "ghb gha"); a._r = g; a.onclick = function () { setAll(g, !g.every(function (r) { return sel[key(r)]; })); }; hd.appendChild(a); box.appendChild(hd);
-      var gr = el("div", "ghg"); g.forEach(function (r) {
-        var l = el("label", "ghr"), i = el("input"); i.type = "checkbox"; i._k = key(r);
-        i.onchange = function () { if (i.checked) sel[i._k] = 1; else delete sel[i._k]; changed(); };
-        l.appendChild(i); l.appendChild(el("span", "", r.name)); gr.appendChild(l);
-      }); box.appendChild(gr);
+    cb = change; rows = order(roster || rs); var s = JSON.stringify(rows.map(key)); if (box && s === sig) { paint(); return box; }
+    sig = s; box = el("div", "gbhere"); box._n = rows.length; box.appendChild(el("div", "ghn"));
+    var by = {}, cs = []; rows.forEach(function (r) { if (!by[r.cls]) { by[r.cls] = []; cs.push(r.cls); } by[r.cls].push(r); });
+    cs.forEach(function (c) {
+      var g = by[c], hd = el("div", "ghc"), a = el("button", "gha"), gr = el("div", "ghg"); hd.appendChild(el("b", "", c || "Chưa có lớp"));
+      a.type = "button"; a._r = g; a.onclick = function () { var v = g.every(isOn) ? 0 : 1; g.forEach(function (r) { st.s[key(r)] = v; }); changed(); }; hd.appendChild(a); box.appendChild(hd);
+      g.forEach(function (r) { var b = el("button", "ghr", r.name); b.type = "button"; b._r = r; b.onclick = function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); }; gr.appendChild(b); });
+      box.appendChild(gr);
     });
     paint(); return box;
   }
-  /* tick ở tab hoặc khung khác (trang In-class gộp) thì ở đây đổi theo */
-  window.addEventListener("storage", function (e) { if (e.key === KEY) { sel = load(); day = today(); paint(); if (cb) cb(); } });
+  /* lấy danh sách được giao, 60 giây một lần; gọi lại nhiều lần cũng chỉ chạy một. redraw: vẽ lại khung và số đếm */
+  function start(sb, pass, code, redraw) {
+    if (job) return; var last = "";
+    job = function () {
+      if (document.hidden) return;
+      fetch(sb.url + "/rest/v1/rpc/teacher_roster", { method: "POST", headers: { "Content-Type": "application/json", apikey: sb.key }, body: JSON.stringify({ p_teacher_code: pass, p_assignment_code: code }) })
+        .then(function (r) { if (!r.ok) throw new Error("roster"); return r.json(); }).then(function (j) {
+          var s = JSON.stringify(j); if (s === last) return; last = s;
+          roster = (j.students || []).map(function (x) { return { name: x.name, cls: x.cls || "" }; }); rows = order(roster);
+          var lv = j.live || []; if (st.d !== today()) st = load();
+          /* các lớp học cùng buổi (có thể lệch giờ) thì gộp lại, giữ các tên đã bấm; sang buổi của lớp khác hẳn thì bắt đầu lại */
+          var add = lv.filter(function (c) { return st.l.indexOf(c) < 0; });
+          if (add.length) { if (add.length === lv.length) { if (st.l.length) st.s = {}; st.l = lv; } else st.l = st.l.concat(add); save(); }
+          redraw(); paint();
+        }).catch(function () { });
+    };
+    job(); setInterval(job, 60000);
+  }
+  /* bấm ở tab hoặc khung khác (trang In-class gộp) thì ở đây đổi theo */
+  window.addEventListener("storage", function (e) { if (e.key === KEY) { st = load(); paint(); if (cb) cb(); } });
   /* câu trả lời của các em ngay tại câu, không cần Check.
      items: [{n, ans: [[câu trả lời, tên]...], chips: [nút]} hoặc {n, ans, el: ô điền / ô thả}].
      Nút chọn thì có số ở góc; ô điền và ô thả thì ghi từng câu trả lời kèm số em ngay dưới dòng đó. Rê chuột hiện tên.
@@ -75,15 +94,14 @@
     });
   }
   var st = document.createElement("style");
-  st.textContent = ".gbhere{padding:4px 0 12px;color:#111}.gbhere .ght,.gbhere .ghc{display:flex;align-items:center;justify-content:space-between;gap:8px}.gbhere .ghn{font-size:14px;color:#555}.gbhere .ghc{margin-top:10px;font-size:15px}" +
-    ".gbhere .ghb{height:36px;padding:0 12px;border:0;border-radius:18px;background:#f1f2f4;color:#111;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}" +
-    ".gbhere .ghg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;margin-top:4px}.gbhere .ghr{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:10px;font-size:16px;line-height:1.3;cursor:pointer}.gbhere .ghr:hover{background:#f6f7f8}" +
-    ".gbhere input{width:20px;height:20px;flex:none;margin:0;accent-color:#111;cursor:pointer}" +
+  st.textContent = ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}.gbhere .ghc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}" +
+    ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .gha{min-height:36px;padding:6px 12px;border-radius:9999px;background:#f1f2f4;font-size:14px;font-weight:600}.gbhere .ghg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}" +
+    ".gbhere .ghr{min-height:44px;padding:6px 8px;border-radius:10px;text-align:left;font-weight:700;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{font-weight:400;color:#9a9fa8}.gbhere .ghr:hover{background:#f1f2f4}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
     ".icga{display:flex;flex-wrap:wrap;gap:6px 14px;flex:none;width:100%;grid-column:1/-1;margin:2px 0 8px;line-height:1.3;text-align:left}td>.icga{width:auto}.icgq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-style:normal}.icgq:before{content:attr(data-q);font:700 13px/1 Aptos,-apple-system,sans-serif;color:#666}" +
     ".icap{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 10px;border-radius:12px;background:#f1f2f4;color:#111;font:600 14px/1.3 Aptos,-apple-system,sans-serif;overflow-wrap:anywhere;white-space:normal}.icap:before{content:attr(data-t)}.icac{flex:none;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icac:before{content:attr(data-c)}" +
     ".icnc:hover:after,.icap:hover:after{content:attr(data-names);position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font:600 14px/1.4 Aptos,-apple-system,sans-serif;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}" +
     "@media(max-width:640px){.icnc,.icga{display:none!important}}";
   document.head.appendChild(st);
-  window.GBHere = { on: on, list: list, show: show };
+  window.GBHere = { on: on, list: list, show: show, start: start };
 })();

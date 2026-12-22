@@ -304,7 +304,7 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 #pw .sentr .gw{flex:0 0 auto;width:200px;max-width:100%;vertical-align:middle}#pw .sentr .gw input.gap{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0}
 </style>
-<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=2"></script>
+<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=3"></script>
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 .cb{position:relative}.cb .icnb{position:absolute;top:-9px;right:-9px;z-index:2;cursor:default;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 6px;border-radius:10px;background:#111;color:#fff}.cb .icnb:before{content:attr(data-c)}
@@ -1020,9 +1020,10 @@ table.tb td{background:#faf8f4}
       var cur = sc.querySelector('.qm[data-q="' + n + '"]'); if (cur) { cur.className += " cur"; }
     } else if (ic.tab === "stu") {
       var p2 = h("div", { cls: "icp" }), hs = (ic.all || []).filter(function (s) { return s.has; });
-      /* danh sách học sinh đã làm bài, tick em có mặt (inclass-here.js); câu trả lời hiện ngay trên bài */
-      if (!hs.length) p2.appendChild(h("div", { cls: "icm", text: ic.all && ic.all.length ? "Chưa có học sinh nào làm bài này." : ic.stuMsg || "Đang tải dữ liệu học sinh..." }));
-      else p2.appendChild(GBHere.list(hs, function () { icFilter(); icPaint(); }));
+      /* danh sách học sinh được giao bài, bấm tên để đậm/nhạt (inclass-here.js); câu trả lời hiện ngay trên bài */
+      var here = GBHere.list(hs, function () { icFilter(); icPaint(); });
+      if (!here._n) p2.appendChild(h("div", { cls: "icm", text: ic.all && ic.all.length ? "Chưa có học sinh nào làm bài này." : ic.stuMsg || "Đang tải dữ liệu học sinh..." }));
+      else p2.appendChild(here);
       nt.appendChild(p2); p2.scrollTop = ic.st || 0; p2.addEventListener("scroll", function () { ic.st = p2.scrollTop; });
     }
   }
@@ -1036,8 +1037,8 @@ table.tb td{background:#faf8f4}
       if (!a && !b) return w; return '<span class="' + (a && b ? "sab" : a ? "sa" : "sb") + '">' + w + "</span>";
     });
   }
-  /* em có mặt: tick ở khung In-class; chưa tick ai thì tính tất cả em đã làm */
-  function icFilter() { var hs = (ic.all || []).filter(function (x) { return x.has; }), ks = hs.map(function (x) { return x.name + "|" + x.cls; }); ic.stu = hs.filter(function (x) { return GBHere.on(x.name + "|" + x.cls, ks); }); }
+  /* em trong buổi học: tên đang đậm ở khung In-class */
+  function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.has && GBHere.on(x.name + "|" + x.cls); }); }
   function icMap(list) {
     ic.all = (list || []).map(function (s) {
       var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });
@@ -1122,11 +1123,12 @@ table.tb td{background:#faf8f4}
   }
   var icBusy = false;
   function icPoll() {
-    if (icBusy || document.hidden) return;
+    if (icBusy || document.hidden) return; icRoster();
     icBusy = true;
     icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; var sg = JSON.stringify(Array.isArray(res) ? res : res.students); if (sg === ic.sig) { icFlush(); return; } ic.sig = sg; icMap(Array.isArray(res) ? res : res.students); icFlush(); if (Object.keys(ic.chk).length) icPaint(); else { icBadges(); if (ic.tab === "stu" || ic.ov) icPanels(); } }).catch(function () { }).then(function () { icBusy = false; });
   }
   setInterval(icPoll, 2000);
+  function icRoster() { GBHere.start(D.sb, ic.pw || "0000", "IELTS10-Listening-Practice", function () { icFilter(); if (ic.tab === "stu" || ic.ov) icPanels(); icPaint(); }); }
   /* biết em nào đang mở Practice (presence kênh ichl-) để gửi feedback; danh sách thì luôn tải */
   if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) {
     var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); ic.on = o;
