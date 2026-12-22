@@ -107,6 +107,11 @@ h2{margin:0 0 8px;font-size:20px;line-height:1.25}
 .pill{background:var(--ac)}
 /* điện thoại: đề gọn, hiện đủ câu hỏi và yêu cầu */
 @media (max-width:700px){#task{max-height:50%;padding:10px 16px}#task .ptag,#task .hint,.tabs:has(.tab:only-child){display:none}#task .tp{line-height:1.45;margin:0 0 6px;text-align:left}}
+/* điện thoại: cả trang một luồng cuộn (đề dính trên cùng, học viên xếp hàng ngang, rồi bài viết và ghi chú) */
+@media (max-width:700px){html,body{overflow:hidden;overscroll-behavior:none}#main{display:flex;overflow:hidden auto;overscroll-behavior:contain}#lcol,#side{display:contents}
+#task{order:1;flex:none;position:sticky;top:0;z-index:5}#sbox{order:2;flex:none;background:var(--cream)}#essay{order:3;flex:none}#pn{order:4;flex:none}
+.sh{padding:8px 16px 4px}#slist{flex:none;flex-direction:row;overflow:auto hidden;overscroll-behavior-x:contain;padding:0 16px 10px}.sr{width:auto;max-width:260px}
+.eh{padding:10px 16px}.sct{flex:none;overflow:visible;padding:14px 16px}.sn{max-height:none;overflow:visible;padding:8px 16px}#pn textarea{flex:1;height:150px}}
 </style>
 </head>
 <body><div id="app"><header id="hd"></header>
