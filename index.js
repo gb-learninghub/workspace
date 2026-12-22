@@ -61,15 +61,17 @@
         st.meet = v; closeDlgs(); LMS.toast('Đã lưu link lớp online.');
       }
       async function loadClasses() {
-        const [c, cs, s, p, mt] = await Promise.all([
+        const [c, cs, s, p, mt, wk] = await Promise.all([
           st.c.from('classes').select('id,class_code,class_name,is_active,group_code'),
           st.c.from('class_settings').select('class_id,page_url,is_archived'),
           st.c.from('students').select('id,class_id,student_name,monthly_tuition,is_active').eq('is_active', true),
           st.c.from('app_settings').select('value').eq('key', 'class_programs').maybeSingle(),
-          st.c.from('app_settings').select('value').eq('key', 'class_month_sessions').maybeSingle()
+          st.c.from('app_settings').select('value').eq('key', 'class_month_sessions').maybeSingle(),
+          st.c.from('app_settings').select('value').eq('key', 'class_week_sessions').maybeSingle()
         ]);
         if (c.error) throw c.error; if (cs.error) throw cs.error; if (s.error) throw s.error; if (p.error) throw p.error;
         st.monthTotals = mt && mt.data && mt.data.value && typeof mt.data.value === 'object' ? mt.data.value : {};
+        st.weekTotals = wk && wk.data && wk.data.value && typeof wk.data.value === 'object' ? wk.data.value : {};
         st.programs = p.data && p.data.value && typeof p.data.value === 'object' ? p.data.value : {};
         const set = {}; (cs.data || []).forEach(r => { set[r.class_id] = r; });
         st.classes = (c.data || []).map(r => Object.assign({}, r, {
@@ -560,6 +562,7 @@
         $('dc-program').value = c ? (c.program || '') : '';
         $('dc-program').dataset.manual = c && c.program ? '1' : '';
         $('dc-total').value = c && (st.monthTotals || {})[c.id] ? st.monthTotals[c.id] : '';
+        $('dc-week').value = c && (st.weekTotals || {})[c.id] ? st.weekTotals[c.id] : '';
         $('dc-state').value = c ? classState(c) : 'active';
         $('dc-title').textContent = c ? 'Sửa lớp' : 'Thêm lớp'; $('dc-del').hidden = !c;
         openDlg('dlg-class'); setTimeout(() => $('dc-code').focus(), 30);
@@ -582,6 +585,11 @@
           const tot = Math.floor(Number($('dc-total').value)), mts = Object.assign({}, st.monthTotals || {});
           if (tot > 0) mts[cid] = tot; else delete mts[cid];
           if (JSON.stringify(mts) !== JSON.stringify(st.monthTotals || {})) res = await st.c.from('app_settings').upsert({ key: 'class_month_sessions', value: mts });
+        }
+        if (!res.error) {
+          const wkn = Math.floor(Number($('dc-week').value)), wts = Object.assign({}, st.weekTotals || {});
+          if (wkn > 0) wts[cid] = wkn; else delete wts[cid];
+          if (JSON.stringify(wts) !== JSON.stringify(st.weekTotals || {})) res = await st.c.from('app_settings').upsert({ key: 'class_week_sessions', value: wts });
         }
         st.busy = false;
         if (res.error) { err.textContent = LMS.friendlyError(res.error); return; }
