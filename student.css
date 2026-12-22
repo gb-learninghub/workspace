@@ -1383,6 +1383,9 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-row.off .rp-n,.rp-row.off .rp-time{color:#667085;text-decoration:line-through}
 .rp-t{font-size:12px;font-weight:600;color:#475467;background:#F3F4F6;border-radius:9999px;padding:2px 8px;white-space:nowrap}
 .rp-go{color:#667085;font-size:18px}
+.rp-do{flex:none;box-sizing:border-box;min-width:82px;min-height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;border:1px solid #1B1D22;background:#1B1D22;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.rp-do.again{background:#fff;border-color:#D0D5DD;color:#475467}
+.rp-row:has(.rp-do){min-height:50px}
 .rp-t.ok{background:#DDF5E7;color:#067647}
 .rp-hr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.rp-hr .rp-h,.rp-hr .rp-cnt{box-sizing:border-box;height:32px;min-height:0;margin:0;padding-top:0;padding-bottom:0;line-height:1}
 .rp-cnt{position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px 8px 5px 12px;border:0;border-radius:9999px;background:#FEE4E2;color:#B42318;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
