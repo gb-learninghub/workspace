@@ -304,7 +304,7 @@ table.tb td{background:#faf8f4}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 #pw .sentr .gw{flex:0 0 auto;width:200px;max-width:100%;vertical-align:middle}#pw .sentr .gw input.gap{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0}
 </style>
-<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=5"></script>
+<script src="../../class-hl.js?v=10"></script><script src="../../inclass-here.js?v=6"></script>
 <style>
 /* bảng có câu dài trong ô: chữ tự xuống dòng, không đè sang cột bên; hàng nối tiếp cùng một loại thì bỏ gạch ở cột đầu */
 #pw table.tb td .qi{flex-wrap:wrap!important;row-gap:2px}#pw table.tb td .qi .pre,#pw table.tb td .qi .post{flex:0 1 auto!important;max-width:100%;white-space:pre-line!important;overflow-wrap:break-word;line-height:1.5!important}
@@ -968,13 +968,13 @@ table.tb td{background:#faf8f4}
         e.setAttribute("data-c", names.length); e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
       });
     });
-    /* dạng không phải trắc nghiệm: câu trả lời hiện ngay tại câu (inclass-here.js) */
+    /* dạng không phải trắc nghiệm: số em ở góc nút, rê vào số câu thì hiện câu trả lời (inclass-here.js) */
     var its = [];
     [].forEach.call(document.querySelectorAll("#pw .qn"), function (t) {
       var n = parseInt(t.textContent, 10); if (!QMAP[n] || t.closest(".mq,.multi,.exb")) return;
       var row = t.closest(".mrow"), e = row ? null : document.querySelector('#pw input.gap[data-q="' + n + '"]'); if (!row && !e) return;
       var it = { n: n, ans: (ic.stu || []).map(function (s) { return [s.ans(QMAP[n].pi)["q" + n], s.name]; }) };
-      if (row) it.chips = row.querySelectorAll(".cb"); else it.el = e;
+      if (row) it.chips = row.querySelectorAll(".cb");
       its.push(it);
     });
     GBHere.show(document.getElementById("pw"), its, lnorm);

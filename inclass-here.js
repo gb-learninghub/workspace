@@ -53,49 +53,53 @@
   }
   /* bấm ở tab hoặc khung khác (trang In-class gộp) thì ở đây đổi theo */
   window.addEventListener("storage", function (e) { if (e.key === KEY) { st = load(); paint(); if (cb) cb(); } });
-  /* câu trả lời của các em ngay tại câu, không cần Check.
-     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút]} hoặc {n, ans, el: ô điền / ô thả}].
-     Nút chọn thì có số ở góc; ô điền và ô thả thì ghi từng câu trả lời kèm số em ngay dưới dòng đó. Rê chuột hiện tên.
-     Chữ nằm ở thuộc tính data-*, CSS vẽ ra, để không lẫn vào chữ của đề (highlight và chấm đọc chữ của đề). */
-  function mk(cls, a) { var e = el("i", cls); for (var k in a) e.setAttribute("data-" + k, a[k]); return e; }
-  function place(q, it) {
-    var x = it.el, d = function (e) { return getComputedStyle(e).display; }, f = x.closest(".frm .qi,td .qi"), r = x.closest("td") ? null : x.closest(".sentr"), box;
-    if (f && f.closest("td") && /flex/.test(d(f))) f = null;
-    function row(e) { return /grid/.test(d(e)) || (/flex/.test(d(e)) && !/column/.test(getComputedStyle(e).flexDirection)); }
-    function boxIn(par, before) { var b = el("div", "icga"); par.insertBefore(b, before); return b; }
-    /* Listening: dòng câu có đường kẻ dưới thì đặt trên đường kẻ; dòng khác thì đặt ngay dưới dòng */
-    if (r && (!/flex/.test(d(r)) || (getComputedStyle(r).flexWrap !== "nowrap" && getComputedStyle(r).borderBottomStyle !== "none"))) { box = r.querySelector(":scope>.icga") || boxIn(r, null); box.appendChild(q); return; }
-    if (!f) while (x.parentNode && x.tagName !== "TD" && (/^(inline|contents)/.test(d(x)) || row(x.parentNode))) x = x.parentNode;
-    if (f || x.tagName === "TD") { x = f || x; box = x.querySelector(":scope>.icga") || boxIn(x, null); }
-    else { box = x.nextElementSibling; if (!box || !box.classList.contains("icga")) box = boxIn(x.parentNode, x.nextSibling); }
-    var nx = [].filter.call(box.children, function (c) { return +c.getAttribute("data-q") > it.n; })[0] || null; box.insertBefore(q, nx);
-  }
-  function show(root, items, norm) {
-    if (!root) return;
+  /* câu trả lời của các em, không cần Check.
+     items: [{n, ans: [[câu trả lời, tên]...], chips: [nút], bank: [[mã, nội dung]...]}]. chips: số em ở góc nút, rê chuột hiện tên.
+     Mọi dạng: rê chuột (hoặc chạm) vào số câu thì hiện khung ghi từng câu trả lời, số em và tên; bank để ghi kèm nội dung của mã.
+     Số ở góc nút nằm trong data-*, CSS vẽ ra, để không lẫn vào chữ của đề (highlight và chấm đọc chữ của đề). */
+  var ans = {}, root = null, pop = null, at = null;
+  function show(rt, items, norm) {
+    if (!rt) return; root = rt; ans = {};
     items.forEach(function (it) {
       var by = {}, gs = []; it.ans.forEach(function (a) { var t = String(a[0] == null ? "" : a[0]).trim(), k = norm(t); if (!k) return; if (!by[k]) gs.push(by[k] = { t: t, m: [] }); by[k].m.push(a[1]); });
-      if (it.chips) { [].forEach.call(it.chips, function (b) {
+      if (it.chips) [].forEach.call(it.chips, function (b) {
         var g = by[norm(b.textContent.trim())], c = b.querySelector(".icnc"); if (!g) { if (c) c.remove(); return; }
-        if (!c) { c = mk("icnc", {}); b.appendChild(c); b.classList.add("ichas"); }
+        if (!c) { c = el("i", "icnc"); b.appendChild(c); b.classList.add("ichas"); }
         c.setAttribute("data-c", g.m.length); c.setAttribute("data-names", g.m.join("\n"));
-      }); return; }
+      });
       gs.sort(function (a, b) { return b.m.length - a.m.length; });
-      var q = root.querySelector('.icgq[data-q="' + it.n + '"]'), sg = JSON.stringify(gs);
-      if (!gs.length) { if (q) { var o = q.parentNode; q.remove(); if (!o.children.length) o.remove(); } return; }
-      if (q && q._s === sg) return;
-      if (!q) { q = mk("icgq", { q: it.n }); place(q, it); }
-      q._s = sg; q.innerHTML = ""; gs.forEach(function (g) { var a = mk("icap", { t: g.t, names: g.m.join("\n") }); a.appendChild(mk("icac", { c: g.m.length })); q.appendChild(a); });
+      gs.forEach(function (g) { (it.bank || []).forEach(function (b) { if (b[0] === g.t) g.x = b[1]; }); });
+      ans[it.n] = gs;
     });
+    if (at) { if (document.contains(at)) openPop(at); else closePop(); }
   }
+  function closePop() { at = null; if (pop) pop.style.display = "none"; }
+  function openPop(t) {
+    var n = parseInt(t.textContent, 10), gs = ans[n], r = t.getBoundingClientRect(); if (!gs || window.innerWidth <= 640) return closePop();
+    at = t; if (!pop) { pop = el("div", "icqp"); document.body.appendChild(pop); }
+    pop.innerHTML = ""; pop.appendChild(el("div", "icqh", "Câu " + n));
+    if (!gs.length) pop.appendChild(el("div", "icqm", "Chưa có em nào trả lời"));
+    gs.forEach(function (g) {
+      var w = el("div", "icqr"), a = el("div", "icqa"); a.appendChild(el("b", "", g.t)); if (g.x) a.appendChild(el("span", "", " " + g.x));
+      w.appendChild(a); w.appendChild(el("i", "icqc", String(g.m.length))); w.appendChild(el("div", "icqm", g.m.join(", "))); pop.appendChild(w);
+    });
+    pop.style.display = "block"; var h = pop.offsetHeight, y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    pop.style.top = y + "px"; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
+  }
+  function numOf(e) { var t = e.target && e.target.closest ? e.target.closest(".qn,.rn") : null; return t && root && root.contains(t) ? t : null; }
+  document.addEventListener("pointerover", function (e) { var t = numOf(e); if (t && t !== at) openPop(t); });
+  document.addEventListener("pointerout", function (e) { if (e.pointerType !== "touch" && at && numOf(e) === at && !at.contains(e.relatedTarget)) closePop(); });
+  document.addEventListener("pointerdown", function (e) { if (at && numOf(e) !== at) closePop(); });
+  document.addEventListener("scroll", function (e) { if (at && e.target.contains(at)) closePop(); }, true);
   var st = document.createElement("style");
   st.textContent = ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
     ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .ghg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}" +
     ".gbhere .ghr{min-height:44px;padding:6px 10px;border-radius:22px;background:#111;color:#fff;font-size:14px;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{background:#f1f2f4;color:#737881;font-weight:400}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
-    ".icga{display:flex;flex-wrap:wrap;gap:6px 14px;flex:none;width:100%;grid-column:1/-1;margin:2px 0 8px;line-height:1.3;text-align:left}td>.icga{width:auto}.icgq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-style:normal}.icgq:before{content:attr(data-q);font:700 13px/1 Aptos,-apple-system,sans-serif;color:#666}" +
-    ".icap{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 10px;border-radius:12px;background:#f1f2f4;color:#111;font:600 14px/1.3 Aptos,-apple-system,sans-serif;overflow-wrap:anywhere;white-space:normal}.icap:before{content:attr(data-t)}.icac{flex:none;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icac:before{content:attr(data-c)}" +
-    ".icnc:hover:after,.icap:hover:after{content:attr(data-names);position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font:600 14px/1.4 Aptos,-apple-system,sans-serif;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}" +
-    "@media(max-width:640px){.icnc,.icga{display:none!important}}";
+    ".icqp{position:fixed;z-index:9999;display:none;box-sizing:border-box;min-width:200px;max-width:360px;padding:10px 14px 12px;border-radius:14px;background:#fff;border:1px solid #dcdfe4;box-shadow:0 8px 28px rgba(0,0,0,.16);color:#111;font:400 15px/1.35 Aptos,-apple-system,sans-serif;text-align:left;pointer-events:none}" +
+    ".icqh{font-size:13px;font-weight:700;color:#666}.icqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start;margin-top:8px}.icqa{overflow-wrap:anywhere}.icqc{padding:4px 7px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icqm{grid-column:1/-1;font-size:14px;color:#555}.icqh+.icqm{margin-top:4px}" +
+    ".icnc:hover:after{content:attr(data-names);position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font:600 14px/1.4 Aptos,-apple-system,sans-serif;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}" +
+    "@media(max-width:640px){.icnc{display:none!important}}";
   document.head.appendChild(st);
   window.GBHere = { on: on, list: list, show: show, start: start };
 })();
