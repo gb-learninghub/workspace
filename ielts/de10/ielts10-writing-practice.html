@@ -121,6 +121,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
+<script src="../../save-submit.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="task"></div><div id="split" title="Drag to resize"></div><div id="work"></div></div></div>
@@ -226,7 +227,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     return "Could not reach the server. Check your internet connection and try again.";
   }
   function draftBody() { var o = {}; D.tasks.forEach(function (t) { if (!state.sub[t.id] && state.text[t.id]) o["t" + t.id] = state.text[t.id]; if (state.notes[t.id]) o["n" + t.id] = state.notes[t.id]; if (state.words && state.words[t.id] && state.words[t.id].length) o["w" + t.id] = state.words[t.id]; }); return o; }
-  function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (!state.code || state.loading) return;
     var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
@@ -237,7 +238,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     clearTimeout(state.timer);
     var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
-      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function () { setSave("Not saved"); });
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });

@@ -340,6 +340,7 @@ table.tb td{background:#faf8f4}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
+<script src="../../save-submit.js?v=1"></script>
 </head>
 <body>
 <div id="app">
@@ -644,7 +645,7 @@ table.tb td{background:#faf8f4}
     if (curTab) seq.scrollLeft = Math.max(0, curTab.parentNode.offsetLeft - 48);
   }
   function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
-  function setSave(t) { state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
 
   /* ---------- progress, save ---------- */
   function scheduleSave() {
@@ -657,7 +658,7 @@ table.tb td{background:#faf8f4}
     clearTimeout(state.timer);
     var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
-      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function () { setSave("Not saved"); });
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });
@@ -798,7 +799,6 @@ table.tb td{background:#faf8f4}
   function footerRight(fr) {
     if (state.done) fr.appendChild(h("span", { cls: "pgi", text: "Submitted" }));
     else {
-      fr.appendChild(ibtn("save", "Save progress", function () { saveNow(false); }));
       fr.appendChild(h("button", { cls: "pill", text: "Submit test", onclick: function () { submitAll(false); } }));
     }
   }
@@ -829,7 +829,7 @@ table.tb td{background:#faf8f4}
     items.push(li(T("Hết audio, bạn có 10 phút để kiểm tra đáp án. Hết giờ bài tự nộp.")));
     items.push(li(T("Bài làm được lưu tự động.")));
     items.push(li(T("Khung Student's notes nằm cố định bên phải màn hình, mỗi câu một hàng để bạn ghi nhanh từ khóa. Mock Test không có tra từ."))); items[items.length - 1].classList.add("nomob");
-    items.push(li(T("Làm xong, bấm nút Submit test ở phía dưới để nộp. Nộp xong không sửa được.")));
+    items.push(li(T("Làm xong, bấm nút Submit test để nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
     var ins = h("ul", { cls: "intro" }, li(T("Làm cả 40 câu.")), li(T("Bài nghe gồm 4 part, mỗi part 10 câu. Audio dài khoảng " + Math.round(AUD / 60) + " phút.")), li(T("Nên ghi nhanh đáp án khi nghe, đừng dừng lại ở một câu quá lâu.")));

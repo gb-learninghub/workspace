@@ -157,6 +157,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
+<script src="../../save-submit.js?v=1"></script>
 </head>
 <body>
 <div id="app">
@@ -450,7 +451,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       li(T("Ghi từ khóa khi nghe vào khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(".")),
       li(T("Số câu "), I(h("span", { cls: "t on sm", text: "1" })), T(" chuyển sang màu vàng khi bạn đã trả lời. Màu đen "), I(h("span", { cls: "t fq sm", text: "2" })), T(" là câu bạn đang làm.")),
       li(T("Bài làm được lưu tự động "), I(ibtn("save", "", null, ""))),
-      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" ở phía dưới để nộp. Chỉ lần nộp đầu tiên của mỗi part được tính điểm. Sau khi nộp, bạn vẫn sửa được các câu sai rồi bấm Check changes; điểm lần đầu không đổi.")));
+      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" để nộp. Chỉ lần nộp đầu tiên của mỗi part được tính điểm. Sau khi nộp, bạn vẫn sửa được các câu sai rồi bấm Check changes; điểm lần đầu không đổi.")));
     modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
   }
   function paintHeader() {
@@ -479,12 +480,11 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       ft.appendChild(ibtn("book", state.review ? "Back to questions" : "Show script and answers", function () { state.review = !state.review; state.pg = 0; paintAll(); }, state.review ? "on" : ""));
       if (hasWrong(pi)) ft.appendChild(h("button", { cls: "pill", text: "Check changes", onclick: function () { recheck(pi); } }));
     } else {
-      ft.appendChild(ibtn("save", "Save progress", function () { saveNow(false); }));
       ft.appendChild(h("button", { cls: "pill", onclick: submit }, h("span", { text: "Submit" }), h("span", { cls: "hide-m", text: " Part " + D.parts[pi].id })));
     }
   }
   function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
-  function setSave(t) { state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
 
   /* ---------- audio ---------- */
   var au = { a: null, rg: null, speeds: [1, 0.75, 1.25], si: 0 };
@@ -539,7 +539,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     clearTimeout(state.timer);
     var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
-      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function () { setSave("Not saved"); });
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });

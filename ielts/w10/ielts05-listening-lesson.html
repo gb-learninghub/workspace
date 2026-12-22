@@ -130,7 +130,8 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
  input.gap{height:40px;font-size:16px}.frm{gap:4px 10px}.frm .lb{font-size:15px}.gp{height:32px}.gi{font-size:15px}.opt{min-height:36px;padding:3px 12px 3px 6px;font-size:15px}.opt b{width:26px;height:26px;font-size:13px}.stem{font-size:15px}.opts{gap:4px}.mq{gap:4px}.qn{min-width:26px;height:26px;font-size:13px}.cb{width:38px;height:38px;font-size:14px}.ch{gap:4px}.mrow{gap:4px 8px}.lst{font-size:14px;padding:6px 10px}#tl{padding:4px 10px}#pg{padding:8px 10px;gap:8px}.gn{font-size:13px}.gi{font-size:14px}
 }
 @media (max-width:420px){.spd{min-width:48px;padding:0 8px}}
-.ib.ck{background:transparent}.ckg{display:inline-flex;gap:4px;flex:none}.ib.ck:disabled{opacity:.3}</style></head>
+.ib.ck{background:transparent}.ckg{display:inline-flex;gap:4px;flex:none}.ib.ck:disabled{opacity:.3}</style><script src="../../save-submit.js?v=1"></script>
+</head>
 <body>
 <div id="app">
  <div id="hd"></div>
@@ -382,7 +383,7 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     ft.appendChild(ibtn("reset", "Clear this part", function () { clearPart(pi); }));
   }
   function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
-  function setSave(t) { state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
 
   /* ---------- audio ---------- */
   var au = { a: null, rg: null, speeds: [1, 0.75, 1.25], si: 0 };
@@ -437,7 +438,7 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     clearTimeout(state.timer);
     var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
-      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function () { setSave("Not saved"); });
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });

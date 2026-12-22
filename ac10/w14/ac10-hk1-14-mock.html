@@ -217,6 +217,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}#passage,#qs{padding-right:16px!important}}
 </style>
+<script src="../../save-submit.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -447,7 +448,6 @@ body.np-open #tiles .tg{padding:3px 2px}
       var bar = h("div", { cls: "sbar" });
       if (isSubmitted()) bar.appendChild(h("span", { cls: "sdone", text: "Test submitted" + (state.res ? "  " + state.res.score + "/" + state.res.total : "") }));
       else {
-        bar.appendChild(h("button", { cls: "pill ghost", text: "Save progress", title: "Save progress", "aria-label": "Save progress", onclick: function () { saveNow(false).then(function () { setSave("Saved"); }); } }));
         bar.appendChild(h("button", { cls: "pill", text: "Submit test", onclick: submit }));
       }
       if (state.sbarEl && state.sbarEl.parentNode) state.sbarEl.parentNode.removeChild(state.sbarEl); state.sbarEl = bar; var ft0 = $("#tiles"); if (ft0) ft0.appendChild(bar);
@@ -595,7 +595,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   function sig() { return JSON.stringify(draftBody()) + "|" + Math.floor((state.used || 0) / 15) + (state.started ? "s" : ""); }
   function fullBody() { var b = draftBody(); if (MOCK) { b.t = Math.floor(state.used || 0); b.s = state.started ? 1 : 0; if (window.GBTrack) b.trk = GBTrack.get(); } return b; }
   function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qn: state.qn || {} }; }
-  function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (TEACH || !state.code || state.loading) return;
     var cur = sig(); if (cur === state.saved) return;
@@ -607,7 +607,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     var body = fullBody(), cur = sig(); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
       .then(function () { state.saved = cur; setSave("Saved"); })
-      .catch(function () { setSave("Not saved"); });
+      .catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });
@@ -1029,7 +1029,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     items.push(li(T("Bài thi thử gồm 9 phần, 40 câu, thời gian 45 phút. Chuyển qua lại giữa các phần tự do.")));
     items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
     items.push(li(T("Bài làm được lưu tự động.")));
-    items.push(li(T("Làm xong, bấm nút Submit test ở cuối khung câu hỏi để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
+    items.push(li(T("Làm xong, bấm nút Submit để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
     var ins = h("ul", { cls: "intro" }, li(T("Làm cả 40 câu.")), li(T("Đề gồm 9 phần: Câu 1–4 (phát âm, trọng âm), 5–9 (ngữ pháp, từ vựng), 10–15 (điền từ vào quảng cáo, thông báo), 16–17 (sắp xếp), 18–28 (điền từ vào đoạn văn), 29–40 (đọc hiểu).")), li(T("Tổng thời gian làm bài là 45 phút. Không tra từ vựng. Khung Student's note bên phải có một ô cho mỗi câu.")));

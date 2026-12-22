@@ -242,6 +242,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
+<script src="../../save-submit.js?v=1"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -514,7 +515,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
         bar.appendChild(h("span", { cls: "sdone", text: "Passage " + P.id + " submitted" + (f1 ? ". Result " + f1.score + "/" + f1.total : "") }));
       }
       else {
-        bar.appendChild(h("button", { cls: "pill ghost", text: "Save progress", onclick: function () { saveNow(false).then(function () { setSave("Saved"); }); } }));
         bar.appendChild(h("button", { cls: "pill", text: "Submit Passage " + P.id, onclick: submit }));
       }
       box.appendChild(bar);
@@ -633,7 +633,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       li(T("Bấm nút "), I(ibtn("note", "", null, "")), T(" để mở khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(": các bước làm bài đã điền sẵn, bạn có thể ghi chú và tra từ ngay trong đó.")),
       li(T("Số câu "), I(h("span", { cls: "tile on sm", text: "1" })), T(" chuyển màu khi bạn đã trả lời. Bấm vào số để nhảy tới câu đó.")),
       li(T("Bài làm được lưu tự động.")),
-      li(T("Làm xong mỗi passage, bấm nút Submit Passage ở cuối khung câu hỏi để nộp. Bài Practice không tính điểm. Sau khi nộp, đáp án đúng tô xanh, đáp án sai tô đỏ. Chọn lại đáp án ở câu sai là bài tự kiểm tra lại câu đó (ô điền chữ thì bấm Enter hoặc chạm ra ngoài).")));
+      li(T("Làm xong mỗi passage, bấm nút Submit Passage để nộp. Bài Practice không tính điểm. Sau khi nộp, đáp án đúng tô xanh, đáp án sai tô đỏ. Chọn lại đáp án ở câu sai là bài tự kiểm tra lại câu đó (ô điền chữ thì bấm Enter hoặc chạm ra ngoài).")));
     var mo = modal("", ul, [{ t: "Bắt đầu làm bài" }]); var h3 = mo.querySelector("h3"); if (h3) h3.remove();
   }
   function pr(pi) { return D.passages[pi].range; }
@@ -652,7 +652,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     paint(); tabMarks(); setSave(""); renderNotes(); tnPoll();
   }
   function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {} }; }
-  function setSave(t) { var e = $("#sv"); if (e) e.textContent = t; }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); var e = $("#sv"); if (e) e.textContent = t; }
   function scheduleSave() {
     if (TEACH || !state.code || state.loading) return;
     var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
@@ -664,7 +664,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
     return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
       .then(function () { state.saved = cur; setSave("Saved"); })
-      .catch(function () { setSave("Not saved"); });
+      .catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
   window.addEventListener("pagehide", function () { saveNow(true); });
