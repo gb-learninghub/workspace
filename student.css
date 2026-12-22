@@ -1353,7 +1353,7 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-row{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;text-decoration:none;color:#1B1D22;font-family:inherit;font-size:15px}
 .rp-row:last-child{border-bottom:0}button.rp-row{cursor:pointer}
 .rp-n{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rp-n em{font-style:normal;font-size:13px;padding:3px 10px;border-radius:9999px;background:#E8B53A}
+.rp-n em{font-style:normal;color:#B54708}
 .rp-day{display:grid;grid-template-columns:84px 1fr;align-items:center}.rp-day b{font-weight:700}.rp-day em{justify-self:start;font-weight:700}.rp-day i{font-style:normal;font-size:14px;font-weight:500;color:#667085;font-variant-numeric:tabular-nums}
 .rp-tuirow{flex-wrap:wrap}.rp-tuirow small{flex-basis:100%;margin-top:6px;font-size:14px;font-weight:500;color:#667085}.rp-tuirow small b{color:#B42318}
 .rp-time{font-size:14px;color:#475467;font-variant-numeric:tabular-nums;white-space:nowrap}
