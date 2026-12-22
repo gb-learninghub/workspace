@@ -1371,9 +1371,3 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .rp-cnt svg{width:16px;height:16px;transition:transform .15s}.rp-cnt[aria-expanded="true"] svg{transform:rotate(180deg)}
 #rp-todo{margin-top:12px}#rp-todo[hidden]{display:none}.rp-h.c-oth{box-sizing:border-box;height:32px;padding-top:0;padding-bottom:0;background:#FEE4E2;color:#B42318}
 .rp-none{margin:0;padding:6px 0;font-size:13px;color:#667085}
-/* Nút Bài tập (số bài chưa làm) ở thanh trên cùng, chỉ điện thoại */
-body.student-dashboard-view .student-welcome h1:has(.todo-btn){height:auto;overflow:visible}
-.todo-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border:0;border-radius:9999px;background:#EDE7FB;color:#6D3FC0;font-family:inherit;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
-.todo-btn:after{content:"";position:absolute;inset:-6px 0}
-.todo-btn b{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:22px;height:22px;padding:0 6px;border-radius:9999px;background:#B42318;color:#fff;font-size:12px;font-weight:700}
-.todo-btn:focus-visible{outline:2px solid #1B1D22;outline-offset:2px}

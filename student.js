@@ -444,7 +444,7 @@
         history: histHtml
       };
       const view = views[S.view] ? S.view : 'overview';
-      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">' + todoBtn() + '</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', calendar:'Lịch học', tuition:'Học phí', history:'Lịch sử học tập' }[view] || 'Tổng quan';
+      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">Tổng quan</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', calendar:'Lịch học', tuition:'Học phí', history:'Lịch sử học tập' }[view] || 'Tổng quan';
       const navItem = (key, label, icon) => `<button type="button" class="${view === key ? 'active' : ''}" data-student-view="${key}" ${view === key ? 'aria-current="page"' : ''}>${icon ? `<i data-lucide="${icon}"></i>` : ''}<span>${label}</span></button>`;
       const isOverview = view === 'overview';
       const railHtml = `${profileHtml}${weekSchedHtml}${heroHtml}${tuitionHtml}${infoHtml}`;
@@ -603,7 +603,6 @@
         return `<div class="rp-row rp-srow${off ? ' off' : ''}"><span class="rp-n rp-day">${x.date === today ? '<em>Hôm nay</em>' : `<b>${DAY[dOf(x.date).getDay()]}</b>`}<i>${x.date.slice(8)}/${x.date.slice(5, 7)}</i></span><span class="rp-time"><span>${esc(x.start)}</span><span>–</span><span>${esc(x.end)}</span></span>${tag}</div>`; }).join('');
     }
     let todoPopShown = false;
-    function todoBtn() { return S.todoN ? `<button type="button" class="todo-btn" data-todo-open aria-label="Bài tập, ${S.todoN} bài chưa làm">Bài tập<b>${S.todoN > 99 ? '99+' : S.todoN}</b></button>` : 'Tổng quan'; }
     function revPopup(d) {
       try {
         if (todoPopShown || document.getElementById('rev-pop') || !d.class) return;
@@ -635,25 +634,20 @@
         const shown = new Set(week.map(pathKey)), others = list.filter(a => !shown.has(pathKey(a))); /* bài đã hiện ở tuần này thì không lặp lại */
         const dc = others.filter(isDC), bt = others.filter(a => !isDC(a));
         const sec = (t, arr) => arr.length ? (t ? `<div class="rp-h2">${t}</div>` : '') + arr.map(row).join('') : '';
-        const openPop = todoOnly => { /* todoOnly: mở từ nút nhỏ trên điện thoại, chỉ có danh sách bài chưa làm */
+        const openPop = () => {
         if (document.getElementById('rev-pop')) return;
         const ov = document.createElement('div'); ov.id = 'rev-pop';
         const hiName = String(d.student_name || '').toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, sp, ch) => sp + ch.toLocaleUpperCase('vi'));
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
-        const weekTodo = list.filter(a => shown.has(pathKey(a)));
-        const todoHtml = !todoOnly ? '' : (weekTodo.length ? `<section>${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${weekTodo.map(row).join('')}</section>` : '') + (others.length ? `<section>${head('list-todo', weekTodo.length ? 'Bài khác' : 'Bài tập', 'c-oth')}${others.map(row).join('')}</section>` : '');
-        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="${todoOnly ? 'clipboard-list' : 'bell'}"></i><span>${todoOnly ? list.length + ' bài chưa làm' : `Hello, ${esc(hiName)}!`}</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
-          <div class="rp-body">${todoOnly ? todoHtml : `<section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
+        ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
+          <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
           <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(row).join('') : '<p class="rp-none">Tuần này chưa có bài được giao.</p>'}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
-          <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section>`}</div></div>`;
+          <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); };
         ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
         document.body.appendChild(ov); icons(); ov.querySelector('.rp-box').focus({ preventScroll: true });
         };
-        /* Điện thoại: nút "Bài tập N" ở thanh trên cùng trang Tổng quan (thay chữ Tổng quan), bấm mở danh sách bài chưa làm */
-        S.todoN = list.length; S.openTodo = () => openPop(true);
-        const tm = document.querySelector('.student-welcome h1 .t-mob'); if (tm) tm.innerHTML = todoBtn();
         openPop();
       } catch (_) {}
     }
@@ -677,7 +671,7 @@
       if (!(parts[0] || '').trim()) parts[0] = (new URLSearchParams(location.search).get('s') || '').trim();
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
-      if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.todoN = 0; S.openTodo = null; todoPopShown = false; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
+      if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
       const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
@@ -735,7 +729,6 @@
 
     function bind() {
       $('app').addEventListener('click', e => {
-        if (e.target.closest('[data-todo-open]')) { if (S.openTodo) S.openTodo(); return; }
         if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const nav = e.target.closest('[data-student-view]');
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
