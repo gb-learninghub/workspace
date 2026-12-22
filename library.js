@@ -276,7 +276,7 @@
     $('dlg-assign').hidden = false;
   }
   /* Học sinh trong bài giao: chọn lớp thì hiện danh sách học sinh của lớp, chọn sẵn; bỏ chọn = loại em đó khỏi bài (bảng assignment_excluded).
-     Lớp đang giao cũng hiện sẵn. Chỉ áp cho bài có assignment_id (In-class không loại từng em được). */
+     Đã bấm lớp thì chỉ hiện các lớp đang bấm; chưa bấm lớp nào thì hiện lớp đang giao, để sửa học sinh mà không phải giao lại. Chỉ áp cho bài có assignment_id (In-class không loại từng em được). */
   let stus = [], excl = new Set(), have = new Set(), ticks = new Map();
   const asgIds = () => asgGroup.items.filter(x => x.assignment_id).map(x => x.assignment_id);
   async function loadStus() {
@@ -294,7 +294,8 @@
     excl = new Set((ex.data || []).map(x => x.student_id));
     renderStus();
   }
-  const shownClasses = () => { const ids = new Set(have); document.querySelectorAll('#as-classes input:checked').forEach(i => ids.add(Number(i.value))); return classes.filter(x => ids.has(x.id)); };
+  const pickedClasses = () => new Set([...document.querySelectorAll('#as-classes input:checked')].map(i => Number(i.value)));
+  const shownClasses = () => { const on = pickedClasses(), ids = on.size ? on : have; return classes.filter(x => ids.has(x.id)); };
   function renderStus() {
     document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
     const cl = shownClasses().filter(x => stus.some(s => s.class_id === x.id)), box = $('as-stu-list');
@@ -304,8 +305,9 @@
   /* học sinh đổi trạng thái so với lúc mở: loại thêm (bỏ chọn) hoặc cho vào lại (chọn lại) */
   function stuChanges() {
     document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
-    const out = { add: [], del: [] };
-    ticks.forEach((on, id) => { const was = excl.has(id); if (!on && !was) out.add.push(id); else if (on && was) out.del.push(id); });
+    const out = { add: [], del: [] }, picked = pickedClasses(), cls = new Map(stus.map(s => [s.id, s.class_id]));
+    ticks.forEach((on, id) => { const k = cls.get(id); if (!picked.has(k) && !have.has(k)) return; /* lớp đã bỏ chọn, chưa giao: không lưu */
+      const was = excl.has(id); if (!on && !was) out.add.push(id); else if (on && was) out.del.push(id); });
     return out;
   }
   async function saveStus(aids, ch) {
@@ -413,6 +415,8 @@
     $('as-form').addEventListener('submit', saveAssign);
     $('as-classes').addEventListener('change', renderStus);
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.dlg').hidden = true; }));
+    /* bấm ra ngoài hộp Giao bài, Đã giao là đóng (như Huỷ); phải nhấn xuống từ ngoài, để kéo chuột từ trong ra không đóng nhầm */
+    ['dlg-assign', 'dlg-seen'].forEach(id => { const d = $(id); let down = false; d.addEventListener('pointerdown', e => { down = e.target === d; }); d.addEventListener('click', e => { if (down && e.target === d && !busy) d.hidden = true; }); });
     addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
     $('btn-logout').addEventListener('click', () => LMS.signOut());
   }
