@@ -253,7 +253,7 @@
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
     $('as-items').innerHTML = g.items.map(x => `<label class="kho-row"><input type="checkbox" checked value="${x.id}"><span><b>${esc(x.part)}</b> ${esc(nameOf(x))}</span></label>`).join('');
-    $('as-classes').innerHTML = classes.map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
+    $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => `<label class="kho-chip"><input type="checkbox" value="${x.id}" data-code="${esc(x.class_code)}"><span>${esc(x.class_code)}</span></label>`).join('');
     const m0 = monOf(new Date());
     $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
     renderAsgDays(); $('as-due').value = '';
