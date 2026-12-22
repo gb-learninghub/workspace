@@ -1028,7 +1028,9 @@ body.student-dashboard-view .student-overview-highlight .week-calendar-head .ove
   .student-overview-view .g-hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:6px 12px!important;height:auto!important;min-height:0!important;padding:14px 16px!important}
   .student-overview-view .g-hero .hero-lab{grid-column:1/-1!important;grid-row:1!important}
   .student-overview-view .g-hero .hero-next-time{grid-column:1!important;grid-row:2!important;min-width:0}
-  .student-overview-view .g-hero .hero-next-time .text-sm{margin-top:4px!important}
+  .student-overview-view .g-hero .hero-next-time{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px} /* giờ ngang hàng thứ ngày; hẹp quá mới xuống dòng */
+  .student-overview-view .g-hero .hero-next-time>*{white-space:nowrap}
+  .student-overview-view .g-hero .hero-next-time .text-sm{margin-top:0!important;font-size:1rem}
   .student-overview-view .g-hero .hero-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin:0!important}
   .student-overview-view .g-hero .hero-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;padding:0!important;border-radius:999px!important}
 }
