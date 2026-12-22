@@ -14,6 +14,8 @@
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
   const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success' : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'TN THPT' : code === 'DGNL' ? 'V-ACT' : P(code).name;
+  /* AC12 gộp một danh sách: Đề NN gồm TN THPT và V-ACT cùng số (xếp trên), rồi tới Unit và Review; dữ liệu vẫn giữ mã TN, DGNL, GS12 riêng */
+  const AC12 = ['TN', 'DGNL', 'GS12'], viewOf = code => AC12.includes(code) ? 'GS12' : code;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };
   const partsOf = code => P(code).parts || [];
   const GROUP_WORD = code => WORD[P(code).kind] || 'Nhóm';
@@ -73,6 +75,18 @@
     Object.values(byLabel).forEach(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); g.order = def[g.label] != null ? def[g.label] : m ? +m[1] * 10 : 100000 + g.order; });
     return Object.values(byLabel).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
+  /* Các nhóm hiện trên trang; mỗi nhóm có subs [{ p, g }] là từng chương trình góp vào nhóm */
+  function viewGroups(code, G) {
+    const of = p => skeleton(p, G[p]).map(g => ({ label: g.label, order: g.order, items: g.items, subs: [{ p, g }] }));
+    if (code !== 'GS12') return of(code);
+    const de = [];
+    ['TN', 'DGNL'].filter(p => G[p] || PROGRAMS.some(x => x.code === p)).flatMap(of).forEach(g => {
+      const h = de.find(x => x.label === g.label);
+      if (h) { h.items = h.items.concat(g.items); h.subs = h.subs.concat(g.subs); } else de.push(g);
+    });
+    return de.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true })).concat(of('GS12'));
+  }
+  const groupOf = key => { const i = key.indexOf('|'); return viewGroups(key.slice(0, i), groupKho(items)).find(g => g.label === key.slice(i + 1) && g.items.length); };
   /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): tên hàng là tên chương trình kèm số đề, ví dụ "TN THPT 11" */
   const progNo = (p, label) => { const m = /^Đề 0*(\d+)$/.exec(label || ''); return P(p).name + (m ? ' ' + pad(m[1]) : ''); };
   function slotsOf(p, g) {
@@ -96,41 +110,42 @@
     const extra = Object.keys(G).filter(k => !PROGRAMS.some(p => p.code === k)).map(P);
     const all = PROGRAMS.concat(extra);
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
+    prog = viewOf(prog);
     const cnt = p => (G[p] || []).reduce((n, g) => n + g.items.length, 0);
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
     $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + cnt(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
-    const sib = fams.find(y => y.f === fam).codes;
+    const sib = prog === 'GS12' ? [prog] : fams.find(y => y.f === fam).codes; /* AC12 không chia thẻ */
     $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cnt(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
-    const gs = skeleton(prog, G[prog]), word = GROUP_WORD(prog);
-    const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
+    const gs = viewGroups(prog, G), addP = prog === 'GS12' ? 'TN' : prog, word = GROUP_WORD(addP);
+    const nums = gs.filter(g => g.subs[0].p === addP).map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
       const btn = (z, t, o) => z ? `<button type="button" class="icon-btn" data-edit="${z.id}" aria-label="Sửa ${t} trong kho" title="Sửa ${t} trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
-        : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
+        : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i];
         return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${nameOf(x || y) === r.part ? '' : esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
           ${btn(y, 'Practice', Q)}
           ${btn(x, 'Mock', M)}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
-    const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', ''] : [g.label, g.order, r.part, r.order]));
+    const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
     const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name">${linkOf(x) ? `<a class="kho-link" href="${esc(linkOf(x))}" target="_blank" rel="noopener">${esc(nameOf(x))}</a>` : esc(nameOf(x))}</span>
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}
           <button type="button" class="icon-btn" data-edit="${x.id}" aria-label="Sửa trong kho" title="Sửa trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button></li>`).join('')
       : `<li class="is-empty"><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
     $('kho-list').innerHTML = gs.map(g => {
-      const key = prog + '|' + g.label, on = open.has(key), slots = slotsOf(prog, g), filled = slots.filter(r => r.list.length).length;
+      const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length;
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span></button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
         ${on ? `<ul class="kho-items">${slots.map(r => row(g, r)).join('')}
-          <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '']))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
+          <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
-    }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '']))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
+    }).join('') + (P(addP).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', addP]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
     lucide.createIcons(); fitList();
   }
 
@@ -157,7 +172,7 @@
     const f = $('ad-form'), x = id ? items.find(y => y.id === id) : null;
     f.reset(); $('ad-err').textContent = ''; f.dataset.id = x ? x.id : ''; f.dataset.asg = x && x.assignment_id ? x.assignment_id : '';
     $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x;
-    $('ad-prog').value = x ? x.program : (prog || 'IE');
+    $('ad-prog').value = x ? x.program : ((pre && pre[4]) || prog || 'IE');
     setSrc(x && x.url ? 'url' : 'asg');
     if (x) {
       $('ad-code').value = x.asg ? x.asg.assignment_code : ''; $('ad-url').value = x.url || ''; $('ad-utitle').value = x.title || '';
@@ -194,7 +209,7 @@
     }
     busy = true; err.textContent = '';
     try { const r = await addToKho(row, id); if (r.error) { err.textContent = LMS.friendlyError(r.error); return; } } finally { busy = false; }
-    prog = row.program; open.add(row.program + '|' + row.group_label);
+    prog = row.program; open.add(viewOf(row.program) + '|' + row.group_label);
     $('dlg-add').hidden = true; await load(); LMS.toast(id ? 'Đã sửa trong kho.' : 'Đã thêm vào kho.');
   }
   async function delAdd() {
@@ -216,6 +231,8 @@
     $('pg-name').value = x ? x.name : ''; $('pg-kind').value = x ? x.kind : 'unit'; $('pg-count').value = x ? x.count : 10;
     $('pg-parts').value = x ? (x.parts || []).join('\n') : ''; $('pg-rev').checked = x ? !!x.reviews : false;
     const used = x && items.some(i => i.program === x.code); $('pg-del').hidden = !x || used;
+    const sib = x && AC12.includes(x.code) ? AC12.filter(k => PROGRAMS.some(p => p.code === k)) : []; $('pg-sib-wrap').hidden = sib.length < 2;
+    $('pg-sib').innerHTML = sib.map(k => `<option value="${esc(k)}"${k === x.code ? ' selected' : ''}>${esc(tabOf(k))}</option>`).join('');
     syncProgForm(); $('dlg-prog').hidden = false; (x ? $('pg-name') : $('pg-code')).focus();
   }
   async function saveProgList(list) {
@@ -250,13 +267,13 @@
   const pickBtn = (val, text, on, attr) => `<label class="as-pick"><input type="checkbox" value="${esc(val)}"${on ? ' checked' : ''}${attr || ''}><span>${esc(text)}</span></label>`;
   /* Bài sẽ giao: mỗi kỹ năng hoặc mỗi bài một hàng, nút Mock và Practice thẳng cột.
      Phần "Kỹ năng · Mock" lấy tên kỹ năng, phần chỉ "Mock" lấy tên chương trình, còn lại (Đề cương, Đề ôn tập) lấy tên bài và loại ở cuối tên; không rõ loại thì một nút "Giao" */
-  function rowOf(p, x) {
-    const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || progNo(p, x.group_label), m[2]];
+  function rowOf(x) {
+    const part = x.part || '', m = /^(?:(.*) · )?(Mock|Practice)$/.exec(part); if (m) return [m[1] || progNo(x.program, x.group_label), m[2]];
     const t = /(Mock|Practice)(?: test)?\s*$/i.exec((x.asg && x.asg.assignment_name) || ''); return t ? [nameOf(x), /^m/i.test(t[1]) ? 'Mock' : 'Practice'] : null;
   }
-  function skillRows(p, list) {
+  function skillRows(list) {
     const by = new Map(), rest = [];
-    list.forEach(x => { const m = rowOf(p, x); if (!m) return rest.push(x); if (!by.has(m[0])) by.set(m[0], { Mock: [], Practice: [] }); by.get(m[0])[m[1]].push(x); });
+    list.forEach(x => { const m = rowOf(x); if (!m) return rest.push(x); if (!by.has(m[0])) by.set(m[0], { Mock: [], Practice: [] }); by.get(m[0])[m[1]].push(x); });
     const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => pickBtn(x.id, t, true, ` aria-label="${esc(k + ' ' + t)}" title="${esc(nameOf(x))}"`)).join('')}</span>`;
     return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('')
       + rest.map(x => `<div class="as-skill"><span class="as-sname">${esc(x.part)} <small>${esc(nameOf(x))}</small></span><span class="as-cell as-one">${pickBtn(x.id, 'Giao', true, ` aria-label="${esc(x.part + ' ' + nameOf(x))}"`)}</span></div>`).join('');
@@ -266,10 +283,10 @@
     $('as-days').innerHTML = k ? weekDays(k).map(d => pickBtn(ymd(d), DAY[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1))).join('') : '';
   }
   function openAssign(key) {
-    const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
+    const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
-    $('as-items').innerHTML = skillRows(p, g.items);
+    $('as-items').innerHTML = skillRows(g.items);
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
     const m0 = monOf(new Date());
     $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
@@ -322,7 +339,7 @@
   }
   /* Xem danh sách học sinh đang được giao (chỉ xem): theo lớp, em bị loại thì không hiện */
   async function openSeen(key) {
-    const i = key.indexOf('|'), p = key.slice(0, i), label = key.slice(i + 1), g = (groupKho(items)[p] || []).find(x => x.label === label); if (!g) return;
+    const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
     $('sn-title').textContent = 'Đã giao ' + P(p).name + ' · ' + g.label; box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
     const [ac, ex, st] = await Promise.all([
@@ -398,6 +415,7 @@
     $('kho-prog-name').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
+    $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
       const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]');
