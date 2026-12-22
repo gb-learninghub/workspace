@@ -23,20 +23,14 @@
     if (!box) return;
     box.querySelector(".ghn").textContent = "Trong buổi học " + rows.filter(isOn).length + "/" + rows.length + " em";
     [].forEach.call(box.querySelectorAll(".ghr"), function (b) { b.setAttribute("aria-pressed", isOn(b._r) ? "true" : "false"); });
-    [].forEach.call(box.querySelectorAll(".gha"), function (b) { b.textContent = b._r.every(isOn) ? "Bỏ cả lớp" : "Chọn cả lớp"; });
   }
-  function order(rs) { return rs.slice().sort(function (a, b) { return a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name, "vi"); }); }
+  function order(rs) { return rs.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "vi") || a.cls.localeCompare(b.cls); }); }
   /* rs: em đã làm bài, chỉ dùng khi chưa lấy được danh sách giao bài. Danh sách không đổi thì trả về đúng khung cũ. */
   function list(rs, change) {
     cb = change; rows = order(roster || rs); var s = JSON.stringify(rows.map(key)); if (box && s === sig) { paint(); return box; }
     sig = s; box = el("div", "gbhere"); box._n = rows.length; box.appendChild(el("div", "ghn"));
-    var by = {}, cs = []; rows.forEach(function (r) { if (!by[r.cls]) { by[r.cls] = []; cs.push(r.cls); } by[r.cls].push(r); });
-    cs.forEach(function (c) {
-      var g = by[c], hd = el("div", "ghc"), a = el("button", "gha"), gr = el("div", "ghg"); hd.appendChild(el("b", "", c || "Chưa có lớp"));
-      a.type = "button"; a._r = g; a.onclick = function () { var v = g.every(isOn) ? 0 : 1; g.forEach(function (r) { st.s[key(r)] = v; }); changed(); }; hd.appendChild(a); box.appendChild(hd);
-      g.forEach(function (r) { var b = el("button", "ghr", r.name); b.type = "button"; b._r = r; b.onclick = function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); }; gr.appendChild(b); });
-      box.appendChild(gr);
-    });
+    var gr = el("div", "ghg"); rows.forEach(function (r) { var b = el("button", "ghr", r.name); b.type = "button"; b._r = r; b.onclick = function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); }; gr.appendChild(b); });
+    box.appendChild(gr);
     paint(); return box;
   }
   /* lấy danh sách được giao, 60 giây một lần; gọi lại nhiều lần cũng chỉ chạy một. redraw: vẽ lại khung và số đếm */
@@ -94,8 +88,8 @@
     });
   }
   var st = document.createElement("style");
-  st.textContent = ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}.gbhere .ghc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}" +
-    ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .gha{min-height:36px;padding:6px 12px;border-radius:9999px;background:#f1f2f4;font-size:14px;font-weight:600}.gbhere .ghg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}" +
+  st.textContent = ".gbhere{font:400 16px/1.4 Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
+    ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .ghg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}" +
     ".gbhere .ghr{min-height:44px;padding:6px 8px;border-radius:10px;text-align:left;font-weight:700;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{font-weight:400;color:#9a9fa8}.gbhere .ghr:hover{background:#f1f2f4}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
     ".ichas{position:relative}.icnc{position:absolute;top:-9px;right:-7px;z-index:2;padding:3px 6px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icnc:before{content:attr(data-c)}" +
     ".icga{display:flex;flex-wrap:wrap;gap:6px 14px;flex:none;width:100%;grid-column:1/-1;margin:2px 0 8px;line-height:1.3;text-align:left}td>.icga{width:auto}.icgq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;font-style:normal}.icgq:before{content:attr(data-q);font:700 13px/1 Aptos,-apple-system,sans-serif;color:#666}" +
