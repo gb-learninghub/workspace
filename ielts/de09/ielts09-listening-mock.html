@@ -296,6 +296,9 @@ table.tb td{background:#faf8f4}
 #pw input.gap.ok{background:var(--ok)!important;border-bottom:2px solid var(--okl)!important}
 #pw input.gap.bad{background:var(--bad)!important;border-bottom:2px solid var(--badl)!important}
 </style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -784,7 +787,7 @@ table.tb td{background:#faf8f4}
     items.push(li(T("Audio và đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì dừng, mở lại sẽ nghe tiếp từ chỗ đã dừng.")));
     items.push(li(T("Hết audio, bạn có 10 phút để kiểm tra đáp án. Hết giờ bài tự nộp.")));
     items.push(li(T("Bài làm được lưu tự động.")));
-    items.push(li(T("Khung Student's notes nằm cố định bên phải màn hình, mỗi câu một hàng để bạn ghi nhanh từ khóa. Mock Test không có tra từ.")));
+    items.push(li(T("Khung Student's notes nằm cố định bên phải màn hình, mỗi câu một hàng để bạn ghi nhanh từ khóa. Mock Test không có tra từ."))); items[items.length - 1].classList.add("nomob");
     items.push(li(T("Làm xong, bấm nút Submit test ở phía dưới để nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
@@ -914,5 +917,5 @@ table.tb td{background:#faf8f4}
     }).catch(function (e) { state.busy = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm đã được lưu. Hãy thử lại.", [{ t: "OK" }]); });
   }
 })();
-</script><script src="../../student-notes.js?v=18"></script>
+</script><script src="../../student-notes.js?v=19"></script>
 </body></html>

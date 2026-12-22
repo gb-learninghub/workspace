@@ -375,8 +375,9 @@
         });
       } else {
         fcard.appendChild(h("div", { cls: "vw", text: x })); fcard.appendChild(h("div", { cls: "npm", text: "Not in the word bank yet. Choose its part of speech and write the meaning in My words, then press + to add it to your notebook." }));
-        if (S.fc && S.fc.quick) quickAdd(x);
-        if (!isOpen()) fcard.appendChild(h("button", { cls: "vb", text: "Open Student's notes", onclick: function () { hideCard(); lookupInNotes(x); } }));
+        var phone = window.innerWidth <= 700; /* điện thoại không có khung Student's notes: thêm từ ngay trong thẻ */
+        if (S.fc && (S.fc.quick || phone)) quickAdd(x);
+        if (!isOpen() && !phone) fcard.appendChild(h("button", { cls: "vb", text: "Open Student's notes", onclick: function () { hideCard(); lookupInNotes(x); } }));
       }
       place(rect);
     }

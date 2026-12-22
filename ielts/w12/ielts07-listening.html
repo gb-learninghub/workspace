@@ -157,6 +157,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 @media(min-width:701px){#pw table.tb{display:table;width:100%;table-layout:fixed}#pw table.tb thead{display:table-header-group}#pw table.tb tbody{display:table-row-group}#pw table.tb tr{display:table-row;width:auto}#pw table.tb td,#pw table.tb th{display:table-cell;padding:8px 10px}}
 #pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
 </style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -694,5 +697,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 })();
 
 </script>
-<script src="../../student-notes.js?v=18"></script>
+<script src="../../student-notes.js?v=19"></script>
 </body></html>

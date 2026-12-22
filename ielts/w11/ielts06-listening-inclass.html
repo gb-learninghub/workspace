@@ -165,6 +165,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 #app>*{min-width:0}
 .qcell{white-space:normal}
 </style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
 </head>
 <body>
 <div id="app">

@@ -253,6 +253,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 /* điện thoại: thanh trên gọn 2 hàng (tên bài + nút, rồi P1 P2 P3 + Passage/Questions) */
 @media (max-width:700px){#hd{gap:2px 6px;padding:2px 10px 6px;min-height:0}#hd:before{content:"";order:2;flex:0 0 100%;height:0}#hd .brand{display:block;flex:1 1 0;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis}#hd .gb-back{width:34px!important}#hd .brand.two{display:flex;font-size:14px}#hd .brand.two span{overflow:hidden;text-overflow:ellipsis}#hd .brand.two .bsub{font-size:12px}#hd .tools{flex:none;flex-wrap:nowrap;gap:4px}#hd .tabs{flex:none;gap:2px}#hd .tab{flex:none;min-width:42px;height:36px;padding:3px 6px 0;font-size:0}#hd .tab:before{content:attr(data-s);font-size:15px}#hd .mv{flex:1 1 0;min-width:0;gap:0;padding:0;background:var(--soft);border-radius:18px}#hd .mvb{height:36px;padding:0 6px;border-radius:18px;font-size:14px;background:none}#hd .mvb.on{background:#111}#passage .ptag,#qs .ptag{padding:8px 16px 7px;margin-bottom:14px}}
 </style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1216,7 +1219,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     items.push(li(T("Bài thi thử gồm 3 passage, 40 câu, thời gian 60 phút. Chuyển qua lại giữa các passage tự do.")));
     items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
     items.push(li(T("Bài làm được lưu tự động.")));
-    items.push(li(T("Khung Student's notes (nút "), I(ibtn("note", "", null, "")), T(" hoặc tab bên phải) cho bạn ghi chú theo từng câu. Mock Test không có tra từ.")));
+    items.push(li(T("Khung Student's notes (nút "), I(ibtn("note", "", null, "")), T(" hoặc tab bên phải) cho bạn ghi chú theo từng câu. Mock Test không có tra từ."))); items[items.length - 1].classList.add("nomob");
     items.push(li(T("Bôi đen chữ trong passage để Highlight. Dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác.")));
     items.push(li(T("Làm xong, bấm nút Submit test ở cuối khung câu hỏi để nộp. Hết giờ bài tự nộp. Nộp xong không sửa được.")));
     items.push(li(T("Sau khi nộp chỉ hiện điểm tổng. Đáp án đúng sai sẽ mở sau hạn làm bài.")));
@@ -1273,5 +1276,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }).catch(function (e) { state.busy = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm đã được lưu. Hãy thử lại.", [{ t: "OK" }]); });
   }
 })();
-</script><script src="../../student-notes.js?v=18"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
 </body></html>

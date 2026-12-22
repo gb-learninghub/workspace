@@ -328,6 +328,9 @@ table.tb td{background:#faf8f4}
 #pw table.tb:has(td:first-child:empty) tbody tr:not(:last-child):not(:has(+ tr>td:first-child:empty))>td{border-bottom:1.5px solid #6b7078!important}
 #pw table.tb tbody tr:has(+ tr>td:last-child:empty)>td:last-child{border-bottom-color:transparent!important}
 </style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -949,5 +952,5 @@ table.tb td{background:#faf8f4}
   }
 })();
 </script>
-<script src="../../student-notes.js?v=18"></script>
+<script src="../../student-notes.js?v=19"></script>
 </body></html>
