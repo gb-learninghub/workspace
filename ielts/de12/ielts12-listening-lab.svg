@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 0 1300 975" width="1300" height="975" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<rect x="46" y="0" width="1300" height="975" fill="#fff"/>
+<rect x="688" y="72" width="100" height="40" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="788" y="72" width="40" height="273" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="642" y="302" width="146" height="43" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<path d="M642 372H740V612H785V345H642Z" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<path d="M828 72H1068V612H1023V118H828Z" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="832" y="213" width="36" height="120" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="789" y="349" width="41" height="150" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="789" y="502" width="41" height="106" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="947" y="563" width="50" height="46" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<path d="M73 768H117V850H752V764a24 26 0 0 1 48 0V845H1024V735H1064V893H73Z" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1224" y="800" width="36" height="92" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="747" y="446" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="747" y="482" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="1030" y="244" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="230" y="858" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="632" y="858" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="379" y="472" width="30" height="28" rx="8" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="375" y="564" width="24" height="36" rx="4" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<ellipse cx="417" cy="582" rx="18" ry="14" fill="#fff" stroke="#8a8f99" stroke-width="3"/>
+<rect x="207" y="508" width="60" height="53" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="207" y="566" width="60" height="53" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="270" y="457" width="100" height="43" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="74" y="640" width="43" height="60" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="74" y="700" width="43" height="60" rx="0" fill="#f3f0ea" stroke="#8a8f99" stroke-width="3"/>
+<rect x="543" y="592" width="26" height="24" rx="0" fill="#fff" stroke="#16181D" stroke-width="4"/>
+<text x="237" y="542" font-size="19" font-weight="500" text-anchor="middle" fill="#16181D">20 cft</text>
+<text x="237" y="600" font-size="19" font-weight="500" text-anchor="middle" fill="#16181D">20 cft</text>
+<text x="320" y="486" font-size="19" font-weight="500" text-anchor="middle" fill="#16181D">20 cft</text>
+<path d="M528 70H550M533 70V360M533 403V462M533 524V622H372V350H533M533 452H203V622H69V897H1262V766M533 570H577M636 570H642M642 295V615H660M642 345H828V67M785 345V612H858M720 612H785M672 67H1262V147M1262 265V638M1068 67V635M1068 705V897M918 612H1168M1240 612H1262M1068 342H1262" fill="none" stroke="#16181D" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
+<path d="M550 70L550 132A61 62 0 0 0 611 70" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M672 67L672 8A61 59 0 0 0 611 70" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M533 360L490 360A43 43 0 0 0 533 403" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M533 462L472 462A61 62 0 0 0 533 524" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M636 570L636 510A59 60 0 0 0 577 570" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1262 147L1321 147A59 59 0 0 1 1262 206" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1262 265L1321 265A59 59 0 0 0 1262 206" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1262 638L1324 638A62 64 0 0 1 1262 702" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1262 766L1200 766A62 64 0 0 1 1262 702" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1240 612L1240 540A72 72 0 0 0 1168 612" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M1068 635L1137 635A69 70 0 0 1 1068 705" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<path d="M583 22V92" stroke="#16181D" stroke-width="7"/><path d="M583 116l-15-32h30z" fill="#16181D"/>
+<path d="M300 603L267 592M300 598L267 536M326 530V500M470 540L412 494M470 552L432 574M556 650V616M117 670L160 728M117 730H160" fill="none" stroke="#16181D" stroke-width="3.5"/>
+<circle cx="312" cy="606" r="27" fill="#16181D"/><text x="312" y="619" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">A</text>
+<circle cx="326" cy="548" r="27" fill="#16181D"/><text x="326" y="561" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">B</text>
+<circle cx="486" cy="546" r="31" fill="#16181D"/><text x="486" y="559" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">C</text>
+<circle cx="556" cy="676" r="31" fill="#16181D"/><text x="556" y="689" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">D</text>
+<circle cx="692" cy="490" r="31" fill="#16181D"/><text x="692" y="503" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">E</text>
+<circle cx="1165" cy="480" r="31" fill="#16181D"/><text x="1165" y="493" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">F</text>
+<circle cx="1165" cy="205" r="31" fill="#16181D"/><text x="1165" y="218" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">G</text>
+<text x="620" y="158" font-size="30" font-weight="500" text-anchor="middle" fill="#16181D">Entrance</text>
+<text x="664" y="220" font-size="33" font-weight="600" text-anchor="middle" fill="#16181D">Large storage</text>
+<text x="664" y="257" font-size="33" font-weight="600" text-anchor="middle" fill="#16181D">room</text>
+<text x="453" y="436" font-size="30" font-weight="600" text-anchor="middle" fill="#16181D">Caretaker</text>
+<text x="925" y="424" font-size="36" font-weight="600" text-anchor="middle" fill="#16181D">Clean lab</text>
+<text x="1146" y="800" font-size="33" font-weight="600" text-anchor="middle" fill="#16181D">Storage</text>
+<text x="1146" y="837" font-size="33" font-weight="600" text-anchor="middle" fill="#16181D">room</text>
+<text x="262" y="732" font-size="33" font-weight="500" text-anchor="middle" fill="#16181D">Acid storage</text>
+<text x="262" y="769" font-size="33" font-weight="500" text-anchor="middle" fill="#16181D">bins</text>
+<text x="696" y="954" font-size="36" font-weight="700" text-anchor="middle" fill="#16181D">Equipment floor plan – main floor – lab</text>
+</svg>
