@@ -292,6 +292,8 @@
     stus = (r.data || []).filter(s => ok.has(s.class_id) && !/^000[01]$/.test(s.student_code));
     have = new Set((ac.data || []).map(x => x.class_id));
     excl = new Set((ex.data || []).map(x => x.student_id));
+    /* lớp đang có học sinh được giao thì tự tô xám; không tự chọn (đen), vì bấm Giao sẽ ghi đè tuần và hạn của lớp đã chọn */
+    document.querySelectorAll('#as-classes input').forEach(i => { const id = Number(i.value); i.closest('.as-pick').classList.toggle('is-have', have.has(id) && stus.some(s => s.class_id === id && !excl.has(s.id))); });
     renderStus();
   }
   const pickedClasses = () => new Set([...document.querySelectorAll('#as-classes input:checked')].map(i => Number(i.value)));
