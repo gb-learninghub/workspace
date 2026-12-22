@@ -316,6 +316,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 </style>
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+.icnb:hover:after{content:attr(data-names);position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font-weight:600;font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}
+.opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
 </style>
 <script src="../../save-submit.js?v=1"></script>
 </head>
@@ -1565,7 +1567,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var n = parseInt((t.id || "").slice(1), 10); if (!n || !QMAP[n]) return;
       var m = QMAP[n], key = chkKey(n), host = t.closest(".qt,.hrow,.qcell"); if (!host) return;
       var on = !!IC.chk[key], st = on ? icState(n) : "";
-      var gi = host.querySelector("input.gap"); icPaint(n, m, host, on);
+      var gi = host.querySelector("input.gap"); icPaint(n, m, host, on); icBadges(n, m, host);
       if (gi) { gi.classList.remove("icok", "icbad"); if (on && icK(n)) gi.classList.add(icEq(icK(n), gi.value) ? "icok" : "icbad"); }
       var tb = ibtn(on && st === "bad" ? "cross" : "tick", on ? (IC.pop === n ? "Hide answer" : "Show answer") : "Check", function () {
         if (!icK(n)) { IC.err = "The answer key is not loaded yet."; renderNotes(); return; }
@@ -1627,7 +1629,28 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var a = 0, b = 0; IC.rows.filter(isOn).forEach(function (s) { var v = stuAns(s, n), t = showVal(v); if (!t) return; var ok = stuOk(n, v); if (ok === true) a++; else if (ok === false) b++; });
     return b ? "bad" : (a ? "ok" : "");
   }
+  /* số học sinh đang chọn từng đáp án trắc nghiệm, rê chuột hiện tên; không cần Check */
+  function icBadges(n, m, host) {
+    var k = m.g.kind; if (k !== "mcq" && k !== "multi") return;
+    var root = host.classList.contains("hrow") ? host : host.parentNode;
+    [].forEach.call(root.querySelectorAll(".opt"), function (e) {
+      [].forEach.call(e.querySelectorAll(".icnb"), function (o) { o.remove(); });
+      var bb = e.querySelector("b"); if (!bb) return;
+      var sp = h("i", { cls: "icnb", "data-n": String(n), "data-o": bb.textContent.trim() }); sp.appendChild(document.createTextNode("")); sp.style.display = "none"; e.appendChild(sp);
+    });
+  }
+  function icCounts() {
+    var cnt = {}, nm = {};
+    IC.rows.filter(isOn).forEach(function (s) {
+      for (var n in QMAP) { var k = QMAP[n].g.kind; if (k !== "mcq" && k !== "multi") continue; var v = stuAns(s, +n); (Array.isArray(v) ? v : [v]).forEach(function (x) { if (x === "" || x == null) return; var key = n + "|" + icCan(x); cnt[key] = (cnt[key] || 0) + 1; (nm[key] = nm[key] || []).push(s.student_name); }); }
+    });
+    [].forEach.call(document.querySelectorAll(".icnb"), function (e) {
+      var c = cnt[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))] || 0;
+      e.firstChild.data = c ? String(c) : ""; e.style.display = c ? "" : "none"; e.setAttribute("data-names", c ? nm[e.getAttribute("data-n") + "|" + icCan(e.getAttribute("data-o"))].join("\n") : "");
+    });
+  }
   function icVerdicts() {
+    icCounts();
     [].forEach.call(document.querySelectorAll(".icvr"), icVerdict);
     [].forEach.call(document.querySelectorAll(".icc.on[data-n]"), function (b) { var n = parseInt(b.getAttribute("data-n"), 10), st = icState(n); b.className = "ib bare icc on" + (st ? " " + st : ""); b.innerHTML = ICON[st === "bad" ? "cross" : "tick"]; });
   }

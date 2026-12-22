@@ -346,6 +346,7 @@ table.tb td{background:#faf8f4}
 </style>
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+.cb{position:relative}.cb .icnb{position:absolute;top:-9px;right:-9px;z-index:2;cursor:default;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 6px;border-radius:10px;background:#111;color:#fff}.cb .icnb:before{content:attr(data-c)}
 </style>
 <script src="../../save-submit.js?v=1"></script>
 </head>
@@ -955,6 +956,16 @@ table.tb td{background:#faf8f4}
         var L = lnorm(bb.textContent.trim()), names = (ic.all || []).filter(function (s) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }).map(function (s) { return s.name; });
         var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
         e.textContent = names.length ? String(names.length) : ""; e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
+      });
+    });
+    /* câu gộp Choose TWO/THREE: đếm theo cả nhóm, vì mỗi em có thể xếp chữ ở số câu khác nhau */
+    [].forEach.call(document.querySelectorAll("#pw .mrow.multi"), function (box) {
+      var qs = [].map.call(box.querySelectorAll(".qn"), function (x) { return parseInt(x.textContent, 10); });
+      [].forEach.call(box.querySelectorAll(".cb"), function (o) {
+        var L = lnorm(o.textContent), names = (ic.all || []).filter(function (s) { return qs.some(function (n) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }); }).map(function (s) { return s.name; });
+        var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
+        /* số nằm ở data-c (CSS vẽ) để không lẫn vào chữ A, B, C của nút */
+        e.setAttribute("data-c", names.length); e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
       });
     });
   }

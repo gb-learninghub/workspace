@@ -1,6 +1,6 @@
 ---
 name: inclass-room-sync
-description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/listening-inclass, ac12-tn/dgnl-NN-inclass, toeicNN-inclass...) của LMS gblearning, để có chạm đáp án tô ngay và room đồng bộ nhiều thiết bị (laptop/TV, iPad, điện thoại) theo bản cập nhật 12/2026.
+description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/listening-inclass, ac12-tn/dgnl-NN-inclass, toeicNN-inclass...) của LMS gblearning, để có chạm đáp án tô ngay, số học sinh chọn trên từng đáp án và room đồng bộ nhiều thiết bị (laptop/TV, iPad, điện thoại) theo bản cập nhật 12/2026.
 ---
 
 # In-class bản cập nhật: tô đáp án ngay và Room
@@ -22,6 +22,15 @@ description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/li
 - Nút "Room" góc trái dưới để lấy link (`?s=0000`). Điện thoại (<=700px) chỉ còn chấm tròn ở lề trái.
 - Cảm ứng: thanh Look up đặt dưới vùng chọn để không đè menu iOS.
 - Highlight bằng click (`oneClick`): click một chữ thì tô luôn chữ đó và nhớ làm mốc tạm thời (hết hạn sau 5 giây); click chữ khác thì tô cả vùng từ mốc tới chữ đó; click vào chữ đã tô thì hiện nút Clear sát chữ. Double click/tap vào chữ là tra từ ngay (`dblLookup`, click đơn trễ 240ms để phân biệt). Không có nút Highlight. Thẻ tra từ ở máy nhận đặt cạnh đúng chữ nhờ `fa` (`rectOf`). Chỉ áp dụng file in-class, không đổi Practice/Mock.
+
+## 3. Số học sinh chọn trên từng đáp án (mặc định, chốt 22/12/2026)
+Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương trình, không đợi Bảo nhắc.
+- Mỗi đáp án có nhãn tròn đen ghi số học sinh đang chọn (chỉ số, không dấu cộng), không ai chọn thì ẩn. Hiện ngay, không cần Check. Rê chuột hiện tên, mỗi tên một dòng (`data-names`).
+- Reading, TN, ĐGNL, TOEIC: chép `icBadges`, `icCounts` và CSS `.icnb` từ `ielts/de13/ielts13-reading-inclass.html`. `icBadges(n, m, host)` gọi ngay sau `icPaint` trong `icDecorate`; `icCounts()` gọi đầu `icVerdicts`. Dạng `mcq` và `multi`. Cập nhật chữ bằng `.data` để không kích MutationObserver.
+- Listening: chép `icBadges` và CSS `.icnb` từ `ielts/de13/ielts13-listening-inclass.html`. Gọi đầu `icPaint` và trong `icPoll`. `icPoll` phải luôn chạy ở mọi tab, không chỉ tab In-class.
+- Listening "Choose TWO/THREE" (`.mrow.multi .cb`): đếm theo cả nhóm câu; số để ở `data-c`, CSS vẽ bằng `:before`, không ghi vào chữ của nút vì `icPaint` đọc chữ A, B, C từ đó.
+- Chưa làm: True/False/Not Given, nối tiêu đề, nối đoạn, điền từ.
+- Kiểm trên bản sao có `fetch` giả và `inclass-room.js` rỗng: số đúng ở mọi part, đổi đáp án thì số đổi mà không cần Check, Check câu Choose TWO vẫn tô đúng chữ.
 
 ## Sau khi sửa
 - Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.

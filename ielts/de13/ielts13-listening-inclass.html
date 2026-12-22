@@ -374,6 +374,7 @@ table.tb td{background:#faf8f4}
 #pw .opts.pics .opt.pic.ok,#pw .opts.pics .opt.pic.icr{outline:2px solid #2e8b57!important;background:#e9f6ee!important}
 #pw .opts.pics .opt.pic.bad,#pw .opts.pics .opt.pic.icw{outline:2px solid #c0392b!important;background:#fbeaea!important}
 @media(max-width:700px){#pw .opts.pics{gap:8px!important}#pw .opts.pics .opt.pic{padding:10px 4px 8px!important}}
+.cb{position:relative}.cb .icnb{position:absolute;top:-9px;right:-9px;z-index:2;cursor:default;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 6px;border-radius:10px;background:#111;color:#fff}.cb .icnb:before{content:attr(data-c)}
 </style>
 </head>
 <body>
@@ -988,6 +989,16 @@ table.tb td{background:#faf8f4}
         var L = lnorm(bb.textContent.trim()), names = (ic.all || []).filter(function (s) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }).map(function (s) { return s.name; });
         var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
         e.textContent = names.length ? String(names.length) : ""; e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
+      });
+    });
+    /* câu gộp Choose TWO/THREE: đếm theo cả nhóm, vì mỗi em có thể xếp chữ ở số câu khác nhau */
+    [].forEach.call(document.querySelectorAll("#pw .mrow.multi"), function (box) {
+      var qs = [].map.call(box.querySelectorAll(".qn"), function (x) { return parseInt(x.textContent, 10); });
+      [].forEach.call(box.querySelectorAll(".cb"), function (o) {
+        var L = lnorm(o.textContent), names = (ic.all || []).filter(function (s) { return qs.some(function (n) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }); }).map(function (s) { return s.name; });
+        var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
+        /* số nằm ở data-c (CSS vẽ) để không lẫn vào chữ A, B, C của nút */
+        e.setAttribute("data-c", names.length); e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
       });
     });
   }
