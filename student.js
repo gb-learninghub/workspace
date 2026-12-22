@@ -652,9 +652,9 @@
         let fab = document.getElementById('todo-fab');
         if (!fab && list.length) {
           fab = document.createElement('button'); fab.type = 'button'; fab.id = 'todo-fab';
-          fab.setAttribute('aria-label', 'Bài chưa làm');
-          fab.innerHTML = '<span style="font-size:16px;font-weight:700">' + list.length + '</span><span style="font-size:12px">bài chưa làm</span>';
-          fab.style.cssText = 'display:none;position:fixed;right:12px;bottom:76px;z-index:900;min-height:44px;padding:6px 14px;border-radius:9999px;border:0;background:#1B1D22;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:6px;cursor:pointer';
+          fab.setAttribute('aria-label', list.length + ' bài chưa làm'); fab.title = list.length + ' bài chưa làm';
+          fab.textContent = list.length;
+          fab.style.cssText = 'display:none;position:fixed;right:8px;bottom:76px;z-index:900;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:9999px;border:2px solid #fff;font-size:16px;font-weight:700;background:#1B1D22;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;justify-content:center;cursor:pointer';
           document.body.appendChild(fab);
           fab.addEventListener('click', () => openPop(true));
         }
