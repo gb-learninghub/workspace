@@ -444,13 +444,15 @@
         history: histHtml
       };
       const view = views[S.view] ? S.view : 'overview';
-      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">Tổng quan</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', calendar:'Lịch học', tuition:'Học phí', history:'Lịch sử học tập' }[view] || 'Tổng quan';
+      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">' + todoBtn() + '</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', calendar:'Lịch học', tuition:'Học phí', history:'Lịch sử học tập' }[view] || 'Tổng quan';
       const navItem = (key, label, icon) => `<button type="button" class="${view === key ? 'active' : ''}" data-student-view="${key}" ${view === key ? 'aria-current="page"' : ''}>${icon ? `<i data-lucide="${icon}"></i>` : ''}<span>${label}</span></button>`;
       const isOverview = view === 'overview';
       const railHtml = `${profileHtml}${weekSchedHtml}${heroHtml}${tuitionHtml}${infoHtml}`;
+      /* Vẽ lại #app sẽ xoá các nút đang nằm trong thanh trên: giữ lại để gắn vào thanh mới */
+      const barBtns = S.barBtns || (S.barBtns = {}); ['btn-home','btn-mode','btn-theme'].forEach(id => { barBtns[id] = $(id) || barBtns[id]; });
       $('app').innerHTML = `<div class="student-shell ${isOverview ? '' : 'student-shell-inner-tabs'}"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${isAll ? `<div class="demo-prog" role="tablist" aria-label="Xem thử theo chương trình"><span>Xem thử:</span>${window.GBLibPrograms.DEFAULT_PROGRAMS.filter(x => !/^(TN|DGNL)$/.test(x.code)).map(x => { const k = x.code, on = k === libPc || libPc === k + 'X' || (k === 'GS12' && prog === 'ac12'); /* GS12 gồm cả TN THPT và V-ACT: chọn trong khung kho */ return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}" data-lib-prog="${k}">${k.replace(/^GS(\d+)$/, (m, n) => 'AC' + String(n).padStart(2, '0'))}</button>`; }).join('')}</div>` : ''}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${isOverview ? overviewWeekToolbar : ''}</div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan','layout-dashboard')}${libBox ? navItem('library','Học liệu','library') : navItem('lessons','Bài học','book-open') + navItem('homework','Bài tập','pencil-line')}${navItem('vocab','Sổ từ vựng','notebook-pen')}${navItem('calendar','Lịch học','calendar-days')}${navItem('tuition','Học phí','wallet')}${navItem('history','Lịch sử','history')}</nav></aside><div class="student-workspace ${isOverview ? 'student-workspace-overview' : ''}"><div class="m-stick">${miniProfile.replace(/<\/div>$/, (isOverview ? `<div class="m-week">${overviewWeekToolbar}</div>` : '') + '</div>')}</div><section class="student-main ${isOverview ? 'student-overview-view' : ''}" aria-label="Nội dung học tập"><div class="student-main-content ${isOverview ? 'student-overview-content' : ''} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}">${isOverview ? `<div class="student-overview-top">${profileHtml}${infoHtml}${heroHtml}</div><div class="student-overview-highlight">${weekSchedHtml}${tuitionHtml}${progHtml}</div>` : ''}<div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section>${isOverview ? '' : `<aside class="student-rail" aria-label="Hồ sơ và thông tin học tập">${railHtml}</aside>`}</div></div>`; icons();
       const tools = document.querySelector('.student-welcome-tools');
-      if (tools) ['btn-home','btn-mode','btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); });
+      if (tools) ['btn-home','btn-mode','btn-theme'].forEach(id => { const el = barBtns[id]; if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = false; }
       const curMonth = selMonth, vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
       const amtLines = (old, fee, paidNow, rest, date) => {
@@ -601,6 +603,7 @@
         return `<div class="rp-row rp-srow${off ? ' off' : ''}"><span class="rp-n rp-day">${x.date === today ? '<em>Hôm nay</em>' : `<b>${DAY[dOf(x.date).getDay()]}</b>`}<i>${x.date.slice(8)}/${x.date.slice(5, 7)}</i></span><span class="rp-time"><span>${esc(x.start)}</span><span>–</span><span>${esc(x.end)}</span></span>${tag}</div>`; }).join('');
     }
     let todoPopShown = false;
+    function todoBtn() { return S.todoN ? `<button type="button" class="todo-btn" data-todo-open aria-label="Bài tập, ${S.todoN} bài chưa làm">Bài tập<b>${S.todoN > 99 ? '99+' : S.todoN}</b></button>` : 'Tổng quan'; }
     function revPopup(d) {
       try {
         if (todoPopShown || document.getElementById('rev-pop') || !d.class) return;
@@ -643,29 +646,14 @@
           <div class="rp-body">${todoOnly ? todoHtml : `<section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
           <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(row).join('') : '<p class="rp-none">Tuần này chưa có bài được giao.</p>'}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section>`}</div></div>`;
-        const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); syncFab(); };
+        const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); };
         ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
-        document.body.appendChild(ov); icons(); syncFab(); ov.querySelector('.rp-box').focus({ preventScroll: true });
+        document.body.appendChild(ov); icons(); ov.querySelector('.rp-box').focus({ preventScroll: true });
         };
-        /* Điện thoại (<=640px): tắt cửa sổ thì còn một nút nhỏ ở góc phải trang tổng quan, bấm để mở lại */
-        let fab = document.getElementById('todo-fab');
-        if (!fab && list.length) {
-          fab = document.createElement('button'); fab.type = 'button'; fab.id = 'todo-fab';
-          fab.setAttribute('aria-label', list.length + ' bài chưa làm'); fab.title = list.length + ' bài chưa làm';
-          fab.textContent = list.length > 99 ? '99+' : list.length;
-          fab.style.cssText = 'display:none;position:fixed;right:0;bottom:76px;z-index:900;box-sizing:border-box;width:24px;height:64px;padding:0;border-radius:12px 0 0 12px;border:0;font-size:' + (list.length > 99 ? 12 : 14) + 'px;font-weight:700;background:#1B1D22;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);align-items:center;justify-content:center;cursor:pointer';
-          document.body.appendChild(fab);
-          fab.addEventListener('click', () => openPop(true));
-        }
-        window.__syncFab = syncFab;
-        document.addEventListener('click', () => setTimeout(syncFab, 50));
-        window.addEventListener('hashchange', syncFab);
-        function syncFab() {
-          const f = document.getElementById('todo-fab'); if (!f) return;
-          const mob = window.matchMedia('(max-width:640px)').matches, home = !location.hash.split('/')[1] && (!S.view || S.view === 'overview');
-          f.style.display = mob && home && !document.getElementById('rev-pop') ? 'flex' : 'none';
-        }
+        /* Điện thoại: nút "Bài tập N" ở thanh trên cùng trang Tổng quan (thay chữ Tổng quan), bấm mở danh sách bài chưa làm */
+        S.todoN = list.length; S.openTodo = () => openPop(true);
+        const tm = document.querySelector('.student-welcome h1 .t-mob'); if (tm) tm.innerHTML = todoBtn();
         openPop();
       } catch (_) {}
     }
@@ -689,7 +677,7 @@
       if (!(parts[0] || '').trim()) parts[0] = (new URLSearchParams(location.search).get('s') || '').trim();
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
-      if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
+      if (S.code && nextCode && S.code !== nextCode) { S.data = null; S.todoN = 0; S.openTodo = null; todoPopShown = false; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
       const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
@@ -747,6 +735,7 @@
 
     function bind() {
       $('app').addEventListener('click', e => {
+        if (e.target.closest('[data-todo-open]')) { if (S.openTodo) S.openTodo(); return; }
         if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const nav = e.target.closest('[data-student-view]');
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
