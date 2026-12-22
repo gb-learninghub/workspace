@@ -439,7 +439,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     for (var i = 1; i < g.lines.length; i++) w.appendChild(h("p", { cls: "gl", text: g.lines[i] }));
     if (g.kind === "tfng") {
       var lg = h("div", { cls: "legend" });
-      D.legend.forEach(function (l) { lg.appendChild(h("div", { cls: "lr" }, h("b", { text: l[0] }), h("i", { text: l[1] }))); });
+      (g.legend || D.legend).forEach(function (l) { lg.appendChild(h("div", { cls: "lr" }, h("b", { text: l[0] }), h("i", { text: l[1] }))); });
       w.appendChild(lg);
     }
 
@@ -547,7 +547,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
           if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2] + ". " + it[3], correctOf(n)));
         } else if (g.kind === "tfng") {
           slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
-          slot.appendChild(chips(it, D.tfng, "tfng", draw));
+          slot.appendChild(chips(it, g.tfng || D.tfng, "tfng", draw));
           if (TEACH && state.chk[n]) slot.appendChild(expl("Answer: " + it[2] + ". " + it[3], correctOf(n)));
         } else if (g.kind === "mcq") {
           slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
