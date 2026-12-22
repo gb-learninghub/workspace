@@ -83,19 +83,15 @@
       const monthStat = mk => { let held = 0, exempt = 0; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, need: Math.max(0, (monthTotal > 0 ? monthTotal : perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1)) - exempt) }; };
       const nextMonth = mk => { let y = Number(mk.slice(0, 4)), m = Number(mk.slice(5)) + 1; if (m > 12) { m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); };
       const ruleCur = todayKey.slice(0, 7);
-      /* Lớp tính theo tuần (có Buổi/tuần, không có Tổng buổi/tháng): mỗi tuần (thứ Hai đến Chủ nhật) phải đủ Buổi/tuần, trừ buổi nghỉ lễ và hủy cũ không bù. Tuần thiếu thì nợ, tuần dư bù trừ vào nợ. Tính từ tuần đầu tiên bắt đầu sau 01/12/2026 (WEEK_FROM); buổi trước đó theo quy tắc cũ (hủy trừ bù). Tuần đầu của lớp bỏ qua. */
-      const weekMode = newRule && !(monthTotal > 0), WEEK_FROM = '2026-12-07', addDays = (k, n) => { const x = dOf(k); x.setDate(x.getDate() + n); return ymd(x); }, curWk = mondayKey(now);
-      const weekStat = wk => { let held = 0, exempt = 0; sess.forEach(x => { if (mondayKey(dOf(x.date)) !== wk) return; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, need: Math.max(0, perWeek - exempt) }; };
       let owedBase;
       if (bySession) owedBase = 0;
       else if (newRule) {
-        const oldPart = sess.filter(x => x.date < (weekMode ? WEEK_FROM : RULE_FROM + '-01')), firstMonth = sess.length ? sess.map(x => x.date.slice(0, 7)).sort()[0] : '', firstWeek = sess.length ? mondayKey(dOf(sess.map(x => x.date).sort()[0])) : '';
+        const oldPart = sess.filter(x => x.date < RULE_FROM + '-01'), firstMonth = sess.length ? sess.map(x => x.date.slice(0, 7)).sort()[0] : '';
         let net = Math.max(0, oldPart.filter(x => x.status === 'cancel').length - oldPart.filter(x => x.status === 'makeup').length);
-        if (weekMode) { for (let wk = WEEK_FROM; wk < curWk; wk = addDays(wk, 7)) { if (wk === firstWeek) continue; const o = weekStat(wk); net += o.need - o.held; } }
-        else for (let mk = RULE_FROM; mk < ruleCur; mk = nextMonth(mk)) { if (mk === firstMonth) continue; const o = monthStat(mk); net += o.need - o.held; }
+        for (let mk = RULE_FROM; mk < ruleCur; mk = nextMonth(mk)) { if (mk === firstMonth) continue; const o = monthStat(mk); net += o.need - o.held; }
         owedBase = Math.max(0, net);
       } else owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
-      const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = weekMode ? (curWk >= WEEK_FROM ? Math.max(0, weekStat(curWk).need - weekStat(curWk).held) : 0) : newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone) : curList.filter(x => x.status === 'planned').length, showRem = (monthTotal || newRule) && !bySession;
+      const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone) : curList.filter(x => x.status === 'planned').length, showRem = (monthTotal || newRule) && !bySession;
       const owedUp = owedBase + (showRem ? curLeft : 0);
       const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => { const fd = fmtDay(s.date).split(', '); return `<div class="gm-row gm-3"><span class="gm-d">${fd[0]}</span><span class="gm-dt">${fd[1]}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`; };
@@ -111,7 +107,7 @@
         done: ['Buổi đã học', pills('done') + (doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.'))],
         absent: ['Buổi đã học', pills('absent') + (absList.length ? absList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.'))],
         month: ['Hoàn thành tháng ' + Number(selMonth.slice(5)), monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
-        owed: ['Còn lại tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong ${weekMode ? 'tuần này' : 'tháng ' + Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
+        owed: ['Còn lại tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const p2 = n => Number(n) === 0 ? '0' : String(n).padStart(2, '0');
@@ -123,7 +119,7 @@
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
           <div class="stat-mo"><span class="mo-t">Tháng ${Number(selMonth.slice(5))}</span><div class="mo-r">
             <button type="button" class="stat s2" data-stat="month"><i data-lucide="calendar-check"></i><div>${numB(monthList.length, p2(monthList.length))}<span class="l-full">Buổi hoàn thành</span><span class="l-short" aria-hidden="true">Hoàn thành</span></div></button>
-            <button type="button" class="stat s4${Number(curLeft) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(curLeft, p2(curLeft))}<span class="l-full">${weekMode ? 'Còn lại tuần này' : 'Buổi còn lại'}</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
+            <button type="button" class="stat s4${Number(curLeft) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(curLeft, p2(curLeft))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
           </div></div>
         </div></section>`;
 
