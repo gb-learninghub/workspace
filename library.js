@@ -79,11 +79,12 @@
     /* Mock và Practice cùng kỹ năng là một bài hai chế độ: luôn gộp thành một hàng theo kỹ năng, kể cả khi chưa có bài */
     const out = [];
     rows.forEach(r => {
-      const m = /^(.*) · (Mock|Practice)$/.exec(r.part);
+      /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): phần chỉ là "Mock", "Practice", hàng mang tên chương trình */
+      const m = /^(.*) · (Mock|Practice)$/.exec(r.part) || (/^(Mock|Practice)$/.test(r.part) && def.includes(r.part) ? [r.part, P(p).name, r.part] : null);
       if (!m) { out.push(r); return; }
       let k = out.find(o => o.modes && o.part === m[1]);
       if (!k) out.push(k = { part: m[1], list: [], modes: { Mock: { list: [] }, Practice: { list: [] } } });
-      const t = k.modes[m[2]]; if (t.order == null) t.order = r.order;
+      const t = k.modes[m[2]]; t.part = r.part; if (t.order == null) t.order = r.order;
       t.list.push(...r.list); k.list.push(...r.list);
     });
     return out;
@@ -106,7 +107,7 @@
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
       const btn = (z, t, o) => z ? `<button type="button" class="icon-btn" data-edit="${z.id}" aria-label="Sửa ${t} trong kho" title="Sửa ${t} trong kho"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
-        : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, r.part + ' · ' + t, o.order == null ? '' : o.order]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
+        : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i];
         return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
           ${btn(y, 'Practice', Q)}
