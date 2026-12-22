@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="assignment-title" content="Reading Practice 13">
+<title>Reading Practice 13</title>
+<style>
+:root{--fs:18px;--ink:#111;--mut:#6b6b6b;--line:#dcdcdc;--soft:#f3f3f3;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--on:#e4e8ef}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:56px 1fr auto}
+#hd{display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(10px)}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin:0 auto}
+.tab{border:0;background:none;padding:15px 14px 13px;font-size:16px;border-bottom:3px solid transparent;color:var(--mut)}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.tools{display:flex;align-items:center;gap:6px}
+.who2{font-size:14px;color:var(--mut);margin-right:6px}
+.ib,.fsb{height:38px;min-width:38px;border:0;border-radius:19px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+.fsb{font-weight:700;font-size:15px}
+.ib.dark{background:#111;color:#fff}
+.ib.off{opacity:.4}
+.ib.bare{background:none;min-width:30px;height:30px;color:var(--ink)}
+#main{--lw:52%;display:flex;min-height:0}
+#passage{width:var(--lw);overflow:auto;padding:24px 28px 60px;min-width:0}
+#split{width:10px;cursor:col-resize;background:var(--soft);flex:none;position:relative;touch-action:none}
+#split:after{content:"";position:absolute;left:3px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:#bdbdbd}
+#qs{flex:1;overflow:auto;padding:24px 28px 80px;min-width:0}
+.ptag{font-size:14px;color:var(--mut);margin-bottom:4px}
+h2{margin:0 0 16px;font-size:calc(var(--fs) + 8px);line-height:1.25}
+.para{display:flex;gap:12px;margin:0 0 14px}
+.pl{font-weight:700;font-size:var(--fs);width:22px;flex:none;line-height:1.55}
+.pl.pn{font-weight:400;font-size:12px;color:#aaa;padding-top:5px}
+.pt{font-size:var(--fs);line-height:1.6;text-align:justify}
+mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
+.para.quote{margin-left:34px}
+.para.quote .pt{font-style:italic}
+.who{font-style:normal;font-weight:700;font-size:calc(var(--fs) - 3px);margin-top:6px;text-align:left}
+mark.v{background:none;color:inherit}
+.vh mark.v{background:#fff0a8;border-radius:3px;cursor:help}
+.tip{display:none;position:fixed;z-index:30;max-width:320px;background:#111;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.4;pointer-events:none}
+.grp{margin:0 0 30px}
+.gh{margin:0 0 6px;font-size:16px;line-height:1.45}
+.gl{margin:0 0 6px;font-style:italic;font-size:16px}
+.legend{border:1px solid #111;border-radius:8px;padding:10px 14px;margin:8px 0 14px}
+.lr{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:15px;padding:2px 0}
+.qi{margin:0 0 18px}
+.qt{display:block;font-size:16px;line-height:1.9}
+.qt>*{vertical-align:middle}
+.qt .qn{margin-right:10px}
+.qn{display:inline-flex;min-width:30px;height:28px;padding:0 6px;align-items:center;justify-content:center;border-radius:8px;background:#e8eef7;font-weight:700;font-size:15px;flex:none}
+.qn.wide{padding:0 10px}
+.muted{color:var(--mut);font-size:15px;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 40px}
+.chip{min-width:42px;height:38px;padding:0 14px;border:1.5px solid var(--line);background:#fff;border-radius:19px;font-size:16px;font-weight:600}
+.chip.wide{min-width:110px}
+.chip:hover{border-color:#111}
+.chip.sel{background:#111;color:#fff;border-color:#111}
+.opts{display:flex;flex-direction:column;gap:7px;margin:8px 0 0 40px}
+.opt{display:flex;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:16px;line-height:1.45}
+.opt b{flex:none;width:18px}
+.opt:hover{border-color:#111}
+.opt.sel{background:var(--on);border-color:#111}
+.chip.right,.opt.right{background:var(--ok);border-color:var(--okl);color:var(--ink)}
+.chip.wrong,.opt.wrong{background:var(--bad);border-color:var(--badl);color:var(--ink)}
+.gap{font:inherit;font-size:16px;border:0;border-bottom:2px solid #111;background:var(--soft);padding:3px 8px;margin:0 6px;width:200px;border-radius:6px 6px 0 0;outline:none}
+.gap:focus{background:#e9e9e9}
+.gap.right{background:var(--ok);border-bottom-color:var(--okl)}
+.gap.wrong{background:var(--bad);border-bottom-color:var(--badl)}
+.gap.big{width:100%;margin:10px 0;padding:10px 12px;font-size:18px}
+.ex{margin:8px 0 0 40px;padding:10px 16px;border-radius:10px;font-size:16px;line-height:1.5}
+.ex.ok{background:var(--ok)}.ex.bad{background:var(--bad)}
+.opts .ex{margin-left:0}
+#tiles{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);overflow-x:auto;background:#fff}
+.tg{display:flex;gap:4px;flex:none;padding:4px 6px;border-radius:12px}
+.tg.cur{background:var(--soft)}
+.tile{width:30px;height:30px;border:0;border-radius:8px;background:#e8eef7;font-size:13px;font-weight:600}
+.tile.on{background:#b9c7de}
+.tile.ok{background:#bfe3c7}.tile.bad{background:#f2b9b9}
+.ov{position:fixed;inset:0;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50}
+.ov.solid{background:#fff}
+.card{width:min(480px,92vw);background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px}
+.card h3{margin:0 0 10px;font-size:22px}
+.card p{margin:8px 0;line-height:1.5;font-size:16px}
+.card p.score{font-size:44px;font-weight:700;margin:6px 0}
+.err{color:var(--badl)}
+.mv{display:none}
+.sbar{position:sticky;bottom:-80px;display:flex;gap:10px;justify-content:flex-end;align-items:center;background:#fff;border-top:1px solid var(--line);padding:12px 0;margin-top:10px}
+.sdone{font-size:15px;color:var(--okl);font-weight:600}
+.brow{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+.pill{white-space:nowrap;border:0;border-radius:22px;background:#111;color:#fff;height:44px;padding:0 24px;font-size:16px;font-weight:600}
+.pill.ghost{background:var(--soft);color:#111}
+@media (max-width:900px){#main{flex-direction:column}#passage{width:100%;height:45%}#split{display:none}.brand{display:none}}
+@media (max-width:700px){#app{grid-template-rows:auto 1fr auto}#hd{height:auto;flex-wrap:wrap;gap:4px 8px;padding:6px 10px}.tabs{order:3;flex:1 0 100%;margin:0;justify-content:space-between}.tab{flex:1;padding:8px 6px 8px;font-size:15px}.tools{margin-left:auto;flex-wrap:wrap}.who2,.hide-m{display:none}#main[data-v="p"] #qs,#main[data-v="q"] #passage{display:none}#passage,#qs{width:100%;flex:1;min-height:0}#passage{padding:14px 16px 30px}#qs{padding:14px 16px 80px}.mv{display:flex;order:4;flex:1 0 100%;gap:8px;padding-bottom:6px}.mvb{flex:1;height:38px;border:0;border-radius:19px;background:var(--soft);font-size:15px;font-weight:600}.mvb.on{background:#111;color:#fff}.chips,.opts,.ex{margin-left:0}h2{font-size:calc(var(--fs) + 4px)}.sbar{bottom:-80px}.card{padding:20px}.brow{flex-wrap:wrap}}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.hchip{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font-size:16px;cursor:grab;text-align:left;max-width:100%;user-select:none}
+.hchip b{flex:none;min-width:22px}
+.hchip.used{opacity:.4}
+.bank.reuse{display:flex;flex-direction:column;align-items:flex-start}
+.hchip.pick{border-color:#111;background:var(--on)}
+.hrow{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+.hrow .hl{font-size:16px;min-width:110px}
+.hslot{flex:1;min-width:220px;min-height:44px;border:1.5px dashed #9a9a9a;border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:var(--soft);cursor:pointer}
+.hslot.over{border-color:#111;background:var(--on)}
+.hslot.fill{border-style:solid;border-color:#111;background:#fff}
+.hps{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.hslot.hin{display:inline-flex;flex:none;min-width:0;max-width:100%;min-height:34px;padding:3px 10px;margin:2px 4px;vertical-align:middle;line-height:1.4}
+.hps .hslot.hin{margin:0;flex:1}
+.hslot.hin .hx{min-width:24px;height:24px;font-size:16px}
+.hrow.tx{align-items:flex-start;flex-wrap:nowrap}.htx{flex:1;min-width:0;font-size:16px;line-height:2.1}.hnote{font-style:italic;margin:0 0 12px;font-size:16px}
+.hchip{touch-action:pan-y;-webkit-user-select:none;-webkit-touch-callout:none}.hchip.dragging{opacity:.4}.hghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);margin:0;background:#fff}body.hdragging,body.hdragging *{cursor:grabbing!important;user-select:none!important}
+.hphone{display:none}@media (max-width:700px){.hphone{display:block}.hdesk{display:none}.hphone .hrow{gap:6px 10px;margin:0 0 12px}.hphone .hslot.hin{flex:1 0 100%;box-sizing:border-box;min-height:44px;margin:0}}
+.hmenu{position:fixed;z-index:60;background:#fff;border:1px solid #111;border-radius:12px;padding:6px;max-width:min(520px,calc(100vw - 16px));max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.hmi{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:16px;cursor:pointer}.hmi:hover{background:var(--on)}.hmi b{min-width:26px}
+.hslot.right{background:var(--ok);border-color:var(--okl)}
+.hslot.wrong{background:var(--bad);border-color:var(--badl)}
+.hslot .hx{margin-left:auto;border:0;background:none;font-size:18px;min-width:30px;height:30px;color:var(--mut)}
+.hex{font-style:italic;margin:0 0 12px;font-size:16px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.tbl td,.tbl th{border:1px solid #111;padding:8px 10px;font-size:16px;text-align:left;vertical-align:middle;line-height:1.9}
+.tbl .gap,.fbox .gap{width:110px;margin:2px 4px}
+.qcell{white-space:nowrap}
+.qcell .qn{margin-right:6px}
+.flow{display:flex;flex-direction:column;gap:2px;align-items:stretch;margin:8px 0 14px}
+.fbox{border:1px solid #111;border-radius:10px;padding:10px 12px;font-size:16px;line-height:2;text-align:center}
+.farr{display:flex;justify-content:center;font-weight:700;font-size:18px}
+.ftit{text-align:center;font-weight:700;margin:6px 0}
+ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li{margin:0 0 14px;line-height:2.2}ul.intro li::marker{font-size:1.1em}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.tile.sm{width:24px;height:24px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px;white-space:nowrap;line-height:1.6}
+.tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
+.ckv{margin-left:8px;font-weight:700}.ckv.ok{color:#1f6b3f}.ckv.bad{color:#a32626}.ckv.blank{color:#888}.tnq b{font-weight:800}
+.notestitle{font-size:19px;font-weight:700;line-height:1.35;margin:12px 0 14px}
+.notesheet{margin:10px 0 14px;padding:0;font-size:16px;line-height:1.9}
+.notesline{margin:0 0 6px;padding-left:20px}
+/* bullet nằm ngay trong dòng chữ đầu nên luôn thẳng hàng với chữ */
+.notesline .notecontent:before{content:"•";display:inline-block;width:20px;margin-left:-20px;font-weight:700}
+.notesline.sub{margin-left:20px}
+.notesline.sub .notecontent:before{content:"–"}
+.notesline.section{font-weight:700;margin-top:12px;margin-bottom:8px}
+.notesline.section,.notesheet.plain .notesline{padding-left:0}
+.notesline.section .notecontent:before,.notesheet.plain .notecontent:before{display:none}
+.notesline .notecontent{min-width:0;flex:1}
+.notesline .qcell{display:inline-flex;align-items:center;vertical-align:middle;gap:5px}
+.notesline .qn{min-width:24px;height:24px;font-size:13px;border-radius:5px}
+.notesline .gap{width:190px;max-width:55vw;line-height:1.3}
+@media(max-width:700px){.notesline .gap{width:150px}}
+
+
+.flowsteps-title{font-size:19px;font-weight:800;text-align:center;margin:14px 0 18px;line-height:1.35}
+.flowsteps{margin:8px 0 16px}
+.flowstep{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;font-size:17px;line-height:1.65}
+.flowstepno{flex:none;width:38px}
+.flowsteptext{flex:1;min-width:0}
+.flowblank{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;vertical-align:baseline}
+.flowblank b{font-weight:800}
+#qs .flowstep .gap{display:inline-block;width:180px;max-width:42vw;min-width:100px;margin:0;padding:1px 3px;border:0;border-bottom:2px solid #111;border-radius:0;background:transparent;vertical-align:baseline}
+#qs .flowstep .gap:focus{background:#f3f3f3}
+.flowstep .icc{vertical-align:middle}
+@media(max-width:700px){.flowstep{font-size:16px;gap:6px;margin-bottom:13px}.flowstepno{width:30px}#qs .flowstep .gap{width:125px;max-width:38vw;min-width:75px}}
+
+.sbar{bottom:0!important;margin-bottom:0;z-index:5}#qs{padding-bottom:0!important}#app{grid-template-rows:auto 1fr auto}@media (max-width:900px){#who{display:none}}#hd .tools{margin-left:auto}.brand.two{display:flex;flex-direction:column;line-height:1.2}.brand.two .bsub{font-size:14px;font-weight:400;color:var(--mut)}
+</style><style id="fitfix">
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+.card:has(ul.intro){max-height:calc(100dvh - 20px);overflow:hidden;padding:14px 16px}
+.card:has(ul.intro) h3{font-size:18px;margin:0 0 6px}
+ul.intro{margin:0 0 4px;padding-left:18px}
+ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
+.card:has(ul.intro) .brow{margin-top:8px}
+@media (max-height:700px){ul.intro li{font-size:13px;margin-bottom:3px}}
+.gap{max-width:100%}
+.tbl{table-layout:fixed;width:100%}.tbl td,.tbl th{word-break:break-word}
+#tiles{overflow-x:visible;gap:8px;padding:6px 10px}
+#tiles .tg{flex:1 1 0;min-width:0;gap:3px;padding:3px 4px}
+#tiles .tile{flex:1 1 0;min-width:0;width:auto;max-width:34px;height:30px}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none}#tiles .tg.cur{flex:1 1 100%}#tiles .tile{height:28px;font-size:12px;max-width:none}}
+#tl .t{min-width:0;flex:1 1 0;padding:0}
+#hd{height:auto;min-height:52px;flex-wrap:wrap;row-gap:4px}
+#hd .tools{flex-wrap:wrap}
+#app{grid-template-columns:minmax(0,1fr);max-width:100vw}
+#app>*{min-width:0}
+.qcell{white-space:normal}
+</style>
+<style id="reskin">
+/* Giao diện Reading mới: bài đọc trái, câu hỏi phải nền kem, thẻ câu bo góc */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#passage{background:#fff;padding:28px 36px 60px}
+#qs{background:var(--cream);padding:28px 32px 80px}
+#split{background:var(--cream);width:8px}
+#split:after{background:#d8d2c6}
+.ptag{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--cl)}
+.ptag:before,.gh b:before{content:"";width:20px;height:2px;background:var(--ac);flex:none}
+.ptag .pcount{margin-left:auto;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mut)}
+#passage h2{display:block;font-size:24px;font-weight:800;line-height:1.3;letter-spacing:-.01em;margin:6px 0 18px;color:#1B1D22}
+.pt{line-height:1.9}
+.pl{width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;background:linear-gradient(135deg,#4a3f8f,#c8452d);color:#fff;font-size:16px;margin-top:3px}
+.para{gap:16px;margin:0 0 18px}
+.grp{margin:0 0 26px}
+.gh{margin:0 0 4px}
+.gh b{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#4b4b4b;margin-bottom:6px}
+.gh i{display:block;font-size:15px;color:#4b4b4b}
+.gl{margin:0 0 6px;font-size:15px;color:#4b4b4b}
+.gl:first-of-type{margin-top:0}
+.gh+.gl,.gh+.legend{margin-top:0}
+.legend{background:#fff;border:1px solid var(--cl);border-radius:12px}
+.qi{background:#fff;border:1px solid var(--cl);border-radius:14px;padding:14px 18px;margin:0 0 12px;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+.qt{line-height:1.8}
+.qn{min-width:28px;height:28px;border-radius:50%;background:var(--acl);color:var(--ac);font-size:13px}
+.qn.wide{border-radius:14px}
+.qt .qn{margin-right:12px}
+.chips{margin-left:40px}
+.chip{border-radius:10px;height:38px;border-color:var(--cl);background:#fff}
+.chip:hover,.opt:hover{border-color:var(--ac)}
+.chip.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.opts{margin-left:40px;gap:8px}
+.opt{align-items:center;border-radius:10px;border-color:var(--cl);padding:9px 14px}
+.opt:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #b9b2a4;background:#fff}
+.qi:has(.muted) .opt:before{border-radius:5px}
+.anyh{margin:2px 0 0 40px;font-size:14px}@media(max-width:700px){.anyh{margin-left:0}}
+.opt b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#f1ede6;font-size:13px}
+.opt.sel{background:#fdf1ec;border-color:var(--ac)}
+.opt.sel:before{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 0 4px,#fff 5px)}
+.chip.right,.opt.right{background:var(--ok);border-color:var(--okl);color:var(--ink)}
+.chip.wrong,.opt.wrong{background:var(--bad);border-color:var(--badl);color:var(--ink)}
+.opt.right:before{border-color:var(--okl)}.opt.wrong:before{border-color:var(--badl)}
+.gap{border:0;border-bottom:2px solid #d6d0c4;background:#f6f3ed;border-radius:6px 6px 0 0}
+.gap::placeholder{color:#aaa}
+.gap:focus{background:#fff;border-bottom-color:var(--ac)}
+.gap.right{background:var(--ok);border-bottom-color:var(--okl)}
+.gap.wrong{background:var(--bad);border-bottom-color:var(--badl)}
+.gap.big{border:1.5px solid var(--cl)}
+.ex{margin-left:40px}
+.sbar{background:var(--cream);border-top:1px solid var(--cl)}
+.pill{background:var(--ac)}
+.pill.ghost{background:#efeae1;color:#111}
+/* Cố định dải tiêu đề READING PASSAGE / QUESTIONS khi cuộn */
+.ptag{position:sticky;top:-28px;z-index:6}
+.ptag,.ptag>*{line-height:20px}
+#passage .ptag{background:#fff;margin:-28px -36px 20px;padding:28px 36px 14px}
+#qs .ptag{background:var(--cream);margin:-28px -32px 20px;padding:28px 32px 14px}
+/* Khung điền từ: hàng phẳng, số xám đầu hàng, huy hiệu cam trước ô điền, gạch đứt phân cách */
+.qi:has(.rn){background:none;border:0;border-bottom:1.5px dashed #e3dfcf;border-radius:0;box-shadow:none;padding:14px 4px;margin:0}
+.rn{display:inline-block;min-width:26px;margin-right:10px;color:#8a8577;font-weight:700;font-size:18px}
+.qi:has(.rn) .qt{font-size:18px}
+.qi:has(.rn) .qn{min-width:24px;height:24px;font-size:13px;margin:0 8px}
+.qi:has(.rn) .gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0;font-size:18px;width:240px}
+.qi:has(.rn) .gap:focus{background:#f8eee9;border-bottom:2px solid var(--ac)}
+.qi:has(.rn) .gap.right{background:var(--ok);border-bottom:2px solid var(--okl)}
+.qi:has(.rn) .gap.wrong{background:var(--bad);border-bottom:2px solid var(--badl)}
+@media (max-width:700px){.ptag{top:-16px}#passage .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}#qs .ptag{margin:-16px -16px 16px;padding:16px 16px 12px}}
+@media (max-width:700px){#passage{padding:16px 16px 30px}#qs{padding:16px 16px 80px}.chips,.opts,.ex{margin-left:0}.qi{padding:12px 14px}}
+/* điện thoại: thanh trên gọn 2 hàng (tên bài + nút, rồi P1 P2 P3 + Passage/Questions) */
+@media (max-width:700px){#hd{gap:2px 6px;padding:2px 10px 6px;min-height:0}#hd:before{content:"";order:2;flex:0 0 100%;height:0}#hd .brand{display:block;flex:1 1 0;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis}#hd .gb-back{width:34px!important}#hd .brand.two{display:flex;font-size:14px}#hd .brand.two span{overflow:hidden;text-overflow:ellipsis}#hd .brand.two .bsub{font-size:12px}#hd .tools{flex:none;flex-wrap:nowrap;gap:4px}#hd .tabs{flex:none;gap:2px}#hd .tab{flex:none;min-width:42px;height:36px;padding:3px 6px 0;font-size:0}#hd .tab:before{content:attr(data-s);font-size:15px}#hd .mv{flex:1 1 0;min-width:0;gap:0;padding:0;background:var(--soft);border-radius:18px}#hd .mvb{height:36px;padding:0 6px;border-radius:18px;font-size:14px;background:none}#hd .mvb.on{background:#111}#passage .ptag,#qs .ptag{padding:8px 16px 7px;margin-bottom:14px}}
+</style>
+<script src="../../class-hl.js?v=10"></script>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
+<script src="../../save-submit.js?v=1"></script>
+<style id="phonechips">/* điện thoại: dãy chữ A–H (từ 6 ô trở lên) nằm gọn một hàng */
+@media (max-width:700px){#qs .chips:has(>.chip:nth-child(6)){flex-wrap:nowrap;gap:5px}#qs .chips:has(>.chip:nth-child(6))>.chip{flex:1 1 0;min-width:0;height:36px;padding:0;font-size:14px}}
+</style>
+</head>
+<body><div id="app"><header id="hd"></header>
+<div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
+<footer id="tiles"></footer></div>
+<script>window.DATA={"eloc": {"1": [[0, "if you can take a 15 to 30-minute nap while at work in the afternoon, you’ll be more alert, more energetic, happier doing what you do, more productive"]], "2": [[1, "sleepiness is a leading cause of auto accidents, second only to drunkenness"]], "3": [[0, "There is a tendency to associate afternoon naps with laziness and non-productivity"], [0, "you’ll be more alert, more energetic, happier doing what you do, more productive"]], "4": [[3, "the benefits would be improvements in mood and performance, especially in mid-afternoon"]], "6": [[1, "Two out of three Americans get less than eight hours of sleep a night during the work week"]], "7": [[3, "There is a biologically-based tendency to fall asleep in mid-afternoon"]], "8": [[3, "some companies have begun encouraging naps as part of their policies on boosting production"]], "9": [[3, "You're not going to see napping at traditional types of operations"]], "10": [[2, "Some companies are encouraging sleep at work, primarily for safety"]], "11": [[2, "Some overseas air carriers permit airline pilots, when not on duty, to nap in the cockpit"]], "12": [[4, "longer commutes, more intense, stressful workday and higher production demands are taking a toll"]], "13": [[3, "It’s going to have more to do with productivity"], [1, "The rationale is a productivity one"]], "14": [[1, "These recorded results created ‘drug pictures’ which formed the basis for the new system of medicine"], [1, "He condensed his theory into a single Latin phrase"]], "15": [[2, "The process of making remedies is very precise"]], "16": [[3, "It is this use of high dilutions that has given rise to controversy"]], "17": [[4, "The most important part of homeopathic treatment lies in the lengthy interview which the homeopath conducts with the patient"]], "18": [[5, "How does the concept of homeopathy differ from that of conventional medicine?"]], "19": [[6, "But homeopathy is not an appropriate treatment for degenerative diseases such as emphysema"], [6, "Two of the main advantages of homeotherapy are the low cost of the medications and the rarity of adverse reactions"]], "20": [[2, "the raw material is dissolved in a mixture that contains approximately 90% alcohol and 10% water"]], "21": [[2, "Between each mixture the remedy is shaken vigorously"]], "22": [[2, "the more dilute the remedy, the stronger it is"]], "23": [[5, "the homeopath sees them as signs of the way the body is attempting to help itself"]], "24": [[5, "In much of conventional therapy the illness is controlled through regular use of medical substances. If the medication is withdrawn, the person returns to illness"]], "25": [[6, "the low cost of the medications"]], "26": [[6, "the rarity of adverse reactions"]], "27": [[2, "Mechanical stripping equipment and machines to conserve hemp’s high-cellulose pulp became available and affordable"]], "28": [[2, "Timber and paper holding companies stood to lose billions of dollars if hemp were to be grown on a large scale. A resurgence of the hemp industry also threatened the emerging petro-chemical companies"]], "29": [[2, "Newspaper articles began to appear, linking hemp with violent crime"]], "30": [[3, "This was the first time that ‘billion dollar’ was used to describe the value of a crop"]], "31": [[3, "Less than one year after these articles were written, the Marijuana Prohibition took effect"]], "32": [[4, "most marijuana produces very low-quality fibre"]], "33": [[4, "Hemp contains virtually none of the active ingredients of drug-type cannabis (THC)"]], "34": [[5, "The fibre is stronger and softer than cotton, lasts twice as long and will not mildew"]], "35": [[6, "Unlike paper from wood pulp, hemp paper contains no dioxin, or other toxic residue"]], "36": [[6, "In warm climates hemp can be harvested two or even three times a year"]], "37": [[5, "requires more water and more fertiliser than hemp"]], "38": [[6, "stronger and lighter than wood, and is fire retardant"]], "39": [[5, "Cotton grows only in warm climates"]], "40": [[5, "there is a large demand for hemp products and hemp is proving to be a highly profitable industry"], [7, "The products and fabrics that are emerging from the international hemp industry are finding strong demand in an eco-aware global community"]]}, "mode": "practice", "title": "Reading Practice 13", "code": "IELTS13-Reading-Practice", "tfng": ["YES", "NO", "NOT GIVEN"], "legend": [["YES", "if the statement agrees with the views of the writer"], ["NO", "if the statement contradicts the views of the writer"], ["NOT GIVEN", "if it is impossible to say what the writer thinks about this"]], "sb": {"url": "https://bumaiagvgpewhvczgwio.supabase.co", "key": "sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"}, "passages": [{"id": 1, "title": "Sleeping on the job", "paras": [["", "North Americans are not a people of the siesta. There is a tendency to associate afternoon naps with laziness and non-productivity. Latin Americans and some in European cultures take a different view. In Mexico and Greece, for example, it is customary to close businesses between noon and about 4:00 pm - siesta time. Recent studies are showing that if you can take a 15 to 30-minute nap while at work in the afternoon, you’ll be more alert, more energetic, happier doing what you do, more productive and therefore more likely to get ahead. Napping on the job is not yet a trend but there is serious talk in academic circles about the merits of ‘power napping’."], ["", "By some estimates, the average American collects an annual 'sleep debt' of 500 hours - subtracting from an assumed norm of eight hours a night. Two out of three Americans get less than eight hours of sleep a night during the work week, according to a recent study by the National Sleep Foundation in Washington. Forty percent say they're so tired that it interferes with their daily activities. Sleep researcher William Anthony, a professor of psychology at Boston University, says fatigue is a significant problem in modern society. He says sleepiness is a leading cause of auto accidents, second only to drunkenness. All that drowsiness costs an estimated $18 billion annually in lost productivity. 'We have a simple message,' says Professor Anthony. 'People should be allowed to nap at their breaks. The rationale is a productivity one - workers are sleepy, and when they're sleepy on the job they’re not productive.'"], ["", "Some companies are encouraging sleep at work, primarily for safety. The Metropolitan Transit Authority, which runs the New York subway system and two suburban railroads, is considering power naps for its train operators and bus drivers. Another railway has started letting its train operators take nap breaks of up to 45 minutes but only when trains are stopped at designated spots off the main lines and dispatchers have been notified. Some overseas air carriers permit airline pilots, when not on duty, to nap in the cockpit. Airlines in the United States have not accepted this practice yet."], ["", "According to the Encyclopedia of Sleep and Dreaming: 'There is a biologically-based tendency to fall asleep in mid-afternoon just as there is a tendency to fall asleep at night. Moreover, if sleep the night before is reduced or disturbed for any reason, a nap the subsequent afternoon is not only more likely to occur, but it can also relieve sleepiness and increase alertness.’ The nap zone, documented in numerous studies, is typically between noon and 3:00 pm. Some people power through this natural slowdown with caffeine or sugar but if employers allowed naps, the benefits would be improvements in mood and performance, especially in mid-afternoon. Workers would concentrate better and persevere in tasks longer. Workers commonly sneak naps even without permission but some companies have begun encouraging naps as part of their policies on boosting production. One US distributor is opening a 2,000-square-foot nap facility that provides beds for up to 20 of its 225 workers at a time. A company in Japan sets up tents in business offices, provides eyeshades and ear plugs and encourages employees to snooze in the middle of the work day. According to Professor Anthony, 'You're not going to see napping at traditional types of operations ... but in 21st century-style operations, this isn’t going to be a perk. It’s going to have more to do with productivity. Smart employers are understanding that their employees need rest to do their best.’"], ["", "Some suspect that corporate naptime, like other perks, is just a way to keep people at the office longer. On the other hand, growing flexibility in hours, for some workers, is allowing nap times to become more common. With eleven million Americans telecommuting and another forty million working out of their homes full- or part-time, office hours are basically as long as you can stay awake. One thing is sure: longer commutes, more intense, stressful workday and higher production demands are taking a toll. So, with Americans sleeping less and working longer hours, some employers are warming up to the idea that a little nap in the middle of the day can be good for business."]], "range": [1, 13], "groups": [{"kind": "mcq", "title": "Question 1", "lines": ["Choose the correct answer, A, B, C or D."], "items": [[1, "According to the passage, which of the following statements is supported by recent research?", [["A", "Napping is an indicator of laziness."], ["B", "Two thirds of Americans sleep too much."], ["C", "Napping in the workplace is a current trend."], ["D", "Short naps at work increase productivity."]]]]}, {"kind": "tfng", "title": "Questions 2–6", "lines": ["Do the following statements reflect the claims of the writer in Reading Passage 1?"], "items": [[2, "The number one cause of car accidents is fatigue."], [3, "People who nap in the afternoon are lazy."], [4, "A nap in the middle of the day can improve your mood."], [5, "People who nap regularly live longer."], [6, "The majority of Americans sleep at least eight hours a night."]]}, {"kind": "head", "title": "Questions 7–9", "lines": ["Choose one phrase from the list, A–F, to complete each of the following sentences."], "bankTitle": "List of Phrases", "dropText": "Drop a phrase here", "bank": [["A", "drink coffee to stay awake during the afternoon"], ["B", "have a nap during breaks"], ["C", "fall asleep when they are bored"], ["D", "sneak naps without permission"], ["E", "resist the trend toward napping"], ["F", "fall asleep in the afternoon"]], "items": [[7, "Humans are biologically programmed to ____"], [8, "Employees of some progressive companies are encouraged to ____"], [9, "Traditional employers are likely to ____"]]}, {"kind": "fill", "title": "Questions 10–11", "lines": ["Complete the following sentences.", "Use NO MORE THAN THREE WORDS from the passage for each answer."], "items": [[10, "In the transportation industry, napping is a matter of {}."], [11, "On some airlines, pilots can sleep in the cockpit if {}."]]}, {"kind": "mcq", "title": "Questions 12–13", "lines": ["Choose the correct answer, A, B, C or D."], "items": [[12, "According to the writer, in America the workplace is becoming ...", [["A", "less flexible."], ["B", "more exciting."], ["C", "less demanding."], ["D", "more stressful."]]], [13, "According to the writer, what is the main reason why employers support the idea of naps at work?", [["A", "for health reasons"], ["B", "to promote safety"], ["C", "to increase productivity"], ["D", "to encourage creativity"]]]]}]}, {"id": 2, "title": "Homeopathy", "paras": [["A", "Homeopathy is an alternative system of medicine, founded in the early 19th century by a German physician, Dr. Samuel Hahnemann. Since 1980, homeopathy has experienced a strong resurgence of interest in North and South America as well as in Europe. Surveys indicate that more than a third of French physicians have prescribed homeopathic remedies and almost 50 percent of British physicians have referred patients for homeopathic treatment."], ["B", "Hahnemann’s discovery of the principle of homeopathy was accidental. After taking some quinine, he noticed that he developed malaria-like symptoms. Since malaria patients were treated with quinine, he speculated that possibly malaria is cured by quinine because it causes malaria-like symptoms in healthy people. He decided to explore his theory by testing other substances used as medicine at the time, such as arsenic and belladonna. His tests were conducted by either taking the substances internally himself or by administering them to healthy volunteers and then recording all of the symptoms the volunteers experienced. He continued his experiments on a wide range of natural substances, often toxic. These recorded results created ‘drug pictures’ which formed the basis for the new system of medicine. The next step was to give the tested substances to patients suffering from the same group of symptoms represented by the drug picture recorded. The results were incredible. People were being cured from diseases that had never been cured before. He condensed his theory into a single Latin phrase: similia similibus curentur (let likes be cured by likes). This means that a disease can be cured by a medicine which produces in a healthy person, symptoms similar to those experienced by the patient."], ["C", "The process of making remedies is very precise. A homeopathic remedy is normally a single substance. The substances may be made from plants, minerals and even animals, for example snake venom and cuttlefish ink. To make remedies, the raw material is dissolved in a mixture that contains approximately 90% alcohol and 10% water. The mixture is left to stand for 2 to 4 weeks, shaken occasionally then strained. The resulting liquid or tincture is then diluted according to very specific measures to a factor of 1:100. For example, to produce a remedy called 1c potency or strength, one drop of the tincture is added to 99 drops of alcohol/water mixture. To produce a 2c potency, one drop of the 1c mixture is added to 99 drops of alcohol/water mixture. Between each mixture the remedy is shaken vigorously. Hahnemann believed that through this process, the energy of the substance was released. Once the remedy has been diluted beyond a 12c potency, it is unlikely that even a molecule of the original substance remains. Yet, ironically, the more dilute the remedy, the stronger it is. This makes no sense in light of present-day science but regardless of what science tells us is impossible, in practice, the higher the dilution the stronger and more lasting the effect."], ["D", "It is this use of high dilutions that has given rise to controversy. Many conventional doctors claim that homeopathy functions only as a placebo because the dosage is so small. However, the clinical experience of homeopathy shows that this tiny dose can be effective: it works on unconscious people and infants, and it even works on animals. Controlled clinical studies performed by medical researchers are demonstrating that homeopathy can be an effective method of treatment for many diseases."], ["E", "The most important part of homeopathic treatment lies in the lengthy interview which the homeopath conducts with the patient. The idea behind this one to two hour consultation is to build up a psychological, emotional and physical history of the patient, to discover the underlying patterns of disease. The homeopath then decides which medicine to prescribe based on the closest match between the patient’s symptoms and the known symptoms elicited by the medicine in a healthy body. A single dose is given for the shortest period of time necessary to stimulate the body’s healing power."], ["F", "How does the concept of homeopathy differ from that of conventional medicine? Very simply, homeopathy attempts to stimulate the body to recover itself. Instead of looking upon the symptoms as something wrong which must be set right, the homeopath sees them as signs of the way the body is attempting to help itself. Another basic difference between conventional medical therapy and homeopathy is in the role of medication. In much of conventional therapy the illness is controlled through regular use of medical substances. If the medication is withdrawn, the person returns to illness. For example, a person who takes a pill for high blood pressure every day is not undergoing a cure but is only controlling the symptoms. Homeopathy’s aim is the cure: ‘The complete restoration of perfect health,’ as Dr. Hahnemann said."], ["G", "Homeopathy has made significant progress in treating diseases which orthodox medicine finds difficult. Best at dealing with inflammatory conditions such as arthritis, skin conditions, migraines and respiratory problems linked to allergies, it has also proved highly successful at treating asthma. But homeopathy is not an appropriate treatment for degenerative diseases such as emphysema. It cannot treat diseases which destroy tissue, although it can still be beneficial if used in combination with other treatments. Two of the main advantages of homeotherapy are the low cost of the medications and the rarity of adverse reactions. The medicines are inexpensive, safe, and easy to use, so people can learn to handle many of the common illnesses for which they currently seek medical help. The resulting savings in costs and the increase in personal independence represent a significant contribution to health care."]], "range": [14, 26], "groups": [{"kind": "head", "title": "Questions 14–19", "lines": ["Reading Passage 2 has seven sections, A–G.", "Choose the most suitable headings for sections B–G from the list of headings below.", "There are more headings than sections, so you will not use all of them.", "Example: Section A – vi"], "bank": [["i", "The future of homeopathy"], ["ii", "Concerns about homeopathy"], ["iii", "Comparison with traditional western medicine"], ["iv", "Dr. S. Hahnemann"], ["v", "Theoretical and experimental basis"], ["vi", "Revival of homeopathy"], ["vii", "Preparation of medicines"], ["viii", "Debate over effectiveness"], ["ix", "Advantages and limitations of homeopathy"], ["x", "Aspects of treatment"]], "items": [[14, "Section B"], [15, "Section C"], [16, "Section D"], [17, "Section E"], [18, "Section F"], [19, "Section G"]]}, {"kind": "notes", "title": "Questions 20–22", "lines": ["Complete the description below.", "Choose NO MORE THAN THREE WORDS from the passage for each answer."], "notesTitle": "Making a homeopathic remedy", "items": [[20, ""], [21, ""], [22, ""]], "notes": [{"type": "", "text": "The remedies come from plant, animal and mineral sources."}, {"type": "", "text": "A single product is mixed with {20} and left to stand for 2–4 weeks."}, {"type": "", "text": "This mixture is strained to produce a tincture which can be diluted."}, {"type": "", "text": "1 drop of this tincture is added to 99 drops of alcohol/water."}, {"type": "", "text": "The mixture is then {21} vigorously."}, {"type": "", "text": "This produces a remedy with a potency of 1c."}, {"type": "", "text": "As the remedy becomes more diluted, it gets {22}."}]}, {"kind": "head", "title": "Questions 23–26", "lines": ["Complete the summary.", "Choose your answers from the list of words and phrases, A–L, below."], "bankTitle": "List of Words/Phrases", "dropText": "Drop a word here", "bank": [["A", "cheaper"], ["B", "cure"], ["C", "heal itself"], ["D", "illness"], ["E", "treatments"], ["F", "getting better"], ["G", "control symptoms"], ["H", "more expensive"], ["I", "side effects"], ["J", "stronger"], ["K", "healthy"], ["L", "patients"]], "items": [[23, "Homeopathy differs from conventional medicine in a number of ways. Conventional medicine views symptoms as an indication of something wrong in the body whereas homeopathy sees them as signs that the body is attempting to ____."], [24, "The uses of medication differ also. Many types of conventional medication ____ but if the medicine is taken away, the illness returns."], [25, "The intention of homeopathy is to bring about a complete cure. Homeopathic remedies are ____ than conventional medicine"], [26, "and have fewer ____."]]}]}, {"id": 3, "title": "The hemp revival", "paras": [["", "The hemp plant, one of the world’s oldest industrial resources, is back. The rediscovery of this renewable resource is making it the fibre of choice for future textiles, personal care products, building materials, paper and fuel."], ["", "Hemp has been grown for paper, textiles, food and medicine throughout human history. The earliest known woven fabric, made of hemp, dates back to the eighth millennium (8000-7000 BC). The majority of all sails, clothes, tents, rugs, towels, paper, rope, twine, art canvas, paints, varnishes and lighting oil were made from hemp. Hemp seeds were regularly used as a source of food and protein for centuries."], ["", "Hemp’s drastic decline in use and importance within a matter of fifty years is widely considered to have been brought about by the timber and petrochemical industries in America. By the mid-1930s, changes in technology were beginning to impact on the hemp industry. Mechanical stripping equipment and machines to conserve hemp’s high-cellulose pulp became available and affordable. Timber and paper holding companies stood to lose billions of dollars if hemp were to be grown on a large scale. A resurgence of the hemp industry also threatened the emerging petro-chemical companies which had patented the chemicals for pulp processing. Newspaper articles began to appear, linking hemp with violent crime. The term used, however, was ‘marijuana’ to distance it from hemp used for industrial purposes. Because few people realised that marijuana and hemp came from the same plant species, virtually nobody suspected that the Marijuana Prohibition of 1938 would destroy the hemp industry."], ["", "Supporting the theory that marijuana was banned to destroy the hemp industry, were two articles written just before the Marijuana Prohibition, claiming that hemp was on the verge of becoming a super crop. These articles, which appeared in well-respected magazines, praised the usefulness and potential of hemp. ‘Hemp can be used to produce more than 25,000 products’, and ‘hemp will prove, for both farmer and public, the most profitable and desirable crop that can be grown.’ This was the first time that ‘billion dollar’ was used to describe the value of a crop. Less than one year after these articles were written, the Marijuana Prohibition took effect. To what extent a conspiracy was involved is still being debated, but the important thing is that for thousands of years, hemp was used extensively. Then over a short period, it became illegal in many parts of the world."], ["", "Now, however, the focus is on the development of hemp as an industrial resource. Initially, a distinction needs to be made between the two types of hemp. ‘Cannabis has evolved into two basic species. Plants grown for fibre and seed are universally called hemp. Cannabis grown for its drug content is commonly called marijuana or drug cannabis. Drug-type cannabis varies widely in THC content from approximately 1-2% in unselected strains to 10% in the best modern varieties.’ (as cited from Watson 1994). Hemp contains virtually none of the active ingredients of drug-type cannabis (THC). It is not feasible to ‘get high’ on hemp, and most marijuana produces very low-quality fibre. Hemp should never be confused with marijuana, as their roles cannot be reversed."], ["", "It is evident that hemp is an extraordinary fibre. Both stems and seeds can be utilised. Most significantly, hemp can be grown without pesticides and herbicides. The plant also has the ability to suppress weeds and soil-borne diseases. Based on the hemp industries which have been established overseas, there is a large demand for hemp products and hemp is proving to be a highly profitable industry. On an annual basis, one acre of hemp will produce as much fibre as 2 to 3 acres of cotton. The fibre is stronger and softer than cotton, lasts twice as long and will not mildew. Cotton grows only in warm climates and requires more water and more fertiliser than hemp as well as large quantities of pesticide and herbicide."], ["", "Hemp can also be used to produce fibreboard that is stronger and lighter than wood, and is fire retardant. Unlike paper from wood pulp, hemp paper contains no dioxin, or other toxic residue, and a single acre of hemp can produce the same amount of paper as four acres of trees. The trees take 20 years to harvest and hemp takes a single season. In warm climates hemp can be harvested two or even three times a year. On an annual basis, one acre of hemp will produce as much paper as 2 to 4 acres of trees. From tissue paper to cardboard, all types of paper products can be produced from hemp. The quality of hemp paper is superior to tree-based paper. Hemp paper will last hundreds of years without degrading and it can be recycled many more times than tree-based paper."], ["", "Today, industrialised nations around the world are waking up to the enormous potential of hemp. While some countries, like China and India, have never had laws against hemp cultivation, others are legalising industrial hemp after many years of lumping it together with marijuana. The products and fabrics that are emerging from the international hemp industry are finding strong demand in an eco-aware global community. Hemp is indeed an agricultural crop for the twenty-first century."]], "range": [27, 40], "groups": [{"kind": "head", "title": "Questions 27–31", "lines": ["Re-order the letters, A–F, to show the sequence of events according to the passage.", "The first one has been done for you as an example.", "Example: 1st event – C"], "bankTitle": "List of Events", "dropText": "Drop an event here", "bank": [["A", "Timber and petro-chemical industries threatened"], ["B", "Articles praise hemp as a potential billion dollar crop"], ["C", "Widespread cultivation of hemp"], ["D", "Prohibition of marijuana"], ["E", "Newspaper articles link hemp to violent crime"], ["F", "Development of stripping machines"]], "items": [[27, "2nd event: ____"], [28, "3rd event: ____"], [29, "4th event: ____"], [30, "5th event: ____"], [31, "6th event: ____"]]}, {"kind": "cells", "title": "Questions 32–33", "lines": ["Complete the table below.", "Use NO MORE THAN THREE WORDS from the passage for each answer."], "items": [[32, ""], [33, ""]], "tbl": {"head": ["", "Hemp", "Marijuana"], "rows": [["Fibre", "strong and durable", "{32}"], ["Drug content", "{33}", "up to 10% THC"]]}}, {"kind": "para", "title": "Questions 34–39", "lines": ["From the information given in the passage, classify the following as characteristic of:", "A – Hemp", "B – Wood", "C – Cotton"], "letters": ["A", "B", "C"], "items": [[34, "mildew-resistant"], [35, "dioxin is a by-product of processing"], [36, "can be harvested more than once a year"], [37, "large amounts of fertiliser needed"], [38, "fire-retardant properties"], [39, "requires mild temperature"]]}, {"kind": "mcq", "title": "Question 40", "lines": ["Choose the correct answer, A, B, C or D."], "items": [[40, "The main purpose of this article is ...", [["A", "to criticise government policy on hemp."], ["B", "to show the economic benefits of hemp."], ["C", "to compare hemp and marijuana."], ["D", "to promote research into new uses of hemp."]]]]}]}]};</script>
+<script>(function () {
+  "use strict";
+  /* ============================================================================================
+     core.js: khung dùng chung cho cả 3 chế độ (mock, practice, inclass).
+     Các mô-đun dạng bài (kind-*.js) và lớp từng chế độ (student.js, practice.js, mock.js, inclass.js)
+     được build_reading.py ghép vào CÙNG MỘT hàm, nên chia sẻ biến và hàm với nhau.
+     Core chỉ GỌI các hàm dưới đây, mỗi chế độ phải tự định nghĩa (eslint no-undef sẽ báo nếu thiếu):
+       locked(n)            câu n có bị khoá không
+       mark(el, n)          tô xanh/đỏ một ô đáp án đã chấm
+       autoCheck(n)         sau khi học viên đổi đáp án câu n (kiểm tra lại câu sai)
+       gapCheck(inp, n)     gắn sự kiện kiểm tra cho ô điền chữ
+       flowBlank(n)         ô điền trong flowchart dạng "flowsteps"
+       scheduleSave()       hẹn lưu bản nháp; setSave(t) hiện trạng thái lưu
+       submit()             nút Submit Passage
+       buildNotes() renderNotes() toggleNotes() undoHl()
+       modeTools(tools)     nút riêng của chế độ trên thanh công cụ
+       modeBrand()          tiêu đề góc trái
+       modeStart()          việc đầu tiên sau khi dựng giao diện (đăng nhập)
+     và các hằng NOTES_TITLE (tiêu đề mặc định bảng Notes), NOTE_BTN (tên nút ghi chú).
+     ============================================================================================ */
+  var D = window.DATA, MOCK = D.mode === "mock", INCLASS = D.mode === "inclass";
+  var state = { p: 0, ans: {}, chk: {}, lock: {}, byId: {}, given: {}, first: {}, pres: {}, open: [], vocab: true, code: "", sname: "", saved: "", timer: null, loading: false };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function h(tag, a) {
+    var e = document.createElement(tag);
+    if (a) for (var k in a) { if (k === "cls") e.className = a[k]; else if (k === "html") e.innerHTML = a[k]; else if (k === "text") e.textContent = a[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function norm(s) { return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, " ").trim(); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
+
+  var ICON = {
+    tick: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    full: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>'
+  };
+  function ibtn(name, title, fn, cls) { return h("button", { cls: "ib " + (cls || ""), title: title, "aria-label": title, html: ICON[name], onclick: fn }); }
+
+  var QMAP = {}; // qnum -> {pi, g, it}
+  D.passages.forEach(function (P, pi) {
+    P.groups.forEach(function (g) {
+      if (g.kind === "multi") { for (var i = 0; i < g.n; i++) QMAP[g.firstq + i] = { pi: pi, g: g }; }
+      else g.items.forEach(function (it) { QMAP[it[0]] = { pi: pi, g: g, it: it }; });
+    });
+  });
+  function pr(pi) { return D.passages[pi].range; }
+
+  /* ---------- answers ---------- */
+  function multiSel(g) { return state.ans["m" + g.firstq] || []; }
+  /* multi: mỗi số câu nhận một đáp án đã chọn (xếp theo chữ cái), chấm riêng từng đáp án */
+  function qValue(n) {
+    var m = QMAP[n]; if (m.g.kind === "multi") { var s = multiSel(m.g).slice().sort(); return s[n - m.g.firstq] || ""; }
+    return state.ans[n] || "";
+  }
+  function isAnswered(n) { return qValue(n) !== ""; }
+  /* đáp án học viên đã nộp lần gần nhất; đổi khác đi thì chưa tô xanh/đỏ nữa */
+  function shown(n) { var g = state.given["q" + n]; return g === undefined || g === qValue(n); }
+  function tileState(n) {
+    var r = state.byId["q" + n]; if (r !== undefined && shown(n)) return r === true ? "ok" : "bad";
+    return isAnswered(n) ? "on" : "";
+  }
+
+  /* ---------- passage ---------- */
+  function renderPassage() {
+    var P = D.passages[state.p], box = $("#passage"); box.innerHTML = "";
+    box.appendChild(h("div", { cls: "ptag", text: "Reading passage" }));
+    box.appendChild(h("h2", { text: P.title }));
+    P.paras.forEach(function (pr, i) {
+      var L = pr[0], T = pr[1], name = null;
+      if (L === "q") { var sp = T.split("|"); T = sp[0]; name = sp[1]; }
+      var row = h("div", { cls: "para" + (L === "q" ? " quote" : "") });
+      var tag = (L && L !== "q") ? L : "";
+      if (L !== "q" && L) row.appendChild(h("span", { cls: "pl", text: tag }));
+      var body = h("div", { cls: "pt" }); body.innerHTML = esc(T);
+      row.appendChild(body);
+      if (name) body.appendChild(h("div", { cls: "who", text: name }));
+      var hg0 = hpGroupOf(P), hit = hg0 && L && L !== "q" ? hg0.items.filter(function (x) { return x[1] === "Paragraph " + L || x[1] === "Section " + L; })[0] : null;
+      if (hit) box.appendChild(h("div", { cls: "hps", "data-n": String(hit[0]) }));
+      box.appendChild(row);
+    });
+    var hg = hpGroupOf(P); if (hg) hpPaint(hg);
+  }
+
+  /* ---------- questions ---------- */
+  function numTile(n) { return h("span", { cls: "qn", id: "q" + n, text: String(n) }); }
+
+  var KINDS = {};  // mô-đun cả nhóm câu: multi, head, notes, cells, flowsteps (kind-*.js): KINDS.x(g, w) trả về w
+  var ITEM = {};   // mô-đun từng câu: para, fill, tfng, mcq (kind-*.js): ITEM.x(slot, g, it, draw)
+
+  /* hàng nút chọn (para, tfng) */
+  function chips(it, opts, kind, rerender) {
+    var n = it[0], row = h("div", { cls: "chips" });
+    opts.forEach(function (o) {
+      var val = typeof o === "string" ? o : o[0], lab = typeof o === "string" ? o : o[0] + "  " + o[1];
+      var b = h("button", { cls: "chip" + (kind === "tfng" ? " wide" : "") + (state.ans[n] === val ? " sel" : ""), text: kind === "tfng" || kind === "para" ? val : lab,
+        onclick: function () { if (locked(n)) return; state.ans[n] = val; rerender(); updateTiles(); autoCheck(n); } });
+      if (state.ans[n] === val) mark(b, n);
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function renderGroup(g) {
+    var w = h("section", { cls: "grp" });
+    var head = h("p", { cls: "gh" }, h("b", { text: g.title }), h("i", { text: g.lines[0] }));
+    w.appendChild(head);
+    for (var i = 1; i < g.lines.length; i++) w.appendChild(h("p", { cls: "gl", text: g.lines[i] }));
+    if (g.kind === "tfng") {
+      var lg = h("div", { cls: "legend" });
+      (g.legend || D.legend).forEach(function (l) { lg.appendChild(h("div", { cls: "lr" }, h("b", { text: l[0] }), h("i", { text: l[1] }))); });
+      w.appendChild(lg);
+    }
+    if (g.layout === "flowsteps") return KINDS.flowsteps(g, w);
+    if (g.kind === "multi" || g.kind === "head" || g.kind === "notes") return KINDS[g.kind](g, w);
+    if (g.tbl || g.flow) return KINDS.cells(g, w);
+    g.items.forEach(function (it) {
+      var slot = h("div", { cls: "qi" });
+      function draw() { slot.innerHTML = ""; if (ITEM[g.kind]) ITEM[g.kind](slot, g, it, draw); }
+      draw(); w.appendChild(slot);
+    });
+    return w;
+  }
+
+  /* thanh dưới khung câu hỏi: Submit Passage (practice, inclass); mock thay bằng thanh riêng */
+  function submitBar(box, P) {
+    var pi = state.p, bar = h("div", { cls: "sbar" });
+    if (state.lock[pi]) {
+      var f1 = state.first[pi];
+      bar.appendChild(h("span", { cls: "sdone", text: "Passage " + P.id + " submitted" + (f1 ? ". Result " + f1.score + "/" + f1.total : "") }));
+    }
+    else {
+      bar.appendChild(h("button", { cls: "pill", text: "Submit Passage " + P.id, onclick: submit }));
+    }
+    box.appendChild(bar);
+  }
+  var questionsBar = submitBar;
+
+  function renderQuestions() {
+    var P = D.passages[state.p], box = $("#qs"), top = box.scrollTop; box.innerHTML = "";
+    box.appendChild(h("div", { cls: "ptag" }, h("span", { text: "Questions" }), h("span", { cls: "pcount", text: (P.range[1] - P.range[0] + 1) + " questions" })));
+    P.groups.forEach(function (g) { box.appendChild(renderGroup(g)); });
+    questionsBar(box, P);
+    box.scrollTop = top;
+  }
+
+  /* ---------- chrome ---------- */
+  function updateTiles() {
+    scheduleSave();
+    var foot = $("#tiles"); foot.innerHTML = "";
+    D.passages.forEach(function (P, pi) {
+      var grp = h("div", { cls: "tg" + (pi === state.p ? " cur" : "") });
+      for (var n = P.range[0]; n <= P.range[1]; n++) (function (n) {
+        grp.appendChild(h("button", { cls: "tile " + tileState(n) + (state.miss && state.miss.indexOf(n) >= 0 ? " miss" : ""), text: String(n), title: "Question " + n, onclick: function () { go(n); } }));
+      })(n);
+      foot.appendChild(grp);
+    });
+  }
+  function setView(v) { $("#main").setAttribute("data-v", v); document.querySelectorAll(".mvb").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
+  function go(n) {
+    setView("q");
+    var m = QMAP[n]; if (m.pi !== state.p) { state.p = m.pi; paint(); }
+    var id = m.g.kind === "multi" ? m.g.firstq : n, e = document.getElementById("q" + id);
+    if (e && e.closest("#passage")) setView("p");
+    if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function paint() {
+    document.querySelectorAll(".tab").forEach(function (t, i) { t.classList.toggle("on", i === state.p); });
+    renderPassage(); renderQuestions(); updateTiles(); $("#passage").scrollTop = 0; $("#qs").scrollTop = 0; if (state.npEl) renderNotes();
+  }
+  function modal(title, body, btns) {
+    var ov = h("div", { cls: "ov" }), card = h("div", { cls: "card" }, h("h3", { text: title }));
+    if (typeof body === "string") card.appendChild(h("p", { text: body })); else if (body) card.appendChild(body);
+    var row = h("div", { cls: "brow" });
+    btns.forEach(function (b) { row.appendChild(h("button", { cls: "pill" + (b.ghost ? " ghost" : ""), text: b.t, onclick: function () { if (!b.keep) ov.remove(); if (b.f) b.f(); } })); });
+    card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); return ov;
+  }
+  function fontStep(d) {
+    var cur = parseFloat(store("fs") || "18"); cur = Math.max(14, Math.min(30, cur + d)); store("fs", String(cur));
+    document.documentElement.style.setProperty("--fs", cur + "px");
+  }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); var e = $("#sv"); if (e) e.textContent = t; }
+  function rpcNet(fn, body, keep) {
+    return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+
+  /* ---------- splitter ---------- */
+  function setupSplit() {
+    var sp = $("#split"), main = $("#main"), drag = false;
+    sp.addEventListener("pointerdown", function (e) { drag = true; sp.setPointerCapture(e.pointerId); });
+    sp.addEventListener("pointermove", function (e) {
+      if (!drag) return; var r = main.getBoundingClientRect(), p = ((e.clientX - r.left) / r.width) * 100;
+      main.style.setProperty("--lw", Math.max(25, Math.min(75, p)) + "%");
+    });
+    sp.addEventListener("pointerup", function () { drag = false; });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var fs = parseFloat(store("fs") || "18"); document.documentElement.style.setProperty("--fs", fs + "px");
+    var tabs = h("nav", { cls: "tabs" });
+    D.passages.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab" + (i === 0 ? " on" : ""), text: "Passage " + P.id, "aria-label": "Passage " + P.id, "data-s": "P" + P.id, onclick: function () { state.p = i; paint(); } })); });
+    var tools = h("div", { cls: "tools" }, h("span", { id: "sv", cls: "who2" }), h("span", { id: "who", cls: "who2" }),
+      h("button", { cls: "fsb", text: "A−", title: "Smaller text", onclick: function () { fontStep(-1); } }),
+      h("button", { cls: "fsb", text: "A+", title: "Larger text", onclick: function () { fontStep(1); } }));
+    modeTools(tools);
+    tools.appendChild(ibtn("undo", "Undo highlight", function () { undoHl(); }, "off"));
+    tools.appendChild(ibtn("note", NOTE_BTN, toggleNotes));
+    tools.appendChild(ibtn("full", "Full screen", function () {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { }
+    }, "hide-m"));
+    $("#hd").appendChild(modeBrand()); $("#hd").appendChild(tabs); $("#hd").appendChild(tools);
+    var mv = h("div", { cls: "mv" }); ["p", "q"].forEach(function (v) { mv.appendChild(h("button", { cls: "mvb" + (v === "p" ? " on" : ""), "data-v": v, text: v === "p" ? "Passage" : "Questions", onclick: function () { setView(v); } })); });
+    $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "p");
+    setupSplit(); buildNotes();
+    paint();
+    modeStart();
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+
+  /* ---------- kind: para (nối câu với đoạn A, B, C...) ---------- */
+  ITEM.para = function (slot, g, it, draw) {
+    var n = it[0];
+    slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
+    slot.appendChild(chips(it, g.letters, "para", draw));
+  };
+
+  /* ---------- kind: fill (điền từ vào chỗ trống trong câu) ---------- */
+  ITEM.fill = function (slot, g, it) {
+    var n = it[0];
+    var parts = it[1].split("{}"), line = h("div", { cls: "qt" }, h("span", { cls: "rn", text: String(n) }), h("span", { text: parts[0] }), numTile(n));
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
+    inp.value = state.ans[n] || "";
+    if (locked(n)) inp.disabled = true;
+    mark(inp, n);
+    inp.addEventListener("input", function () { state.ans[n] = inp.value; inp.classList.remove("right", "wrong"); updateTiles(); });
+    gapCheck(inp, n);
+    line.appendChild(inp); line.appendChild(h("span", { text: parts[1] || "" }));
+    slot.appendChild(line);
+  };
+
+  /* ---------- kind: tfng (True / False / Not given, Yes / No / Not given) ---------- */
+  ITEM.tfng = function (slot, g, it, draw) {
+    var n = it[0];
+    slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
+    slot.appendChild(chips(it, g.tfng || D.tfng, "tfng", draw));
+  };
+
+  /* ---------- kind: mcq (trắc nghiệm một đáp án) ----------
+     g.any: true = "choose the correct answer or answers": mỗi câu chọn một hoặc nhiều đáp án, không nói trước mấy đáp án.
+     Đáp án lưu dạng chuỗi chữ cái xếp thứ tự ("A B"), key cũng ghi như vậy; mỗi câu vẫn một điểm, đúng khi đủ và không thừa. */
+  function anyToggle(v, L) { var s = String(v || "").split(" ").filter(Boolean), k = s.indexOf(L); if (k > -1) s.splice(k, 1); else s.push(L); return s.sort().join(" "); }
+  function anyHas(v, L) { return String(v || "").split(" ").indexOf(L) > -1; }
+  /* đã chấm: tô riêng từng đáp án đã chọn (đúng xanh, sai đỏ) */
+  function anyMark(b, n, L) {
+    var s = tileState(n); if (s !== "ok" && s !== "bad") return;
+    var k = (state.keyA || {})["q" + n]; if (s === "bad" && k == null) { mark(b, n); return; }
+    b.classList.add(s === "ok" || anyHas([].concat(k)[0], L) ? "right" : "wrong");
+  }
+  function anyShort(n) { var k = (state.keyA || {})["q" + n], v = String(state.ans[n] || ""); return tileState(n) === "bad" && k != null && v !== "" && v.split(" ").every(function (x) { return anyHas([].concat(k)[0], x); }); }
+  ITEM.mcq = function (slot, g, it, draw) {
+    var n = it[0];
+    slot.appendChild(h("div", { cls: "qt" }, numTile(n), h("span", { text: it[1] })));
+    if (g.any) slot.appendChild(h("div", { cls: "muted anyh", text: anyShort(n) ? "Chưa đủ đáp án" : "Choose one or more answers" }));
+    var col = h("div", { cls: "opts" });
+    it[2].forEach(function (o) {
+      var b = h("button", { cls: "opt" + ((g.any ? anyHas(state.ans[n], o[0]) : state.ans[n] === o[0]) ? " sel" : ""),
+        onclick: function () { if (locked(n)) return; state.ans[n] = g.any ? anyToggle(state.ans[n], o[0]) : o[0]; draw(); updateTiles(); autoCheck(n); } },
+        h("b", { text: o[0] }), h("span", { text: o[1] }));
+      if (g.any) { if (anyHas(state.ans[n], o[0])) anyMark(b, n, o[0]); } else if (state.ans[n] === o[0]) mark(b, n);
+      col.appendChild(b);
+    });
+    slot.appendChild(col);
+  };
+
+  /* ---------- kind: multi (chọn nhiều đáp án; mỗi đáp án đúng một điểm, chấm riêng từng đáp án) ---------- */
+  KINDS.multi = function (g, w) {
+    var slot = h("div", { cls: "qi" });
+    function draw() {
+      slot.innerHTML = "";
+      var sel = multiSel(g);
+      var nums = []; for (var i = 0; i < g.n; i++) nums.push(g.firstq + i);
+      var bar = h("div", { cls: "qt" }, h("span", { cls: "qn wide", id: "q" + g.firstq, text: nums[0] + "–" + nums[nums.length - 1] }),
+        h("span", { cls: "muted", text: "Selected " + sel.length + " of " + g.n }));
+      slot.appendChild(bar);
+      var col = h("div", { cls: "opts" });
+      g.options.forEach(function (o) {
+        var on = sel.indexOf(o[0]) > -1;
+        var b = h("button", { cls: "opt" + (on ? " sel" : ""), onclick: function () {
+          if (locked(g.firstq)) return;
+          var s = multiSel(g).slice(), k = s.indexOf(o[0]);
+          if (k > -1) s.splice(k, 1); else if (s.length < g.n) s.push(o[0]); else return;
+          state.ans["m" + g.firstq] = s; draw(); updateTiles(); autoCheck(g.firstq); } },
+          h("b", { text: o[0] }), h("span", { text: o[1] }));
+        if (on) for (var k = 0; k < g.n; k++) if (qValue(g.firstq + k) === o[0]) mark(b, g.firstq + k);
+        col.appendChild(b);
+      });
+      slot.appendChild(col);
+    }
+    draw(); w.appendChild(slot); return w;
+  };
+
+  /* ---------- kind: head (nối tiêu đề với đoạn: một ngân hàng chung, kéo thả hoặc chạm) ---------- */
+  KINDS.head = function (g, w) {
+    var box = h("div", { cls: "qi" }), pick = null, lockedAll = g.items.every(function (it) { return locked(it[0]); });
+    function place(n, val) {
+      if (lockedAll || !val || locked(n)) return;
+      if (!g.reuse) {
+      if (g.items.some(function (it) { return locked(it[0]) && state.ans[it[0]] === val; })) return;
+      g.items.forEach(function (it) { if (state.ans[it[0]] === val && !locked(it[0])) delete state.ans[it[0]]; });
+      }
+      state.ans[n] = val; pick = null; draw(); updateTiles(); autoCheck(n);
+    }
+    function draw() {
+      box.innerHTML = "";
+      var used = {}; g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
+      var lg = h("div", { cls: "legend" }, h("b", { text: g.bankTitle || "List of headings" }));
+      var bank = h("div", { cls: "bank" + (g.reuse ? " reuse" : "") });
+      g.bank.forEach(function (b) {
+        var c = h("div", { cls: "hchip" + (used[b[0]] && !g.reuse ? " used" : "") + (pick === b[0] ? " pick" : ""), draggable: lockedAll ? "false" : "true", role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
+        c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", b[0]); });
+        c.addEventListener("click", function () { if (lockedAll || !g.reuse && state.lock[QMAP[g.items[0][0]].pi] && g.items.some(function (it) { return locked(it[0]) && state.ans[it[0]] === b[0]; })) return; pick = pick === b[0] ? null : b[0]; draw(); });
+        bank.appendChild(c);
+      });
+      lg.appendChild(bank); box.appendChild(lg);
+      if (g.example) box.appendChild(h("div", { cls: "hex", text: "Example:  " + g.example[0] + "    Answer: " + g.example[1] }));
+      g.items.forEach(function (it) {
+        var n = it[0], v = state.ans[n], row = h("div", { cls: "hrow" });
+        var slot = h("div", { cls: "hslot" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Heading for " + it[1] });
+        if (v) mark(slot, n);
+        if (v) {
+          var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
+          slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
+          if (!locked(n)) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; draw(); updateTiles(); } }));
+        } else slot.appendChild(h("span", { cls: "muted", text: g.dropText || "Drop a heading here" }));
+        slot.addEventListener("dragover", function (e) { e.preventDefault(); slot.classList.add("over"); });
+        slot.addEventListener("dragleave", function () { slot.classList.remove("over"); });
+        slot.addEventListener("drop", function (e) { e.preventDefault(); slot.classList.remove("over"); place(n, e.dataTransfer.getData("text/plain")); });
+        slot.addEventListener("click", function () { if (pick) place(n, pick); });
+        row.appendChild(numTile(n)); row.appendChild(h("span", { cls: "hl", text: it[1] })); row.appendChild(slot); box.appendChild(row);
+      });
+    }
+    draw(); w.appendChild(box); return w;
+  };
+
+  /* head mới: tiêu đề (14–20) thả vào ô ngay đầu mỗi đoạn trong bài; từ (31–35) thả vào ô ngay trong câu. Dạng khác dùng KINDS.head0 (hàng riêng). */
+  var HP = { pick: null, redraw: null };
+  function hpMode(g) { var t = g.items[0][1] || ""; return /____/.test(t) ? "text" : (/^(Paragraph|Section) [A-Z]$/.test(t) ? "para" : "rows"); }
+  function hpGroupOf(P) { var r = null; (P.groups || []).forEach(function (g) { if (g.kind === "head" && hpMode(g) === "para") r = g; }); return r; }
+  function hpMenuClose() { var o = document.querySelector(".hmenu"); if (o) o.remove(); }
+  function hpMenu(g, n, anchor) {
+    hpMenuClose();
+    var m = h("div", { cls: "hmenu" });
+    g.bank.forEach(function (b) { m.appendChild(h("button", { cls: "hmi", onclick: function (e) { e.stopPropagation(); hpMenuClose(); hpPlace(g, n, b[0]); } }, h("b", { text: b[0] }), h("span", { text: b[1] }))); });
+    document.body.appendChild(m);
+    var r = anchor.getBoundingClientRect(), top = r.bottom + 4;
+    if (top + m.offsetHeight > innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
+    m.style.top = top + "px"; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + "px";
+    setTimeout(function () { document.addEventListener("click", hpMenuClose, { once: true }); }, 0);
+  }
+  function hpPlace(g, n, val) {
+    if (!g.items.some(function (it) { return it[0] === n; })) return; /* thả nhầm sang ô của nhóm khác */
+    var lockedAll = g.items.every(function (it) { return locked(it[0]); });
+    if (lockedAll || !val || locked(n)) return;
+    if (!g.reuse) {
+      if (g.items.some(function (it) { return locked(it[0]) && state.ans[it[0]] === val; })) return;
+      g.items.forEach(function (it) { if (state.ans[it[0]] === val && !locked(it[0])) delete state.ans[it[0]]; });
+    }
+    state.ans[n] = val; HP.pick = null; if (HP.redraw) HP.redraw(); updateTiles(); autoCheck(n);
+  }
+  function hpSlot(g, it, hint) {
+    var n = it[0], v = state.ans[n], slot = h("div", { cls: "hslot hin" + (v ? " fill" : ""), role: "button", tabindex: "0", "aria-label": "Answer " + n });
+    if (v) {
+      mark(slot, n);
+      var hb = g.bank.filter(function (b) { return b[0] === v; })[0];
+      slot.appendChild(h("b", { text: v })); slot.appendChild(h("span", { text: hb ? hb[1] : "" }));
+      if (!locked(n)) slot.appendChild(h("button", { cls: "hx", text: "×", title: "Clear", "aria-label": "Clear", onclick: function (e) { e.stopPropagation(); delete state.ans[n]; if (HP.redraw) HP.redraw(); updateTiles(); } }));
+    } else slot.appendChild(h("span", { cls: "muted", text: hint || g.dropText || "Drop a heading here" }));
+    slot._hp = n;
+    slot.addEventListener("click", function (e) { e.stopPropagation(); /* không để lần bấm này đóng luôn bảng chọn vừa mở */ hpMenuClose(); if (HP.pick && HP.pg === g) hpPlace(g, n, HP.pick); else if (!locked(n)) hpMenu(g, n, slot); });
+    return slot;
+  }
+  /* kéo bằng pointer (chuột, ngón tay, Apple Pencil): kéo ngang để bắt đầu, vuốt dọc vẫn cuộn; tới mép khung thì tự cuộn */
+  function hpDrag(c, g, val) {
+    var st = null;
+    function slotAt(x, y) { var e = document.elementFromPoint(x, y); e = e && e.closest(".hslot.hin"); return e && e._hp != null ? e : null; }
+    function edge(y, x) {
+      ["passage", "qs"].forEach(function (id) {
+        var el = document.getElementById(id); if (!el || !el.offsetParent) return; var r = el.getBoundingClientRect();
+        if (x < r.left || x > r.right) return;
+        if (y < r.top + 60) el.scrollTop -= 14; else if (y > r.bottom - 60) el.scrollTop += 14;
+      });
+    }
+    function tick() { if (!st || !st.on) return; edge(st.y, st.x); var s2 = slotAt(st.x, st.y); if (s2 !== st.over) { if (st.over) st.over.classList.remove("over"); st.over = s2; if (s2) s2.classList.add("over"); } st.raf = requestAnimationFrame(tick); }
+    c.addEventListener("pointerdown", function (e) { if (e.button > 0) return; st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, over: null, touch: e.pointerType === "touch" }; });
+    window.addEventListener("pointermove", function (e) {
+      if (!st || e.pointerId !== st.id) return; st.x = e.clientX; st.y = e.clientY;
+      var dx = Math.abs(e.clientX - st.x0), dy = Math.abs(e.clientY - st.y0);
+      if (!st.on) {
+        if (dx < 8 && dy < 8) return;
+        if (st.touch && dy > dx) { st = null; return; }
+        st.on = true; try { c.setPointerCapture(e.pointerId); } catch (er) { }
+        var r = c.getBoundingClientRect(); st.dx = e.clientX - r.left; st.dy = e.clientY - r.top;
+        st.gh = c.cloneNode(true); st.gh.className = "hchip hghost"; st.gh.style.width = r.width + "px"; document.body.appendChild(st.gh);
+        c.classList.add("dragging"); document.body.classList.add("hdragging"); hpMenuClose(); tick();
+      }
+      e.preventDefault();
+      st.gh.style.left = (e.clientX - st.dx) + "px"; st.gh.style.top = (e.clientY - st.dy) + "px";
+    });
+    function end(e, drop) {
+      if (!st || e.pointerId !== st.id) return; var s = st; st = null;
+      if (!s.on) return;
+      cancelAnimationFrame(s.raf); [].forEach.call(document.querySelectorAll(".hghost"), function (x) { x.remove(); }); c.classList.remove("dragging"); document.body.classList.remove("hdragging");
+      if (s.over) s.over.classList.remove("over");
+      HP.justDragged = true; setTimeout(function () { HP.justDragged = false; }, 50);
+      var t = drop ? slotAt(e.clientX, e.clientY) : null; if (t) hpPlace(g, t._hp, val);
+    }
+    /* nghe ở window: chip có thể bị vẽ lại giữa lúc kéo, khi đó chip cũ không nhận pointerup và bóng kéo bị kẹt lại */
+    window.addEventListener("pointerup", function (e) { end(e, true); });
+    window.addEventListener("pointercancel", function (e) { end(e, false); });
+    c.addEventListener("lostpointercapture", function (e) { if (st && st.on && !c.isConnected) end(e, false); });
+    c.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  }
+  function hpPaint(g) {
+    [].forEach.call(document.querySelectorAll("#passage .hps"), function (box) {
+      var n = parseInt(box.getAttribute("data-n"), 10), it = g.items.filter(function (x) { return x[0] === n; })[0]; if (!it) return;
+      box.innerHTML = ""; box.appendChild(numTile(n)); box.appendChild(hpSlot(g, it));
+    });
+  }
+  KINDS.head0 = KINDS.head;
+  KINDS.head = function (g, w) {
+    var mode = hpMode(g); if (mode === "rows") return KINDS.head0(g, w);
+    var box = h("div", { cls: "qi" }); HP.pick = null; hpMenuClose();
+    function draw() {
+      box.innerHTML = "";
+      var lockedAll = g.items.every(function (it) { return locked(it[0]); }), used = {}; g.items.forEach(function (it) { if (state.ans[it[0]]) used[state.ans[it[0]]] = 1; });
+      var lg = h("div", { cls: "legend" }, h("b", { text: g.bankTitle || "List of headings" }));
+      var bank = h("div", { cls: "bank" + (g.reuse ? " reuse" : "") });
+      g.bank.forEach(function (b) {
+        var c = h("div", { cls: "hchip" + (used[b[0]] && !g.reuse ? " used" : "") + (HP.pg === g && HP.pick === b[0] ? " pick" : ""), role: "button", tabindex: "0" }, h("b", { text: b[0] }), h("span", { text: b[1] }));
+        if (!lockedAll) hpDrag(c, g, b[0]);
+        c.addEventListener("click", function () { if (HP.justDragged || lockedAll) return; HP.pick = HP.pg === g && HP.pick === b[0] ? null : b[0]; HP.pg = g; HP.redraw(); });
+        bank.appendChild(c);
+      });
+      lg.appendChild(bank); box.appendChild(lg);
+      if (mode === "text") {
+        g.items.forEach(function (it) {
+          var row = h("div", { cls: "hrow tx" }), parts = it[1].split("____"), line = h("div", { cls: "htx" });
+          line.appendChild(document.createTextNode(parts[0])); line.appendChild(hpSlot(g, it)); line.appendChild(document.createTextNode(parts[1] || ""));
+          row.appendChild(numTile(it[0])); row.appendChild(line); box.appendChild(row);
+        });
+      } else { box.appendChild(h("p", { cls: "hnote hdesk", text: "Drop each heading on its paragraph in the passage, or tap the box above a paragraph to choose one." })); hpPaint(g);
+        /* điện thoại: Passage và Questions là hai màn hình riêng, nên có thêm ô chọn heading ngay dưới danh sách */
+        var pr = h("div", { cls: "hphone" }, h("p", { cls: "hnote", text: "Tap a box to choose a heading for each paragraph." }));
+        g.items.forEach(function (it) { pr.appendChild(h("div", { cls: "hrow" }, h("span", { cls: "qn", text: String(it[0]) }), h("span", { cls: "hl", text: it[1] }), hpSlot(g, it, "Tap to choose a heading"))); });
+        box.appendChild(pr); }
+    }
+    /* một passage có thể có hai nhóm nối (headings và điền từ trong khung): vẽ lại mọi nhóm đang có trên trang */
+    HP.all = (HP.all || []).filter(function (x) { return x.box.isConnected; }); HP.all.push({ box: box, draw: draw });
+    HP.redraw = function () { HP.all.forEach(function (x) { if (x.box.isConnected) x.draw(); }); };
+    draw(); w.appendChild(box); return w;
+  };
+
+  /* ---------- kind: ô điền trong bảng (tbl), flowchart (flow), flowsteps và Notes ---------- */
+  function gapInput(n) {
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
+    inp.value = state.ans[n] || ""; if (locked(n)) inp.disabled = true;
+    mark(inp, n);
+    inp.addEventListener("input", function () { state.ans[n] = inp.value; inp.classList.remove("right", "wrong"); updateTiles(); });
+    gapCheck(inp, n);
+    return inp;
+  }
+  function cellNodes(str) {
+    var out = [], re = /\{(\d+)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push(document.createTextNode(str.slice(last, m.index)));
+      var n = +m[1]; out.push(h("span", { cls: "qcell" }, numTile(n), gapInput(n))); last = re.lastIndex;
+    }
+    if (last < str.length) out.push(document.createTextNode(str.slice(last)));
+    return out;
+  }
+  KINDS.cells = function (g, w) {
+    if (g.tbl) {
+      var t = h("table", { cls: "tbl" }), hr = h("tr");
+      g.tbl.head.forEach(function (c) { hr.appendChild(h("th", { text: c })); }); t.appendChild(hr);
+      g.tbl.rows.forEach(function (r) {
+        var tr = h("tr");
+        r.forEach(function (c, i) { var td = h(i === 0 ? "th" : "td"); if (i === 0) td.textContent = c; else cellNodes(c).forEach(function (x) { td.appendChild(x); }); tr.appendChild(td); });
+        t.appendChild(tr);
+      });
+      w.appendChild(t);
+    }
+    if (g.flow) {
+      w.appendChild(h("div", { cls: "ftit", text: g.flow.title }));
+      var f = h("div", { cls: "flow" });
+      g.flow.boxes.forEach(function (b, i) {
+        if (i) f.appendChild(h("div", { cls: "farr", text: "↓" }));
+        var bx = h("div", { cls: "fbox" }); cellNodes(b).forEach(function (x) { bx.appendChild(x); }); f.appendChild(bx);
+      });
+      w.appendChild(f);
+    }
+    return w;
+  };
+  KINDS.flowsteps = function (g, w) {
+    w.appendChild(h("div", { cls: "flowsteps-title", text: g.flowTitle }));
+    var stepsBox = h("div", { cls: "flowsteps" });
+    g.steps.forEach(function (stepText, idx) {
+      var line = h("div", { cls: "flowstep" });
+      line.appendChild(h("span", { cls: "flowstepno", text: (idx + 1) + ")" }));
+      var body = h("div", { cls: "flowsteptext" });
+      var re = /\{(\d+)\}/g, last = 0, match;
+      while ((match = re.exec(stepText))) {
+        if (match.index > last) body.appendChild(document.createTextNode(stepText.slice(last, match.index)));
+        body.appendChild(flowBlank(+match[1]));
+        last = re.lastIndex;
+      }
+      if (last < stepText.length) body.appendChild(document.createTextNode(stepText.slice(last)));
+      line.appendChild(body);
+      stepsBox.appendChild(line);
+    });
+    w.appendChild(stepsBox);
+    return w;
+  };
+  KINDS.notes = function (g, w) {
+    w.appendChild(h("div", { cls: "notestitle", text: g.notesTitle || NOTES_TITLE }));
+    var sheet = h("div", { cls: "notesheet" + (/summary/i.test((g.lines || []).join(" ")) ? " plain" : "") });
+    g.notes.forEach(function (line) {
+      var row = h("div", { cls: "notesline " + line.type });
+      var content = h("div", { cls: "notecontent" });
+      cellNodes(line.text).forEach(function (node) { content.appendChild(node); });
+      row.appendChild(content); sheet.appendChild(row);
+    });
+    w.appendChild(sheet);
+    return w;
+  };
+
+  /* ============================================================================================
+     student.js: phần dùng chung của Mock và Practice (học viên): đăng nhập, tải/lưu bài, nộp từng passage,
+     kiểm tra lại câu sai, chấm cục bộ mã 0000, highlight, Student's notes, ghi chú và kết quả giáo viên gửi.
+     Phần riêng: practice.js (tiếng Việt, evidence, nộp từng passage) và mock.js (hẹn giờ, nộp một lần).
+     Mỗi chế độ định nghĩa thêm: TXT, modeIntro, onLoginFail, modeLoad, modeLoaded, sig, fullBody,
+     modeTools, modeBrand (xem core.js).
+     ============================================================================================ */
+  var NOTES_TITLE = "Notes: Non-Pesticide-Management Programme", NOTE_BTN = "Student's notes";
+
+  /* ---------- hành vi khoá, tô màu ---------- */
+  /* sau khi nộp passage: câu đúng bị khoá, câu sai vẫn sửa được (multi: khoá khi cả nhóm đúng) */
+  function locked(n) {
+    var m = QMAP[n]; if (!state.lock[m.pi]) return false;
+    if (m.g.kind === "multi") { for (var i = 0; i < m.g.n; i++) if (state.byId["q" + (m.g.firstq + i)] === false) return false; return true; }
+    return state.byId["q" + n] !== false;
+  }
+  function mark(el, n, on) { if (on === false) return; var s = tileState(n); if (s === "ok") el.classList.add("right"); else if (s === "bad") el.classList.add("wrong"); }
+  function flowBlank(n) { return h("span", { cls: "flowblank" }, h("b", { text: String(n) }), gapInput(n)); }
+
+  /* after a passage is submitted: changing a wrong answer re-checks that question right away (green = right, red = wrong); the first score stays */
+  function unitOf(n) { var m = QMAP[n]; return m.g.kind === "multi" ? m.g.firstq : n; }
+  function unitEdited(n) {
+    var m = QMAP[n], a = m.g.kind === "multi" ? m.g.firstq : n, b = m.g.kind === "multi" ? m.g.firstq + m.g.n - 1 : n;
+    for (var k = a; k <= b; k++) if (state.byId["q" + k] === false && !shown(k)) return true;
+    return false;
+  }
+  var ckQ = [], ckRun = false;
+  function autoCheck(n) {
+    var m = QMAP[n], u = unitOf(n);
+    if (!state.lock[m.pi] || !unitEdited(u)) return;
+    if (m.g.kind === "multi" ? multiSel(m.g).length < m.g.n : qValue(u) === "") return;
+    if (ckQ.indexOf(u) < 0) ckQ.push(u);
+    if (!ckRun) nextCheck();
+  }
+  function nextCheck() {
+    var u = ckQ.shift(); if (u === undefined) { ckRun = false; return; }
+    if (!unitEdited(u)) { nextCheck(); return; }
+    ckRun = true; recheck(QMAP[u].pi, u);
+  }
+  function gapCheck(inp, n) {
+    inp.addEventListener("change", function () { autoCheck(n); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
+  }
+
+  /* ---------- lỗi từ máy chủ ---------- */
+  var ERR = [
+    ["student_not_found", "Không tìm thấy mã học viên. Em kiểm tra lại mã rồi thử lại."],
+    ["assignment_not_found", "Bài này chưa được giao cho lớp của em."]
+  ];
+  function errText(e) {
+    var m = String(e && e.message || e);
+    for (var i = 0; i < ERR.length; i++) if (m.indexOf(ERR[i][0]) > -1) return ERR[i][1];
+    return "Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại.";
+  }
+
+  /* ---------- đăng nhập + tải bài ---------- */
+  function login() {
+    var inp = h("input", { cls: "gap big", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Mã học viên", "aria-label": "Mã học viên" });
+    var hc = "";
+    try { hc = (new URLSearchParams(location.search).get("s") || decodeURIComponent((location.hash || "").slice(1))).trim(); } catch (e) { }
+    inp.value = hc || store("sc") || "";
+    var msg = h("p", { cls: "err", text: "" });
+    var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Nhập mã học viên để bắt đầu làm bài." }), inp, msg,
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Bắt đầu", onclick: function () { go1(); } }))));
+    function go1(silent) {
+      var c = inp.value.trim(); if (!c) { msg.textContent = "Em chưa nhập mã học viên."; return; }
+      if (!silent) msg.textContent = "Đang kiểm tra...";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) { state.cls = (j && j.class_code) || ""; state.sname2 = (j && j.student_name) || "";
+        state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
+          loadProgress(pg); $("#who").textContent = state.sname; ov.remove(); showIntro();
+        });
+      }).catch(function (e) { msg.textContent = errText(e); onLoginFail(e, ov, go1); });
+    }
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go1(); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+    if (hc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } go1(); }
+  }
+  function showIntro() { modeIntro(); }
+  function modeStart() { login(); }
+  /* câu "answer or answers" cần đáp án để tô riêng từng chữ (server trả kèm khi đã chấm) */
+  function keepKey(x) { var m = QMAP[+String(x.id).slice(1)]; if (m && m.g.any && x.answer != null) (state.keyA = state.keyA || {})[x.id] = x.answer; }
+  function loadProgress(pg) {
+    state.loading = true;
+    var d = pg.answers || {}; state.ans = d.ans || {}; state.open = d.open || []; state.notes = d.notes || {}; state.words = d.words || {}; state.hl = d.hl || {}; QQ = d.qq || {}; modeLoad(d);
+    state.lock = {}; state.byId = {}; state.given = {}; state.first = {}; state.pres = {};
+    (pg.parts || []).forEach(function (x) {
+      var pi = x.part - 1; if (state.open.indexOf(pi) > -1) return;
+      state.lock[pi] = true; state.pres[pi] = x.latest;
+      state.first[pi] = x.first_score != null ? { score: x.first_score, total: x.first_total } : { score: x.latest.score, total: x.latest.total };
+      if (!MOCK) (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; keepKey(it); if (it.given !== undefined) state.given[it.id] = it.given; });
+    });
+    var first = 0; for (var i = 0; i < D.passages.length; i++) { if (!state.lock[i]) { first = i; break; } }
+    state.p = first; state.saved = sig(); state.loading = false; modeLoaded();
+    paint(); tabMarks(); setSave(""); renderNotes(); tnPoll();
+  }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {}, words: state.words || {}, hl: state.hl || {}, qq: QQ }; }
+  function scheduleSave() {
+    if (!state.code || state.loading) return;
+    var cur = sig(); if (cur === state.saved) return;
+    setSave("Saving..."); clearTimeout(state.timer); state.timer = setTimeout(function () { saveNow(false); }, 1200);
+  }
+  function saveNow(keep) {
+    if (!state.code) return Promise.resolve();
+    clearTimeout(state.timer);
+    var body = fullBody(), cur = sig(); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
+    return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
+      .then(function () { state.saved = cur; setSave("Saved"); })
+      .catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
+  window.addEventListener("pagehide", function () { saveNow(true); });
+  function tabMarks() {
+    document.querySelectorAll(".tab").forEach(function (t, i) {
+      var P = D.passages[i], r = state.pres[i];
+      t.textContent = "Passage " + P.id + (!MOCK && state.lock[i] && r ? "  " + (state.first[i] || r).score + "/" + (state.first[i] || r).total : "");
+      t.setAttribute("data-s", t.textContent.replace("Passage ", "P"));
+    });
+  }
+  function partAnswers(pi, only) {
+    var a = {}, r = pr(pi);
+    for (var n = r[0]; n <= r[1]; n++) {
+      var hold = only !== undefined && unitOf(n) !== only && state.byId["q" + n] === false && state.given["q" + n] !== undefined;
+      a["q" + n] = hold ? state.given["q" + n] : qValue(n);
+    }
+    return a;
+  }
+  function doSubmit(pi, only) {
+    var wait = only === undefined ? modal(TXT.wait[0], TXT.wait[1], []) : h("i");
+    var sp = $("#passage").scrollTop, sq = $("#qs").scrollTop;
+    rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: D.passages[pi].id, p_answers: partAnswers(pi, only) })
+      .then(function (j) {
+        wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        if (j.counts_for_score || !state.first[pi]) state.first[pi] = { score: j.score, total: j.total };
+        j.items.forEach(function (x) { state.byId[x.id] = x.correct; keepKey(x); state.given[x.id] = x.given !== undefined ? x.given : state.given[x.id]; });
+        state.open = state.open.filter(function (x) { return x !== pi; });
+        saveNow(false); paint(); tabMarks(); if (only !== undefined) { $("#passage").scrollTop = sp; $("#qs").scrollTop = sq; } else if (j.counts_for_score) showResult(pi, j);
+        if (only !== undefined) nextCheck();
+      }).catch(function (e) { wait.remove(); if (only !== undefined) { ckQ = []; ckRun = false; } modal(only !== undefined ? TXT.failCheck : TXT.failSubmit, errText(e), [{ t: "OK" }]); });
+  }
+  function recheck(pi, n) { doSubmit(pi, n); }
+
+  /* ---------- local grading (only for the file that still has the key + code 0000) ---------- */
+  var KEYEL = document.getElementById("gb-key"), KEY = null;
+  try { KEY = KEYEL ? JSON.parse(KEYEL.textContent) : null; } catch (e) { KEY = null; }
+  function keyOk(k, v) {
+    var a = (k && typeof k === "object" && !Array.isArray(k)) ? k.a : k; v = norm(v); if (v === "") return false;
+    return (Array.isArray(a) ? a : [a]).some(function (x) { return norm(x) === v; });
+  }
+  var LOCAL = {
+    student_assignment: function () { return { student_name: "Teacher" }; },
+    get_progress: function () { return { answers: state.ld || {}, parts: state.lp || [] }; },
+    save_draft: function (b) { state.ld = b.p_answers; return {}; },
+    submit_assignment_part: function (b) {
+      var r = pr(b.p_part - 1), items = [], sc = 0;
+      for (var n = r[0]; n <= r[1]; n++) { var ok = keyOk(KEY["q" + n], (b.p_answers || {})["q" + n]); if (ok) sc++; items.push({ id: "q" + n, answer: (KEY["q" + n] || {}).a, correct: ok, given: (b.p_answers || {})["q" + n] || "" }); }
+      var prev = (state.lp || []).filter(function (x) { return x.part === b.p_part; })[0];
+      var res = { score: sc, total: items.length, is_late: false, counts_for_score: !prev, items: items };
+      state.lp = (state.lp || []).filter(function (x) { return x.part !== b.p_part; }); state.lp.push({ part: b.p_part, latest: res, first_score: prev ? prev.first_score : sc, first_total: items.length });
+      return res;
+    }
+  };
+  function rpc(fn, body, keep) {
+    /* mã 0000: Mock luôn chạy cục bộ (không hỏi server bài đã giao chưa, thiếu key thì báo preview_no_key); Practice chỉ khi file còn khối key */
+    if ((MOCK || KEY) && String(body && body.p_student_code || "").trim() === "0000" && LOCAL[fn]) {
+      if (MOCK && !KEY && fn === "submit_assignment_part") return Promise.reject(new Error("preview_no_key"));
+      return Promise.resolve(LOCAL[fn](body));
+    }
+    return rpcNet(fn, body, keep);
+  }
+
+  /* ---------- student's notes + vocabulary notebook ---------- */
+  ICON.note = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/></svg>';
+  var STEPTXT = {
+    tfng: ["True / False / Not given", ["Gạch chân keywords trong statement: tên riêng, con số, động từ chính.", "Các statements đi theo thứ tự của passage. Bắt đầu tìm từ chỗ câu trước kết thúc.", "Scan tìm keywords hoặc synonyms, khoanh câu đó và chỉ đọc trong khung.", "Cùng nghĩa = TRUE, trái nghĩa = FALSE, không được nhắc đến = NOT GIVEN."]],
+    fill: ["Completion", ["Đọc yêu cầu về số từ tối đa.", "Đoán loại từ cần điền: noun, adjective hoặc verb.", "Gạch chân các từ quanh chỗ trống, scan passage tìm chúng hoặc synonyms.", "Chép đúng từ trong passage, kiểm tra chính tả và số từ."]],
+    flow: ["Flowchart completion", ["Đọc các ô từ trên xuống, passage đi theo cùng thứ tự.", "Dùng các từ trước và sau chỗ trống để tìm vị trí.", "Tìm paragraph nơi ô đầu tiên bắt đầu, rồi chỉ đọc tiếp về phía sau.", "Chép đúng từ trong passage, không quá số từ cho phép."]],
+    head: ["Matching headings", ["Đọc các headings trước, gạch chân ý chính của từng heading.", "Đọc câu đầu và câu cuối của mỗi paragraph.", "Loại trừ các headings không phù hợp.", "Chọn heading bao quát cả paragraph, không chỉ một chi tiết."]],
+    multi: ["Choose three answers", ["Đọc câu hỏi và gạch chân chủ đề.", "Đối chiếu từng option với passage, chỉ giữ option mà passage nói rõ.", "Scan tìm ý của option hoặc synonyms, khoanh câu hỗ trợ."]],
+    mcq: ["Multiple choice", ["Đọc phần đầu câu hỏi (stem), gạch chân keywords.", "Đọc tất cả options, gạch chân keywords và loại option rõ ràng sai.", "Tìm keywords trong passage, khoanh phần đó và đối chiếu từng option."]]
+  };
+  function stepCards(pi) {
+    var P = D.passages[pi], seen = {}, out = [];
+    P.groups.forEach(function (g) {
+      var k = g.kind; if (!STEPTXT[k] || seen[k]) return; seen[k] = 1;
+      out.push({ n: STEPTXT[k][0], c: STEPTXT[k][1].map(function (t, i) { return (i + 1) + ". " + t; }) });
+    });
+    return out;
+  }
+  var FILEKEY = "ielts/de13/ielts13-reading-practice.html";
+  /* highlights: state.hl[passage][paragraph] = [[start,end],...] (character offsets in the paragraph) */
+  state.hl = {};
+  function hlOf(p) { return state.hl[p] || (state.hl[p] = {}); }
+  function applyHl() {
+    var H = state.hl[state.p] || {};
+    [].forEach.call(document.querySelectorAll("#passage .pt"), function (pt, i) {
+      var list = (H[i] || []).slice().sort(function (a, b) { return a[0] - b[0]; }); if (!list.length) return;
+      var t = pt.textContent, html = "", pos = 0;
+      list.forEach(function (r) { html += esc(t.slice(pos, r[0])) + '<mark class="hl">' + esc(t.slice(r[0], r[1])) + "</mark>"; pos = r[1]; });
+      pt.innerHTML = html + esc(t.slice(pos));
+    });
+  }
+  var renderPassage0 = renderPassage;
+  renderPassage = function () { renderPassage0(); applyHl(); };
+  var QQ = {}; /* đoạn chữ đã tô trong khung câu hỏi (qq), chỉ Practice điền; Mock lưu rỗng */
+
+  /* highlight ở phần câu hỏi: state.hl[passage].q = [[start,end],...] là vị trí ký tự trong toàn bộ chữ của #qs (bỏ ô nhập, nút, ghi chú giáo viên) */
+  var QSKIP = "select,option,textarea,button,script,style,.tnq,.ckv,.sbar";
+  function qNodes() {
+    var root = document.getElementById("qs"), out = [], pos = 0; if (!root) return out;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { var pe = n.parentNode; if (!n.nodeValue || (pe && pe.closest && pe.closest(QSKIP))) continue; out.push({ n: n, s: pos }); pos += n.nodeValue.length; }
+    return out;
+  }
+  function qInfo(rg) {
+    var L = qNodes(), s = -1, e = -1;
+    L.forEach(function (o) {
+      var n = o.n, len = n.nodeValue.length, lo, hi;
+      if (n === rg.startContainer) lo = rg.startOffset; else if (rg.comparePoint(n, 0) === 0) lo = 0; else return;
+      if (n === rg.endContainer) hi = rg.endOffset; else if (rg.comparePoint(n, len) === 0) hi = len; else return;
+      if (hi <= lo) return;
+      if (s < 0) s = o.s + lo; e = o.s + hi;
+    });
+    return s >= 0 && e > s ? { i: "q", s: s, e: e } : null;
+  }
+  var qhBusy = false, qhMo = null;
+  function qActual() {
+    var out = [];
+    qNodes().forEach(function (o) {
+      var pe = o.n.parentNode; if (!(pe && pe.nodeName === "MARK" && pe.className === "hl")) return;
+      var l = out[out.length - 1], s = o.s, e = o.s + o.n.nodeValue.length;
+      if (l && l[1] >= s) l[1] = e; else out.push([s, e]);
+    });
+    return out;
+  }
+  function applyQHl() {
+    var root = document.getElementById("qs"); if (!root || qhBusy) return;
+    var want = ((state.hl[state.p] || {}).q || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+    if (JSON.stringify(want) === JSON.stringify(qActual())) return;
+    qhBusy = true; if (qhMo) qhMo.disconnect();
+    [].forEach.call(root.querySelectorAll("mark.hl"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    if (want.length) {
+      var L = qNodes();
+      for (var k = L.length - 1; k >= 0; k--) {
+        var n = L[k].n, base = L[k].s, len = n.nodeValue.length;
+        for (var j = want.length - 1; j >= 0; j--) {
+          var a = Math.max(want[j][0], base) - base, b = Math.min(want[j][1], base + len) - base;
+          if (b <= a) continue;
+          var rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b);
+          var mk = document.createElement("mark"); mk.className = "hl"; rg.surroundContents(mk);
+          n = mk.previousSibling && mk.previousSibling.nodeType === 3 ? mk.previousSibling : n;
+        }
+      }
+    }
+    qhBusy = false; watchQHl();
+  }
+  function watchQHl() {
+    var root = document.getElementById("qs"); if (!root || !window.MutationObserver) return;
+    if (!qhMo) qhMo = new MutationObserver(function () { if (qhBusy) return; clearTimeout(qhMo.t); qhMo.t = setTimeout(applyQHl, 30); });
+    qhMo.observe(root, { childList: true, subtree: true });
+  }
+  var renderQuestions0 = renderQuestions;
+  renderQuestions = function () { renderQuestions0(); applyQHl(); };
+  function ptOf(n) { var e = n && (n.nodeType === 1 ? n : n.parentNode); return e && e.closest ? e.closest(".pt") : null; }
+  function offIn(pt, node, off) { var r = document.createRange(); r.selectNodeContents(pt); r.setEnd(node, off); return r.toString().length; }
+  function selInfo() {
+    var s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
+    var rg = s.getRangeAt(0), qs = document.getElementById("qs"); if (qs && qs.contains(rg.startContainer) && qs.contains(rg.endContainer)) return qInfo(rg);
+    var a = ptOf(rg.startContainer), b = ptOf(rg.endContainer); if (!a || a !== b) return null;
+    var idx = [].indexOf.call(document.querySelectorAll("#passage .pt"), a); if (idx < 0) return null;
+    var st = offIn(a, rg.startContainer, rg.startOffset), en = offIn(a, rg.endContainer, rg.endOffset); if (en <= st) return null;
+    return { i: idx, s: st, e: en };
+  }
+  function overlaps(inf) { return (hlOf(state.p)[inf.i] || []).some(function (r) { return r[0] < inf.e && r[1] > inf.s; }); }
+  state.hlUndo = [];
+  ICON.undo = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+  function undoBtn() { var b = document.querySelector('button[title="Undo highlight"]'); if (b) b.classList.toggle("off", !state.hlUndo.length); }
+  function undoHl() { if (!state.hlUndo.length) return; state.hl = JSON.parse(state.hlUndo.pop()); renderPassage(); applyQHl(); scheduleSave(); undoBtn(); }
+  document.addEventListener("keydown", function (e) { var a = document.activeElement; if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !(a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT"))) { e.preventDefault(); undoHl(); } });
+  function setHl(inf, add) {
+    state.hlUndo.push(JSON.stringify(state.hl)); if (state.hlUndo.length > 50) state.hlUndo.shift(); setTimeout(undoBtn, 0);
+    var H = hlOf(state.p), L = (H[inf.i] || []).slice(), out = [];
+    if (add) { L.push([inf.s, inf.e]); L.sort(function (a, b) { return a[0] - b[0]; }); L.forEach(function (r) { var l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push([r[0], r[1]]); }); }
+    else L.forEach(function (r) { if (r[1] <= inf.s || r[0] >= inf.e) out.push(r); else { if (r[0] < inf.s) out.push([r[0], inf.s]); if (r[1] > inf.e) out.push([inf.e, r[1]]); } });
+    H[inf.i] = out; try { window.getSelection().removeAllRanges(); } catch (e) { } if (NOTES) NOTES.hideSel(); renderPassage(); applyQHl(); scheduleSave();
+  }
+  /* khung Student's notes + tra từ: dùng chung file ../../student-notes.js */
+  var NOTES = null;
+  function buildNotes() {
+    NOTES = GBNotes.mount({
+      rpc: rpc, code: function () { return state.code; }, fileKey: FILEKEY, store: state,
+      part: function () { return state.p; },
+      label: function () { return "Passage " + D.passages[state.p].id; },
+      steps: function () { return stepCards(state.p); },
+      save: scheduleSave,
+      frame: function () { var hd = $("#hd"), ft = $("#tiles"); return { top: hd ? hd.offsetHeight : 56, bottom: ft ? ft.offsetHeight : 52 }; },
+      main: "#main",
+      selRoots: function () { return [$("#passage"), $("#qs")]; },
+      qnotes: MOCK ? { list: function () { var r = pr(state.p), a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }, focus: function () { return 0; } } : null,
+      hl: { info: selInfo, overlaps: overlaps, set: setHl },
+      locked: function () { return document.body.classList.contains("np-lock"); }
+    });
+    state.npEl = NOTES.el; state.npTab = NOTES.tab;
+    if (window.ResizeObserver) { var ro = new ResizeObserver(NOTES.fit); [$("#hd"), $("#tiles")].forEach(function (e) { if (e) ro.observe(e); }); }
+  }
+  function toggleNotes() { if (NOTES) NOTES.toggle(); }
+  function renderNotes() { if (NOTES) NOTES.render(); }
+  function fitNotes() { if (NOTES) NOTES.fit(); }
+  /* ---------- teacher's notes per question (sent from the In-class page) ---------- */
+  var TNS = {}, tnMo = null, tnBusy = false, tnSig = "";
+  function tnDecor() {
+    var qs = document.getElementById("qs"); if (!qs || tnBusy) return; tnBusy = true; if (tnMo) tnMo.disconnect();
+    [].forEach.call(qs.querySelectorAll(".tnq"), function (e) { e.remove(); });
+    [].forEach.call(qs.querySelectorAll(".qn"), function (t) {
+      var n = parseInt((t.id || "").slice(1), 10); if (!n) return; var it = TNS["q" + n]; if (!it || !it[0] || !it[0].note) return;
+      var host = t.closest(".qt,.hrow,.qcell"); if (!host) return;
+      var el = h("div", { cls: "tnq" }, h("b", { text: "Teacher: " }), document.createTextNode(it[0].note));
+      if (host.classList.contains("qcell")) { var g = t.closest(".grp"); if (g) g.appendChild(el); }
+      else if (host.classList.contains("hrow")) host.parentNode.insertBefore(el, host.nextSibling);
+      else { var qi = t.closest(".qi"); (qi || host.parentNode).appendChild(el); }
+    });
+    if (!tnMo) tnMo = new MutationObserver(function () { if (tnBusy) return; clearTimeout(tnMo.t); tnMo.t = setTimeout(tnDecor, 30); });
+    tnMo.observe(qs, { childList: true, subtree: true });
+    tnBusy = false;
+  }
+  function tnPoll() {
+    if (!state.code || document.visibilityState !== "visible") return;
+    rpc("student_notes", { p_student_code: state.code, p_assignment_code: D.code }).then(function (r) {
+      var m = {}; (r || []).forEach(function (x) { m[x.ref] = x.items || []; });
+      var sig = JSON.stringify(m); if (sig === tnSig) return; tnSig = sig; TNS = m; tnDecor();
+    }).catch(function () { });
+  }
+  setInterval(tnPoll, 6000);
+  /* ---------- results the teacher opened in class (first Check only) ---------- */
+  var CKS = {}, CKG = {}, ckMo = null, ckBusy = false, ckSig = "";
+  function ckDecor() {
+    var qs = document.getElementById("qs"); if (!qs || ckBusy) return; ckBusy = true; if (ckMo) ckMo.disconnect();
+    [].forEach.call(qs.querySelectorAll(".ckv"), function (e) { e.remove(); });
+    [].forEach.call(qs.querySelectorAll(".qn"), function (t) {
+      var n = parseInt((t.id || "").slice(1), 10); if (!n || !(n in CKS)) return;
+      var host = t.closest(".qt,.hrow,.qcell"); if (!host) return; var c = CKS[n];
+      host.appendChild(h("span", { cls: "ckv " + (c === true ? "ok" : c === false ? "bad" : "blank"), title: "Checked in class", text: c === true ? "\u2713" : c === false ? "\u2717" : "\u2013" }));
+      /* câu chọn nhiều đáp án: giáo viên gửi kèm "chữ đã chọn | chữ đúng", tô xanh chữ đúng, đỏ chữ sai (Mock không có phần này) */
+      if (!MOCK && QMAP[n] && QMAP[n].g.kind === "multi") {
+        /* câu chọn nhiều đáp án: mỗi số câu giáo viên check chỉ mở đúng một chữ; chữ sai chỉ đỏ khi đã check đủ các số trong nhóm */
+        var g = QMAP[n].g, good = [], rel = 0, grp = t.closest(".qi") || host.parentNode;
+        for (var qi = 0; qi < g.n; qi++) { var q = g.firstq + qi; if (q in CKS) rel++; var pv = String(CKG[q] || "").split("|"); if (pv.length === 2) good.push(pv[1].trim()); }
+        [].forEach.call(grp.querySelectorAll(".opt.sel"), function (o) {
+          var b = o.querySelector("b"), v = b ? b.textContent.trim() : "";
+          o.classList.remove("right", "wrong"); if (good.indexOf(v) > -1) o.classList.add("right"); else if (rel === g.n) o.classList.add("wrong");
+        });
+      }
+      /* câu "answer or answers": giáo viên gửi "chữ đã chọn | các chữ đúng" */
+      if (!MOCK && QMAP[n] && QMAP[n].g.any) {
+        var av = String(CKG[n] || "").split("|"); if (av.length === 2) [].forEach.call((t.closest(".qi") || host.parentNode).querySelectorAll(".opt.sel"), function (o) {
+          var b = o.querySelector("b"), v = b ? b.textContent.trim() : ""; o.classList.remove("right", "wrong"); o.classList.add(anyHas(av[1].trim(), v) ? "right" : "wrong");
+        });
+      }
+    });
+    if (!ckMo) ckMo = new MutationObserver(function () { if (ckBusy) return; clearTimeout(ckMo.t); ckMo.t = setTimeout(ckDecor, 30); });
+    ckMo.observe(qs, { childList: true, subtree: true });
+    ckBusy = false;
+  }
+  function ckPoll() {
+    if (!state.code || document.visibilityState !== "visible") return;
+    rpc("student_checks", { p_student_code: state.code, p_assignment_code: D.code }).then(function (r) {
+      var m = {}, g = {}; (r || []).forEach(function (x) { m[x.q] = x.correct; g[x.q] = x.given; });
+      var sig = JSON.stringify(MOCK ? m : [m, g]); if (sig === ckSig) return; ckSig = sig; CKS = m; CKG = g; ckDecor();
+    }).catch(function () { });
+  }
+  setInterval(ckPoll, 5000);
+
+  /* ---------- highlight hai chiều với In-class và bạn cùng lớp (class-hl.js) ---------- */
+  /* highlight của giáo viên (In-class gửi qua kênh ichl-<mã bài>): màu riêng, gắn "Teacher", học viên không xóa được */
+  var TCH = {}, tchWait = 0;
+  renderPassage = (function (f) { return function () { f(); if (window.GBClassHl && TCH[state.p]) GBClassHl.paint(document.querySelectorAll("#passage .pt"), [{ name: "Teacher", color: GBClassHl.TEACHER, H: TCH[state.p], cls: "tch" }], false); }; })(renderPassage);
+  /* bạn cùng lớp đang mở Practice (presence mang theo hl và qq của từng bạn): mỗi bạn một màu theo tên, rê chuột hiện tên, bấm tên ở chú thích để ẩn/hiện */
+  var PEERS = [], PSIG = "", POFF = {}; try { POFF = JSON.parse(store("p_peeroff") || "{}") || {}; } catch (e) { POFF = {}; }
+  function peerKey(m) { return m.n + "|" + (m.c || ""); }
+  function peersShown() { return PEERS.filter(function (m) { return !POFF[peerKey(m)]; }); }
+  renderPassage = (function (f) { return function () { f(); if (!window.GBClassHl) return; var L = []; peersShown().forEach(function (m) { var H = m.hl && m.hl[state.p]; if (GBClassHl.hasAny(H)) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), H: H }); }); if (L.length) GBClassHl.paint(document.querySelectorAll("#passage .pt"), L, false); }; })(renderPassage);
+  function onPeers(L) {
+    var me = state.sname2 + "|" + (state.cls || ""), seen = {};
+    PEERS = L.filter(function (m) { if (!m || !m.n || peerKey(m) === me || (state.cls && m.c !== state.cls) || seen[peerKey(m)]) return false; seen[peerKey(m)] = 1; return true; });
+    var k = JSON.stringify(PEERS.map(function (m) { return [peerKey(m), m.hl, POFF[peerKey(m)] ? 1 : 0]; })); if (k !== PSIG) { PSIG = k; tchApply(); pLegend(); }
+  }
+  function tchApply() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) { clearTimeout(tchWait); tchWait = setTimeout(tchApply, 800); return; } renderPassage(); }
+  /* khung câu hỏi: lưu đoạn chữ đã tô (qq) vào bản nháp để In-class tìm lại; vẽ vùng tô của giáo viên trong khung câu hỏi */
+  var TQQ = {};
+  function qqNodes() { return qNodes().map(function (o) { return o.n; }); }
+  setInterval(function () {
+    if (!window.GBClassHl || state.loading) return;
+    var R = (state.hl[state.p] || {}).q || [], k = R.length ? GBClassHl.quotes(qqNodes(), R) : null, old = JSON.stringify(QQ[state.p] || null);
+    if (JSON.stringify(k) !== old) { if (k) QQ[state.p] = k; else delete QQ[state.p]; scheduleSave(); }
+  }, 1000);
+  /* chú thích ở dải tiêu đề: bấm "Của em" / "Teacher" để ẩn/hiện highlight (nhớ trên máy này); rê chuột vào vùng tô của giáo viên thì hiện "Teacher" */
+  var HOFF = { me: store("p_meoff") === "1", t: store("p_toff") === "1" };
+  (function () { var st = document.createElement("style"); st.textContent = "body.meoff #passage mark.hl,body.meoff #qs mark.hl{background:none!important;box-shadow:none!important}body.ptoff mark.shl.tch{background:none!important;box-shadow:none!important}"; document.head.appendChild(st); })();
+  function pLegend() {
+    if (!window.GBClassHl) return;
+    document.body.classList.toggle("meoff", HOFF.me); document.body.classList.toggle("ptoff", HOFF.t);
+    var tag = ["#passage .ptag", "#qs .ptag", "#hd .tools"].map(function (q) { return document.querySelector(q); }).filter(function (e) { return e && e.offsetParent; })[0];
+    var items = [["Của em", "#ffe14d", HOFF.me, "me"], ["Teacher", GBClassHl.TEACHER, HOFF.t, "t"]];
+    PEERS.forEach(function (m) { var d = m.hl && m.hl[state.p], q = m.qq && m.qq[state.p]; if (GBClassHl.hasAny(d) || (q && q.length)) items.push([m.n, GBClassHl.colorOf(m.n), !!POFF[peerKey(m)], "p:" + peerKey(m)]); });
+    GBClassHl.legend(tag, items, function (k) {
+      if (k.indexOf("p:") === 0) { k = k.slice(2); if (POFF[k]) delete POFF[k]; else POFF[k] = 1; store("p_peeroff", JSON.stringify(POFF)); PSIG = ""; onPeers(PEERS); return; }
+      HOFF[k] = !HOFF[k]; store(k === "me" ? "p_meoff" : "p_toff", HOFF[k] ? "1" : ""); pLegend(); });
+  }
+  setInterval(pLegend, 800);
+  if (window.GBClassHl) {
+    GBClassHl.student(D, function () { return state.cls || ""; }, function (hl, qq) { TCH = hl || {}; TQQ = qq || {}; tchApply(); }, function () { if (!state.sname2) return null; var o = {}; Object.keys(state.hl || {}).forEach(function (p) { if (/^\d+$/.test(p) && GBClassHl.hasAny(state.hl[p])) { var H = {}; Object.keys(state.hl[p]).forEach(function (i) { if (/^\d+$/.test(i) && (state.hl[p][i] || []).length) H[i] = state.hl[p][i]; }); o[p] = H; } }); return { n: state.sname2, c: state.cls || "", hl: o, qq: QQ }; }, onPeers);
+    GBClassHl.qKeep("#qs", qqNodes, function () { var L = TQQ[state.p] ? [{ name: "Teacher", color: GBClassHl.TEACHER, cls: "tch", Q: TQQ[state.p] }] : []; peersShown().forEach(function (m) { var Q = m.qq && m.qq[state.p]; if (Q && Q.length) L.push({ name: m.n, color: GBClassHl.colorOf(m.n), Q: Q }); }); return L; }, false);
+  }
+
+  /* ============================================================================================
+     practice.js: lớp riêng của chế độ Practice (ieltsNN-reading-practice): tiếng Việt, không tính điểm,
+     nộp từng passage, sửa câu sai, tô vùng bằng chứng (Evidence) giáo viên mở trong buổi học.
+     ============================================================================================ */
+  var TXT = { wait: ["Đang nộp bài...", "Vui lòng chờ."], failCheck: "Chưa kiểm tra được", failSubmit: "Chưa nộp được" };
+  ERR.push(["practice_not_open", "Bài Practice chưa mở. Bài sẽ mở trước giờ học 10 phút, hoặc sau khi em nộp xong Mock test. Trang sẽ tự mở khi đến giờ, em không cần tải lại."]);
+  function sig() { return JSON.stringify(draftBody()); }
+  function fullBody() { return draftBody(); }
+  function modeLoad() { }
+  function modeLoaded() { }
+  function modeBrand() { return h("div", { cls: "brand", text: D.title }); }
+  function modeTools(tools) { tools.appendChild(ibtn("reset", "Retake the whole test", retakeAll)); }
+
+  /* Practice chưa mở thì tự kiểm tra lại mỗi 60 giây và tự vào bài đúng giờ */
+  var loginRetry = 0;
+  function onLoginFail(e, ov, go1) {
+    if (String(e && e.message || e).indexOf("practice_not_open") > -1) { clearTimeout(loginRetry); loginRetry = setTimeout(function () { if (document.body.contains(ov)) go1(true); }, 60000); }
+  }
+
+  function modeIntro() {
+    if (Object.keys(state.lock).length) return;
+    function T(x) { return document.createTextNode(x); }
+    function I(e) { e.className += " in"; return e; }
+    function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
+    var ul = h("ul", { cls: "intro" },
+      li(T("Passage nằm bên trái, câu hỏi bên phải. Kéo thanh ở giữa để đổi kích thước hai khung.")),
+      li(T("Bôi đen chữ trong passage để Look up hoặc Highlight. Dùng nút "), I(ibtn("undo", "", null, "")), T(" để hoàn tác highlight.")),
+      li(T("Bấm nút "), I(ibtn("note", "", null, "")), T(" để mở khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(": các bước làm bài đã điền sẵn, bạn có thể ghi chú và tra từ ngay trong đó.")),
+      li(T("Số câu "), I(h("span", { cls: "tile on sm", text: "1" })), T(" chuyển màu khi bạn đã trả lời. Bấm vào số để nhảy tới câu đó.")),
+      li(T("Bài làm được lưu tự động.")),
+      li(T("Làm xong mỗi passage, bấm nút Submit Passage để nộp. Bài Practice không tính điểm. Sau khi nộp, đáp án đúng tô xanh, đáp án sai tô đỏ. Chọn lại đáp án ở câu sai là bài tự kiểm tra lại câu đó (ô điền chữ thì bấm Enter hoặc chạm ra ngoài).")));
+    var mo = modal("", ul, [{ t: "Bắt đầu làm bài" }]); var h3 = mo.querySelector("h3"); if (h3) h3.remove();
+  }
+  function submit() {
+    var pi = state.p; if (state.lock[pi]) return;
+    var r = pr(pi), un = 0; for (var n = r[0]; n <= r[1]; n++) if (!isAnswered(n)) un++;
+    modal("Nộp Passage " + D.passages[pi].id + "?", un ? "Còn " + un + " câu chưa trả lời trong passage này. Bài Practice không tính điểm. Sau khi nộp bạn vẫn sửa được câu sai." : "Bài Practice không tính điểm. Sau khi nộp bạn vẫn sửa được câu sai.",
+      [{ t: "Làm tiếp", ghost: true }, { t: "Nộp bài", f: function () { doSubmit(pi); } }]);
+  }
+  function showResult(pi, j) {
+    var left = 0; D.passages.forEach(function (P, i) { if (!state.lock[i]) left++; });
+    var body = h("div", null,
+      h("p", { cls: "score", text: j.score + " / " + j.total }),
+      h("p", { text: "Bài Practice không tính điểm. Hãy sửa các câu sai rồi kiểm tra lại." }),
+      j.is_late ? h("p", { cls: "err", text: "Bài nộp sau hạn (được ghi là nộp trễ)." }) : null,
+      h("p", { cls: "muted", text: "Đáp án đúng tô xanh, đáp án sai tô đỏ. Đổi đáp án ở câu đỏ là được kiểm tra lại ngay; ô điền chữ thì bấm Enter hoặc chạm ra ngoài." + (left ? " Còn " + left + " passage chưa nộp." : " Bạn đã nộp hết các passage.") }));
+    var next = -1; for (var i = 0; i < D.passages.length; i++) if (!state.lock[i]) { next = i; break; }
+    var btns = [{ t: "Xem lại", ghost: true }, { t: "Sửa câu sai", ghost: true }];
+    if (next > -1) btns.push({ t: "Passage tiếp theo", f: function () { state.p = next; paint(); } });
+    modal("Kết quả Passage " + D.passages[pi].id, body, btns);
+  }
+  function retakeAll() {
+    var any = false; D.passages.forEach(function (P, i) { if (state.lock[i]) any = true; });
+    if (!any) { modal("Chưa có gì để làm lại", "Hãy nộp ít nhất một passage trước.", [{ t: "OK" }]); return; }
+    modal("Làm lại cả bài?", "Toàn bộ đáp án sẽ bị xoá. Bài Practice không tính điểm.",
+      [{ t: "Huỷ", ghost: true }, { t: "Làm lại", f: function () {
+        D.passages.forEach(function (P, pi) {
+          for (var n = P.range[0]; n <= P.range[1]; n++) { delete state.ans[n]; delete state.byId["q" + n]; delete state.given["q" + n]; }
+          P.groups.forEach(function (g) { if (g.kind === "multi") delete state.ans["m" + g.firstq]; });
+          state.lock[pi] = false; delete state.pres[pi]; delete state.first[pi]; if (state.open.indexOf(pi) < 0) state.open.push(pi);
+        });
+        state.p = 0; saveNow(false); paint(); tabMarks();
+      } }]);
+  }
+
+  /* ---------- evidence the teacher opened in class: tô vùng bằng chứng trong bài đọc ---------- */
+  var ELOC = D.eloc || {}, EVQ = {}, evSig = "";
+  function nz(s) { return s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").toLowerCase(); }
+  function wrapEv(pt, s, e) {
+    var w = document.createTreeWalker(pt, NodeFilter.SHOW_TEXT), pos = 0, list = [], nd;
+    while ((nd = w.nextNode())) { var L = nd.nodeValue.length, a = Math.max(s, pos), b = Math.min(e, pos + L); if (a < b) list.push([nd, a - pos, b - pos]); pos += L; }
+    list.forEach(function (x) { var r = document.createRange(); r.setStart(x[0], x[1]); r.setEnd(x[0], x[2]); var mk = document.createElement("mark"); mk.className = "evd"; r.surroundContents(mk); });
+  }
+  /* chỉ tô bằng chứng ở câu học viên đã làm (đã có đáp án); câu chưa làm thì không tô */
+  function evDone(n) {
+    var m = typeof QMAP !== "undefined" && QMAP[n], v = m && m.g && m.g.kind === "multi" ? state.ans["m" + m.g.firstq] : state.ans[n];
+    return Array.isArray(v) ? v.length > 0 : !!String(v == null ? "" : v).trim();
+  }
+  function evDoneSig() { return Object.keys(EVQ).filter(function (q) { return evDone(+q); }).join(","); }
+  function applyEv() {
+    var pts = document.querySelectorAll("#passage .pt"), r = D.passages[state.p].range;
+    Object.keys(EVQ).forEach(function (k) {
+      var n = +k; if (n < r[0] || n > r[1] || !evDone(n)) return;
+      (ELOC[n] || []).forEach(function (L) {
+        var pt = pts[L[0]]; if (!pt) return;
+        var i = nz(pt.textContent).indexOf(nz(L[1])); if (i > -1) wrapEv(pt, i, i + L[1].length);
+      });
+    });
+  }
+  var renderPassage1 = renderPassage;
+  renderPassage = function () { renderPassage1(); applyEv(); };
+  function evPoll() {
+    if (!state.code || document.visibilityState !== "visible") return;
+    rpc("student_evidence", { p_student_code: state.code, p_assignment_code: D.code }).then(function (r) {
+      var old = EVQ; EVQ = {}; (r || []).forEach(function (q) { EVQ[q] = 1; });
+      var sig = JSON.stringify(r || []) + "|" + evDoneSig(); if (sig === evSig) return; evSig = sig;
+      renderPassage();
+      var fresh = Object.keys(EVQ).filter(function (q) { return !old[q] && ELOC[q] && evDone(+q); });
+      if (fresh.length) { var f = document.querySelector("#passage mark.evd"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }).catch(function () { });
+  }
+  setInterval(evPoll, 5000);
+})();
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
+</body></html>

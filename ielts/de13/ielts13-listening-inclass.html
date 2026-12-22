@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test 13 - Listening (In-class)</title>
+<style>
+:root{--pri:#16181D;--sec:#23262D;--ink:#1B1D22;--panel:#F4F5F7;--line:#E4E6EA;--g1:#e5c16b;--g2:#b38324;--g3:#c89a3a;--ok:#e3f3e6;--okl:#2e7d4f;--bad:#fbe6e6;--badl:#b42b2b;--mut:#6b6f78}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#fff}
+body{font-family:Aptos,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#hd{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;margin-right:6px;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex:1;min-width:0}
+.tab{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:16px;white-space:nowrap}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tab small{font-size:13px;opacity:.75;margin-left:6px}
+.tools{display:flex;align-items:center;gap:8px}
+.who{font-size:14px;color:var(--mut);white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
+.ib.dark{background:var(--pri);color:#fff}
+.ib:disabled{opacity:.35}
+.ib.on{background:var(--g1)}
+#au{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#au .ib{background:#fff;border:1px solid var(--line)}
+#au .ib.dark{background:var(--pri);border-color:var(--pri)}
+#sk{position:relative;flex:1;min-width:60px;height:44px;touch-action:none;cursor:pointer}
+#sk .trk{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
+#sk .fl{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--pri);width:0}
+#sk .rg{position:absolute;top:15px;height:14px;border-radius:7px;background:var(--g1);opacity:.7;display:none}
+#sk .ph{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--pri);left:0}
+.tm{font-size:14px;color:var(--mut);white-space:nowrap;min-width:84px;text-align:center}
+.pill{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--pri);background:var(--pri);color:#fff;font-size:16px;font-weight:600;white-space:nowrap}
+.pill.ghost{background:#fff;color:var(--pri);border-color:var(--line)}
+.spd{height:44px;min-width:56px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px}
+#tl{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);overflow:hidden}
+.t{min-width:36px;height:34px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;flex:none;line-height:1}
+.t.on{border-color:var(--pri);background:var(--panel)}
+.t.ok{background:var(--ok);border-color:var(--okl);color:var(--okl)}
+.t.bad{background:var(--bad);border-color:var(--badl);color:var(--badl)}
+.t.cur{box-shadow:none;outline:2px solid var(--g3);outline-offset:1px}
+#pg{flex:1;min-height:0;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#pg.sc{overflow-y:auto}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gp{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:var(--panel);font-weight:700;font-size:15px}
+.gp svg{width:18px;height:18px}
+.gi{font-size:16px}
+.gn{font-size:14px;color:var(--mut);flex-basis:100%}
+.blk{display:flex;flex-direction:column;gap:6px}
+.ttl{font-weight:700;font-size:16px;text-align:center;padding:2px 0}
+.qi{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.pre,.post{font-size:16px}
+.qn{flex:none;min-width:30px;height:30px;border-radius:999px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+input.gap{flex:1;min-width:0;height:44px;border:0;border-bottom:2px solid var(--line);background:var(--panel);border-radius:10px 10px 0 0;padding:0 12px;font-size:18px;outline:0}
+input.gap:focus{border-bottom-color:var(--g3)}
+input.gap:disabled{opacity:1;color:var(--ink)}
+input.gap.ok{background:var(--ok);border-bottom-color:var(--okl)}
+input.gap.bad{background:var(--bad);border-bottom-color:var(--badl)}
+.frm{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:6px 12px;align-items:center}
+.frm .lb{font-weight:600;font-size:16px}
+.frm .st{font-size:16px}
+table.tb{width:100%;border-collapse:separate;border-spacing:0 6px;table-layout:auto}
+table.tb th{text-align:left;font-size:14px;color:var(--mut);font-weight:700;padding:0 8px}
+table.tb td{padding:6px 8px;background:var(--panel);vertical-align:middle;font-size:16px}
+table.tb td:first-child{border-radius:12px 0 0 12px}table.tb td:last-child{border-radius:0 12px 12px 0}
+table.tb td .qi{gap:6px}
+table.tb input.gap{background:#fff;font-size:16px;height:40px;min-width:70px}
+table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var(--bad)}
+table.tb{table-layout:fixed}table.tb td{vertical-align:middle;overflow-wrap:break-word}table.tb td .qi{flex-wrap:wrap;gap:6px}table.tb td .qi input.gap{flex:1 1 80px;width:auto;min-width:80px}
+.mq{display:flex;flex-direction:column;gap:6px}
+.stem{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;text-align:left;font-size:16px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px}
+.opt.sel{border-color:var(--pri);background:var(--panel)}
+.opt.sel b{background:var(--pri);color:#fff}
+.opt.ok{background:var(--ok);border-color:var(--okl)}.opt.ok b{background:var(--okl);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--badl)}.opt.bad b{background:var(--badl);color:#fff}
+.opt:disabled{opacity:1}
+.opt .icnb{position:relative;cursor:default;margin-left:auto;flex:none;align-self:center;font-style:normal;font-weight:700;font-size:13px;line-height:1;padding:4px 9px;border-radius:12px;background:#111;color:#fff}
+.icnb:hover:after{content:attr(data-names);position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font-weight:600;font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}
+.sentr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+.sentr .qi{flex:1 1 150px}
+.lst{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--panel);border-radius:14px;padding:8px 14px;font-size:15px}
+.lst span b{margin-right:8px}
+.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mrow .qi{flex:0 0 auto;min-width:150px;font-weight:600}
+.mrow.multi .qi{display:flex;align-items:center;gap:8px}.mrow.multi .qp{display:inline-flex;align-items:center;gap:4px}.mrow.multi .qp .ick{position:static;transform:none;margin:0}
+.ch{display:flex;gap:6px;flex-wrap:wrap}
+.cb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.cb.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cb.ok{background:var(--okl);color:#fff;border-color:var(--okl)}.cb.bad{background:var(--badl);color:#fff;border-color:var(--badl)}
+.ex{font-size:15px;color:var(--mut)}
+.rv{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.rv .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.rv .mk{font-weight:700}
+.rv .mk.ok{color:var(--okl)}.rv .mk.bad{color:var(--badl)}
+.rv .sc{font-size:15px;color:var(--mut)}
+.rv .a2{font-size:16px}
+#ft{display:flex;align-items:center;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pgi{font-size:15px;color:var(--mut);min-width:56px;text-align:center;white-space:nowrap}
+.sp{flex:1}
+#sv{font-size:14px;color:var(--mut);white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(22,24,29,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.ov.solid{background:#fff}
+.card{width:min(480px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{margin:0 0 8px;font-size:20px}
+.card p{margin:6px 0;font-size:16px}
+.card .score{font-size:36px;font-weight:700;margin:4px 0}
+.card .muted{font-size:15px;color:var(--mut)}
+.card .err{color:var(--badl)}
+.card input.gap{width:100%;margin:8px 0}
+.brow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.hide-m{}
+@media (max-width:700px){
+ body{font-size:16px}
+ #hd{gap:6px;padding:6px 10px}.brand{font-size:16px}
+ .tabs{flex:1 1 100%;order:3}.tab{flex:1;padding:0 6px}.tab small{display:none}
+ .who{display:none}
+ #au{padding:6px 10px;gap:6px}.tm{min-width:0;font-size:13px}
+ #tl{padding:6px 10px;gap:4px}.t{min-width:0;flex:1;padding:0}
+ #pg{padding:10px}
+ #ft{padding-left:10px;padding-right:10px}
+ .hide-m{display:none}
+ .brand{display:none}.tabs{flex:1 1 auto;order:0}
+ table.tb thead{display:none}table.tb,table.tb tbody{display:block}table.tb tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 10px;margin-bottom:6px}table.tb td{display:block;padding:0;background:none;border-radius:0!important}table.tb td .qi{flex:1 1 100%}table.tb td:has(.qi){flex:1 1 100%}
+ .t{height:30px}
+ #au .ib.x{display:none}
+ .frm{grid-template-columns:42% 1fr}
+ table.tb td{padding:5px 6px;font-size:15px}
+ .pill{padding:0 14px}
+ input.gap{height:40px;font-size:16px}.frm{gap:4px 10px}.frm .lb{font-size:15px}.gp{height:32px}.gi{font-size:15px}.opt{min-height:36px;padding:3px 12px 3px 6px;font-size:15px}.opt b{width:26px;height:26px;font-size:13px}.stem{font-size:15px}.opts{gap:4px}.mq{gap:4px}.qn{min-width:26px;height:26px;font-size:13px}.cb{width:38px;height:38px;font-size:14px}.ch{gap:4px}.mrow{gap:4px 8px}.lst{font-size:14px;padding:6px 10px}#tl{padding:4px 10px}#pg{padding:8px 10px;gap:8px}.gn{font-size:13px}.gi{font-size:14px}
+}
+@media (max-width:420px){.spd{min-width:48px;padding:0 8px}}
+.cg{display:block;column-count:2;column-gap:22px}.cg>*{break-inside:avoid;margin:0 0 10px}.gc{display:flex;flex-direction:column;gap:6px;min-width:0}#pw.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}#pw.two .cg{column-count:1}@media(max-width:820px){.cg{column-count:1}#pw.two{display:flex}}#pw.sm{font-size:14px}#pw.sm .frm .lb,#pw.sm .pre,#pw.sm .post,#pw.sm td,#pw.sm th,#pw.sm .gt{font-size:14px}#pw.sm input.gap{min-width:150px;flex:1 1 150px;height:36px;font-size:16px}.qi.fq,.mq.fq{outline:2px solid #e5c16b;outline-offset:2px;border-radius:12px;background:#fbf4de}.t.fq{background:#16181D;color:#fff;border-color:#16181D}.opts.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt.pic{flex-direction:column;align-items:center;gap:6px;height:auto;min-height:0;padding:8px 8px 10px;border-radius:16px}.opt.pic img{max-width:100%;height:auto;max-height:120px;object-fit:contain;background:#fff}.opt.pic b{align-self:center}.mq.fq .opt.pic{background:#fff}.t{border-radius:8px;height:38px}@media(min-width:701px){.t{min-width:46px}}.t.cur{outline:none}.t.on{background:#efe3bd;border-color:#d4b968}.t.fq{background:#16181D;color:#fff;border-color:#16181D}#hd{background:#16181D;border:0;color:#fff;padding:8px 14px}#hd .tab{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}#hd .tab.on{background:#fff;color:#16181D;border-color:#fff}#hd,#hd *{--mut:#c9ccd2}#hd .ib{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}#tl{order:4;border-top:2px solid #d3d8e0;border-bottom:0;background:#fff;padding:8px 14px;gap:6px;align-items:center}#ft{order:5;border-top:1px solid #e4e6ea}#tl .pl{font-weight:700;font-size:15px;margin-right:6px;white-space:nowrap}.t{border-radius:4px;height:34px;min-width:38px;font-weight:700}.t.on{background:#f3e6bd;border-color:#c89a3a}#pg{padding:14px 18px}.gh{display:block!important;background:none!important;padding:0!important;margin:2px 0 8px}.gh .gp{background:none!important;padding:0!important;height:auto;font-size:18px}.gh .gp svg{display:none}.gh .gi{font-style:italic;font-size:16px;margin-left:8px}.gh .gn{font-size:14px;color:#59616f}#pw .gc{gap:0}#pw .cg{background:#fff;border:1px solid #d3d8e0;border-radius:8px;padding:2px 14px}#pw .cg>*{margin:0!important;break-inside:avoid}#pw .frm,#pw .tb tr,#pw .mq{background:transparent!important;border-radius:0!important;border:0!important;border-bottom:1px solid #e4e6ea!important;padding:10px 0!important}#pw .cg>*:last-child,#pw .tb tr:last-child{border-bottom:0!important}#pw .tb td{background:transparent!important}#pw .qn{background:#fff!important;color:#16181D!important;border:2px solid #16181D!important;border-radius:4px!important;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}#pw input.gap{background:#fff!important;border:2px solid #cfd3da!important;border-radius:4px!important;flex:1 1 140px;min-width:140px}#pw input.gap:focus{border-color:#16181D!important}#pw .opt{border:1px solid #d3d8e0!important;border-radius:6px!important;background:#fff!important}#pw .opt b{border-radius:4px!important}#pw .opt.sel{border-color:#16181D!important;background:#f4f5f7!important}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:2px solid #c89a3a!important;outline-offset:2px;border-radius:6px!important;background:#fff8e6!important;box-shadow:none!important}#pw .opts.pics .opt.pic{background:#fff!important}.t.fq{background:#16181D;color:#fff;border-color:#16181D}body *{font-size:16px!important}#pw .gh .gp,#pw .gh .gi,#pw .gh .gn{font-size:16px!important}#pw.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#pw .gc,#pw .cg{min-width:0}#pw .tb,#pw .tb tbody{display:block;width:100%}#pw input.gap{min-width:100px!important;flex:1 1 100px!important}#pw .tb tr{max-width:100%}#pw .tb tr{width:100%;box-sizing:border-box}#pw .tb td,#pw .qi,#pw .pre,#pw .post{min-width:0!important}#pw .qi{flex-wrap:wrap}#pw .tb td:has(.qi){flex:1 1 0!important}#pw .tb td:first-child{flex:0 0 22%!important}#pw .tb tr:has(td:nth-child(2)) td:not(.x):not(.y):not(.z){flex:1 1 100%!important}#pw .tb tr:has(td:nth-child(2)) td:first-child{font-weight:700}#pw .tb td:empty{display:none}#pw .qi{flex-wrap:wrap}#pw.two{display:flex!important;flex-direction:column;gap:16px}.cg{column-count:1!important}#pw .gc,#pw .cg{width:100%;box-sizing:border-box}#pw .cg .blk,#pw .cg table{width:100%}#pg{overflow:hidden!important;padding:12px 14px!important}#sp{display:flex;gap:16px;height:100%}#pw.lq{flex:1 1 0;min-width:0;overflow-y:auto;height:100%;padding-right:4px}.nt{flex:0 0 38%;min-width:0;display:flex;flex-direction:column;border:1px solid #d3d8e0;border-radius:8px;background:#fff;overflow:hidden}.nth{font-weight:700;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#f4f5f7}.nta{flex:1;border:0;outline:0;resize:none;padding:12px 14px;font-family:inherit;line-height:1.7;background:#fff;color:#1B1D22}@media(max-width:820px){#sp{flex-direction:column}.nt{flex:0 0 150px}}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro{margin:0 0 6px;padding:0 0 0 22px;list-style:disc;text-align:left}ul.intro li::marker{font-size:1.1em}ul.intro li{margin:0 0 14px;line-height:2.2}.in{display:inline-flex;vertical-align:middle;pointer-events:none;margin:0 2px}.in.ib{width:30px;height:30px;min-width:30px}.in.ib svg{width:15px;height:15px}.in.ib.sp{width:auto;min-width:40px;padding:0 10px;border-radius:999px;justify-content:center;font-size:14px}.nthi{font-weight:700;background:#f4f5f7;border:1px solid #e4e6ea;border-radius:6px;padding:1px 6px;font-size:12px!important;white-space:nowrap;line-height:1.6}.t.sm{min-width:24px!important;height:24px!important;padding:0 6px!important;font-size:13px!important;line-height:1;border-radius:4px;align-items:center;justify-content:center}.pill.sm{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:13px!important;line-height:1;border-radius:999px;display:inline-flex;align-items:center}#pw input.gap{flex:0 0 220px!important;width:220px!important;min-width:0!important;max-width:100%}@media(max-width:820px){#pw input.gap{flex:0 0 150px!important;width:150px!important;min-width:150px!important}}#pw .fq,#pw .qi.fq,#pw .mq.fq{outline:none!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#16181D!important;color:#fff!important}#pw .opt,#pw .opts.pics .opt.pic{border:0!important;background:transparent!important}#pw .opts.pics .opt.pic{background:#f4f5f7!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:#e9ebef!important;border:0!important}#pw .opt.ok{background:var(--ok)!important}#pw .opt.bad{background:var(--bad)!important}#pw .opt.pic img{mix-blend-mode:multiply;background:transparent!important}#pw .opt.sel,#pw .opts.pics .opt.pic.sel{background:transparent!important}#pw .opt.sel b{background:#efe3bd!important;border:1px solid #c89a3a!important;color:#16181D!important}#pw .opts.pics .opt.pic.sel{outline:2px solid #c89a3a;outline-offset:-2px;border-radius:12px!important}#pw .mq.fq{background:transparent!important}#pw .mq.fq .stem{background:#f8efcf;border-radius:6px;padding:6px 8px;margin:-6px -8px 4px}#pw .cg{border:0!important;padding:0!important;background:transparent!important}#pw .frm,#pw .tb tr,#pw .mq{border:0!important;padding:8px 0!important}#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important;padding:2px 4px!important}#pw input.gap:focus{border-bottom-color:#c89a3a!important}#pw input.gap.ok{background:var(--ok)!important}#pw input.gap.bad{background:var(--bad)!important}#pw .qn{border:0!important;background:transparent!important;color:#16181D!important;min-width:28px;height:28px;padding:0 4px;border-radius:6px!important}#pw .mq.fq .qn,#pw .qi.fq .qn{background:#e5c16b!important;color:#16181D!important}#icgate{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:99}.icgb{display:flex;flex-direction:column;gap:12px;width:280px}.icgt2{font-weight:700}#icpw{border:0;border-bottom:2px solid #16181D;padding:6px 2px;font-size:16px;outline:none}.ick{display:inline-flex;vertical-align:middle;margin-left:10px;width:26px;height:26px;border-radius:999px;border:1px solid #d3d8e0;background:#fff;color:#16181D;align-items:center;justify-content:center;cursor:pointer;padding:0;font-size:14px!important}.ick svg{width:14px;height:14px}.gw{position:relative;flex:1;min-width:0;display:flex}.gw input.gap{width:100%;padding-right:36px}.gw .ick{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0}.ick.on{color:#111;border-color:#111}.ick.on.ok{color:#1a7f45;border-color:#1a7f45}.ick.on.bad{color:#c0392b;border-color:#c0392b}.icpop{position:fixed;z-index:65;width:min(340px,92vw);padding:10px 12px;background:#fff;border:1.5px solid #111;border-radius:12px;max-height:60dvh;overflow:auto;font-size:15px;line-height:1.45}.icpop b{display:block;margin-bottom:4px}.icpop .icu{margin-top:8px;height:34px;border-radius:17px;padding:0 14px;border:1.5px solid #d3d8e0;background:#fff;font:inherit;font-size:15px;cursor:pointer}.icf.ok{color:#1a7f45}.icf.bad{color:#c0392b}.ict{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #e4e6ea;background:#f4f5f7;border-radius:14px 14px 0 0}.icb{border:0;border-radius:999px;padding:4px 12px;background:#fff;color:#16181D;cursor:pointer;font-weight:700;font-size:14px!important}.icp .icb{background:#f4f5f7}.icb.on,.icp .icb.on{background:#16181D;color:#fff}.icp{flex:1;min-height:0;overflow-y:auto;padding:10px 14px}.icx{position:sticky;top:-10px;z-index:2;background:#fff;margin:-10px -14px 10px;padding:10px 14px 8px;border-bottom:1px solid #e4e6ea}.icxq{font-weight:700}.icxe{margin:4px 0 6px}.icc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.scr p{margin:0 0 10px;line-height:1.7}.scr .qm{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:4px;background:#16181D;color:#fff;font-size:13px!important;font-weight:700;padding:0 5px;margin:0 3px;cursor:pointer}.scr .qm.cur{background:#e5c16b;color:#16181D}.scr mark{background:#f3e6bd;color:inherit;border-radius:3px;padding:0 2px}.scr u{text-decoration:underline;text-decoration-color:#b38324;text-decoration-thickness:2px;text-underline-offset:3px}.scr.nokw u{text-decoration:none}.scr.noans mark{background:transparent}.scr .sa{border-bottom:3px solid #1a7f45}.scr .sb{border-bottom:3px dotted #1a7f45}.scr .sab{background:#d9f0e2;border-radius:3px}.icm{color:#59616f}.icg{display:flex;gap:14px}.icgc{flex:1;min-width:0}.icgn{font-weight:700}.icgs{color:#59616f;margin-bottom:4px}.icr{padding:1px 0}.icr.ok{color:#1a7f45}.icr.bad{color:#c0392b}.icgt{margin-top:8px;padding-top:8px;border-top:1px solid #e4e6ea;white-space:pre-wrap;color:#1B1D22}.stp{flex:none;margin:0 0 8px}.stk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:1.5px solid #dcdcdc;border-radius:12px}.stk::-webkit-scrollbar{display:none}.stc{flex:0 0 100%;scroll-snap-align:start;padding:10px 12px;overflow:hidden;font-size:14px;line-height:1.45}.stn{font-weight:800;font-size:15px;margin:0 0 6px;color:#000}.stb{margin:0;padding:0 0 0 18px;list-style:disc}.stb li{margin:0 0 4px}.stb li::marker{font-size:1em}.stf{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}.sta{border:0;background:none;font-size:22px;line-height:1;width:44px;height:32px}.sta[disabled]{opacity:.25}.std{display:flex;gap:6px}.sdot{width:7px;height:7px;border-radius:50%;background:#ccc}.sdot.on{background:#111}#nbar{position:fixed;z-index:70;width:min(380px,94vw);background:#fff;border:1.5px solid #111;border-radius:14px;padding:10px}
+#nbar .nq{font-size:14px;color:#6b6b6b;margin-bottom:8px}
+#nbar .nrow{display:flex;gap:6px;align-items:center}
+#nbar input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #dcdcdc;border-radius:12px;padding:8px 10px;height:40px}
+#nbar .nb{height:38px;min-width:38px;border:0;border-radius:19px;background:#f3f3f3;font-size:16px;padding:0 8px}
+#nbar .nb.dark{background:#111;color:#fff}
+.tnq{margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#fff1c9;font-size:15px;line-height:1.45;color:#111}
+.tnq b{font-weight:800}
+.ica{position:relative}.ica.hn:before{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#e0a24a}
+.icstrip{flex:none;padding:10px 12px 0}
+.icvr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 0;font-size:14px;line-height:1.4}.icvs{font-weight:700;display:none}.icvr.shown .icvs{display:inline}.icvs.ok{color:#1a7f45}.icvs.bad{color:#c0392b}.icvs.blank{color:#8a8f98;font-weight:400}
+.icr.ok,.icr.bad{font-weight:700}
+.icr.hn:after{content:" ●";color:#e0a24a;font-size:12px}
+@media(max-width:640px){body #npt,.tools .ib[title="In-class"]{display:none!important}}
+</style><style id="fitfix">
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+.card:has(ul.intro){max-height:calc(100dvh - 20px);overflow:hidden;padding:14px 16px}
+.card:has(ul.intro) h3{font-size:18px;margin:0 0 6px}
+ul.intro{margin:0 0 4px;padding-left:18px}
+ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
+.card:has(ul.intro) .brow{margin-top:8px}
+@media (max-height:700px){ul.intro li{font-size:13px;margin-bottom:3px}}
+.gap{max-width:100%}
+.tbl{table-layout:fixed;width:100%}.tbl td,.tbl th{word-break:break-word}
+#tiles{overflow-x:visible;gap:8px;padding:6px 10px}
+#tiles .tg{flex:1 1 0;min-width:0;gap:3px;padding:3px 4px}
+#tiles .tile{flex:1 1 0;min-width:0;width:auto;max-width:34px;height:30px}
+@media (max-width:700px){#tiles .tg:not(.cur){display:none}#tiles .tg.cur{flex:1 1 100%}#tiles .tile{height:28px;font-size:12px;max-width:none}}
+#tl .t{min-width:0;flex:1 1 0;padding:0}
+#hd{height:auto;min-height:52px;flex-wrap:wrap;row-gap:4px}
+#hd .tools{flex-wrap:wrap}
+#app{grid-template-columns:minmax(0,1fr);max-width:100vw}
+#app>*{min-width:0}
+.qcell{white-space:normal}
+#pw table.tb{display:table;width:100%;table-layout:fixed}#pw table.tb thead{display:table-header-group}#pw table.tb tbody{display:table-row-group}#pw table.tb tr{display:table-row;width:auto}#pw table.tb td,#pw table.tb th{display:table-cell;padding:8px 10px}
+.blk:has(>table.tb){overflow-x:auto}.cg:has(table.tb){column-count:1}
+#pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
+</style><style id="nonp">#np,#npt{display:none!important}</style><style id="mockframe">/* Khung của Mock: đề 1 cột bên trái, Student's notes nửa phải */
+#pw .qn{border-radius:50%!important;min-width:30px;height:30px;padding:0!important}
+#ft{gap:12px}#ft .fl{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-width:0}
+#ft .seq{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}#ft .seq::-webkit-scrollbar{display:none}
+#ft .tab{flex:none;height:36px;min-width:82px;padding:0 12px;font-size:15px;text-align:center}#ft .fl .ib{flex:none}#ft #tl .t{width:36px;min-width:36px!important;height:36px;padding:0;border-radius:50%!important}
+#pw .stem{align-items:flex-start}#pw .stem>span:not(.qn){line-height:30px}
+#pw table.tb{border-collapse:collapse;border-spacing:0;border:1.5px solid #16181D}
+#pw table.tb th,#pw table.tb td{border:1px solid #c3c7ce;padding:10px 14px;background:transparent;border-radius:0!important;vertical-align:middle}
+#pw table.tb th{background:#f3f4f6;color:#16181D;font-size:15px;font-weight:700;border-bottom:1.5px solid #16181D}
+#pw table.tb tr{border:0!important}
+#pw .mq{container-type:inline-size;padding:8px 10px!important;margin:0 -10px;border-radius:8px!important}
+/* vừa khung, không cuộn: thu khoảng cách, rồi chia hai cột, rồi thu nhẹ tỉ lệ (do fitNoScroll quyết định) */
+#pw.lq.cmp{gap:6px!important}#pw.cmp .gh{margin:0 0 4px!important}#pw.cmp .mq{padding:4px 10px!important}#pw.cmp .opts.h3 .opt{min-height:30px!important}
+#pw.cmp .frm,#pw.cmp .qi,#pw.cmp .sentr{padding-top:2px!important;padding-bottom:2px!important;margin-top:0!important;margin-bottom:0!important}
+#pw.cmp table.tb th,#pw.cmp table.tb td{padding:5px 12px!important}#pw.cmp input.gap{height:34px!important}
+#pw.lq.cols{display:block!important;column-count:2;column-gap:32px;column-fill:balance}#pw.cols .gc{break-inside:avoid;margin-bottom:8px}
+#pw table.tb{border-collapse:separate!important;border-spacing:0;border:1.5px solid #c3c7ce!important;border-radius:12px;overflow:hidden;background:#fafafa}
+#pw table.tb th,#pw table.tb td{border:0!important;border-bottom:1px solid #c3c7ce!important;border-right:0!important}
+#pw table.tb th{background:#fafafa;font-size:16px;text-align:left}
+#pw table.tb tr>*:last-child{border-right:0!important}#pw table.tb tbody tr:last-child>*{border-bottom:0!important}
+#pw .qn{background:#eef0f3!important;border-radius:50%!important;min-width:26px!important;width:26px;height:26px!important;font-size:13px!important;padding:0!important}
+/* câu điền từ: chữ, ô số, ô gạch chân và phần chữ sau nằm chung một dòng chữ, xuống dòng tự nhiên, không nhảy */
+#pw .sentr{display:block!important;line-height:1.5;margin:14px 0}
+#pw .sentr .qi{display:contents}
+#pw .sentr{position:relative;padding-left:22px!important;text-align:justify;text-justify:inter-word}#pw .sentr::before{content:"–";position:absolute;left:4px;top:0;font-weight:700}
+#pw .sentr .pre,#pw .sentr .post{display:inline}
+#pw .sentr .qn{display:inline-flex;vertical-align:middle;margin:0 8px 0 4px}
+#pw .sentr input.gap{display:inline-block;vertical-align:middle;flex:none;width:180px!important;min-width:0!important;height:34px!important;margin:0 6px 0 0}
+#pw .opts.h4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;padding-left:0}#pw .opts.h4 .opt{min-width:0;min-height:36px;padding-top:0;padding-bottom:0;align-items:center;text-align:left}
+#pw .sentr.qa{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center;text-align:left;line-height:1.5;padding-left:18px!important;align-content:start;grid-template-rows:auto auto}#pw .sentr.qa::before{content:none!important}
+#pw .sentr.qa .qi{display:contents}#pw .sentr.qa .qn{grid-column:1;grid-row:1;margin:0}#pw .sentr.qa .pre{grid-column:2;grid-row:1;display:block;margin:0}
+#pw .sentr.qa input.gap{grid-column:2;grid-row:2;justify-self:start;align-self:start;margin:0!important;height:34px!important}
+#pw .cg>.mq,#pw .cg.side>.mq{margin-left:-10px!important;margin-right:-10px!important}
+#pw .opts.h3.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 20px;padding-left:0;align-items:start}#pw .opts.h3.c3 .opt{min-width:0;height:auto;align-items:flex-start;padding-top:4px;padding-bottom:4px}
+#pw .opts.h3.c3 .opt,#pw .opts.h4 .opt{align-items:flex-start!important}#pw .opts.h3.c3 .opt b,#pw .opts.h4 .opt b{align-self:flex-start;margin:0;flex:none}#pw .opts.h3.c3 .opt span,#pw .opts.h4 .opt span{line-height:26px;padding:0;margin:0}
+#pw.p4 .sentr{margin:6px 0!important;line-height:1.4}
+#pw .sentr.qa:not(.row){margin:8px 0!important;row-gap:2px;line-height:1.4}#pw .sentr.qa:not(.row) input.gap{height:32px!important}#pw.p4 .sentr input.gap{height:32px!important}
+#pw .cg.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}#pw .cg.side>*{margin:0}
+#pw .cg>*{margin:0 0 20px}#pw .sentr{margin:20px 0!important}#pw .mq{padding-top:12px!important;padding-bottom:12px!important}
+#pw table.tb.t4{width:100%;max-width:none;min-width:780px!important;margin:0;table-layout:auto!important;overflow:visible!important}#pw table.tb.t4 col{width:auto!important}
+#pw table.tb.t4 th,#pw table.tb.t4 td{padding:14px 18px!important;font-size:15px;box-shadow:inset -1px 0 0 #c3c7ce}#pw table.tb.t4 tr>*:last-child{box-shadow:none}#pw table.tb.t4 tr>th,#pw table.tb.t4 tr>td{height:1px}
+#pw table.tb.t4 td{vertical-align:top!important;line-height:32px}#pw table.tb.t4 td .qi .pre,#pw table.tb.t4 td .qi .post{line-height:32px}#pw table.tb.t4 td .qi{flex-wrap:nowrap!important}#pw table.tb.t4 td .qi .pre,#pw table.tb.t4 td .qi .post{flex:none;white-space:nowrap}#pw table.tb.t4 td .qi input.gap{flex:1 1 90px!important;width:auto!important;max-width:200px}#pw table.tb.t4 td .qi{align-items:flex-start;gap:6px;line-height:32px}#pw table.tb.t4 td .qi .qn{margin-top:3px}
+#pw table.tb.t4 td .qi{gap:6px}#pw table.tb.t4 td .qi input.gap{height:32px!important;min-width:110px!important;font-size:15px}
+#pw table.tb.nar{width:100%;margin:0}
+#pw table.tb.nar td{padding:8px 14px!important}
+#pw table.tb.nar td .qi{flex-wrap:nowrap!important;gap:8px}#pw table.tb.nar td .qi input.gap{flex:1 1 90px!important;width:auto!important;min-width:60px!important;max-width:240px}#pw table.tb.nar td .qi .pre,#pw table.tb.nar td .qi .post{flex:none;white-space:nowrap}
+#pw.p1{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:10px;align-items:start}#pw.p1>.gc:first-child{grid-column:1/-1}
+#pw table.tb.nar th{text-align:center}#pw table.tb.nar td:first-child{text-align:right}#pw table.tb.nar td:last-child{text-align:left}
+#pw .sentr.qa.row{max-width:820px;margin:6px 0!important;row-gap:0;line-height:1.4;grid-template-columns:auto minmax(0,1fr) 200px;column-gap:14px;align-items:start}
+#pw .sentr.qa.row .qn{margin-top:3px}#pw .sentr.qa.row .pre{padding-top:2px}
+#pw .sentr.qa.row input.gap{grid-column:3;grid-row:1;width:200px!important}
+#pw .exb{flex:0 0 calc(100% - 28px);box-sizing:border-box;margin:0 28px 6px 0;padding:12px 10px;border:1.5px solid #c3c7ce;border-radius:12px;background:#fafafa}
+#pw .exb .stem{padding:0!important;margin:0 0 4px!important;background:transparent!important}
+#pw .exb .qn{background:#eef0f3!important;color:var(--mut)!important;font-size:13px}#pw .exb .opt{pointer-events:none}
+#pw .exb .exa{margin:6px 0 0 38px;font-size:15px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}#pw .exb .exa b{color:#16181D}
+#pw .mq .stem{padding:6px 8px!important;margin:-6px -8px 4px!important;border-radius:6px;background:transparent}#pw .mq.fq .stem{background:#f8efcf!important}
+
+#pw .opts.h3{padding-left:30px}
+#pw .opts.h3{display:flex;flex-direction:column;gap:6px}#pw .opts.h3 .opt{min-height:36px;padding-top:0;padding-bottom:0;align-items:center;text-align:left}
+#ft .t:not(.on):not(.fq):not(.ok):not(.bad){background:transparent;border-color:transparent}#ft .t.cur{outline:0}#ft .t.fq{background:#16181D;color:#fff;border-color:#16181D}
+#ft .pcap{display:flex;align-items:center;gap:8px;flex:none}#ft #tl{display:flex;align-items:center;gap:6px;flex:none;overflow:visible;order:0;border:0;background:none;padding:0}
+#ft .fr{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;width:360px;align-self:stretch;margin:-8px -14px -8px 0;padding:8px 14px 8px 16px;border-left:1.5px solid #111}#ft .fr #sv{width:68px;text-align:right}
+@media(max-width:700px){#ft{flex-wrap:wrap}#ft .fl{flex:1 1 100%}#ft .fr{width:auto;flex:1 1 100%;margin:0;padding:0;border-left:0}}
+/* Bố cục 2 nửa: đề 1 cột bên trái, Student's notes nửa phải. Bỏ hết chia cột. */
+#pw.p1,#pw .cg.side{display:block!important}#pw.p1>.gc,#pw .cg.side>*{margin-bottom:16px!important}#pw .opts.h4,#pw .opts.h3.c3,#pw .opts.pics,.lst{display:grid!important;grid-template-columns:minmax(0,1fr)!important}#pw .cg{column-count:1!important}
+#pw table.tb.t4{min-width:0!important;table-layout:fixed!important}#pw table.tb.t4 th,#pw table.tb.t4 td{padding:10px 10px!important;overflow-wrap:anywhere}#pw table.tb.t4 td .qi{flex-wrap:wrap!important}#pw table.tb.t4 td .qi .pre,#pw table.tb.t4 td .qi .post{white-space:normal}#pw table.tb.t4 td .qi input.gap{min-width:70px!important;flex:1 1 70px!important;max-width:100%}#pw table.tb.nar td .qi{flex-wrap:wrap!important}
+#pw.p1>.gc,#pw .gc,#pw .cg{display:block!important;width:100%}#pw .exb{flex:none;width:100%;margin-right:0}#pw .sentr.qa.row{grid-template-columns:auto minmax(0,1fr)!important;max-width:none}#pw .sentr.qa.row input.gap{grid-column:2!important;grid-row:2!important}
+/* Giãn cách đồng bộ: mỗi câu cách nhau 16px, mỗi nhóm đề (Questions x–y) cách nhau 32px, mọi Part giống nhau */
+#pw .sentr,#pw .sentr.qa,#pw .sentr.qa:not(.row),#pw .sentr.qa.row,#pw.p4 .sentr{margin:0!important;padding-top:8px!important;padding-bottom:8px!important;row-gap:6px!important;line-height:1.5!important}
+#pw .mq,#pw .frm,#pw .tb tr{margin:0!important;padding:8px 0!important}
+#pw .mq .stem{margin:0 0 6px!important}
+#pw .opts,#pw .opts.h3,#pw .opts.h4,#pw .opts.h3.c3{gap:6px!important;margin:0!important}
+#pw .cg>*{margin:0!important}
+#pw .gc{gap:0!important;margin:0 0 32px!important}#pw .gc:last-child{margin-bottom:0!important}
+#pw.p1{row-gap:0!important}#pw .gh{margin:0 0 10px!important}
+/* Gạch đầu dòng: cùng một cột, canh giữa hàng đầu của mọi câu */
+#pw .sentr{padding-left:26px!important;text-align:left!important}#pw .sentr::before{content:"•"!important;left:8px!important;top:8px!important;height:36px;line-height:36px;font-size:16px;display:block}
+/* Gạch đầu dòng nằm cùng dòng với chữ (vertical-align giống ô số câu) nên luôn thẳng hàng */
+#pw .sentr:not(.qa){padding-left:0!important}#pw .sentr:not(.qa)::before{position:static!important;display:inline-block!important;width:22px;height:auto!important;line-height:inherit!important;vertical-align:middle;text-align:left;margin-left:6px}
+#pw .sentr:not(.qa)::before{position:relative!important;top:-3px;vertical-align:baseline!important}
+#pw .sentr:not(.qa)::before{position:static!important;top:auto!important;display:inline-flex!important;align-items:center;justify-content:flex-start;height:28px!important;width:22px;line-height:1!important;vertical-align:middle!important;margin-left:6px}
+/* Bỏ chấm đầu dòng */
+#pw .sentr::before,#pw .sentr:not(.qa)::before{content:none!important;display:none!important}#pw .sentr,#pw .sentr:not(.qa){padding-left:0!important}
+#sp .nt{flex:0 0 50%!important}</style>
+
+<style id="lreskin">
+/* Giao diện Listening mới: nền kem, mỗi nhóm câu là một thẻ trắng bo góc, số câu tròn cam, đáp án có vòng chọn */
+:root{--ac:#c8452d;--acl:#fbe4dd;--cream:#faf8f4;--cl:#ebe6dc}
+#pg{background:var(--cream)}
+#pw .gc{background:#fff;border:1px solid var(--cl);border-radius:20px;padding:22px 26px!important;margin:0 0 18px!important;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+#pw .gc:last-child{margin-bottom:0!important}
+.gp{background:none;padding:0;height:auto;font-size:20px;font-weight:700}
+.gp svg{display:none}
+.qn{background:var(--acl);color:var(--ac);font-weight:700}
+.opt{border-radius:10px;border-color:var(--cl);padding:7px 14px 7px 12px}
+.opt:before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #b9b2a4;background:#fff}
+.opt b{width:auto;height:auto;background:none;color:var(--ac);font-size:16px;font-weight:800;min-width:16px}
+.opt:hover{border-color:var(--ac)}
+.opt.sel{border-color:var(--ac);background:#fdf1ec}
+.opt.sel b{background:none;color:var(--ac)}
+.opt.sel:before{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 0 4px,#fff 5px)}
+.opt.ok{background:var(--ok);border-color:var(--okl)}.opt.ok b{background:none;color:var(--okl)}
+.opt.bad{background:var(--bad);border-color:var(--badl)}.opt.bad b{background:none;color:var(--badl)}
+input.gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0}
+input.gap::placeholder{color:#aaa}
+input.gap:focus{background:var(--acl);border-bottom:2px solid var(--ac)}
+input.gap.ok{background:var(--ok);border-bottom:2px solid var(--okl)}
+input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
+.cb.sel{background:var(--ac);border-color:var(--ac)}
+.cb.sel.ok,.cb.ok{background:var(--okl);color:#fff;border-color:var(--okl)}.cb.sel.bad,.cb.bad{background:var(--badl);color:#fff;border-color:var(--badl)}
+.t.cur{outline-color:var(--ac)}
+.t.on{border-color:var(--ac);background:var(--acl)}
+.pill{background:var(--ac);border-color:var(--ac)}
+.pill.ghost{background:#fff;color:#111;border-color:var(--cl)}
+table.tb td{background:#faf8f4}
+.lst{background:#faf8f4}
+/* Khung điền từ: hàng phẳng, số xám đầu hàng, huy hiệu cam trước ô điền, gạch đứt phân cách */
+#pw .sentr:not(.qa){display:flex!important;align-items:center;gap:10px!important;padding:14px 0!important;border-bottom:1.5px dashed #e3dfcf}
+#pw .sentr:not(.qa) .rn{flex:none;min-width:26px;color:#8a8577;font-weight:700;font-size:18px}
+#pw .sentr:not(.qa) .pre{font-size:18px}
+#pw .sentr:not(.qa) .qn{min-width:24px;height:24px;font-size:13px}
+#pw .sentr:not(.qa) input.gap{background:transparent;border-bottom:2px dotted #b8bcc8;border-radius:0;font-size:18px}
+#pw .sentr:not(.qa) input.gap:focus{background:#f8eee9;border-bottom:2px solid var(--ac)}
+#pw .sentr:not(.qa) input.gap.ok{background:var(--ok);border-bottom:2px solid var(--okl)}
+#pw .sentr:not(.qa) input.gap.bad{background:var(--bad);border-bottom:2px solid var(--badl)}
+#pw input.gap{background:transparent!important;border:0!important;border-bottom:2px dotted #b8bcc8!important;border-radius:0!important}
+#pw input.gap:focus{background:#f8eee9!important;border-bottom:2px solid #c8452d!important}
+#pw input.gap.ok{background:var(--ok)!important;border-bottom:2px solid var(--okl)!important}
+#pw input.gap.bad{background:var(--bad)!important;border-bottom:2px solid var(--badl)!important}
+#pw table.tb td .qi{flex-wrap:wrap}#pw table.tb td .qi .gw{flex:1 1 110px;min-width:0}#pw table.tb td .qi .gw input.gap{flex:1 1 0!important;min-width:0!important;width:100%!important}
+#pw .sentr .gw{flex:0 0 auto;width:200px;max-width:100%;vertical-align:middle}#pw .sentr .gw input.gap{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0}
+</style>
+<script src="../../class-hl.js?v=10"></script>
+<style>
+/* bảng có câu dài trong ô: chữ tự xuống dòng, không đè sang cột bên; hàng nối tiếp cùng một loại thì bỏ gạch ở cột đầu */
+#pw table.tb td .qi{flex-wrap:wrap!important;row-gap:2px}#pw table.tb td .qi .pre,#pw table.tb td .qi .post{flex:0 1 auto!important;max-width:100%;white-space:pre-line!important;overflow-wrap:break-word;line-height:1.5!important}
+#pw table.tb td .qi input.gap{flex:1 1 60px!important;min-width:60px!important}
+#pw table.tb td:empty{display:table-cell!important}
+#pw table.tb tbody tr:has(+ tr>td:first-child:empty)>td:first-child{border-bottom-color:transparent!important}
+/* Độ rộng cột đo theo Đề 11: chỉ áp cho bảng đúng 3 cột có hàng nối tiếp, và bảng đúng 4 cột (bên dưới). Bảng 2 cột hay số cột khác dùng kiểu chung. */
+/* bảng có hàng nối tiếp (Part 1): chữ chảy liền như câu văn, số câu dính với ô điền, ngắt dòng theo \n trong dữ liệu */
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty){table-layout:fixed!important;min-width:600px!important}#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) th:nth-child(1){width:31%}#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) th:nth-child(2){width:38%}#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) th:nth-child(3){width:31%}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td{vertical-align:top!important;height:auto!important;padding:8px!important;line-height:30px!important;white-space:pre-line;font-size:15px!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi{display:block!important;margin:0!important;padding:0!important;line-height:30px!important;min-height:0!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .pre,#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .post{display:inline!important;line-height:30px!important;font-size:15px!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .qn{display:inline-flex!important;vertical-align:middle;margin:0 145px 0 0!important}#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .pre{padding-right:5px}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .qn + input.gap,#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .qn + .gw{display:inline-flex!important;vertical-align:middle;width:140px!important;min-width:0!important;max-width:none!important;margin:0 0 0 -140px!important;height:28px!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi input.gap{height:28px!important;padding-left:4px!important;padding-right:26px!important;font-size:16px!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .gw .ick{right:1px!important}
+@media(max-width:1000px){#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty){min-width:720px!important}}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) tbody tr:has(+ tr>td:first-child:empty)>td:first-child>.qi{margin-bottom:-60px!important}
+/* bảng Part 4 (không có hàng nối tiếp): xếp chữ như bảng Part 1 */
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)){table-layout:fixed!important;min-width:600px!important}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th{white-space:pre-line;vertical-align:top!important}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th:nth-child(1){width:19%}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th:nth-child(2){width:27%}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th:nth-child(3),#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th:nth-child(4){width:27%}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td{vertical-align:top!important;height:auto!important;padding:8px!important;line-height:30px!important;white-space:pre-line;font-size:15px!important}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) th{padding:8px!important}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi{display:block!important;margin:0!important;padding:0!important;line-height:30px!important;min-height:0!important}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .pre,#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .post{display:inline!important;line-height:30px!important;font-size:15px!important}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .qn{display:inline-flex!important;vertical-align:middle;margin:0 105px 0 0!important}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .pre{padding-right:5px}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .qn + input.gap,#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .qn + .gw{display:inline-flex!important;vertical-align:middle;width:100px!important;min-width:0!important;max-width:none!important;margin:0 0 0 -100px!important;height:28px!important}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi input.gap{height:28px!important;padding-left:4px!important;padding-right:26px!important;font-size:16px!important}#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .gw .ick{right:1px!important}
+@media(max-width:1000px){#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)){min-width:760px!important}}
+/* bảng Listening: dòng sát nhau, chữ chỉ xuống hàng khi ô hết chỗ */
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td,#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi,#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .pre,#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) td .qi .post{line-height:24px!important}
+#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td,#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi,#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .pre,#pw table.tb:has(tr>:nth-child(4):last-child):not(:has(td:first-child:empty)) td .qi .post{line-height:24px!important}
+/* câu nối A-D: cột tên rộng bằng nhau để các ô A B C D thẳng hàng dọc */
+#pw .mrow:not(.multi){flex-wrap:nowrap!important}#pw .mrow:not(.multi)>.qi{flex:0 0 150px!important;width:150px!important;min-width:0!important}
+#pw .mrow:not(.multi)>.qi{flex-basis:186px!important;width:186px!important;flex-wrap:nowrap!important}#pw .mrow:not(.multi)>.qi>button{margin-left:auto!important}
+@media(max-width:640px){#pw .mrow:not(.multi){flex-wrap:wrap!important}#pw .mrow:not(.multi)>.qi{flex-basis:100%!important;width:100%!important}#pw .mrow:not(.multi)>.qi>button{margin-left:8px!important}}
+/* chia vùng: đường dọc giữa các cột; bảng có hàng nối tiếp thì đường đậm giữa các nhóm, đường mảnh trong nhóm */
+#pw table.tb tr>th:not(:last-child),#pw table.tb tr>td:not(:last-child){border-right:1px solid #c3c7ce!important;box-shadow:none!important}
+#pw table.tb thead th,#pw table.tb tr>th{background:#f3f0ea!important;border-bottom:1.5px solid #6b7078!important}
+#pw table.tb:has(tr>:nth-child(3):last-child):has(td:first-child:empty) tbody tr:not(:last-child):not(:has(+ tr>td:first-child:empty))>td{border-bottom:1.5px solid #6b7078!important}
+#pw table.tb tbody tr:has(+ tr>td:last-child:empty)>td:last-child{border-bottom-color:transparent!important}
+/* hàng nối từ 6 chữ cái trở lên (A–F, A–G): điện thoại cho chữ một hàng, các ô xuống hàng dưới */
+@media(max-width:640px){#pw .mrow:not(.multi):has(.cb:nth-child(6)){flex-wrap:wrap!important;gap:6px!important;padding:4px 0}#pw .mrow:not(.multi):has(.cb:nth-child(6))>.qi{flex-basis:100%!important;width:100%!important;white-space:normal!important}}
+/* chữ không xuống hàng linh tinh (22/12/2026): câu điền từ chảy liền thành câu, số câu luôn dính ô điền; nhãn câu nối rộng theo chữ dài nhất */
+.qg{display:contents}.ick{flex:none!important}
+.brand .bsub{margin-left:8px;font-weight:400;opacity:.8}
+#pw .sentr:not(.qa){display:block!important;position:relative;padding:12px 0 12px 36px!important;line-height:36px!important}
+#pw .sentr:not(.qa) .rn{position:absolute;left:0;top:12px}
+#pw .sentr:not(.qa) .qi,#pw .sentr:not(.qa) .pre,#pw .sentr:not(.qa) .post{display:inline!important}
+#pw .sentr:not(.qa) .qg{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;margin:0 6px}
+#pw .sentr:not(.qa) .qn{margin:0 6px 0 0!important}#pw .sentr:not(.qa) input.gap{margin:0!important}
+#pw .sentr:not(.qa):has(.pre:empty){padding-left:0!important}#pw .sentr:has(.pre:empty) .rn{display:none}#pw .sentr:has(.pre:empty) .qg{margin-left:0}
+#pw .sentr:not(.qa),#pw .opt span,#pw .stem span,#pw .txl,#pw .gn,#pw .gi{text-wrap:pretty}
+@media(min-width:641px){#pw .blk:has(>.mrow:not(.multi)){display:grid!important;grid-template-columns:fit-content(60%) minmax(0,1fr);column-gap:14px}#pw .blk:has(>.mrow:not(.multi))>*{grid-column:1/-1}#pw .blk>.mrow:not(.multi){display:grid!important;grid-template-columns:subgrid}#pw .mrow:not(.multi)>.qi{width:auto!important}#pw .mrow:not(.multi) .ch{flex-wrap:nowrap!important;gap:6px}#pw .mrow:not(.multi) .cb{flex:0 1 44px!important;width:auto!important;min-width:0!important;height:auto!important;aspect-ratio:1;padding:0!important}}
+@media(max-width:640px){#pw .gh .gi{flex-basis:100%;display:block;margin:0!important;padding:0!important}#pw .gc{padding-left:16px!important;padding-right:16px!important}#pw .sentr:not(.qa){line-height:32px!important;padding-left:0!important}#pw .sentr:not(.qa) .rn{display:none}#pw .sentr:not(.qa) .qg{margin:0 4px}#pw .sentr:not(.qa) .qn{margin-right:4px!important}#pw .sentr:not(.qa) input.gap{width:140px!important}#pw .opt{padding-left:0!important;padding-right:0!important;align-items:flex-start!important}#pw .opts,#pw .opts.h3,#pw .opts.h4{margin-left:0!important;padding-left:8px!important}#pw .opt span{line-height:1.45!important}#pw .stem{line-height:1.45!important}#pw .stem span:not(.qn){line-height:1.45!important}}
+</style>
+<style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
+@media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
+</style>
+<script src="../../save-submit.js?v=1"></script>
+<style id="picopts">
+/* câu chọn hình (imgs): ba thẻ đều nhau, chữ cái dưới hình */
+#pw .opts.pics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding-left:0!important;margin-left:0!important}
+#pw .opts.pics .opt.pic{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;margin:0!important;padding:12px 8px 10px!important;background:#fff!important;outline:1px solid #e4dfd3!important;outline-offset:-1px;border-radius:14px!important}
+#pw .opts.pics .opt.pic::before{display:none!important}
+#pw .opts.pics .opt.pic img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;margin:0}
+#pw .opts.pics .opt.pic b{align-self:center!important;margin:0!important;position:static!important}
+#pw .opts.pics .opt.pic.sel{outline:2px solid #c8452d!important;background:#fdf1ec!important}
+#pw .opts.pics .opt.pic.ok,#pw .opts.pics .opt.pic.icr{outline:2px solid #2e8b57!important;background:#e9f6ee!important}
+#pw .opts.pics .opt.pic.bad,#pw .opts.pics .opt.pic.icw{outline:2px solid #c0392b!important;background:#fbeaea!important}
+@media(max-width:700px){#pw .opts.pics{gap:8px!important}#pw .opts.pics .opt.pic{padding:10px 4px 8px!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hd"></div>
+ <div id="au"></div>
+ <main id="pg"></main>
+ <div id="ft"></div>
+</div>
+<audio id="aud" preload="auto"></audio>
+<script>if(!/[?&]s=/.test(location.search)){history.replaceState(null,"",location.pathname+"?s=0000");}</script><script>window.DATA={"mode":"practice","title":"Test 13 - Listening (In-class)","code":"IELTS13-Listening-Practice","sb":{"url":"https://bumaiagvgpewhvczgwio.supabase.co","key":"sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5"},"audioBase":"./","parts":[{"id":1,"label":"Part 1","range":[1,10],"blocks":[{"gid":"g1","kind":"mcq","qs":[1],"q":1,"stem":"Jenny's journey began in","opts":["London.","Singapore.","Hong Kong."],"gh":"Question 1","gi":"Choose the correct letter, A, B or C.","gn":"Example: What time is it now as Jenny is talking to the agent? (A 11:00, B 11:30, C 12:00). Answer: C.","gx":"\"I just came in on flight 372 from Singapore at 11:30 ... I've been waiting at the baggage claim for about half an hour now\""},{"gid":"g2","kind":"table","qs":[2,3,4],"head":["Lost luggage claim form"],"gh":"Questions 2–4","gi":"Complete the form below.","gn":"Write no more than three words for each answer.","rows":[["Name:","Jenny Lee"],["Address:",{"q":2,"pre":"","post":"St., Riverside"}],["Telephone number:",{"q":3,"pre":""}],["Arrived on:","Flight QA 392"],["Connecting from:",{"q":4,"pre":"Flight"}]]},{"gid":"g3","kind":"mcq","qs":[5],"q":5,"stem":"Which of the drawings resembles Jenny's bag?","opts":["Bag A","Bag B","Bag C"],"imgs":["ielts13-listening-bag-a.svg","ielts13-listening-bag-b.svg","ielts13-listening-bag-c.svg"],"gh":"Questions 5–7","gi":"Choose the correct letter, A, B or C."},{"gid":"g3","kind":"mcq","qs":[6],"q":6,"stem":"Which extra feature does Jenny identify?","opts":["black colour","wheels","a metal handle"]},{"gid":"g3","kind":"mcq","qs":[7],"q":7,"stem":"What time should Jenny's bag arrive?","opts":["5:50 pm","6:10 pm","7:50 pm"]},{"gid":"g4","kind":"sent","qs":[8],"gh":"Question 8","gi":"Complete the sentence below.","gn":"Write no more than two words for the answer.","items":[{"q":8,"pre":"When Jenny picks up the bag, she has to","post":"in person."}]},{"gid":"g5","kind":"sent","qs":[9,10],"gh":"Questions 9–10","gi":"Name TWO things that the agent advises Jenny to bring.","items":[{"q":9,"pre":""},{"q":10,"pre":""}]}],"audio":"ielts13-listening-part1.m4a"},{"id":2,"label":"Part 2","range":[11,20],"blocks":[{"gid":"g6","kind":"table","qs":[11,12],"head":["ATS Ticketing"],"gh":"Questions 11–12","gi":"Complete the notice below.","gn":"Write no more than three words or a number for each answer.","rows":[["Box Office Hours (Regency Theatre):"],["Mon - Thurs:",{"q":11,"pre":""}],["Friday, Saturday:","10 am - 8 pm"],["Internet Address:",{"q":12,"pre":""}]]},{"gid":"g7","kind":"match","qs":[13,14,15],"gh":"Questions 13–15","gi":"Indicate the number, 1–4, to press for information on each of the following.","example":"Tennis – 1","list":[["1",""],["2",""],["3",""],["4",""]],"items":[[13,"Symphony Orchestra"],[14,"Classical Ballet"],[15,"Formula One Grand Prix"]]},{"gid":"g8","kind":"table","qs":[16,17,18,19,20],"head":["Formula One Grand Prix Tickets"],"gh":"Questions 16–20","gi":"Fill in the information about Formula One Grand Prix Tickets.","rows":[["Dates:",{"q":16,"pre":""}],["Ticket prices:"],["Saturday (concession rate)",{"q":17,"pre":""}],["Grandstand ticket (4 days)",{"q":18,"pre":""}],["Gate opening time Saturday and Sunday:",{"q":19,"pre":""}],["Booking fee per ticket:",{"q":20,"pre":""}]]}],"audio":"ielts13-listening-part2.m4a"},{"id":3,"label":"Part 3","range":[21,30],"blocks":[{"gid":"g9","kind":"match","cont":true,"qs":[21,22,23],"gh":"Questions 21–23","gi":"Match the three speakers with the background information below, A–G.","gn":"Committee members' background and experience","list":[["A","has done film reviews"],["B","currently in third year"],["C","gaining course credit for festival project"],["D","has made films"],["E","enrolled in Media Studies"],["F","works as a journalist"],["G","has film club experience"]],"items":[[21,"Anna"],[22,"Veronica"],[23,"Chris"]]},{"gid":"g10","kind":"mcq","qs":[24],"q":24,"stem":"The total number of films in the festival each year is","opts":["five","three","twelve"],"gh":"Questions 24–28","gi":"Choose the correct letter, A, B or C."},{"gid":"g10","kind":"mcq","qs":[25],"q":25,"stem":"Who chooses the films for the festival?","opts":["the committee members","the International Students' Society","independent distributors"]},{"gid":"g10","kind":"mcq","qs":[26],"q":26,"stem":"During the intermission, who is interviewed on camera?","opts":["journalism students","members of the audience","the organising committee"]},{"gid":"g10","kind":"mcq","qs":[27],"q":27,"stem":"Of the films shown in the festival,","opts":["none is in English.","most are dubbed.","many have subtitles."]},{"gid":"g10","kind":"mcq","qs":[28],"q":28,"stem":"The festival did not make a profit last year because of","opts":["poor weather.","high price of admission.","lack of publicity."]},{"gid":"g11","kind":"table","qs":[29,30],"head":["Task","To be completed by"],"gh":"Questions 29–30","gi":"Complete the planning overview for the International Film Festival.","gn":"Write no more than three words for each answer.","rows":[[{"q":29,"pre":""},"1 March"],["obtain sponsorship and advertising","15 March"],[{"q":30,"pre":""},"31 March"],["print and distribute posters","April"]]}],"audio":"ielts13-listening-part3.m4a"},{"id":4,"label":"Part 4","range":[31,40],"blocks":[{"gid":"g12","kind":"sent","qs":[31,32,33,34],"gh":"Questions 31–34","gi":"Complete the summary below.","gn":"Write no more than one word for each answer.","img":"ielts13-listening-reedbed.svg","imgAlt":"Cross-section of a reed bed treatment system","imgH":"300px","items":[{"pre":"Construction of a reed bed","h":1},{"q":31,"pre":"Rectangular hole 1 metre deep lined with"},{"pre":"System of perforated tubing embedded in gravel"},{"q":32,"pre":"","post":"planted in bed"},{"pre":"Process","h":1},{"q":33,"pre":"Sewage flows","post":"from tank into reed bed."},{"pre":"Oxygen from reeds combines with bacteria to reduce waste to elements."},{"q":34,"pre":"Water is","post":"then released."}]},{"gid":"g13","kind":"sent","qs":[35,36,37,38],"gh":"Questions 35–38","gi":"Complete the notes below.","gn":"Write no more than three words for each answer.","items":[{"pre":"Environmental benefits of reed beds","h":1},{"q":35,"pre":"produce good quality","post":"for farming use"},{"q":36,"pre":"provide a","post":"for birds and animals"},{"pre":"Advantages over conventional system","h":1},{"q":37,"pre":"lower","post":"costs"},{"pre":"10% cheaper installation"},{"pre":"less maintenance"},{"q":38,"pre":"efficiency","post":"with time"}]},{"gid":"g14","kind":"sent","qs":[39,40],"gh":"Questions 39–40","gi":"Write no more than one word for each answer.","items":[{"q":39,"pre":"Name ONE group which has opposed the introduction of reed bed technology."},{"q":40,"pre":"Give ONE concern about reed bed systems raised by students in the question period."}]}],"audio":"ielts13-listening-part4.m4a"}],"anyOrder":[9,10]};</script>
+<script src="../../inclass-room.js?v=11"></script>
+<script>
+(function () {
+  "use strict";
+  /* core.js: phần dùng chung cho cả 3 chế độ (Mock, Practice, In-class).
+     Mỗi lớp chế độ (student.js, practice.js, mock.js, inclass.js) phải định nghĩa các hook mà file này gọi:
+       lockq, shown, qMark, onType, rowExtra, afterRender, afterPaint, noteMark, tabScore, footerRight, draftBody,
+       rpc, showIntro, afterLogin, loginRetry, loadProgress, setAudio, brandName, bootBtns, bootPre, bootPost.
+     Chỗ khác nhau về bố cục giữa các chế độ nằm trong đối tượng LAY bên dưới (mock.js ghi đè). */
+  var D = window.DATA;
+  var INCLASS = /In-class/.test(D.title); /* In-class có mode "practice" trong DATA nên nhận ra bằng tiêu đề */
+  var state = { pi: 0, pg: 0, review: false, ans: {}, lock: {}, byId: {}, given: {}, first: {}, pres: {}, open: [], code: "", sname: "", saved: "", timer: null, loading: false, pages: [] };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function h(tag, a) {
+    var e = document.createElement(tag);
+    if (a) for (var k in a) { if (k === "cls") e.className = a[k]; else if (k === "html") e.innerHTML = a[k]; else if (k === "text") e.textContent = a[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
+  function svg(p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+  var ICON = {
+    play: svg('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'), pause: svg('<path d="M8 5v14M16 5v14"/>'),
+    b5: svg('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>'), f5: svg('<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>'),
+    x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), tick: svg('<path d="M4 12.5l5 5L20 6.5"/>'),
+    prev: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'),
+    reset: svg('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>'), book: svg('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'),
+    head: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15v3a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 1zM20 15v3a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 1z"/>'),
+    save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>')
+  };
+  function ibtn(name, title, fn, cls, id) { return h("button", { cls: "ib " + (cls || ""), title: title, "aria-label": title, html: ICON[name], onclick: fn, id: id || "" }); }
+
+  var QMAP = {};
+  D.parts.forEach(function (P, pi) { P.blocks.forEach(function (b, bi) { b.qs.forEach(function (q) { QMAP[q] = { pi: pi, bi: bi }; }); }); });
+  function nums(pi) { var r = D.parts[pi].range, a = []; for (var n = r[0]; n <= r[1]; n++) a.push(n); return a; }
+  function val(n) { return state.ans[n] || ""; }
+  function locked(pi) { return !!state.lock[pi]; }
+  function tileState(n) {
+    var r = state.byId["q" + n]; if (r !== undefined && shown(n)) return r === true ? "ok" : "bad";
+    return val(n) !== "" ? "on" : "";
+  }
+
+  /* ---------- tiện ích dùng chung ---------- */
+  var LK = null; try { var kel = document.getElementById("gb-"+"key"); if (kel) LK = JSON.parse(kel.textContent); } catch (e) { LK = null; }
+  function lnorm(x) { return String(x == null ? "" : x).replace(/\s+/g, " ").trim().toLowerCase(); }
+  function lstore(v) { var k = "gbpv_" + D.code; try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null") || { answers: {}, parts: [] }; localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } return { answers: {}, parts: [] }; }
+  function errText(e) {
+    var m = String(e && e.message || e);
+    if (m.indexOf("student_not_found") > -1) return "Student code not found. Please check it and try again.";
+    if (m.indexOf("assignment_not_found") > -1) return "This test has not been assigned to your class.";
+    if (m.indexOf("preview_no_key") > -1) return "Code 0000 is preview only and this file has no answer key, so the test cannot be graded here.";
+    if (m.indexOf("practice_not_open") > -1) return "Bài Practice chưa mở. Bài sẽ mở trước giờ học 10 phút, hoặc sau khi bạn nộp xong Mock test. Trang sẽ tự mở khi đến giờ, bạn không cần tải lại.";
+    return "Could not reach the server. Check your internet connection and try again.";
+  }
+  function modal(title, body, btns) {
+    var ov = h("div", { cls: "ov" }), card = h("div", { cls: "card" }, h("h3", { text: title }));
+    if (typeof body === "string") card.appendChild(h("p", { text: body })); else if (body) card.appendChild(body);
+    var row = h("div", { cls: "brow" });
+    btns.forEach(function (b) { row.appendChild(h("button", { cls: "pill" + (b.ghost ? " ghost" : ""), text: b.t, onclick: function () { if (!b.keep) ov.remove(); if (b.f) b.f(); } })); });
+    card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov); return ov;
+  }
+
+  /* ---------- bố cục theo chế độ: mặc định là của Practice và In-class; mock.js ghi đè ---------- */
+  var LAY = {
+    mcqOpts: function (b) { return ""; },
+    tblCls: function (b) { return ""; },
+    tblNc: function (b) { return Math.max(b.head.length, b.rows[0].length); },
+    colW: function (b, nc, ci) { return 100 / nc; },
+    sentCls: function (it) { return ""; },
+    sentRn: function (it) { return true; },
+    cg: function (b) { return ""; },
+    wrap: function (wrap) { if (!state.review && wrap.children.length === 2) wrap.className += " two"; if (!state.review && state.pi === 2) wrap.className += " sm"; }
+  };
+
+  /* ---------- blocks ---------- */
+  function inputFor(q, extra) {
+    var lk = lockq(q), mk = qMark(q);
+    var i = h("input", { cls: "gap" + (mk ? " " + mk : ""), type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Answer " + q, "data-q": q });
+    i.value = val(q); if (lk) i.disabled = true;
+    i.addEventListener("input", function () { state.ans[q] = i.value; onType(q, i); updateTiles(); scheduleSave(); });
+    return h("div", { cls: "qi" }, extra && extra.pre ? h("span", { cls: "pre", text: extra.pre }) : null, h("span", { cls: "qg" }, h("span", { cls: "qn", text: String(q) }), i), extra && extra.post ? h("span", { cls: "post", text: extra.post }) : null);
+  }
+  function cellEl(c) {
+    if (typeof c === "string") return document.createTextNode(c);
+    return inputFor(c.q, c);
+  }
+  function mcqEl(b) {
+    var q = b.q, lk = lockq(q), mk = qMark(q), v = val(q);
+    var opts = h("div", { cls: "opts" + (b.imgs ? " pics" : "") + LAY.mcqOpts(b) });
+    b.opts.forEach(function (t, i) {
+      var L = "ABCD"[i], cls = "opt";
+      if (mk) { if (v === L) cls += " " + mk; } else if (v === L) cls += " sel";
+      var o = h("button", { cls: cls, onclick: function () { if (lk) return; state.ans[q] = state.ans[q] === L ? "" : L; paintPage(false); updateTiles(); scheduleSave(); } }, h("b", { text: L }), b.imgs ? h("img", { src: b.imgs[i], alt: t }) : h("span", { text: t }));
+      if (b.imgs) o.className += " pic";
+      if (lk) o.disabled = true; opts.appendChild(o);
+    });
+    return h("div", { cls: "mq" }, h("div", { cls: "stem" }, h("span", { cls: "qn", text: String(q) }), h("span", { text: b.stem })), b.img ? h("img", { src: b.img, alt: "Pictures A, B and C", style: "max-width:100%;height:auto;max-height:120px;object-fit:contain;align-self:flex-start" }) : null, opts);
+  }
+  /* dòng chỉ có chữ trong sent/match (tiêu đề nhóm hoặc gạch đầu dòng không có câu hỏi): giữ đúng bố cục đề gốc */
+  (function () { var st = document.createElement("style"); st.textContent = ".txl{margin:6px 0;line-height:1.5}.txl.hd{font-weight:700;margin-top:12px}.txl.bl{padding-left:26px;position:relative}.txl.bl::before{content:\"\\2022\";position:absolute;left:8px}.tb .pre{white-space:pre-line}"; document.head.appendChild(st); })();
+  function txtLine(t, hd) { return h("div", { cls: "txl " + (hd ? "hd" : "bl"), text: t }); }
+  function isMulti(b) { return INCLASS && b.kind === "match" && /Choose (TWO|THREE)/i.test(b.gi || "") && b.items.every(function (it) { return it[0] != null; }); }
+  function multiRow(b) {
+    var qs = b.items.map(function (it) { return it[0]; }), lk = qs.some(lockq), ch = h("div", { cls: "ch" });
+    var picked = qs.map(val).filter(function (x) { return x; });
+    b.list.forEach(function (x) {
+      var L = x[0], i = picked.indexOf(L), q = i > -1 ? qs.filter(function (n) { return val(n) === L; })[0] : null, mk = q ? qMark(q) : "";
+      var c = h("button", { cls: "cb" + (q ? " " + (mk || "sel") : ""), text: L, "aria-label": L + " " + x[1], "aria-pressed": q ? "true" : "false", onclick: function () {
+        if (lk) return;
+        var cur = qs.map(val).filter(function (v) { return v; }), j = cur.indexOf(L);
+        if (j > -1) cur.splice(j, 1); else if (cur.length < qs.length) cur.push(L); else return;
+        cur.sort(); qs.forEach(function (n, k) { state.ans[n] = cur[k] || ""; });
+        paintPage(false); updateTiles(); scheduleSave(); } });
+      if (lk) c.disabled = true; ch.appendChild(c);
+    });
+    var qi = h("div", { cls: "qi" }); qs.forEach(function (n) { qi.appendChild(h("span", { cls: "qp" }, h("span", { cls: "qn", text: String(n) }))); });
+    qi.appendChild(h("span", { text: "Choose " + (qs.length === 3 ? "THREE" : "TWO") }));
+    return h("div", { cls: "mrow multi" }, qi, ch);
+  }
+  /* hình của khối (sent, match): img là một file hoặc mảng file; imgH là chiều cao tối đa */
+  function figEl(el, b, mh) { [].concat(b.img).forEach(function (src) { el.appendChild(h("img", { src: src, alt: b.imgAlt || "Map", style: "display:block;max-width:100%;height:auto;max-height:" + mh + ";object-fit:contain;margin:4px 0 10px" })); }); }
+  function buildBlock(b) {
+    var el = h("div", { cls: "blk" });
+    if (b.kind === "form") {
+      el.appendChild(h("div", { cls: "ttl", text: b.title }));
+      var g = h("div", { cls: "frm" });
+      b.rows.forEach(function (r) { g.appendChild(h("div", { cls: "lb", text: r[0] })); g.appendChild(typeof r[1] === "string" ? h("div", { cls: "st", text: r[1] }) : inputFor(r[1].q)); });
+      el.appendChild(g);
+    } else if (b.kind === "table") {
+      var t = h("table", { cls: "tb" + LAY.tblCls(b) }), tr = h("tr");
+      var nc = LAY.tblNc(b); b.rows.forEach(function (r) { nc = Math.max(nc, r.length); }); b.head.forEach(function (x) { var th = h("th", { text: x }); if (b.head.length < nc) th.colSpan = nc; tr.appendChild(th); }); var cg = h("colgroup"); for (var ci = 0; ci < nc; ci++) { var c = h("col"); c.style.width = LAY.colW(b, nc, ci) + "%"; cg.appendChild(c); } t.appendChild(cg); t.appendChild(h("thead", null, tr));
+      var tb = h("tbody"); b.rows.forEach(function (r) { var row = h("tr"); r.forEach(function (c, i) { var td = h("td", null, cellEl(c)); if (i === r.length - 1 && r.length < nc) { td.colSpan = nc - i; td.style.fontWeight = "700"; } row.appendChild(td); }); tb.appendChild(row); /* hàng thiếu ô (tiêu đề nhóm): trải hết bảng */ });
+      if (nc > 2) t.style.minWidth = (nc * 150) + "px";
+      t.appendChild(tb); el.appendChild(t);
+    } else if (b.kind === "mcq") return mcqEl(b);
+    else if (b.kind === "list") b.qs.forEach(function (q) { el.appendChild(inputFor(q)); });
+    else if (b.kind === "sent") b.items.forEach(function (it, ix) { if (ix === 0 && b.img) figEl(el, b, b.imgH || "40vh"); if (it.q == null) { el.appendChild(txtLine(it.pre, it.h)); return; } el.appendChild(h("div", { cls: "sentr" + LAY.sentCls(it) }, LAY.sentRn(it) ? h("span", { cls: "rn", text: String(it.q) }) : null, h("span", { cls: "pre", text: it.pre }), inputFor(it.q, { post: it.post }))); });
+    else if (b.kind === "match") {
+      if (b.img) figEl(el, b, b.imgH || "none");
+      var lst = h("div", { cls: "lst" }); if (b.list.some(function (x) { return x[1]; })) b.list.forEach(function (x) { lst.appendChild(h("span", null, h("b", { text: x[0] }), x[1])); }); if (lst.firstChild) el.appendChild(lst);
+      if (!b.cont) el.appendChild(h("div", { cls: "ex", text: "Example: " + b.example }));
+      /* Choose TWO/THREE: gộp thành một câu, chọn nhiều chữ (mỗi chữ đúng vẫn chấm và check riêng theo từng số câu) */
+      if (isMulti(b)) { el.appendChild(multiRow(b)); return el; }
+      b.items.forEach(function (it) {
+        if (it[0] == null) { el.appendChild(txtLine(it[1], it[2])); return; }
+        var q = it[0], lk = lockq(q), mk = qMark(q), v = val(q), ch = h("div", { cls: "ch" });
+        b.list.forEach(function (x) {
+          var cls = "cb"; if (mk) { if (v === x[0]) cls += " " + mk; } else if (v === x[0]) cls += " sel";
+          var c = h("button", { cls: cls, text: x[0], "aria-label": x[0] + " " + x[1], onclick: function () { if (lk) return; state.ans[q] = state.ans[q] === x[0] ? "" : x[0]; paintPage(false); updateTiles(); scheduleSave(); } });
+          if (lk) c.disabled = true; ch.appendChild(c);
+        });
+        el.appendChild(h("div", { cls: "mrow" }, h("div", { cls: "qi" }, h("span", { cls: "qn", text: String(q) }), it[1] ? h("span", { text: it[1] }) : null), ch));
+      });
+    }
+    return el;
+  }
+  function gHead(b, compact) {
+    var d = h("div", { cls: "gh" }, h("span", { cls: "gp", html: ICON.head }, h("span", { text: b.gh || ("Questions " + b.qs[0] + "–" + b.qs[b.qs.length - 1]) })), compact ? null : h("span", { cls: "gi", text: b.gi || "" }));
+    var ex = b.gn && !compact ? /^Example:\s*(.+?)\s*\((.+)\)\.\s*Answer:\s*([A-D])\.?$/.exec(b.gn) : null;
+    if (ex) d.insertBefore(exampleEl(ex, b.gx), d.firstChild); else if (b.gn && !compact) d.appendChild(h("div", { cls: "gn", text: b.gn }));
+    return d;
+  }
+  function exampleEl(m, gx) {
+    var opts = h("div", { cls: "opts h3" });
+    m[2].split(/,\s*(?=[A-D]\s)/).forEach(function (x) {
+      var L = x.charAt(0); opts.appendChild(h("button", { cls: "opt" + (L === m[3] ? " sel" : ""), disabled: "disabled", tabindex: "-1" }, h("b", { text: L }), h("span", { text: x.slice(2).trim() })));
+    });
+    var ans = h("div", { cls: "exa" }, h("b", { text: "Answer: " + m[3] })); if (gx) ans.appendChild(h("span", { text: gx }));
+    return h("div", { cls: "exb" }, h("div", { cls: "stem" }, h("span", { cls: "qn", text: "Ex" }), h("span", { text: m[1] })), opts, ans);
+  }
+  function groupInfo(P, b) { // the block that carries the group heading
+    for (var i = 0; i < P.blocks.length; i++) if (P.blocks[i].gid === b.gid && P.blocks[i].gh) return P.blocks[i];
+    return b;
+  }
+  function reviewItems(pi) {
+    var P = D.parts[pi], r = state.pres[pi], map = {}; ((r && r.items) || []).forEach(function (x) { map[x.id] = x; });
+    return nums(pi).map(function (n) { return { rev: true, q: n, it: map["q" + n] }; });
+  }
+  function revEl(x) {
+    var it = x.it || {}, ok = it.correct === true, g = it.given || val(x.q);
+    var ans = [].concat(it.answer == null ? [] : it.answer);
+    var ansTxt = ans.length ? (typeof it.answer === "string" ? it.answer : ans.slice(0, 3).join(" / ")) : "";
+    var el = h("div", { cls: "rv" },
+      h("div", { cls: "r1" }, h("span", { cls: "qn", text: String(x.q) }), h("span", { text: g ? "Your answer: " + g : "No answer" }), h("span", { cls: "mk " + (ok ? "ok" : "bad"), text: ok ? "Correct" : "Wrong" })));
+    if (!ok && ansTxt && !(D.anyOrder || []).some(function (q) { return q === x.q; })) el.appendChild(h("div", { cls: "a2", text: "Answer: " + ansTxt }));
+    if (it.explanation) el.appendChild(h("div", { cls: "sc", text: it.explanation }));
+    return el;
+  }
+
+  /* ---------- paging (fit without scrolling) ---------- */
+  function pieces(b) {
+    var out = [], cp = function (o) { var c = {}; for (var k in o) c[k] = o[k]; return c; };
+    if (b.kind === "form") b.rows.forEach(function (r, i) { var c = cp(b); c.rows = [r]; c.title = i ? "" : b.title; c.qs = typeof r[1] === "string" ? [] : [r[1].q]; out.push(c); });
+    else if (b.kind === "table") b.rows.forEach(function (r) { var c = cp(b); c.rows = [r]; c.qs = r.filter(function (x) { return typeof x !== "string"; }).map(function (x) { return x.q; }); out.push(c); });
+    else if (b.kind === "list") b.qs.forEach(function (q) { var c = cp(b); c.qs = [q]; out.push(c); });
+    else if (b.kind === "sent") b.items.forEach(function (it) { var c = cp(b); c.items = [it]; c.qs = it.q == null ? [] : [it.q]; out.push(c); });
+    else if (isMulti(b)) out.push(b);
+    else if (b.kind === "match") b.items.forEach(function (it, i) { var c = cp(b); c.items = [it]; c.qs = it[0] == null ? [] : [it[0]]; c.cont = i > 0; out.push(c); });
+    else out.push(b);
+    return out;
+  }
+  function computePages() {
+    var pi = state.pi, P = D.parts[pi], pg = $("#pg");
+    var cs = getComputedStyle(pg), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var avail = pg.clientHeight - padY, gap = 10;
+    var m = h("div", { cls: "blk", style: "position:absolute;left:-9999px;top:0;visibility:hidden;width:" + (pg.clientWidth - padX) + "px" }); document.body.appendChild(m);
+    function hOf(e) { m.appendChild(e); var x = e.offsetHeight; m.removeChild(e); return x; }
+    var HH = {}, HC = {}, items = [], H = [];
+    if (state.review) { items = reviewItems(pi); H = items.map(function (x) { return hOf(revEl(x)); }); }
+    else {
+      P.blocks.forEach(function (b) { if (b.gh && !(b.gid in HH)) { HH[b.gid] = hOf(gHead(b)) + gap; HC[b.gid] = hOf(gHead(b, true)) + gap; } });
+      P.blocks.forEach(function (b) {
+        var w = hOf(buildBlock(b));
+        if (!state.review || w + (HH[b.gid] || 0) + gap <= avail) { items.push(b); H.push(w); }
+        else pieces(b).forEach(function (c) { items.push(c); H.push(hOf(buildBlock(c))); });
+      });
+    }
+    document.body.removeChild(m);
+    var pages = [], cur = [], used = 0, lastG = null, seen = {};
+    items.forEach(function (b, i) {
+      var hd = function () { return state.review ? 0 : ((seen[b.gid] ? HC : HH)[b.gid] || 0); };
+      var need = H[i] + gap + (b.gid !== lastG ? hd() : 0);
+      if (cur.length && used + need > avail) { pages.push(cur); cur = []; used = 0; lastG = null; need = H[i] + gap + hd(); }
+      cur.push(i); used += need; lastG = b.gid; seen[b.gid] = true;
+    });
+    if (cur.length) pages.push(cur);
+    if (!state.review) { pages = [items.map(function (_, i) { return i; })]; }
+    state.units = items; state.pages = pages;
+  }
+  function hasQ(u, n) { return state.review ? u.q === n : u.qs.indexOf(n) > -1; }
+  function pageOfQ(q) {
+    for (var p = 0; p < state.pages.length; p++) for (var k = 0; k < state.pages[p].length; k++) if (hasQ(state.units[state.pages[p][k]], q)) return p;
+    return 0;
+  }
+  function paintPage(relayout) {
+    var pg = $("#pg"); if (relayout) { computePages(); if (state.pg >= state.pages.length) state.pg = state.pages.length - 1; if (state.pg < 0) state.pg = 0; }
+    var P = D.parts[state.pi], lastG = null, cg = null, gc = null;
+    var wrap = h("div", { id: "pw", cls: "blk", style: "gap:10px" });
+    function seenBefore(gid) { for (var p = 0; p < state.pg; p++) for (var k = 0; k < state.pages[p].length; k++) if (state.units[state.pages[p][k]].gid === gid) return true; return false; }
+    (state.pages[state.pg] || []).forEach(function (i) {
+      var b = state.units[i];
+      if (state.review) { wrap.appendChild(revEl(b)); return; }
+      if (b.gid !== lastG) { gc = h("div", { cls: "gc" }); wrap.appendChild(gc); gc.appendChild(gHead(groupInfo(P, b), seenBefore(b.gid))); cg = h("div", { cls: "cg" + LAY.cg(b) }); gc.appendChild(cg); }
+      lastG = b.gid; cg.appendChild(buildBlock(b));
+    });
+    LAY.wrap(wrap);
+    var st = pg.scrollTop; var oldW = document.getElementById("pw"), sct = (state.lastPi === state.pi && oldW && oldW.classList.contains("lq")) ? oldW.scrollTop : 0; pg.innerHTML = ""; if (state.review) pg.appendChild(wrap); else { var row = h("div", { id: "sp" }); wrap.className += " lq"; row.appendChild(wrap); rowExtra(row); pg.appendChild(row); wrap.scrollTop = sct; } state.lastPi = state.pi; pg.className = ""; afterRender();
+    if (false) { // enlarge to fill the page
+      var z = 1; while (z < 1.5) { wrap.style.zoom = z + 0.05; if (pg.scrollHeight > pg.clientHeight + 1) break; z += 0.05; } wrap.style.zoom = z > 1 ? z : "";
+    }
+    if (pg.scrollHeight > pg.clientHeight + 2) pg.className = "sc";
+    pg.scrollTop = st; paintFooter(); markFq(); afterPaint();
+  }
+
+  /* ---------- chrome ---------- */
+  function markFq() {
+    var pq = document.getElementById("qprev"), nq = document.getElementById("qnext"), cq = state.fq || (nums(state.pi) || [1])[0]; if (pq) pq.disabled = cq <= 1; if (nq) nq.disabled = cq >= 40;
+    document.querySelectorAll(".fq").forEach(function (e) { e.classList.remove("fq"); });
+    var n = state.fq; if (!n || state.review) return;
+    var i = document.querySelector('#pw input.gap[data-q="' + n + '"]');
+    if (i) { var c = i.closest(".qi"); if (c) c.classList.add("fq"); }
+    else document.querySelectorAll("#pw .mq").forEach(function (m) { var q = m.querySelector(".qn"); if (q && q.textContent === String(n)) m.classList.add("fq"); });
+    document.querySelectorAll("#tl .t").forEach(function (t) { if (t.textContent === String(n)) t.classList.add("fq"); });
+    noteMark(n);
+  }
+  document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute("data-q") && t.closest("#pw")) { state.fq = +t.getAttribute("data-q"); markFq(); } });
+  document.addEventListener("click", function (e) { var m = e.target.closest && e.target.closest("#pw .mq"); if (m) { var q = m.querySelector(".qn"); if (q) { state.fq = +q.textContent; setTimeout(markFq, 0); } } }, true);
+  function stepCards(pi) {
+    return [{ n: "Trước khi nghe", c: ["1. Đọc yêu cầu về số từ tối đa.", "2. Đọc câu hỏi, gạch chân keywords, đoán loại từ cần điền (noun, verb, number, name).", "3. Trắc nghiệm: gạch chân keywords trong từng đáp án."] },
+      { n: "Trong khi nghe", c: ["1. Nghe cả part, chú ý synonyms của keywords. Đáp án đi theo thứ tự audio.", "2. Ghi nhanh từ khóa, đừng dừng lại ở một câu quá lâu.", "3. Cẩn thận từ sửa lại (đổi ý): đáp án thường là thông tin nói sau cùng."] },
+      { n: "Sau khi nghe", c: ["1. Điền đáp án, kiểm tra chính tả, số từ tối đa và dạng từ.", "2. Câu chưa chắc: chọn đáp án hợp lý nhất, không để trống."] }];
+  }
+  function paintHeader() {
+    document.querySelectorAll(".tab").forEach(function (t, i) {
+      var r = state.pres[i]; t.className = "tab" + (i === state.pi ? " on" : ""); t.innerHTML = "";
+      t.appendChild(document.createTextNode(D.parts[i].label)); var sc = state.lock[i] && r ? tabScore(i, r) : ""; if (sc) t.appendChild(h("small", { text: sc }));
+    });
+  }
+  function paintTiles0() {
+    var tl = $("#tl"); tl.innerHTML = "";
+    nums(state.pi).forEach(function (n) {
+      var s = tileState(n), cur = (state.pages[state.pg] || []).some(function (i) { return hasQ(state.units[i], n); });
+      tl.appendChild(h("button", { cls: "t" + (s ? " " + s : "") + (cur ? " cur" : ""), text: String(n), "aria-label": "Question " + n, onclick: function () { goQ(n); } }));
+    });
+  }
+  function goQ(n) {
+    state.fq = n; var pgi = pageOfQ(n); if (pgi !== state.pg) { state.pg = pgi; paintPage(false); }
+    paintTiles();
+    var el = document.querySelector('#pw input.gap[data-q="' + n + '"]');
+    if (!el) document.querySelectorAll("#pw .mq").forEach(function (m) { var q = m.querySelector(".qn"); if (q && q.textContent === String(n)) el = m; });
+    if (el) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { } if (el.tagName === "INPUT" && !state.review) { try { el.focus({ preventScroll: true }); } catch (e) { } } }
+  }
+  function curQ() { return state.fq || nums(state.pi)[0]; }
+  function stepQ(d) {
+    var n = curQ() + d; if (n < 1 || n > 40) return;
+    var pi = state.pi; D.parts.forEach(function (P, i) { if (n >= P.range[0] && n <= P.range[1]) pi = i; });
+    if (pi !== state.pi) { state.fq = n; goPart(pi); }
+    goQ(n);
+  }
+  function paintTiles() { paintTiles0(); markFq(); }
+  function updateTiles() { paintTiles(); }
+  function paintFooter() {
+    var ft = $("#ft"); ft.innerHTML = "";
+    var np = D.parts.length, seq = h("div", { cls: "seq" }), curTab = null;
+    var prev = ibtn("prev", "Previous question", function () { stepQ(-1); }, "", "qprev");
+    var next = ibtn("next", "Next question", function () { stepQ(1); }, "", "qnext");
+    D.parts.forEach(function (P, i) {
+      var t = h("button", { cls: "tab", onclick: function () { goPart(i); } });
+      if (i === state.pi) { curTab = t; seq.appendChild(h("div", { cls: "pcap" }, t, h("div", { id: "tl" }))); }
+      else seq.appendChild(t);
+    });
+    ft.appendChild(h("div", { cls: "fl" }, prev, seq, next));
+    var fr = h("div", { cls: "fr" }, h("span", { id: "sv", text: state.svText || "" })), pi = state.pi;
+    footerRight(fr, pi);
+    ft.appendChild(fr);
+    paintHeader(); paintTiles();
+    if (curTab) seq.scrollLeft = Math.max(0, curTab.parentNode.offsetLeft - 48);
+  }
+  function paintAll() { paintHeader(); computePages(); if (state.pg >= state.pages.length) state.pg = Math.max(0, state.pages.length - 1); paintPage(false); paintTiles(); }
+  function setSave(t) { if (t === "Saved" && window.GBSave) GBSave.ok(); state.svText = t; var e = $("#sv"); if (e) e.textContent = t; }
+
+  /* ---------- progress, save ---------- */
+  function scheduleSave() {
+    if (!state.code || state.loading) return;
+    var cur = JSON.stringify(draftBody()); if (cur === state.saved) return;
+    setSave("Saving..."); clearTimeout(state.timer); state.timer = setTimeout(function () { saveNow(false); }, 1200);
+  }
+  function saveNow(keep) {
+    if (!state.code) return Promise.resolve();
+    clearTimeout(state.timer);
+    var body = draftBody(), cur = JSON.stringify(body); if (cur === state.saved) { setSave("Saved"); return Promise.resolve(); }
+    return rpc("save_draft", { p_student_code: state.code, p_assignment_code: D.code, p_answers: body }, keep)
+      .then(function () { state.saved = cur; setSave("Saved"); }).catch(function (e) { setSave("Not saved"); if (window.GBSave) GBSave.fail(e, function () { saveNow(false); }); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(true); });
+  window.addEventListener("pagehide", function () { saveNow(true); });
+  function partAnswers(pi) { var a = {}; nums(pi).forEach(function (n) { a["q" + n] = val(n); }); return a; }
+  function goPart(pi) { state.pi = pi; state.pg = 0; state.review = false; setAudio(pi); paintAll(); }
+
+  /* ---------- login ---------- */
+  function login() {
+    var qc = ""; try { qc = (new URLSearchParams(location.search).get("s") || decodeURIComponent((location.hash || "").slice(1))).trim(); } catch (e) { }
+    function start(c, ov, msg) {
+      c = String(c || "").trim(); if (!c) { if (msg) msg.textContent = "Please enter your code."; return; }
+      if (msg) msg.textContent = "Checking...";
+      rpc("student_assignment", { p_student_code: c, p_assignment_code: D.code }).then(function (j) {
+        state.code = c; state.sname = j.student_name || ""; store("sc", c);
+        /* báo In-class biết em đang mở Practice (presence kênh ichl-), In-class chỉ tải danh sách khi có em online */
+        if (!INCLASS && window.GBClassHl && !state.onl) { state.onl = 1; var cls = (j && j.class_code) || ""; GBClassHl.student(D, function () { return cls; }, function () { }, function () { return state.sname ? { n: state.sname, c: cls } : null; }); }
+        return rpc("get_progress", { p_student_code: c, p_assignment_code: D.code }).then(function (pg) {
+          $("#who").textContent = state.sname; loadProgress(pg); if (ov) ov.remove(); afterLogin();
+          if (qc) { try { history.replaceState(null, "", location.pathname); } catch (e) { } }
+        });
+      }).catch(function (e) {
+        if (msg) { msg.textContent = errText(e); return; }
+        var err = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { cls: "err", text: errText(e) }),
+          h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Try again", onclick: function () { err.remove(); store("sc", ""); qc = ""; try { history.replaceState(null, "", location.pathname); } catch (x) { } login(); } }))));
+        document.body.appendChild(err);
+        loginRetry(e, err, function () { start(c, null, null); });
+      });
+    }
+    if (qc) { start(qc, null, null); return; }
+    var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Student code", "aria-label": "Student code" });
+    inp.value = store("sc") || "";
+    var msg = h("p", { cls: "err", text: "" });
+    var ov = h("div", { cls: "ov solid" }, h("div", { cls: "card" }, h("h3", { text: D.title }), h("p", { text: "Enter your student code to start the test." }), inp, msg,
+      h("div", { cls: "brow" }, h("button", { cls: "pill", text: "Start", onclick: function () { start(inp.value, ov, msg); } }))));
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") start(inp.value, ov, msg); });
+    document.body.appendChild(ov); setTimeout(function () { inp.focus(); }, 50);
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var tabs = h("nav", { cls: "tabs" });
+    D.parts.forEach(function (P, i) { tabs.appendChild(h("button", { cls: "tab", onclick: function () { goPart(i); } })); });
+    var tools = h("div", { cls: "tools" }, h("span", { id: "who", cls: "who" })); bootBtns().forEach(function (b) { tools.appendChild(b); });
+    $("#hd").appendChild(h("div", { cls: "brand two" }, h("span", { text: "Test 13 - Listening" }), h("span", { cls: "bsub", text: brandName() }))); state.tabsEl = tabs; $("#hd").appendChild(tools);
+    bootPre(); paintAll(); bootPost();
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { var q = null; paintAll(); }, 150); });
+    login();
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+
+  /* audio.js: thanh phát audio từng part (Practice, In-class). Mock có thanh riêng trong mock.js. */
+  var au = { a: null, rg: null, speeds: [1, 0.75, 1.25], si: 0 };
+  function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
+  function setAudio(pi) {
+    var a = au.a; var src = D.audioBase + D.parts[pi].audio; if (a.getAttribute("data-s") === src) return;
+    a.pause(); a.setAttribute("data-s", src); a.src = src; au.rg = null; a.playbackRate = au.speeds[au.si]; drawAu();
+  }
+  function drawAu() {
+    var a = au.a, d = a.duration || 0, t = a.currentTime || 0, p = d ? t / d : 0, sk = $("#sk"); if (!sk) return;
+    $(".fl", sk).style.width = (p * 100) + "%"; $(".ph", sk).style.left = (p * 100) + "%";
+    var rg = $(".rg", sk); if (au.rg && d) { rg.style.display = "block"; rg.style.left = (au.rg[0] / d * 100) + "%"; rg.style.width = ((au.rg[1] - au.rg[0]) / d * 100) + "%"; } else rg.style.display = "none";
+    $("#tm").textContent = fmt(t) + " / " + fmt(d);
+    $("#pp").innerHTML = a.paused ? ICON.play : ICON.pause; $("#cl").style.display = au.rg ? "flex" : "none";
+  }
+  function buildAudio() {
+    var box = $("#au"), a = au.a = $("#aud");
+    var pp = ibtn("play", "Play or pause", function () { if (a.paused) { if (au.rg && (a.currentTime < au.rg[0] || a.currentTime >= au.rg[1])) a.currentTime = au.rg[0]; a.play().catch(function () { $("#tm").textContent = "Audio could not be loaded"; }); } else a.pause(); }, "dark", "pp");
+    var b5 = ibtn("b5", "Back 5 seconds", function () { a.currentTime = Math.max(0, a.currentTime - 5); }, "x");
+    var f5 = ibtn("f5", "Forward 5 seconds", function () { a.currentTime = Math.min(a.duration || 1e9, a.currentTime + 5); }, "x");
+    var sk = h("div", { id: "sk" }, h("div", { cls: "trk" }), h("div", { cls: "rg" }), h("div", { cls: "fl" }), h("div", { cls: "ph" }));
+    var tm = h("span", { cls: "tm", id: "tm", text: "0:00 / 0:00" });
+    var sp = h("button", { cls: "spd", id: "spd", text: "1x", title: "Speed", "aria-label": "Playback speed", onclick: function () { au.si = (au.si + 1) % au.speeds.length; a.playbackRate = au.speeds[au.si]; this.textContent = au.speeds[au.si] + "x"; } });
+    var cl = ibtn("x", "Clear selected part", function () { au.rg = null; drawAu(); }, "", "cl"); cl.style.display = "none";
+    [pp, b5, f5, sk, tm, sp, cl].forEach(function (x) { box.appendChild(x); });
+    var down = null;
+    function tAt(e) { var r = sk.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); return x * (a.duration || 0); }
+    sk.addEventListener("pointerdown", function (e) { sk.setPointerCapture(e.pointerId); down = { x: e.clientX, t: tAt(e), drag: false }; });
+    sk.addEventListener("pointermove", function (e) {
+      if (!down) return; if (!down.drag && Math.abs(e.clientX - down.x) > 8) down.drag = true;
+      if (down.drag) { var t = tAt(e); au.rg = [Math.min(down.t, t), Math.max(down.t, t)]; drawAu(); }
+    });
+    sk.addEventListener("pointerup", function (e) {
+      if (!down) return; var t = tAt(e);
+      if (down.drag && au.rg && au.rg[1] - au.rg[0] > 0.5) { a.currentTime = au.rg[0]; a.play().catch(function () { }); } else { au.rg = null; a.currentTime = t; }
+      down = null; drawAu();
+    });
+    ["timeupdate", "loadedmetadata", "play", "pause", "durationchange"].forEach(function (ev) { a.addEventListener(ev, function () { if (ev === "timeupdate" && au.rg && a.currentTime >= au.rg[1]) a.currentTime = au.rg[0]; drawAu(); }); });
+    a.addEventListener("ended", function () { drawAu(); });
+    a.addEventListener("error", function () { $("#tm").textContent = "Audio could not be loaded"; });
+  }
+
+  /* inclass-script.js: script (lời thoại) của từng part, riêng cho mỗi đề. Đề mới phải thay file này. Mỗi phần tử là HTML của một part. */
+  var IC_SCR = ["<p>A conversation in an international airport between a newly arrived student, Jenny Lee, and an agent at the lost luggage counter<\/p>\n<p>A: OK, who’s next, please?<\/p>\n<p>J: I think I am.<\/p>\n<p>A: How can I help you?<\/p>\n<p>J: I just came in on flight 372 from Singapore at 11:30 and my luggage hasn’t arrived. I’ve been waiting at the baggage claim for about half an hour now and everything seems to have come off the plane. The conveyor belt has stopped and all the passengers have gone. So I came here to find out what has happened to my bag.<\/p>\n<p>A: Can I see your ticket please?<\/p>\n<p>J: Here it is.<\/p>\n<p>A: So you came from Q1 Hong Kong today and changed planes in Singapore, right?<\/p>\n<p>J: Yes, the connection in Singapore was a tight one. The plane got in late and I had to rush to get to the next flight.<\/p>\n<p>A: That’s the problem right there. There wasn’t enough time to get your bags onto the connecting flight. Normally Singapore airport is very efficient. Now, I need you to fill in these forms. Your name?<\/p>\n<p>J: Jenny Lee.<\/p>\n<p>A: Address?<\/p>\n<p>J: I guess you want my address here. I’m staying with relatives. Just a minute, I’ll have to look it up. It looks like 583, no it’s Q2 533 East 67th St. in Riverside.<\/p>\n<p>A: Do you have the phone number there?<\/p>\n<p>J: Yes, I do. It’s ... um... Q3 93014269.<\/p>\n<p>A: So you came in on Qantas Flight 392. Do you know the number of the flight out of Hong Kong?<\/p>\n<p>J: Let me see. I think it was Cathay Pacific 900 or something. Oh yes, it says here Q4 CX 912.<\/p>\n<p>(Pause)<\/p>\n<p>A: Right. Now, I need a description of the luggage. How many pieces did you check in?<\/p>\n<p>J: Just one.<\/p>\n<p>A: Can you describe it for me? Here is a picture to help you.<\/p>\n<p>J: OK. It’s a big bag like this one. Rectangular - not hard shell but soft covered and it has a Q5 zipper around the front.<\/p>\n<p>A: Is it black?<\/p>\n<p>J: No, sort of a grey colour.<\/p>\n<p>A: Any identification?<\/p>\n<p>J: Just a tag with my name on it.<\/p>\n<p>A: Any other features?<\/p>\n<p>J: Well, it has Q6 wheels, and a retractable handle on the end so you can pull it, as well as the handle in the middle.<\/p>\n<p>A: OK, that’s fine. Now, if your bag missed the connection, I’m sure it’ll be put on the next flight. I’ll email Singapore as soon as I finish here. The next flight comes in at Q7 17:50, that’s ten to six this evening. You can pick it up then.<\/p>\n<p>J: Ten to six. That’s too long to wait. Can I get my uncle to pick up the bag on his way home from work?<\/p>\n<p>A: Sorry. You have to be here yourself to Q8 clear customs.<\/p>\n<p>J: Of course. I almost forgot. Will the bag come here, to this desk?<\/p>\n<p>A: Yes. You pick it up here, then take it over to the customs area. By the way, don’t forget to bring your Q9 passport. You will also need to have the Q9 key plus your ticket with the Q10 baggage claim number on it.<\/p>\n<p>J: Oh, OK. Guess I’ll have to come back tomorrow then. It’s lucky I packed everything I need for now in my carry-on bag.<\/p>\n<p>A: Yes, that’s always a good idea. Be prepared!<\/p>", "<p>A recorded message about buying tickets from a booking agency<\/p>\n<p>Thank you for calling ATS Advanced Ticketing System, the call system for all your entertainment needs.<\/p>\n<p>Our automated telephone service is designed to answer your questions quickly and easily.<\/p>\n<p>The ATS office in the Regency Theatre is open Monday to Thursday from Q11 10 am - 5 pm and on Friday and Saturday till 8 pm. For online bookings and detailed program listings, check our website at Q12 www.atstix.com.<\/p>\n<p>That’s spelled A-T-S-T-I-X.<\/p>\n<p>Please listen to the choices available. You may press your choice as soon as you hear it to get more information.<\/p>\n<p>For sporting events including the Weston International Tennis Classic, press 1.<\/p>\n<p>For the Formula 1 Grand Prix, Q15 press 2.<\/p>\n<p>For classical music including the upcoming Philharmonic Orchestra series, Q13 press 3.<\/p>\n<p>For theatre and dance, Q14 press 4.<\/p>\n<p>For other enquiries, please hold the line.<\/p>\n<p>(Pause)<\/p>\n<p>Ticket prices for the Formula 1 Grand Prix on the Q16 10th - 14th March are as follows:<\/p>\n<p>General Admission<\/p>\n<p>Thursday $27 Concession $10<\/p>\n<p>Friday $37 Concession $15<\/p>\n<p>Saturday $55 Q17 Concession $35<\/p>\n<p>Sunday $70 Concession $65<\/p>\n<p>Concession rates apply to children under 14 and to students, seniors and pensioners on presentation of a valid card.<\/p>\n<p>Grandstand seating<\/p>\n<p>Four-day tickets covering the 6 main Q18 grandstands cost $299.<\/p>\n<p>However, Pit Straight tickets are $350 and seats at the Chicane cost $450 each.<\/p>\n<p>Children under 3 are admitted free to the general admission area and children under 14 are eligible for concession prices.<\/p>\n<p>Gates open at 8 am Thursday and Friday and Q19 7:30 Saturday and Sunday. Events begin at 9:00.<\/p>\n<p>Alcohol, ice boxes, cans, bottles and animals are not allowed on site.<\/p>\n<p>There are no refunds or exchanges.<\/p>\n<p>On each ticket a Q20 $2.50 booking fee applies.<\/p>\n<p>To make a booking you must have a valid credit card. To listen again, press 1.<\/p>\n<p>To make a booking or to talk to a ticket agent, press 2. Your call is in our queue.<\/p>\n<p>You can expect to wait about 3 minutes.<\/p>", "<p>A discussion among three students, who are organising an international film festival at their college<\/p>\n<p>C: Thanks for coming to this meeting on such short notice, Anna and Veronica. It looks like we have just become the organising committee for this year’s international film festival. We’ve all just met so perhaps we should start by an introduction with a bit of background from each of us.<\/p>\n<p>A: OK. I’m Anna. I finished three years of a Languages degree in Sweden, where I come from. This year I decided to study overseas to get to know a different part of the world. I’m also a big fan of European cinema, especially French and Italian. Those are the languages I majored in along with English. To me, film is a great way to learn about the rest of the world. Q21 I was in the film club at my university so when I saw the notice asking for volunteers, I thought it would be a good way to meet people and get involved in something I really enjoy.<\/p>\n<p>V: Thanks, Anna. My name is Veronica and I come from Italy. I’m doing graduate studies in English Literature. I went to some of the films in the festival last year and enjoyed them. I especially liked the video interviews. That was when I decided to get involved. Q22 I used to do film reviews for our student newspaper back home.<\/p>\n<p>C: Hi, I'm Chris from Scotland and I’m in 4th year Journalism. Cinema is my hobby. Last year I joined the organising committee, just like you have now, and somehow, this year I’ve ended up in charge. I'm actually able to Q23 use my coordinating work on the festival towards a credit for one of my courses. I have to write up a report on the festival with recommendations so that’s an extra motivation for me. So I hope this is going to be a good experience for us all. OK. Where would you like to start?<\/p>\n<p>A: How about a general overview of the festival? I don’t really know much about it.<\/p>\n<p>C: Well, the film festival was started by International Students’ Society five years ago and has grown every year. It is held over Q24 4 nights during study break, Wednesday to Saturday. Normally we show 3 films a night. Last year we tried to choose films from different parts of the world that fit together in some way. Maybe a similar theme. Or we could feature a type of film like action films or science fiction.<\/p>\n<p>(Pause)<\/p>\n<p>A: Who picks the films?<\/p>\n<p>C: Q25 It’s up to us, on the committee, to decide.<\/p>\n<p>V: You mean we get to pick all the films ourselves? What a hard decision! There are so many to choose from.<\/p>\n<p>C: Well, that’s the fun part. We have this catalogue of independent distributors. The films are listed by language and have a short summary. We just have to go through it to find a good combination of films that will attract an audience.<\/p>\n<p>A: Veronica mentioned something about interviews. How does that fit in?<\/p>\n<p>C: We set up cameras in the foyer of the theatre and did live interviews before, during intermission and after the screening. Q26 Anyone from the audience could come up and talk about the film. The broadcasting and journalism school set it up and ran the interviews. They were shown on big screens around the lobby and in the theatre. It went over really well. We had a long line up of students waiting to be interviewed on TV. Everybody wanted their minute of fame.<\/p>\n<p>A: Great idea!<\/p>\n<p>C: Yeah, it worked really well. We should certainly do something similar again.<\/p>\n<p>V: Maybe even develop the idea further. Like a website with audience reviews and discussion, so we can get as much participation and involvement as possible.<\/p>\n<p>C: Hey, that’s a good idea!<\/p>\n<p>A: Can I ask a question? None of the films are in English, right? Are they dubbed or subtitled?<\/p>\n<p>C: Well, we do occasionally choose a film in English but only from unusual places where the dialect is so strong they sometimes need subtitles - like the Caribbean or even Scotland! Q27 The majority of films in the festival are foreign language, dubbed in English. We’ve learned from experience that students don’t like reading subtitles. Maybe they read too much already. Whatever the reason the subtitled films get smaller audiences so we avoid them as much as possible.<\/p>\n<p>V: So how large an audience can we expect and how much does it cost to get in?<\/p>\n<p>C: It costs $5 per film or a $20 pass for the whole event - all 12 films for the real movie fan. We would have broken even last year except for a Q28 bad storm on the Friday night - we almost had to cancel the whole thing. But overall, we had a good turnout - more than 2,000 people in 4 days.<\/p>\n<p>V: That’s what I was wondering about - the financial part. Where does the funding come from? What kind of budget do we have?<\/p>\n<p>C: The festival is subsidised by the student council. We generate money through advertising and through admission charges. We’ll go over the budget in detail a little later. But we’ve got lots of work to do in the meantime.<\/p>\n<p>A: I guess we have to start pretty soon.<\/p>\n<p>C: Well, I think by the first of March at the latest, we need to Q29 select all the films. Then we have to find some advertisers to sponsor the event - that shouldn’t be too hard. We’ll just start with last year’s list. Our deadline for that should be the middle of March. By the end of March we need to Q30 design the program. Then we can get posters made up and distributed in April.<\/p>\n<p>V: Like you said, we need some clever promotion - something to generate interest and get people talking. We have 4 months to get ready. It should be enough time.<\/p>\n<p>C: OK, where do we start?<\/p>\n<p>A: Let’s start by talking about films - since that is the best part - and see what we come up with. What was the best film you saw last year?<\/p>", "<p>A talk given by a lecturer to a group of civil engineering students on the reed bed system for sewage treatment<\/p>\n<p>Thank you for inviting me to speak to you today about what is now called the reed bed sewage treatment system. This system uses naturally occurring reeds to treat domestic and industrial waste. It’s an environmentally friendly alternative to normal systems. You all know what reeds are like, don’t you? - those tall plants with hollow stems that grow in wet places ... like marshes, for example.<\/p>\n<p>Here's how the system works. First of all, an artificial marsh is created. To do this, holes are dug about 1 metre deep and usually rectangular in shape. They are then Q31 lined with clay or plastic and the liner is covered with gravel. After that, a system of tubing is laid, with holes in it and more gravel is added to cover that. Finally Q32 reeds are planted in the bed.<\/p>\n<p>The sewage is brought to settling tanks. From there it is distributed to the roots of the reeds through the tubing. Note that the waste material enters the beds Q33 underground and remains underground. The reeds conduct oxygen very efficiently through their stems to the roots system. Here, bacteria work to reduce the waste material to basic elements. What comes out of the artificial marsh is water that has been cleaned through a natural process. The purified water leaves the reed bed through a simple outflow pipe.<\/p>\n<p>The water that comes out has to be Q34 tested. Sometimes it is held in a pond until it evaporates or soaks into the ground. Sometimes, after testing, the water is discharged directly into streams and rivers.<\/p>\n<p>(Pause)<\/p>\n<p>The reed bed system originated in Germany in the 1970s and installations have been built in a number of countries throughout the world. To give you an idea of the size and appearance of a reed bed installation, an area of 3 by 5 metres approximately would be adequate for a single house. It would look like a pond overgrown with reeds. There are cities with 150,000 people in Germany whose entire sewage treatment requirements are served by reed bed installations which extend for 10 - 20 hectares.<\/p>\n<p>There are two wonderful environmental advantages. First of all, reed bed systems are natural composters. As time passes Q35 high grade soil builds up in the beds. The soil can be removed and used for agricultural purposes. Soil produced from waste containing heavy metals would, of course, have to be tested and the toxic material removed by chemical processes.<\/p>\n<p>An additional advantage is that the reed bed can function exactly as a marsh, providing Q36 a healthy natural home or habitat for waterfowl and other birds, insects, reptiles and mammals.<\/p>\n<p>But there are practical advantages to a reed bed system over existing sewage treatment plants as well. At all levels the cost is lower than for normal systems. Q37 Labour costs are a fraction of the costs of a conventional system. Typically a large scale reed bed installation will cost 10% less than a mechanical system. They require little maintenance and unlike mechanical systems, the efficiency of reed beds Q38 increases over time.<\/p>\n<p>But before we go any further, you must have some questions? Maybe this sounds too good to be true.<\/p>\n<p>S1: That's exactly what I wanted to ask. If these systems have so many benefits, why aren’t they more popular? Why don’t we see them everywhere?<\/p>\n<p>L: As I said, the technology is now almost 40 years old. Demonstration projects of all types have been built and monitored and are slowly convincing regulators of the advantages of the system. But you have to understand that regulating authorities are by nature conservative and resist change. Typically there is a lot of opposition to these systems - by Q39 manufacturers, and by everyone involved in maintaining the conventional systems. Reed bed systems require fewer staff to operate so there would be a decline in the workforce. Therefore Q39 unions would resist the change as well.<\/p>\n<p>S2: What happens to reed beds in winter? Does the efficiency decrease?<\/p>\n<p>L: The above ground part of the plants die back in cold weather but the roots remain alive and active and the system continues to work just as effectively in Q40 winter. As soon as the weather warms up, new reeds appear and grow quickly.<\/p>\n<p>S3: Is there a problem with Q40 mosquitoes in these ponds?<\/p>\n<p>L: Well, they are not exactly ponds, with standing water. The beds look more like a field, covered with long grass. The soil is moist but not like a swamp so there would be no more mosquitoes than in any other field. Remember, the effluent enters the beds underground and remains underground.<\/p>\n<p>OK. Let’s get into some of the technical details now and I’ll answer questions as they come up.<\/p>"];
+
+  /* inclass.js: lớp riêng của In-class (giáo viên): khung ghi chú đơn giản, bảng In-class/Script, Check từng câu, ghi chú giáo viên. */
+  function lockq(q) { return locked(QMAP[q].pi); }
+  function shown(q) { return true; }
+  function qMark(q) { return lockq(q) ? (tileState(q) === "ok" ? "ok" : "bad") : ""; }
+  function onType(q, i) { }
+  function rowExtra(row) { row.appendChild(notesEl()); }
+  function afterRender() { icPaint(); }
+  function afterPaint() { }
+  function noteMark(n) { }
+  function afterLogin() { if (window.GBRoom && GBRoom.restore) GBRoom.restore(); }
+  function loginRetry() { }
+  function brandName() { return "In-class"; }
+  function bootBtns() { return [ibtn("reset", "Retake the whole test", retakeAll)]; }
+  function bootPre() {
+    GBNotes.mount({
+      rpc: rpc, code: function () { return "0000"; }, fileKey: "ielts/de13/ielts13-listening-practice.html", store: state,
+      part: function () { return state.pi; }, label: function () { return D.parts[state.pi].label; },
+      save: function () { }, selRoots: function () { return [document.getElementById("pg")]; },
+      teacher: function () { return (typeof ic !== "undefined" && ic.pw) || "0000"; }
+    });
+    buildAudio(); setAudio(0);
+  }
+  function bootPost() {
+    setTimeout(function () { if (!ic.stu) icLoad(); }, 300);
+    /* room đồng bộ nhiều thiết bị (inclass-room.js): part, câu đang xem, đáp án, câu đã Check, cuộn */
+    if (window.GBRoom) GBRoom.mount(D, {
+      persist: true,
+      scrollers: [{ el: "#pw", at: "#pw .qn" }],
+      get: function () { return { p: state.pi, fq: state.fq || 0, ans: state.ans, chk: ic.chk, pop: ic.pop || 0 }; },
+      apply: function (s) {
+        state.ans = s.ans || {}; ic.chk = s.chk || {}; ic.pop = s.pop || null;
+        if (state.pi !== s.p) goPart(s.p); else { paintPage(false); updateTiles(); icPaint(); }
+        if (s.fq && QMAP[s.fq] && QMAP[s.fq].pi === state.pi && state.fq !== s.fq) goQ(s.fq);
+      }
+    });
+  }
+  function tabScore(i, r) { return r.score + "/" + r.total; }
+  function footerRight(fr, pi) {
+    if (locked(pi)) {
+      fr.appendChild(ibtn("book", state.review ? "Back to questions" : "Show script and answers", function () { state.review = !state.review; state.pg = 0; paintAll(); }, state.review ? "on" : ""));
+      fr.appendChild(h("button", { cls: "pill ghost", text: "Try again", onclick: function () { retry(pi); } }));
+    } else {
+    }
+  }
+  function draftBody() { return { ans: state.ans, open: state.open, notes: state.notes || {} }; }
+  /* ---------- rpc: chỉ chạy cục bộ khi file có khối key và mã là 0000 ---------- */
+  function localRpc(fn, b) {
+    var st = lstore();
+    if (fn === "student_assignment") return Promise.resolve({ student_name: "Teacher (preview)", name: D.title });
+    if (fn === "get_progress") return Promise.resolve({ answers: st.answers, parts: st.parts });
+    if (fn === "save_draft") { st.answers = b.p_answers; lstore(st); return Promise.resolve({ ok: true }); }
+    if (fn === "submit_assignment_part") {
+      var P = null; D.parts.forEach(function (x) { if (x.id === b.p_part) P = x; });
+      var items = [], sc = 0;
+      for (var n = P.range[0]; n <= P.range[1]; n++) {
+        var e = LK["q" + n], a = e && (e.a !== undefined ? e.a : e.answer), g = String((b.p_answers || {})["q" + n] || ""), ok = false;
+        if (g !== "") ok = Array.isArray(a) ? a.some(function (x) { return lnorm(x) === lnorm(g); }) : lnorm(a) === lnorm(g);
+        if (ok) sc++; items.push({ id: "q" + n, correct: ok, given: g, answer: a, explanation: e && (e.e !== undefined ? e.e : e.explanation) || "" });
+      }
+      var r = { score: sc, total: items.length, is_late: false, counts_for_score: true, items: items };
+      st.parts = st.parts.filter(function (x) { return x.part !== b.p_part; }); st.parts.push({ part: b.p_part, latest: r }); lstore(st);
+      return Promise.resolve(r);
+    }
+    return Promise.resolve({});
+  }
+  function rpc(fn, body, keep) {
+    if (LK && body && String(body.p_student_code || "").trim() === "0000") return localRpc(fn, body);
+    return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  function notesEl() {
+    var pi = state.pi, k = "gbnote_" + D.code + "_" + pi, v = "";
+    state.notes = state.notes || {};
+    if (state.notes[pi] != null) v = state.notes[pi];
+    else { try { v = localStorage.getItem(k) || ""; } catch (e) { v = ""; } }
+    var ta = h("textarea", { cls: "nta", placeholder: "Write your notes here while you listen", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
+    ta.value = v;
+    ta.addEventListener("input", function () { state.notes[pi] = ta.value; try { localStorage.setItem(k, ta.value); } catch (e) {} scheduleSave(); });
+    return h("div", { cls: "nt" }, h("div", { cls: "nth", text: "Student's notes" }), ta);
+  }
+  function showIntro() {
+    if (Object.keys(state.lock).length) return;
+    function T(x) { return document.createTextNode(x); }
+    function I(e) { e.className += " in"; return e; }
+    function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
+    var ul = h("ul", { cls: "intro" },
+      li(T("Bấm nút phát "), I(ibtn("play", "", null, "dark")), T(" để bắt đầu nghe. Bạn có thể nghe lại bao nhiêu lần tùy ý.")),
+      li(T("Dùng nút tua lùi "), I(ibtn("b5", "", null, "")), T(" và tua tới "), I(ibtn("f5", "", null, "")), T(" để nhảy 5 giây.")),
+      li(T("Đổi tốc độ phát bằng nút "), I(h("span", { cls: "ib sp", text: "1x" })), T(".")),
+      li(T("Ghi từ khóa khi nghe vào khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(".")),
+      li(T("Số câu "), I(h("span", { cls: "t on sm", text: "1" })), T(" chuyển sang màu vàng khi bạn đã trả lời. Màu đen "), I(h("span", { cls: "t fq sm", text: "2" })), T(" là câu bạn đang làm.")),
+      li(T("Bài làm được lưu tự động "), I(ibtn("save", "", null, ""))),
+      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" để nộp. Chỉ lần nộp đầu tiên của mỗi part được tính điểm.")));
+    modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
+  }
+  /* ---------- in-class (teacher) ---------- */
+  var ic = { on: {}, tab: "stu", sel: 0, chk: {}, stu: null, stuMsg: "", who: "all", ov: false };
+  function icNums(pi) { var r = D.parts[pi].range, o = []; for (var n = r[0]; n <= r[1]; n++) o.push(n); return o; }
+  function icAns(n) { var e = LK && LK["q" + n]; if (!e) return ""; var a = e.a !== undefined ? e.a : e.answer; return Array.isArray(a) ? a[0] : a; }
+  function icOk(n, given) {
+    var e = LK && LK["q" + n]; if (!e) return false; var a = e.a !== undefined ? e.a : e.answer, g = lnorm(given); if (g === "") return false;
+    return Array.isArray(a) ? a.some(function (x) { return lnorm(x) === g; }) : lnorm(a) === g;
+  }
+  function icMark(n) { try { var v = localStorage.getItem("gbic_" + D.code + "_t" + n); return v == null ? null : parseFloat(v); } catch (e) { return null; } }
+  function icSeek(n, back) { var t = icMark(n), a = au.a; if (t == null) return false; a.currentTime = Math.max(0, t - (back || 0)); a.play(); return true; }
+  function icSelect(n, tab) {
+    ic.sel = n; if (tab) ic.tab = tab; icPanels();
+    var q = document.querySelector('.scr .qm[data-q="' + n + '"]'); if (q) q.scrollIntoView({ block: "center" });
+  }
+  var IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function icState(n) {
+    var pi = QMAP[n].pi, bad = 0, ok = 0;
+    (ic.stu || []).forEach(function (s) { var g = s.ans(pi)["q" + n] || ""; if (g === "") return; if (icOk(n, g)) ok++; else bad++; });
+    /* không có học viên online: tô theo đáp án đang chọn/điền trên trang (đúng xanh, sai đỏ) */
+    if (!ok && !bad) { var g0 = val(n); if (g0 !== "") return icOk(n, g0) ? "ok" : "bad"; return "ok"; }
+    return bad ? "bad" : ok ? "ok" : "";
+  }
+  var icRel = {};
+  function icLive(x) { return !!(ic.on || {})[x.name + "|" + x.cls]; }
+  /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icFlush) */
+  function icRelease(n) {
+    if (!LK || !LK["q" + n]) return;
+    var sent = icRel[n] || (icRel[n] = {}), rs = (ic.all || []).filter(function (x) { return icLive(x) && !sent[x.name + "|" + x.cls]; }); if (!rs.length) return;
+    rs.forEach(function (x) { sent[x.name + "|" + x.cls] = 1; });
+    var pi = QMAP[n].pi, items = rs.map(function (x) { var g = x.ans(pi)["q" + n] || ""; return { student_name: x.name, class_code: x.cls, given: g, correct: g === "" ? null : icOk(n, g) }; });
+    fetch(D.sb.url + "/rest/v1/rpc/teacher_check_release", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: ic.pw || "0000", p_assignment_code: "IELTS13-Listening-Practice", p_q: n, p_results: items }) })
+      .then(function (r) { if (!r.ok) throw new Error("x"); }).catch(function () { rs.forEach(function (x) { delete sent[x.name + "|" + x.cls]; }); });
+  }
+  /* có em online ở lớp khác lớp đang xem thì chuyển sang lớp đó một lần; không còn ai online thì tính lại */
+  function icPickCls() {
+    var lc = (ic.all || []).filter(icLive).map(function (x) { return x.cls; });
+    if (!lc.length) { ic.picked = false; return; } if (ic.picked) return; ic.picked = true;
+    if (lc.indexOf(ic.cls) < 0) { ic.cls = lc[0]; icFilter(); if (Object.keys(ic.chk).length) icPaint(); icPanels(); }
+  }
+  function icFlush() { if (document.hidden) return; icPickCls(); Object.keys(ic.chk).forEach(function (n) { if (ic.chk[n]) icRelease(+n); }); }
+  function icFill(n) {
+    if (val(n) !== "" || icAns(n) === "") return false; var a = String(icAns(n));
+    var qn0 = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn0 = x; });
+    var mrow = qn0 && qn0.closest(".mrow.multi");
+    if (mrow) { /* câu gộp: điền chữ đúng chưa có trong các số câu cùng nhóm */
+      var used = [].map.call(mrow.querySelectorAll(".qn"), function (x) { return val(+x.textContent.trim()); }), e = LK["q" + n], all = [].concat(e.a !== undefined ? e.a : e.answer);
+      a = all.filter(function (x) { return used.indexOf(x) < 0; })[0]; if (!a) return false; state.ans[n] = a; paintPage(false); try { updateTiles(); } catch (x) { } return true;
+    }
+    state.ans[n] = a;
+    var qn = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn = x; });
+    if (qn) {
+      var box = qn.closest(".mq,.mrow"), gi = box ? null : qn.parentElement.querySelector("input.gap");
+      if (gi) gi.value = a;
+      else if (box) [].forEach.call(box.querySelectorAll(".opt,.cb"), function (b) { var t = b.querySelector("b") ? b.querySelector("b").textContent : b.textContent; b.classList.toggle("sel", t === a); });
+    }
+    try { updateTiles(); } catch (e) { } return true;
+  }
+  function icClosePop() { ic.pop = null; [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); }); }
+  document.addEventListener("pointerdown", function (e) { if (!ic.pop) return; var p = document.querySelector(".icpop"); if (p && p.contains(e.target)) return; if (e.target.closest && e.target.closest(".ick")) return; icClosePop(); });
+  /* giáo viên đã chọn đáp án mà sai: chưa lộ đáp án đúng */
+  function icWrong(n) { var g = val(n); return g !== "" && !!LK && !!LK["q" + n] && !icOk(n, g); }
+  function icPop(n, tick) {
+    var e = LK && LK["q" + n]; if (!e) return;
+    var p = h("div", { cls: "icpop" }), x = e.e || e.explanation || "";
+    var wr = icWrong(n); p.appendChild(h("b", { text: "Q" + n + (wr ? "" : " · " + icAns(n)) })); if (x && !wr) p.appendChild(h("div", { text: x }));
+    p.appendChild(h("button", { cls: "icu", text: "Uncheck", title: "Uncheck", onclick: function () { delete ic.chk[n]; ic.pop = null; icPaint(); } }));
+    document.body.appendChild(p);
+    var r = tick.getBoundingClientRect(), w = p.offsetWidth || 340, hh = p.offsetHeight || 120;
+    p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+    p.style.top = (r.bottom + 6 + hh > window.innerHeight ? Math.max(8, r.top - hh - 6) : r.bottom + 6) + "px";
+  }
+  /* số học sinh đang chọn từng đáp án trắc nghiệm, rê chuột hiện tên; không cần Check */
+  function icBadges() {
+    [].forEach.call(document.querySelectorAll("#pw .mq"), function (box) {
+      var qn = box.querySelectorAll(".qn"); if (qn.length !== 1) return;
+      var n = parseInt(qn[0].textContent, 10);
+      [].forEach.call(box.querySelectorAll(".opt"), function (o) {
+        var bb = o.querySelector("b"); if (!bb) return;
+        var L = lnorm(bb.textContent.trim()), names = (ic.all || []).filter(function (s) { return lnorm(s.ans(QMAP[n].pi)["q" + n] || "") === L; }).map(function (s) { return s.name; });
+        var e = o.querySelector(".icnb"); if (!e) { if (!names.length) return; e = h("i", { cls: "icnb" }); o.appendChild(e); }
+        e.textContent = names.length ? String(names.length) : ""; e.style.display = names.length ? "" : "none"; e.setAttribute("data-names", names.join("\n"));
+      });
+    });
+  }
+  function icPaint() {
+    if (state.review) return;
+    var pi = state.pi, popTick = null;
+    icBadges();
+    [].forEach.call(document.querySelectorAll(".icpop"), function (e) { e.remove(); });
+    icNums(pi).forEach(function (n) {
+      var qn = null; [].forEach.call(document.querySelectorAll("#pw .qn"), function (x) { if (x.textContent.trim() === String(n)) qn = x; });
+      if (!qn) return;
+      var host = qn.parentElement; if (!host) return;
+      var on = !!ic.chk[n], st = on ? icState(n) : "";
+      var b = h("button", { cls: "ick" + (on ? " on" + (st ? " " + st : "") : ""), title: on ? (ic.pop === n ? "Hide answer" : "Show answer") : "Check", "data-n": String(n), onclick: function (ev) {
+        ev.stopPropagation(); if (!LK || !LK["q" + n]) return;
+        if (!ic.chk[n]) { ic.chk[n] = true; ic.pop = n; icRelease(n); icFill(n); }
+        else if (ic.pop !== n) ic.pop = n; else ic.pop = null;
+        ic.sel = n; icPaint();
+      } });
+      b.innerHTML = on && st === "bad" ? IC_X : (ICON.check || "&#10003;");
+      var gi = host.querySelector("input.gap"), old = host.querySelector(".ick"); if (old) old.remove(); var oldf = host.querySelector(".icf"); if (oldf) oldf.remove();
+      if (gi) gi.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); if (!ic.chk[n]) b.click(); } }; /* Enter trong ô điền = bấm Check câu đó */
+      if (gi) { var gw = gi.parentNode; if (!gw.classList.contains("gw")) { gw = h("span", { cls: "gw" }); gi.parentNode.insertBefore(gw, gi); gw.appendChild(gi); } gw.appendChild(b); } else host.appendChild(b);
+      if (ic.pop === n) popTick = b;
+      /* tô xanh / đỏ: đáp án đúng xanh, lựa chọn sai (đang chọn) đỏ; ô điền thì đúng xanh, sai đỏ */
+      var box2 = qn.closest(".mq,.mrow"), want = lnorm(icAns(n));
+      function colGap() { if (gi) { gi.classList.remove("ok", "bad"); if (on && LK && LK["q" + n] && gi.value.trim() !== "") gi.classList.add(icOk(n, gi.value) ? "ok" : "bad"); } }
+      colGap(); if (gi) gi.oninput = colGap;
+      /* giáo viên: dưới mỗi câu đã Check hiện từng học sinh làm đúng (xanh) hay sai (đỏ) */
+      var vh = box2 || qn.closest(".sentr") || qn.closest(".qi") || host, ov0 = vh.querySelector(":scope > .icvr"); if (ov0) ov0.remove();
+      if (on && ic.stu && ic.stu.length && LK && LK["q" + n]) {
+        var vr = h("div", { cls: "icvr" }), okc = 0;
+        ic.stu.forEach(function (s) {
+          var g = s.ans(QMAP[n].pi)["q" + n] || "", ok = g === "" ? null : icOk(n, g); if (ok) okc++;
+          vr.appendChild(h("span", { cls: "icvs " + (ok === true ? "ok" : ok === false ? "bad" : "blank"), text: (ok === true ? "✓ " : ok === false ? "✗ " : "– ") + s.name + (g !== "" ? ": " + g : "") }));
+        });
+        var cb = h("b", { text: okc + "/" + ic.stu.length + " đúng", title: "Bấm để xem tên", onclick: function () { vr.classList.toggle("shown"); } }); cb.style.cursor = "pointer"; vr.insertBefore(cb, vr.firstChild); vh.appendChild(vr);
+      }
+      if (box2) [].forEach.call(box2.querySelectorAll(".opt,.cb"), function (o) {
+        o.classList.remove("ok", "bad"); if (!want) return;
+        var t = lnorm((o.querySelector("b") ? o.querySelector("b").textContent : o.textContent).trim().split(/\s\s/)[0]), sel = o.classList.contains("sel"), good = icOk(n, t);
+        /* chưa Check: chạm đáp án là tô xanh/đỏ ngay (không lộ đáp án đúng); đã Check: luôn tô đáp án đúng. icOk hiểu đáp án nhiều lựa chọn (Choose TWO) */
+        /* câu gộp (Choose TWO): một số câu trong nhóm đã Check thì tô đáp án đúng cho cả nhóm */
+        var onG = on || (box2.classList.contains("multi") && [].some.call(box2.querySelectorAll(".qn"), function (x) { return ic.chk[+x.textContent.trim()]; }));
+        if (good && (onG || sel)) o.classList.add("ok"); else if (sel) o.classList.add("bad");
+      });
+    });
+    icPanels();
+    if (popTick) icPop(ic.pop, popTick);
+  }
+  function icPanels() {
+    var nt = document.querySelector("#sp .nt"); if (!nt) return; var pi = state.pi;
+    var th = nt.querySelector(".nth"), ta = nt.querySelector(".nta");
+    var sw = state.icSw || (state.icSw = h("div", { cls: "icstrip" }));
+    if (sw._pi !== pi) { sw.innerHTML = ""; sw.appendChild(stripEl(stepCards(pi))); sw._pi = pi; sw._fit = 0; }
+    if (sw.parentNode !== nt) nt.insertBefore(sw, ta);
+    sw.style.display = "";
+    if (!sw._fit) { sw._fit = 1; setTimeout(function () { try { sw.firstChild.fit(); } catch (e) { } }, 30); }
+    [].forEach.call(nt.querySelectorAll(".ict,.icp"), function (x) { x.remove(); });
+    var bar = h("div", { cls: "ict" });
+    [["stu", "In-class"], ["script", "Script"]].forEach(function (t) {
+      bar.appendChild(h("button", { cls: "icb" + (ic.tab === t[0] ? " on" : ""), text: t[1], onclick: function () { ic.tab = t[0]; icPanels(); if (t[0] === "stu" && !ic.stu) icLoad(); } }));
+    });
+    nt.insertBefore(bar, th); th.style.display = "none";
+    ta.style.display = "none";
+    if (ic.tab === "script") {
+      var p = h("div", { cls: "icp" }), n = ic.sel && icNums(pi).indexOf(ic.sel) > -1 ? ic.sel : icNums(pi)[0];
+      var e = LK && LK["q" + n], t = icMark(n);
+      var top = h("div", { cls: "icx" });
+      top.appendChild(h("div", { cls: "icxq", text: "Question " + n + (ic.chk[n] && !icWrong(n) ? " · " + icAns(n) : "") }));
+      if (ic.chk[n] && e && !icWrong(n)) top.appendChild(h("div", { cls: "icxe", text: e.e || e.explanation || "" }));
+      var ctl = h("div", { cls: "icc" });
+      ctl.appendChild(h("button", { cls: "icb", text: "Nghe lại", onclick: function () { if (!icSeek(n, 3)) au.a.play(); } }));
+      ctl.appendChild(h("button", { cls: "icb", text: t == null ? "Đặt mốc" : "Mốc " + fmt(t) + " · đặt lại", onclick: function () { try { localStorage.setItem("gbic_" + D.code + "_t" + n, String(au.a.currentTime)); } catch (er) { } icPanels(); } }));
+      ["kw", "ans"].forEach(function (k) { ctl.appendChild(h("button", { cls: "icb" + (ic["h" + k] === false ? "" : " on"), text: k === "kw" ? "Từ khóa" : "Đáp án", onclick: function () { ic["h" + k] = ic["h" + k] === false; icPanels(); } })); });
+      top.appendChild(ctl); p.appendChild(top);
+      var sc = h("div", { cls: "scr" + (ic.hkw === false ? " nokw" : "") + (ic.hans === false ? " noans" : "") });
+      sc.innerHTML = icOverlay(IC_SCR[pi], pi);
+      [].forEach.call(sc.querySelectorAll(".qm"), function (q) { q.addEventListener("click", function () { var k = parseInt(q.getAttribute("data-q"), 10); ic.sel = k; if (!icSeek(k, 3)) { } icPanels(); var q2 = document.querySelector('.scr .qm[data-q="' + k + '"]'); if (q2) q2.scrollIntoView({ block: "center" }); }); });
+      p.appendChild(sc); nt.appendChild(p);
+      var cur = sc.querySelector('.qm[data-q="' + n + '"]'); if (cur) { cur.className += " cur"; }
+    } else if (ic.tab === "stu") {
+      var p2 = h("div", { cls: "icp" });
+      if (!ic.stu) { p2.appendChild(h("div", { cls: "icm", text: ic.stuMsg || "Đang tải dữ liệu học sinh..." })); }
+      else {
+        var ctl2 = h("div", { cls: "icc" });
+        ctl2.appendChild(h("button", { cls: "icb", text: "Tải lại", onclick: function () { icLoad(); } }));
+        ctl2.appendChild(h("button", { cls: "icb" + (ic.ov ? " on" : ""), text: "Đối chiếu ghi chú với script", onclick: function () { ic.ov = !ic.ov; ic.tab = ic.ov ? "script" : "stu"; icPanels(); } }));
+        var cs = h("select", { cls: "icb" }); (ic.cl || []).forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; if (c === ic.cls) o.selected = true; cs.appendChild(o); });
+        cs.onchange = function () { ic.cls = cs.value; try { sessionStorage.setItem("gbic_cls", ic.cls); } catch (e) { } icFilter(); icPanels(); };
+        ctl2.insertBefore(cs, ctl2.firstChild);
+        p2.appendChild(ctl2);
+        var grid = h("div", { cls: "icg" });
+        ic.stu.forEach(function (s) {
+          var col = h("div", { cls: "icgc" }); col.appendChild(h("div", { cls: "icgn", text: s.name }));
+          var a = s.ans(pi), items = h("div", { cls: "icgl" }), ck = 0, cc = 0;
+          icNums(pi).forEach(function (n) { var g = a["q" + n] || "", mk = ic.chk[n] && g !== "" && LK && LK["q" + n] ? (icOk(n, g) ? " ok" : " bad") : ""; if (ic.chk[n]) { ck++; if (mk === " ok") cc++; } items.appendChild(h("div", { cls: "icr" + mk + (tnGet(s.name, s.cls, n) ? " hn" : ""), title: tnGet(s.name, s.cls, n), text: n + ". " + (g === "" ? "—" : g), onclick: function (ev) { tnBar(s.name, s.cls, n, ev.currentTarget, icPanels); } })); });
+          if (ck) col.appendChild(h("div", { cls: "icgs", text: cc + " / " + ck })); col.appendChild(items);
+          col.appendChild(h("div", { cls: "icgt", text: s.notes(pi) || (s.has ? "(chưa có ghi chú)" : "(chưa làm)") }));
+          grid.appendChild(col);
+        });
+        p2.appendChild(grid);
+      }
+      nt.appendChild(p2);
+    }
+  }
+  var IC_STOP = {};
+  "the and for with that this from have what which where when does into your their there about would could should them they will been being than then only some more most such over also very just like make made much many each other these those were was are not you his her its our who how why can".split(" ").forEach(function (w) { IC_STOP[w] = 1; });
+  function icOverlay(html, pi) {
+    if (!ic.ov || !ic.stu) return html;
+    var sets = ic.stu.map(function (s) { var m = {}; (s.notes(pi).toLowerCase().match(/[a-z0-9']+/g) || []).forEach(function (w) { if (w.length >= 3 && !IC_STOP[w]) m[w] = 1; }); return m; });
+    return html.replace(/(<[^>]+>)|([A-Za-z0-9'’]+)/g, function (all, tag, w) {
+      if (tag) return tag; var lw = w.toLowerCase().replace(/’/g, "'"), a = !!sets[0] && sets[0][lw], b = !!sets[1] && sets[1][lw];
+      if (!a && !b) return w; return '<span class="' + (a && b ? "sab" : a ? "sa" : "sb") + '">' + w + "</span>";
+    });
+  }
+  function icFilter() { ic.stu = (ic.all || []).filter(function (x) { return x.cls === ic.cls; }); }
+  function icMap(list) {
+    ic.all = (list || []).map(function (s) {
+      var d = s.draft || {}, ld = s.lesson_draft || {}, subs = {}; (s.submissions || []).forEach(function (x) { if (!subs[x.part] || x.attempt_no < subs[x.part].attempt_no) subs[x.part] = x; });
+      return { name: s.student_name || "Học sinh", cls: s.class_code || "", has: !!(s.draft || s.lesson_draft || (s.submissions || []).length),
+        ans: function (pi) { var o = {}, sa = subs[pi + 1] && subs[pi + 1].answers || {}, da = d.ans || {}, la = ld.ans || {}; icNums(pi).forEach(function (n) { var v = sa["q" + n]; if (v == null || v === "") v = da[n] || da["q" + n]; if (v == null || v === "") v = la[n] || la["q" + n]; o["q" + n] = v || ""; }); return o; },
+        notes: function (pi) { var a = (d.notes || {})[pi] || "", b = ((ld.lnotes || {})[pi] || []).filter(function (x) { return x; }).join("\n"); return [a, b].filter(function (x) { return x; }).join("\n"); } };
+    });
+    ic.cl = []; ic.all.forEach(function (x) { if (x.cls && ic.cl.indexOf(x.cls) < 0) ic.cl.push(x.cls); });
+    var sv = ""; try { sv = sessionStorage.getItem("gbic_cls") || ""; } catch (e) { }
+    if (!ic.cls || ic.cl.indexOf(ic.cls) < 0) { var f = ic.all.filter(function (x) { return x.has; })[0]; ic.cls = ic.cl.indexOf(sv) > -1 ? sv : (f ? f.cls : ic.cl[0]); }
+    icFilter();
+    if (!ic.all.length) { ic.stuMsg = "Chưa có học sinh nào làm bài này."; ic.stu = null; }
+  }
+
+
+  /* step cards: horizontal swipe strip between My words and the notes box */
+  function stripEl(cards) {
+    var wrap = h("div", { cls: "stp" }), tk = h("div", { cls: "stk" }), dots = h("div", { cls: "std" }), cur = 0;
+    cards.forEach(function (c, i) {
+      var body = h("ul", { cls: "stb" }); c.c.forEach(function (ln) { body.appendChild(h("li", { text: ln.replace(/^\d+\.\s*/, "") })); });
+      tk.appendChild(h("div", { cls: "stc" }, h("div", { cls: "stn", text: "Step " + (i + 1) + ": " + c.n }), body));
+      dots.appendChild(h("span", { cls: "sdot" + (i === 0 ? " on" : "") }));
+    });
+    function go(d) { var w = tk.clientWidth; tk.scrollTo({ left: Math.max(0, Math.min(cards.length - 1, cur + d)) * w, behavior: "smooth" }); }
+    var prev = h("button", { cls: "sta", text: "‹", "aria-label": "Previous step", onclick: function () { go(-1); } }), next = h("button", { cls: "sta", text: "›", "aria-label": "Next step", onclick: function () { go(1); } });
+    tk.addEventListener("scroll", function () {
+      var w = tk.clientWidth || 1; cur = Math.round(tk.scrollLeft / w);
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === cur); });
+      prev.disabled = cur === 0; next.disabled = cur === cards.length - 1;
+    });
+    prev.disabled = true; if (cards.length < 2) next.disabled = true;
+    wrap.appendChild(tk); wrap.appendChild(h("div", { cls: "stf" }, prev, dots, next));
+    function fit() { var m = 0; [].forEach.call(tk.children, function (c) { c.style.height = "auto"; m = Math.max(m, c.offsetHeight); }); if (m) { [].forEach.call(tk.children, function (c) { c.style.height = m + "px"; }); tk.style.height = m + "px"; } }
+    wrap.fit = fit; setTimeout(fit, 0); setTimeout(fit, 200); window.addEventListener("resize", fit);
+    return wrap;
+  }
+  /* ---------- teacher's per-question notes (shared by In-class pages) ---------- */
+  var TNOTES = {}, TNP = {};
+  function tnGet(name, cls, n) { var it = TNOTES[name + "|" + cls + "|q" + n]; return it && it[0] ? (it[0].note || "") : ""; }
+  function tnSet(name, cls, n, note) {
+    var k = name + "|" + cls + "|q" + n; TNP[k] = (TNP[k] || 0) + 1;
+    if (note) TNOTES[k] = [{ note: note }]; else delete TNOTES[k];
+    TN_RPC("teacher_note_save", { p_teacher_code: TN_CODE(), p_assignment_code: TN_ASSIGN(), p_student_name: name, p_class_code: cls, p_ref: "q" + n, p_items: note ? [{ note: note }] : [] })
+      .catch(function () { }).then(function () { TNP[k]--; });
+  }
+  function tnMerge(list) {
+    var seen = {}; (list || []).forEach(function (x) { var k = x.student_name + "|" + x.class_code + "|" + x.ref; seen[k] = 1; if (!TNP[k]) TNOTES[k] = x.items; });
+    Object.keys(TNOTES).forEach(function (k) { if (!seen[k] && !TNP[k]) delete TNOTES[k]; });
+  }
+  function tnBar(name, cls, n, anchor, done) {
+    var old = document.getElementById("nbar"); if (old) old.remove();
+    var cur = tnGet(name, cls, n);
+    var inp = h("input", { type: "text", placeholder: "Note for this question", "aria-label": "Note", autocomplete: "off", value: cur });
+    function close() { var b = document.getElementById("nbar"); if (b) b.remove(); }
+    function save() { tnSet(name, cls, n, inp.value.trim()); close(); if (done) done(); }
+    var row = h("div", { cls: "nrow" }, inp, h("button", { cls: "nb dark", title: "Save note", "aria-label": "Save note", text: "✓", onclick: save }));
+    if (cur) row.appendChild(h("button", { cls: "nb", title: "Delete note", "aria-label": "Delete note", text: "🗑", onclick: function () { inp.value = ""; save(); } }));
+    row.appendChild(h("button", { cls: "nb", title: "Close", "aria-label": "Close", text: "×", onclick: close }));
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
+    var bar = h("div", { id: "nbar" }, h("div", { cls: "nq", text: name + " · Question " + n }), row);
+    document.body.appendChild(bar);
+    var rc = anchor.getBoundingClientRect(), bh = bar.offsetHeight, bw = bar.offsetWidth;
+    var top = rc.bottom + 6; if (top + bh > innerHeight - 8) top = Math.max(8, rc.top - bh - 6);
+    bar.style.top = top + "px"; bar.style.left = Math.min(Math.max(8, rc.left - 40), innerWidth - bw - 8) + "px";
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+
+  function TN_RPC(fn, body) { return fetch(D.sb.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); }); }
+  function TN_CODE() { return ic.pw; }
+  function TN_ASSIGN() { return "IELTS13-Listening-Practice"; }
+  function tnFetch(pw) { TN_RPC("teacher_notes_get", { p_teacher_code: pw, p_assignment_code: TN_ASSIGN() }).then(function (r) { tnMerge(r); if (ic.tab === "stu") icPanels(); }).catch(function () { }); }
+
+  function icFetch(pw) {
+    return fetch(D.sb.url + "/rest/v1/rpc/teacher_review", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: pw, p_assignment_code: "IELTS13-Listening-Practice" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || "error"); return j; }); });
+  }
+  var icFetch0 = icFetch; icFetch = function (pw) { return icFetch0(pw).then(function (j) { tnFetch(pw); return j; }); };
+  function icLoad() {
+    ic.stu = null; ic.stuMsg = "Đang tải dữ liệu học sinh..."; icPanels();
+    icFetch(ic.pw || "0000").then(function (res) { var hadKey = !!LK; if (res && res.key) LK = res.key; icMap(Array.isArray(res) ? res : res.students); icPanels(); if (!hadKey && LK) paintAll(); })
+      .catch(function (e) { ic.stu = null; ic.stuMsg = "Chưa nối được dữ liệu học sinh (" + String(e && e.message || e) + ")."; icPanels(); });
+  }
+  var icBusy = false;
+  function icPoll() {
+    if (icBusy || document.hidden) return;
+    icBusy = true;
+    icFetch(ic.pw || "0000").then(function (res) { if (res && res.key) LK = res.key; var sg = JSON.stringify(Array.isArray(res) ? res : res.students); if (sg === ic.sig) { icFlush(); return; } ic.sig = sg; icMap(Array.isArray(res) ? res : res.students); icFlush(); if (Object.keys(ic.chk).length) icPaint(); else { icBadges(); if (ic.tab === "stu" || ic.ov) icPanels(); } }).catch(function () { }).then(function () { icBusy = false; });
+  }
+  setInterval(icPoll, 2000);
+  /* biết em nào đang mở Practice (presence kênh ichl-) để gửi feedback; danh sách thì luôn tải */
+  if (window.GBClassHl) GBClassHl.teacher(D, function () { return {}; }, null, null, { presence: function (L) {
+    var o = {}; L.forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; }); ic.on = o;
+    icFlush();
+  } });
+  function icGate() {
+    var pw = ""; try { pw = sessionStorage.getItem("gbic_pw") || ""; } catch (e) { }
+    function go(p, msg) {
+      msg.textContent = "Đang kiểm tra...";
+      icFetch(p).then(function (res) { LK = res.key; ic.pw = p; try { sessionStorage.setItem("gbic_pw", p); } catch (e) { } icMap(res.students); var o = document.getElementById("icgate"); if (o) o.remove(); boot(); })
+        .catch(function () { msg.textContent = "Sai mật khẩu."; });
+    }
+    var ov = document.createElement("div"); ov.id = "icgate";
+    ov.innerHTML = '<div class="icgb"><div class="icgt2">Mật khẩu giáo viên</div><input type="password" id="icpw" autocomplete="off"><button id="icgo" class="icb on">Vào</button><div id="icgm" class="icm"></div></div>';
+    document.body.appendChild(ov);
+    var inp = document.getElementById("icpw"), msg = document.getElementById("icgm");
+    document.getElementById("icgo").onclick = function () { go(inp.value, msg); };
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(inp.value, msg); });
+    if (pw) go(pw, msg); else inp.focus();
+  }
+  function loadProgress(pg) {
+    state.loading = true;
+    var d = pg.answers || {}; state.notes = d.notes || {}; state.ans = d.ans || {}; state.open = d.open || [];
+    state.lock = {}; state.byId = {}; state.pres = {};
+    (pg.parts || []).forEach(function (x) {
+      var pi = x.part - 1; if (state.open.indexOf(pi) > -1 || !D.parts[pi]) return;
+      state.lock[pi] = true; state.pres[pi] = x.latest;
+      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
+    });
+    var first = 0; for (var i = 0; i < D.parts.length; i++) { if (!state.lock[i]) { first = i; break; } }
+    state.pi = first; state.pg = 0; state.review = false; setAudio(first);
+    state.saved = JSON.stringify(draftBody()); state.loading = false; paintAll(); setSave("");
+  }
+  function submit() {
+    var pi = state.pi; if (locked(pi)) return;
+    var un = nums(pi).filter(function (n) { return val(n) === ""; }).length;
+    modal("Submit Part " + D.parts[pi].id + "?", (un ? un + " question" + (un > 1 ? "s are" : " is") + " still unanswered in this part. " : "") + "You cannot change your answers in this part after submitting.",
+      [{ t: "Keep working", ghost: true }, { t: "Submit", f: function () { doSubmit(pi); } }]);
+  }
+  function doSubmit(pi) {
+    var wait = modal("Submitting...", "Please wait.", []);
+    rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: D.parts[pi].id, p_answers: partAnswers(pi) })
+      .then(function (j) {
+        wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
+        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
+        state.open = state.open.filter(function (x) { return x !== pi; });
+        saveNow(false); state.review = false; paintAll(); showResult(pi, j);
+      }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
+  }
+  function showResult(pi, j) {
+    var left = 0; D.parts.forEach(function (P, i) { if (!locked(i)) left++; });
+    var body = h("div", null, h("p", { cls: "score", text: j.score + " / " + j.total }),
+      h("p", { text: j.counts_for_score ? "This is your first attempt at this part, so this score counts." : "This is a retake. Only your first attempt at each part counts for your score." }),
+      j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
+      h("p", { cls: "muted", text: "Green is correct, red is wrong. Open the book icon to see the script and answers." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
+    var next = -1; for (var i = 0; i < D.parts.length; i++) if (!locked(i)) { next = i; break; }
+    var btns = [{ t: "Review", ghost: true, f: function () { state.review = true; state.pg = 0; paintAll(); } }];
+    if (next > -1) btns.push({ t: "Next part", f: function () { goPart(next); } });
+    modal("Part " + D.parts[pi].id + " result", body, btns);
+  }
+  function retry(pi) {
+    nums(pi).forEach(function (n) { delete state.ans[n]; delete state.byId["q" + n]; });
+    state.lock[pi] = false; delete state.pres[pi]; if (state.open.indexOf(pi) < 0) state.open.push(pi);
+    state.review = false; state.pg = 0; saveNow(false); paintAll();
+  }
+  function retakeAll() {
+    var any = false; D.parts.forEach(function (P, i) { if (locked(i)) any = true; });
+    if (!any) { modal("Nothing to retake yet", "Submit at least one part first.", [{ t: "OK" }]); return; }
+    modal("Retake the whole test?", "All your answers will be cleared. Only your first full attempt counts for your score; retakes do not count.",
+      [{ t: "Cancel", ghost: true }, { t: "Retake", f: function () {
+        D.parts.forEach(function (P, pi) { nums(pi).forEach(function (n) { delete state.ans[n]; delete state.byId["q" + n]; }); state.lock[pi] = false; delete state.pres[pi]; if (state.open.indexOf(pi) < 0) state.open.push(pi); });
+        state.review = false; goPart(0); saveNow(false);
+      } }]);
+  }
+})();
+</script>
+<script src="../../student-notes.js?v=19"></script>
+</body></html>
