@@ -13,9 +13,9 @@
   PROGRAMS = withExtra(PROGRAMS);
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
-  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success' : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'TN THPT' : code === 'DGNL' ? 'V-ACT' : P(code).name;
-  /* AC12 gộp một danh sách: Đề NN gồm TN THPT và V-ACT cùng số (xếp trên), rồi tới Unit và Review; dữ liệu vẫn giữ mã TN, DGNL, GS12 riêng */
-  const AC12 = ['TN', 'DGNL', 'GS12'], viewOf = code => AC12.includes(code) ? 'GS12' : code;
+  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success' : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'V-ACT & TN THPT' : P(code).name;
+  /* AC12 có hai thẻ: Global Success, và V-ACT & TN THPT (mỗi Đề NN gồm cả hai loại cùng số); dữ liệu vẫn giữ mã TN, DGNL riêng */
+  const DUO = ['TN', 'DGNL'], viewOf = code => DUO.includes(code) ? 'TN' : code, viewName = code => code === 'TN' ? 'AC12' : P(code).name;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };
   const partsOf = code => P(code).parts || [];
   const GROUP_WORD = code => WORD[P(code).kind] || 'Nhóm';
@@ -78,13 +78,13 @@
   /* Các nhóm hiện trên trang; mỗi nhóm có subs [{ p, g }] là từng chương trình góp vào nhóm */
   function viewGroups(code, G) {
     const of = p => skeleton(p, G[p]).map(g => ({ label: g.label, order: g.order, items: g.items, subs: [{ p, g }] }));
-    if (code !== 'GS12') return of(code);
+    if (code !== 'TN') return of(code);
     const de = [];
-    ['TN', 'DGNL'].filter(p => G[p] || PROGRAMS.some(x => x.code === p)).flatMap(of).forEach(g => {
+    DUO.filter(p => G[p] || PROGRAMS.some(x => x.code === p)).flatMap(of).forEach(g => {
       const h = de.find(x => x.label === g.label);
       if (h) { h.items = h.items.concat(g.items); h.subs = h.subs.concat(g.subs); } else de.push(g);
     });
-    return de.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true })).concat(of('GS12'));
+    return de.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true }));
   }
   const groupOf = key => { const i = key.indexOf('|'); return viewGroups(key.slice(0, i), groupKho(items)).find(g => g.label === key.slice(i + 1) && g.items.length); };
   /* chương trình không chia kỹ năng (TN THPT, V-ACT, TOEIC): tên hàng là tên chương trình kèm số đề, ví dụ "TN THPT 11" */
@@ -116,10 +116,10 @@
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
     $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + cnt(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
-    const sib = prog === 'GS12' ? [prog] : fams.find(y => y.f === fam).codes; /* AC12 không chia thẻ */
-    $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cnt(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
-    const gs = viewGroups(prog, G), addP = prog === 'GS12' ? 'TN' : prog, word = GROUP_WORD(addP);
-    const nums = gs.filter(g => g.subs[0].p === addP).map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
+    const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))], cntV = k => k === 'TN' ? cnt('TN') + cnt('DGNL') : cnt(k);
+    $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cntV(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
+    const gs = viewGroups(prog, G), word = GROUP_WORD(prog);
+    const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
@@ -145,7 +145,7 @@
         ${on ? `<ul class="kho-items">${slots.map(r => row(g, r)).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
-    }).join('') + (P(addP).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', addP]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
+    }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
     lucide.createIcons(); fitList();
   }
 
@@ -231,8 +231,8 @@
     $('pg-name').value = x ? x.name : ''; $('pg-kind').value = x ? x.kind : 'unit'; $('pg-count').value = x ? x.count : 10;
     $('pg-parts').value = x ? (x.parts || []).join('\n') : ''; $('pg-rev').checked = x ? !!x.reviews : false;
     const used = x && items.some(i => i.program === x.code); $('pg-del').hidden = !x || used;
-    const sib = x && AC12.includes(x.code) ? AC12.filter(k => PROGRAMS.some(p => p.code === k)) : []; $('pg-sib-wrap').hidden = sib.length < 2;
-    $('pg-sib').innerHTML = sib.map(k => `<option value="${esc(k)}"${k === x.code ? ' selected' : ''}>${esc(tabOf(k))}</option>`).join('');
+    const sib = x && DUO.includes(x.code) ? DUO.filter(k => PROGRAMS.some(p => p.code === k)) : []; $('pg-sib-wrap').hidden = sib.length < 2;
+    $('pg-sib').innerHTML = sib.map(k => `<option value="${esc(k)}"${k === x.code ? ' selected' : ''}>${esc(P(k).name)}</option>`).join('');
     syncProgForm(); $('dlg-prog').hidden = false; (x ? $('pg-name') : $('pg-code')).focus();
   }
   async function saveProgList(list) {
@@ -285,7 +285,7 @@
   function openAssign(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
-    $('as-title').textContent = 'Giao ' + P(p).name + ' · ' + g.label;
+    $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + g.label;
     $('as-items').innerHTML = skillRows(g.items);
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
     const m0 = monOf(new Date());
@@ -341,7 +341,7 @@
   async function openSeen(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
-    $('sn-title').textContent = 'Đã giao ' + P(p).name + ' · ' + g.label; box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
+    $('sn-title').textContent = 'Đã giao ' + viewName(p) + ' · ' + g.label; box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
     const [ac, ex, st] = await Promise.all([
       c.from('assignment_classes').select('class_id,week_start,due_at').in('assignment_id', aids).eq('is_active', true),
       c.from('assignment_excluded').select('student_id').in('assignment_id', aids),
