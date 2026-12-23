@@ -55,14 +55,14 @@
   @media(max-width:640px){.fin-tabs{display:grid;order:3;margin:12px 20px 0}.fin-tabs button{min-height:40px}}
 
   /* cột 1: tên, ngày · cột 2: số tiền, nội dung (cùng mép trái) · cột 3: nút */
-  .pay-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:12px;min-height:54px}
+  .pay-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:12px;min-height:54px}
   .pay-name{grid-area:1/1;min-width:0;line-height:24px}
   .tuition-ledger .pay-row .pay-amt.mh{grid-area:1/2;justify-self:start;display:flex;align-items:center;min-height:24px!important;height:24px;line-height:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .pay-date,.pay-what{grid-row:2;min-width:0;font-size:12px;line-height:16px;color:#64748b}
   .pay-date{grid-column:1}.pay-what{grid-column:2}
   .pay-row>.icon-btn,.pay-acts{grid-area:1/3/3/4;align-self:center;justify-self:end}
   .pay-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-  @media(max-width:640px){.pay-row{grid-template-columns:minmax(0,1fr) 112px 40px;column-gap:8px}#expenses .pay-row{grid-template-columns:minmax(0,1fr) 92px 132px}}
+  @media(max-width:640px){.pay-row{grid-template-columns:140px minmax(0,1fr) 40px;column-gap:8px}#expenses .pay-row{grid-template-columns:minmax(0,1fr) 92px 132px}}
 
   /* Khoản chi cố định */
   .exp-group{margin:0;font-size:13px;font-weight:700;color:#5b6472}
