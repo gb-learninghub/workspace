@@ -41,6 +41,8 @@
   .tuition-ledger-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:10px}
   .tuition-ledger-head>div{min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
   .tuition-ledger-head h2{margin:0}
+  /* tiêu đề khung nằm trong pill xám, khác nút (nút đen hoặc viền) */
+  .tuition-ledger-head h2{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;background:#EEF0F3;color:#1B1D22;font-size:14px;line-height:1;white-space:nowrap}
   .tuition-add-btn{min-height:34px!important;padding:0 11px!important;gap:6px!important;font-size:.75rem!important}
   .tuition-add-btn svg{width:16px;height:16px}
 
@@ -123,7 +125,6 @@
     .tuition-ledger{grid-column:span 4}
     .loan-card{padding:20px 14px!important}
     .loan-card .tuition-ledger-head{align-items:flex-start;gap:4px}
-    .loan-card .tuition-ledger-head h2{line-height:34px}
     .loan-card .tuition-ledger-head span{white-space:normal}
     .tuition-ledger .pay-row{grid-template-columns:124px minmax(0,1fr) auto;column-gap:8px}
     .tuition-ledger .pay-acts,.loan-card .pay-acts{gap:4px}
@@ -131,7 +132,7 @@
     .loan-card{display:flex;flex-direction:column;gap:16px;max-height:none}
     .loan-card>div{flex:0 1 auto}
     .loan-card>div+div{padding-top:16px;border-top:1px solid #E4E6EA}
-    .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:2px}
+    .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:6px}
     .loan-card .tuition-add-btn{width:34px;min-width:34px;padding:0!important}
     .loan-card .tuition-add-btn span{display:none}
     .loan-card .pay-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:8px}
@@ -182,7 +183,7 @@
     .tuition-debt-panel>div:first-child{gap:8px;margin-bottom:8px!important}
     .tuition-debt-panel>div:first-child p{display:none}
     .tuition-add-btn{min-height:30px!important;padding:0 7px!important;font-size:.75rem!important;gap:3px!important}
-    .tuition-ledger-head h2{font-size:.75rem}
+    .tuition-ledger-head h2{font-size:13px;height:30px;padding:0 12px}
     .tuition-ledger-head>div>span{font-size:.75rem}
   }
 
