@@ -65,7 +65,7 @@
     </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=58">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
-<link rel="stylesheet" href="lms-pill.css?v=2">
+<link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative student-list-page">
   <nav id="lms-nav" data-page="student-list" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
@@ -382,6 +382,8 @@
       }
 
       window.addEventListener('resize', () => requestAnimationFrame(syncStudentColumns));
+      /* font tải xong thì đo lại, không thì tên dài bị cắt */
+      if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (state.students.length) syncStudentColumns(); });
 
       function resetForm() {
         $('student-form').reset();
