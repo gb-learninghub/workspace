@@ -104,6 +104,7 @@
   @media(max-width:640px){.loan-list .pay-row{grid-template-columns:minmax(0,1fr) 92px 132px}.loan-hist{grid-template-columns:minmax(0,1fr) 92px 132px;column-gap:8px}.loan-hist .icon-btn{justify-self:end}}
 
   /* Khoản chi cố định */
+  @media(min-width:641px){.tuition-ledger-list :is(.exp-pay,.pay-acts .exp-skip){box-sizing:border-box;width:78px;min-width:78px;height:32px;min-height:32px!important;padding:0}}
   @media(max-width:640px){.tuition-ledger-list :is(.exp-pay,.pay-acts .exp-skip){box-sizing:border-box;width:84px;min-width:84px;height:32px;min-height:32px!important;padding:0;font-size:12px}}
   .loan-list>.loan-item:last-child{border-bottom:0;padding-bottom:0}
   .loan-more summary{width:max-content;font-size:12px;line-height:24px;color:#4b5563;cursor:pointer}
@@ -113,7 +114,6 @@
     .tuition-ledger-area{grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:minmax(0,1fr)}
     .tuition-ledger .pay-row{grid-template-columns:124px minmax(0,1fr) auto;column-gap:8px}
     .tuition-ledger .pay-acts,.loan-card .pay-acts{gap:4px}
-    .tuition-ledger-area .exp-pay{min-width:0;padding:0 11px}
     .tuition-ledger .pay-late .pay-acts{flex-direction:column}
     .loan-card{display:flex;flex-direction:column;gap:16px;max-height:none}
     .loan-card>div{flex:0 1 auto}
@@ -126,6 +126,7 @@
     .loan-card .pay-what{grid-area:3/1}
     .loan-card .pay-acts{grid-area:2/2/4/3}
     .loan-card .loan-sum{display:none!important}
+    .loan-card .loan-list .pay-acts .exp-pay{width:70px;min-width:70px}
     .loan-card .loan-hist{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
   }
   @media(min-width:1280px) and (max-width:1399px){
