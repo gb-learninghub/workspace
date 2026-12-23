@@ -130,7 +130,9 @@
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i], nm = nameOf(x || y);
         const pair = esc(JSON.stringify([['Mock', x ? x.id : null, slot('Mock', M)], ['Practice', y ? y.id : null, slot('Practice', Q)]]));
         const edit = t => `<button type="button" class="kho-link" data-pair="${pair}" title="Sửa ${esc(nm)}">${esc(t)}</button>`;
-        return `<li class="is-pair"><span class="kho-part">${nm === r.part ? edit(r.part) : esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${nm === r.part ? '' : edit(nm)}</span>${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}</span></li>`; }).join(''); };
+        /* tên bài chỉ là tên phần kèm số đề (Reading 09, ĐGNL 13) thì không ghi lại lần hai */
+        const key = t => t.replace(/ĐGNL/g, 'V-ACT').replace(/\s*\d+$/, '').trim().toLowerCase();
+        return `<li class="is-pair"><span class="kho-part">${edit(r.part)}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span></li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
     const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button></span>
