@@ -148,14 +148,16 @@
     .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:2px}
     .loan-card .tuition-add-btn{width:34px;min-width:34px;padding:0!important}
     .loan-card .tuition-add-btn span{display:none}
-    /* tên, số tiền, ngày, hẹn trả xếp một cột bên trái; nút đứng riêng bên phải, canh giữa cả hàng */
-    .loan-card .pay-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(4,auto);column-gap:8px}
-    .tuition-ledger-area .loan-card .pay-row .pay-amt.mh{grid-area:2/1}
-    .loan-card .pay-date{grid-area:3/1}
-    .loan-card .pay-what{grid-area:4/1}
-    .loan-card .pay-acts{grid-area:1/2/5/3}
+    /* dòng 1: tên, số tiền · dưới: ngày, hẹn trả bên trái, nút nhỏ bên phải canh giữa phần này */
+    .loan-card .pay-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:8px;min-height:0}
+    .tuition-ledger-area .loan-card .pay-row .pay-amt.mh{grid-area:1/2;justify-self:end}
+    .loan-card .pay-date{grid-area:2/1;align-self:center}
+    .loan-card .pay-what{grid-area:3/1}
+    .loan-card .pay-what:empty{display:none}
+    .loan-card .pay-acts{grid-area:2/2/4/3;padding-top:4px}
+    .loan-card .pay-row:has(.pay-what:empty) .pay-acts{grid-row:2}
     .loan-card .loan-sum{display:none!important}
-    .loan-card .loan-list .pay-acts .exp-pay{width:70px;min-width:70px}
+    .loan-card .loan-list .pay-acts .exp-pay{width:62px;min-width:62px;height:26px;min-height:26px!important;padding:0;font-size:12px}
     .loan-card .loan-hist{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
   }
 
