@@ -21,7 +21,7 @@
     P + ".gff-n.gff .qn:has(+*){margin:0 4px 0 0!important}" + P + ".gff-n.gff .qn+:is(.gap,.gw){margin:0!important}" +
     P + "table.tb td:only-child{width:100%!important;flex:1 1 100%!important;box-sizing:border-box}" +   // bảng một cột: ô rộng hết khung, không co theo chữ
     P + ".flowblank:is(.gff,:has(.gff)){display:inline!important}" +
-    P + ".sentr.qa :is(.gap,.gw){width:var(--gw)!important;min-width:0!important}" + P + ".sentr.qa .gw>.gap{width:100%!important}";
+    P + ".sentr.qa :is(.gap,.gw){box-sizing:border-box!important;width:var(--gw)!important;min-width:0!important;padding:0 4px!important}" + P + ".sentr.qa .gw>.gap{width:100%!important}";
   document.head.appendChild(st);
   function fit(g) {
     var s = getComputedStyle(g), qa = g.closest(".sentr.qa"), box = qa || g.closest(".qi,.qcell,.qt,.flowblank"), sr = g.closest(".sentr");
@@ -31,7 +31,7 @@
     var td = g.closest("td"), ts = td && getComputedStyle(td), cw = td && td.clientWidth ? td.clientWidth - parseFloat(ts.paddingLeft) - parseFloat(ts.paddingRight) : 999;
     var narrow = cw < 110; box.classList.toggle("gff-n", narrow);   // cột quá hẹp: ô điền nằm dưới số câu, rộng bằng cột
     box.style.setProperty("--gw", narrow ? "min(" + w + "px,100%)" : "min(" + w + "px,100% - 36px - var(--gr) - var(--gk))");
-    if (qa) return;
+    if (qa) { box.style.setProperty("--gr", "0px"); box.style.setProperty("--gk", "0px"); return; }
     var e = g, t = ""; while (e && e !== box.parentNode && !t) { var n = e.nextSibling; while (n && !t) { if (!(n.nodeType === 1 && /\bicpr\b/.test(n.className))) t = n.textContent.trim(); n = n.nextSibling; } e = e.parentNode; }
     if (!t && /qcell|flowblank/.test(box.className) && box.nextSibling) t = box.nextSibling.textContent;
     var pun = /^\s*[.,;:!?)’”%]/.test(t);

@@ -108,6 +108,14 @@ await Promise.all(Array.from({ length: Math.min(TABS, jobs.length) }, async () =
   const open = await tab();
   while (at < jobs.length) {
     const p = jobs[at++], log = [];
+    /* IELTS: ô điền từ chỉ theo gap-fit.js, không được quay lại quy cách cũ (bề rộng đặt sẵn trong file) */
+    if (p.f.startsWith("ielts/")) for (const x of [p.f, ...p.st]) {
+      const t = String(read(x)), css = (t.match(/<style[^>]*>[^]*?<\/style>/g) || []).join("\n");
+      if (!/gap-fit\.js\?v=/.test(t)) log.push(path.basename(x) + ": chưa nạp gap-fit.js");
+      const old = css.match(/(?<!\.card )(?<!\.card input)(?:input)?\.gap(?!\.big)(?::[\w-]+)*\s*\{[^}]*?(?:^|[{;\s])(?:min-|max-)?width:[^;}]*/g);
+      if (old) log.push(path.basename(x) + ": còn bề rộng ô điền kiểu cũ: " + old[0].slice(0, 80));
+      if (/\.value\.length \+ 2\) \+ "ch"/.test(t)) log.push(path.basename(x) + ": còn lệnh co giãn ô kiểu cũ");
+    }
     try {
       const a = await open(p.f);
       for (const s of p.st) {
