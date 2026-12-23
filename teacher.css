@@ -262,7 +262,7 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em.none,.t-ic-n em.none{color:#067647}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
 /* ===== Giao diện menu đen (Bảo chốt 23/12/2026), chỉ máy tính từ 1024px, khớp khối cùng tên ở lms-polish.css ===== */
 @media(min-width:1024px){
-html body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
 html body .student-shell{grid-template-columns:228px minmax(0,1fr);grid-template-rows:68px minmax(0,1fr);background:#F4F5F7}
 html body .student-shell>.student-sidebar{padding:0 12px 16px;gap:12px;background:#16181D}
 html body .student-sidebar .student-brand{flex:0 0 68px;height:68px;min-height:68px;margin:0}
