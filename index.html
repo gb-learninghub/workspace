@@ -14,16 +14,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=7">
-  <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=14"></script><script src="lms-att.js?v=5"></script>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
+  <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=6"></script>
   <script>document.documentElement.dataset.lmsView=location.hash==='#schedule'?'schedule':location.hash==='#lib'?'lib':'overview';</script>
   <style>
-    [class~=qs-menu]{max-width:calc(100vw - 16px);position:fixed;z-index:95;width:190px;padding:6px;background:#fff;border:1px solid #E4E6EA;border-radius:14px;animation:qsIn .18s cubic-bezier(.2,.8,.2,1) both}
+    [class~=qs-menu]{max-width:calc(100vw - 16px);position:fixed;z-index:95;width:190px;padding:6px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;animation:qsIn .18s cubic-bezier(.2,.8,.2,1) both}
     .qs-menu.out{animation:qsOut .14s ease-in both;pointer-events:none}
     [class~=qs-menu] button{display:flex;align-items:center;width:100%;height:40px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#1B1D22;font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;transition:background-color .15s ease}
-    [class~=qs-menu] button:hover{background:#F4F5F7}[class~=qs-menu] button:active{background:#E9EBEF}
+    [class~=qs-menu] button:hover{background:#F3F2EF}[class~=qs-menu] button:active{background:#E9EBEF}
     [class~=qs-menu] button.on{background:#e7f6ec;color:#1d7a3e}[class~=qs-menu] button.on:after{content:"\2713";margin-left:auto}
-    [class~=qs-menu] button.dl{color:#b42318}[class~=qs-menu] hr{border:0;border-top:1px solid #E4E6EA;margin:6px 4px}
+    [class~=qs-menu] button.dl{color:#b42318}[class~=qs-menu] hr{border:0;border-top:1px solid #E6E4DF;margin:6px 4px}
     @keyframes qsIn{from{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 100% 0 round 14px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 14px)}}
     @keyframes qsOut{from{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 14px)}to{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 100% 0 round 14px)}}
     html[data-lms-view="schedule"] #view-overview,html[data-lms-view="lib"] #view-overview,html[data-lms-view="lib"] #view-schedule{display:none!important}
@@ -69,7 +69,7 @@
     .day-tabs button[aria-pressed="true"]{background:var(--t-primary);color:#fff;border-color:var(--t-primary)}
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .dlg[hidden]{display:none}
-    .dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:24px;padding:22px}
+    .dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}
     .dlg h2{font-size:1rem;font-weight:800;color:var(--t-ink);margin-bottom:12px}
     #dlg-mat .card{width:min(920px,100%)}
     .dm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
@@ -79,7 +79,7 @@
     .dm-day.is-off{opacity:.3;cursor:not-allowed}
     .dm-day[aria-pressed="true"]{background:var(--t-primary);border-color:var(--t-primary);color:#fff}.dm-day[aria-pressed="true"] small{color:#cbd5e1}
     @media(max-width:760px){.dm-grid{grid-template-columns:1fr;gap:0}}
-    .mt-class{background:#fff;border:1px solid var(--t-border);border-radius:16px;padding:0 16px}
+    .mt-class{background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:0 16px}
     .mt-class>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font-weight:800;color:var(--t-ink)}
     .mt-class>summary::-webkit-details-marker{display:none}
     .mt-class>summary .mt-tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -95,7 +95,7 @@
     .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink);margin:12px 0 6px}
     .dlg .field{width:100%}
     .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-    .fin-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #f0f2f5;font-size:.875rem}.fin-row:first-child{border-top:0}.fin-row small{color:#778597}.fin-row span{font-variant-numeric:tabular-nums;font-weight:700;min-width:96px;text-align:right}.fin-total{font-weight:800;border-top:2px solid #E4E6EA}
+    .fin-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #f0f2f5;font-size:.875rem}.fin-row:first-child{border-top:0}.fin-row small{color:#778597}.fin-row span{font-variant-numeric:tabular-nums;font-weight:700;min-width:96px;text-align:right}.fin-total{font-weight:800;border-top:2px solid #E6E4DF}
     .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
     .btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9999px;border:1px solid #fecdd3;background:#fff;color:#be123c;font-weight:700;font-size:.9375rem}
     .btn-danger:hover{background:#fff1f2}
@@ -107,9 +107,9 @@
     .pick-yellow{background:#fef9c3;border-color:#fde047;color:#854d0e}
     .pick-blue{background:#e0f2fe;border-color:#7dd3fc;color:#1B1D22}
     .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-    .dlg label.pickrow{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;border:1px solid var(--t-border);border-radius:12px;background:#fff;font-size:.9375rem;font-weight:600;cursor:pointer}
+    .dlg label.pickrow{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;border:1px solid var(--t-border);border-radius:6px;background:#fff;font-size:.9375rem;font-weight:600;cursor:pointer}
     .pickrow input{width:20px;height:20px;flex:none}
-    .mat-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--t-border);border-radius:12px;background:#fff}
+    .mat-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--t-border);border-radius:6px;background:#fff}
     .ptab{border:1px solid var(--t-border);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.875rem;color:#475569;cursor:pointer;min-height:36px}
     .ptab[aria-pressed=true]{background:var(--t-primary);border-color:var(--t-primary);color:#fff}
     .mat-item:has([data-blk]){cursor:pointer}
@@ -123,9 +123,9 @@
       #grid[data-day="0"] .d0,#grid[data-day="1"] .d1,#grid[data-day="2"] .d2,#grid[data-day="3"] .d3,#grid[data-day="4"] .d4,#grid[data-day="5"] .d5,#grid[data-day="6"] .d6{display:table-cell}
     }
   </style>
-  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=12">
-  <link rel="stylesheet" href="lms-polish.css?v=56">
-<link rel="stylesheet" href="tailwind.css?v=1"><script src="lms-fit.js?v=2"></script>
+  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=13">
+  <link rel="stylesheet" href="lms-polish.css?v=57">
+<link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
   <nav id="lms-nav" data-page="index" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
@@ -172,7 +172,10 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <main class="flex-1 w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-4">
     <section id="view-overview" class="space-y-5" aria-label="Tổng quan">
-      <section id="overview-stats" class="overview-stats" aria-label="Chỉ số tổng quan"></section>
+      <div class="overview-top">
+        <section id="overview-next" class="overview-next" aria-label="Buổi học gần nhất" hidden></section>
+        <section id="overview-stats" class="overview-stats" aria-label="Chỉ số tổng quan"></section>
+      </div>
       <section id="overview-finance" class="overview-finance" aria-label="Tổng quan học phí"></section>
       <div class="overview-columns">
         <section class="overview-panel" aria-labelledby="overview-upcoming-title">
@@ -525,7 +528,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=26"></script>
   <script src="money-due.js?v=3"></script>
-  <script src="index.js?v=51"></script>
+  <script src="index.js?v=52"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

@@ -177,12 +177,12 @@
           closeRes();
           const m = document.createElement('div'); m.id = 'res-modal';
           m.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(22,24,29,.5);display:flex;align-items:center;justify-content:center;padding:16px';
-          m.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;border:1px solid #E4E6EA;border-radius:18px;width:min(640px,100%);max-height:85dvh;overflow:auto;padding:18px 20px;color:#1B1D22">${html}</div>`;
+          m.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;border:1px solid #E6E4DF;border-radius:10px;width:min(640px,100%);max-height:85dvh;overflow:auto;padding:18px 20px;color:#1B1D22">${html}</div>`;
           m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-res-close]')) closeRes(); });
           document.body.appendChild(m);
           if (window.lucide) window.lucide.createIcons();
         };
-        const head = (t, sub) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:8px;background:#F4F5F7;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px"><i data-lucide="clipboard-check" class="w-4 h-4"></i>${esc(t)}</span><span style="flex:1"></span><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#6b7280;margin-bottom:10px">${sub}</div>` : ''}`;
+        const head = (t, sub) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:8px;background:#F3F2EF;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px"><i data-lucide="clipboard-check" class="w-4 h-4"></i>${esc(t)}</span><span style="flex:1"></span><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#6b7280;margin-bottom:10px">${sub}</div>` : ''}`;
         const ans = v => Array.isArray(v) ? v.join(' / ') : (v == null ? '' : String(v));
         document.addEventListener('click', async ev => {
           const b = ev.target.closest('[data-res]'); if (!b) return;
@@ -193,16 +193,16 @@
             const x = r.data || {};
             if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
             let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
-            if (x.locked) h += `<div style="background:#F4F5F7;border-radius:14px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
+            if (x.locked) h += `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
             else (x.parts || []).forEach(pt => {
               const it = (pt.results && pt.results.items) || [];
               h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">${esc(pt.name || ('Part ' + pt.part))} · ${pt.results ? pt.results.correct + '/' + pt.results.total : ''}${pt.late ? ' · nộp trễ' : ''}</div>`;
               h += it.map(q => { const n = String(q.id || '').replace(/^q/, ''); const ok = !!q.correct;
-                return `<div style="border-top:1px solid #E4E6EA;padding:8px 0;font-size:14px;overflow-wrap:anywhere"><b>Câu ${esc(n)}</b> · <span style="color:${ok ? '#15803d' : '#b91c1c'};font-weight:700">${ok ? 'Đúng' : 'Sai'}</span> · Bạn chọn: ${esc(q.given || '(bỏ trống)')}${ok ? '' : `<div>Đáp án: <b>${esc(ans(q.answer))}</b></div>`}${q.explanation ? `<div style="color:#4b5563;margin-top:2px">${esc(q.explanation)}</div>` : ''}</div>`; }).join('');
+                return `<div style="border-top:1px solid #E6E4DF;padding:8px 0;font-size:14px;overflow-wrap:anywhere"><b>Câu ${esc(n)}</b> · <span style="color:${ok ? '#15803d' : '#b91c1c'};font-weight:700">${ok ? 'Đúng' : 'Sai'}</span> · Bạn chọn: ${esc(q.given || '(bỏ trống)')}${ok ? '' : `<div>Đáp án: <b>${esc(ans(q.answer))}</b></div>`}${q.explanation ? `<div style="color:#4b5563;margin-top:2px">${esc(q.explanation)}</div>` : ''}</div>`; }).join('');
             });
             (x.writing || []).forEach(w => {
               h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">Writing · Task ${esc(w.part)} · ${esc(w.word_count || 0)} từ${w.late ? ' · nộp trễ' : ''}</div>`;
-              h += w.reviewed ? `<div style="background:#F4F5F7;border-radius:14px;padding:12px 14px;font-size:14px">${w.band != null ? `<div style="margin-bottom:6px"><b>Band ${esc(w.band)}</b></div>` : ''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(w.feedback || '')}</div></div>` : `<div style="font-size:14px;color:#6b7280">Giáo viên chưa chấm bài này.</div>`;
+              h += w.reviewed ? `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">${w.band != null ? `<div style="margin-bottom:6px"><b>Band ${esc(w.band)}</b></div>` : ''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(w.feedback || '')}</div></div>` : `<div style="font-size:14px;color:#6b7280">Giáo viên chưa chấm bài này.</div>`;
               h += `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#6b7280">Bài viết của bạn</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:6px">${esc(w.body || '')}</div></details>`;
             });
             if (!x.locked && !(x.parts || []).length && !(x.writing || []).length) h += '<div style="font-size:14px;color:#6b7280">Chưa có bài nộp.</div>';
