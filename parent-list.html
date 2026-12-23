@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
   <style>
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
@@ -89,7 +89,7 @@ table.stack thead{display:none!important}
     <div id="editor" class="edlg" hidden role="dialog" aria-modal="true" aria-labelledby="editor-title">
     <section class="edlg-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6" style="width:min(560px,100%)">
       <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="users-round" class="w-4 h-4"></i><span id="editor-title">Thêm phụ huynh</span></h3>
-      <p class="text-xs text-slate-500 mb-3">Phụ huynh có một link riêng (mã 8 số), nối được nhiều con. Mỗi học sinh chỉ thuộc một phụ huynh. Học sinh đã có phụ huynh thì trang học sinh chỉ hiện trạng thái học phí, không hiện số tiền.</p>
+      <p class="text-xs text-slate-500 mb-3">Mỗi học sinh chỉ nối với một phụ huynh.</p>
       <label for="ph-label">Tên gọi</label><input id="ph-label" type="text" class="field w-full mb-2" placeholder="Ví dụ: Mẹ bé Khanh" aria-label="Tên gọi phụ huynh" autocomplete="off" maxlength="60">
       <label for="ph-search">Tìm học sinh</label><input id="ph-search" type="text" class="field w-full mb-2" placeholder="Tên học sinh để nối" aria-label="Tìm học sinh" autocomplete="off">
       <div id="ph-pick" style="max-height:260px;overflow:auto;margin-top:10px" class="mb-3"></div>
@@ -192,7 +192,7 @@ table.stack thead{display:none!important}
         const sug = new Set(lab.trim().length < 2 ? [] : state.students.filter(s => { const n = fold(s.student_name), w = n.split(' ').pop(); return s.is_active && n && (lab.includes(' ' + n + ' ') || (w.length > 1 && lab.includes(' ' + w + ' '))); }).map(s => s.id));
         const list = state.students.filter(s => s.is_active && (!q || s.student_name.toLowerCase().includes(q))).sort((a, b) => (sug.has(b.id) - sug.has(a.id)) || natural((classOf(a) || {}).class_code || 'zzz', (classOf(b) || {}).class_code || 'zzz') || natural(a.student_name, b.student_name));
         const ownerOf = sid => { const l = state.links.find(x => x.student_id === sid && x.parent_id !== ph.editId); return l ? state.parents.find(p => p.id === l.parent_id) : null; };
-        $('ph-pick').innerHTML = list.map(s => { const c = classOf(s), o = ownerOf(s.id); return `<label class="flex items-center gap-2 py-1.5" style="min-height:44px;cursor:${o ? 'default' : 'pointer'};${o ? 'opacity:.55' : ''}"><input type="checkbox" data-sid="${s.id}" ${ph.sel.has(s.id) ? 'checked' : ''} ${o ? 'disabled' : ''} style="width:20px;height:20px"><span class="text-sm">${esc(s.student_name)}</span>${sug.has(s.id) ? '<span class="text-xs font-bold" style="background:#FFF3C4;color:#7A5B00;border-radius:6px;padding:1px 6px">Gợi ý</span>' : ''}<span class="text-xs text-slate-500">${esc(c ? c.class_code : 'Chưa xếp lớp')}</span>${o ? `<span class="text-xs text-slate-500">· đã nối với ${esc(o.label)}</span>` : ''}</label>`; }).join('') || '<div class="text-xs text-slate-500">Không có học sinh phù hợp.</div>';
+        $('ph-pick').innerHTML = list.map(s => { const c = classOf(s), o = ownerOf(s.id); return `<label class="flex items-center gap-2 py-1.5" style="min-height:44px;cursor:${o ? 'default' : 'pointer'};${o ? 'opacity:.55' : ''}"><input type="checkbox" data-sid="${s.id}" ${ph.sel.has(s.id) ? 'checked' : ''} ${o ? 'disabled' : ''} style="width:20px;height:20px"><span class="text-sm">${esc(s.student_name)}</span>${sug.has(s.id) ? '<span class="text-xs font-bold" style="background:#FFF3C4;color:#7A5B00;border-radius:6px;padding:1px 6px">Gợi ý</span>' : ''}<span class="text-xs text-slate-500">${esc(c ? c.class_code : 'Chưa xếp lớp')}</span>${o ? `<span class="text-xs text-slate-500" title="${esc(o.label)}">· đã nối</span>` : ''}</label>`; }).join('') || '<div class="text-xs text-slate-500">Không có học sinh phù hợp.</div>';
       }
 
       function openEditor(p) {

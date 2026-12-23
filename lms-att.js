@@ -203,7 +203,7 @@
     var tg = document.getElementById('att-tg'), am = allMarked(), cells = dayCells(rows);
     tg.innerHTML = am ? IC_NONE : IC_ALL; tg.classList.toggle('undo', am); tg.disabled = !cells.length;
     tg.title = tg.ariaLabel = am ? 'Hủy điểm danh tất cả' : 'Điểm danh tất cả';
-    document.getElementById('att-sum').textContent = rows.length + ' học viên · ' + p + ' có mặt · ' + l + ' trễ · ' + e + ' vắng có phép · ' + a + ' vắng không phép';
+    document.getElementById('att-sum').textContent = rows.length + ' học viên · ' + p + ' có mặt · ' + l + ' trễ · ' + e + ' phép · ' + a + ' không phép';
   }
 
   function setCell(sid, uid, v) {

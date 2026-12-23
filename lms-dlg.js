@@ -56,7 +56,7 @@
     D + ' .fc:has(textarea){align-items:flex-start;padding:10px 14px}' + D + ' .fc.fc.fc textarea{flex:1 0 100%;min-height:72px!important;padding:4px 0 0!important;line-height:1.5}' +
     D + ' .fc:has([type=file]){padding:8px 14px}' + D + ' .fc.fc.fc [type=file]{flex:1 0 100%;min-height:36px!important;padding-top:4px!important;font-size:14px!important}' +
     D + ' .fc ::placeholder{color:#8A909C;font-weight:400}' + D + ' .fc:has(:disabled){opacity:.6}' +
-    D + ' :is(.row2,.card-cells,.grid,.gr-grid)>.fc,' + D + ' :is(.row2,.card-cells,.grid,.gr-grid)>div>.fc:first-child{margin-top:0}' + D + ' .row2{gap:10px;margin-top:10px}' + D + ' .row2>*{min-width:0}' + D + ' .att-btn{white-space:nowrap}' + D + '>.dlg-body{padding:14px var(--dp) 12px}' +
+    D + ' :is(.row2,.card-cells,.grid,.gr-grid)>.fc,' + D + ' :is(.row2,.card-cells,.grid,.gr-grid)>div>.fc:first-child{margin-top:0}' + D + '>.dw-h>:is(h1,h2,h3,b,strong,span,div,p):first-child{display:block!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' + D + ' .row2{gap:10px;margin-top:10px}' + D + ' .row2>*{min-width:0}' + D + ' .att-btn{white-space:nowrap}' + D + '>.dlg-body{padding:14px var(--dp) 12px}' +
     /* ô nhập đứng một mình (ô tìm kiếm) cùng nền với ô có tên */
     D + ' .field:not(.fc *){min-height:46px;border-color:transparent!important;border-radius:6px!important;background-color:#F3F2EF!important;font-weight:500}' + D + ' .field:not(.fc *):focus{box-shadow:inset 0 0 0 1.5px #16181D!important;outline:0!important}' +
     D + ' .card-cells .fc{margin-top:0}' + D + ' .gr-f.fc{display:flex}' + D + ':is(.dw-flat,.att-card,.lmt-card){overflow:hidden!important}' + D + ' .cf-msg{padding:4px 0 6px;font-size:15px!important;line-height:1.6!important}' +

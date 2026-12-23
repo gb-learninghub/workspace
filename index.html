@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=6"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=7"></script>
   <script>document.documentElement.dataset.lmsView=location.hash==='#schedule'?'schedule':location.hash==='#lib'?'lib':'overview';</script>
   <style>
     [class~=qs-menu]{max-width:calc(100vw - 16px);position:fixed;z-index:95;width:190px;padding:6px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;animation:qsIn .18s cubic-bezier(.2,.8,.2,1) both}
@@ -293,7 +293,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
   <div id="dlg-meet" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dmeet-title">
     <form class="card" novalidate>
       <h2 id="dmeet-title">Link lớp online</h2>
-      <div class="text-sm text-slate-600">Dùng chung cho mọi lớp. Học sinh chỉ thấy nút vào lớp trước giờ học 15 phút.</div>
+      <div class="text-sm text-slate-600">Dùng chung mọi lớp, hiện trước giờ học 15 phút.</div>
       <label for="dmeet-url">Link</label>
       <input id="dmeet-url" type="url" class="field" placeholder="https://meet.google.com/..." autocomplete="off">
       <div class="err" id="dmeet-err" role="alert"></div>
@@ -329,7 +329,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <label for="ds-pick">Lớp</label><select id="ds-pick" class="field" hidden aria-label="Chọn lớp"></select>
       <label for="ds-date">Ngày</label>
       <input id="ds-date" type="date" class="field" required>
-      <div class="text-xs text-slate-500" style="margin-top:10px">Giờ rảnh ngày này (bấm để điền giờ)</div>
+      <div class="text-xs text-slate-500" style="margin-top:10px">Giờ rảnh, bấm để điền</div>
       <div id="ds-free" class="flex flex-wrap gap-2" style="margin-top:6px"></div>
       <div class="row2">
         <div><label for="ds-start">Bắt đầu</label><input id="ds-start" type="time" class="field" required></div>
@@ -370,12 +370,12 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <input type="hidden" id="dc-id">
       <div class="row2">
         <div><label for="dc-code">Mã lớp</label><input id="dc-code" type="text" class="field" autocomplete="off" required></div>
-        <div><label for="dc-group">Nhóm</label><input id="dc-group" type="text" class="field" placeholder="Không bắt buộc" autocomplete="off"></div>
+        <div><label for="dc-group">Nhóm</label><input id="dc-group" type="text" class="field" placeholder="Tùy chọn" autocomplete="off"></div>
       </div>
       <label for="dc-name">Tên lớp</label>
       <input id="dc-name" type="text" class="field" autocomplete="off" required>
       <label for="dc-url">Link riêng</label>
-      <input id="dc-url" type="text" class="field" autocomplete="off" placeholder="Để trống = trang lớp mặc định">
+      <input id="dc-url" type="text" class="field" autocomplete="off" placeholder="Mặc định">
       <label for="dc-program">Chương trình</label>
       <select id="dc-program" class="field">
         <option value="">Tự động theo mã lớp</option>
@@ -392,8 +392,8 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
           <button type="button" class="btn-primary" data-b="month" aria-pressed="true">Theo tháng</button>
           <button type="button" class="btn-soft" data-b="week" aria-pressed="false">Theo tuần</button>
         </div>
-        <label for="dc-num" id="dc-num-l" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tổng số buổi mỗi tháng (để trống = không áp dụng)</label>
-        <input id="dc-num" type="number" min="1" max="31" inputmode="numeric" class="field" placeholder="Số buổi/tháng, ví dụ 8" style="flex:1;min-width:0;width:auto;margin:0">
+        <label for="dc-num" id="dc-num-l" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Số buổi mỗi tháng</label>
+        <input id="dc-num" type="number" min="1" max="31" inputmode="numeric" class="field" placeholder="Số buổi" style="flex:1;min-width:0;width:auto;margin:0">
       </div>
       <label for="dc-state">Trạng thái</label>
       <select id="dc-state" class="field">
@@ -423,7 +423,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
               <select id="dm-kind" class="field">
                 <option value="lesson">Bài học</option>
                 <option value="homework">Bài tập</option>
-                <option value="slide">Slide trình chiếu (chỉ giáo viên)</option>
+                <option value="slide">Slide</option>
               </select></div>
           </div>
           <label for="dm-skill">Kỹ năng</label>
@@ -443,10 +443,10 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
           <div id="dm-suggest" style="margin-top:8px"></div>
         </div>
         <div class="dm-right">
-          <label>Bước 1 · Giao cho lớp (có thể bỏ trống, giao sau)</label>
+          <label>Lớp (có thể giao sau)</label>
           <div id="dm-quick" class="flex flex-wrap gap-2"></div>
           <div id="dm-classes" class="pickgrid" style="margin-top:10px"></div>
-          <label>Bước 2 · Giao cho ngày (không chọn = cả tuần)</label>
+          <label>Ngày (bỏ trống: cả tuần)</label>
           <div id="dm-days" class="flex flex-wrap gap-2"></div>
           <p id="dm-days-hint" class="text-xs text-slate-500" style="margin-top:6px"></p>
         </div>
@@ -467,12 +467,12 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <div class="dlg-body">
       <div id="da-blk"><label for="da-blk-name">Tên hiển thị</label><input id="da-blk-name" class="field" placeholder="Học sinh thấy tên này" autocomplete="off" style="margin-bottom:10px"><div id="da-blk-list"></div></div>
       <div id="da-reg" class="sgl">
-        <label for="da-file">Đăng ký bài mới từ file HTML (file có khối key)</label>
+        <label for="da-file">File có key</label>
         <input id="da-file" type="file" accept=".html,text/html" class="field">
-        <label for="da-file-nk" style="margin-top:8px">Hoặc bài không cần key (Writing, giao tiếp, bài học)</label>
+        <label for="da-file-nk" style="margin-top:8px">File không key</label>
         <input id="da-file-nk" type="file" accept=".html,text/html" class="field">
-        <label for="da-path">Đường dẫn trên GitHub</label>
-        <input id="da-path" class="field" placeholder="Để trống = tự đặt, vd. ielts/w10/ielts05-listening.html" autocomplete="off">
+        <label for="da-path">Đường dẫn</label>
+        <input id="da-path" class="field" placeholder="Tự đặt" autocomplete="off">
         <div id="da-reg-msg" class="text-xs" style="margin:6px 0 10px"></div>
       </div>
       <label for="da-name" class="sgl">Tên hiển thị</label>
@@ -485,20 +485,20 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <select id="da-code" class="field sgl"></select>
       <label for="da-kind" class="sgl">Dùng như</label>
       <select id="da-kind" class="field sgl"><option value="lesson">Bài học</option><option value="homework">Bài tập</option></select>
-      <label for="da-askill" class="sgl">Tính vào điểm mục tiêu</label>
+      <label for="da-askill" class="sgl">Điểm mục tiêu</label>
       <select id="da-askill" class="field sgl"><option value="">Không tính</option><option value="reading">Reading</option><option value="listening">Listening</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="dgnl">ĐGNL</option><option value="thpt">TN THPT</option></select>
       <div id="da-tabs" class="blk-tabs"></div>
       <label for="da-week">Tuần</label>
       <input id="da-week" type="date" class="field">
       <label for="da-due">Hạn nộp</label>
       <input id="da-due" type="datetime-local" class="field">
-      <label>Bước 1 · Giao cho lớp</label>
+      <label>Lớp</label>
       <div id="da-quick" class="flex flex-wrap gap-2"></div>
       <div id="da-classes" class="pickgrid" style="margin-top:10px"></div>
-      <label>Bước 2 · Giao cho ngày (không chọn = cả tuần)</label>
+      <label>Ngày (bỏ trống: cả tuần)</label>
       <div id="da-days" class="flex flex-wrap gap-2"></div>
       <p id="da-days-hint" class="text-xs text-slate-500" style="margin-top:6px"></p>
-      <p class="text-xs text-slate-500" style="margin-top:8px">Lớp đã được giao sẽ được tick sẵn. Bỏ tick rồi bấm Lưu sẽ gỡ bài khỏi lớp đó (bài nộp của học sinh vẫn được giữ). Không tick lớp nào cũng được.</p>
+      <p class="text-xs text-slate-500" style="margin-top:8px">Bỏ tick là gỡ bài khỏi lớp, bài nộp vẫn giữ.</p>
       </div>
       <div class="dlg-foot">
       <div class="err" id="da-err" role="alert"></div>
@@ -516,7 +516,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     <form class="card" novalidate>
       <h2 id="db-title">Lịch bận</h2>
       <div class="text-sm text-slate-600" id="db-info"></div>
-      <label for="db-text">Khung giờ (mỗi dòng một khung, dạng 08:00 - 17:00)</label>
+      <label for="db-text">Khung giờ (mỗi dòng một khung)</label>
       <textarea id="db-text" class="field" rows="4"></textarea>
       <div class="err" id="db-err" role="alert"></div>
       <div class="acts">
@@ -528,7 +528,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=26"></script>
   <script src="money-due.js?v=3"></script>
-  <script src="index.js?v=52"></script>
+  <script src="index.js?v=53"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

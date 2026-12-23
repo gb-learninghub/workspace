@@ -214,7 +214,7 @@
   }
   async function delAdd() {
     const id = Number($('ad-form').dataset.id || 0); if (!id) return;
-    if (!await LMS.confirm('Bỏ bài này khỏi kho? Bài và kết quả của học viên vẫn giữ nguyên.')) return;
+    if (!await LMS.confirm('Bỏ bài khỏi kho? Kết quả của học viên vẫn giữ.')) return;
     const r = await c.from('library_items').delete().eq('id', id);
     if (r.error) { $('ad-err').textContent = LMS.friendlyError(r.error); return; }
     $('dlg-add').hidden = true; await load(); LMS.toast('Đã bỏ khỏi kho.');
