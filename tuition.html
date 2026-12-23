@@ -603,6 +603,8 @@ take=(x,k)=>{const date=GBDue.dayIn(k,x.r.day);if(x.paid||x.skipped||x.late||!ok
 feeDue=(s,k)=>{const r=billingRule(s,k);if(k===m||r.mode!=='session'||k<billingStart(s)||isWaived(s,k))return currentDue(s,k);const n=sessCount(monBack(m,1),s.class_id)||sessCount(m,s.class_id);return Math.max(0,Number(r.rate||DEF_RATE)*n-paid(s,k))};
 fixed.forEach(x=>take(x,m));if(end.slice(0,7)>m)(inc?recInFor:recFor)(nx).forEach(x=>take(x,nx));
 openLoans(inc?'lend':'borrow').filter(l=>l.due&&ok(l.due)).forEach(l=>{out.loans.add(l.id);out.list.push({date:l.due,l,amount:loanLeft(l)})});
+/* cho mượn không có ngày hẹn: lúc nào cũng có thể nhận lại nên luôn nằm ở đây, xếp cuối */
+if(inc)openLoans('lend').filter(l=>!l.due).forEach(l=>{out.loans.add(l.id);out.list.push({date:'9999',l,amount:loanLeft(l),ahead:true})});
 if(inc)[m].concat(end.slice(0,7)>m?[nx]:[]).forEach(k=>{const due=state.students.filter(s=>s.is_active&&feeDue(s,k)>0);if(due.length)out.list.push({date:k===m?GBDue.dayIn(m,31):k+'-01',fee:k,n:due.length,amount:due.reduce((a,s)=>a+feeDue(s,k),0)})});
 out.list.sort((a,b)=>a.date.localeCompare(b.date));return out}
 function soonGroup(side,p,row){if(state.month!==keyNow())return'';return group(side+':soon','07 ngày tới',p.list.length?p.list.map(z=>z.x?row(z.x):z.l?loanDueRow(z):feeRow(z)):[`<p class="text-sm text-slate-500">Không có khoản ${side==='in'?'thu':'chi'} nào.</p>`],sumOf(p.list),0,p.list.length)}
