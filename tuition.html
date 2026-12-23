@@ -91,7 +91,7 @@
   /* một hàng: Lặp lại, Kỳ hạn (mờ khi không lặp), Ngày; bật tắt không làm ô nào xê dịch */
   #date-row{display:flex;align-items:center;gap:8px;margin-top:14px}
   /* Kỳ hạn, Ngày: nhãn nằm trong ô, cả ô là một pill */
-  #term-cell,#date-cell{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #cbd3dd;border-radius:9999px;background:#fff}
+  #term-cell,#date-cell{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #E4E6EA;border-radius:9999px;background:#fff}
   :is(#term-cell,#date-cell):focus-within{border-color:#1B1D22;box-shadow:0 0 0 1px #1B1D22}
   #entry-form :is(#term-cell,#date-cell) label{flex:none;margin:0!important;font-size:13px;white-space:nowrap}
   #entry-form :is(#term-cell,#date-cell) .field{flex:1;width:0;min-width:0;min-height:42px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important}
@@ -250,6 +250,7 @@
   :is(#entry-form,#loan-form) h2{margin:0 0 16px;color:#1B1D22;font-size:1.125rem;font-weight:750}
   :is(#entry-form,#loan-form) label{display:block;margin:12px 0 5px;color:#3d4a5c;font-size:.8125rem;font-weight:650}
   :is(#entry-form,#loan-form) .field{display:block;width:100%;box-sizing:border-box}
+  :is(#entry-form,#loan-form) .field{border-radius:9999px!important;padding-left:16px;padding-right:16px}
   :is(#entry-form,#loan-form) .err{min-height:18px;margin-top:8px;color:#be123c;font-size:.8125rem}
   :is(#entry-form,#loan-form) .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 
