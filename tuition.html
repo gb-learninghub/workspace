@@ -106,7 +106,7 @@
   /* iPhone ghi ngày dài hơn (23 thg 12, 2026): có nút Của tháng trước thì bỏ chữ Ngày cho đủ chỗ */
   @media(max-width:640px){#entry-form #date-row:has(#lag-wrap:not([hidden])) #date-label{display:none}#date-row{gap:6px}#term-cell,#date-cell{gap:5px;padding:0 10px}#term-cell{flex-basis:98px}#rec-term::placeholder{color:transparent}#entry-form #date-row .rec-check{padding:0 10px}#date{position:relative}#date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}}
   #tag-loan:disabled{opacity:.45;cursor:not-allowed}
-  #term-info{margin:8px 0 0;font-size:13px;line-height:1.45;color:#475569}#term-info{min-height:19px}
+  #term-info{margin:8px 0 0;font-size:13px;line-height:1.45;color:#475569}#term-info{min-height:19px;text-align:left}
   #loan-mode{margin-bottom:12px}
   #loan-mode button{min-height:36px;padding:0 16px;border:1px solid #cbd3dd;border-radius:9999px;background:#fff;color:#4b5563;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
   #loan-mode button[aria-pressed=true]{border-color:#1B1D22;background:#1B1D22;color:#fff}
@@ -515,7 +515,7 @@ function termVal(id){return Math.floor(Number($(id).value)||0)}
 /* Dòng tóm tắt trả góp trong hộp nhập, tính theo số đang gõ */
 function termInfo(){const term=termVal('rec-term'),box=$('term-info'),m=recMonth(),old=(state.ledger.recurring||[]).find(z=>z.id===state.editRec),spent=state.ledger.expenses,some=/[1-9]/.test($('amount').value);$('scope-wrap').hidden=!state.editRec||!some||state.wasVar&&!state.recPaid;$('term-wrap').hidden=$('term-cell').hidden||$('rec-term').disabled||!term;if($('term-wrap').hidden)return;const f=old?old.from:m;$('before-label').textContent='Đã trả mấy kỳ trước '+f.slice(5)+'/'+f.slice(0,4);const r=Object.assign({},old||{id:'',from:m},{term,before:termVal('rec-before')}),typed=Number($('amount').value.replace(/\D/g,'')),vary=payLater(typed),all=!old||old.varies||$('rec-scope').value==='from';if(r.before>=term){box.textContent='Số kỳ đã trả phải nhỏ hơn số tháng trả.';return}
 let left=0,sum=0,end='';for(let k=r.from,i=0;i<1200&&GBDue.inTerm(r,spent,k)&&(!r.end||k<r.end);k=GBDue.next(k),i++){if(GBDue.skipped(r,spent,k))continue;end=k;if(!spent.some(e=>e.rid===r.id&&e.month===k)){left++;if(!vary)sum+=k===m||all&&k>m?typed:recAmount(r,k)}}
-const n=GBDue.ky(r,spent,m);box.textContent=(n<=term?mlab(m)+' là kỳ '+n+'/'+term+'. ':'')+(left?'Còn phải trả '+left+' kỳ'+(sum?', '+sum.toLocaleString('vi-VN')+' đ':'')+', xong '+mlab(end).toLowerCase()+'.':'Đã trả đủ.')}
+const n=GBDue.ky(r,spent,m);box.textContent=(n<=term?'Kỳ '+n+'/'+term+' · ':'')+(left?'còn '+left+' kỳ'+(sum?', '+sum.toLocaleString('vi-VN')+' đ':'')+' · xong '+end.slice(5)+'/'+end.slice(0,4):'đã trả đủ')}
 function lateTag(x,m){const k=x.late||m;return whatTag(x.r,monBack(k,x.lag),x.paid&&cashMonth(x.paid)!==k?'tính vào tháng '+Number(x.paid.date.slice(5,7)):'')}
 function skipBtn(x,key,mon){return `<button type="button" class="exp-skip" data-skip="${key}" data-id="${esc(x.r.id)}" data-mon="${mon}" aria-label="${x.skipped?'Ghi lại':'Bỏ qua'} ${esc(x.name)} tháng ${Number(mon.slice(5))}">${x.skipped?'Ghi lại':'Bỏ qua'}</button>`}
 /* Tên khoản là nút mở hộp sửa */
