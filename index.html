@@ -123,7 +123,7 @@
       #grid[data-day="0"] .d0,#grid[data-day="1"] .d1,#grid[data-day="2"] .d2,#grid[data-day="3"] .d3,#grid[data-day="4"] .d4,#grid[data-day="5"] .d5,#grid[data-day="6"] .d6{display:table-cell}
     }
   </style>
-  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=11">
+  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=12">
   <link rel="stylesheet" href="lms-polish.css?v=51">
 <link rel="stylesheet" href="tailwind.css?v=1"><script src="lms-fit.js?v=2"></script>
 </head>
@@ -524,7 +524,8 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
   </div>
 
   <script src="index-lib.js?v=26"></script>
-  <script src="index.js?v=46"></script>
+  <script src="money-due.js?v=1"></script>
+  <script src="index.js?v=47"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

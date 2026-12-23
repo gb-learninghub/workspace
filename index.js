@@ -360,7 +360,7 @@
           const spend = ledger.expenses.filter(x => cashMonth(x) === month).concat(flow('lend', 'Cho mượn', 'Trả nợ')), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
           const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: curDue(s), old: oldBalance(s) }));
           const others = ledger.incomes.filter(x => cashMonth(x) === month).concat(flow('borrow', 'Vay', 'Nhận lại')), income = paid + others.reduce((n, x) => n + Number(x.amount || 0), 0);
-          st.overviewFinance = { month, due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, paidRows: cashPay.map(x => { const s = students.find(z => z.id === Number(x.student_id)); return { name: (s ? s.student_name : 'Học viên đã xóa') + (x.month !== month ? ' · tháng ' + Number(x.month.slice(5)) : ''), cls: s && s.class_id, paid: Number(x.amount || 0) }; }), oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
+          st.overviewFinance = { month, dueCount: GBDue.count(ledger), due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, paidRows: cashPay.map(x => { const s = students.find(z => z.id === Number(x.student_id)); return { name: (s ? s.student_name : 'Học viên đã xóa') + (x.month !== month ? ' · tháng ' + Number(x.month.slice(5)) : ''), cls: s && s.class_id, paid: Number(x.amount || 0) }; }), oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
         } catch (_) { st.overviewFinance = null; }
       }
 
@@ -400,7 +400,9 @@
           if (!r) return; e.preventDefault(); LMSTile.show(r[0], r[1], { unit: r[2], cols: r[3] });
         }); }
         const f = st.overviewFinance;
-        $('overview-finance').innerHTML = `<div class="overview-section-title"><div><h2>Tài chính tháng ${f ? f.month : 'này'}</h2><p>Tổng hợp từ mục Tài chính</p></div><a href="tuition.html">Chi tiết <i data-lucide="arrow-right"></i></a></div><div class="overview-money-grid">${[
+        /* nhắc hạn thu chi, vay mượn: không có khoản nào thì không hiện */
+        const dc = f && f.dueCount, dueLine = dc && dc.late + dc.soon ? `<a class="overview-due${dc.red ? ' is-late' : ''}" href="tuition.html#thu-chi"><i data-lucide="bell"></i><span>${[dc.late && dc.late + ' khoản quá hạn', dc.soon && dc.soon + ' khoản sắp tới hạn'].filter(Boolean).join(', ')}</span><i data-lucide="arrow-right"></i></a>` : '';
+        $('overview-finance').innerHTML = `<div class="overview-section-title"><div><h2>Tài chính tháng ${f ? f.month : 'này'}</h2><p>Tổng hợp từ mục Tài chính</p></div><a href="tuition.html">Chi tiết <i data-lucide="arrow-right"></i></a></div>${dueLine}<div class="overview-money-grid">${[
           ['Học phí', f && fmtMoney(f.due), 'wallet', 'due'], ['Nợ cũ', f && fmtMoney(f.arrears), 'history', 'old'], ['Đã thu', f && fmtMoney(f.paid), 'circle-dollar-sign', 'paid'], ['Chưa đóng', f && fmtMoney(f.debt), 'clock-3', 'debt'], ['Đã chi', f && fmtMoney(f.expenses), 'receipt', 'spend']
         ].map(x => `<div class="overview-money"${f ? ` data-fin="${x[3]}" role="button" tabindex="0"` : ''}><i data-lucide="${x[2]}"></i><span>${x[0]}</span>${x[1] ? `<b class="money-hidden" role="button" tabindex="0" data-money="${x[1]}" aria-label="Bấm để hiện số tiền"><i data-lucide="eye-off"></i></b>` : '<b>–</b>'}</div>`).join('')}</div>`;
         if (!window.__finOpen) { window.__finOpen = true; const op = e => { const it = e.target.closest('.overview-money[data-fin]'); if (!it || e.target.closest('b[data-money]')) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); openFinList(it.dataset.fin); }; document.addEventListener('click', op); document.addEventListener('keydown', op); }
