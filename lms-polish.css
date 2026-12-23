@@ -1238,7 +1238,7 @@ body.wk-open .wk-drawer{transform:none;visibility:visible;transition:transform .
 #grid thead th.d0{border-top-left-radius:0!important}
 #grid tbody tr:last-child td.d0{border-bottom-left-radius:0!important}
 #grid td.c-name{border-right:1px solid #E6E4DF!important}
-@media(min-width:1024px){#grid{min-width:1180px!important}}
+@media(min-width:1024px){#grid{min-width:1040px!important}}
 /* Pill cùng một cỡ ở mọi chế độ */
 :is(#grid td.dcol,.sv) .chip.pl{box-sizing:border-box;display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;width:116px!important;max-width:100%;height:32px;min-height:32px!important;margin:0 auto 4px!important;padding:0 6px!important;border-radius:20px!important;font-size:.75rem;font-weight:600;white-space:nowrap;line-height:1}
 #grid td.day.dcol{text-align:center}
@@ -1668,3 +1668,12 @@ html body #view-overview .overview-stats>.overview-stat:focus-visible{outline:2p
 .overview-next time{font-size:40px}
 html body #view-overview .overview-stat.overview-stat>b{font-size:32px!important}
 }
+
+/* ===== Khung "N buổi chưa cập nhật": lúc gập chỉ là một pill nhỏ, trang chừa chỗ ở cuối để không che nội dung (24/12/2026) ===== */
+html body .sw-box:not(:has(.is-open)):not(:has(.sw-card:not(.sw-fold))){width:auto!important;left:auto!important;right:16px!important}
+html body .sw-fold:not(.is-open){padding:0!important;border-radius:999px!important}
+html body .sw-fold:not(.is-open) .sw-toggle{width:auto!important;height:40px!important;min-height:0!important;padding:0 16px!important;gap:8px;font-size:13px!important}
+html body:has(.sw-fold)>main{padding-bottom:72px!important}
+@media(max-width:640px){html:root:root:root body:has(.sw-fold)>main::after{content:''!important;display:block!important;height:64px!important;flex:none!important}
+html body:has(.sw-fold) #grid{margin-bottom:64px!important}}
+html[data-lms-view="schedule"] body:has(.sw-fold) .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}
