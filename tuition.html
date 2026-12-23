@@ -166,9 +166,8 @@
     .tuition-ledger .pay-acts,.loan-card .pay-acts{gap:4px}
     .tuition-ledger .pay-late .pay-acts{flex-direction:column}
     .loan-card{display:flex;flex-direction:column;gap:16px;max-height:none}
-    .loan-card>div{flex:0 1 auto}
-    /* Vay dài thì tự cuộn, không ép mất khung Cho mượn */
-    .loan-card>div+div{flex-shrink:0;max-height:42%}
+    /* Vay, Cho mượn luôn cao bằng nhau, nửa nào dài thì tự cuộn */
+    .loan-card>div{flex:1 1 0}
     .loan-card>div+div{border-top:1px solid #E4E6EA}
     .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:2px}
     .loan-card .tuition-add-btn{width:34px;min-width:34px;padding:0!important}
