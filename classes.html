@@ -4,13 +4,10 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lớp học | gblearning</title>
   <script src="lms-icons.js?v=1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
-  <style>.dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}.dlg label{display:block;font-size:.8125rem;font-weight:700;margin:12px 0 6px}.dlg .field{width:100%}.dlg .acts{display:flex;gap:10px;margin-top:18px}.dlg .err{min-height:20px;color:#be123c;font-size:.875rem;margin-top:10px}.stat-click{text-align:left;font:inherit;width:100%}.stat-alert{display:none!important}.tile-chip{display:none}@media(max-width:640px){.stat-click{cursor:pointer}.stat-click[aria-pressed=true]{outline:2px solid #23262D;outline-offset:-2px;background:#F3F2EF}.stat-alert{display:block!important;order:-1;border-color:#e0a100!important;background:#fff8e6}.stat-alert[hidden]{display:none!important}.tile-chip{display:inline-block}}.tile-chip{margin-left:8px;padding:2px 10px;border-radius:999px;background:#F3F2EF;color:#1B1D22;font-size:.75rem;font-weight:700;vertical-align:middle}
-.tile-card{width:min(560px,100%)}.tile-body{display:grid;gap:8px;max-height:min(66vh,560px);overflow:auto}.tl-sec{margin:8px 0 0;font-size:.8125rem;font-weight:800;color:#1B1D22}.tl-row{border:1px solid #E6E4DF;border-radius:10px;padding:8px 10px;background:#fff}.tl-row.is-open{background:#F7F6F3}.tl-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}.tl-name{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:#1B1D22}.tl-name small{color:#64748b;font-size:.75rem}.tl-meta{grid-column:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.75rem;color:#64748b}.tl-cnt{border:0;background:#F3F2EF;border-radius:999px;padding:2px 8px;font-weight:700;color:#1B1D22;font-size:.75rem}.tl-pg{background:#F3F2EF;border-radius:999px;padding:2px 8px;font-weight:700}.tl-pg.is-none{background:#f3ead6;color:#8a6516}.tl-edit{grid-column:2;grid-row:1/3;width:40px;height:40px;border:0;background:transparent;color:#1B1D22}.tl-form{display:grid;gap:8px;margin-top:8px}
-.tl-edit.icon-btn{width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}.tl-edit svg{width:15px!important;height:15px!important}.tl-edit[aria-expanded=true]{background:#F3F2EF;color:#1B1D22}.tl-cnt{min-height:0!important;min-width:0!important}.tl-form .field{min-height:40px;font-size:.875rem}
-.tl-edit.icon-btn{grid-column:2!important;grid-row:2!important;align-self:center;justify-self:end}.tl-top{row-gap:4px}
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
+  <style>.dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}.dlg label{display:block;font-size:.8125rem;font-weight:700;margin:12px 0 6px}.dlg .field{width:100%}.dlg .acts{display:flex;gap:10px;margin-top:18px}.dlg .err{min-height:20px;color:#be123c;font-size:.875rem;margin-top:10px}
 </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=58">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=59">
   <style>
     #student-dlg[hidden]{display:none!important}
     #student-dlg .roster-card{display:flex;flex-direction:column;gap:14px;width:min(560px,100%);padding:22px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;box-shadow:0 18px 55px rgba(22,24,29,.16)}
@@ -25,19 +22,26 @@
     #student-dlg .class-student-code{width:1%;padding-left:12px;color:#778392;font-size:.8125rem;font-variant-numeric:tabular-nums;white-space:nowrap}
     #student-dlg .roster-empty{padding:20px 8px;text-align:center;color:#858e9a;font-size:.875rem}
     @media(max-width:640px){#student-dlg .roster-card{padding:18px}}
-  .class-cell{width:300px}.class-cell{position:relative;padding-right:52px!important}.class-info{min-width:0}.class-top{display:flex;align-items:center;gap:8px}.class-top .class-name-link{flex-direction:row;align-items:baseline;gap:8px;width:auto;min-width:0}.class-top .class-name-link>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.class-edit-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:9999px;background:transparent;color:#778392;cursor:pointer}.class-edit-btn:hover{background:#f1f3f6;color:#1B1D22}
-  .class-stu{display:block;max-width:100%;margin-top:4px;padding:0;border:0;background:transparent;color:#1B1D22;font:inherit;font-size:.875rem;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.class-stu em{color:#778392;font-style:normal;font-weight:700}.class-stu.none{color:#94a3b8;cursor:default}.class-stu:hover:not(.none){text-decoration:underline;text-underline-offset:3px}
-  @media(max-width:640px){.class-edit-btn,.class-stu,.class-cell .prog-chip{display:none}}
-
-  @media(min-width:641px){.classes-list-panel table{table-layout:fixed}.classes-list-panel th:nth-child(1){width:22%}.classes-list-panel th:nth-child(n+2):nth-child(-n+7){width:13%}.classes-list-panel th:nth-child(n+2):nth-child(-n+7),#rows td:nth-child(n+2):nth-child(-n+7){text-align:center}#rows td:nth-child(n+2):nth-child(-n+7) input,#rows td:nth-child(n+2):nth-child(-n+7) select{text-align:center;text-align-last:center}}
-  #rows td.dim-f input{opacity:.35}
+  /* Danh sách lớp chia theo chương trình (Bảo chốt 23/12/2026) */
+  body.classes-page>main.classes-main{grid-template-rows:minmax(0,1fr)}
+  .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
+  .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
+  .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
+  .cls-r{display:grid;grid-template-columns:120px 210px minmax(0,1fr) 116px 90px 56px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r:last-child{border-bottom:0}
+  .cls-n{min-width:0;color:#16181D;font-size:16px;font-weight:700;text-decoration:none}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
+  .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
+  .cls-t,.cls-s,.cls-f{min-width:0;font-size:14px;color:#4A4E57}.cls-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cls-f{font-size:13px;text-align:right}
+  .cls-off .cls-n{color:#5B626E}
+  .cls-c{justify-self:start}.cls-e{justify-self:end}
+  .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
+  @media(max-width:640px){
+  .cls-r{grid-template-columns:minmax(0,1fr) auto auto;gap:1px 10px;padding:12px 0}
+  .cls-n,.cls-t,.cls-s{grid-column:1}.cls-t,.cls-s{font-size:13px}.cls-f{display:none}
+  .cls-c{grid-column:2;grid-row:1/4}.cls-e{grid-column:3;grid-row:1/4}
+  }
   </style>
-<style id="tbl-text">@media(min-width:641px){
-#rows select.field,#rows .class-note-field{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:100%;font:inherit;color:#1B1D22;-webkit-appearance:none;appearance:none;background-image:none!important;cursor:pointer;outline:0}
-#rows .class-note-field{cursor:text;width:100%!important}
-#rows select.field:hover,#rows .class-note-field:hover,#rows select.field:focus,#rows .class-note-field:focus{text-decoration:underline;text-underline-offset:3px}
-#rows .class-roster-trigger{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-width:0!important;min-height:0!important;height:auto!important}
-}</style>
+
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -49,94 +53,69 @@
     <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 classes-main">
-    <section class="class-stat-strip" aria-label="Tổng quan lớp học"><div id="stat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <button type="button" class="stat-tile stat-click" data-tile="active" aria-pressed="false"><div class="stat-n" id="n-active">–</div><div class="stat-l">Lớp đang học</div></button><button type="button" class="stat-tile stat-click" data-tile="students" aria-pressed="false"><div class="stat-n" id="n-students">–</div><div class="stat-l"><span class="t-full">Học viên đang xếp lớp</span><span class="t-short">Học viên đã xếp lớp</span></div></button><button type="button" class="stat-tile stat-click" data-tile="program" aria-pressed="false"><div class="stat-n" id="n-program">–</div><div class="stat-l">Đã gắn chương trình</div></button><button type="button" class="stat-tile stat-click" data-tile="noprogram" aria-pressed="false"><div class="stat-n" id="n-uncategorized">–</div><div class="stat-l">Cần rà soát chương trình</div></button>
-    <button type="button" class="stat-tile stat-click stat-alert" id="tile-unassigned" data-tile="unassigned" hidden aria-label="Xem học viên chưa xếp lớp"><div class="stat-n" id="n-unassigned">–</div><div class="stat-l">Chưa xếp lớp</div></button></div></section>
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
-      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold">Danh sách lớp<span id="tile-chip" class="tile-chip" hidden></span></h2><p class="text-xs text-slate-500">Chương trình, trạng thái, số buổi và ghi chú của từng lớp. Lớp đã kết thúc thì chuyển sang Lưu trữ, không xóa.</p></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="inactive">Tạm ngưng</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
+      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="inactive">Tạm ngưng</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
       <div id="cls-tabs" class="sv-seg" role="group" aria-label="Nhóm lớp" style="margin:0 0 12px"><button type="button" data-ctab="main" aria-pressed="true">Đang hoạt động <span id="n-tab-main"></span></button><button type="button" data-ctab="archived" aria-pressed="false">Lưu trữ <span id="n-tab-arch"></span></button></div>
-      <select id="class-pick" class="field class-pick" aria-label="Chọn lớp"></select>
-      <div class="overflow-x-auto classes-table-scroll"><table class="w-full text-sm text-left"><thead><tr class="text-xs text-slate-500 border-b"><th class="py-3 px-2">Lớp</th><th class="py-3 px-2">Học viên</th><th class="py-3 px-2">Chương trình</th><th class="py-3 px-2">Trạng thái</th><th class="py-3 px-2">Buổi/tháng</th><th class="py-3 px-2">Buổi/tuần</th><th class="py-3 px-2">Học phí</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="py-8 text-center text-slate-400">Đang tải…</td></tr></tbody></table></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
+      <div class="classes-table-scroll" id="rows"><p class="cls-0">Đang tải…</p></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
   </main>
-  <div id="class-dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="class-dlg-title"><form id="class-form" class="card" novalidate><h2 id="class-dlg-title">Thêm lớp</h2><input type="hidden" id="class-eid"><label for="new-code">Mã lớp</label><input id="new-code" class="field" required><label for="new-name">Tên lớp</label><input id="new-name" class="field"><label for="new-group">Nhóm</label><input id="new-group" class="field" placeholder="Tùy chọn" autocomplete="off"><label for="new-program">Chương trình</label><select id="new-program" class="field"><option value="">Chưa gắn chương trình</option><option value="gs">Global Success</option><option value="ac12">Ôn thi THPT / ĐGNL</option><option value="ielts">IELTS</option><option value="toeic">TOEIC</option><option value="comm">Speaking</option></select><div class="err" id="class-err" role="alert"></div><div class="acts"><button class="btn-primary" type="submit">Lưu lớp</button><button class="btn-soft" type="button" id="class-cancel">Hủy</button></div></form></div>
-  <div id="tile-dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="tile-dlg-title"><section class="card roster-card tile-card"><div class="roster-head"><div><h2 id="tile-dlg-title">Danh sách lớp</h2><p id="tile-dlg-subtitle"></p></div><button type="button" class="icon-btn" id="tile-dlg-close" aria-label="Đóng"><i data-lucide="x"></i></button></div><div id="tile-body" class="tile-body"></div></section></div>
+  <div id="class-dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="class-dlg-title"><form id="class-form" class="card" novalidate><h2 id="class-dlg-title">Thêm lớp</h2><input type="hidden" id="class-eid"><label for="new-code">Mã lớp</label><input id="new-code" class="field" required><label for="new-name">Tên lớp</label><input id="new-name" class="field"><label for="new-group">Nhóm</label><input id="new-group" class="field" placeholder="Tùy chọn" autocomplete="off"><label for="new-program">Chương trình</label><select id="new-program" class="field"><option value="">Chưa gắn chương trình</option><option value="gs">Global Success</option><option value="ac12">V-ACT &amp; TN THPT</option><option value="ielts">IELTS</option><option value="toeic">TOEIC</option><option value="comm">Giao tiếp</option><option value="all">Tất cả</option></select><label for="new-state">Trạng thái</label><select id="new-state" class="field"><option value="active">Đang học</option><option value="inactive">Tạm ngưng</option><option value="archived">Lưu trữ</option></select><label for="new-fee">Học phí</label><select id="new-fee" class="field"><option value="monthly">Theo tháng</option><option value="session">Theo buổi</option></select><label for="new-month">Buổi/tháng</label><input id="new-month" class="field" type="number" min="1" max="31" inputmode="numeric" placeholder="Chỉ nhập một trong hai"><label for="new-week">Buổi/tuần</label><input id="new-week" class="field" type="number" min="1" max="7" inputmode="numeric" placeholder="Chỉ nhập một trong hai"><div class="err" id="class-err" role="alert"></div><div class="acts"><button class="btn-primary" type="submit">Lưu lớp</button><button class="btn-soft" type="button" id="class-cancel">Hủy</button></div></form></div>
   <div id="student-dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="student-dlg-title"><section class="card roster-card"><div class="roster-head"><div><h2 id="student-dlg-title">Học viên</h2><p id="student-dlg-subtitle"></p></div><button type="button" class="icon-btn" id="student-dlg-close" aria-label="Đóng danh sách học viên"><i data-lucide="x"></i></button></div><div id="class-student-list" class="class-student-list"></div></section></div>
   <script>
   (()=>{'use strict';
     const $=id=>document.getElementById(id), esc=LMS.esc;
-    const PROGRAM={gs:'GS',ac12:'AC12',ielts:'IE',toeic:'TO',comm:'GT',all:'Tất cả'};
-    let c,classes=[],students=[],counts={},classNotes={},weekSess={},feeRules={};
+    const PROGRAM={gs:'Global Success',ac12:'V-ACT & TN THPT',ielts:'IELTS',toeic:'TOEIC',comm:'Giao tiếp',all:'Tất cả chương trình'};
+    let c,classes=[],students=[],counts={},monthTotals={},weekSess={},feeRules={},slots={};
     const state=x=>x.is_archived?'archived':x.is_active?'active':'inactive';
     const classHref=x=>x.page_url||'class.html?class='+encodeURIComponent(x.class_code);
     async function load(){
-      const [a,b,d,p,n,mt,wk,fr]=await Promise.all([
+      const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const day=n=>{const x=new Date(mon);x.setDate(x.getDate()+n);return ymd(x)};
+      const [a,b,d,p,mt,wk,fr,ss]=await Promise.all([
         c.from('classes').select('id,class_code,class_name,is_active,group_code').not('class_code','like','00.%'),
         c.from('class_settings').select('class_id,is_archived,page_url'),
         c.from('students').select('id,student_code,student_name,class_id,is_active').not('student_code','in','(0000,0001)').order('student_name'),
         c.from('app_settings').select('value').eq('key','class_programs').maybeSingle(),
-        c.from('app_settings').select('value').eq('key','class_notes').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_month_sessions').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle(),
-        c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle()
+        c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle(),
+        c.from('sessions').select('class_id,session_date,start_time').gte('session_date',day(-7)).lte('session_date',day(13)).order('session_date').order('start_time')
       ]);
-      for(const r of [a,b,d,p,n,mt,wk,fr])if(r.error)throw r.error;
+      for(const r of [a,b,d,p,mt,wk,fr,ss])if(r.error)throw r.error;
       monthTotals=mt.data&&mt.data.value&&typeof mt.data.value==='object'?mt.data.value:{};
       feeRules=fr.data&&fr.data.value&&typeof fr.data.value==='object'?fr.data.value:{};
       weekSess=wk.data&&wk.data.value&&typeof wk.data.value==='object'?wk.data.value:{};
       const settings={};(b.data||[]).forEach(x=>settings[x.class_id]=x);
       const programs=p.data&&p.data.value&&typeof p.data.value==='object'?p.data.value:{};
-      classNotes=n.data&&n.data.value&&typeof n.data.value==='object'?n.data.value:{};
       students=d.data||[];
       classes=(a.data||[]).map(x=>({...x,...settings[x.id],is_archived:!!(settings[x.id]||{}).is_archived,program:programs[x.id]||''}));
       counts={};students.filter(x=>x.is_active).forEach(x=>{if(x.class_id)counts[x.class_id]=(counts[x.class_id]||0)+1});
+      /* lịch học: buổi của tuần này (kể cả buổi hủy); tuần này trống thì lấy tuần sau, rồi tuần trước */
+      slots={};const wkOf=x=>x.session_date<day(0)?2:x.session_date<day(7)?0:1,byC={};(ss.data||[]).forEach(x=>{const g=byC[x.class_id]=byC[x.class_id]||[[],[],[]];g[wkOf(x)].push(x)});
+      Object.keys(byC).forEach(id=>{const l=byC[id].find(w=>w.length)||[],by=[];l.slice().sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),dn=n?'T'+(n+1):'CN',t=String(x.start_time||'').slice(0,5),h=by.find(z=>z.t===t);if(!h)by.push({t,d:[dn]});else if(!h.d.includes(dn))h.d.push(dn)});slots[id]=by.map(z=>z.d.join(', ')+' '+z.t).join(' · ')});
       render();
     }
-    let selId=null,tile=null,monthTotals={};
-    const MOB=()=>matchMedia('(max-width:640px)').matches;
-    const isDemoCls=x=>/^00\./.test((x&&x.class_code)||''),isDemoId=id=>isDemoCls(classes.find(y=>y.id===id));
-    const TILE_LABEL={active:'Lớp đang học',students:'Lớp có học viên',program:'Lớp đã gắn chương trình',noprogram:'Lớp cần rà soát chương trình'};
+    const isDemoCls=x=>/^00\./.test((x&&x.class_code)||'');
     let ctab='main'; /* thẻ Đang hoạt động (đang học, tạm ngưng) hoặc Lưu trữ */
-    const tileOk=x=>!tile||!MOB()||(tile==='active'?state(x)==='active':tile==='students'?(counts[x.id]||0)>0:tile==='program'?!!x.program:!x.program);
     const isSes=x=>(feeRules[x.id]||{}).mode==='session';
-    const stuNames=id=>{const n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean),more=n.length>3?n.length-3:0;return n.length?`<button type="button" class="class-stu" data-show-students="${id}">${esc(n.slice(0,3).join(', '))}${more?` <em>+${more}</em>`:''}</button>`:'<span class="class-stu none">Chưa có học viên</span>'};
-    function openEditClass(id){const x=classes.find(y=>y.id===Number(id));if(!x)return;$('class-form').reset();$('class-err').textContent='';$('class-eid').value=x.id;$('new-code').value=x.class_code;$('new-name').value=x.class_name||'';$('new-group').value=x.group_code||'';$('new-program').value=x.program||'';$('class-dlg-title').textContent='Sửa lớp';$('class-dlg').hidden=false;$('new-code').focus()}
+    const stuNames=id=>{const n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean);return n.length?n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):''):'Chưa có học viên'};
+    /* buổi/tháng và buổi/tuần chỉ dùng một; thu theo buổi thì không dùng cả hai */
+    function syncCount(){const s=$('new-fee').value==='session',m=$('new-month'),w=$('new-week');m.disabled=s||(!!w.value&&!m.value);w.disabled=s||!!m.value}
+    function openEditClass(id){const x=id?classes.find(y=>y.id===Number(id)):null;if(id&&!x)return;$('class-form').reset();$('class-err').textContent='';$('class-eid').value=x?x.id:'';$('class-dlg-title').textContent=x?'Sửa lớp':'Thêm lớp';
+      if(x){$('new-code').value=x.class_code;$('new-name').value=x.class_name||'';$('new-group').value=x.group_code||'';$('new-program').value=x.program||'';$('new-state').value=state(x);$('new-fee').value=isSes(x)?'session':'monthly';$('new-month').value=monthTotals[x.id]||'';$('new-week').value=weekSess[x.id]||''}
+      syncCount();$('class-dlg').hidden=false;$('new-code').focus()}
+    function row(x){const n=counts[x.id]||0,off=state(x)==='inactive';
+      return `<div class="cls-r${off?' cls-off':''}"><a class="cls-n" href="${esc(classHref(x))}" title="Mở trang lớp">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="cls-t">${off?'Tạm ngưng':esc(slots[x.id]||'Chưa có lịch')}</span><span class="cls-s">${esc(stuNames(x.id))}</span><button type="button" class="pill pb cls-c" data-show-students="${x.id}" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${n} học viên</button><span class="cls-f">${isSes(x)?'Theo buổi':'Theo tháng'}</span><button type="button" class="icon-btn is-tx cls-e" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}">Sửa</button></div>`}
     function render(){
-      const q=$('q').value.toLowerCase(),f=$('f').value;
-      const shown=classes.filter(x=>!isDemoCls(x)&&(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(ctab==='archived'?state(x)==='archived':state(x)!=='archived'&&(f==='all'||state(x)===f))&&tileOk(x)).sort((a,b)=>(MOB()?(!b.program-!a.program):0)||a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
-      const live=classes.filter(x=>!isDemoCls(x));$('n-tab-main').textContent='('+live.filter(x=>state(x)!=='archived').length+')';$('n-tab-arch').textContent='('+live.filter(x=>state(x)==='archived').length+')';
+      const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x)),main=live.filter(x=>state(x)!=='archived');
+      const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(ctab==='archived'?state(x)==='archived':state(x)!=='archived'&&(f==='all'||state(x)===f))).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
+      $('n-tab-main').textContent='('+main.length+')';$('n-tab-arch').textContent='('+(live.length-main.length)+')';
       document.querySelectorAll('[data-ctab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ctab===ctab)));$('f').style.display=ctab==='archived'?'none':'';
-      $('n-active').textContent=classes.filter(x=>!isDemoCls(x)&&state(x)==='active').length;
-      $('n-students').textContent=classes.filter(x=>!isDemoCls(x)).reduce((a,x)=>a+(counts[x.id]||0),0);
-      const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('n-unassigned').textContent=nun;$('tile-unassigned').hidden=!nun||!MOB();
-      document.querySelectorAll('[data-tile][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tile===tile)));
-      $('n-program').textContent=classes.filter(x=>!isDemoCls(x)&&x.program).length;
-      $('n-uncategorized').textContent=classes.filter(x=>!isDemoCls(x)&&!x.program).length;
-      if(!shown.some(x=>x.id===selId))selId=shown.length?shown[0].id:null;
-      $('class-pick').innerHTML=shown.map(x=>`<option value="${x.id}"${x.id===selId?' selected':''}>${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?' · '+esc(x.class_name):''}</option>`).join('');
-      $('rows').innerHTML=shown.length?shown.map(x=>`<tr class="border-b border-slate-100${x.id===selId?' m-sel':''}${(counts[x.id]||0)>8?' m-many':''}" data-rid="${x.id}">
-        <td class="py-3 px-2 class-cell"><div class="class-info"><div class="class-top"><a class="class-name-link" href="${esc(classHref(x))}"><b>${esc(x.class_code)}</b>${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a></div>${stuNames(x.id)}</div><button type="button" class="class-edit-btn" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}" title="Sửa lớp"><i data-lucide="settings" class="w-4 h-4"></i></button></td>
-        <td class="py-3 px-2"><button type="button" class="class-roster-trigger" data-show-students="${x.id}" aria-label="Xem danh sách ${counts[x.id]||0} học viên lớp ${esc(x.class_code)}"><b>${counts[x.id]||0}</b></button><a class="m-ro m-open" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}" title="Mở trang lớp"><i data-lucide="external-link" class="w-4 h-4"></i></a></td>
-        <td class="py-3 px-2"><select class="field" data-program="${x.id}" aria-label="Chương trình ${esc(x.class_code)}"><option value="">Chưa gắn chương trình</option>${Object.entries(PROGRAM).map(([k,v])=>`<option value="${k}" ${x.program===k?'selected':''}>${v}</option>`).join('')}</select><span class="m-ro">${esc(PROGRAM[x.program]||'Chưa gắn chương trình')}</span></td>
-        <td class="py-3 px-2"><select class="field" data-state="${x.id}" aria-label="Trạng thái ${esc(x.class_code)}"><option value="active" ${state(x)==='active'?'selected':''}>Đang học</option><option value="inactive" ${state(x)==='inactive'?'selected':''}>Tạm ngưng</option><option value="archived" ${state(x)==='archived'?'selected':''}>Lưu trữ</option></select><span class="m-ro">${({active:'Đang học',inactive:'Tạm ngưng',archived:'Lưu trữ'})[state(x)]||''}</span></td>
-      <td class="py-3 px-2${isSes(x)||(weekSess[x.id]&&!monthTotals[x.id])?' dim-f':''}"><input type="number" min="1" max="31" inputmode="numeric" class="class-note-field" data-total="${x.id}"${isSes(x)||(weekSess[x.id]&&!monthTotals[x.id])?' disabled':''} value="${monthTotals[x.id]||''}" placeholder="–" aria-label="Tổng số buổi mỗi tháng lớp ${esc(x.class_code)}">${monthTotals[x.id]?`<span class="m-ro">${monthTotals[x.id]} buổi/tháng</span>`:''}</td>
-      <td class="py-3 px-2${isSes(x)||monthTotals[x.id]?' dim-f':''}"><input type="number" min="1" max="7" inputmode="numeric" class="class-note-field" data-week="${x.id}"${isSes(x)||monthTotals[x.id]?' disabled':''} value="${weekSess[x.id]||''}" placeholder="–" aria-label="Số buổi mỗi tuần lớp ${esc(x.class_code)}">${weekSess[x.id]?`<span class="m-ro">${weekSess[x.id]} buổi/tuần</span>`:''}</td>
-      <td class="py-3 px-2"><select class="field" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly" ${isSes(x)?'':'selected'}>Theo tháng</option><option value="session" ${isSes(x)?'selected':''}>Theo buổi</option></select><span class="m-ro">${isSes(x)?'Theo buổi':'Theo tháng'}</span></td>
-      </tr>`).join(''):'<tr><td colspan="7" class="py-8 text-center text-slate-400">'+(ctab==='archived'?'Chưa có lớp lưu trữ.':'Không có lớp phù hợp.')+'</td></tr>';
-      if(tileKind)renderTile();
+      $('cls-sum').textContent=live.filter(x=>state(x)==='active').length+' lớp, '+live.reduce((a,x)=>a+(counts[x.id]||0),0)+' học viên';
+      const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('cls-un').hidden=!nun;$('cls-un').style.setProperty('display',nun?'':'none','important');$('cls-un').textContent=nun+' chưa xếp lớp';
+      const G=[['','Chưa gắn chương trình'],...Object.entries(PROGRAM)].map(([k,t])=>[t,shown.filter(x=>k?x.program===k:!PROGRAM[x.program])]).filter(g=>g[1].length);
+      $('rows').innerHTML=G.map(([t,l])=>`<section class="cls-g"><h3><span>${esc(t)}</span><span>${l.length} lớp</span></h3>${l.map(row).join('')}</section>`).join('')||`<p class="cls-0">${ctab==='archived'?'Chưa có lớp lưu trữ.':'Không có lớp phù hợp.'}</p>`;
       lucide.createIcons();
     }
-
-    let tileKind=null,tlOpen=null;
-    const TL_TITLE={active:'Lớp đang học',students:'Lớp đã xếp học viên',program:'Chương trình của lớp',noprogram:'Chương trình của lớp'};
-    function tlRow(x){const open=tlOpen===x.id,st=state(x),stL={active:'Active',inactive:'Paused',archived:'Archived'}[st];
-      return `<div class="tl-row${open?' is-open':''}" data-id="${x.id}"><div class="tl-top"><a class="tl-name" href="${esc(classHref(x))}"><b>${esc(x.class_code)}</b>${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="tl-meta"><button type="button" class="tl-cnt" data-show-students="${x.id}">${counts[x.id]||0} học viên</button><span class="tl-pg${x.program?'':' is-none'}">${x.program?esc(PROGRAM[x.program]||x.program):'n/a'}</span><span class="tl-st is-${st}">${stL}</span></span><button type="button" class="tl-edit icon-btn is-tx" data-edit="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}" aria-expanded="${open}">${open?'Xong':'Sửa'}</button></div>${open?`<div class="tl-form"><select class="field" data-program="${x.id}" aria-label="Chương trình"><option value="">Chưa gắn chương trình</option>${Object.entries(PROGRAM).map(([k,v])=>`<option value="${k}" ${x.program===k?'selected':''}>${v}</option>`).join('')}</select><select class="field" data-state="${x.id}" aria-label="Trạng thái"><option value="active" ${st==='active'?'selected':''}>Đang học</option><option value="inactive" ${st==='inactive'?'selected':''}>Tạm ngưng</option><option value="archived" ${st==='archived'?'selected':''}>Lưu trữ</option></select><input type="text" class="field class-note-field" data-note="${x.id}" value="${esc(classNotes[x.id]||'')}" placeholder="Thêm ghi chú" aria-label="Ghi chú"></div>`:''}</div>`}
-    function renderTile(){if(!tileKind)return;const by=(a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true});let html='',n=0;
-      if(tileKind==='program'||tileKind==='noprogram'){const no=classes.filter(x=>!x.program).sort(by),yes=classes.filter(x=>x.program).sort(by);n=classes.length;html=`<h3 class="tl-sec">Chưa gắn chương trình (${no.length})</h3>${no.map(tlRow).join('')||'<p class="roster-empty">Tất cả lớp đã được gắn chương trình.</p>'}<h3 class="tl-sec">Đã gắn chương trình (${yes.length})</h3>${yes.map(tlRow).join('')||'<p class="roster-empty">Chưa có lớp nào được gắn.</p>'}`}
-      else{const list=classes.filter(x=>tileKind==='active'?state(x)==='active':(counts[x.id]||0)>0).sort((a,b)=>(!b.program-!a.program)||by(a,b));n=list.length;html=list.map(tlRow).join('')||'<p class="roster-empty">Không có lớp phù hợp.</p>'}
-      $('tile-dlg-title').textContent=TL_TITLE[tileKind];$('tile-dlg-subtitle').textContent=n+' lớp · bấm Sửa để đổi';$('tile-body').innerHTML=html;lucide.createIcons()}
-    function openTile(k){tileKind=k;tlOpen=null;renderTile();$('tile-dlg').hidden=false}
-    function closeTile(){tileKind=null;tlOpen=null;$('tile-dlg').hidden=true}
     function openUnassigned(){const roster=students.filter(x=>x.is_active&&!x.class_id);$('student-dlg-title').textContent='Học viên chưa xếp lớp';$('student-dlg-subtitle').textContent=roster.length+' học viên · bấm tên để mở và xếp lớp';$('class-student-list').innerHTML=roster.map(x=>`<div class="class-student-row">${x.student_code?`<a class="class-student-name" href="student.html?s=${encodeURIComponent(x.student_code)}">${esc(x.student_name||'Chưa có tên')}</a>`:`<span class="class-student-name">${esc(x.student_name||'Chưa có tên')}</span>`}<span class="class-student-code">${esc(x.student_code||'Chưa có mã')}</span></div>`).join('')||'<p class="roster-empty">Không có học viên nào chưa xếp lớp.</p>';$('student-dlg').hidden=false;lucide.createIcons();$('student-dlg-close').focus()}
     function openRoster(id){
       const cls=classes.find(x=>Number(x.id)===Number(id));if(!cls)return;
@@ -146,54 +125,29 @@
       $('class-student-list').innerHTML=roster.length?roster.map(x=>`<div class="class-student-row">${x.student_code?`<a class="class-student-name" href="student.html?s=${encodeURIComponent(x.student_code)}">${esc(x.student_name||'Chưa có tên')}</a>`:`<span class="class-student-name">${esc(x.student_name||'Chưa có tên')}</span>`}<span class="class-student-code">${esc(x.student_code||'Chưa có mã')}</span></div>`).join(''):'<p class="roster-empty">Lớp chưa có học viên.</p>';
       $('student-dlg').hidden=false;lucide.createIcons();$('student-dlg-close').focus();
     }
-    async function saveNote(input){
-      const id=input.dataset.note,value=input.value.trim(),previous=classNotes[id]||'';
-      if(value===previous)return;
-      input.disabled=true;$('msg').textContent='';
-      try{
-        const r=await c.from('app_settings').select('value').eq('key','class_notes').maybeSingle();if(r.error)throw r.error;
-        const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};
-        if(value)saved[id]=value;else delete saved[id];
-        const w=await c.from('app_settings').upsert({key:'class_notes',value:saved});if(w.error)throw w.error;
-        classNotes=saved;LMS.toast('Đã lưu ghi chú lớp.');
-      }catch(err){input.value=previous;$('msg').textContent=LMS.friendlyError(err)}
-      finally{input.disabled=false}
-    }
     async function saveFee(id,mode){const r=await c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle();if(r.error)throw r.error;const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};const old=saved[id]||{};if(mode==='session')saved[id]=Object.assign({},old,{mode:'session',rate:old.rate||200000});else if(old.mode==='session'){if(old.amount)saved[id]=Object.assign({},old,{mode:'monthly'});else saved[id]={mode:'monthly',rate:old.rate}}const w=await c.from('app_settings').upsert({key:'class_tuition_rules',value:saved});if(w.error)throw w.error;feeRules=saved}
-    async function saveWeek(id,v){const n=Math.floor(Number(v)),r=await c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle();if(r.error)throw r.error;const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};if(n>0)saved[id]=n;else delete saved[id];const w=await c.from('app_settings').upsert({key:'class_week_sessions',value:saved});if(w.error)throw w.error;weekSess=saved}
-    async function saveTotal(input){
-      const id=Number(input.dataset.total),n=Math.floor(Number(input.value)),prev=monthTotals[id]||'';input.disabled=true;$('msg').textContent='';
-      try{
-        const r=await c.from('app_settings').select('value').eq('key','class_month_sessions').maybeSingle();if(r.error)throw r.error;
-        const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};
-        if(n>0)saved[id]=n;else delete saved[id];
-        const w=await c.from('app_settings').upsert({key:'class_month_sessions',value:saved});if(w.error)throw w.error;
-        monthTotals=saved;LMS.toast(n>0?'Đã lưu tổng số buổi mỗi tháng.':'Đã bỏ tổng số buổi mỗi tháng.');
-      }catch(err){input.value=prev;$('msg').textContent=LMS.friendlyError(err)}
-      finally{input.disabled=false}
-    }
-    async function updateProgram(id,v){const r=await c.from('app_settings').select('value').eq('key','class_programs').maybeSingle();if(r.error)throw r.error;const programs=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};if(v)programs[id]=v;else delete programs[id];const w=await c.from('app_settings').upsert({key:'class_programs',value:programs});if(w.error)throw w.error;const x=classes.find(y=>y.id===Number(id));if(x)x.program=v;render();LMS.toast('Đã cập nhật chương trình lớp.')}
-    async function updateState(id,v){const x=classes.find(y=>y.id===Number(id));let r=await c.from('classes').update({is_active:v==='active'}).eq('id',Number(id));if(r.error)throw r.error;r=await c.from('class_settings').upsert({class_id:Number(id),is_archived:v==='archived',page_url:x.page_url||null},{onConflict:'class_id'});if(r.error)throw r.error;if(x){x.is_active=v==='active';x.is_archived=v==='archived'}render();LMS.toast('Đã cập nhật trạng thái lớp.')}
-    $('class-pick').addEventListener('change',e=>{selId=Number(e.target.value);render()});
-    document.querySelector('.class-stat-strip').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;if(b.dataset.tile==='unassigned')return openUnassigned();showTile(b.dataset.tile)});
-    function showTile(k){const by=(a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}),short=n=>String(n||'').trim().split(/\s+/).pop(),act=id=>students.filter(x=>x.is_active&&x.class_id===id),names=id=>{const n=act(id).map(x=>short(x.student_name));return (n.slice(0,4).join(', ')+(n.length>4?', ...':''))||'–'},PK=['',...Object.keys(PROGRAM)],cycle=x=>({options:[['','Chưa gắn'],...Object.keys(PROGRAM).map(k=>[k,PROGRAM[k]])],value:x.program||'',w:104,title:'Chọn chương trình',fn:async(r,v)=>{try{await updateProgram(x.id,v)}catch(er){LMS.toast(LMS.friendlyError(er))}}}),cols='84px minmax(0,1fr) 78px var(--c4)',cr=(x,val,acts)=>({name:x.class_code,sub:names(x.id),val,href:classHref(x),acts});
-      const P={active:()=>({title:'Lớp học',rows:classes.filter(x=>!isDemoCls(x)&&state(x)!=='archived').sort((a,b)=>((state(b)==='active')-(state(a)==='active'))||by(a,b)).map(x=>{const on=state(x)==='active';return cr(x,on?(counts[x.id]||0)+' HV':'Tạm ngưng',[{icon:on?'pause':'play',title:on?'Chuyển sang Tạm ngưng':'Chuyển sang Đang học',fn:async()=>{try{await updateState(x.id,on?'inactive':'active')}catch(er){LMS.toast(LMS.friendlyError(er))}}}])}),opt:{unit:'lớp',cols}}),
-        students:()=>({title:'Học viên đang xếp lớp',rows:students.filter(x=>x.is_active&&x.class_id&&!isDemoId(x.class_id)).sort((a,b)=>{const ca=classes.find(y=>y.id===a.class_id),cb=classes.find(y=>y.id===b.class_id);return by(ca||{class_code:''},cb||{class_code:''})||String(a.student_name).localeCompare(String(b.student_name),'vi')}).map(x=>{const cl=classes.find(y=>y.id===x.class_id);return{name:x.student_name,sub:cl?cl.class_code:'',val:x.student_code||'',href:x.student_code?'student.html?s='+encodeURIComponent(x.student_code):''}}),opt:{unit:'học viên'}}),
-        program:()=>({title:'Lớp đã gắn chương trình',rows:classes.filter(x=>!isDemoCls(x)&&x.program&&state(x)!=='archived').sort(by).map(x=>cr(x,'',[cycle(x)])),opt:{unit:'lớp',cols}}),
-        noprogram:()=>({title:'Lớp cần rà soát chương trình',rows:classes.filter(x=>!isDemoCls(x)&&!x.program&&state(x)!=='archived').sort(by).map(x=>cr(x,'',[cycle(x)])),opt:{unit:'lớp',cols}})};
-      const f=P[k];if(!f)return;const r=f();LMSTile.show(r.title,r.rows,Object.assign({reload:f},r.opt))}
-    $('tile-dlg-close').addEventListener('click',closeTile);$('tile-dlg').addEventListener('click',e=>{if(e.target===$('tile-dlg'))closeTile()});
-    $('tile-body').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){const id=Number(ed.dataset.edit);tlOpen=tlOpen===id?null:id;return renderTile()}const b=e.target.closest('[data-show-students]');if(b)openRoster(b.dataset.showStudents)});
-    $('tile-body').addEventListener('change',async e=>{try{if(e.target.dataset.note)return await saveNote(e.target);if(e.target.dataset.program)await updateProgram(e.target.dataset.program,e.target.value);if(e.target.dataset.state)await updateState(e.target.dataset.state,e.target.value)}catch(err){$('msg').textContent=LMS.friendlyError(err);load().catch(()=>{})}});
+    async function saveMap(key,id,v){const r=await c.from('app_settings').select('value').eq('key',key).maybeSingle();if(r.error)throw r.error;const saved=r.data&&r.data.value&&typeof r.data.value==='object'?r.data.value:{};if(v)saved[id]=v;else delete saved[id];const w=await c.from('app_settings').upsert({key,value:saved});if(w.error)throw w.error}
+    async function saveState(id,v,url){let r=await c.from('classes').update({is_active:v==='active'}).eq('id',id);if(r.error)throw r.error;r=await c.from('class_settings').upsert({class_id:id,is_archived:v==='archived',page_url:url||null},{onConflict:'class_id'});if(r.error)throw r.error}
+    $('cls-un').addEventListener('click',openUnassigned);
+    ['new-fee','new-month','new-week'].forEach(i=>$(i).addEventListener('input',syncCount));
     $('q').addEventListener('input',render);$('f').addEventListener('change',render);$('cls-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-ctab]');if(b&&b.dataset.ctab!==ctab){ctab=b.dataset.ctab;render()}});
     $('rows').addEventListener('click',e=>{const ed=e.target.closest('[data-edit-class]');if(ed)return openEditClass(ed.dataset.editClass);const b=e.target.closest('[data-show-students]');if(b)return openRoster(b.dataset.showStudents);});
-    $('rows').addEventListener('change',async e=>{try{if(e.target.dataset.note)return await saveNote(e.target);if(e.target.dataset.fee){await saveFee(e.target.dataset.fee,e.target.value);LMS.toast('Đã lưu cách thu học phí.');return render()}if(e.target.dataset.total){await saveTotal(e.target);return render()}if(e.target.dataset.week){const i=e.target;i.disabled=true;try{await saveWeek(Number(i.dataset.week),i.value);LMS.toast(Number(i.value)>0?'Đã lưu số buổi mỗi tuần.':'Đã bỏ số buổi mỗi tuần.');render()}catch(er){$('msg').textContent=LMS.friendlyError(er);i.value=weekSess[i.dataset.week]||''}finally{i.disabled=false}return}if(e.target.dataset.program)await updateProgram(e.target.dataset.program,e.target.value);if(e.target.dataset.state)await updateState(e.target.dataset.state,e.target.value)}catch(err){$('msg').textContent=LMS.friendlyError(err);load().catch(()=>{})}});
     $('student-dlg-close').addEventListener('click',()=>$('student-dlg').hidden=true);
     $('student-dlg').addEventListener('click',e=>{if(e.target===$('student-dlg'))$('student-dlg').hidden=true});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('student-dlg').hidden=true;$('class-dlg').hidden=true;closeTile()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('student-dlg').hidden=true;$('class-dlg').hidden=true}});
     async function createClass(e){e.preventDefault();$('class-err').textContent='';const eid=Number($('class-eid').value)||null,code=$('new-code').value.trim(),name=$('new-name').value.trim()||code,program=$('new-program').value,group=$('new-group').value.trim()||null;if(!code){$('class-err').textContent='Nhập mã lớp.';return}if(classes.some(x=>x.class_code.toLowerCase()===code.toLowerCase()&&x.id!==eid)){$('class-err').textContent='Mã lớp này đã có.';return}
-      if(eid){const u=await c.from('classes').update({class_code:code,class_name:name,group_code:group}).eq('id',eid);if(u.error){$('class-err').textContent=LMS.friendlyError(u.error);return}try{await updateProgram(eid,program)}catch(er){$('class-err').textContent=LMS.friendlyError(er);return}$('class-dlg').hidden=true;await load();LMS.toast('Đã cập nhật lớp.');return}let r=await c.from('classes').insert({class_code:code,class_name:name,group_code:group,is_active:true}).select('id').single();if(r.error){$('class-err').textContent=LMS.friendlyError(r.error);return}const id=r.data.id;r=await c.from('class_settings').upsert({class_id:id,is_archived:false,page_url:null});if(r.error){$('class-err').textContent=LMS.friendlyError(r.error);return}if(program){const g=await c.from('app_settings').select('value').eq('key','class_programs').maybeSingle();if(g.error){$('class-err').textContent=LMS.friendlyError(g.error);return}const p=g.data&&g.data.value&&typeof g.data.value==='object'?g.data.value:{};p[id]=program;const w=await c.from('app_settings').upsert({key:'class_programs',value:p});if(w.error){$('class-err').textContent=LMS.friendlyError(w.error);return}}$('class-dlg').hidden=true;$('class-form').reset();await load();LMS.toast('Đã thêm lớp.')}
-    $('btn-new-class').addEventListener('click',()=>{$('class-form').reset();$('class-eid').value='';$('class-dlg-title').textContent='Thêm lớp';$('class-err').textContent='';$('class-dlg').hidden=false;$('new-code').focus()});
+      const num=(i,max)=>{const e=$(i),n=Math.floor(Number(e.value));return e.disabled||!(n>0)?0:Math.min(n,max)},x=classes.find(y=>y.id===eid)||{},st=$('new-state').value,fee=$('new-fee').value,btn=$('class-form').querySelector('[type=submit]');btn.disabled=true;
+      try{let id=eid;
+        if(id){const u=await c.from('classes').update({class_code:code,class_name:name,group_code:group}).eq('id',id);if(u.error)throw u.error}
+        else{const r=await c.from('classes').insert({class_code:code,class_name:name,group_code:group,is_active:st==='active'}).select('id').single();if(r.error)throw r.error;id=r.data.id;$('class-eid').value=id;classes.push({id,class_code:code,class_name:name,group_code:group,is_active:st==='active',is_archived:false,program:''})}
+        /* chỉ ghi mục có thay đổi */
+        if(!eid||st!==state(x))await saveState(id,st,x.page_url);
+        if((x.program||'')!==program)await saveMap('class_programs',id,program);
+        if((eid&&isSes(x)?'session':'monthly')!==fee)await saveFee(id,fee);
+        if(fee!=='session'){const m=num('new-month',31),w=num('new-week',7);if(m!==(monthTotals[id]||0))await saveMap('class_month_sessions',id,m);if(w!==(weekSess[id]||0))await saveMap('class_week_sessions',id,w)}
+        $('class-dlg').hidden=true;await load();LMS.toast(eid?'Đã cập nhật lớp.':'Đã thêm lớp.')
+      }catch(er){$('class-err').textContent=LMS.friendlyError(er)}finally{btn.disabled=false}}
+    $('btn-new-class').addEventListener('click',()=>openEditClass());
     $('class-cancel').addEventListener('click',()=>$('class-dlg').hidden=true);
     $('class-form').addEventListener('submit',createClass);
     $('class-dlg').addEventListener('click',e=>{if(e.target===$('class-dlg'))$('class-dlg').hidden=true});

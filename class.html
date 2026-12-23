@@ -47,6 +47,8 @@
   .ochip.on{background:#16a34a;border-color:#16a34a;color:#fff}
   .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink,#1B1D22);margin:12px 0 6px}
   .dlg .field{width:100%}
+  #week-mats[hidden]{display:none!important}
+  @media(max-width:640px){#btn-obj{flex:0 0 44px!important;width:44px!important;padding:0!important;justify-content:center;margin-left:auto}}
   .dlg .row2{display:grid;grid-template-columns:1fr 1fr}
   .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
   .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
@@ -76,7 +78,7 @@
 .hrow .h-st{display:block;text-align:center;padding:3px 8px;border-radius:9999px;font-size:.75rem;font-weight:600}
 @media(max-width:760px){.hrow{grid-template-columns:auto auto 1fr}.hrow .h-st{min-width:8rem}.hrow .h-note{grid-column:1/-1}}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=58">
+  <link rel="stylesheet" href="lms-polish.css?v=59">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
@@ -128,9 +130,32 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         </div>
       </div>
       <div class="flex flex-col gap-2" id="schedule-grid"></div>
+      <button type="button" id="btn-mats" class="pill pb mt-3" hidden>Thêm học liệu tuần này</button>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3 mb-4">
+        <div><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-sky-600"></i><span>Danh sách học sinh</span></h3></div>
+        <div class="teacher-feature hidden flex items-center gap-2" style="flex-direction:row">
+          <button type="button" id="btn-obj" class="tb-ic px-3 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Mục tiêu nội dung" aria-label="Mục tiêu nội dung"><i data-lucide="target" class="w-3.5 h-3.5"></i><span class="t-full">Mục tiêu nội dung</span><span class="t-short">Mục tiêu</span></button>
+          <button type="button" id="btn-arrange" class="tb-ic px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Xếp lớp: thêm học viên vào lớp hoặc chuyển sang lớp khác" aria-label="Xếp lớp"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i><span>Xếp lớp</span></button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-[11px] text-slate-400 font-bold border-b border-slate-100 uppercase tracking-wider">
+              <th class="py-2.5 px-3">Học sinh</th>
+              <th id="att-head" class="py-2.5 px-3 text-center">Điểm danh</th>
+              <th class="py-2.5 px-3 text-center">Trang cá nhân</th>
+            </tr>
+          </thead>
+          <tbody id="student-list-body" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="week-mats" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 mb-3"><i data-lucide="book-open" class="w-4 h-4 text-sky-600"></i><span>Học liệu và bài tập trong tuần</span></h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="p-3.5 rounded-xl panel-soft space-y-3">
@@ -159,33 +184,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3 mb-4">
-        <div><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-sky-600"></i><span>Danh sách học sinh</span></h3></div>
-        <div class="teacher-feature hidden flex items-center gap-2" style="flex-direction:row">
-          <button type="button" id="btn-obj" class="tb-ic px-3 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Mục tiêu nội dung" aria-label="Mục tiêu nội dung"><i data-lucide="target" class="w-3.5 h-3.5"></i><span class="t-full">Mục tiêu nội dung</span><span class="t-short">Mục tiêu</span></button>
-          <button type="button" id="btn-arrange" class="tb-ic px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg flex items-center gap-1" style="min-height:44px" title="Xếp lớp: thêm học viên vào lớp hoặc chuyển sang lớp khác" aria-label="Xếp lớp"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i><span>Xếp lớp</span></button>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="text-[11px] text-slate-400 font-bold border-b border-slate-100 uppercase tracking-wider">
-              <th class="py-2.5 px-3">Học sinh</th>
-              <th id="att-head" class="py-2.5 px-3 text-center">Điểm danh</th>
-              <th class="py-2.5 px-3 text-center">Trang cá nhân</th>
-            </tr>
-          </thead>
-          <tbody id="student-list-body" class="divide-y divide-slate-100 text-xs"></tbody>
-        </table>
-      </div>
-    </div>
-
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mt-5" id="session-history-section">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 mb-3">
         <div>
           <h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-sky-600"></i><span>Lịch sử buổi học</span></h3>
-          <p class="text-xs text-slate-500 mt-1">Xem lại các buổi học, trạng thái, bài học và bài tập của những tuần trước.</p>
+          <p class="text-xs text-slate-500 mt-1">Buổi học, học liệu của các tuần khác.</p>
         </div>
         <span id="history-week-count" class="text-[11px] text-slate-400"></span>
       </div>
@@ -615,6 +618,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('lesson-links-list').innerHTML = (!has(l.lessons) && has(sh.lessons)) ? '' : roList(l.lessons, 'Bài học'); $('hw-links-list').innerHTML = (!has(l.homeworks) && has(sh.homeworks)) ? '' : roList(l.homeworks, 'Bài tập');
       const shHtml = list => list.length ? '<p class="text-[11px] text-slate-400 pt-1 m-hide-note">Giao từ tab Bài học theo tuần (sửa ở trang Tổng quan)</p>' + list.map(x => `<a class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-sky-800 font-semibold" style="min-height:44px;overflow-wrap:anywhere" href="${isHttp(x.url) ? esc(x.url) : '#'}">${esc(x.title)}</a>`).join('') : '';
       $('lesson-shared').innerHTML = shHtml(sh.lessons); $('hw-shared').innerHTML = shHtml(sh.homeworks);
+      /* tuần không có học liệu thì ẩn cả khung */
+      $('week-mats').hidden = ![l.lessons, l.homeworks, sh.lessons, sh.homeworks, sh.slides].some(x => has(x)) && S.matsOpen !== weekKey(); $('btn-mats').hidden = !$('week-mats').hidden; $('btn-mats').style.setProperty('display', $('btn-mats').hidden ? 'none' : '', 'important');
       const sl = (sh.slides || []); $('slide-shared').innerHTML = sl.length ? sl.map(x => `<a class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-sky-800 font-semibold" style="min-height:44px;overflow-wrap:anywhere" href="${isHttp(x.url) ? esc(x.url) : '#'}"><span class="flex-1">${esc(x.title)}</span><i data-lucide="external-link" class="w-4 h-4"></i></a>`).join('') : '<p class="text-[11px] text-slate-400">Chưa có.</p>';
     }
     async function saveLinks(e) {
@@ -679,7 +684,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       for (let n = cur; n >= 1; n--) {
         const start = new Date(WEEK_ANCHOR); start.setDate(start.getDate() + (n - 1) * 7);
         const end = new Date(start); end.setDate(start.getDate() + 6);
-        if (start > now) continue;
+        if (start > now || n === cur + S.offset) continue; /* tuần đang xem đã có ở khung đầu trang */
         const key = ymd(start), own = S.links[key] || { lessons: [], homeworks: [] }, shr = (S.shared || {})[key] || { lessons: [], homeworks: [] };
         const ln = { lessons: [...(own.lessons || []), ...shr.lessons], homeworks: [...(own.homeworks || []), ...shr.homeworks], slides: [...(shr.slides || [])] };
         const list = byWeek[n] || [], res = [...(ln.lessons || []).map((x, i) => ({ x, k: 'Bài học', f: 'Bài học ' + (i + 1) })), ...(ln.homeworks || []).map((x, i) => ({ x, k: 'Bài tập', f: 'Bài tập ' + (i + 1) })), ...(ln.slides || []).map((x, i) => ({ x, k: 'Presentation', f: 'Presentation ' + (i + 1), lp: 1 }))].filter(r => r.x.url || r.x.title);
@@ -690,7 +695,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
           <span class="h-st ${STATUS_CLS[s.status]}" title="${STATUS_TXT[s.status]}"><span class="m-txt">${STATUS_TXT[s.status]}</span><i data-lucide="${STATUS_IC[s.status]}" class="m-ic w-4 h-4"></i></span><span class="h-mode text-xs font-semibold text-center rounded px-2 py-1 ${s.mode === 'online' ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600'}">${modeHtml(s.mode)}</span>
           <span class="h-note min-w-0 text-xs" style="overflow-wrap:anywhere">${s.lesson ? `<span class="text-slate-600">${esc(s.lesson)}</span>` : ''}${s.note ? ` <span class="text-slate-400">${esc(s.note)}</span>` : ''}</span><span class="h-acts"><button type="button" data-mat="${s.id}" class="h-mat" aria-label="Xem học liệu buổi học"><i data-lucide="library" class="w-4 h-4"></i></button>${attBtn(s, 'h-att')}</span></div>`).join('');
         const resHtml = res.length ? `<div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">${res.map(r => `<a class="${r.lp ? 'lp-row ' : ''}flex items-center gap-2 rounded-lg bg-sky-50/70 px-3 py-2 text-xs text-sky-800 hover:bg-sky-100" href="${isHttp(r.x.url) ? esc(r.x.url) : '#'}"><strong>${r.k}</strong><span style="overflow-wrap:anywhere">${esc(r.x.title || r.f)}</span></a>`).join('')}</div>` : '';
-        out.push(`<details class="rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden" ${n === cur ? 'open' : ''}>
+        out.push(`<details class="rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden">
           <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3"><span class="text-sm font-bold text-slate-800">Tuần ${pad(n)}</span><span class="text-xs text-slate-500">${shortDate(start)} – ${shortDate(end)}</span>${list.length ? `<span class="wk-done" title="Số buổi hoàn thành"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>${list.filter(x => x.status === 'done' || x.status === 'makeup').length}/${list.length}<span class="wk-t"> hoàn thành</span></span>` : ''}
           <button type="button" data-week="${Math.round((start - todayMon) / (7 * 864e5))}" class="ml-auto text-xs font-semibold text-sky-700 underline" style="min-height:36px" title="Mở tuần này" aria-label="Mở tuần này"><span class="wk-open-t">Mở tuần này</span><i data-lucide="corner-down-right" class="wk-open-i w-4 h-4"></i></button></summary>
           <div class="px-4 pb-4 space-y-2">${rows}${resHtml}</div></details>`);
@@ -717,6 +722,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('student-list-body').addEventListener('click', e => { const b = e.target.closest('[data-att]'); if (b) { const [a, c] = b.dataset.att.split('|'); openAtt(a, c); } });
       ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const mt = e.target.closest('button[data-mat]'); if (mt) { e.preventDefault(); return openMat(mt.dataset.mat); } const q = e.target.closest('button[data-atts]'); if (q) { e.preventDefault(); return openAtts(q.dataset.atts); } const b = e.target.closest('[data-week]'); if (!b) return; e.preventDefault(); S.offset = Number(b.dataset.week); renderAll(); $('week-indicator').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      $('btn-mats').addEventListener('click', () => { S.matsOpen = weekKey(); renderWeekLinks(); icons(); $('week-mats').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       $('add-lesson-link').addEventListener('click', () => openLinksDlg('lesson'));
       $('add-hw-link').addEventListener('click', () => openLinksDlg('hw'));
       $('dl-add').addEventListener('click', () => { const k = $('dl-kind').value, l = collect('dl-list'); l.push({ title: '', url: '' }); fillLinks('dl-list', l, k); icons(); });
