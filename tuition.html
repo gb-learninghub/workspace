@@ -34,7 +34,7 @@
 
   /* Sổ thu chi */
   .tuition-ledger-area{min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
-  .tuition-ledger{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;gap:12px!important;min-height:0;height:100%}
+  .tuition-ledger{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;min-height:0;height:100%}
   .tuition-ledger>div{min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .tuition-ledger>div>div:first-child{flex:none}
   .tuition-ledger-list{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
