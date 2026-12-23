@@ -174,15 +174,14 @@
   button.exp-group[aria-expanded=false] svg{transform:rotate(-90deg)}
   button.exp-group:focus-visible{outline:0}button.exp-group:focus-visible::after{outline:2px solid var(--t-accent);outline-offset:2px}
   /* tag: dải màu hết bề ngang ở danh sách, pill ở hộp nhập; mỗi tag một màu (không dùng đỏ, cam vì để dành cho nhắc hạn) */
-  [data-tag="bank"],#tag-bank{--tag-bg:#E1ECFB;--tag-ink:#1D4F91}
-  [data-tag="day"],#tag-day{--tag-bg:#DFF3E6;--tag-ink:#1F6B3B}
-  [data-tag="other"],#tag-other{--tag-bg:#E8EAEE;--tag-ink:#475569}
-  [data-tag="lend"],#tag-loan{--tag-bg:#EDE5FA;--tag-ink:#5B3A99}
-  [data-tag="Vay"],[data-tag="friend"]{--tag-bg:#DAF1F2;--tag-ink:#155E66}
-  [data-tag="Nhận lại"]{--tag-bg:#FBE4F0;--tag-ink:#97266D}
-  [data-tag="card"],#tag-card{--tag-bg:#FDE9DC;--tag-ink:#8A3F12}
-  [data-tag="soon"]{--tag-bg:#DFE2FA;--tag-ink:#363C94}
-  [data-tag="fee"]{--tag-bg:#FAEFCB;--tag-ink:#6F4E00}
+  [data-tag="bank"],#tag-bank{--tag-bg:#D9E7FC;--tag-ink:#1B4B91}
+  [data-tag="day"],#tag-day{--tag-bg:#D8F0DC;--tag-ink:#1F6636}
+  [data-tag="other"],#tag-other{--tag-bg:#E6E8EC;--tag-ink:#475569}
+  [data-tag="lend"],[data-tag="Nhận lại"],#tag-loan{--tag-bg:#FCE0CB;--tag-ink:#8A3B0C}
+  [data-tag="Vay"],[data-tag="friend"]{--tag-bg:#E7DEFB;--tag-ink:#55329B}
+  [data-tag="card"],#tag-card{--tag-bg:#FBDCE3;--tag-ink:#9B1C3F}
+  [data-tag="soon"]{--tag-bg:#F9E8B4;--tag-ink:#6A4700}
+  [data-tag="fee"]{--tag-bg:#CDEFEF;--tag-ink:#0F5A61}
   .grp-h[data-tag="next"]{--tag-bg:#F1F3F6;--tag-ink:#475569}
   .grp-h{background:var(--tag-bg);color:var(--tag-ink)}
   button.exp-group svg{flex:none}
@@ -493,7 +492,7 @@ function flowRow(x,label,color){return `<div class="pay-row border-b pb-2">${nam
 /* Tag của khoản thu, chi: bank (trả ngân hàng, chỉ bên chi), day, other. Lưu ở x.tag; khoản cố định lưu ở recurring/recIn, khoản đã ghi (rid) theo khoản cố định trừ khi có tag riêng. Chưa có tag là other. */
 const TAGS={card:'Trả sau',bank:'Ngân hàng',day:'Hằng ngày',other:'Khác'};
 /* Tên tag có sẵn đổi được, lưu ở ledger.tagNames. Tag tự thêm: ledger.tags [{id,name,color}], dùng chung thu và chi. Xóa tag thì khoản của nó về Khác. */
-const TAG_COLORS=[['#E4E5FC','#3F3D9E'],['#EBF2CC','#4F5B14'],['#F1E6DB','#6B4423'],['#F6E1FA','#7E1A87'],['#D6EFFB','#075985'],['#D9E6E0','#2B5648']];
+const TAG_COLORS=[['#E9F1BF','#4C5A10'],['#F8DAF3','#86207A'],['#EADCCF','#633F22'],['#CDEBFA','#075A80'],['#DDDFFB','#373A9C'],['#CFE3DF','#23514A']];
 function myTags(){return state.ledger.tags||[]}
 function tagLabel(t){const x=myTags().find(z=>z.id===t);return x?x.name:TAGS[t]&&((state.ledger.tagNames||{})[t]||TAGS[t])}
 function tagStyle(t){const x=myTags().find(z=>z.id===t),c=x&&TAG_COLORS[x.color%TAG_COLORS.length];return c?` style="--tag-bg:${c[0]};--tag-ink:${c[1]}"`:''}
