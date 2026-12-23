@@ -49,3 +49,18 @@ html:root:root:root:root body .t-pills{display:flex!important}
 html:root:root:root:root body .sv-seg>button{flex:none!important}}
 @media(max-width:640px){html:root:root:root:root body .t-ic-head .t-ic-progs{align-self:flex-start;width:max-content;max-width:100%}
 html:root:root:root:root body .t-daybar .btn-soft{height:var(--pb)!important;min-height:0!important;padding:0 14px!important;font-size:13px!important;font-weight:600!important}}
+
+/* Bo tròn cho đều (23/12/2026): thanh chương trình ở Học liệu, nút biểu tượng ở Bài nộp, Sổ từ vựng, nút trong thẻ lớp trên điện thoại */
+html:root:root:root:root body #kho-tabs>button{border-radius:999px!important;font-size:13px!important;font-weight:600!important}
+html:root:root:root:root body :is(.t-ic,.vnb-ib){border-radius:999px!important}
+@media(max-width:640px){
+html:root:root:root:root body #kho-tabs{gap:2px!important;padding:3px!important;border-radius:999px!important;background:#E9E7E1!important;align-items:center;scrollbar-width:none}
+html:root:root:root:root body #kho-tabs::-webkit-scrollbar{display:none}
+html:root:root:root:root body #kho-tabs>button{height:var(--pb)!important;min-height:0!important;margin:0!important;padding:0 14px!important;border:0!important}
+html:root:root:root:root body #kho-tabs>button:not([aria-selected=true]){color:#596579!important}
+/* tên Unit, Đề một hàng, số phần nằm dưới */
+html:root:root:root:root body .kho-toggle{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:1px 8px!important}
+html:root:root:root:root body .kho-toggle>svg{grid-row:1/3}
+html:root:root:root:root body .kho-toggle>:is(.kho-gname,.kho-count){grid-column:2;white-space:nowrap}
+html:root:root:root:root body :is(.class-roster-trigger,.m-open){border-radius:999px!important}
+}
