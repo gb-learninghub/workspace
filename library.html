@@ -4,9 +4,9 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Học liệu | gblearning</title>
   <link rel="icon" type="image/png" href="favicon.png">
-  <script src="https://unpkg.com/lucide@0.462.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
-  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=57">
+  <script src="lms-icons.js?v=1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=58">
   <style>
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
     .dlg .card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}
@@ -30,10 +30,10 @@
     .kho-toggle svg{transition:transform .15s;flex:none}.kho-group.is-open .kho-toggle svg{transform:rotate(90deg)}
     .kho-gname{font-size:16px;font-weight:700}.kho-count{font-size:13px;color:#778392}
     .kho-items{list-style:none;margin:0;padding:0 12px 10px 38px;display:grid;gap:4px}
-    .kho-items li{display:grid;grid-template-columns:200px minmax(0,1fr) 36px 36px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F3F2EF}
+    .kho-items li{display:grid;grid-template-columns:200px minmax(0,1fr) 44px 44px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F3F2EF}
     .kho-part{font-size:14px;font-weight:700;color:#1B1D22}.kho-name{font-size:14px;color:#1B1D22;min-width:0;overflow-wrap:anywhere}.kho-name small{display:block;font-size:12px;color:#778392}
-    .kho-items .icon-btn{width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
-    .kho-items li.is-empty .kho-name{color:#94a3b8}.kho-mode{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid #E6E4DF;border-radius:9999px;font-size:12px;font-weight:600;color:#1B1D22;text-decoration:none;vertical-align:1px}.kho-mode:hover{border-color:#1B1D22}.kho-link{color:#1B1D22;text-decoration:none}.kho-link:hover{color:#2563eb;text-decoration:underline}.kho-add{all:unset;cursor:pointer;color:#94a3b8;font-size:14px}.kho-add:hover{color:#2563eb;text-decoration:underline}.kho-add:focus-visible,.kho-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}.kho-items li.is-empty .kho-part{color:#64748b;font-weight:600}
+    .kho-items .icon-btn{justify-self:center;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+    .kho-items li.is-empty .kho-name{color:#94a3b8}.kho-mode{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid #E6E4DF;border-radius:9999px;font-size:12px;font-weight:600;color:#1B1D22;text-decoration:none;vertical-align:1px}.kho-mode:hover{border-color:#1B1D22}.kho-link{border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:#1B1D22;text-decoration:none}.kho-link:hover{color:#2563eb;text-decoration:underline}.kho-add{all:unset;cursor:pointer;color:#94a3b8;font-size:14px}.kho-add:hover{color:#2563eb;text-decoration:underline}.kho-add:focus-visible,.kho-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}.kho-items li.is-empty .kho-part{color:#64748b;font-weight:600}
     /* tên, Mock, Practice: ba cột cố định để nút thẳng hàng giữa các kĩ năng */
     .kho-pair{display:grid;grid-template-columns:minmax(0,140px) 64px 80px;gap:8px;align-items:center}.kho-pair .kho-mode{margin-left:0;justify-self:start}
     .kho-group.is-blank .kho-gname{color:#64748b}.kho-assign[disabled]{opacity:.4;cursor:default}
@@ -54,7 +54,7 @@
     .sn-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 8px}.sn-head:first-child{margin-top:8px}.sn-head b,.sn-head span{display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;border-radius:9999px;font-size:12px;line-height:1.3}.sn-head b{background:#1B1D22;color:#fff;font-weight:700}.sn-head span{background:#F3F2EF;color:#475569;font-weight:600}
     #as-stu .lb{font-size:13px;font-weight:700}#as-stu-list .lb{font-size:12px}
     .as-grid .as-pick,.as-cell .as-pick{min-height:28px;padding:3px 6px;font-size:12px;line-height:1.3}.as-grid .as-pick:has(input:checked),.as-cell .as-pick:has(input:checked){font-weight:600}
-    @media(max-width:640px){.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}.kho-part{grid-column:1/-1}}
+    @media(max-width:640px){.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}html body .kho-items .icon-btn.is-tx{min-width:36px!important;padding:0!important}.kho-part{grid-column:1/-1}}
   </style>
   <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
@@ -124,6 +124,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=39"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=40"></script>
 </body>
 </html>

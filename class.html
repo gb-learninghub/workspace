@@ -10,13 +10,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="https://unpkg.com/lucide@0.462.0"></script>
+  <script src="lms-icons.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
   <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
 
 
@@ -76,8 +76,8 @@
 .hrow .h-st{display:block;text-align:center;padding:3px 8px;border-radius:9999px;font-size:.75rem;font-weight:600}
 @media(max-width:760px){.hrow{grid-template-columns:auto auto 1fr}.hrow .h-st{min-width:8rem}.hrow .h-note{grid-column:1/-1}}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=57">
-  <script src="lms-mode.js?v=1"></script>
+  <link rel="stylesheet" href="lms-polish.css?v=58">
+  <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
@@ -102,7 +102,7 @@
         </div>
         <button id="btn-next-week" class="p-2 hover:bg-white rounded-lg text-slate-600 transition" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
       </div>
-      <button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
+      <button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
     </div>
   </header>
   <div style="display:none!important"><button type="button" id="edit-meet"></button><button type="button" id="edit-class"></button></div>
@@ -562,7 +562,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
           <span class="srow-status text-[11px] ${STATUS_CLS[s.status]} px-2 py-1.5 rounded font-semibold text-center">${STATUS_TXT[s.status]}</span>
           <span class="srow-note text-xs text-slate-600" style="overflow-wrap:anywhere">${s.lesson ? esc(s.lesson) : ''}</span>
           <button type="button" data-mat="${s.id}" class="srow-mat" aria-label="Xem học liệu buổi học"><i data-lucide="library" class="w-4 h-4"></i></button>
-          ${attBtn(s, 'srow-att')}<button type="button" data-sid="${s.id}" class="srow-edit flex items-center justify-center border border-slate-200 rounded-lg bg-white text-sky-700" style="width:40px;height:40px" aria-label="Sửa buổi học"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          ${attBtn(s, 'srow-att')}<button type="button" data-sid="${s.id}" class="srow-edit text-sm font-semibold flex items-center justify-center border border-slate-200 rounded-lg bg-white text-sky-700" style="width:40px;height:40px" aria-label="Sửa buổi học">Sửa</button>
         </div>`).join('');
       }).join('');
     }

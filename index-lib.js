@@ -147,13 +147,13 @@ window.GBL_LIB = function (ctx) {
                 return `<div class="mat-item"><div class="min-w-0 flex-1"><div style="font-weight:700;color:var(--t-primary);overflow-wrap:anywhere">${esc(m.title)}</div>
                   <div class="text-xs text-slate-500 mt-1">${kindText(m)} · Đề${due ? ' · Hạn ' + pad(due.getDate()) + '/' + pad(due.getMonth() + 1) : ''} · ${targetsText(m)}</div></div>
                   ${m.page ? `<button type="button" class="icon-btn" data-prev-asg="${esc(m.code)}" aria-label="Xem thử bài làm"><i data-lucide="eye" class="w-4 h-4"></i></button>` : ''}
-                  <button type="button" class="icon-btn" data-rename-asg="${esc(m.code)}" aria-label="Sửa tên"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button type="button" class="icon-btn is-tx" data-rename-asg="${esc(m.code)}" aria-label="Sửa tên">Sửa</button>
                   <button type="button" class="icon-btn" data-edit-asg="${esc(m.code)}" aria-label="Giao lại bài"><i data-lucide="send" class="w-4 h-4"></i></button></div>`;
               }
               return `<div class="mat-item"><div class="min-w-0 flex-1">
                 <a class="mat-title" href="${isHttp(m.url) ? esc(m.url) : '#'}">${esc(m.title)}</a>
                 <div class="text-xs text-slate-500 mt-1">${kindText(m)} · ${targetsText(m)}</div></div>
-                <button type="button" class="icon-btn" data-edit-mat="${m.id}" aria-label="Sửa mục"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" class="icon-btn is-tx" data-edit-mat="${m.id}" aria-label="Sửa mục">Sửa</button>
                 <button type="button" class="icon-btn" data-del-mat="${m.id}" aria-label="Xóa mục" style="color:#be123c"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
       }
       const matDates = m => Array.isArray(m.session_dates) ? m.session_dates : [];
@@ -182,8 +182,8 @@ window.GBL_LIB = function (ctx) {
             return `<div class="mt-line"><b>${esc(codeOf(id))}</b><span>${esc(info)}</span></div>`;
           }).join('');
           const acts = m.asg
-            ? `${m.page ? `<button type="button" class="icon-btn" data-prev-asg="${esc(m.code)}" aria-label="Xem thử bài làm"><i data-lucide="eye" class="w-4 h-4"></i></button>` : ''}<button type="button" class="icon-btn" data-rename-asg="${esc(m.code)}" aria-label="Sửa bài" title="Sửa bài và giao lớp"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
-            : `${isHttp(m.url) ? `<a class="icon-btn" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="Mở link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}<button type="button" class="icon-btn" data-edit-mat="${m.id}" aria-label="Sửa mục"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" class="icon-btn" data-del-mat="${m.id}" aria-label="Xóa mục" style="color:#be123c"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+            ? `${m.page ? `<button type="button" class="icon-btn" data-prev-asg="${esc(m.code)}" aria-label="Xem thử bài làm"><i data-lucide="eye" class="w-4 h-4"></i></button>` : ''}<button type="button" class="icon-btn is-tx" data-rename-asg="${esc(m.code)}" aria-label="Sửa bài" title="Sửa bài và giao lớp">Sửa</button>`
+            : `${isHttp(m.url) ? `<a class="icon-btn" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="Mở link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}<button type="button" class="icon-btn is-tx" data-edit-mat="${m.id}" aria-label="Sửa mục">Sửa</button><button type="button" class="icon-btn" data-del-mat="${m.id}" aria-label="Xóa mục" style="color:#be123c"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
           const ckey = k + '|m|' + (m.asg ? m.code : m.id);
           (st.mtMap = st.mtMap || {})[ckey] = { title: m.title, lines, acts, hw };
           return `<div class="mt-class mt-item"><button type="button" class="mt-row" data-mt-key="${ckey}"><span class="mt-name">${esc(m.title)}</span><span class="tag bg-slate-100 text-slate-600 mt-count"><i data-lucide="users" class="mt-ic"></i>${ids.length} lớp</span></button></div>`;
@@ -272,7 +272,7 @@ window.GBL_LIB = function (ctx) {
         return `<div class="mat-item"><div class="min-w-0 flex-1">
           <a class="mat-title" href="${isHttp(m.url) ? esc(m.url) : '#'}">${esc(m.title)}</a>
           <div class="text-xs text-slate-500 mt-1">${targetsText(m)}</div></div>
-          <button type="button" class="icon-btn" data-edit-mat="${m.id}" aria-label="Sửa mục"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          <button type="button" class="icon-btn is-tx" data-edit-mat="${m.id}" aria-label="Sửa mục">Sửa</button>
                 <button type="button" class="icon-btn" data-del-mat="${m.id}" aria-label="Xóa mục" style="color:#be123c"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
       }
       function renderMats() {

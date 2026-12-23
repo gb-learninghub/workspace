@@ -190,7 +190,7 @@
   /* Bản đầy đủ của một từ trong pop up. o: word, pos, ipa, topic, au (thuộc tính nút nghe), edit (thuộc tính nút sửa, đặt cạnh nút nghe), mean (html), def, ex, forms (html từ formsHtml), note, meta (html), extra (html), actions (html) */
   function fullHtml(o) {
     var s = posShort(o.pos);
-    return '<div class="vm-head"><span class="vm-w">' + esc(vword(o.word, o.pos)) + '</span><span class="vm-tools">' + (o.edit ? '<button type="button" class="ve-au" ' + o.edit + '><i data-lucide="pencil"></i></button>' : '') +
+    return '<div class="vm-head"><span class="vm-w">' + esc(vword(o.word, o.pos)) + '</span><span class="vm-tools">' + (o.edit ? '<button type="button" class="ve-au" ' + o.edit + '>Sửa</button>' : '') +
       '<button type="button" class="ve-au" ' + o.au + ' aria-label="Phát âm"><i data-lucide="volume-2"></i></button></span></div>' +
       '<div class="vm-line">' + (s ? '<span class="ve-pos">(' + esc(s) + ')</span>' : '') + (o.ipa ? '<span class="ve-ipa">' + esc(o.ipa) + '</span>' : '') + (norm(o.topic) ? topicPill(o.topic) : '') + '</div>' +
       '<div class="vm-mean">' + o.mean + '</div>' +
