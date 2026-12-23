@@ -41,8 +41,20 @@
   .tuition-ledger-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:10px}
   .tuition-ledger-head>div{min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
   .tuition-ledger-head h2{margin:0}
-  /* tiêu đề khung nằm trong pill xám, khác nút (nút đen hoặc viền) */
-  .tuition-ledger-head h2{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;background:#EEF0F3;color:#1B1D22;font-size:14px;line-height:1;white-space:nowrap}
+  /* tiêu đề khung: dải nền xám hết bề ngang, tách khỏi danh sách bên dưới. Khung thu, chi phải giữ lề trái phải (lms.js canh mép khung theo lề này), dải và danh sách tràn ra bằng margin âm */
+  .tuition-ledger-head h2{color:#1B1D22;font-size:15px;line-height:20px;white-space:nowrap}
+  body.tuition-page .tuition-ledger-area{--lp:20px}
+  body.tuition-page .tuition-ledger-area .tuition-ledger>div{padding:0 var(--lp)!important;overflow:hidden}
+  body.tuition-page .tuition-ledger-area .tuition-ledger>div>*{margin-left:calc(-1*var(--lp));margin-right:calc(-1*var(--lp))}
+  body.tuition-page .tuition-ledger-area .loan-card{padding:0!important;overflow:hidden}
+  body.tuition-page .tuition-ledger-area .loan-card{gap:0}
+  body.tuition-page .tuition-ledger-area .loan-card>div{padding:0}
+  body.tuition-page .tuition-ledger-area .tuition-ledger-head{box-sizing:border-box;min-height:60px;margin-top:0;margin-bottom:0;padding:8px var(--lp);background:#F1F3F5;border-bottom:1px solid #E4E6EA}
+  body.tuition-page .tuition-ledger-area .tuition-ledger-list{padding:14px var(--lp)}
+  .tuition-ledger-head .tuition-add-btn{background:#fff!important}
+  @media(min-width:641px) and (max-width:1279px){.loan-card>div+div{border-left:1px solid #E4E6EA}}
+  @media(min-width:1280px){body.tuition-page .loan-card{--lp:14px}}
+  @media(max-width:640px){body.tuition-page .tuition-ledger-area{--lp:14px}body.tuition-page .tuition-ledger-area .tuition-ledger-head{min-height:52px}.loan-card>div+div{border-top:1px solid #E4E6EA}}
   .tuition-add-btn{min-height:34px!important;padding:0 11px!important;gap:6px!important;font-size:.75rem!important}
   .tuition-add-btn svg{width:16px;height:16px}
 
@@ -124,15 +136,15 @@
     .tuition-ledger-area{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
     .tuition-ledger{grid-column:span 4}
     .loan-card{padding:20px 14px!important}
-    .loan-card .tuition-ledger-head{align-items:flex-start;gap:4px}
+    .loan-card .tuition-ledger-head{gap:4px}
     .loan-card .tuition-ledger-head span{white-space:normal}
     .tuition-ledger .pay-row{grid-template-columns:124px minmax(0,1fr) auto;column-gap:8px}
     .tuition-ledger .pay-acts,.loan-card .pay-acts{gap:4px}
     .tuition-ledger .pay-late .pay-acts{flex-direction:column}
     .loan-card{display:flex;flex-direction:column;gap:16px;max-height:none}
     .loan-card>div{flex:0 1 auto}
-    .loan-card>div+div{padding-top:16px;border-top:1px solid #E4E6EA}
-    .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:6px}
+    .loan-card>div+div{border-top:1px solid #E4E6EA}
+    .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:2px}
     .loan-card .tuition-add-btn{width:34px;min-width:34px;padding:0!important}
     .loan-card .tuition-add-btn span{display:none}
     .loan-card .pay-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:8px}
@@ -183,7 +195,6 @@
     .tuition-debt-panel>div:first-child{gap:8px;margin-bottom:8px!important}
     .tuition-debt-panel>div:first-child p{display:none}
     .tuition-add-btn{min-height:30px!important;padding:0 7px!important;font-size:.75rem!important;gap:3px!important}
-    .tuition-ledger-head h2{font-size:13px;height:30px;padding:0 12px}
     .tuition-ledger-head>div>span{font-size:.75rem}
   }
 
@@ -193,14 +204,12 @@
     .tuition-main>section:first-child .stat-tile{padding:9px!important}.stat-tile.is-on{border-color:#1B1D22!important;box-shadow:inset 0 0 0 1px #1B1D22!important}
     .tuition-main>section:first-child .stat-n{font-size:1.125rem!important}
     .tuition-main>section:first-child .stat-l{font-size:.75rem!important}
-    .tuition-ledger h2{font-size:.8125rem}
     .tuition-ledger-list{font-size:.75rem}
     .tuition-debt-panel h2{font-size:.875rem}
     .tuition-ledger{gap:7px!important}
     .tuition-ledger>div{padding:9px!important}
     .tuition-add-btn span{display:none}
     .tuition-add-btn{width:32px;min-width:32px;padding:0!important}
-    .tuition-ledger-head{margin-bottom:12px}
     }
 
   /* Màn thấp (từ 641px): bỏ khóa cứng, cả trang cuộn được */
