@@ -196,6 +196,7 @@ mark.evd{background:#ffd9a0;color:inherit;border-radius:3px;padding:0 1px}
 .ica.ok,.ica.bad,.ica.blank{background:none}.ica.ok{color:#1f6b3f;font-weight:700}.ica.bad{color:#a32626;font-weight:700}.ica.blank{color:#888}
 .icvs{padding:0;border-radius:0;background:none!important;font-weight:700;overflow-wrap:anywhere}.icvs.ok{color:#1f6b3f}.icvs.bad{color:#a32626}.icvs.blank{color:#888;font-weight:400}
 #qs .gap:not(.big){background:none;border-radius:0;border-bottom:1.5px solid #999;padding:2px 4px;margin:0 4px;min-width:60px;max-width:100%}
+@media(max-width:700px){#qs .gap:not(.big){max-width:55vw}#qs td .gap:not(.big){max-width:100%}}
 #qs .gap:not(.big):focus{background:none;border-bottom-color:#111}
 #qs .gap.icok,#qs .gap.icbad{border-bottom-color:transparent;font-weight:700}#qs .gap.icok{color:#1f6b3f}#qs .gap.icbad{color:#a32626}
 .icc:not(.on){color:#9aa0aa}
@@ -311,7 +312,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
-<script src="../../save-submit.js?v=1"></script>
+<script src="../../save-submit.js?v=1"></script><script src="../../gap-fit.js?v=1"></script>
 <style id="phonechips">/* điện thoại: dãy chữ A–H (từ 6 ô trở lên) nằm gọn một hàng */
 @media (max-width:700px){#qs .chips:has(>.chip:nth-child(6)){flex-wrap:nowrap;gap:5px}#qs .chips:has(>.chip:nth-child(6))>.chip{flex:1 1 0;min-width:0;height:36px;padding:0;font-size:14px}}
 .icnb:hover:after{content:attr(data-names);position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font-weight:600;font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}
@@ -485,9 +486,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
         var re = /\{(\d+)\}/g, last = 0, match;
         while ((match = re.exec(note.text))) {
           if (match.index > last) content.appendChild(document.createTextNode(note.text.slice(last, match.index)));
-          var n = +match[1], item = QMAP[n].it;
+          let n = +match[1], item = QMAP[n].it;
           var cell = h("span", { cls: "qcell" }, numTile(n));
-          var inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
+          let inp = h("input", { cls: "gap", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Answer " + n });
           inp.value = state.ans[n] || "";
           if (!TEACH && locked(n)) inp.disabled = true;
           inp.addEventListener("input", function () { state.ans[n] = inp.value; updateTiles(); });
@@ -1544,7 +1545,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       if (!icK(n)) { IC.err = "The answer key is not loaded yet."; renderNotes(); return; }
       IC.chk[chkKey(n)] = true; icRelease(n); icRefresh(true);
     }); }
-    if (!qs._icin) { qs._icin = 1; qs.addEventListener("input", function (e) { var g = e.target; if (g && g.classList && g.classList.contains("gap")) { g.style.width = Math.max(6, g.value.length + 2) + "ch"; if (g.classList.contains("icok") || g.classList.contains("icbad")) icDecorate(); } }); }
+    if (!qs._icin) { qs._icin = 1; qs.addEventListener("input", function (e) { var g = e.target; if (g && g.classList && g.classList.contains("gap")) { if (g.classList.contains("icok") || g.classList.contains("icbad")) icDecorate(); } }); }
     icBusy = false;
   }
   function icVerdict(el) {
