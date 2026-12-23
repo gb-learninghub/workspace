@@ -177,12 +177,12 @@
           closeRes();
           const m = document.createElement('div'); m.id = 'res-modal';
           m.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(22,24,29,.5);display:flex;align-items:center;justify-content:center;padding:16px';
-          m.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;border:1px solid #E6E4DF;border-radius:10px;width:min(640px,100%);max-height:85dvh;overflow:auto;padding:18px 20px;color:#1B1D22">${html}</div>`;
+          m.innerHTML = `<div class="res-box" role="dialog" aria-modal="true" style="background:#fff;border:1px solid #E6E4DF;border-radius:10px;width:min(560px,100%);max-height:85dvh;overflow:auto;color:#1B1D22">${html}</div>`;
           m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-res-close]')) closeRes(); });
           document.body.appendChild(m);
           if (window.lucide) window.lucide.createIcons();
         };
-        const head = (t, sub) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:8px;background:#F3F2EF;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px"><i data-lucide="clipboard-check" class="w-4 h-4"></i>${esc(t)}</span><span style="flex:1"></span><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#6b7280;margin-bottom:10px">${sub}</div>` : ''}`;
+        const head = (t, sub) => `<div class="res-head"><b>${esc(t)}</b><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#6b7280;margin-bottom:10px">${sub}</div>` : ''}`;
         const ans = v => Array.isArray(v) ? v.join(' / ') : (v == null ? '' : String(v));
         document.addEventListener('click', async ev => {
           const b = ev.target.closest('[data-res]'); if (!b) return;

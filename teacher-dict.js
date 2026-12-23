@@ -255,11 +255,11 @@
   function editor(b, form) {
     var isNew = !b; b = b || {};
     var dl = '<datalist id="td-tp">' + topicCounts().list.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
-    var F = field('word', 'Từ (tự viết thường)', b.word, 'Ví dụ: thrive') + '<label class="td-ck"><input type="checkbox" data-in="proper"' + (b.word && b.word !== b.word.toLowerCase() ? ' checked' : '') + '> Là tên riêng (giữ chữ hoa)</label><div class="td-hint" data-hint></div>' + posPicker(b.pos) + field('ipa', 'Phiên âm', b.ipa, '/θraɪv/') +
-      field('meaning', 'Nghĩa đề xuất', suggested(b) || draft(b), 'Nghĩa tiếng Việt') + field('def', 'Định nghĩa tiếng Anh', b.definition_en, '') +
-      field('ex', 'Ví dụ', b.example, '') + field('note', 'Cấu trúc / ghi chú', b.note, 'Ví dụ: be expected to do sth') + area('forms', 'Word form (mỗi dòng một dạng)', b.word_forms, 'thriving (adj) - thịnh vượng&#10;thrivingly (adv) - một cách thịnh vượng') + field('topic', 'Chủ đề', b.topic, 'Ví dụ: Environment', 'td-tp');
-    var A = '<div class="td-err" data-err></div><div class="td-acts">' + (isNew ? '<button type="button" class="td-btn" data-td="add-cancel">Huỷ</button><button type="button" class="td-btn pri" data-td="create">Thêm vào từ điển</button>'
-        : '<button type="button" class="td-btn" data-td="close">Huỷ</button><button type="button" class="td-btn pri" data-td="save" data-id="' + b.id + '">Lưu</button>') + '</div>';
+    var F = field('word', 'Từ', b.word, 'Ví dụ: thrive') + '<label class="td-ck"><input type="checkbox" data-in="proper"' + (b.word && b.word !== b.word.toLowerCase() ? ' checked' : '') + '> Là tên riêng (giữ chữ hoa)</label><div class="td-hint" data-hint></div>' + posPicker(b.pos) + field('ipa', 'Phiên âm', b.ipa, '/θraɪv/') +
+      field('meaning', 'Nghĩa đề xuất', suggested(b) || draft(b), 'Nghĩa tiếng Việt') + field('def', 'Định nghĩa', b.definition_en, '') +
+      field('ex', 'Ví dụ', b.example, '') + field('note', 'Ghi chú', b.note, 'Ví dụ: be expected to do sth') + area('forms', 'Word form', b.word_forms, 'thriving (adj) - thịnh vượng&#10;thrivingly (adv) - một cách thịnh vượng') + field('topic', 'Chủ đề', b.topic, 'Ví dụ: Environment', 'td-tp');
+    var A = '<div class="td-err" data-err></div><div class="td-acts">' + (isNew ? '<button type="button" class="td-btn" data-td="add-cancel">Hủy</button><button type="button" class="td-btn pri" data-td="create">Thêm vào từ điển</button>'
+        : '<button type="button" class="td-btn" data-td="close">Hủy</button><button type="button" class="td-btn pri" data-td="save" data-id="' + b.id + '">Lưu</button>') + '</div>';
     var own = isNew ? '' : ownHtml(b), tag = '<div class="td-ed' + (form ? ' td-ed-form' : '') + '" data-ed="' + (isNew ? 'new' : b.id) + '">' + dl;
     return form ? tag + '<div class="vm-sc"><div class="td-ed-f">' + F + '</div>' + own + '</div><div class="vm-ft">' + A + '</div></div>' : tag + F + A + own + '</div>';
   }

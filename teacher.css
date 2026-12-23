@@ -308,3 +308,11 @@ html[data-mode="dark"] body.student-dashboard-view .t-gnav button.active{border-
 html body.student-dashboard-view .student-shell.student-shell :is(.student-main,.student-rail,.student-workspace) :is(.card,.m-profile):not(.card .card):not(.g-hero){border-color:transparent!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important}
 @media(min-width:1024px){html body.student-dashboard-view .student-shell .student-rail{background:#F3F2EF;border-left:0}}
 @media(min-width:1024px){html body.student-dashboard-view .student-shell.student-shell .t-rail.t-rail .card:has(.week-calendar){background:#fff!important}}
+
+/* Thanh ngày, thanh Bài nộp nền trắng: màu đen chỉ dành cho buổi học, đầu cửa sổ, nút chính và menu (Bảo chốt 23/12/2026) */
+body.student-dashboard-view .student-main .card.t-daybar{background:#fff!important;border-color:transparent!important}
+body.student-dashboard-view .t-daybar h2,body.student-dashboard-view .t-daybar h2 svg{color:#1B1D22!important}
+body.student-dashboard-view .student-main .card.t-daybar h2 svg{background:#F3F2EF}
+body.student-dashboard-view .t-daybar .tag{background:#F3F2EF!important;color:#454B57!important}
+body.student-dashboard-view .t-daybar .t-ic{color:#1B1D22;background:#F3F2EF}
+html[data-mode="dark"] body.student-dashboard-view .t-daybar{filter:none!important}
