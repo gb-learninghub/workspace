@@ -169,23 +169,26 @@
     .loan-card .loan-hist{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
   }
 
-  .exp-group{display:flex;align-items:center;width:fit-content;height:24px;margin:0;padding:0 10px;border-radius:9999px;background:#F4F5F7;font-size:12px;line-height:1;font-weight:700;color:#4b5563}
-  button.exp-group{height:28px;gap:4px;border:0;font-family:inherit;cursor:pointer}
+  .exp-group{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-weight:700}
+  button.exp-group{min-width:0;gap:6px;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+  /* cả dải đều bấm được, trừ con mắt ở tổng tiền */
+  button.exp-group::after{content:"";position:absolute;inset:0;border-radius:8px}
   button.exp-group svg{width:14px;height:14px;transition:transform .15s}
   button.exp-group[aria-expanded=false] svg{transform:rotate(-90deg)}
-  button.exp-group:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
-  /* pill tag: cùng cỡ, mỗi tag một màu (không dùng đỏ, cam vì để dành cho nhắc hạn) */
-  [data-grp$=":bank"],#tag-bank{--tag-bg:#E1ECFB;--tag-ink:#1D4F91}
-  [data-grp$=":day"],#tag-day{--tag-bg:#DFF3E6;--tag-ink:#1F6B3B}
-  [data-grp$=":other"],#tag-other{--tag-bg:#E8EAEE;--tag-ink:#475569}
-  [data-grp="out:lend"],#tag-loan{--tag-bg:#EDE5FA;--tag-ink:#5B3A99}
-  [data-grp="in:Vay"]{--tag-bg:#DAF1F2;--tag-ink:#155E66}
-  [data-grp="in:Nhận lại"]{--tag-bg:#FBE4F0;--tag-ink:#97266D}
-  [data-grp="in:fee"]{--tag-bg:#FAEFCB;--tag-ink:#6F4E00}
-  button.exp-group{width:112px;justify-content:flex-start;text-align:left;background:var(--tag-bg);color:var(--tag-ink)}
-  button.exp-group svg{flex:none;margin-left:auto}
+  button.exp-group:focus-visible{outline:0}button.exp-group:focus-visible::after{outline:2px solid var(--t-accent);outline-offset:2px}
+  /* tag: dải màu hết bề ngang ở danh sách, pill ở hộp nhập; mỗi tag một màu (không dùng đỏ, cam vì để dành cho nhắc hạn) */
+  [data-tag="bank"],#tag-bank{--tag-bg:#E1ECFB;--tag-ink:#1D4F91}
+  [data-tag="day"],#tag-day{--tag-bg:#DFF3E6;--tag-ink:#1F6B3B}
+  [data-tag="other"],#tag-other{--tag-bg:#E8EAEE;--tag-ink:#475569}
+  [data-tag="lend"],#tag-loan{--tag-bg:#EDE5FA;--tag-ink:#5B3A99}
+  [data-tag="Vay"]{--tag-bg:#DAF1F2;--tag-ink:#155E66}
+  [data-tag="Nhận lại"]{--tag-bg:#FBE4F0;--tag-ink:#97266D}
+  [data-tag="fee"]{--tag-bg:#FAEFCB;--tag-ink:#6F4E00}
+  .grp-h{background:var(--tag-bg);color:var(--tag-ink)}
+  button.exp-group svg{flex:none}
   button.exp-group>span,#tag-wrap .rec-check>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
-  #tag-wrap .rec-check{width:112px;box-sizing:border-box;justify-content:flex-start;text-align:left;border-color:var(--tag-bg)!important;background:var(--tag-bg)!important;color:var(--tag-ink)!important}
+  #tag-wrap .rec-pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  #tag-wrap .rec-check{width:100%;box-sizing:border-box;justify-content:flex-start;text-align:left;border-color:var(--tag-bg)!important;background:var(--tag-bg)!important;color:var(--tag-ink)!important}
   #tag-wrap .rec-check:has(input:checked){border-color:var(--tag-ink)!important;background:var(--tag-ink)!important;color:#fff!important}
   #tag-wrap button.rec-check{font-family:inherit}
   #tag-wrap #tag-add{border:1px dashed #94a3b8!important;background:#fff!important;color:#475569!important;font-family:inherit}
@@ -197,10 +200,11 @@
   #tag-edit #tag-del{color:#b42318}
   #tag-ren{margin-top:6px;padding:4px 0;border:0;background:none;color:#475569;font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
   #tag-err{margin:4px 0 0;font-size:13px;color:#b42318}#tag-err:empty{display:none}
-  .grp-h{display:flex;align-items:center;gap:8px;min-height:28px}
+  .grp-h{position:relative;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border-radius:8px}
   .grp-h:not(:first-child){margin-top:14px!important}
-  .grp-h small{font-size:12px;color:#64748b;white-space:nowrap}
-  .grp-sum{margin-left:auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:#1B1D22}
+  .grp-h small{flex:none;font-size:12px;white-space:nowrap}
+  .grp-h .due-soon{color:#92400e}
+  .grp-sum{position:relative;z-index:1;margin-left:auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .grp-rows[hidden]{display:none!important}
   #tag-label{display:block;margin:12px 0 6px;color:#3d4a5c;font-size:.8125rem;font-weight:650}
   .exp-pay{min-height:32px;min-width:84px;padding:0 14px;border:1px solid #1B1D22;border-radius:9999px;background:#1B1D22;color:#fff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
@@ -426,7 +430,7 @@ function tagRaw(x){if(x.tag)return x.tag;const r=x.rid&&[...(state.ledger.recurr
 function sumOf(l){return l.reduce((a,x)=>a+Number(x.amount||0),0)}
 function shutGroups(){try{return JSON.parse(localStorage.gb_fin_shut||'[]')}catch(e){return []}}
 /* Một nhóm trong danh sách: bấm tên để thu gọn, nhớ trên từng máy; tổng chỉ tính khoản đã thu, đã chi */
-function group(key,label,rows,sum,late){if(!rows.length)return'';const shut=shutGroups().includes(key);return `<div class="grp-h"><button type="button" class="exp-group" data-grp="${key}"${tagStyle(key.split(':')[1])} title="${esc(label)}" aria-expanded="${!shut}"><span>${esc(label)}</span><i data-lucide="chevron-down"></i></button><small>${rows.length} khoản${late?`<span class="${key.startsWith('in')?'due-soon':'loan-late'}"> · ${late} trễ</span>`:''}</small>${sum?`<b class="mh grp-sum">${vnd(sum)}</b>`:''}</div><div class="grp-rows space-y-2"${shut?' hidden':''}>${rows.join('')}</div>`}
+function group(key,label,rows,sum,late){if(!rows.length)return'';const shut=shutGroups().includes(key);return `<div class="grp-h" data-tag="${key.split(':')[1]}"${tagStyle(key.split(':')[1])}><button type="button" class="exp-group" data-grp="${key}" title="${esc(label)}" aria-expanded="${!shut}"><i data-lucide="chevron-down"></i><span>${esc(label)}</span></button><small>${rows.length} khoản${late?`<span class="${key.startsWith('in')?'due-soon':'loan-late'}"> · ${late} trễ</span>`:''}</small>${sum?`<b class="mh grp-sum">${vnd(sum)}</b>`:''}</div><div class="grp-rows space-y-2"${shut?' hidden':''}>${rows.join('')}</div>`}
 /* Trong mỗi tag: chưa xong ở trên theo ngày tới hạn, rồi khoản đã ghi mới nhất, cuối là khoản bỏ qua */
 function tagGroups(side,tags,fixed,fixRow,other,otherRow){return tags.map(t=>{const f=fixed.filter(x=>tagOf(x.paid||x.r)===t),wait=f.filter(x=>!x.paid&&!x.skipped),paid=f.filter(x=>x.paid).map(x=>({date:x.paid.date,amount:x.amount,html:fixRow(x)})),done=paid.concat(other.filter(x=>tagOf(x)===t).map(x=>({date:x.date,amount:x.amount,html:otherRow(x)}))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return group(side+':'+t,tagLabel(t),wait.map(fixRow).concat(done.map(x=>x.html),f.filter(x=>x.skipped).map(fixRow)),sumOf(done),wait.filter(x=>(z=>z&&z.late)(GBDue.status(GBDue.dayIn(x.late||state.month,x.r.day)))).length)}).join('')}
 function toggleGroup(e){const b=e.target.closest('[data-grp]');if(!b)return;const k=b.dataset.grp,open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));b.closest('.grp-h').nextElementSibling.hidden=open;try{localStorage.gb_fin_shut=JSON.stringify(shutGroups().filter(z=>z!==k).concat(open?k:[]))}catch(x){}}
