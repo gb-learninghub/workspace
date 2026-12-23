@@ -225,9 +225,14 @@
   :is(#pay-list,#loan-pick){appearance:none;-webkit-appearance:none;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px!important;cursor:pointer}
   #bank-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 10px}
   #bank-info{margin:8px 0 0;min-height:36px;font-size:13px;line-height:18px;color:#475569;text-align:left}
-  /* Dự kiến thu, chi 30 ngày tới: nằm dưới Khoản thu, Khoản chi, thẳng hai cột đó */
+  /* Dự kiến thu, chi 7 ngày tới: nằm trên Khoản thu, Khoản chi, thẳng hai cột đó */
+  .tuition-ledger-area{grid-template-rows:auto minmax(0,1fr) auto}
   .fc-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;min-height:0;overflow:hidden}
+  /* padding trái bằng --lp để lms.js canh lề khung giống hai khung dưới */
+  body.tuition-page .tuition-ledger-area .fc-card{padding:0 var(--lp)!important}
   .fc-card>div{min-width:0;display:flex;flex-direction:column}
+  .fc-card>div:first-child{margin-left:calc(-1*var(--lp))}
+  .fc-card>div:last-child{margin-right:calc(-1*var(--lp))}
   body.tuition-page .tuition-ledger-area .fc-card .tuition-ledger-head{min-height:46px;padding:4px var(--lp)}
   .fc-card>div:first-child .tuition-ledger-head{margin-right:-12px}
   .fc-card .tuition-ledger-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
@@ -247,8 +252,8 @@
   #fc-toggle svg{width:18px;height:18px;transition:transform .15s}
   .fc-card.is-shut #fc-toggle svg{transform:rotate(180deg)}
   .fc-card.is-shut .fc-list{display:none}
-  @media(min-width:1280px){.tuition-ledger-area{grid-template-rows:minmax(0,1fr) auto!important}.tuition-ledger-area .loan-card{grid-column:5;grid-row:1/span 2}.fc-card{grid-column:1/span 4;grid-row:2}}
-  @media(max-width:640px){.fc-card{grid-template-columns:minmax(0,1fr)}.fc-card>div:first-child .tuition-ledger-head{margin-right:0}body.tuition-page .tuition-ledger-area .fc-list{max-height:none}#fc-toggle{width:44px;height:44px}}
+  @media(min-width:1280px){.tuition-ledger-area{grid-template-rows:auto minmax(0,1fr)!important}.tuition-ledger-area .loan-card{grid-column:5;grid-row:1/span 2}.fc-card{grid-column:1/span 4;grid-row:1}.tuition-ledger-area .tuition-ledger{grid-row:2}}
+  @media(max-width:640px){.fc-card{grid-template-columns:minmax(0,1fr)}.fc-card>div:first-child,.fc-card>div:last-child{margin:0 calc(-1*var(--lp))}.fc-card>div:first-child .tuition-ledger-head{margin-right:0}body.tuition-page .tuition-ledger-area .fc-list{max-height:none}#fc-toggle{width:44px;height:44px}}
   #pay-info{margin:6px 0 0;min-height:18px;font-size:12px;line-height:18px;color:#475569;text-align:left}
   .pay-row .pay-amt.on-card{color:#475569!important}
   #expenses .pay-row:not(:has(.pay-acts)) .pay-what{grid-column:2/-1}
@@ -379,6 +384,16 @@ var ft=h.querySelector('.fin-tabs'),fp=ft.parentNode,fn=ft.nextSibling;function 
 <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 tuition-main"><section class="grid grid-cols-2 lg:grid-cols-6 gap-3"><div class="stat-tile only-fee"><div class="stat-n mh" id="due-total">–</div><div class="stat-l">Học phí</div></div><div class="stat-tile only-fee"><div class="stat-n mh" id="arrears-total">–</div><div class="stat-l">Nợ cũ</div></div><div class="stat-tile only-fee"><div class="stat-n mh" id="paid-total">–</div><div class="stat-l">Đã thu</div></div><div class="stat-tile only-ledger"><div class="stat-n mh" id="income-total">–</div><div class="stat-l">Đã thu</div><div class="stat-sub" id="income-sub"></div></div><div class="stat-tile only-fee"><div class="stat-n mh" id="debt-total">–</div><div class="stat-l">Chưa đóng</div></div><div class="stat-tile only-ledger"><div class="stat-n mh" id="owed-total">–</div><div class="stat-l">Chưa thu</div><div class="stat-sub" id="owed-sub"></div></div><div class="stat-tile only-ledger"><div class="stat-n mh" id="expense-total">–</div><div class="stat-l">Đã chi</div><div class="stat-sub" id="expense-sub"></div></div><div class="stat-tile only-ledger"><div class="stat-n mh" id="pending-total">–</div><div class="stat-l">Chưa chi</div><div class="stat-sub" id="pending-sub"></div></div><div class="stat-tile only-ledger"><div class="stat-n mh" id="net-total">–</div><div class="stat-l">Còn lại sau chi</div><div class="stat-sub" id="net-sub"></div></div><div class="stat-tile only-fee"><div class="stat-n" id="waived-total">–</div><div class="stat-l">Không thu</div></div></section>
 <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 tuition-debt-panel only-fee"><div class="tuition-head-bar flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3"><div><h2 class="font-bold"><span class="t-full">Học phí</span><span class="t-short">Học phí</span></h2></div><div class="flex gap-2"><button id="close-month-btn" type="button" class="btn-soft">Chốt tháng</button><button id="class-fee-btn" type="button" class="btn-soft">Cách thu</button><select id="sort" class="field m-fold" aria-label="Sắp xếp"><option value="class">Theo lớp</option><option value="name">Tên A–Z</option><option value="name-desc">Tên Z–A</option><option value="fee">Học phí cao nhất</option><option value="paid">Đã thu nhiều nhất</option><option value="debt">Chưa đóng nhiều nhất</option></select><input id="q" type="search" class="field m-fold" placeholder="Tìm học viên, mã, lớp" aria-label="Tìm học viên, mã, lớp"></div></div><div class="overflow-x-auto tuition-debt-scroll"><div class="min-w-[1180px]"><div class="tuition-row tuition-head"><div class="tuition-student-line"><span>Học viên</span><span>Lớp</span></div><div class="money" id="th-fee">Học phí</div><div class="money" id="th-paid">Đã thu</div><div class="money" id="th-old">Nợ cũ / Số buổi</div><div class="tuition-complete-head">Hoàn thành</div><div class="tuition-paid-date">Ngày đóng</div></div><div id="rows" class="tuition-debt-list"></div></div></div></section>
 <section class="tuition-ledger-area only-ledger">
+  <div class="bg-white rounded-2xl border border-slate-200 fc-card" role="region" aria-label="Dự kiến thu, chi 7 ngày tới">
+    <div>
+      <div class="tuition-ledger-head"><div><h2 class="font-bold">Dự kiến thu</h2><span class="text-xs text-slate-500">7 ngày tới <b id="fc-in-total" class="mh">–</b></span></div></div>
+      <div id="fc-in" class="tuition-ledger-list fc-list"></div>
+    </div>
+    <div>
+      <div class="tuition-ledger-head"><div><h2 class="font-bold">Dự kiến chi</h2><span class="text-xs text-slate-500">7 ngày tới <b id="fc-out-total" class="mh">–</b></span></div><button type="button" id="fc-toggle" class="icon-btn" aria-expanded="true" aria-label="Thu gọn, mở phần dự kiến"><i data-lucide="chevron-down"></i></button></div>
+      <div id="fc-out" class="tuition-ledger-list fc-list"></div>
+    </div>
+  </div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 tuition-ledger">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="tuition-ledger-head"><div><h2 class="font-bold">Các khoản thu</h2><span id="payment-count" class="text-xs text-slate-500"></span></div><button id="add-payment" type="button" class="btn-soft tuition-add-btn" aria-label="Thêm khoản thu"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm khoản thu</span></button></div>
@@ -397,16 +412,6 @@ var ft=h.querySelector('.fin-tabs'),fp=ft.parentNode,fn=ft.nextSibling;function 
     <div>
       <div class="tuition-ledger-head"><div><h2 class="font-bold">Cho mượn</h2><span class="text-xs text-slate-500">Còn phải thu <b id="lend-total" class="mh">–</b></span></div><button id="add-lend" type="button" class="btn-soft tuition-add-btn" aria-label="Thêm khoản cho mượn"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm khoản cho mượn</span></button></div>
       <div id="lend-list" class="space-y-2 tuition-ledger-list loan-list"></div>
-    </div>
-  </div>
-  <div class="bg-white rounded-2xl border border-slate-200 fc-card" role="region" aria-label="Dự kiến thu, chi 30 ngày tới">
-    <div>
-      <div class="tuition-ledger-head"><div><h2 class="font-bold">Dự kiến thu</h2><span class="text-xs text-slate-500">30 ngày tới <b id="fc-in-total" class="mh">–</b></span></div></div>
-      <div id="fc-in" class="tuition-ledger-list fc-list"></div>
-    </div>
-    <div>
-      <div class="tuition-ledger-head"><div><h2 class="font-bold">Dự kiến chi</h2><span class="text-xs text-slate-500">30 ngày tới <b id="fc-out-total" class="mh">–</b></span></div><button type="button" id="fc-toggle" class="icon-btn" aria-expanded="true" aria-label="Thu gọn, mở phần dự kiến"><i data-lucide="chevron-down"></i></button></div>
-      <div id="fc-out" class="tuition-ledger-list fc-list"></div>
     </div>
   </div>
 </section>
@@ -554,9 +559,9 @@ async function deleteCardPay(e){const u=e.target.closest('[data-uncard]');if(!u|
 function closeCard(){const h=$('dlg-card')._lmsModal;if(h)h.close();else $('dlg-card').hidden=true}
 async function submitCard(e){e.preventDefault();const raw=$('card-amount').value.replace(/\D/g,''),n=Number(raw),add=state.cardMode==='add',pay=state.cardMode==='pay',date=$('card-date').value,id=state.cardId;if(pay&&n&&!date){$('card-err').textContent='Chọn ngày.';$('card-date').focus();return}if(add||pay?!n:raw===''){$('card-err').textContent=add||pay?'Nhập số tiền lớn hơn 0.':'Nhập số đang nợ, hết nợ thì nhập 0.';$('card-amount').focus();return}
 const btn=$('card-form').querySelector('[type=submit]');btn.disabled=true;try{await commit(l=>{const r=l.recurring.find(z=>z.id===id);if(pay){l.expenses.push({id:crypto.randomUUID(),rid:id,date,month:state.cardMon||date.slice(0,7),amount:n,note:r.name});return}const d=(add?cardDebt(r,l)||0:0)+n;r.debt=d;r.debtPaid=cardPaid(r,l);r.debtUsed=cardUsed(r,l)});closeCard();LMS.toast(pay?'Đã ghi trả tiền'+(date.slice(0,7)===state.month?'.':' vào '+mlab(date.slice(0,7)).toLowerCase()+'.'):'Đã cập nhật số nợ.')}catch(err){$('card-err').textContent=LMS.friendlyError(err)}btn.disabled=false}
-/* Dự kiến 30 ngày tới, tính từ hôm nay, không theo tháng đang xem. Khoản đã trễ không tính ở đây (đã nhắc ở danh sách trên).
+/* Dự kiến 7 ngày tới, tính từ hôm nay, không theo tháng đang xem. Khoản đã trễ không tính ở đây (đã nhắc ở danh sách trên).
    Chưa biết số tiền thì lấy lần gần nhất, thẻ thì lấy số đang nợ, ghi "khoảng". Khoản tự trừ vào thẻ thì bỏ, vì tiền ra lúc trả thẻ. */
-function forecast(){const now=localDate(),e=new Date();e.setDate(e.getDate()+30);const end=e.getFullYear()+'-'+pad(e.getMonth()+1)+'-'+pad(e.getDate()),f={in:[],out:[]},seen=new Set(),ok=d=>d>=now&&d<=end,months=monthsBetween(now.slice(0,7),end.slice(0,7)),
+function forecast(){const now=localDate(),e=new Date();e.setDate(e.getDate()+7);const end=e.getFullYear()+'-'+pad(e.getMonth()+1)+'-'+pad(e.getDate()),f={in:[],out:[]},seen=new Set(),ok=d=>d>=now&&d<=end,months=monthsBetween(now.slice(0,7),end.slice(0,7)),
 last=(k,r)=>{const l=(state.ledger[k]||[]).filter(x=>x.rid===r.id).sort((a,b)=>a.date.localeCompare(b.date)).pop();return l?Number(l.amount):0},
 /* học phí theo buổi của tháng sau chưa có buổi nào: lấy tạm số buổi tháng trước, chưa có thì tháng này */
 feeDue=(s,m)=>{const r=billingRule(s,m);if(m===months[0]||r.mode!=='session'||m<billingStart(s)||isWaived(s,m))return currentDue(s,m);const n=sessCount(monBack(months[0],1),s.class_id)||sessCount(months[0],s.class_id);return Math.max(0,Number(r.rate||DEF_RATE)*n-paid(s,m))};
