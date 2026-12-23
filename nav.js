@@ -14,7 +14,7 @@
     ['teacher.html', 'Trang giáo viên', 'presentation', 'teacher', ''],
     ['parent-list.html', 'Phụ huynh', 'users-round', 'parent-list', ''],
     ['library.html', 'Học liệu', 'library', 'library', 'nav-lib'],
-    ['tuition.html', 'Học phí', 'wallet', 'tuition', 'nav-tuition']
+    ['tuition.html', 'Tài chính', 'wallet', 'tuition', 'nav-tuition']
   ];
   /* Mục Giáo viên hiện nhãn ngắn, nhưng aria-label vẫn là "Trang giáo viên" như cũ */
   var SHORT = { 'Trang giáo viên': 'Giáo viên' };
