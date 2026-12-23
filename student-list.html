@@ -10,12 +10,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="https://unpkg.com/lucide@0.462.0"></script>
+  <script src="lms-icons.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
   <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
   <style>
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
@@ -63,7 +63,7 @@
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"],.tuition-mode-btn[aria-pressed="true"]:hover{background:#23262D!important;border-color:#23262D!important;color:#fff!important}
     </style>
-  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=57">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=58">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative student-list-page">
@@ -73,7 +73,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 page-title-header">
     <div class="w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-3 flex items-center justify-between">
       <h1 class="page-header-title">Học viên</h1>
-      <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
+      <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
     </div>
   </header>
 
@@ -347,7 +347,7 @@
         $('total-count').textContent = all.length;
         $('assigned-count').textContent = all.filter(s => s.class_id).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
-        if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html?s=' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { icon: 'pencil', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
+        if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html?s=' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { text: 'Sửa', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
           LMSTile.bind({ 'total-count': () => ({ title: 'Tổng học viên', rows: rowsOf(s => !isDemo(s)), opt: { unit: 'học viên' } }), 'assigned-count': () => ({ title: 'Đã xếp lớp', rows: rowsOf(s => s.class_id && !isDemo(s)), opt: { unit: 'học viên' } }), 'unassigned-count': () => ({ title: 'Chưa xếp lớp', rows: rowsOf(s => !s.class_id), opt: { unit: 'học viên' } }) }); }
         const list = visible();
         if (!list.length) {
@@ -359,7 +359,7 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" title="${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
+              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
               <div class="cv-row"><div class="code-chip"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>${visitLine(s)}</div>
@@ -372,7 +372,7 @@
               ${hasParent(s.id) ? '' : `<button type="button" class="icon-btn mk-desk" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Tạo trang phụ huynh"><i data-lucide="user-plus" class="w-4 h-4"></i></button>`}
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
               ${SCORE.KINDS[SCORE.programOf(cls && cls.class_code)] ? `<button type="button" class="icon-btn" data-act="target" data-id="${s.id}" aria-label="Mục tiêu điểm ${esc(s.student_name)}"><i data-lucide="target" class="w-4 h-4"></i></button>` : ''}
-              <button type="button" class="icon-btn" data-act="edit" data-id="${s.id}" aria-label="Sửa ${esc(s.student_name)}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <a class="icon-btn" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}" title="Mở trang học sinh"><i data-lucide="external-link" class="w-4 h-4"></i></a>
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${s.id}" aria-label="Xóa ${esc(s.student_name)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
           </tr>`;
@@ -407,10 +407,10 @@
           setTimeout(() => phSuggest(s, list), 0);
         } else if (p) {
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
-             ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}${ib('rename', 'pencil', 'Đổi tên gọi')}${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
+             ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}<button type="button" class="icon-btn is-tx" data-ph="rename" data-id="${sid}" aria-label="Đổi tên gọi" title="Đổi tên gọi">Sửa</button>${ib('merge', 'users-round', 'Dùng chung với anh chị em')}</div>`;
         } else {
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="text-slate-500" style="flex:1;min-width:0">Chưa có</span>
-             ${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
+             ${ib('merge', 'users-round', 'Dùng chung với anh chị em')}</div>`;
         }
         $('ph-box').innerHTML = h;
         $('ph-row').classList.remove('hidden'); icons();
@@ -741,6 +741,7 @@
         $('tuition-mode-options').addEventListener('click', e => { const b = e.target.closest('[data-tuition-mode]'); if (!b) return; $('student-tuition-mode').value = b.dataset.tuitionMode; updateTuitionFields(); });
         $('rows').addEventListener('click', e => {
           const b = e.target.closest('[data-act]'); if (!b) return;
+          if (b.tagName === 'A') { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); }
           const act = b.dataset.act, id = b.dataset.id;
           if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b); else if (act === 'status') toggleStatus(id);
         });
@@ -769,7 +770,7 @@
     })();
   </script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
-(function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
+(function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>
 </body>
 </html>

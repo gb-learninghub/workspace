@@ -335,7 +335,7 @@
       const materialsToolbar = `<div class="week-materials-toolbar"><div class="materials-week-nav" role="group" aria-label="Chọn tuần học liệu"><button type="button" class="icon-btn" data-material-week-step="1" aria-label="Tuần trước" ${materialWeekIndex < 0 || materialWeekIndex >= materialWeeks.length - 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="w-4 h-4"></i></button><div class="materials-week-current"><div class="materials-week-label">${weekOption(S.materialWeek)}</div></div><button type="button" class="icon-btn" data-material-week-step="-1" aria-label="Tuần sau" ${materialWeekIndex <= 0 ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button></div><button type="button" class="materials-week-now" data-material-week-current>Tuần hiện tại</button></div>`;
       /* IELTS / TOEIC / AC12: ghi chú cố định dưới tiêu đề khung tuần + các hàng cố định theo kỹ năng hoặc loại đề (nhận từ trường skill, đường dẫn hoặc tên bài) */
       const WK_ROWS = {
-        ielts: [['Reading', 'book-open', /reading/], ['Listening', 'headphones', /listening/], ['Writing', 'pencil', /writing/]],
+        ielts: [['Reading', 'book-open', /reading/], ['Listening', 'headphones', /listening/], ['Writing', 'pencil-line', /writing/]],
         toeic: [['Listening', 'headphones', /listening/], ['Reading', 'book-open', /reading/]],
         ac12: [['TN THPT', 'graduation-cap', /-tn-|tn thpt/], ['ĐGNL V-ACT', 'clipboard-check', /dgnl|đgnl|v-act/], ['Ôn thi Học kì', 'notebook-pen', /-(ck|gk|hk)\d|học k[ìỳ]|hoc ki|cuối k[ìỳ]|giữa k[ìỳ]|ôn thi/]],
         gs: [['Ôn thi Học kì', 'notebook-pen', /-(ck|gk|hk)\d|học k[ìỳ]|hoc ki|cuối k[ìỳ]|giữa k[ìỳ]|ôn thi/]]
@@ -395,7 +395,7 @@
       const hwWeekHtml = weekOnlyPreview('homework', 'Bài tập', 'pencil-line', 'g-asg');
 
       /* Tiến độ học tập: Type 1 (điểm) cho IELTS / TOEIC / AC12, Type 2 (nội dung) cho Global Success / Giao tiếp */
-      const SC = LMS.score, SK_ICON = { listening: 'headphones', reading: 'book-open', writing: 'pencil', speaking: 'mic' };
+      const SC = LMS.score, SK_ICON = { listening: 'headphones', reading: 'book-open', writing: 'pencil-line', speaking: 'mic' };
       const goalBox = (label, icon, big, sub, pct, tail, outsideLabel = false, gk = '') => {
         const ga = gk ? ` data-goal="${gk}" role="button" tabindex="0" title="Xem mục tiêu cụ thể"` : '';
         const value = `<div class="gv"><b>${big}</b>${pct != null ? `<span class="pct">${pct}%</span>` : ''}</div><div class="gs">${sub}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}${tail || ''}`;

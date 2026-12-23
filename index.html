@@ -9,12 +9,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="https://unpkg.com/lucide@0.462.0"></script>
+  <script src="lms-icons.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
   <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=7"></script>
   <script>document.documentElement.dataset.lmsView=location.hash==='#schedule'?'schedule':location.hash==='#lib'?'lib':'overview';</script>
   <style>
@@ -123,8 +123,8 @@
       #grid[data-day="0"] .d0,#grid[data-day="1"] .d1,#grid[data-day="2"] .d2,#grid[data-day="3"] .d3,#grid[data-day="4"] .d4,#grid[data-day="5"] .d5,#grid[data-day="6"] .d6{display:table-cell}
     }
   </style>
-  <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="overview-redesign.css?v=13">
-  <link rel="stylesheet" href="lms-polish.css?v=57">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=13">
+  <link rel="stylesheet" href="lms-polish.css?v=58">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
@@ -147,7 +147,7 @@
         <button id="btn-next" type="button" class="icon-btn" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
         <button id="btn-thisweek" type="button" class="week-thisweek">Tuần này</button>
       </div>
-      <div class="header-tools flex items-center gap-2"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
+      <div class="header-tools flex items-center gap-2"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
     </div>
   </header>
 <script>
@@ -156,7 +156,7 @@ var mq=matchMedia('(max-width:640px)'),items=[];
 function pick(){var wn=h.querySelector('.week-navigation');if(wn)return[wn];return['prev','month','next','thismonth'].map(function(i){return document.getElementById(i)}).filter(Boolean)}
 var c=document.createElement('div');c.id='m-center';
 function home(e){var h=e.__h;if(!h)return;if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(e,h.n);else h.p.appendChild(e)}
-function place(){var els=pick();var tb=document.querySelector('.schedule-toolbar');var dn=document.getElementById('day-nav'),dt=document.getElementById('day-today'),so=document.getElementById('sort');var a=tb&&tb.querySelector(':scope>div:first-child'),z=tb&&tb.querySelector(':scope>div:last-child');var sw=document.getElementById('m-sort');if(!sw){sw=document.createElement('span');sw.id='m-sort';sw.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16"/></svg>'}var side=[a,so?sw:null,dt,z].filter(Boolean);[dn,so].concat([a,dt,z]).forEach(function(e){if(e&&!e.__h)e.__h={p:e.parentNode,n:e.nextSibling}});
+function place(){var els=pick();var tb=document.querySelector('.schedule-toolbar');var dn=document.getElementById('day-nav'),dt=document.getElementById('day-today'),so=document.getElementById('sort');var a=tb&&tb.querySelector(':scope>div:first-child'),z=tb&&tb.querySelector(':scope>div:last-child');var sw=document.getElementById('m-sort');if(!sw){sw=document.createElement('span');sw.id='m-sort';sw.innerHTML=GBIcon('arrow-up-down',22)}var side=[a,so?sw:null,dt,z].filter(Boolean);[dn,so].concat([a,dt,z]).forEach(function(e){if(e&&!e.__h)e.__h={p:e.parentNode,n:e.nextSibling}});
 if(mq.matches){if(so&&so.parentNode!==sw)sw.appendChild(so);if(!c.parentNode)bar.appendChild(c);if(!items.length)els.forEach(function(e){items.push({e:e,p:e.parentNode,n:e.nextSibling});c.appendChild(e)});if(dn&&dn.parentNode!==c)c.appendChild(dn);side.forEach(function(e){if(e.parentNode!==bar)bar.appendChild(e)});bar.hidden=!items.length}else{if(so&&so.parentNode===sw)home(so);if(sw.parentNode)sw.remove();side.slice().reverse().forEach(function(e){if(e.parentNode===bar)home(e)});if(dn&&dn.parentNode===c)home(dn);while(items.length){var x=items.pop();x.p.insertBefore(x.e,x.n)}bar.hidden=true}}
 
 var pop=document.createElement('div');pop.id='m-pop';pop.hidden=true;pop.innerHTML='<div class="m-pop-card"><b>Tìm lớp</b><div class="m-pop-body"></div><button type="button" class="m-pop-ok">Xong</button></div>';document.body.appendChild(pop);
@@ -315,6 +315,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
  <div id="dlg-roster" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title">
     <form class="card" novalidate onsubmit="return false">
       <h2 id="dr-title">Học viên</h2>
+      <style>.dr-name{display:block;width:100%;min-height:40px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:#1B1D22;text-align:left;cursor:pointer}.dr-name:hover{text-decoration:underline}</style>
       <ol id="dr-list" class="text-sm" style="padding-left:24px;list-style:decimal;display:flex;flex-direction:column;gap:6px"></ol>
       <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </form>
@@ -526,11 +527,11 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     </form>
   </div>
 
-  <script src="index-lib.js?v=26"></script>
+  <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=3"></script>
-  <script src="index.js?v=53"></script>
+  <script src="index.js?v=54"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
-(function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
+(function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>
 </body>
 </html>
