@@ -123,6 +123,8 @@
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     /* một hàng là một bài: bấm tên thì sửa (chọn Mock, Practice ngay trong cửa sổ), bấm nhãn thì xem trước, chưa có thì nhãn thành nút thêm */
+    /* tên phần kèm số đề: Reading 09 */
+    const partNo = (g, r) => { const m = /^Đề (\d+)$/.exec(g.label); return m && r.modes && !/\d$/.test(r.part) ? r.part + ' ' + m[1] : r.part; };
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice;
       const slot = (t, o) => [g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p];
       const chip = (z, t, o) => !z ? `<button type="button" class="kho-mode is-add" data-slot="${esc(JSON.stringify(slot(t, o)))}" title="Thêm ${t} cho ${esc(r.part)}">+ ${t}</button>`
@@ -132,12 +134,12 @@
         const edit = t => `<button type="button" class="kho-link" data-pair="${pair}" title="Sửa ${esc(nm)}">${esc(t)}</button>`;
         /* tên bài chỉ là tên phần kèm số đề (Reading 09, ĐGNL 13) thì không ghi lại lần hai */
         const key = t => t.replace(/ĐGNL/g, 'V-ACT').replace(/\s*\d+$/, '').trim().toLowerCase();
-        return `<li class="is-pair"><span class="kho-part">${edit(r.part)}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span></li>`; }).join(''); };
+        return `<li class="is-pair"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span></li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
     const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button></span>
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}<span></span></li>`).join('')
-      : `<li class="is-empty"><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
+      : `<li class="is-empty"><span class="kho-part">${esc(partNo(g, r))}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
     $('kho-list').innerHTML = gs.map(g => {
       const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length;
