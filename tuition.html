@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tài chính | gblearning</title><script src="https://unpkg.com/lucide@0.462.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=7"><script src="lms.js?v=8"></script><script src="lms-tiles.js?v=14"></script><script src="money-due.js?v=3"></script>
-<script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=56">
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tài chính | gblearning</title><script src="https://unpkg.com/lucide@0.462.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8"><script src="lms.js?v=8"></script><script src="lms-tiles.js?v=15"></script><script src="money-due.js?v=3"></script>
+<script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=57">
 <style>
   /* Dòng học phí: cột, khoảng cách, ô tích trạng thái */
   .tuition-row{display:grid;grid-template-columns:minmax(260px,1.5fr) repeat(3,minmax(130px,1fr)) minmax(160px,1.05fr) minmax(132px,.8fr);align-items:center;gap:10px;padding:8px 12px;min-height:56px;border-bottom:1px solid var(--t-border)}
@@ -10,7 +10,7 @@
   .status-check{appearance:none;width:24px;height:24px;flex:none;border:1.5px solid #b8c4d9;border-radius:7px;background:#fff;cursor:pointer;position:relative}
   .status-check:checked,.status-check[data-st=done]{background:var(--t-primary);border-color:var(--t-primary)}
   .status-check:checked::after,.status-check[data-st=done]::after{content:"";position:absolute;left:7px;top:3px;width:7px;height:12px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .status-check[data-st=skip]{background:#F4F5F7;border-color:#94a3b8;color:#64748b;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .status-check[data-st=skip]{background:#F3F2EF;border-color:#94a3b8;color:#64748b;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
   .status-check:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
   .tuition-paid-date{grid-column:6;min-width:132px;text-align:left;white-space:nowrap;padding-left:10px}
   .tuition-complete-head{text-align:right;padding-right:0}
@@ -48,7 +48,7 @@
   body.tuition-page .tuition-ledger-area .tuition-ledger>div>*{margin-left:calc(-1*var(--lp));margin-right:calc(-1*var(--lp))}
   /* Vay và Cho mượn là hai khung riêng, .loan-card chỉ xếp chỗ */
   body.tuition-page .tuition-ledger-area .loan-card>div{padding:0!important;overflow:hidden}
-  body.tuition-page .tuition-ledger-area .tuition-ledger-head{box-sizing:border-box;min-height:60px;margin-top:0;margin-bottom:0;padding:8px var(--lp);background:#F1F3F5;border-bottom:1px solid #E4E6EA}
+  body.tuition-page .tuition-ledger-area .tuition-ledger-head{box-sizing:border-box;min-height:60px;margin-top:0;margin-bottom:0;padding:8px var(--lp);background:#F3F2EF;border-bottom:1px solid #E6E4DF}
   body.tuition-page .tuition-ledger-area .tuition-ledger-list{padding:14px var(--lp)}
   /* phần cuộn dừng cách cạnh dưới khung một chút */
   @media(min-width:641px){body.tuition-page .tuition-ledger-area .tuition-ledger-list{margin-bottom:12px;padding-bottom:2px}}
@@ -60,7 +60,7 @@
 
   /* Hai phần của trang Tài chính: Học phí, Thu chi (có thẻ Vay mượn) */
   body:not(.tab-ledger) .only-ledger,body.tab-ledger .only-fee{display:none!important}
-  .fin-tabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:9999px;background:#F4F5F7;margin-right:auto;margin-left:12px;flex:none}
+  .fin-tabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:9999px;background:#F3F2EF;margin-right:auto;margin-left:12px;flex:none}
   .fin-tabs button{min-height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:#4b5563;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
   .fin-tabs button[aria-pressed=true]{background:#1B1D22;color:#fff}
   .fin-tabs button:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
@@ -92,7 +92,7 @@
   /* một hàng: Lặp lại, Kỳ hạn (mờ khi không lặp), Ngày; bật tắt không làm ô nào xê dịch */
   #date-row{display:flex;align-items:center;gap:8px;margin-top:14px}
   /* Kỳ hạn, Ngày: nhãn nằm trong ô, cả ô là một pill */
-  #term-cell,#date-cell{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #E4E6EA;border-radius:9999px;background:#fff}
+  #term-cell,#date-cell{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff}
   :is(#term-cell,#date-cell):focus-within{border-color:#1B1D22;box-shadow:0 0 0 1px #1B1D22}
   #entry-form :is(#term-cell,#date-cell) label{flex:none;margin:0!important;font-size:13px;white-space:nowrap}
   #entry-form :is(#term-cell,#date-cell) .field{flex:1;width:0;min-width:0;min-height:42px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important}
@@ -120,7 +120,7 @@
   .loan-card .tuition-ledger-head .mh:not(.m-show){min-height:16px}
   .loan-card .tuition-ledger-head .mh:not(.m-show)::after{width:16px;height:16px}
   @media(max-width:640px){.loan-card{grid-template-columns:minmax(0,1fr);max-height:none}.loan-card .tuition-ledger-list{overflow:visible}}
-  .loan-item{padding-bottom:8px;border-bottom:1px solid #E4E6EA}
+  .loan-item{padding-bottom:8px;border-bottom:1px solid #E6E4DF}
   .loan-list .pay-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;column-gap:8px;min-height:0}
   .tuition-ledger-area .loan-list .pay-row .pay-amt.mh{justify-self:end}
   .loan-sub{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:16px;color:#64748b;white-space:nowrap}
@@ -144,7 +144,7 @@
   .pay-edit::after{content:"";position:absolute;inset:-6px -4px -18px}
   .pay-edit:hover{color:#475569}
   :is(#loan-pays,#card-pays) p{margin:14px 0 4px;font-size:13px;font-weight:650;color:#3d4a5c}
-  :is(#loan-pays,#card-pays)>div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px;border-top:1px solid #E4E6EA;font-size:14px}
+  :is(#loan-pays,#card-pays)>div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px;border-top:1px solid #E6E4DF;font-size:14px}
   :is(#loan-pays,#card-pays) .exp-skip{color:#b42318}
   .pay-edit:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px;border-radius:4px}
   .loan-list .loan-item:last-child{border-bottom:0;padding-bottom:0}
@@ -197,7 +197,7 @@
   .card-top,.card-sub{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .card-top .pay-name{min-width:0}
   .card-top .mh{flex:none;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .card-bar{flex:1;min-width:0;height:6px;border-radius:9999px;background:#E4E6EA;overflow:hidden}
+  .card-bar{flex:1;min-width:0;height:6px;border-radius:9999px;background:#E6E4DF;overflow:hidden}
   .card-bar i{display:block;height:100%;border-radius:9999px;background:#64748b}
   .card-bar.is-near i{background:#d97706}.card-bar.is-over i{background:#b42318}
   .card-sub{min-height:16px;white-space:nowrap;font-size:12px;line-height:16px;color:#64748b}
@@ -208,7 +208,7 @@
   .card-cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #card-name-wrap,.pill-cell.is-full{grid-column:1/-1}
   #bank-wrap,#cc-wrap{display:contents}
-  .pill-cell{display:flex;align-items:center;gap:10px;min-width:0;min-height:46px;box-sizing:border-box;padding:0 16px;border:1px solid #E4E6EA;border-radius:9999px;background:#fff}
+  .pill-cell{display:flex;align-items:center;gap:10px;min-width:0;min-height:46px;box-sizing:border-box;padding:0 16px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff}
   .pill-cell:focus-within{border-color:#1B1D22;box-shadow:0 0 0 1px #1B1D22}
   :is(#card-form,#loan-form) .pill-cell label{flex:none;margin:0;white-space:nowrap}
   .pill-cell .money-in{flex:1;min-width:0}
@@ -219,12 +219,12 @@
   /* Trả bằng: Tiền túi hoặc một thẻ, ví trả sau */
   :is(#pay-list,#loan-pick,#loan-by){appearance:none;-webkit-appearance:none;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px!important;cursor:pointer}
   /* danh sách cách trả, xổ ra từ nút Chi tiền */
-  #pay-menu{position:fixed;z-index:60;box-sizing:border-box;width:248px;max-height:min(420px,calc(100dvh - 16px));overflow:auto;padding:8px;background:#fff;border:1px solid #E4E6EA;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.18)}
+  #pay-menu{position:fixed;z-index:60;box-sizing:border-box;width:248px;max-height:min(420px,calc(100dvh - 16px));overflow:auto;padding:8px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18)}
   #pay-menu[hidden]{display:none!important}
   #pay-menu p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:4px 10px 6px;font-size:12px;color:#64748b}
-  #pay-menu hr{margin:6px 10px;border:0;border-top:1px solid #E4E6EA}
+  #pay-menu hr{margin:6px 10px;border:0;border-top:1px solid #E6E4DF}
   #pay-menu button{display:block;width:100%;min-height:44px;padding:5px 10px;border:0;border-radius:10px;background:none;color:#1B1D22;font-family:inherit;font-size:14px;line-height:18px;font-weight:600;text-align:left;cursor:pointer}
-  #pay-menu button:is(:hover,:focus-visible){background:#F1F3F5;outline:none}
+  #pay-menu button:is(:hover,:focus-visible){background:#F3F2EF;outline:none}
   #pay-menu button:focus-visible{box-shadow:inset 0 0 0 2px #1B1D22}
   #pay-menu span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #pay-menu small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#64748b}
@@ -237,7 +237,7 @@
   .pay-row .pay-amt.on-card{color:#475569!important}
   #expenses .pay-row:not(:has(.pay-acts)) .pay-what{grid-column:2/-1}
   #tag-wrap{position:relative}
-  #tag-edit{position:absolute;z-index:5;top:100%;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:-26px;padding:10px;border:1px solid #cbd3dd;border-radius:16px;background:#fff;box-shadow:0 10px 28px rgba(22,24,29,.16)}
+  #tag-edit{position:absolute;z-index:5;top:100%;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:-26px;padding:10px;border:1px solid #cbd3dd;border-radius:10px;background:#fff;box-shadow:0 10px 28px rgba(22,24,29,.16)}
   #tag-edit #tag-name{flex:1 1 150px;min-width:0;width:auto;margin:0}
   #tag-edit button{min-height:40px;padding:0 14px;border:1px solid #cbd3dd;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
   #tag-edit #tag-save{border-color:#1B1D22;background:#1B1D22;color:#fff}
@@ -303,7 +303,7 @@
   :is(#dlg,#dlg-loan,#dlg-card,#dlg-tag){--dlg-top:clamp(16px,8vh,80px);align-items:flex-start!important;padding-top:var(--dlg-top)!important}
   :is(#dlg,#dlg-loan,#dlg-card,#dlg-tag) .card{max-height:calc(100dvh - var(--dlg-top) - 16px)!important;overflow-y:auto}
   :is(#dlg,#dlg-loan,#dlg-card,#dlg-tag)[hidden]{display:none!important}
-  :is(#entry-form,#loan-form,#card-form,#tg-form){width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;background:#fff;border:1px solid #E4E6EA;border-radius:18px;box-shadow:0 22px 70px rgba(22,24,29,.25)}
+  :is(#entry-form,#loan-form,#card-form,#tg-form){width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;box-shadow:0 22px 70px rgba(22,24,29,.25)}
   :is(#entry-form,#loan-form,#card-form,#tg-form) h2{margin:0 0 16px;color:#1B1D22;font-size:1.125rem;font-weight:750}
   :is(#entry-form,#loan-form,#card-form,#tg-form) label{display:block;margin:12px 0 5px;color:#3d4a5c;font-size:.8125rem;font-weight:650}
   :is(#entry-form,#loan-form,#card-form,#tg-form) .field{display:block;width:100%;box-sizing:border-box}
@@ -359,11 +359,11 @@
   .month-wrap input[type=month]{-webkit-text-fill-color:transparent;cursor:pointer}
   .month-wrap input[type=month]::-webkit-datetime-edit{opacity:0}
   .month-text{position:absolute;left:10px;right:34px;overflow:hidden;white-space:nowrap;pointer-events:none}
-  .month-wrap:focus-within{outline:2px solid var(--t-accent,#e5c16b);outline-offset:2px;border-radius:10px}
+  .month-wrap:focus-within{outline:2px solid var(--t-accent,#e5c16b);outline-offset:2px;border-radius:6px}
   @media(min-width:641px){.status-check::before{content:"";position:absolute;inset:-10px}}
-.ow-wrap{display:grid;grid-template-columns:262px 28px;align-items:center;justify-content:start;column-gap:6px;min-width:0}.ow-list{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:6px;width:262px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ow-list::-webkit-scrollbar{display:none}.ow-m{scroll-snap-align:start;display:grid;grid-template-columns:72px 44px;align-items:center;justify-content:center;column-gap:6px;width:128px;min-height:32px;padding:4px 0;border:0;border-radius:8px;background:transparent;font:inherit;line-height:1.3;cursor:pointer}.ow-m:hover{background:#F4F5F7}.ow-tg{display:grid;place-items:center}.ow-tg>*{grid-area:1/1}.ow-amt{visibility:hidden}.ow-m.on .ow-amt{visibility:visible}.ow-m.on .ow-tg b{visibility:hidden}.ow-pay{visibility:hidden;min-height:24px;padding:0;border:0;border-radius:9999px;background:#1B1D22;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.ow-m.on .ow-pay{visibility:visible}.ow-m b{font-size:12px;font-weight:700;color:#334155}.ow-amt{font-size:12px;font-weight:700;color:#be123c;white-space:nowrap}.ow-nx{flex:none;width:28px;height:28px;border:1px solid #E4E6EA;border-radius:9999px;background:#fff;color:#1B1D22;font-size:16px;font-weight:700;line-height:1;cursor:pointer}.ow-nx:hover{background:#F4F5F7}.ow-cell{grid-column:span 2}.ow-cell{text-align:left;justify-content:flex-start!important;display:flex}.tuition-student-cls{font-size:13px;color:#64748b}.tuition-student-code{display:none!important}.tuition-student-line{grid-template-columns:150px max-content!important}</style>
+.ow-wrap{display:grid;grid-template-columns:262px 28px;align-items:center;justify-content:start;column-gap:6px;min-width:0}.ow-list{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:6px;width:262px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ow-list::-webkit-scrollbar{display:none}.ow-m{scroll-snap-align:start;display:grid;grid-template-columns:72px 44px;align-items:center;justify-content:center;column-gap:6px;width:128px;min-height:32px;padding:4px 0;border:0;border-radius:6px;background:transparent;font:inherit;line-height:1.3;cursor:pointer}.ow-m:hover{background:#F3F2EF}.ow-tg{display:grid;place-items:center}.ow-tg>*{grid-area:1/1}.ow-amt{visibility:hidden}.ow-m.on .ow-amt{visibility:visible}.ow-m.on .ow-tg b{visibility:hidden}.ow-pay{visibility:hidden;min-height:24px;padding:0;border:0;border-radius:9999px;background:#1B1D22;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.ow-m.on .ow-pay{visibility:visible}.ow-m b{font-size:12px;font-weight:700;color:#334155}.ow-amt{font-size:12px;font-weight:700;color:#be123c;white-space:nowrap}.ow-nx{flex:none;width:28px;height:28px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-size:16px;font-weight:700;line-height:1;cursor:pointer}.ow-nx:hover{background:#F3F2EF}.ow-cell{grid-column:span 2}.ow-cell{text-align:left;justify-content:flex-start!important;display:flex}.tuition-student-cls{font-size:13px;color:#64748b}.tuition-student-code{display:none!important}.tuition-student-line{grid-template-columns:150px max-content!important}</style>
 
-<link rel="stylesheet" href="tailwind.css?v=1"><script src="lms-fit.js?v=2"></script>
+<link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col tuition-page"><nav id="lms-nav" data-page="tuition" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
   <script src="nav.js?v=4"></script>
@@ -438,17 +438,17 @@ const soonOut=soonPack('out',m,fixed),ahead=debtAhead(m,fixed,soonOut),rest=fixe
 
 async function toggleCloseMonth(){const m=state.month,was=!!(state.closed&&state.closed[m]),lab=m.slice(5,7)+'/'+m.slice(0,4);const yes=await LMS.confirm(was?'Mở lại tháng '+lab+'?\nHọc phí theo buổi sẽ tính lại theo số buổi học hiện có.':'Chốt tháng '+lab+'?\nSố buổi học của từng lớp trong tháng này được lưu lại. Buổi thêm hoặc xóa sau đó không làm đổi học phí tháng này.',{ok:was?'Mở lại tháng':'Chốt tháng'});if(!yes)return;const closed=Object.assign({},state.closed||{});if(closed[m]){delete closed[m]}else{const snap={};state.classes.forEach(c=>{const n=Number((state.sessionCounts[m]||{})[c.id]||0);snap[c.id]=n});closed[m]=snap}
 const r=await state.c.from('app_settings').upsert({key:'tuition_closed_months',value:closed});if(r.error){$('msg').textContent='Không lưu được: '+r.error.message;return}state.closed=closed;$('msg').textContent='';render();LMS.toast(was?'Đã mở lại tháng '+lab+'.':'Đã chốt tháng '+lab+'.')}
-function openClassFee(){let d=$('class-fee-dlg');if(!d){d=document.createElement('dialog');d.id='class-fee-dlg';d.style.cssText='border:1px solid #E4E6EA;border-radius:16px;padding:0;width:min(720px,94vw);max-height:88vh;overflow:hidden';document.body.appendChild(d)}
+function openClassFee(){let d=$('class-fee-dlg');if(!d){d=document.createElement('dialog');d.id='class-fee-dlg';d.style.cssText='border:1px solid #E6E4DF;border-radius:10px;padding:0;width:min(720px,94vw);max-height:88vh;overflow:hidden';document.body.appendChild(d)}
 const cls=state.classes.slice().sort((a,b)=>String(a.class_code).localeCompare(String(b.class_code),undefined,{numeric:true}));
 const ui={q:'',desc:false,open:new Set()},cd={},sd={},GRID='display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:10px;align-items:center';
 cls.forEach(c=>{const r=state.classRules[c.id]||{},ses=r.mode==='session';cd[c.id]={mode:ses?'session':'monthly',val:ses?Number(r.rate||DEF_RATE):Number(r.amount||DEF_MONTHLY)}});
 state.students.forEach(s=>{const r=state.studentRules[s.id];if(r&&r.mode&&!(Array.isArray(r.history)&&r.history.length)){const ses=r.mode==='session';sd[s.id]={mode:ses?'session':'monthly',val:ses?Number(r.rate||DEF_RATE):Number(r.amount||DEF_MONTHLY)}}else sd[s.id]={mode:'inherit',val:0,hist:!!(r&&Array.isArray(r.history)&&r.history.length)}});
 const sel=(attr,id,v,inh)=>`<select class="field" ${attr}="${id}" aria-label="Cách tính học phí" style="min-width:0"><option value="inherit"${v==='inherit'?' selected':''}${inh?'':' hidden'}>Theo lớp</option><option value="monthly"${v==='monthly'?' selected':''}>Theo tháng</option><option value="session"${v==='session'?' selected':''}>Theo buổi</option></select>`;
-const inp=(attr,id,v,dis)=>`<input class="field" type="number" min="0" step="1000" ${attr}="${id}" value="${v}" placeholder="Số tiền" aria-label="Số tiền" style="min-width:0${dis?';background:#F5F6F8;color:#8A94A6':''}"${dis?' disabled':''}>`;
+const inp=(attr,id,v,dis)=>`<input class="field" type="number" min="0" step="1000" ${attr}="${id}" value="${v}" placeholder="Số tiền" aria-label="Số tiền" style="min-width:0${dis?';background:#F3F2EF;color:#8A94A6':''}"${dis?' disabled':''}>`;
 const draw=()=>{const q=ui.q.trim().toLowerCase();let rows=cls.map(c=>{const all=state.students.filter(s=>s.class_id===c.id),hit=!q||String(c.class_code).toLowerCase().includes(q),stu=hit?all:all.filter(s=>`${s.student_name} ${s.student_code}`.toLowerCase().includes(q));return{c,stu,show:hit||stu.length,n:all.length}}).filter(x=>x.show);if(ui.desc)rows.reverse();
-$('cf-list').innerHTML=rows.length?rows.map(({c,stu,n})=>{const o=q||ui.open.has(c.id),k=cd[c.id];return `<div><div class="cf-grid" style="cursor:pointer" data-cf-toggle="${c.id}"><div style="display:flex;align-items:center;gap:8px;min-width:0"><i data-lucide="${o?'chevron-down':'chevron-right'}" class="w-4 h-4" style="flex:none;color:#8A94A6"></i><b>${esc(c.class_code)}</b><span class="text-xs text-slate-400">${n} học viên</span></div>${sel('data-cf-mode',c.id,k.mode,false)}${inp('data-cf-rate',c.id,k.val)}</div>${o?`<div style="display:grid;gap:6px;margin:8px 0 4px 24px;padding-left:12px;border-left:2px solid #E4E6EA">${stu.length?stu.map(s=>{const z=sd[s.id];const inh=z.mode==='inherit',m=inh?k.mode:z.mode,v=inh?k.val:z.val;return `<div class="cf-grid"${s.is_active?'':' style="opacity:.55"'}><div class="text-sm" style="min-width:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.student_name)}</span><span class="text-xs text-slate-400" style="font-variant-numeric:tabular-nums">${esc(s.student_code)}</span></div>${sel('data-sf-mode',s.id,z.mode,true)}${inp('data-sf-rate',s.id,v,inh)}</div>`}).join(''):'<div class="text-xs text-slate-400">Không có học viên.</div>'}</div>`:''}</div>`}).join(''):'<div class="text-sm text-slate-400" style="text-align:center;padding:16px">Không tìm thấy.</div>';
+$('cf-list').innerHTML=rows.length?rows.map(({c,stu,n})=>{const o=q||ui.open.has(c.id),k=cd[c.id];return `<div><div class="cf-grid" style="cursor:pointer" data-cf-toggle="${c.id}"><div style="display:flex;align-items:center;gap:8px;min-width:0"><i data-lucide="${o?'chevron-down':'chevron-right'}" class="w-4 h-4" style="flex:none;color:#8A94A6"></i><b>${esc(c.class_code)}</b><span class="text-xs text-slate-400">${n} học viên</span></div>${sel('data-cf-mode',c.id,k.mode,false)}${inp('data-cf-rate',c.id,k.val)}</div>${o?`<div style="display:grid;gap:6px;margin:8px 0 4px 24px;padding-left:12px;border-left:2px solid #E6E4DF">${stu.length?stu.map(s=>{const z=sd[s.id];const inh=z.mode==='inherit',m=inh?k.mode:z.mode,v=inh?k.val:z.val;return `<div class="cf-grid"${s.is_active?'':' style="opacity:.55"'}><div class="text-sm" style="min-width:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.student_name)}</span><span class="text-xs text-slate-400" style="font-variant-numeric:tabular-nums">${esc(s.student_code)}</span></div>${sel('data-sf-mode',s.id,z.mode,true)}${inp('data-sf-rate',s.id,v,inh)}</div>`}).join(''):'<div class="text-xs text-slate-400">Không có học viên.</div>'}</div>`:''}</div>`}).join(''):'<div class="text-sm text-slate-400" style="text-align:center;padding:16px">Không tìm thấy.</div>';
 $('cf-sort').innerHTML=`<i data-lucide="${ui.desc?'arrow-up-z-a':'arrow-down-a-z'}" style="width:30px;height:30px"></i>`;lucide.createIcons()};
-d.innerHTML=`<div style="display:flex;flex-direction:column;max-height:88vh"><style>#cf-sort svg{width:30px!important;height:30px!important}.cf-grid{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:10px;align-items:center}@media(max-width:640px){.cf-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cf-grid>:first-child{grid-column:1/-1}}</style><div style="flex:none;padding:18px 22px 12px;border-bottom:1px solid #E4E6EA"><h3 style="font-weight:800;margin-bottom:4px">Cách thu học phí theo lớp</h3><p class="text-xs text-slate-500" style="margin:0 0 10px">Mặc định ${vnd(DEF_MONTHLY)}/tháng hoặc ${vnd(DEF_RATE)}/buổi. Nhập số khác để đổi; học viên ghi riêng thì ưu tiên hơn lớp.</p><div style="display:flex;gap:8px"><label style="position:relative;flex:1;min-width:0"><i data-lucide="search" class="w-4 h-4" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8A94A6"></i><input id="cf-q" class="field" type="search" placeholder="Tìm lớp hoặc học viên" style="width:100%;padding-left:36px"></label><button type="button" id="cf-sort" class="btn-soft" aria-label="Sắp xếp" title="Sắp xếp A-Z / Z-A" style="width:48px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:0;background:transparent;box-shadow:none;padding:0"></button></div></div><div id="cf-list" style="flex:1 1 auto;min-height:0;overflow:auto;padding:14px 22px;display:grid;gap:8px;align-content:start"></div><div style="flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 16px;border-top:1px solid #E4E6EA"><button type="button" class="btn-soft" id="cf-cancel">Đóng</button><button type="button" class="btn-primary" id="cf-save" style="background:#16181D;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700">Lưu</button></div></div>`;
+d.innerHTML=`<div style="display:flex;flex-direction:column;max-height:88vh"><style>#cf-sort svg{width:30px!important;height:30px!important}.cf-grid{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:10px;align-items:center}@media(max-width:640px){.cf-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cf-grid>:first-child{grid-column:1/-1}}</style><div style="flex:none;padding:18px 22px 12px;border-bottom:1px solid #E6E4DF"><h3 style="font-weight:800;margin-bottom:4px">Cách thu học phí theo lớp</h3><p class="text-xs text-slate-500" style="margin:0 0 10px">Mặc định ${vnd(DEF_MONTHLY)}/tháng hoặc ${vnd(DEF_RATE)}/buổi. Nhập số khác để đổi; học viên ghi riêng thì ưu tiên hơn lớp.</p><div style="display:flex;gap:8px"><label style="position:relative;flex:1;min-width:0"><i data-lucide="search" class="w-4 h-4" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8A94A6"></i><input id="cf-q" class="field" type="search" placeholder="Tìm lớp hoặc học viên" style="width:100%;padding-left:36px"></label><button type="button" id="cf-sort" class="btn-soft" aria-label="Sắp xếp" title="Sắp xếp A-Z / Z-A" style="width:48px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:0;background:transparent;box-shadow:none;padding:0"></button></div></div><div id="cf-list" style="flex:1 1 auto;min-height:0;overflow:auto;padding:14px 22px;display:grid;gap:8px;align-content:start"></div><div style="flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 16px;border-top:1px solid #E6E4DF"><button type="button" class="btn-soft" id="cf-cancel">Đóng</button><button type="button" class="btn-primary" id="cf-save" style="background:#16181D;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700">Lưu</button></div></div>`;
 const L=$('cf-list'),dflt=(m,v,other)=>(!v||v===other)?(m==='session'?DEF_RATE:DEF_MONTHLY):v;
 L.addEventListener('click',e=>{if(e.target.closest('select,input'))return;const t=e.target.closest('[data-cf-toggle]');if(!t)return;const id=Number(t.dataset.cfToggle);ui.open.has(id)?ui.open.delete(id):ui.open.add(id);draw()});
 L.addEventListener('input',e=>{const t=e.target;if(t.dataset.cfRate)cd[t.dataset.cfRate].val=Number(t.value||0);else if(t.dataset.sfRate){const z=sd[t.dataset.sfRate];z.val=Number(t.value||0);z.touched=true}});
