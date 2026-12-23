@@ -46,14 +46,14 @@
 
   /* Hai phần của trang Tài chính: Học phí, Thu chi */
   body:not(.tab-ledger) .only-ledger,body.tab-ledger .only-fee{display:none!important}
-  .fin-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:9999px;background:#F4F5F7;margin-right:auto;margin-left:12px;flex:none}
+  .fin-tabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:9999px;background:#F4F5F7;margin-right:auto;margin-left:12px;flex:none}
   .fin-tabs button{min-height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:#4b5563;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
   .fin-tabs button[aria-pressed=true]{background:#1B1D22;color:#fff}
   .fin-tabs button:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
   @media(min-width:1024px){html body.tuition-page .tuition-main>section:first-child{grid-template-columns:repeat(5,minmax(0,1fr))!important}html body.tuition-page.tab-ledger .tuition-main>section:first-child{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
   @media(max-width:1023px){html body.tuition-page.tab-ledger .tuition-main>section:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
   #msg:empty{display:none}
-  @media(max-width:640px){.fin-tabs{display:flex;order:3;margin:12px 20px 0}.fin-tabs button{flex:1 1 0;min-height:40px}}
+  @media(max-width:640px){.fin-tabs{display:grid;order:3;margin:12px 20px 0}.fin-tabs button{min-height:40px}}
 
   /* Khoản chi cố định */
   .exp-group{margin:0;font-size:13px;font-weight:700;color:#5b6472}
@@ -219,7 +219,7 @@ function recFor(m){const last=new Date(Number(m.slice(0,4)),Number(m.slice(5,7))
 async function commit(change){const old=JSON.stringify(state.ledger);change(state.ledger);try{await save()}catch(err){state.ledger=JSON.parse(old);render();throw err}}
 async function payRec(id){const m=state.month,x=recFor(m).find(z=>z.r.id===id);if(!x)return;if(x.paid){if(!await LMS.confirm('Bỏ đánh dấu đã chi "'+x.name+'" tháng '+Number(m.slice(5))+'?',{ok:'Bỏ đánh dấu'}))return;await commit(l=>{l.expenses=l.expenses.filter(e=>e.id!==x.paid.id)});LMS.toast('Đã bỏ đánh dấu.')}else{await commit(l=>{l.expenses.push({id:crypto.randomUUID(),rid:id,date:localDate(),month:m,amount:x.amount,note:x.name})});LMS.toast('Đã ghi khoản chi.')}}
 async function stopRec(){const m=state.month,x=recFor(m).find(z=>z.r.id===state.editRec);if(!x)return;const end=x.paid?nextMonth(m):m;if(!await LMS.confirm('Ngừng "'+x.r.name+'" từ tháng '+Number(end.slice(5))+'/'+end.slice(0,4)+'? Các tháng trước giữ nguyên.',{ok:'Ngừng',danger:true}))return;try{await commit(l=>{const r=l.recurring.find(z=>z.id===x.r.id);r.end=end;if(r.end<=r.from&&!l.expenses.some(e=>e.rid===r.id))l.recurring=l.recurring.filter(z=>z!==r)});closeDlg();LMS.toast('Đã ngừng khoản cố định.')}catch(err){$('form-err').textContent=LMS.friendlyError(err)}}
-function setTab(t){state.tab=t;document.body.classList.toggle('tab-ledger',t==='ledger');document.querySelectorAll('.fin-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));history.replaceState(history.state,'',t==='ledger'?'#thu-chi':location.pathname+location.search);scrollTo(0,0)}
+function setTab(t){state.tab=t;document.body.classList.toggle('tab-ledger',t==='ledger');/* đổi hidden trong main để lms.js canh lại lề khung ngay */document.querySelectorAll('main>section.only-fee,main>section.only-ledger').forEach(e=>{e.hidden=e.classList.contains('only-ledger')!==(t==='ledger')});document.querySelectorAll('.fin-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)));history.replaceState(history.state,'',t==='ledger'?'#thu-chi':location.pathname+location.search);scrollTo(0,0)}
 /* Hiện đúng ô nhập theo loại giao dịch, khoản cố định và lúc sửa */
 function formFields(){const pay=$('kind').value==='payment',ed=!!state.editRec,rec=!pay&&(ed||$('rec-on').checked);$('kind').hidden=$('kind-label').hidden=ed;$('student-wrap').hidden=!pay;$('month-label').hidden=$('entry-month').hidden=!pay;$('date').hidden=$('date-label').hidden=rec;$('day-wrap').hidden=!rec;$('rec-check').hidden=pay||ed;$('scope-wrap').hidden=$('rec-stop').hidden=!ed;$('note-wrap').querySelector('label').textContent=pay?'Ghi chú':'Nội dung khoản chi';$('dlg-title').textContent=ed?'Sửa khoản cố định':pay?'Ghi nhận thu học phí':'Thêm khoản chi';$('entry-form').querySelector('[type=submit]').textContent=ed?'Lưu thay đổi':rec?'Lưu khoản cố định':'Lưu giao dịch'}
 async function submitRec(amount){const m=state.month,name=$('note').value.trim(),day=Number($('rec-day').value);if(!name){$('form-err').textContent='Nhập nội dung khoản chi.';$('note').focus();return}if(!Number.isInteger(day)||day<1||day>31){$('form-err').textContent='Nhập ngày từ 1 đến 31.';$('rec-day').focus();return}
