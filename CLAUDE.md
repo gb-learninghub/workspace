@@ -7,7 +7,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 ## Cấu trúc
 
 - Trang quản lý: `index.html` (tổng quan), `library.html` (Học liệu: kho theo chương trình, `library.js`), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`.
-- Mục **Tài chính** (từ 23/12/2026, trước là Học phí) vẫn là file `tuition.html`, chia hai phần: Học phí và Thu chi (`#thu-chi`). Khoản chi cố định lưu ở `app_settings` khoá `tuition_ledger`, mảng `recurring`; bấm "Đã chi" mới tạo khoản trong `expenses` (có `rid`) và mới tính vào tổng chi, Thu ròng.
+- Mục **Tài chính** (từ 23/12/2026, trước là Học phí) vẫn là file `tuition.html`, chia hai phần: Học phí và Thu chi (`#thu-chi`). Khoản chi cố định lưu ở `app_settings` khoá `tuition_ledger`, mảng `recurring`; bấm "Đã chi" mới tạo khoản trong `expenses` (có `rid`) và mới tính vào tổng chi, Thu ròng. Khoản thu ngoài học phí lưu ở mảng `incomes` (không có học viên), không trộn vào `payments` vì `payments` chỉ dành cho học phí; ô Đã thu ở Thu chi và Tổng quan cộng cả hai.
 - Trang học viên: `student.html`, `parent.html`.
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
 - Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.

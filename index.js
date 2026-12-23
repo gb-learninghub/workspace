@@ -331,7 +331,7 @@
           const obj = r => r && r.data && r.data.value && typeof r.data.value === 'object' ? r.data.value : {};
           const okCls = new Set((cr.data || []).filter(c => c.class_code !== '00.Teacher').map(c => c.id));
           const students = (sr.data || []).filter(x => okCls.has(x.class_id));
-          const ledger = Object.assign({ payments: [], expenses: [], start: {}, opening: {}, waived: {} }, obj(lr));
+          const ledger = Object.assign({ payments: [], expenses: [], incomes: [], start: {}, opening: {}, waived: {} }, obj(lr));
           const rules = obj(rr), classRules = obj(crr), closed = obj(clr);
           const sres = await st.c.from('sessions').select('class_id,session_date,status').gte('session_date', (month < DEFAULT_START ? month : DEFAULT_START) + '-01').lt('session_date', nextMonth(month) + '-01');
           if (sres.error) { st.overviewFinance = null; return; }
@@ -356,7 +356,8 @@
           const debt = active.reduce((n, s) => n + curDue(s), 0), arrears = students.reduce((n, s) => n + oldBalance(s), 0);
           const spend = ledger.expenses.filter(x => x.month === month), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
           const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: curDue(s), old: oldBalance(s) }));
-          st.overviewFinance = { month, due, paid, debt, arrears, expenses, net: paid - expenses, rows, spend, oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
+          const others = ledger.incomes.filter(x => x.month === month), income = paid + others.reduce((n, x) => n + Number(x.amount || 0), 0);
+          st.overviewFinance = { month, due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
         } catch (_) { st.overviewFinance = null; }
       }
 
@@ -366,9 +367,9 @@
         const T = { due: ['Học phí', 'due', f.rows.filter(r => r.due > 0)], old: ['Nợ cũ', 'old', f.oldRows.filter(r => r.old > 0)], paid: ['Đã thu', 'paid', f.rows.filter(r => r.paid > 0)], debt: ['Còn lại', 'debt', f.rows.filter(r => r.debt > 0)] };
         let items;
         if (key === 'spend') { $('dfin-title').textContent = 'Đã chi · tháng ' + f.month; items = f.spend.map(x => [esc(x.note || x.name || x.title || 'Khoản chi'), '', money(x.amount)]); }
-        else { const t = T[key]; $('dfin-title').textContent = t[0] + ' · tháng ' + f.month; items = t[2].slice().sort((a, b) => natural(code(a.cls), code(b.cls)) || String(a.name).localeCompare(String(b.name), 'vi')).map(r => [esc(r.name), esc(code(r.cls)), money(r[t[1]])]); }
+        else { const t = T[key]; $('dfin-title').textContent = t[0] + ' · tháng ' + f.month; items = t[2].slice().sort((a, b) => natural(code(a.cls), code(b.cls)) || String(a.name).localeCompare(String(b.name), 'vi')).map(r => [esc(r.name), esc(code(r.cls)), money(r[t[1]])]); if (key === 'paid') items = f.others.map(x => [esc(x.note || 'Khoản thu'), '', money(x.amount)]).concat(items); }
         const total = key === 'spend' ? f.expenses : key === 'old' ? f.arrears : f[key];
-        $('dfin-list').innerHTML = items.length ? items.map(i => `<div class="fin-row"><b>${i[0]}</b><small>${i[1]}</small><span>${i[2]}</span></div>`).join('') + `<div class="fin-row fin-total"><b>Tổng · ${items.length}${key === 'spend' ? ' khoản' : ' học viên'}</b><small></small><span>${money(total)}</span></div>` : '<p class="overview-empty">Chưa có mục nào.</p>';
+        $('dfin-list').innerHTML = items.length ? items.map(i => `<div class="fin-row"><b>${i[0]}</b><small>${i[1]}</small><span>${i[2]}</span></div>`).join('') + `<div class="fin-row fin-total"><b>Tổng · ${items.length}${key === 'spend' || (key === 'paid' && f.others.length) ? ' khoản' : ' học viên'}</b><small></small><span>${money(total)}</span></div>` : '<p class="overview-empty">Chưa có mục nào.</p>';
         openDlg('dlg-fin');
       }
 
