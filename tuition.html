@@ -57,6 +57,9 @@
   /* Khoản thu, khoản chi: tên, số tiền thành cột thẳng hàng, nút xóa ở cuối */
   .pay-row{display:grid;grid-template-columns:minmax(0,220px) 96px minmax(0,1fr);align-items:center;column-gap:12px}
   .pay-amt{text-align:right;justify-content:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* số tiền nằm ngang dòng tên, kể cả khi đang ẩn số */
+  .pay-row>.min-w-0>b{display:block;line-height:24px}
+  .tuition-ledger .pay-row .pay-amt.mh{align-self:start;display:flex;align-items:center;min-height:24px!important;line-height:24px}
   .pay-row .icon-btn{justify-self:end}
   .pay-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px}
   @media(max-width:640px){.pay-row{grid-template-columns:minmax(0,1fr) 64px 40px;column-gap:8px}#expenses .pay-row{grid-template-columns:minmax(0,1fr) 64px 132px}}
