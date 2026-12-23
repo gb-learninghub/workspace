@@ -7,13 +7,14 @@ window.GBDue = (function () {
   function utc(d) { return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); }
   /* { late, soon, text } hoặc null khi còn xa hạn */
   function status(date) {
+    if (!date) return null;
     var now = today(), n = Math.round((utc(date) - utc(now)) / 864e5);
     if (n > SOON) return null;
     var d = date.slice(8, 10) + '/' + date.slice(5, 7) + (date.slice(0, 4) === now.slice(0, 4) ? '' : '/' + date.slice(0, 4));
     return { late: n < 0, soon: n >= 0, text: d + ' · ' + (n < 0 ? 'trễ ' + -n + ' ngày' : n ? 'còn ' + n + ' ngày' : 'hôm nay') };
   }
-  /* ngày tới hạn của khoản cố định trong tháng m; tháng thiếu ngày thì lấy ngày cuối tháng */
-  function dayIn(m, day) { return m + '-' + pad(Math.min(day, new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate())); }
+  /* ngày tới hạn của khoản cố định trong tháng m; tháng thiếu ngày thì lấy ngày cuối tháng; không có ngày trả (thẻ, thấu chi) thì trả '' để không nhắc hạn */
+  function dayIn(m, day) { return !day ? '' : m + '-' + pad(Math.min(day, new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate())); }
   function next(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7); return k === 12 ? (y + 1) + '-01' : y + '-' + pad(k + 1); }
   /* Trả góp: r.term số kỳ, r.before số kỳ đã trả trước tháng r.from. Mỗi tháng từ r.from là một kỳ, tháng bỏ qua không tính (nên kéo dài thêm).
      ky: tháng m là kỳ mấy; inTerm: tháng m còn trong thời hạn (không có term thì luôn còn) */
