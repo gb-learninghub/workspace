@@ -1584,3 +1584,51 @@ body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 #lib-list .lib-week-group.is-current[open]>.lib-week-summary{background:#fffaf0!important}
 #lib-list .mt-th{position:sticky;top:49px;z-index:3;background:#fff!important;border-bottom:0!important}
 #lib-list .lib-week-group.is-current .mt-th{background:#fffaf0!important}
+/* ===== Giao diện menu đen (Bảo chốt 23/12/2026), chỉ máy tính từ 1024px =====
+   Menu trái đen liền khối, thanh trên cùng sáng, nền xám nhạt, vàng chỉ để đánh dấu. Trang giáo viên: khối cùng tên ở teacher.css. */
+@media(min-width:1024px){
+:root{--nav-w:228px;--t-primary:#16181D!important;--t-primary-2:#23262D!important;--t-ink:#1B1D22!important;--sky-500:52 56 64!important;--sky-600:22 24 29!important;--sky-700:27 29 34!important;--sky-800:20 22 26!important;--sky-900:12 13 16!important}
+html body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif!important}
+html:not(.embed) body:not(.student-dashboard-view){background:#F4F5F7!important}
+html main{background:transparent!important}
+html body>#lms-nav{width:228px!important;padding:0 12px 16px!important;gap:2px!important;border:0!important;background:#16181D!important}
+html body>#lms-nav .nav-brand{flex:0 0 68px!important;height:68px!important;min-height:68px!important;margin:0 0 12px!important}
+html body>#lms-nav .nav-brand-full{height:28px!important;filter:invert(1) hue-rotate(180deg)!important}
+html body>#lms-nav>a{min-height:44px!important;flex:0 0 44px!important;gap:12px!important;padding:0 12px!important;border-radius:12px!important;font-size:15px!important;font-weight:600!important;color:#B4B9C3!important;transform:none!important}
+html body>#lms-nav>a svg{width:20px!important;height:20px!important}
+html body>#lms-nav>a:not([aria-current="page"]):hover{background:#23262D!important;color:#fff!important}
+html body>#lms-nav>a[aria-current="page"],html body>#lms-nav>a[aria-current="page"] span{color:#fff!important}
+html body>#lms-nav>a[aria-current="page"]{background:#2B2E36!important;font-weight:700!important}
+html body>#lms-nav>a[aria-current="page"] svg{color:#E5C16B!important;stroke:#E5C16B!important}
+html body>#lms-nav>a:focus-visible{outline:2px solid #E5C16B!important;outline-offset:-2px}
+html body>header.bg-white,html body>header.has-week{height:68px!important;min-height:68px!important;background:#F4F5F7!important;border-bottom:0!important;box-shadow:none!important}
+html body>header>div{height:68px!important;min-height:68px!important}
+html body>header.bg-white .page-header-title,html body>header.has-week .schedule-page-title{color:#16181D!important;font-size:20px!important;font-weight:800!important;line-height:1.4!important}
+html body>header.has-week .week-navigation .week-current-btn,html body>header .month-text{color:#16181D!important}
+html body>header.has-week .week-navigation .week-range{color:#5B626E!important}
+html body>header .icon-btn,html body>header .week-navigation .icon-btn,html body>header .page-header-actions .btn-soft,html body>header .page-header-actions .btn-soft svg{color:#4A4E57!important}
+html body>header .page-header-actions .btn-soft svg{stroke:currentColor!important}
+html body>header .icon-btn:hover,html body>header .week-navigation .icon-btn:hover{background:#E4E6EA!important;border-color:transparent!important;color:#16181D!important}
+html body>header .week-thisweek{background:#fff!important;border-color:#D5D8DE!important;color:#16181D!important}
+html body.tuition-page>header .page-header-actions input[type=month]{border-color:#D5D8DE!important;background:#fff!important}
+html body>header .state-text{color:#047857}html body>header .state-text[data-st="inactive"]{color:#92500B}html body>header .state-text[data-st="archived"]{color:#5B626E}
+html body>header #wk-ctl,html body>header #wk-ctl *,html body>header #btn-curweek{color:#16181D!important}
+html body>header #wk-ctl svg{stroke:currentColor!important}
+html body>header #btn-curweek{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:13px!important;background:#fff!important;border:1px solid #D5D8DE!important}
+html body>header #hdr-actions .hero-btn,html body>header #hdr-actions .hero-gear{color:#4A4E57!important}
+html body>header .hero-btn svg,html body>header .hero-gear svg{color:inherit!important;stroke:currentColor!important}
+html body>header #hdr-actions .hero-btn:hover,html body>header #hdr-actions .hero-gear:hover{background:#E4E6EA!important;color:#16181D!important}
+html main input{text-overflow:ellipsis}
+html main input::placeholder{font-size:14px}
+html select.field[data-program]{font-size:14px!important;padding-left:4px!important;padding-right:4px!important;text-overflow:ellipsis}
+html .class-stat-strip,html .student-stat-strip,html body.tuition-page .tuition-main>section:first-child{background:#F4F5F7!important}
+html .stat-tile .stat-l{color:#5B626E!important}
+html .overview-session-time{font-size:16px!important;font-weight:700!important;color:#16181D!important;font-variant-numeric:tabular-nums}
+html #overview-upcoming>.overview-session:first-child{background:#FBF5E6!important;border-radius:12px!important}
+html #overview-upcoming>.overview-session:first-child .overview-session-date{background:#E5C16B!important}
+html #overview-upcoming>.overview-session:first-child .overview-session-date *{color:#16181D!important}
+html body.student-list-page table.stack tbody td{vertical-align:middle!important}
+/* Chế độ tối: menu vẫn đen, thanh trên cùng đảo màu theo trang */
+html[data-mode="dark"] body>header.has-week,html[data-mode="dark"] body>header.page-title-header{filter:none!important}
+html[data-mode="dark"] body>#lms-nav{filter:contrast(1.1628) hue-rotate(180deg) invert(1)!important}
+}
