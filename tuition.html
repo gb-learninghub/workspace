@@ -179,7 +179,7 @@
   [data-tag="other"],#tag-other{--tag-bg:#E6E8EC;--tag-ink:#475569}
   [data-tag="lend"],[data-tag="Nhận lại"],#tag-loan{--tag-bg:#FCE0CB;--tag-ink:#8A3B0C}
   [data-tag="Vay"],[data-tag="friend"]{--tag-bg:#CDEFEF;--tag-ink:#0F5A61}
-  [data-tag="card"],#tag-card{--tag-bg:#FBDCE3;--tag-ink:#9B1C3F}
+  [data-tag="plan"],[data-tag="card"],#tag-card{--tag-bg:#FBDCE3;--tag-ink:#9B1C3F}
   [data-tag="soon"]{--tag-bg:#F9E8B4;--tag-ink:#6A4700}
   [data-tag="fee"]{--tag-bg:#D9E7FC;--tag-ink:#1B4B91}
   .grp-h[data-tag="next"]{--tag-bg:#F1F3F6;--tag-ink:#475569}
@@ -523,7 +523,7 @@ const TAGS={card:'Trả sau',bank:'Ngân hàng',day:'Hằng ngày',other:'Khác'
 const TAG_COLORS=[['#E9F1BF','#4C5A10'],['#EADCCF','#633F22'],['#D5DEEA','#2C4566'],['#FFD9D0','#9A2F1B'],['#CDEBFA','#075A80']];
 /* Màu Bảo tự chọn cho tag: ledger.tagColors {tag: khóa trong PALETTE}, không có thì dùng TAG_BASE hoặc màu lúc tạo. Không có tông tím vì Bảo không thích. Vay đi chung màu Bạn bè, Nhận lại đi chung màu Cho mượn */
 const PALETTE={gold:['#F9E8B4','#6A4700','Vàng'],orange:['#FCE0CB','#8A3B0C','Cam'],coral:['#FFD9D0','#9A2F1B','San hô'],rose:['#FBDCE3','#9B1C3F','Hồng đỏ'],brown:['#EADCCF','#633F22','Nâu'],lime:['#E9F1BF','#4C5A10','Xanh chanh'],green:['#D8F0DC','#1F6636','Xanh lá'],teal:['#CDEFEF','#0F5A61','Xanh ngọc'],sky:['#CDEBFA','#075A80','Xanh trời'],blue:['#D9E7FC','#1B4B91','Xanh dương'],steel:['#D5DEEA','#2C4566','Xanh xám'],gray:['#E6E8EC','#475569','Xám']};
-const TAG_BASE={soon:'gold',card:'rose',bank:'blue',day:'green',friend:'teal',lend:'orange',fee:'blue',other:'gray',next:'gray'},TAG_TWIN={Vay:'friend','Nhận lại':'lend'};
+const TAG_BASE={soon:'gold',plan:'rose',card:'rose',bank:'blue',day:'green',friend:'teal',lend:'orange',fee:'blue',other:'gray',next:'gray'},TAG_TWIN={Vay:'friend','Nhận lại':'lend'};
 function tagHue(t){t=TAG_TWIN[t]||t;const x=myTags().find(z=>z.id===t),k=(state.ledger.tagColors||{})[t];if(PALETTE[k])return k;return x?Object.keys(PALETTE).find(z=>PALETTE[z][0]===TAG_COLORS[x.color%TAG_COLORS.length][0]):TAG_BASE[t]}
 function myTags(){return state.ledger.tags||[]}
 function tagLabel(t){const x=myTags().find(z=>z.id===t);return x?x.name:TAGS[t]&&((state.ledger.tagNames||{})[t]||TAGS[t])}
@@ -603,11 +603,11 @@ take=(x,k)=>{const date=GBDue.dayIn(k,x.r.day);if(x.paid||x.skipped||x.late||!ok
 feeDue=(s,k)=>{const r=billingRule(s,k);if(k===m||r.mode!=='session'||k<billingStart(s)||isWaived(s,k))return currentDue(s,k);const n=sessCount(monBack(m,1),s.class_id)||sessCount(m,s.class_id);return Math.max(0,Number(r.rate||DEF_RATE)*n-paid(s,k))};
 fixed.forEach(x=>take(x,m));if(end.slice(0,7)>m)(inc?recInFor:recFor)(nx).forEach(x=>take(x,nx));
 openLoans(inc?'lend':'borrow').filter(l=>l.due&&ok(l.due)).forEach(l=>{out.loans.add(l.id);out.list.push({date:l.due,l,amount:loanLeft(l)})});
-/* cho mượn không có ngày hẹn: lúc nào cũng có thể nhận lại nên luôn nằm ở đây, xếp cuối */
-if(inc)openLoans('lend').filter(l=>!l.due).forEach(l=>{out.loans.add(l.id);out.list.push({date:'9999',l,amount:loanLeft(l),ahead:true})});
 if(inc)[m].concat(end.slice(0,7)>m?[nx]:[]).forEach(k=>{const due=state.students.filter(s=>s.is_active&&feeDue(s,k)>0);if(due.length)out.list.push({date:k===m?GBDue.dayIn(m,31):k+'-01',fee:k,n:due.length,amount:due.reduce((a,s)=>a+feeDue(s,k),0)})});
 out.list.sort((a,b)=>a.date.localeCompare(b.date));return out}
-function soonGroup(side,p,row){if(state.month!==keyNow())return'';return group(side+':soon','07 ngày tới',p.list.length?p.list.map(z=>z.x?row(z.x):z.l?loanDueRow(z):feeRow(z)):[`<p class="text-sm text-slate-500">Không có khoản ${side==='in'?'thu':'chi'} nào.</p>`],sumOf(p.list),0,p.list.length)}
+function soonGroup(side,p,row){if(state.month!==keyNow())return'';return group(side+':soon','07 ngày tới',p.list.length?p.list.map(z=>z.x?row(z.x):z.l?loanDueRow(z):feeRow(z)):[`<p class="text-sm text-slate-500">Không có khoản ${side==='in'?'thu':'chi'} nào.</p>`],sumOf(p.list),0,p.list.length)+(side==='in'?planGroup():'')}
+/* Tag Dự kiến bên Khoản thu: cho mượn không có ngày hẹn, lúc nào cũng có thể nhận lại. Chỉ ở tháng hiện tại, không cộng vào Chưa thu */
+function planGroup(){const l=openLoans('lend').filter(x=>!x.due).map(x=>({l:x,amount:loanLeft(x),ahead:true}));return group('in:plan','Dự kiến',l.map(loanDueRow),sumOf(l))}
 function feeRow(z){const cur=z.fee===keyNow(),t='Học phí tháng '+Number(z.fee.slice(5));return `<div class="pay-row border-b pb-2"><b class="pay-name" title="${t}">${t}</b><span class="pay-date">${z.n} học viên chưa đóng</span><b class="pay-amt mh text-emerald-700">${vnd(z.amount)}</b>${cur?'':'<span class="pay-what">Ước chừng</span>'}<div class="pay-acts">${cur?'<button type="button" class="exp-pay" data-fee-go aria-label="Mở phần Học phí">Xem</button>':''}</div></div>`}
 function renderLoans(LF){const sum=a=>a.reduce((n,x)=>n+x.amount,0),i=sum(LF.in),o=sum(LF.out),loans=state.ledger.loans||[],now=localDate();
 document.body.classList.toggle('has-loan-flow',i>0||o>0);$('income-sub').textContent=i?'gồm '+vnd(i)+' vay mượn':'';$('expense-sub').textContent=o?'gồm '+vnd(o)+' vay mượn':'';$('net-sub').textContent=i||o?'vay mượn '+(i>=o?'+':'−')+vnd(Math.abs(i-o)):'';
@@ -732,7 +732,7 @@ function getTag(){return $('entry-form').elements['ent-tag'].value||'other'}
 function setTag(t){Object.keys(TAGS).forEach(k=>{const e=$('tag-'+k);e.title=e.querySelector('span').textContent=tagLabel(k)});Object.keys(TAGS).concat('lend').forEach(k=>{const e=$(k==='lend'?'tag-loan':'tag-'+k),c=(state.ledger.tagColors||{})[k]&&PALETTE[tagHue(k)];['bg','ink'].forEach((v,i)=>c?e.style.setProperty('--tag-'+v,c[i]):e.style.removeProperty('--tag-'+v))});document.querySelectorAll('#tag-wrap .my-tag').forEach(x=>x.remove());$('tag-other').insertAdjacentHTML('beforebegin',myTags().map(x=>`<label class="rec-check my-tag"${tagStyle(x.id)} title="${esc(x.name)}"><input type="radio" name="ent-tag" value="${esc(x.id)}"><span>${esc(x.name)}</span></label>`).join(''));$('entry-form').elements['ent-tag'].value=t;tagEdit(null)}
 /* Ô nhập tên tag: '' là thêm mới, id là sửa tag đó, null là đóng */
 function tagEdit(id){const cur=getTag(),own=!!id&&!TAGS[id];state.tagEdit=id;$('tag-edit').hidden=id===null;$('tag-ren').textContent=(TAGS[cur]?'Sửa tên tag ':'Sửa hoặc xóa tag ')+tagLabel(cur);$('tag-err').textContent='';if(id===null)return;$('tag-name').value=id?tagLabel(id):'';$('tag-save').textContent=id?'Lưu':'Thêm';$('tag-del').hidden=!own;$('tag-name').focus()}
-function tagTaken(name,id){const low=name.toLowerCase();return ['Vay mượn','Cho mượn','Trả nợ','Vay','Nhận lại','Học phí',...[...Object.keys(TAGS),...myTags().map(x=>x.id)].filter(k=>k!==id).map(tagLabel)].some(x=>x.toLowerCase()===low)}
+function tagTaken(name,id){const low=name.toLowerCase();return ['07 ngày tới','Dự kiến','Vay mượn','Cho mượn','Trả nợ','Vay','Nhận lại','Học phí',...[...Object.keys(TAGS),...myTags().map(x=>x.id)].filter(k=>k!==id).map(tagLabel)].some(x=>x.toLowerCase()===low)}
 /* Hộp sửa tag mở bằng chuột phải vào tag (Bảo không muốn có biểu tượng bút chì): tag có sẵn và tag tự thêm đổi được tên và màu, nhóm tự động (07 ngày tới, Bạn bè, Cho mượn, Học phí...) chỉ đổi màu */
 function openTag(t,label){const own=myTags().some(z=>z.id===t),named=own||!!TAGS[t];state.tagDlg={t:TAG_TWIN[t]||t,named,hue:tagHue(t),was:tagHue(t),label};$('tg-title').textContent=(named?'Sửa tag ':'Màu tag ')+label;$('tg-name-wrap').hidden=!named;$('tg-name').value=named?label:'';$('tg-del').hidden=!own;$('tg-err').textContent='';$('tag-hues').innerHTML=Object.entries(PALETTE).map(([k,c])=>`<button type="button" role="radio" data-hue="${k}" title="${c[2]}" aria-label="${c[2]}" style="background:${c[0]};color:${c[1]};border-color:${c[1]}33"><i data-lucide="check"></i></button>`).join('');lucide.createIcons();tagShow();$('dlg-tag').hidden=false;LMS.modal($('dlg-tag'),{onClose:()=>{$('dlg-tag').hidden=true}})}
 function tagShow(){const d=state.tagDlg,c=PALETTE[d.hue],e=$('tg-show');e.style.background=c[0];e.style.color=c[1];e.querySelector('span').textContent=d.named&&$('tg-name').value.trim()||d.label;document.querySelectorAll('#tag-hues button').forEach(b=>{const on=b.dataset.hue===d.hue;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1})}
