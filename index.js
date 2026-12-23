@@ -610,8 +610,8 @@
       function dcBasisUi() {
         const wk = st.dcBasis === 'week', n = $('dc-num');
         $('dc-basis').querySelectorAll('button').forEach(b => { const on = b.dataset.b === st.dcBasis; b.className = on ? 'btn-primary' : 'btn-soft'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-        $('dc-num-l').textContent = wk ? 'Số buổi mỗi tuần (để trống = không áp dụng)' : 'Tổng số buổi mỗi tháng (để trống = không áp dụng)';
-        n.max = wk ? 7 : 31; n.placeholder = wk ? 'Số buổi/tuần, ví dụ 2' : 'Số buổi/tháng, ví dụ 8'; n.value = st.dcVals[st.dcBasis] || '';
+        $('dc-num-l').textContent = wk ? 'Số buổi mỗi tuần' : 'Số buổi mỗi tháng';
+        n.max = wk ? 7 : 31; n.placeholder = 'Số buổi'; n.value = st.dcVals[st.dcBasis] || '';
       }
       async function deleteClass() {
         const id = Number($('dc-id').value), c = st.classes.find(x => x.id === id); if (!c) return;
@@ -625,7 +625,7 @@
           if (at.error) { $('dc-err').textContent = LMS.friendlyError(at.error); return; }
           if (at.count > 0) { $('dc-err').textContent = 'Lớp đã có ' + at.count + ' lượt điểm danh. Xóa lớp sẽ mất luôn lịch sử điểm danh của học viên, kể cả em đã chuyển lớp. Chuyển lớp sang Lưu trữ thay vì xóa.'; return; }
         }
-        if (!(await LMS.confirm('Xóa lớp "' + c.class_code + '" cùng toàn bộ buổi học và điểm danh của lớp?', { ok: 'Xóa', danger: true }))) return;
+        if (!(await LMS.confirm('Xóa lớp "' + c.class_code + '" và mọi buổi học, điểm danh?', { ok: 'Xóa', danger: true }))) return;
         const res = await st.c.from('classes').delete().eq('id', id);
         if (res.error) { $('dc-err').textContent = res.error.code === '23503' ? 'Lớp đã có bài tập hoặc bài nộp nên không xóa được. Chuyển sang Lưu trữ.' : LMS.friendlyError(res.error); return; }
         closeDlgs(); await loadClasses(); await refresh('Đã xóa lớp.');
@@ -883,7 +883,7 @@
         closeSw();
         const full = mode === 'full'; let status = full ? 'planned' : null;
         const d = document.createElement('div'); d.id = 'dlg-sw'; d.className = 'dlg';
-        d.innerHTML = `<div class="card sw-dlg" role="dialog" aria-modal="true"><h2>${esc(classLabel(s.class_id))}</h2><p class="sw-when">${swDow(s)}, ${swDm(s)} · ${t5(s.start_time)} đến ${t5(s.end_time)}</p><p class="sw-sub">${full ? 'Buổi này diễn ra thế nào?' : 'Điểm danh đầu buổi'}</p>`
+        d.innerHTML = `<div class="card sw-dlg" role="dialog" aria-modal="true"><h2>${esc(classLabel(s.class_id))}</h2><p class="sw-when">${swDow(s)}, ${swDm(s)} · ${t5(s.start_time)} đến ${t5(s.end_time)}</p><p class="sw-sub">${full ? 'Tình trạng buổi học' : 'Điểm danh đầu buổi'}</p>`
           + ('<div class="sw-seg" id="sw-st">' + [['planned', 'Chưa', 'Chưa cập nhật', '<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'], ['done', 'Xong', 'Hoàn thành', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], ['makeup', 'Bù', 'Bù', '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>'], ['cancel', 'Hủy', 'Hủy (còn nợ buổi)', '<path d="M6 6l12 12M18 6L6 18"/>']].concat(s.status === 'cancel_free' ? [['cancel_free', 'Hủy cũ', 'Hủy (cũ, không nợ)', '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>']] : []).map(a => '<button type="button" data-v="' + a[0] + '" aria-label="' + a[2] + '"' + (a[0] === 'planned' && full ? ' class="on-none"' : '') + '><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[3] + '</svg><span>' + a[1] + '</span></button>').join('') + '</div>')
           + '<div id="sw-att"><p class="sw-sub">Đang tải học viên…</p></div><p class="sw-err" id="sw-err" role="alert"></p><div class="sw-foot"><button type="button" id="sw-detail" aria-label="Cập nhật chi tiết"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg><span>Chi tiết</span></button><button type="button" id="sw-later">Để sau</button><button type="button" id="sw-save" class="sw-primary">Lưu</button></div></div>';
         document.body.appendChild(d); LMS.modal(d, { onClose: () => d.remove() });
@@ -913,7 +913,7 @@
         const ic = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
         const AI = { none: ic('<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'), present: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), late: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'), excused: ic('<path d="M8 19V5h5a4 4 0 0 1 0 8H8"/>'), absent: ic('<path d="M6 6l12 12M18 6L6 18"/>') };
         box.innerHTML = stu.length
-          ? '<p class="sw-sub">Chạm để chọn từng học viên.</p>' + stu.map(u => `<div class="sw-row"><span>${esc(u.student_name)}</span><div class="sw-chips" data-stu="${u.id}">${['none', 'present', 'late', 'excused', 'absent'].map(k => `<button type="button" data-v="${k}" class="${val[u.id] === k ? AC[k] : ''}" aria-label="${AT[k]}: ${esc(u.student_name)}">${AI[k]}<span>${AS[k]}</span></button>`).join('')}</div></div>`).join('')
+          ? '<p class="sw-sub">Điểm danh</p>' + stu.map(u => `<div class="sw-row"><span>${esc(u.student_name)}</span><div class="sw-chips" data-stu="${u.id}">${['none', 'present', 'late', 'excused', 'absent'].map(k => `<button type="button" data-v="${k}" class="${val[u.id] === k ? AC[k] : ''}" aria-label="${AT[k]}: ${esc(u.student_name)}">${AI[k]}<span>${AS[k]}</span></button>`).join('')}</div></div>`).join('')
           : '<p class="sw-sub">Lớp chưa có học viên.</p>';
         box.addEventListener('click', e => {
           const b = e.target.closest('[data-v]'), g = b && b.parentNode; if (!g || !g.dataset.stu) return;

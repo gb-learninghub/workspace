@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -247,7 +247,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
       </div>
       <form id="dar-move" hidden novalidate>
-        <div class="text-sm text-slate-600">Chọn học viên và lớp mới. Điểm danh, bài đã nộp vẫn giữ trong lịch sử của em.</div>
+        <div class="text-sm text-slate-600">Điểm danh, bài nộp cũ vẫn giữ.</div>
         <label class="dat-row" style="display:flex;cursor:pointer;margin:10px 0 0;font-size:15px"><input type="checkbox" id="dmv-all" style="width:20px;height:20px;flex:none;margin:0"><span class="dat-name">Chọn tất cả</span></label>
         <div id="dmv-list"></div>
         <label for="dmv-to">Chuyển sang lớp</label><select id="dmv-to" class="field"></select>
@@ -319,10 +319,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <div id="dlg-obj" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="do-title">
     <form class="card" novalidate id="obj-form" style="max-width:680px;width:100%;max-height:calc(100dvh - 32px);overflow:auto">
       <h2 id="do-title">Mục tiêu nội dung</h2>
-      <div class="text-sm text-slate-600">Mục tiêu của cả lớp. Bấm tên học sinh để đánh dấu đã hoàn thành.</div>
+      <div class="text-sm text-slate-600">Bấm tên học sinh khi đã hoàn thành.</div>
       <div class="row2" style="margin-top:10px">
         <div><label for="do-group">Chủ điểm</label><input id="do-group" type="text" class="field" list="do-groups" autocomplete="off" placeholder="Unit 1"><datalist id="do-groups"></datalist></div>
-        <div><label for="do-title-in">Mục tiêu</label><input id="do-title-in" type="text" class="field" autocomplete="off" placeholder="Present simple"></div>
+        <div><label for="do-title-in">Mục tiêu</label><input id="do-title-in" type="text" class="field" autocomplete="off" placeholder="Tenses"></div>
       </div>
       <div class="acts" style="margin-top:8px"><button type="button" id="do-add" class="btn-primary">Thêm mục tiêu</button></div>
       <div id="obj-list" style="margin-top:12px"></div>

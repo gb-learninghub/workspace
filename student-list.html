@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
   <style>
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
@@ -168,7 +168,7 @@
       <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="target" class="w-4 h-4"></i><span id="tg-title">Mục tiêu điểm</span></h3>
       <p class="text-xs text-slate-500 mb-4" id="tg-sub"></p>
       <div id="tg-rows" class="space-y-2"></div>
-      <p class="text-xs text-slate-500 mt-2">Điểm đầu vào để trống thì lấy điểm đầu tiên. ĐGNL (30 câu) và TN THPT (40 câu) tính theo số câu đúng. Điểm hiện tại lấy từ bài practice gần nhất đã gắn kỹ năng khi giao bài. Điểm nhập tay (Writing, Speaking...) thêm ở dưới.</p>
+      <p class="text-xs text-slate-500 mt-2">Bỏ trống đầu vào: lấy điểm đầu tiên.</p>
       <h4 class="font-bold text-slate-800 text-xs mt-5 mb-2">Điểm nhập tay</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div><label for="tg-mk">Kỹ năng</label><select id="tg-mk" class="field w-full" aria-label="Kỹ năng"></select></div>
@@ -409,7 +409,7 @@
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
              ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}${ib('rename', 'pencil', 'Đổi tên gọi')}${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
         } else {
-          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="text-slate-500" style="flex:1;min-width:0">Chưa có. Tạo ở cột Thao tác.</span>
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="text-slate-500" style="flex:1;min-width:0">Chưa có</span>
              ${ib('merge', 'users', 'Dùng chung với anh chị em')}</div>`;
         }
         $('ph-box').innerHTML = h;
@@ -604,9 +604,9 @@
         const res = await state.client.from('students').delete().eq('id', s.id);
         if (res.error) {
           if (res.error.code === '23503') {
-            const pick = await LMS.confirm(`"${s.student_name}" đã có bài nộp nên không thể xóa ngay (để giữ điểm). Chuyển sang Tạm ngưng, hay vẫn xóa kèm toàn bộ bài nộp?`, { ok: 'Tạm ngưng', alt: 'Vẫn xóa' });
+            const pick = await LMS.confirm(`"${s.student_name}" đã có bài nộp. Tạm ngưng hay xóa luôn cả bài nộp?`, { ok: 'Tạm ngưng', alt: 'Vẫn xóa' });
             if (pick === 'alt') {
-              if (!(await LMS.confirm(`Xóa vĩnh viễn "${s.student_name}" cùng toàn bộ bài nộp và điểm? Không thể khôi phục.`, { ok: 'Xóa vĩnh viễn', danger: true }))) return;
+              if (!(await LMS.confirm(`Xóa vĩnh viễn "${s.student_name}" cùng mọi bài nộp, điểm? Không khôi phục được.`, { ok: 'Xóa vĩnh viễn', danger: true }))) return;
               const d1 = await state.client.from('submissions').delete().eq('student_id', s.id);
               if (d1.error) { await LMS.alert(LMS.friendlyError(d1.error)); return; }
               const d2 = await state.client.from('students').delete().eq('id', s.id);
