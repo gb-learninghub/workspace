@@ -65,6 +65,7 @@
     </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=58">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
+<link rel="stylesheet" href="lms-pill.css?v=1">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative student-list-page">
   <nav id="lms-nav" data-page="student-list" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
@@ -366,7 +367,7 @@
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
-            <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="text-[11px] px-2 py-1 rounded-full cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}" style="border:0;min-height:28px">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
+            <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="st-pill cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
             <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}">${esc(s.note || '—')}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               ${hasParent(s.id) ? '' : `<button type="button" class="icon-btn mk-desk" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Tạo trang phụ huynh"><i data-lucide="user-plus" class="w-4 h-4"></i></button>`}
