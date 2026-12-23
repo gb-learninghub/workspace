@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script>
   <style>
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
@@ -119,7 +119,7 @@
       <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-4"><i data-lucide="user-plus" class="w-4 h-4"></i><span id="editor-title">Thêm học viên</span></h3>
       <form id="student-form" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <input type="hidden" id="student-id">
-        <div>
+        <div class="sm:col-span-2">
           <label class="field-label" for="student-name">Họ tên</label>
           <input id="student-name" type="text" class="field w-full" autocomplete="off" required>
         </div>
@@ -140,15 +140,14 @@
         </div>
         <div>
           <input id="student-tuition-mode" type="hidden" value="monthly">
-          <span class="field-label">Cách tính học phí</span>
-          <div id="tuition-mode-options" class="flex gap-2" role="group" aria-label="Cách tính học phí"><button type="button" class="tuition-mode-btn btn-soft" data-tuition-mode="monthly" aria-pressed="true">Theo tháng</button><button type="button" class="tuition-mode-btn btn-soft" data-tuition-mode="session" aria-pressed="false">Theo buổi</button></div>
+                    <div id="tuition-mode-options" class="flex gap-2" role="group" aria-label="Cách tính học phí"><button type="button" class="tuition-mode-btn btn-soft" data-tuition-mode="monthly" aria-pressed="true">Theo tháng</button><button type="button" class="tuition-mode-btn btn-soft" data-tuition-mode="session" aria-pressed="false">Theo buổi</button></div>
         </div>
         <div id="student-tuition-monthly-wrap">
-          <label class="field-label" for="student-tuition">Học phí hàng tháng (đồng)</label>
+          <label class="field-label" for="student-tuition">Mỗi tháng</label>
           <input id="student-tuition" type="text" inputmode="numeric" class="field w-full" placeholder="0" autocomplete="off">
         </div>
         <div id="student-tuition-session-wrap" class="hidden">
-          <label class="field-label" for="student-session-rate">Học phí mỗi buổi (đồng)</label>
+          <label class="field-label" for="student-session-rate">Mỗi buổi</label>
           <input id="student-session-rate" type="text" inputmode="numeric" class="field w-full" placeholder="200,000" autocomplete="off">
         </div>
         <div class="sm:col-span-2">
@@ -171,10 +170,10 @@
       <div id="tg-rows" class="space-y-2"></div>
       <p class="text-xs text-slate-500 mt-2">Điểm đầu vào để trống thì lấy điểm đầu tiên. ĐGNL (30 câu) và TN THPT (40 câu) tính theo số câu đúng. Điểm hiện tại lấy từ bài practice gần nhất đã gắn kỹ năng khi giao bài. Điểm nhập tay (Writing, Speaking...) thêm ở dưới.</p>
       <h4 class="font-bold text-slate-800 text-xs mt-5 mb-2">Điểm nhập tay</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <select id="tg-mk" class="field w-full" aria-label="Kỹ năng"></select>
-        <input id="tg-mw" type="date" class="field w-full" aria-label="Ngày">
-        <input id="tg-ms" type="text" inputmode="decimal" class="field w-full" placeholder="Điểm" aria-label="Điểm" autocomplete="off">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div><label for="tg-mk">Kỹ năng</label><select id="tg-mk" class="field w-full" aria-label="Kỹ năng"></select></div>
+        <div><label for="tg-mw">Ngày</label><input id="tg-mw" type="date" class="field w-full" aria-label="Ngày"></div>
+        <div><label for="tg-ms">Điểm</label><input id="tg-ms" type="text" inputmode="decimal" class="field w-full" aria-label="Điểm" autocomplete="off"></div>
         <button type="button" id="tg-madd" class="btn-soft">Thêm</button>
       </div>
       <div id="tg-manual" class="space-y-1 mt-2"></div>

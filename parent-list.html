@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script>
   <style>
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
@@ -90,9 +90,9 @@ table.stack thead{display:none!important}
     <section class="edlg-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6" style="width:min(560px,100%)">
       <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1"><i data-lucide="users-round" class="w-4 h-4"></i><span id="editor-title">Thêm phụ huynh</span></h3>
       <p class="text-xs text-slate-500 mb-3">Phụ huynh có một link riêng (mã 8 số), nối được nhiều con. Mỗi học sinh chỉ thuộc một phụ huynh. Học sinh đã có phụ huynh thì trang học sinh chỉ hiện trạng thái học phí, không hiện số tiền.</p>
-      <input id="ph-label" type="text" class="field w-full mb-2" placeholder="Tên gọi (ví dụ: Mẹ bé Khanh)" aria-label="Tên gọi phụ huynh" autocomplete="off" maxlength="60">
-      <input id="ph-search" type="text" class="field w-full mb-2" placeholder="Tìm học sinh để nối" aria-label="Tìm học sinh" autocomplete="off">
-      <div id="ph-pick" style="max-height:260px;overflow:auto" class="mb-3"></div>
+      <label for="ph-label">Tên gọi</label><input id="ph-label" type="text" class="field w-full mb-2" placeholder="Ví dụ: Mẹ bé Khanh" aria-label="Tên gọi phụ huynh" autocomplete="off" maxlength="60">
+      <label for="ph-search">Tìm học sinh</label><input id="ph-search" type="text" class="field w-full mb-2" placeholder="Tên học sinh để nối" aria-label="Tìm học sinh" autocomplete="off">
+      <div id="ph-pick" style="max-height:260px;overflow:auto;margin-top:10px" class="mb-3"></div>
       <div class="flex flex-wrap items-center gap-3">
         <button type="button" id="ph-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
         <button type="button" id="ph-cancel" class="btn-soft">Hủy</button>

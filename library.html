@@ -5,7 +5,7 @@
   <title>Học liệu | gblearning</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <script src="https://unpkg.com/lucide@0.462.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8"><script src="lms.js?v=8"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script>
   <script src="lms-mode.js?v=1"></script><link rel="stylesheet" href="lms-polish.css?v=57">
   <style>
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
@@ -13,7 +13,7 @@
     .dlg h2{margin:0 0 4px;font-size:18px;font-weight:700;color:#1B1D22}
     .dlg label.lb{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}.dlg .field{width:100%;font-size:16px}
     .dlg .acts{display:flex;gap:10px;margin-top:18px;align-items:center}.dlg .acts .sp{flex:1}.dlg .err{min-height:20px;color:#be123c;font-size:14px;margin-top:10px}
-    .dlg .row2{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+    .dlg .row2{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px}
     .dlg .hint{font-size:12px;color:#64748b;margin-top:4px}
     .src-seg{display:flex;gap:16px;font-size:14px;margin-top:8px}.src-seg label{display:flex;gap:6px;align-items:center}
     .kho-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
@@ -84,10 +84,10 @@
     <div id="ad-src-asg"><label class="lb" for="ad-code">Mã bài</label><input id="ad-code" class="field" list="ad-asg-list" autocomplete="off" placeholder="Gõ mã hoặc tên để tìm"><datalist id="ad-asg-list"></datalist><p class="hint">Chỉ hiện bài đang bật và chưa có trong kho.</p></div>
     <div id="ad-src-url" hidden><label class="lb" for="ad-url">Link In-class</label><input id="ad-url" class="field" placeholder="ielts/w14/ielts09-reading-inclass.html"><label class="lb" for="ad-utitle">Tên hiện</label><input id="ad-utitle" class="field" placeholder="IE · Reading 09 · In-class"></div>
     <label class="lb" for="ad-prog">Chương trình</label><select id="ad-prog" class="field"></select>
-    <label class="lb" for="ad-group">Nhóm (Unit, Đề, Chủ đề) và thứ tự</label><div class="row2"><input id="ad-group" class="field" list="ad-group-list" autocomplete="off"><input id="ad-gorder" class="field" type="number" min="0" aria-label="Thứ tự nhóm" placeholder="Thứ tự"></div><datalist id="ad-group-list"></datalist>
-    <label class="lb" for="ad-part">Phần và thứ tự</label><div class="row2"><input id="ad-part" class="field" list="ad-part-list" autocomplete="off" placeholder="Từ vựng"><input id="ad-porder" class="field" type="number" min="0" aria-label="Thứ tự phần" placeholder="Thứ tự"></div><datalist id="ad-part-list"></datalist>
+    <div class="row2"><div><label class="lb" for="ad-group">Nhóm</label><input id="ad-group" class="field" list="ad-group-list" autocomplete="off" placeholder="Unit, Đề, Chủ đề"></div><div><label class="lb" for="ad-gorder">Thứ tự</label><input id="ad-gorder" class="field" type="number" min="0" aria-label="Thứ tự nhóm"></div></div><datalist id="ad-group-list"></datalist>
+    <div class="row2"><div><label class="lb" for="ad-part">Phần</label><input id="ad-part" class="field" list="ad-part-list" autocomplete="off" placeholder="Từ vựng"></div><div><label class="lb" for="ad-porder">Thứ tự</label><input id="ad-porder" class="field" type="number" min="0" aria-label="Thứ tự phần"></div></div><datalist id="ad-part-list"></datalist>
     <p class="err" id="ad-err" role="alert"></p>
-    <div class="acts"><button type="button" id="ad-del" class="btn-soft" hidden>Bỏ khỏi kho</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
+    <div class="acts"><button type="button" id="ad-del" class="btn-soft" hidden>Bỏ khỏi kho</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
   <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
@@ -102,12 +102,12 @@
     <label class="lb">Ngày học <span class="hint">(không chọn thì tính mọi buổi học của lớp trong tuần)</span></label><div id="as-days" class="as-grid"></div>
     <div id="as-due-wrap"><label class="lb" for="as-due">Hạn nộp bài tập</label><input id="as-due" class="field" type="datetime-local"></div>
     <p class="err" id="as-err" role="alert"></p>
-    <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
   </form></div>
 
   <div id="dlg-seen" class="dlg" hidden><div class="card">
     <h2 id="sn-title">Đã giao</h2>
-    <div id="sn-body" style="max-height:60vh;overflow:auto"></div>
+    <div id="sn-body"></div>
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Đóng</button></div>
   </div></div>
 
@@ -117,11 +117,11 @@
     <label class="lb" for="pg-code">Mã</label><input id="pg-code" class="field" maxlength="12" autocomplete="off" placeholder="KET"><p class="hint">Chữ không dấu và số, viết liền. Không đổi được sau khi tạo.</p>
     <label class="lb" for="pg-name">Tên hiện</label><input id="pg-name" class="field" placeholder="Cambridge KET">
     <label class="lb" for="pg-kind">Chia theo</label><select id="pg-kind" class="field"><option value="unit">Unit</option><option value="de">Đề</option><option value="topic">Chủ đề</option><option value="ex">Bài tập</option></select>
-    <div id="pg-count-wrap"><label class="lb" for="pg-count">Số Unit hoặc Đề dựng sẵn</label><input id="pg-count" class="field" type="number" min="0" max="60"></div>
+    <div id="pg-count-wrap"><label class="lb" for="pg-count">Số nhóm dựng sẵn</label><input id="pg-count" class="field" type="number" min="0" max="60"></div>
     <div id="pg-rev-wrap"><div class="lb" style="font-size:13px;font-weight:700;margin:14px 0 6px">Review <span class="hint">(nút đậm là có)</span></div><label class="as-pick"><input type="checkbox" id="pg-rev"><span>Có Review Giữa kì, Cuối kì (2 học kì)</span></label></div>
     <label class="lb" for="pg-parts">Các phần trong mỗi Unit, Đề <span class="hint">(mỗi dòng một phần)</span></label><textarea id="pg-parts" class="field" rows="6" placeholder="Từ vựng&#10;Ngữ pháp&#10;Nghe"></textarea>
     <p class="err" id="pg-err" role="alert"></p>
-    <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Huỷ</button><button type="submit" class="btn-primary">Lưu</button></div>
+    <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
   <script src="library-programs.js?v=4"></script><script src="library.js?v=38"></script>

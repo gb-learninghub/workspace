@@ -76,7 +76,7 @@
       if (!document.getElementById('lms-cf-css')) {
         var st = document.createElement('style'); st.id = 'lms-cf-css';
         st.textContent = '#lms-cf{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.45)}' +
-          '#lms-cf .cf-card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:22px 22px 18px}' +
+          '#lms-cf .cf-card{width:100%;max-width:420px;background:#fff;border-radius:10px;padding:22px 22px 18px}' +
           '#lms-cf .cf-msg{white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.5;color:#1B1D22}' +
           '#lms-cf .cf-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}' +
           '#lms-cf button{min-height:44px;padding:0 20px;border-radius:9999px;font-weight:700;font-size:.9375rem;cursor:pointer}' +
@@ -88,6 +88,7 @@
       var prev = document.activeElement;
       var o = document.createElement('div'); o.id = 'lms-cf'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true');
       var c = document.createElement('div'); c.className = 'cf-card';
+      var tt = document.createElement('h2'); tt.textContent = opt.title || (opt.alertOnly ? 'Thông báo' : 'Xác nhận'); c.appendChild(tt);
       var m = document.createElement('div'); m.className = 'cf-msg'; m.textContent = msg;
       var a = document.createElement('div'); a.className = 'cf-acts';
       var no = document.createElement('button'); no.type = 'button'; no.className = 'cf-no'; no.textContent = opt.cancel || 'Hủy';

@@ -251,8 +251,8 @@
       if (st.panel === 'add') {
         pnw.innerHTML = '';
         if (m0 && m0.kind === 'add') return;
-        var m = V.modal('<div class="vnb vm-fl"><div class="vm-hd"><div class="vnb-pt">Thêm từ</div></div><div class="vm-sc"><div class="vnb-pn"><input data-vnb-in="word" placeholder="Từ hoặc cụm từ, ví dụ: renewable" autocomplete="off" autocapitalize="none" aria-label="Từ cần thêm">' +
-          '<input data-vnb-in="meaning" placeholder="Nghĩa tiếng Việt (có thể để trống)" aria-label="Nghĩa tiếng Việt"><div class="vnb-hint" data-vnb-hint></div></div></div>' +
+        var m = V.modal('<div class="vnb vm-fl"><div class="vm-hd"><div class="vnb-pt">Thêm từ</div></div><div class="vm-sc"><div class="vnb-pn"><label>Từ<input data-vnb-in="word" placeholder="Ví dụ: renewable" autocomplete="off" autocapitalize="none" aria-label="Từ cần thêm"></label>' +
+          '<label>Nghĩa<input data-vnb-in="meaning" placeholder="Có thể để trống" aria-label="Nghĩa tiếng Việt"></label><div class="vnb-hint" data-vnb-hint></div></div></div>' +
           '<div class="vm-ft"><div class="vnb-err" data-vnb-err></div><div class="vnb-pa"><button type="button" class="vnb-btn" data-vnb="close">Hủy</button><button type="button" class="vnb-btn pri" data-vnb="save-add">Lưu từ</button></div></div></div>',
           { form: true, onClick: onClick, onKey: onKey, onInput: onInput, onClose: function () { st.panel = null; renderBar(); } });
         m.kind = 'add';

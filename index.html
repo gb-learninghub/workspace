@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=8"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=6"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script><script src="lms-tiles.js?v=15"></script><script src="lms-att.js?v=6"></script>
   <script>document.documentElement.dataset.lmsView=location.hash==='#schedule'?'schedule':location.hash==='#lib'?'lib':'overview';</script>
   <style>
     [class~=qs-menu]{max-width:calc(100vw - 16px);position:fixed;z-index:95;width:190px;padding:6px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;animation:qsIn .18s cubic-bezier(.2,.8,.2,1) both}
@@ -307,7 +307,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
  <div id="dlg-fin" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dfin-title">
     <form class="card" novalidate onsubmit="return false" style="width:min(520px,100%)">
       <h2 id="dfin-title">Học phí</h2>
-      <div id="dfin-list" style="max-height:60vh;overflow:auto"></div>
+      <div id="dfin-list"></div>
       <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </form>
   </div>
@@ -315,7 +315,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
  <div id="dlg-roster" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title">
     <form class="card" novalidate onsubmit="return false">
       <h2 id="dr-title">Học viên</h2>
-      <ol id="dr-list" class="text-sm" style="padding-left:24px;list-style:decimal;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto"></ol>
+      <ol id="dr-list" class="text-sm" style="padding-left:24px;list-style:decimal;display:flex;flex-direction:column;gap:6px"></ol>
       <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </form>
   </div>
@@ -326,7 +326,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <h2 id="ds-title">Buổi học</h2>
       <input type="hidden" id="ds-id"><input type="hidden" id="ds-class">
       <div class="text-sm text-slate-600" id="ds-info"></div>
-      <select id="ds-pick" class="field" hidden aria-label="Chọn lớp"></select>
+      <label for="ds-pick">Lớp</label><select id="ds-pick" class="field" hidden aria-label="Chọn lớp"></select>
       <label for="ds-date">Ngày</label>
       <input id="ds-date" type="date" class="field" required>
       <div class="text-xs text-slate-500" style="margin-top:10px">Giờ rảnh ngày này (bấm để điền giờ)</div>
@@ -370,12 +370,12 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <input type="hidden" id="dc-id">
       <div class="row2">
         <div><label for="dc-code">Mã lớp</label><input id="dc-code" type="text" class="field" autocomplete="off" required></div>
-        <div><label for="dc-group">Nhóm (không bắt buộc)</label><input id="dc-group" type="text" class="field" autocomplete="off"></div>
+        <div><label for="dc-group">Nhóm</label><input id="dc-group" type="text" class="field" placeholder="Không bắt buộc" autocomplete="off"></div>
       </div>
       <label for="dc-name">Tên lớp</label>
       <input id="dc-name" type="text" class="field" autocomplete="off" required>
-      <label for="dc-url">Link trang lớp riêng (để trống = trang lớp mặc định)</label>
-      <input id="dc-url" type="text" class="field" autocomplete="off" placeholder="class.html?class=...">
+      <label for="dc-url">Link riêng</label>
+      <input id="dc-url" type="text" class="field" autocomplete="off" placeholder="Để trống = trang lớp mặc định">
       <label for="dc-program">Chương trình</label>
       <select id="dc-program" class="field">
         <option value="">Tự động theo mã lớp</option>
@@ -426,7 +426,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
                 <option value="slide">Slide trình chiếu (chỉ giáo viên)</option>
               </select></div>
           </div>
-          <label for="dm-skill">Kỹ năng (không bắt buộc)</label>
+          <label for="dm-skill">Kỹ năng</label>
           <select id="dm-skill" class="field">
             <option value="">Không phân loại</option>
             <option value="reading">Reading</option>
@@ -465,21 +465,21 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     <form class="card" novalidate>
       <h2 id="da-title">Giao bài cho nhiều lớp</h2>
       <div class="dlg-body">
-      <div id="da-blk"><label for="da-blk-name">Tên hiển thị (học sinh thấy tên này)</label><input id="da-blk-name" class="field" autocomplete="off" style="margin-bottom:10px"><div id="da-blk-list"></div></div>
+      <div id="da-blk"><label for="da-blk-name">Tên hiển thị</label><input id="da-blk-name" class="field" placeholder="Học sinh thấy tên này" autocomplete="off" style="margin-bottom:10px"><div id="da-blk-list"></div></div>
       <div id="da-reg" class="sgl">
         <label for="da-file">Đăng ký bài mới từ file HTML (file có khối key)</label>
         <input id="da-file" type="file" accept=".html,text/html" class="field">
         <label for="da-file-nk" style="margin-top:8px">Hoặc bài không cần key (Writing, giao tiếp, bài học)</label>
         <input id="da-file-nk" type="file" accept=".html,text/html" class="field">
-        <label for="da-path">Đường dẫn trên GitHub (để trống = tự đặt)</label>
-        <input id="da-path" class="field" placeholder="vd. ielts/w10/ielts05-listening.html" autocomplete="off">
+        <label for="da-path">Đường dẫn trên GitHub</label>
+        <input id="da-path" class="field" placeholder="Để trống = tự đặt, vd. ielts/w10/ielts05-listening.html" autocomplete="off">
         <div id="da-reg-msg" class="text-xs" style="margin:6px 0 10px"></div>
       </div>
-      <label for="da-name" class="sgl">Tên hiển thị (học sinh thấy tên này)</label>
-      <input id="da-name" class="field sgl" autocomplete="off">
+      <label for="da-name" class="sgl">Tên hiển thị</label>
+      <input id="da-name" class="field sgl" placeholder="Học sinh thấy tên này" autocomplete="off">
       <div class="row2 sgl">
         <div><label for="da-grp">Nhóm lớp</label><select id="da-grp" class="field"></select></div>
-        <div><label for="da-skill">Kỹ năng / dạng đề</label><select id="da-skill" class="field"></select></div>
+        <div><label for="da-skill">Kỹ năng</label><select id="da-skill" class="field"></select></div>
       </div>
       <label for="da-code" class="sgl">Đề</label>
       <select id="da-code" class="field sgl"></select>
@@ -488,7 +488,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <label for="da-askill" class="sgl">Tính vào điểm mục tiêu</label>
       <select id="da-askill" class="field sgl"><option value="">Không tính</option><option value="reading">Reading</option><option value="listening">Listening</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="dgnl">ĐGNL</option><option value="thpt">TN THPT</option></select>
       <div id="da-tabs" class="blk-tabs"></div>
-      <label for="da-week">Tuần (ngày đầu tuần)</label>
+      <label for="da-week">Tuần</label>
       <input id="da-week" type="date" class="field">
       <label for="da-due">Hạn nộp</label>
       <input id="da-due" type="datetime-local" class="field">

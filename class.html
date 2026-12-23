@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=8">
-  <script src="lms.js?v=8"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=1"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -47,6 +47,7 @@
   .ochip.on{background:#16a34a;border-color:#16a34a;color:#fff}
   .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink,#1B1D22);margin:12px 0 6px}
   .dlg .field{width:100%}
+  .dlg .row2{display:grid;grid-template-columns:1fr 1fr}
   .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
   .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
 </style>
@@ -241,14 +242,14 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div id="dar-add">
         <div class="text-sm text-slate-600" id="dad-info"></div>
         <input id="dad-q" type="search" class="field" placeholder="Tìm tên..." autocomplete="off" aria-label="Tìm học viên theo tên" style="margin-top:10px">
-        <div id="dad-list" style="margin-top:6px;max-height:50vh;overflow:auto"></div>
+        <div id="dad-list" style="margin-top:6px"></div>
         <div class="err" id="dad-err" role="alert"></div>
         <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
       </div>
       <form id="dar-move" hidden novalidate>
         <div class="text-sm text-slate-600">Chọn học viên và lớp mới. Điểm danh, bài đã nộp vẫn giữ trong lịch sử của em.</div>
         <label class="dat-row" style="display:flex;cursor:pointer;margin:10px 0 0;font-size:15px"><input type="checkbox" id="dmv-all" style="width:20px;height:20px;flex:none;margin:0"><span class="dat-name">Chọn tất cả</span></label>
-        <div id="dmv-list" style="max-height:40vh;overflow:auto"></div>
+        <div id="dmv-list"></div>
         <label for="dmv-to">Chuyển sang lớp</label><select id="dmv-to" class="field"></select>
         <div class="err" id="dmv-err" role="alert"></div>
         <div class="acts"><button type="submit" class="btn-primary" id="dmv-go">Chuyển</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
@@ -271,9 +272,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <form class="card" novalidate>
       <h2 id="dc-title">Sửa lớp</h2>
       <label for="dc-name">Tên lớp</label><input id="dc-name" type="text" class="field" autocomplete="off">
-      <label for="dc-state">Trạng thái lớp</label>
+      <label for="dc-state">Trạng thái</label>
       <select id="dc-state" class="field"><option value="active">Đang hoạt động</option><option value="inactive">Tạm ngưng</option><option value="archived">Lưu trữ</option></select>
-      <label for="dc-drive">Link Drive bài giảng</label><input id="dc-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
+      <label for="dc-drive">Link Drive</label><input id="dc-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
       <div class="err" id="dc-err" role="alert"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
     </form>
@@ -290,8 +291,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <div id="dlg-hero" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dh-title">
     <form class="card" novalidate>
       <h2 id="dh-title">Link của lớp</h2>
-      <label for="dh-meet">Link lớp online (dùng chung mọi lớp)</label><input id="dh-meet" type="url" class="field" placeholder="https://meet.google.com/..." autocomplete="off">
-      <label for="dh-drive">Link Drive bài giảng (riêng lớp này)</label><input id="dh-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
+      <label for="dh-meet">Link lớp online</label><input id="dh-meet" type="url" class="field" placeholder="https://meet.google.com/..." autocomplete="off">
+      <label for="dh-drive">Link Drive</label><input id="dh-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
       <div class="err" id="dh-err" role="alert"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
     </form>
@@ -320,7 +321,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <h2 id="do-title">Mục tiêu nội dung</h2>
       <div class="text-sm text-slate-600">Mục tiêu của cả lớp. Bấm tên học sinh để đánh dấu đã hoàn thành.</div>
       <div class="row2" style="margin-top:10px">
-        <div><label for="do-group">Chủ điểm (Unit, Topic...)</label><input id="do-group" type="text" class="field" list="do-groups" autocomplete="off" placeholder="Unit 1"><datalist id="do-groups"></datalist></div>
+        <div><label for="do-group">Chủ điểm</label><input id="do-group" type="text" class="field" list="do-groups" autocomplete="off" placeholder="Unit 1"><datalist id="do-groups"></datalist></div>
         <div><label for="do-title-in">Mục tiêu</label><input id="do-title-in" type="text" class="field" autocomplete="off" placeholder="Present simple"></div>
       </div>
       <div class="acts" style="margin-top:8px"><button type="button" id="do-add" class="btn-primary">Thêm mục tiêu</button></div>
