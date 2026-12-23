@@ -1634,3 +1634,37 @@ html body.student-list-page .cv-row{gap:8px!important}html body.student-list-pag
 html[data-mode="dark"] body>header.has-week,html[data-mode="dark"] body>header.page-title-header{filter:none!important}
 html[data-mode="dark"] body>#lms-nav{filter:contrast(1.1628) hue-rotate(180deg) invert(1)!important}
 }
+/* ===== Điện thoại (đến 640px): cùng font, nền xám, màu đen với máy tính (Bảo chốt 23/12/2026). Menu vẫn là thanh đen trên cùng. ===== */
+@media(max-width:640px){
+:root{--t-primary:#16181D!important;--t-primary-2:#23262D!important;--t-ink:#1B1D22!important;--sky-500:52 56 64!important;--sky-600:22 24 29!important;--sky-700:27 29 34!important;--sky-800:20 22 26!important;--sky-900:12 13 16!important}
+html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif!important}
+html:not(.embed),html:not(.embed) body:not(.student-dashboard-view){background:#F4F5F7!important}
+html main{background:transparent!important}
+html .class-stat-strip,html .student-stat-strip,html body.tuition-page .tuition-main>section:first-child{background:#F4F5F7!important}
+html .stat-tile .stat-l{color:#5B626E!important}
+html .sw-btns .sw-primary,html .sw-foot .sw-primary{background:#16181D!important;border-color:#16181D!important}
+/* Học viên: tên một dòng riêng, tag phụ huynh và lớp ở dòng dưới */
+html body.student-list-page table.stack tbody tr{grid-template-columns:auto minmax(0,1fr) 14px 112px;grid-template-rows:auto auto auto;column-gap:8px;row-gap:2px;padding:10px 2px!important}
+html body.student-list-page table.stack tbody td.cell-main .nm-row{display:contents}
+html body.student-list-page table.stack tbody td.cell-main .nm-row>a.nm{grid-column:1/-1;grid-row:1;width:auto;max-width:calc(100% - 96px);justify-self:start;font-size:15px}
+html body.student-list-page table.stack tbody td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){grid-column:1;grid-row:2;justify-self:start;width:88px}
+html body.student-list-page table.stack tbody tr>td:nth-child(2){grid-column:2;grid-row:2;margin-left:0;max-width:100%}
+html body.student-list-page table.stack tbody tr>td:nth-child(3){grid-column:3/-1;grid-row:1;max-width:none}
+html body.student-list-page table.stack tbody td.cell-main .cv-row{grid-column:1/3;grid-row:3}
+html body.student-list-page table.stack tbody tr>td:nth-child(4){grid-column:3;grid-row:2/4}
+html body.student-list-page table.stack tbody tr>td.cell-actions{grid-column:4;grid-row:2/4}
+html body.student-list-page table.stack tbody tr>td[colspan]{grid-column:1/-1;grid-row:1;max-width:none;margin:0;text-align:center;justify-self:center}
+/* Tài chính: tên chiếm hai cột, ô tick có dấu tick, ô số liệu 3 trên 2 dưới kín hàng */
+html body.tuition-page .tuition-student-line>a{grid-column:1/3;font-size:15px}
+html body.tuition-page .tuition-student-line>.tuition-student-cls{grid-column:3;grid-row:1;font-size:12px;color:#5B626E}
+html body.tuition-page .tuition-row .status-check{position:relative!important;top:0;right:0;box-sizing:border-box;width:28px;min-width:28px;height:28px;min-height:28px;margin:4px 0}
+html body.tuition-page .tuition-row .status-check::before{content:"";position:absolute;inset:-9px}
+html body.tuition-page .tuition-row .status-check::after{left:9px;top:4px}
+html body.tuition-page .tuition-main>section:first-child{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body.tuition-page .tuition-main>section:first-child .stat-tile{grid-column:span 2}
+html body.tuition-page .tuition-main>section:first-child .stat-tile.span-3{grid-column:span 3}
+html body.tuition-page .tuition-main .stat-sub{white-space:normal;text-wrap:balance}
+html body.tuition-page .tuition-main>section:first-child{box-shadow:0 -24px 0 #F4F5F7!important}
+/* thanh chọn tuần, tháng, tab: nền trắng để nổi trên nền xám */
+html body #m-weekbar :is(#btn-prev,#btn-next,.week-current,#day-prev,#day-next,.day-nav-label,#prev,#next,#btn-prev-week,#btn-next-week,#btn-curweek,.week-thisweek),html body #m-weekbar input[type=month],html body:has(#btn-prev-week) #m-weekbar>div>div,html body .fin-tabs{background:#fff!important}
+}

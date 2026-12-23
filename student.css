@@ -1285,6 +1285,7 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lp-chip.done{background:#ECFDF3;border-color:#ABEFC6;color:#067647}
 .lp-chip.cur{background:#1B1D22;border-color:#1B1D22;color:#fff}
 .lp-chip.off{color:#B0B7C3;background:#F7F8FA;border-style:dashed;cursor:default}
+.lp-head,.lp-strip,.student-lib-path:has(.lp-other)>*{flex:none!important}
 .lp-rows{margin-top:8px;overflow-y:auto;min-height:0}
 .lp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #F0F1F3}
 .lp-name{font-size:15px;font-weight:600;color:#1B1D22}

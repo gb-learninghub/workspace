@@ -283,3 +283,11 @@ html body .t-stick{background:#F4F5F7}
 html[data-mode="dark"] .student-welcome{filter:none!important}
 html[data-mode="dark"] .student-sidebar{filter:contrast(1.1628) hue-rotate(180deg) invert(1)!important}
 }
+/* Điện thoại: cùng font, nền xám với các trang quản lý; bốn mục nằm một hàng */
+@media(max-width:640px){
+html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
+html body.student-dashboard-view,html body .student-shell,html body .student-workspace,html body .student-main,html body.student-dashboard-view .t-stick{background:#F4F5F7}
+.t-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.t-pill{justify-content:center;gap:5px;padding:0 4px;font-size:13px;white-space:nowrap}
+.t-pill svg{width:16px;height:16px}
+}
