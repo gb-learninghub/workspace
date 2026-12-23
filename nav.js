@@ -25,14 +25,18 @@
   var page = nav.getAttribute('data-page') || '';
   var isIndex = page === 'index';
   var html = '';
-  ITEMS.forEach(function (it, i) {
+  /* Trang của từng lớp có menu riêng: bốn mục của lớp và lối về danh sách lớp; class.html tự đổi mục theo # */
+  if (page === 'class') {
+    nav.insertAdjacentHTML('beforeend', '<a href="classes.html" class="nav-back"><i data-lucide="chevron-left"></i><span>Lớp học</span></a>' +
+      [['tong-quan', 'Tổng quan', 'layout-dashboard'], ['bai-tap', 'Bài tập', 'library'], ['hoc-sinh', 'Học sinh', 'users'], ['lich-su', 'Lịch sử', 'history']].map(function (it, i) {
+        return '<a href="#' + it[0] + '"' + (i ? '' : ' aria-current="page"') + '><i data-lucide="' + it[2] + '"></i><span>' + it[1] + '</span></a>';
+      }).join(''));
+    return;
+  }
+  ITEMS.forEach(function (it) {
     var cur = it[3] && it[3] === page ? ' aria-current="page"' : '';
     var id = isIndex && it[4] ? ' id="' + it[4] + '"' : '';
     html += '<a href="' + it[0] + '"' + id + cur + ' aria-label="' + it[1] + '"><i data-lucide="' + it[2] + '"></i><span>' + (SHORT[it[1]] || it[1]) + '</span></a>';
-    /* Trang chi tiết lớp có thêm mục "Lớp này" ngay sau Lịch tuần */
-    if (i === 1 && page === 'class') {
-      html += '<a href="#" aria-current="page" aria-label="Lớp này"><i data-lucide="book-open"></i><span>Lớp này</span></a>';
-    }
   });
   nav.insertAdjacentHTML('beforeend', html);
 })();
