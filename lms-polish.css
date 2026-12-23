@@ -1667,4 +1667,16 @@ html body.tuition-page .tuition-main .stat-sub{white-space:normal;text-wrap:bala
 html body.tuition-page .tuition-main>section:first-child{box-shadow:0 -24px 0 #F4F5F7!important}
 /* thanh chọn tuần, tháng, tab: nền trắng để nổi trên nền xám */
 html body #m-weekbar :is(#btn-prev,#btn-next,.week-current,#day-prev,#day-next,.day-nav-label,#prev,#next,#btn-prev-week,#btn-next-week,#btn-curweek,.week-thisweek),html body #m-weekbar input[type=month],html body:has(#btn-prev-week) #m-weekbar>div>div,html body .fin-tabs{background:#fff!important}
+/* Menu trên cùng (Bảo chốt kiểu 8A, 23/12/2026): nền trắng sát mép, tab chữ, gạch vàng dưới mục đang mở; tên trang chỉ giữ ở trang chi tiết lớp vì các trang khác đã có ở tab */
+html body:has(>#lms-nav)>header{margin:0!important;padding-top:env(safe-area-inset-top)!important;border:0!important;border-radius:0!important}
+html body:has(>#lms-nav)>header::before{left:16px;top:env(safe-area-inset-top)}
+html body:has(>#lms-nav)>header h1:not(#class-title-header){position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+html body>#lms-nav{margin:0 0 10px!important;padding:0 16px!important;gap:22px!important;background:#fff!important;border:0!important;border-bottom:1px solid #E4E6EA!important;border-radius:0!important;box-shadow:none!important}
+html body:has(>#lms-nav)>#lms-nav>a{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:44px!important;padding:3px 0 0!important;border-radius:0!important;border-bottom:3px solid transparent!important;background:transparent!important;color:#5B626E!important;font-size:15px!important;font-weight:600!important;transform:none!important}
+html body>#lms-nav>a svg{display:none!important}
+html body:has(>#lms-nav)>#lms-nav>a[aria-current="page"]{border-bottom-color:#E5C16B!important;color:#16181D!important;font-weight:800!important}
+html body>#lms-nav>a:focus-visible{outline:2px solid #16181D!important;outline-offset:-3px}
+html body:has(>#lms-nav)>#lms-nav:has(a[aria-label="Lớp này"])>a{min-width:0!important;padding:3px 0 0!important}
+html[data-mode="dark"] body>#lms-nav{filter:none!important}
+html[data-mode="dark"] body:has(>#lms-nav)>#lms-nav>a[aria-current="page"]{border-bottom-color:#8A6414!important}
 }
