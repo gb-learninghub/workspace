@@ -155,7 +155,7 @@
     .tuition-ledger{grid-column:span 4}
     .loan-card .tuition-ledger-head{gap:4px}
     .loan-card .tuition-ledger-head span{white-space:normal}
-    .tuition-ledger .pay-row{grid-template-columns:148px minmax(0,1fr) auto;column-gap:8px}
+    .tuition-ledger .pay-row{grid-template-columns:134px minmax(0,1fr) auto;column-gap:8px}
     .tuition-ledger .pay-acts{gap:4px}
     .tuition-ledger .pay-late .pay-acts{flex-direction:column}
     .loan-card{display:flex;flex-direction:column;max-height:none}
@@ -238,8 +238,13 @@
   .grp-h .due-soon{color:#92400e}
   .grp-sum{position:relative;z-index:1;margin-left:auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .grp-rows[hidden]{display:none!important}
+  /* mũi tên đứng sau tên tag, các dòng thụt vào bằng lề chữ của tag nên tên tag và tên khoản thẳng một mép */
+  button.exp-group svg{order:1}
+  .grp-rows{padding-left:14px}
+  .tuition-ledger-list :is(.pay-name,.pay-amt){font-size:14px}
+  .tuition-ledger-list .exp-pay{font-size:12px}
   /* tag trong khung Vay: cột hẹp nên đang che số thì ghi số khoản, mở số thì chỉ ghi tổng */
-  @media(min-width:1280px){.loan-list .grp-h{margin-left:-4px;margin-right:-4px;padding:0 10px;gap:6px}.loan-list .grp-h .exp-group{gap:4px}.loan-list .grp-h:has(.grp-sum.m-show) small{display:none}.loan-list .grp-sum{font-size:12px}}
+  @media(min-width:1280px){.loan-list .grp-h{margin-left:-4px;margin-right:-4px;padding:0 10px;gap:6px}.loan-list .grp-h .exp-group{gap:4px}.loan-list .grp-h:has(.grp-sum.m-show) small{display:none}.loan-list .grp-sum{font-size:12px}.loan-list .grp-rows{padding-left:6px}}
   #tag-label{display:block;margin:12px 0 6px;color:#3d4a5c;font-size:.8125rem;font-weight:650}
   .exp-pay{min-height:32px;min-width:84px;padding:0 14px;border:1px solid #cbd3dd;border-radius:9999px;background:#fff;color:#1B1D22;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
   @media(hover:hover){.exp-pay:not(.is-paid):hover{border-color:#1B1D22;background:#1B1D22;color:#fff}}
