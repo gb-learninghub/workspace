@@ -15,6 +15,11 @@ window.GBDue = (function () {
   /* ngày tới hạn của khoản cố định trong tháng m; tháng thiếu ngày thì lấy ngày cuối tháng */
   function dayIn(m, day) { return m + '-' + pad(Math.min(day, new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate())); }
   function next(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7); return k === 12 ? (y + 1) + '-01' : y + '-' + pad(k + 1); }
+  /* Trả góp: r.term số kỳ, r.before số kỳ đã trả trước tháng r.from. Mỗi tháng từ r.from là một kỳ, tháng bỏ qua không tính (nên kéo dài thêm).
+     ky: tháng m là kỳ mấy; inTerm: tháng m còn trong thời hạn (không có term thì luôn còn) */
+  function skipped(r, spent, m) { return (r.skip || []).indexOf(m) >= 0 && !(spent || []).some(function (x) { return x.rid === r.id && x.month === m; }); }
+  function ky(r, spent, m) { var n = r.before || 0; for (var k = r.from; k <= m; k = next(k)) if (!skipped(r, spent, k)) n++; return n; }
+  function inTerm(r, spent, m) { return !r.term || ky(r, spent, m) + (skipped(r, spent, m) ? 1 : 0) <= r.term; }
   /* đếm khoản quá hạn, sắp tới hạn: chi cố định, thu cố định, vay, cho mượn */
   function count(ledger) {
     var out = { late: 0, soon: 0, red: false }, now = today().slice(0, 7);
@@ -22,7 +27,7 @@ window.GBDue = (function () {
     [['recurring', 'expenses', true], ['recIn', 'incomes', false]].forEach(function (k) {
       (ledger[k[0]] || []).forEach(function (r) {
         for (var m = r.from; m <= now && (!r.end || m < r.end); m = next(m)) {
-          if ((r.skip || []).indexOf(m) < 0 && !(ledger[k[1]] || []).some(function (x) { return x.rid === r.id && x.month === m; })) add(dayIn(m, r.day), k[2]);
+          if (inTerm(r, ledger[k[1]], m) && (r.skip || []).indexOf(m) < 0 && !(ledger[k[1]] || []).some(function (x) { return x.rid === r.id && x.month === m; })) add(dayIn(m, r.day), k[2]);
         }
       });
     });
@@ -32,5 +37,5 @@ window.GBDue = (function () {
     });
     return out;
   }
-  return { status: status, dayIn: dayIn, count: count };
+  return { status: status, dayIn: dayIn, count: count, next: next, skipped: skipped, ky: ky, inTerm: inTerm };
 })();
