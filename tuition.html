@@ -144,8 +144,8 @@
     .loan-card .loan-hist{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
   }
 
-  .exp-group{margin:0;font-size:13px;font-weight:700;color:#5b6472}
-  .exp-group:not(:first-child){padding-top:12px}
+  .exp-group{display:flex;align-items:center;width:fit-content;height:24px;margin:0;padding:0 10px;border-radius:9999px;background:#F4F5F7;font-size:12px;line-height:1;font-weight:700;color:#4b5563}
+  .exp-group:not(:first-child){margin-top:14px!important}
   .exp-pay{min-height:32px;min-width:84px;padding:0 14px;border:1px solid #1B1D22;border-radius:9999px;background:#1B1D22;color:#fff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
   .exp-pay.is-paid svg{width:14px!important;height:14px!important;stroke-width:2.75;flex:none}
   .exp-pay.is-paid{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#e7f6ec;border-color:#9bd3ad;color:#17663a}
@@ -200,7 +200,7 @@
     .tuition-ledger>div{padding:9px!important}
     .tuition-add-btn span{display:none}
     .tuition-add-btn{width:32px;min-width:32px;padding:0!important}
-    .tuition-ledger-head{margin-bottom:5px}
+    .tuition-ledger-head{margin-bottom:12px}
     }
 
   /* Màn thấp (từ 641px): bỏ khóa cứng, cả trang cuộn được */
