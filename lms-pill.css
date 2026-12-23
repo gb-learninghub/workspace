@@ -1,0 +1,51 @@
+/* Pill chung cho trang quản lý, giáo viên, học viên, phụ huynh (Bảo chốt 23/12/2026). Nạp sau cùng trong <head>.
+   1. Nút bấm: nền trắng có viền, nút chính đen, chữ 13px, cao --pb (máy tính 32, điện thoại và iPad 36).
+   2. Nhãn chỉ để đọc: cao 24px, chữ 12px, nền nhạt, không viền.
+   3. Thanh chọn: một dải xám, mục đang chọn đen. */
+:root{--pb:32px}
+@media(max-width:1023px),(pointer:coarse){:root{--pb:36px}}
+
+/* 1. Nút bấm nhỏ */
+html:root:root:root:root body :is(#att-now,.t-thisweek:not(.m-profile *),.lp-btn,.lb-goto,.kho-assign,.kho-mode,.t-btn,.t-chip,.student-history-more button,.t-ic-files a,.pill.pb),
+html:root:root:root:root .tuition-ledger-list :is(.exp-pay,.pay-acts .exp-skip){box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;height:var(--pb)!important;min-height:var(--pb)!important;border-radius:999px!important;font-size:13px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important}
+html:root:root:root:root body :is(#att-now,.t-thisweek,.lp-btn,.lb-goto,.t-btn,.student-history-more button,.t-ic-files a,.pill.pb){padding:0 14px!important}
+html:root:root:root:root body :is(.kho-assign,.kho-mode,.t-chip){padding:0 12px!important}
+html:root:root:root:root body :is(#att-now,.t-thisweek,.t-chip,.pill.pb){background:#fff!important;border:1px solid #E6E4DF!important;color:#1B1D22!important}
+html:root:root:root:root body .t-thisweek.on{opacity:.45!important}
+html:root:root:root:root .tuition-ledger-list .pay-acts .exp-skip{background:none!important}
+@media(min-width:1024px){
+html:root:root:root:root body .week-thisweek{height:var(--pb)!important;min-height:0!important;padding:0 14px!important;font-size:13px!important;font-weight:600!important;border:1px solid #E6E4DF!important}
+/* nút chính của khung: cao 40 */
+html:root:root:root:root body :is(.btn-primary,.btn-soft):not(.kho-assign,.tuition-add-btn,.dlg *,[class*=lmsd] *){height:40px!important;min-height:0!important;font-size:14px!important;font-weight:600!important;border-radius:999px!important}
+html:root:root:root:root body .tuition-add-btn{height:var(--pb)!important;min-height:0!important;font-size:13px!important;font-weight:600!important}
+}
+/* chip lọc ở từ điển, sổ từ vựng */
+html:root:root:root:root body :is(.td-chip,.vnb-chip){height:var(--pb)!important;min-height:0!important;padding:0 12px!important;font-size:13px!important;font-weight:600!important}
+html:root:root:root:root body :is(.td-fr,.vnb-chips) .vsel,html:root:root:root:root body .vf .vsel{height:var(--pb)!important}
+
+/* 2. Nhãn chỉ để đọc */
+html:root:root:root:root body :is(.tag:not(.hr-head .tag),.t-mode-head,.wk-done,.prog-chip,.prog-pill,.pp-tag,.lb-due,.lib-now,.td-b,.st-pill:not(button),.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){box-sizing:border-box!important;height:24px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important}
+html:root:root:root:root body :is(.tag:not(.hr-head .tag,.asg-top>.tag,.t-mode-head,.t-slot.mode-up .t-mode),.wk-done,.prog-chip,.prog-pill,.pp-tag,.lb-due,.lib-now,.td-b,.st-pill:not(button),.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:5px}
+html:root:root:root:root body :is(.tag,.wk-done) svg{width:13px!important;height:13px!important;flex:none}
+html:root:root:root:root body :is(.prog-chip,.prog-pill){background:#F3F2EF!important;color:#475569!important}
+html:root:root:root:root body .prog-pill b{color:#1B1D22!important}
+/* nút Đang học, Tạm ngưng ở Học viên: điện thoại là chấm tròn nên chỉ áp cho máy tính */
+@media(min-width:641px){html:root:root:root:root body button.st-pill{display:inline-flex;align-items:center;height:24px!important;min-height:0!important;padding:0 10px!important;border:0;border-radius:999px!important;font-size:12px!important;font-weight:600!important;line-height:1!important}}
+/* cột Buổi học, Điểm danh ở Lịch sử: hai nhãn bằng nhau */
+html:root:root:root:root body .student-history-row:not(.hr-head) .hr-tags>.tag{width:96px!important;min-width:0!important;padding:0 6px!important}
+html:root:root:root:root body .att-tag>span::after{display:none}
+@media(max-width:640px){html:root:root:root:root body.student-list-page td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){height:24px!important;padding:0 4px!important}}
+/* giờ, trạng thái, hình thức ở trang lớp */
+@media(min-width:641px){html:root:root:root:root body :is(.srow>span:nth-child(3),.srow>.srow-status,.srow>.srow-mode,.hrow:not(.student-history-row)>span:nth-child(3),.hrow>.h-st,.hrow>.h-mode){box-sizing:border-box!important;display:flex!important;align-items:center;justify-content:center;gap:5px;height:24px!important;padding:0 10px!important;border:0!important;font-size:12px!important;font-weight:600!important;line-height:1!important}
+html:root:root:root:root body :is(.srow>span:nth-child(3),.srow>.srow-mode,.hrow:not(.student-history-row)>span:nth-child(3),.hrow>.h-mode,.srow>.srow-status.bg-slate-100,.hrow>.h-st.bg-slate-100){background:rgba(27,29,34,.06)!important}}
+
+/* 3. Thanh chọn */
+html:root:root:root:root body :is(.sv-seg,.fin-tabs,.kho-sub,.t-pills,.t-ic-progs,.lp-progs){box-sizing:border-box;padding:3px!important;gap:2px!important;border:0!important;border-radius:999px!important;background:#E9E7E1!important}
+html:root:root:root:root body :is(.sv-seg,.fin-tabs,.kho-sub,.t-pills,.t-ic-progs,.lp-progs)>button{height:var(--pb)!important;min-height:0!important;border:0!important;border-radius:999px!important;font-size:13px!important;font-weight:600!important;white-space:nowrap}
+html:root:root:root:root body :is(.sv-seg,.fin-tabs,.kho-sub,.t-pills,.t-ic-progs,.lp-progs)>button:not(.on,[aria-pressed=true],[aria-selected=true]){background:transparent!important;color:#596579!important}
+@media(min-width:641px){html:root:root:root:root body :is(.sv-seg,.t-pills,.t-ic-progs){display:inline-flex!important;flex-wrap:nowrap;width:max-content!important;max-width:100%}
+html:root:root:root:root body .t-ic-head :is(.t-ic-progs){align-self:flex-start}
+html:root:root:root:root body .t-pills{display:flex!important}
+html:root:root:root:root body .sv-seg>button{flex:none!important}}
+@media(max-width:640px){html:root:root:root:root body .t-ic-head .t-ic-progs{align-self:flex-start;width:max-content;max-width:100%}
+html:root:root:root:root body .t-daybar .btn-soft{height:var(--pb)!important;min-height:0!important;padding:0 14px!important;font-size:13px!important;font-weight:600!important}}

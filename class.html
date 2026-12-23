@@ -79,6 +79,7 @@
   <link rel="stylesheet" href="lms-polish.css?v=58">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
+<link rel="stylesheet" href="lms-pill.css?v=1">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
 
@@ -122,8 +123,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2 mb-4">
         <div><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-sky-600"></i><span>Thời khóa biểu và tình trạng buổi học</span></h3></div>
         <div class="flex items-center gap-2 text-xs">
-          <div class="px-3 py-1 bg-amber-50 text-amber-700 font-semibold rounded-lg border border-amber-200 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Nợ (Hủy): <strong id="stat-debt">0</strong></span></div>
-          <div class="px-3 py-1 bg-sky-50 text-sky-700 font-semibold rounded-lg border border-sky-200 flex items-center gap-1.5"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Đã bù: <strong id="stat-makeup">0</strong></span></div>
+          <div class="st-pill bg-amber-50 text-amber-700"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Nợ (Hủy): <strong id="stat-debt">0</strong></span></div>
+          <div class="st-pill bg-sky-50 text-sky-700"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Đã bù: <strong id="stat-makeup">0</strong></span></div>
         </div>
       </div>
       <div class="flex flex-col gap-2" id="schedule-grid"></div>
