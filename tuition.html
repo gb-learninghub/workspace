@@ -78,7 +78,7 @@
   #loan-quick-list .exp-skip{min-height:36px;padding:0 14px}
 
   /* Vay mượn: mỗi khoản một dòng, các lần trả nằm ngay dưới */
-  /* thẻ nằm dưới hai khung thu, chi; khoảng giữa 54px để hai cột thẳng với hai khung phía trên */
+  /* máy tính: cột thứ ba (xem khối min-width:1280px); màn hình hẹp hơn: thẻ nằm dưới hai khung thu, chi; khoảng giữa 54px để hai cột thẳng với hai khung phía trên */
   .loan-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:54px;max-height:34vh;min-height:0;overflow:hidden}
   .loan-card>div{min-width:0;min-height:0;display:flex;flex-direction:column}
   .loan-card .tuition-ledger-head .mh{vertical-align:middle;color:#1B1D22}
@@ -104,6 +104,36 @@
   @media(max-width:640px){.loan-list .pay-row{grid-template-columns:minmax(0,1fr) 92px 132px}.loan-hist{grid-template-columns:minmax(0,1fr) 92px 132px;column-gap:8px}.loan-hist .icon-btn{justify-self:end}}
 
   /* Khoản chi cố định */
+  .loan-list>.loan-item:last-child{border-bottom:0;padding-bottom:0}
+  .loan-more summary{width:max-content;font-size:12px;line-height:24px;color:#4b5563;cursor:pointer}
+  .loan-more summary:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px;border-radius:4px}
+  /* Màn hình rộng: ba cột Khoản thu, Khoản chi, Vay mượn (hẹp, chỉ hiện thông tin chính) */
+  @media(min-width:1280px){
+    .tuition-ledger-area{grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:minmax(0,1fr)}
+    .tuition-ledger .pay-row{grid-template-columns:124px minmax(0,1fr) auto;column-gap:8px}
+    .tuition-ledger .pay-acts,.loan-card .pay-acts{gap:4px}
+    .tuition-ledger-area .exp-pay{min-width:0;padding:0 11px}
+    .tuition-ledger .pay-late .pay-acts{flex-direction:column}
+    .loan-card{display:flex;flex-direction:column;gap:16px;max-height:none}
+    .loan-card>div{flex:0 1 auto}
+    .loan-card>div+div{padding-top:16px;border-top:1px solid #E4E6EA}
+    .loan-card .tuition-ledger-head>div{flex-direction:column;align-items:flex-start;gap:2px}
+    .loan-card .tuition-add-btn{width:34px;min-width:34px;padding:0!important}
+    .loan-card .tuition-add-btn span{display:none}
+    .loan-card .pay-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:8px}
+    .tuition-ledger-area .loan-card .pay-row .pay-amt.mh{justify-self:end}
+    .loan-card .pay-what{grid-area:3/1}
+    .loan-card .pay-acts{grid-area:2/2/4/3}
+    .loan-card .loan-sum{display:none!important}
+    .loan-card .loan-hist{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
+  }
+  @media(min-width:1280px) and (max-width:1399px){
+    .tuition-ledger-area{grid-template-columns:minmax(0,1fr) 236px;gap:10px}
+    .tuition-ledger{gap:10px!important}
+    .tuition-ledger>div,.loan-card{padding:14px!important}
+    .tuition-ledger .pay-row{grid-template-columns:116px minmax(0,1fr) auto}
+  }
+
   .exp-group{margin:0;font-size:13px;font-weight:700;color:#5b6472}
   .exp-group:not(:first-child){padding-top:12px}
   .exp-pay{min-height:32px;min-width:84px;padding:0 14px;border:1px solid #1B1D22;border-radius:9999px;background:#1B1D22;color:#fff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
@@ -307,7 +337,7 @@ function renderLoans(LF){const sum=a=>a.reduce((n,x)=>n+x.amount,0),i=sum(LF.in)
 document.body.classList.toggle('has-loan-flow',i>0||o>0);$('income-sub').textContent=i?'gồm '+vnd(i)+' vay mượn':'';$('expense-sub').textContent=o?'gồm '+vnd(o)+' vay mượn':'';$('net-sub').textContent=i||o?'vay mượn '+(i>=o?'+':'−')+vnd(Math.abs(i-o)):'';
 ['borrow','lend'].forEach(k=>{const b=k==='borrow',mine=loans.filter(l=>l.kind===k),go=mine.filter(l=>loanLeft(l)>0).sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')||x.date.localeCompare(y.date)),done=mine.filter(l=>loanLeft(l)<=0).sort((x,y)=>y.date.localeCompare(x.date));
 $(k+'-total').textContent=vnd(go.reduce((a,l)=>a+loanLeft(l),0));
-const row=l=>{const left=loanLeft(l),fin=left<=0,cl=fin?'text-slate-500':b?'text-rose-700':'text-emerald-700';return `<div class="loan-item${fin?' is-done':''}"><div class="pay-row"><b class="pay-name">${esc(l.name)}</b><span class="pay-date">${b?'Ngày mượn':'Ngày cho mượn'}: ${esc(dmy(l.date,now))}</span><b class="pay-amt mh ${cl}">${vnd(fin?l.amount:left)}</b><span class="pay-what">${fin?'Đã trả đủ':[loanPaid(l)?`<span class="loan-sum">${b?'Đã mượn':'Đã cho mượn'} ${vnd(l.amount)}</span>`:'',l.due?`<span${late(l)?' class="loan-late"':''}>${late(l)?'Quá hẹn':'Hẹn trả'} ${esc(dmy(l.due,now))}</span>`:''].filter(Boolean).join(' ')}</span><div class="pay-acts">${fin?'':`<button type="button" class="exp-pay" data-loan-pay="${esc(l.id)}" aria-label="${b?'Ghi trả tiền cho':'Ghi nhận lại tiền từ'} ${esc(l.name)}">${b?'Trả tiền':'Nhận lại'}</button>`}<button type="button" class="icon-btn" data-loan-edit="${esc(l.id)}" aria-label="Sửa khoản của ${esc(l.name)}"><i data-lucide="pencil" class="w-4 h-4"></i></button></div></div>${(l.pays||[]).slice().sort((x,y)=>x.date.localeCompare(y.date)).map(p=>`<div class="loan-hist"><span>${b?'Trả':'Nhận lại'} ${esc(dmy(p.date,now))}</span><span class="mh">${vnd(p.amount)}</span><button type="button" class="icon-btn" data-loan="${esc(l.id)}" data-loan-unpay="${esc(p.id)}" aria-label="Xóa lần trả ${esc(dm(p.date))}"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join('')}</div>`};
+const row=l=>{const left=loanLeft(l),fin=left<=0,cl=fin?'text-slate-500':b?'text-rose-700':'text-emerald-700';return `<div class="loan-item${fin?' is-done':''}"><div class="pay-row"><b class="pay-name">${esc(l.name)}</b><span class="pay-date">${b?'Mượn':'Cho mượn'} ${esc(dmy(l.date,now))}</span><b class="pay-amt mh ${cl}">${vnd(fin?l.amount:left)}</b><span class="pay-what">${fin?'Đã trả đủ':[loanPaid(l)?`<span class="loan-sum">${b?'Đã mượn':'Đã cho mượn'} ${vnd(l.amount)}</span>`:'',l.due?`<span${late(l)?' class="loan-late"':''}>${late(l)?'Quá hẹn':'Hẹn trả'} ${esc(dmy(l.due,now))}</span>`:''].filter(Boolean).join(' ')}</span><div class="pay-acts">${fin?'':`<button type="button" class="exp-pay" data-loan-pay="${esc(l.id)}" aria-label="${b?'Ghi trả tiền cho':'Ghi nhận lại tiền từ'} ${esc(l.name)}">${b?'Trả tiền':'Nhận lại'}</button>`}<button type="button" class="icon-btn" data-loan-edit="${esc(l.id)}" aria-label="Sửa khoản của ${esc(l.name)}"><i data-lucide="pencil" class="w-4 h-4"></i></button></div></div>${(l.pays||[]).length?`<details class="loan-more"><summary>${b?'Đã trả':'Đã nhận lại'} ${l.pays.length} lần</summary>`:''}${(l.pays||[]).slice().sort((x,y)=>x.date.localeCompare(y.date)).map(p=>`<div class="loan-hist"><span>${b?'Trả':'Nhận lại'} ${esc(dmy(p.date,now))}</span><span class="mh">${vnd(p.amount)}</span><button type="button" class="icon-btn" data-loan="${esc(l.id)}" data-loan-unpay="${esc(p.id)}" aria-label="Xóa lần trả ${esc(dm(p.date))}"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join('')}${(l.pays||[]).length?'</details>':''}</div>`};
 $(k+'-list').innerHTML=mine.length?go.map(row).join('')+(done.length?`<button type="button" class="exp-skip" data-loan-done aria-expanded="${!!state.loanDone}">${state.loanDone?'Ẩn':'Xem'} ${done.length} khoản đã xong</button>`+(state.loanDone?done.map(row).join(''):''):''):`<p class="text-sm text-slate-400">${b?'Chưa có khoản đi mượn.':'Chưa có khoản cho mượn.'}</p>`})}
 /* mode: add (thêm khoản), edit (sửa khoản), pay (ghi một lần trả) */
 function openLoan(mode,kind,l){const b=kind==='borrow',pay=mode==='pay',fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');state.loanDlg={mode,kind,id:l?l.id:''};$('loan-form').reset();$('loan-err').textContent='';
