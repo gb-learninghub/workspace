@@ -91,11 +91,11 @@
     var rows = [], moved = false;
     [].forEach.call(root.querySelectorAll(".qn"), function (t) {
       if (t.closest(".exb,.multi")) return;
-      var n = parseInt(t.textContent, 10), gs = ans[n], host = t.closest(".qt,.hrow,.qcell") || t.parentNode, tick = host.querySelector(".icc,.ick");
-      var td = t.closest("td"), row = td ? null : t.closest(".qt,.hrow,.stem,.sentr,.mrow"), pr = root.querySelector('.icpr[data-n="' + n + '"]');
+      var n = parseInt(t.textContent, 10), gs = ans[n], host = t.closest(".qt,.hrow,.qcell") || (t.parentNode.className === "qg" && t.closest(".qi")) || t.parentNode, tick = host.querySelector(".icc,.ick");
+      var td = t.closest("td"), row = td ? null : t.closest(".qt,.hrow,.stem,.sentr,.mrow,.notesline,.flowstep"), pr = root.querySelector('.icpr[data-n="' + n + '"]');
       if (!tick && pr) tick = pr.querySelector(".icc,.ick");
       if (!tick && !gs) return;
-      if (row && row.querySelectorAll(".qn").length > 1) row = null;
+      if (row && (row.querySelectorAll(".qn").length > 1 || row.closest(".notesheet.plain"))) row = null; /* đoạn tóm tắt: ngay sau ô điền */
       var fig = row && row.closest(".figside") ? row : null; if (fig) row = null; /* cột chú thích cạnh hình hẹp: cặp nút xuống dưới ô điền */
       var box = td && host.classList.contains("qcell") && td.querySelectorAll(".qn").length === 1 ? td : fig || host;
       if (!pr) { pr = el("span", "icpr"); pr.setAttribute("data-n", n); }
