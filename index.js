@@ -331,7 +331,7 @@
           const obj = r => r && r.data && r.data.value && typeof r.data.value === 'object' ? r.data.value : {};
           const okCls = new Set((cr.data || []).filter(c => c.class_code !== '00.Teacher').map(c => c.id));
           const students = (sr.data || []).filter(x => okCls.has(x.class_id));
-          const ledger = Object.assign({ payments: [], expenses: [], incomes: [], start: {}, opening: {}, waived: {} }, obj(lr));
+          const ledger = Object.assign({ payments: [], expenses: [], incomes: [], loans: [], start: {}, opening: {}, waived: {} }, obj(lr));
           const rules = obj(rr), classRules = obj(crr), closed = obj(clr);
           const sres = await st.c.from('sessions').select('class_id,session_date,status').gte('session_date', (month < DEFAULT_START ? month : DEFAULT_START) + '-01').lt('session_date', nextMonth(month) + '-01');
           if (sres.error) { st.overviewFinance = null; return; }
@@ -355,9 +355,11 @@
           /* Đã thu, Đã chi tính theo ngày tiền vào, ra trong tháng, khớp phần Thu chi ở tuition.html */
           const due = active.reduce((n, s) => n + feeFor(s, month), 0), cashMonth = x => x.date ? x.date.slice(0, 7) : x.month, cashPay = ledger.payments.filter(x => cashMonth(x) === month), paid = cashPay.reduce((n, x) => n + Number(x.amount || 0), 0);
           const debt = active.reduce((n, s) => n + curDue(s), 0), arrears = students.reduce((n, s) => n + oldBalance(s), 0);
-          const spend = ledger.expenses.filter(x => cashMonth(x) === month), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
+          /* Vay mượn: tiền vào, ra tính vào Đã thu, Đã chi, giống loanFlows ở tuition.html */
+          const flow = (kind, main, back) => ledger.loans.flatMap(l => (l.kind === kind ? [{ note: main + ' · ' + l.name, amount: l.amount, date: l.date }] : (l.pays || []).map(p => ({ note: back + ' · ' + l.name, amount: p.amount, date: p.date }))).filter(x => cashMonth(x) === month));
+          const spend = ledger.expenses.filter(x => cashMonth(x) === month).concat(flow('lend', 'Cho mượn', 'Trả nợ')), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
           const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: curDue(s), old: oldBalance(s) }));
-          const others = ledger.incomes.filter(x => cashMonth(x) === month), income = paid + others.reduce((n, x) => n + Number(x.amount || 0), 0);
+          const others = ledger.incomes.filter(x => cashMonth(x) === month).concat(flow('borrow', 'Đi mượn', 'Nhận lại')), income = paid + others.reduce((n, x) => n + Number(x.amount || 0), 0);
           st.overviewFinance = { month, due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, paidRows: cashPay.map(x => { const s = students.find(z => z.id === Number(x.student_id)); return { name: (s ? s.student_name : 'Học viên đã xóa') + (x.month !== month ? ' · tháng ' + Number(x.month.slice(5)) : ''), cls: s && s.class_id, paid: Number(x.amount || 0) }; }), oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
         } catch (_) { st.overviewFinance = null; }
       }
