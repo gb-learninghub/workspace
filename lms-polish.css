@@ -1680,3 +1680,5 @@ html body:has(>#lms-nav)>#lms-nav:has(a[aria-label="Lớp này"])>a{min-width:0!
 html[data-mode="dark"] body>#lms-nav{filter:none!important}
 html[data-mode="dark"] body:has(>#lms-nav)>#lms-nav>a[aria-current="page"]{border-bottom-color:#8A6414!important}
 }
+/* Tài chính trên máy tính: cột tên đủ chỗ cho họ tên bốn chữ */
+@media(min-width:1024px){html body.tuition-page .tuition-student-line{grid-template-columns:192px max-content!important}}
