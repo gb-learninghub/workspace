@@ -122,13 +122,15 @@
     const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
-    const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice, chip = (z, t) => z && linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
-      const btn = (z, t, o) => z ? `<button type="button" class="icon-btn is-tx" data-edit="${z.id}" aria-label="Sửa ${t} trong kho" title="Sửa ${t} trong kho">Sửa</button>`
-        : `<button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p]))}" aria-label="Thêm ${t} cho ${esc(r.part)}" title="Thêm ${t}"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
-      return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i];
-        return `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${nameOf(x || y) === r.part ? '' : esc(nameOf(x || y))}</span>${chip(x, 'Mock')}${chip(y, 'Practice')}</span>
-          ${btn(x, 'Mock', M)}
-          ${btn(y, 'Practice', Q)}</li>`; }).join(''); };
+    /* một hàng là một bài: bấm tên thì sửa (chọn Mock, Practice ngay trong cửa sổ), bấm nhãn thì xem trước, chưa có thì nhãn thành nút thêm */
+    const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice;
+      const slot = (t, o) => [g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p];
+      const chip = (z, t, o) => !z ? `<button type="button" class="kho-mode is-add" data-slot="${esc(JSON.stringify(slot(t, o)))}" title="Thêm ${t} cho ${esc(r.part)}">+ ${t}</button>`
+        : linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
+      return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i], nm = nameOf(x || y);
+        const pair = esc(JSON.stringify([['Mock', x ? x.id : null, slot('Mock', M)], ['Practice', y ? y.id : null, slot('Practice', Q)]]));
+        const edit = t => `<button type="button" class="kho-link" data-pair="${pair}" title="Sửa ${esc(nm)}">${esc(t)}</button>`;
+        return `<li class="is-pair"><span class="kho-part">${nm === r.part ? edit(r.part) : esc(r.part)}</span><span class="kho-name kho-pair"><span class="kho-pname">${nm === r.part ? '' : edit(nm)}</span>${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}</span></li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
     const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button></span>
@@ -167,7 +169,21 @@
     $('ad-group').placeholder = GROUP_WORD(p) + ' 01';
   }
   function setSrc(v) { $('ad-form').dataset.src = v; $('ad-src-asg').hidden = v !== 'asg'; $('ad-src-url').hidden = v !== 'url'; document.querySelectorAll('[name=ad-src]').forEach(r => { r.checked = r.value === v; }); }
+  /* Mock và Practice của cùng một bài: chuyển qua lại bằng nhãn ở đầu cửa sổ, đang sửa dở thì hỏi trước */
+  let pair = null, was = '';
+  const adVals = () => JSON.stringify(['ad-code', 'ad-url', 'ad-utitle', 'ad-prog', 'ad-group', 'ad-gorder', 'ad-part', 'ad-porder'].map(i => $(i).value).concat($('ad-form').dataset.src));
+  function openPair(list, t) {
+    const m = list.find(z => z[0] === t) || list.find(z => z[1]); openAdd(m[1], m[1] ? null : m[2]);
+    pair = list; $('ad-modes').hidden = false;
+    $('ad-modes').innerHTML = `<span class="kho-sub" role="tablist" aria-label="Chế độ">${list.map(z => `<button type="button" role="tab" data-mode="${z[0]}" aria-selected="${z === m}">${z[1] ? '' : '+ '}${z[0]}</button>`).join('')}</span>`;
+  }
+  async function pickMode(e) {
+    const b = e.target.closest('[data-mode]'); if (!b || busy || b.getAttribute('aria-selected') === 'true') return;
+    if (adVals() !== was && !await LMS.confirm('Qua ' + b.dataset.mode + ' sẽ mất phần vừa sửa chưa lưu.')) return;
+    openPair(pair, b.dataset.mode);
+  }
   function openAdd(id, pre) {
+    pair = null; $('ad-modes').hidden = true;
     const f = $('ad-form'), x = id ? items.find(y => y.id === id) : null;
     f.reset(); $('ad-err').textContent = ''; f.dataset.id = x ? x.id : ''; f.dataset.asg = x && x.assignment_id ? x.assignment_id : '';
     $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x;
@@ -180,7 +196,7 @@
       $('ad-group').value = pre[0]; $('ad-gorder').value = pre[1]; $('ad-part').value = pre[2]; $('ad-porder').value = pre[3];
       if (/In-class$/.test(pre[2])) setSrc('url');
     }
-    fillLists(); $('dlg-add').hidden = false; $('ad-code').focus();
+    fillLists(); $('dlg-add').hidden = false; $('ad-code').focus(); was = adVals();
   }
   function applySuggest(src) {
     const s = suggestFor(src); if (!s.program) return;
@@ -417,7 +433,8 @@
     $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
-      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]');
+      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]'), pr = e.target.closest('[data-pair]');
+      if (pr) return openPair(JSON.parse(pr.dataset.pair));
       if (sl) return openAdd(null, JSON.parse(sl.dataset.slot));
       if (t) { const k = t.dataset.key; open.has(k) ? open.delete(k) : open.add(k); renderKho(); }
       else if (a) openAssign(a.dataset.assign);
@@ -427,6 +444,7 @@
     $('btn-add').addEventListener('click', () => openAdd(null));
     $('ad-form').addEventListener('submit', saveAdd);
     $('ad-del').addEventListener('click', delAdd);
+    $('ad-modes').addEventListener('click', pickMode);
     $('ad-prog').addEventListener('change', fillLists);
     document.querySelectorAll('[name=ad-src]').forEach(r => r.addEventListener('change', () => setSrc(r.value)));
     $('ad-code').addEventListener('change', () => { const a = asgs.find(x => x.assignment_code === $('ad-code').value.trim()); if (a) applySuggest((a.page_path || '') + ' ' + a.assignment_code); });
