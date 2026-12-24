@@ -505,7 +505,7 @@
         });
         const out = {};
         Object.keys(tabs).forEach(t => {
-          const l = Object.values(tabs[t]).filter(d => d.n >= 10).map(d => ({ ...d, v: Math.round(100 * d.ok / d.n), o: d.n0 >= 10 ? Math.round(100 * d.ok0 / d.n0) : null, p: Object.values(d.p).sort((x, y) => y.at.localeCompare(x.at)) })).sort((x, y) => x.v - y.v || y.n - x.n);
+          const l = Object.values(tabs[t]).filter(d => d.n).map(d => ({ ...d, v: Math.round(100 * d.ok / d.n), o: d.n0 ? Math.round(100 * d.ok0 / d.n0) : null, p: Object.values(d.p).sort((x, y) => y.at.localeCompare(x.at)) })).sort((x, y) => x.v - y.v || y.n - x.n);
           if (l.length) { out[t] = l; const at = l.map(d => d.p[0].at).sort().pop(); if (at > last) { last = at; S.kdTab = t; } }
         });
         /* Writing, Speaking: band từng tiêu chí của bài chấm mới nhất, so với bài chấm trước */
@@ -532,7 +532,7 @@
       const h = Math.ceil(l.length / 2), old = l.some(d => d.o != null);
       box.innerHTML = `<div class="kd-h"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '14 ngày qua'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}</div>
         <div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>
-        ${l.length ? `<div class="kd-g"><div>${l.slice(0, h).map(row).join('')}</div><div>${l.slice(h).map(row).join('')}</div></div>` : `<p class="kd-n">${/^(Writing|Speaking)$/.test(cur) ? `Chưa có bài ${cur} được chấm.` : 'Chưa đủ bài trong 14 ngày qua.'}</p>`}`;
+        ${l.length ? `<div class="kd-g"><div>${l.slice(0, h).map(row).join('')}</div><div>${l.slice(h).map(row).join('')}</div></div>` : `<p class="kd-n">${/^(Writing|Speaking)$/.test(cur) ? `Chưa có bài ${cur} được chấm.` : 'Chưa có bài trong 14 ngày qua.'}</p>`}`;
       icons();
     }
 
