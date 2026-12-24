@@ -117,6 +117,8 @@
   .cw-cls a[aria-current]{background:#16181D;color:#fff}
   .cw-g{margin:0 0 2px;padding-top:12px;font-size:13px;font-weight:600;color:#5B626E}
   @media(min-width:641px){.cw-two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  /* Lịch học, Bài đang giao: máy tính cao cố định bằng nhau, vừa 3 hàng, nhiều hơn thì cuộn trong khung */
+  @media(min-width:641px){.cw-fix{display:flex;flex-direction:column;height:280px;padding-bottom:0}.cw-fix>:last-child{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 12px 0;scrollbar-width:thin}}
   @media(min-width:1024px){#lms-nav>a.nav-back{color:#B4B9C3!important;margin-bottom:6px!important}#lms-nav>a.nav-back .ic-t,#lms-nav>a.nav-back svg{background:none!important}}
   @media(max-width:1023px){#lms-nav>a.nav-back{display:none!important}html body:has(>#lms-nav)>header #class-title-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important}#class-title-text{white-space:nowrap}.cw-back{display:inline-flex;align-items:center;justify-content:center;width:32px;height:44px;margin-right:2px;color:inherit;vertical-align:middle}}
   @media(max-width:640px){html body #lms-nav[data-page="class"]{gap:0!important;justify-content:space-between!important}html body:has(>#lms-nav)>#lms-nav[data-page="class"]>a{min-width:0!important}}
@@ -191,14 +193,14 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <div class="overview-next cw-hero" id="cw-hero" data-t="tong-quan" hidden></div>
     <div class="cw-two" data-t="tong-quan">
       <div>
-      <section class="cw-c">
+      <section class="cw-c cw-fix">
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Nợ buổi: <strong id="stat-debt">0</strong></span><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
       <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"></div></section>
       </div>
       <div>
-      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
+      <section class="cw-c cw-fix"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
       <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-sky-600"></i><span>Cần để ý</span></h3></div><div id="cw-care"><p class="cw-0">Đang tải...</p></div></section>
       </div>
     </div>
