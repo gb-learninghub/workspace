@@ -55,7 +55,7 @@
   .cw-back{display:none}
   /* Đang ở tuần hiện tại: nút Tuần này mờ (máy tính), nhường chỗ cho trạng thái (điện thoại) để đầu trang chỉ một hàng */
   #btn-curweek:disabled{opacity:.45;cursor:default}
-  .cw-n{white-space:nowrap;font-size:14px;color:#1B1D22}.cw-n.bad{color:#B42318;font-weight:600}.cw-s{display:none}
+  .cw-n{white-space:nowrap;font-size:14px;color:#1B1D22}.cw-n.bad{color:#B42318;font-weight:600}.cw-n small{display:block;font-size:12px;color:#5B626E}.cw-s{display:none}
   @media(max-width:640px){
     html body #m-weekbar{flex-wrap:nowrap!important}
     html body #m-weekbar #hdr-actions{flex:0 0 auto!important;margin:0 0 0 8px!important;gap:0!important}
@@ -207,6 +207,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
               <th class="py-2.5 px-3 text-center">Trang cá nhân</th>
               <th class="cw-dh py-2.5 px-3 text-center" title="Trong 4 tuần gần nhất, không tính vắng có phép">Vắng, trễ</th>
               <th class="cw-dh py-2.5 px-3 text-center" title="Bài tập được giao, không tính bài cũ">Bài đã làm</th>
+              <th class="cw-dh py-2.5 px-3 text-center" title="Bài nộp gần nhất, tính lần làm đầu tiên của từng part">Điểm gần nhất</th>
             </tr>
           </thead>
           <tbody id="student-list-body" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -657,19 +658,31 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if ((m = /(\d+)(?!.*\d)/.exec(what))) return { g: pre + 'Đề ' + pad(m[1]), o: +m[1] * 10 + (own ? 1000 : 0), t, po: 200 };
       return { g: 'Bài khác', o: -9000, t, po: 200 };
     }
+    /* Điểm bài nộp gần nhất của một em: lần nộp đầu của từng part cộng lại (như trang chấm điểm), bài Writing lấy band đã chấm */
+    function lastScore(rows) {
+      const l = rows.filter(r => r.score != null || r.band != null).sort((x, y) => String(y.submitted_at).localeCompare(String(x.submitted_at)))[0];
+      if (!l) return null;
+      const x = S.asg.find(y => y.id === l.assignment_id), nm = x ? String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()) : [], num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+      const out = { t: ((nm[1] || nm[0] || '') + ' ' + (nm[2] || '').replace(/ test$/i, '')).trim(), d: shortDate(new Date(l.submitted_at)) };
+      if (l.band != null) return Object.assign(out, { v: 'Band ' + l.band });
+      const first = {}; rows.filter(r => r.assignment_id === l.assignment_id && r.score != null).forEach(r => { const k = r.part || 0; if (!first[k] || (r.attempt_no || 1) < (first[k].attempt_no || 1)) first[k] = r; });
+      const p = Object.values(first), sum = k => p.reduce((t, r) => t + Number(r[k] || 0), 0);
+      return Object.assign(out, { v: num(sum('score')) + (p.every(r => Number(r.total) > 0) ? '/' + num(sum('total')) : '') });
+    }
     async function loadProg() {
       const list = S.asg, ids = list.map(a => a.id), stu = S.students.map(x => x.id);
       const none = { data: [] }, has = ids.length && stu.length;
       const [li, ex, a, b] = await Promise.all([
         S.c.from('library_items').select('program,group_label,group_order,part,part_order,assignment_id,url,title'),
         has ? S.c.from('assignment_excluded').select('assignment_id,student_id').in('student_id', stu) : none,
-        has ? pageAll(() => S.c.from('submissions').select('id,assignment_id,student_id,submitted_at').in('student_id', stu)) : [],
-        has ? pageAll(() => S.c.from('writing_submissions').select('id,assignment_id,student_id,submitted_at').in('student_id', stu)) : []
+        has ? pageAll(() => S.c.from('submissions').select('id,assignment_id,student_id,submitted_at,part,attempt_no,score,total:results->total').in('student_id', stu)) : [],
+        has ? pageAll(() => S.c.from('writing_submissions').select('id,assignment_id,student_id,submitted_at,band').in('student_id', stu)) : []
       ]);
       [li, ex].forEach(r => { if (r.error) throw r.error; });
       const lib = {}, off = new Set((ex.data || []).map(x => x.assignment_id + '|' + x.student_id)), done = {}, last = {};
       S.libUrl = (li.data || []).filter(x => x.url); (li.data || []).forEach(x => { if (x.assignment_id) lib[x.assignment_id] = x; });
       a.concat(b).forEach(r => { (done[r.assignment_id] = done[r.assignment_id] || new Set()).add(r.student_id); if (!(last[r.assignment_id] > r.submitted_at)) last[r.assignment_id] = r.submitted_at; });
+      S.score = {}; S.students.forEach(st => { S.score[st.id] = lastScore(a.concat(b).filter(r => r.student_id === st.id)); });
       const G = {}, now = new Date();
       S.miss = {}; S.hot = []; S.did = {};
       list.forEach(x => {
@@ -819,16 +832,16 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     const doneOf = st => (S.did || {})[st.id];
     const offTxt = x => [x.off && 'Vắng ' + x.off, x.late && 'trễ ' + x.late].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase());
     function stuCells(st) {
-      const x = careOf(st), d = doneOf(st);
-      return `<td class="cw-d py-3 px-3 text-center"><span class="cw-n${x.off + x.late >= 2 ? ' bad' : ''}">${offTxt(x) || '0'}</span></td><td class="cw-d py-3 px-3 text-center"><span class="cw-n">${d && d.n ? d.k + '/' + d.n : '–'}</span></td>`;
+      const x = careOf(st), d = doneOf(st), g = (S.score || {})[st.id];
+      return `<td class="cw-d py-3 px-3 text-center"><span class="cw-n${x.off + x.late >= 2 ? ' bad' : ''}">${offTxt(x) || '0'}</span></td><td class="cw-d py-3 px-3 text-center"><span class="cw-n">${d && d.n ? d.k + '/' + d.n : '–'}</span></td><td class="cw-d py-3 px-3 text-center"><span class="cw-n">${g ? esc(g.v) + `<small>${esc([g.t, g.d].filter(Boolean).join(', '))}</small>` : '–'}</span></td>`;
     }
     function stuSub(st) {
-      const x = careOf(st), d = doneOf(st), o = offTxt(x);
-      return `<span class="cw-s">${[d && d.n ? `Đã làm ${d.k}/${d.n} bài` : '', o ? (x.off + x.late >= 2 ? `<b>${o} buổi</b>` : o + ' buổi') : ''].filter(Boolean).join(' · ')}</span>`;
+      const x = careOf(st), d = doneOf(st), g = (S.score || {})[st.id], o = offTxt(x);
+      return `<span class="cw-s">${[d && d.n ? `Đã làm ${d.k}/${d.n} bài` : '', g ? 'gần nhất ' + esc(g.v) : '', o ? (x.off + x.late >= 2 ? `<b>${o} buổi</b>` : o + ' buổi') : ''].filter(Boolean).join(' · ')}</span>`;
     }
     function renderStudents() {
       const body = $('student-list-body');
-      if (!S.students.length) { body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Chưa có học sinh. Thêm học sinh ở trang Student List.</td></tr>'; return; }
+      if (!S.students.length) { body.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Chưa có học sinh. Thêm học sinh ở trang Student List.</td></tr>'; return; }
       const sess = weekSessions(S.offset).filter(s => s.status !== 'cancel' && s.status !== 'holiday' && s.status !== 'cancel_free');
       $('att-head').innerHTML = 'Điểm danh' + (sess.length > 1 ? '<div class="att-hl">' + sess.map(x => `<span>${sessionLabel(x).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</span>`).join('') + '</div>' : '');
       body.innerHTML = S.students.map(st => {
