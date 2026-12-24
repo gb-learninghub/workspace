@@ -25,18 +25,21 @@
   const weekDays = k => { const [y, m, d] = k.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i)); };
   const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-  let c, drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false;
+  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false;
 
   /* ---------- đọc dữ liệu ---------- */
   async function loadKho() {
     const r = await c.from('library_items').select('id,program,group_label,group_order,part,part_order,assignment_id,url,title,assignments(assignment_code,assignment_name,kind,page_path,is_active)').order('group_order').order('part_order').order('id');
     if (r.error) throw r.error;
+    hid = new Set((r.data || []).filter(x => x.assignments && !x.assignments.is_active).map(x => x.assignment_id)); pickDrafts();
     return (r.data || []).map(x => Object.assign(x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
   }
+  /* nháp chưa đăng, và đề đã đăng rồi gỡ (off: học sinh không thấy, mở lại được) */
+  const pickDrafts = () => { drafts = docs.filter(x => !x.published_at || hid.has(x.mock_id)).map(x => ({ ...x, off: !!x.published_at })); };
   /* Đề nháp của Soạn đề (bảng exam_docs); đọc lỗi thì kho vẫn hiện như thường */
   async function loadDrafts() {
-    try { const r = await c.from('exam_docs').select('id,program,group_label,group_order,part,published_at').order('group_order'); drafts = r.error ? [] : (r.data || []).filter(x => !x.published_at); }
-    catch (e) { drafts = []; }
+    try { const r = await c.from('exam_docs').select('id,program,group_label,group_order,part,published_at,mock_id').order('group_order'); docs = r.error ? [] : r.data || []; }
+    catch (e) { docs = []; } pickDrafts();
   }
   function groupKho(list) {
     const out = {};
@@ -155,10 +158,10 @@
     $('kho-list').innerHTML = gs.map(g => {
       const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length, dr = draftsOf(g);
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
-        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.length ? '<span class="tag">Nháp</span>' : ''}</button>
+        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${dr.map(d => `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">Nháp</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">Soạn tiếp</a></span></li>`).join('')}${slots.filter(r => r.list.length || !r.modes || !dr.some(d => d.program === r.p)).map(r => row(g, r)).join('')}
+        ${on ? `<ul class="kho-items">${dr.map(d => `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`).join('')}${slots.filter(r => r.list.length || !r.modes || !dr.some(d => d.program === r.p)).map(r => row(g, r)).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
@@ -482,7 +485,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=12', 'exam-import.js?v=6', 'exam-ielts.js?v=2', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=4', 'exam-preview.js?v=7', 'lms-kinds.js?v=9', 'exam-publish.js?v=3', 'exam-editor.js?v=11'];
+  const SOAN = ['exam-editor.css?v=13', 'exam-import.js?v=7', 'exam-ielts.js?v=3', 'exam-ops.js?v=1', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=4', 'exam-preview.js?v=7', 'lms-kinds.js?v=9', 'exam-publish.js?v=3', 'exam-editor.js?v=12'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

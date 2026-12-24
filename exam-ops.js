@@ -1,0 +1,91 @@
+/* Thêm, xóa câu và thêm phần trong nháp (Soạn tài liệu), cộng lịch sử Hoàn tác. Chỉ đổi dữ liệu nháp, không đụng màn hình; exam-editor.js gọi.
+   Số câu: chèn thì các câu liền sau dời lên một số cho tới chỗ số đang bị nhảy, xóa thì dồn xuống. Chỗ trống "(5) ______", dẫn chứng, "from 1 to 5" trong lời dẫn đi theo.
+   Thử: node --test tools/exam-ops.test.mjs */
+(function (root) {
+  'use strict';
+  const X = root.GBExamImport, IE = root.GBExamIelts, plain = X.plain, esc = X.kit.esc, lab = q => q.no || q.n, all = S => S.parts.flatMap(P => P.qs);
+  const FIX = /^(?:true|false|not given|yes|no|[A-H])$/i;
+  const TN = ['Điền từ', 'Sắp xếp', 'Điền câu', 'Đọc hiểu'], VA = ['Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Đọc hiểu'];
+  const kinds = S => S.format === 'ie' ? IE.KINDS : S.format === 'tn' ? TN : S.format === 'va' ? VA : X.KINDS;
+  const mk = opts => ({ n: 0, stem: '', opts, key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
+  const count = S => { const m = new Map(); S.parts.forEach(P => m.set(P, P.qs.map(q => [q, q.n, lab(q)]))); return m; };
+
+  /* was: số cũ của từng câu; đổi mọi chỗ nhắc tới số câu theo số mới */
+  function refer(S, was) {
+    const every = {};
+    S.parts.forEach(P => {
+      const old = was.get(P) || [], mark = {}, shown = {}; old.forEach(([q, n, l]) => { if (P.qs.includes(q)) { mark[n] = every[n] = q.n; shown[l] = lab(q); } });
+      const re = (h, p) => h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (mark[d] || d) + '"').replace(/\((\d+)\)/g, (m, d) => p && shown[d] ? '(' + shown[d] + ')' : m);
+      P.paras.forEach(p => { p.h = re(p.h, P.mode === 'cloze'); }); if (P.sheet) P.sheet.forEach(r => { r.h = r.h.replace(/\((\d+)\) ______/g, (m, d) => '(' + (shown[d] || d) + ') ______'); });
+      if (P.miss) P.miss = P.miss.map(n => mark[n] || (old.some(o => o[1] === n) ? 0 : n)).filter(Boolean);
+      if (!old.length || !P.qs.length) return; const a = Math.min(...old.map(o => o[2])), b = Math.max(...old.map(o => o[2])), l = P.qs.map(lab), c = Math.min(...l), d = Math.max(...l); if (a === c && b === d) return;
+      if (b > a) P.lead = P.lead.replace(new RegExp('(^|\\D)' + a + '(\\D{1,12})' + b + '(?!\\d)', 'g'), (m, x, y) => x + c + y + d); else P.lead = P.lead.replace(new RegExp('\\b(Question|Câu)( )' + a + '(?!\\d)', 'g'), (m, x, y) => d > c ? (x === 'Câu' ? x : 'Questions') + y + c + '–' + d : x + y + c);
+    });
+    if (S.texts) S.texts.forEach(T => T.paras.forEach(p => { p.h = p.h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (every[d] || d) + '"'); }));
+  }
+  const setLab = (q, l) => { if (l === q.n) delete q.no; else q.no = l; };
+  /* đặt câu q vào P ở chỗ at (sau câu at - 1) */
+  function put(S, P, at, q) {
+    P.qs.splice(at, 0, q); const L = all(S), i = L.indexOf(q), prev = L[i - 1], tops = L.slice(0, i).map(z => z.n), own = P.qs[at - 1] || P.qs[at + 1], again = L.some(z => z !== q && z.no), labs = new Map(L.map(z => [z, z === q ? 0 : lab(z)]));
+    let need = q.n = prev ? Math.max(...tops) + 1 : S.format === 'va' ? 31 : 1; for (let k = i + 1; k < L.length; k++) if (L[k].n === need) L[k].n = ++need; else if (L[k].n > need) break;
+    need = !own ? again ? 1 : q.n : at ? labs.get(own) + 1 : labs.get(own); labs.set(q, need); for (let k = i + 1; k < L.length && labs.get(L[k]) === need; k++) labs.set(L[k], ++need);
+    L.forEach(z => setLab(z, labs.get(z)));
+  }
+  const GAP = '(?:</[^>]*>)*(?:\\s*(?:_+|…+|\\.{3,}))?(?:</[^>]*>)*'; /* vạch trống đứng sau số, không lấy dấu chấm cuối câu */
+  const blank = n => '(' + n + ') ______';
+  /* câu mới cùng kiểu với câu đứng trước; text: phần chưa có câu nào mà muốn câu điền */
+  function addQ(S, P, at, text) {
+    if (P.multi) return null; const was = count(S), like = P.qs[at - 1] || P.qs[at], tf = /True|Yes/.test(P.kind) && S.format === 'ie';
+    const q = mk(like ? like.opts.map(o => FIX.test(plain(o)) ? o : '') : tf ? (/^Yes/.test(P.kind) ? ['Yes', 'No', 'Not Given'] : ['True', 'False', 'Not Given']) : text || P.bank || P.kind === 'Điền từ' && S.format === 'ie' ? [] : ['', '', '', '']);
+    put(S, P, at, q); refer(S, was); const n = blank(lab(q)), prev = P.qs[at - 1];
+    if (P.sheet) { const k = prev ? P.sheet.findIndex(r => r.h.includes(blank(lab(prev)))) : -1, r = P.sheet[k]; P.sheet.splice(k < 0 ? P.sheet.length : k + 1, 0, { h: n, ...(r && r.c ? { c: r.c.slice() } : {}) }); }
+    else if (P.mode === 'cloze') {
+      const re = prev && new RegExp('\\(' + lab(prev) + '\\)' + GAP), p = prev && P.paras.find(z => re.test(z.h));
+      if (p) p.h = p.h.replace(re, m => m.replace(/\s+$/, '') + ' ' + n + (/\s$/.test(m) ? ' ' : '')); else if (P.paras.length) { const z = P.paras.filter(y => !y.src).pop() || P.paras[P.paras.length - 1]; z.h += (z.h ? ' ' : '') + n; } else P.paras.push({ h: n, src: false });
+    }
+    return q;
+  }
+  const unmark = (S, P, n) => (S.texts && S.texts[P.t] || P).paras.forEach(p => { p.h = p.h.replace(new RegExp('<mark data-q="' + n + '">([\\s\\S]*?)</mark>', 'g'), '$1'); });
+  /* xóa câu; chỗ trống trong bài thì điền lại đáp án đúng để câu văn không bị hụt */
+  function dropQ(S, P, q) {
+    if (P.multi) return false; const was = count(S), n = lab(q), i = all(S).indexOf(q), bank = P.bank && P.bank.find(b => b[0] === q.key), full = q.opts.length ? q.opts['ABCDEFGH'.indexOf(q.key)] || '' : bank ? (plain(bank[1]) ? bank[1] : esc(bank[0])) : esc(String(q.ans || '').split(/\s+\/\s+/)[0]), word = full.replace(/<\/?mark[^>]*>/g, '');
+    unmark(S, P, q.n); if (P.sheet) P.sheet.forEach(r => { r.h = r.h.replace(blank(n), () => word); }); else if (P.mode === 'cloze') P.paras.forEach(p => { p.h = p.h.replace(new RegExp('\\(' + n + '\\)' + GAP), m => word + (m.match(/<[^>]*>/g) || []).join('') + (/\s$/.test(m) ? ' ' : '')); });
+    const rest = all(S).slice(i + 1), labs = new Map(rest.map(z => [z, lab(z)])); let gone = q.n, l = n; P.qs.splice(P.qs.indexOf(q), 1);
+    for (const z of rest) { if (z.n !== gone + 1) break; z.n = gone++; } for (const z of rest) { if (labs.get(z) !== l + 1) break; labs.set(z, l++); } rest.forEach(z => setLab(z, labs.get(z)));
+    refer(S, was); return true;
+  }
+  /* tên phần: hai phần cùng tên thì đánh số sau tên */
+  function rename(S) {
+    if (S.format === 'ie') { if (/Reading|Listening/.test(S.skill)) IE.relabel(S.parts); return; } if (S.format === 'gs') { X.relabel(S.parts); return; }
+    const base = P => P.label.replace(/\s+\d+$/, ''), n = {}, k = {}; if (S.format === 'to') return; S.parts.forEach(P => { n[base(P)] = (n[base(P)] || 0) + 1; }); S.parts.forEach(P => { const l = base(P); P.label = n[l] > 1 ? l + ' ' + (k[l] = (k[l] || 0) + 1) : l; });
+  }
+  /* phần mới đứng sau phần at; o: { kind, n: số câu, text: câu điền } */
+  function addPart(S, at, o) {
+    const ie = S.format === 'ie', k = o.kind, by = S.parts[at], same = S.parts.find(P => P.label.replace(/\s+\d+$/, '') === k), text = !!o.text || k === 'Viết đoạn';
+    const mode = ie ? S.skill === 'Reading' ? 'read' : 'list' : /^(?:Đọc điền từ|Điền từ|Điền câu)$/.test(k) ? 'cloze' : k === 'Sắp xếp' ? 'order' : /^(?:Đọc hiểu|Kiến thức)$/.test(k) ? 'read' : 'list';
+    const P = { label: k, kind: ie ? IE.KINDS[0] : S.format === 'tn' ? '' : k, lead: S.format !== 'gs' && !ie && same ? same.lead : '', title: '', mode, paras: !ie && /cloze|read/.test(mode) ? [{ h: '', src: false }] : [], qs: [], ...(ie ? { t: by && Number.isInteger(by.t) ? by.t : 0 } : {}) };
+    const was = count(S), m = k === 'Kiến thức' ? 0 : ie && k === IE.KINDS[1] ? Math.max(2, o.n) : o.n; S.parts.splice(at + 1, 0, P); for (let i = 0; i < m; i++) put(S, P, i, mk(text || ie ? [] : ['', '', '', ''])); refer(S, was); if (ie) IE.retype(P, k);
+    if (same && by && P.lead) { const r = same.qs.map(lab), z = P.qs.map(lab); if (r.length && z.length) P.lead = P.lead.replace(new RegExp('(^|\\D)' + Math.min(...r) + '(\\D{1,12})' + Math.max(...r) + '(?!\\d)', 'g'), (x, a, b) => a + Math.min(...z) + b + Math.max(...z)); }
+    rename(S); return P;
+  }
+  /* chỗ trống của phần điền chưa có trong bài đọc */
+  const lost = P => P.mode !== 'cloze' ? [] : P.qs.filter(q => !P.paras.some(p => new RegExp('\\(' + lab(q) + '\\)').test(plain(p.h)))).map(lab);
+  /* chữ dán nhiều dòng thành nhiều đoạn */
+  const paste = (T, i, t) => { const L = t.replace(/\r/g, '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (L.length < 2) return false; T.paras.splice(i, 1, ...L.map((x, k) => k ? { h: esc(x), src: false } : { ...T.paras[i], h: esc(x) })); return true; };
+
+  /* ---- Hoàn tác: mỗi bước giữ nguyên nháp. Gõ liền một chỗ gom thành một bước. Hình giữ đúng đối tượng đang dùng, tải lên sau vẫn có link ---- */
+  function history(max = 60, gap = 800, clock = Date.now) {
+    let past = [], next = [], now = '', kind = null, at = 0, k = 0; const ids = new WeakMap(), pics = new Map();
+    const snap = S => JSON.stringify(S, (key, v) => key === 'pic' && Array.isArray(v) ? v.map(x => { if (!ids.has(x)) { ids.set(x, ++k); pics.set(k, x); } return { k: ids.get(x), w: x.w, h: x.h }; }) : v);
+    const back = s => JSON.parse(s, (key, v) => key === 'pic' && Array.isArray(v) ? v.map(z => { const x = pics.get(z.k); if (z.w) { x.w = z.w; x.h = z.h; } return x; }) : v);
+    const go = (a, b) => { if (!a.length) return null; b.push(now); now = a.pop(); kind = null; return back(now); };
+    return {
+      reset(S) { past = []; next = []; now = snap(S); kind = null; pics.forEach((x, i) => { if (!now.includes('"k":' + i + ',')) pics.delete(i); }); },
+      /* what: chỗ đang gõ; không có thì là một bước riêng */
+      note(S, what) { const z = snap(S); if (z === now) return; const t = clock(); if (!(what && what === kind && t - at < gap)) { past.push(now); if (past.length > max) past.shift(); } now = z; kind = what || null; at = t; next = []; },
+      /* đổi do máy (hình tải xong): không thành bước */
+      quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
+    };
+  }
+  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, history };
+})(typeof window === 'undefined' ? globalThis : window);

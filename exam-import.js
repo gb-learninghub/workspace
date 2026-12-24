@@ -162,6 +162,7 @@
   /* "C. PREPOSITIONS": đề mục viết hoa, không phải lựa chọn C của câu đang đọc */
   const CAPS = (t, q) => { const m = /^\s*([A-H])\s*[.)]\s*([^a-zà-ỹ]{6,})$/.exec(t); return !!m && /[A-Z]{5}/.test(m[2]) && !(q && q.opts.length < 4 && 'ABCD'[q.opts.length] === m[1]); };
   const mkQ = no => ({ n: 0, no, stem: [], opts: [], key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
+  const hasPic = x => [x, ...x.paras].some(h => h.pic || h.img); /* phần chỉ có hình vẫn giữ, đừng bỏ hình mà không báo */
   function gsExam(ps, strict) {
     const parts = []; let P = null, Q = null, last = 0, sect = '', heads = [], pend = [], carry = [], skipped = 0, go = false;
     const part = () => { P = { heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; parts.push(P); Q = null; pend = []; return P; };
@@ -212,7 +213,7 @@
     });
     if (pend.length && P) P.paras.push(...pend);
     if (heads.length && go) part();
-    const out = []; parts.forEach(x => { finish(x); if (x.qs.length || (x.kind === 'Viết đoạn') || x.paras.reduce((n, y) => n + plain(y.h).length, 0) > 60) out.push(x); });
+    const out = []; parts.forEach(x => { finish(x); if (x.qs.length || (x.kind === 'Viết đoạn') || hasPic(x) || x.paras.reduce((n, y) => n + plain(y.h).length, 0) > 60) out.push(x); });
     out.skipped = skipped; return out;
   }
   const TF = /^\s*(?:t(?:rue)?|đúng)\s*[/,]\s*(?:f(?:alse)?|sai)(?:\s*[/,]\s*n(?:ot )?g(?:iven)?)?\s*$/i;
@@ -245,7 +246,7 @@
     const first = P.qs[0] ? plain(P.qs[0].stem).toLowerCase() : '', und = m.filter(q => q.opts.filter(o => /<u>/.test(o) && plain(o).split(' ').length === 1).length > 2).length;
     P.kind = /listen|nghe\b/.test(x) || /listen|nghe\b/.test(sc) && !/read the/.test(x) ? 'Nghe'
       : und > P.qs.length / 2 || /pronounc|pronunciation|stress|phát âm|trọng âm|phonetic/.test(own ? x : first) ? 'Ngữ âm'
-      : /paragraph of|write a (?:short )?(?:paragraph|letter|email|essay)|viết đoạn/.test(x) && !m.length && P.qs.length < 3 ? 'Viết đoạn'
+      : /paragraph of|write an? (?:[\w-]+ ){0,2}(?:paragraph|letter|email|essay)|viết đoạn/.test(x) && !m.length && P.qs.length < 3 ? 'Viết đoạn'
       : /arrange|re-?order|correct order|sắp xếp|arrangement/.test(x) ? (/words|phrases|từ /.test(x) && !/sentences/.test(x) ? 'Viết câu' : 'Sắp xếp')
       : /\b(?:sign|notice)s?\b|biển báo/.test(x) ? 'Biển báo'
       : /combine|join (?:the|each)/.test(x) && !m.length ? 'Viết câu'

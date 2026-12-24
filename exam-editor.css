@@ -82,3 +82,7 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 /* hình */
 .sd-pics{margin:0 0 12px}.sd-q .sd-pics{margin:4px 0 10px}.sd-pic{margin:0 0 10px}.sd-pic img{display:block;max-width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px #E6E4DF;background:#fff}.sd-pic p,#soan .sd-lost{margin:0;padding:10px 12px;border-radius:6px;background:#F7F6F3;font-size:14px;color:#5B626E}#soan .sd-lost{margin:0 0 8px;background:#FFF1DE;color:#8A4B08}.sd-pic .is-bad{background:#FFF1DE;color:#8A4B08}.sd-pic .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sd-lk.sd-file{display:inline-block;width:max-content}
+/* thêm, xóa câu, phần, đoạn */
+.sd-kind .sd-ka{margin-left:auto}.sd-ka{display:flex;flex-wrap:wrap;gap:8px}.sd-ka.l{margin-top:10px}.sd-kind .sd-ka button{margin-left:0}.sd-qa{display:flex;gap:18px;margin-top:6px;padding-top:4px;border-top:1px solid #E6E4DF}.sd-p:not(.no)>.sd-lk{grid-column:2}.sd-p>.sd-lk{justify-self:start}
+@media(pointer:coarse){.sd-qa .sd-lk,.sd-add,.sd-p>.sd-lk{min-height:36px}}
+#soan .sd-top .btn-soft:disabled{opacity:.4;cursor:default}

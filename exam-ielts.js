@@ -198,7 +198,7 @@
     },
     issues(doc) {
       const L = [], ns = doc.parts.flatMap(P => P.qs.map(q => q.n)), add = (part, n, field, block, text) => L.push({ part, ...(n ? { n } : {}), field, block, text });
-      if (/Reading|Listening/.test(doc.skill)) { const lost = []; for (let i = 1; i <= 40; i++) if (!ns.includes(i)) lost.push(i); if (lost.length) add(0, 0, 'count', true, 'Thiếu ' + (lost.length > 6 ? lost.length + ' câu' : 'câu ' + lost.join(', ')) + ', đề phải đủ 40 câu'); }
+      if (/Reading|Listening/.test(doc.skill)) { const lost = []; for (let i = 1; i <= 40; i++) if (!ns.includes(i)) lost.push(i); if (lost.length) add(0, 0, 'count', true, 'Thiếu ' + (lost.length > 6 ? lost.length + ' câu' : 'câu ' + lost.join(', ')) + ', đề phải đủ 40 câu'); else if (ns.length > 40) add(0, 0, 'count', true, 'Đề có ' + ns.length + ' câu, chỉ được 40 câu'); }
       (doc.notes || []).forEach(t => add(0, 0, 'count', false, t)); const seen = {};
       doc.parts.forEach((P, i) => {
         const T = doc.texts[P.t]; if (doc.skill === 'Reading' && T && !seen[P.t]) { seen[P.t] = 1; if (!plain(T.title)) add(i, 0, 'title', false, 'Bài đọc chưa có tiêu đề'); if (!T.paras.length) add(i, 0, 'title', true, 'Chưa có bài đọc'); if (T.img) add(i, 0, 'img', false, 'Bài đọc có hình trong Word không lấy được, thêm tay'); }
