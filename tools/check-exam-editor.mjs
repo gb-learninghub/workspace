@@ -2,10 +2,11 @@
    node tools/check-exam-editor.mjs [thư mục lưu ảnh]            màn hình soạn, kéo thả, xem thử
    node tools/check-exam-editor.mjs --phone [thư mục lưu ảnh]    bảng Chỉnh giao diện điện thoại (exam-phone.js)
    node tools/check-exam-editor.mjs --edit [thư mục lưu ảnh]     sửa thẳng trên giao diện điện thoại, iPad, máy tính
+   node tools/check-exam-editor.mjs --nut [thư mục lưu ảnh]      kéo thả vị trí các nút
    node tools/check-exam-editor.mjs --ielts [thư mục lưu ảnh]    IELTS Reading, Listening, Writing, Giao tiếp; đặt IE_FILES="đề.docx|key.docx" thì chỉ mở đề đó rồi chụp; IE_PART=rd, ls, wr để chạy từng phần
    Bốn phần không dính nhau, chạy cùng lúc được. */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), PHONE = process.argv.includes('--phone'), EDIT = process.argv.includes('--edit'), IELTS = process.argv.includes('--ielts'), SHOT = process.argv.slice(2).find(x => !x.startsWith('--')), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), PHONE = process.argv.includes('--phone'), EDIT = process.argv.includes('--edit'), IELTS = process.argv.includes('--ielts'), NUT = process.argv.includes('--nut'), SHOT = process.argv.slice(2).find(x => !x.startsWith('--')), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cked-'));
 /* ---- file Word giả ---- */
 const crc = b => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return ~c >>> 0; };
@@ -84,7 +85,7 @@ await send('Runtime.enable');
 const live = async () => { await wait(60); await until(`document.querySelectorAll('.sd-dev iframe').length===1&&document.querySelector('.sd-dev iframe').style.visibility===''`, 9000); };
 const mode = t => run(`(()=>{const b=[...document.querySelectorAll('.sd-vbar button')].find(b=>b.textContent===${JSON.stringify(t)}&&b.offsetParent);if(!b)throw Error('không có nút');b.click()})()`);
 const IN = async x => { for (const c of [...ctx.values()].reverse()) { const m = await send('Runtime.evaluate', { contextId: c, expression: `(()=>{if(!document.querySelector('.tabs .tab,#ft .tab'))throw 1;const $=s=>document.querySelector(s),A=s=>[...document.querySelectorAll(s)];return ${x}})()`, returnByValue: true, userGesture: true }); if (!m.error && !m.result.exceptionDetails) return m.result.result.value; } throw new Error('Trong khung: ' + x); };
-const spot = async x => { const r = await IN(`(()=>{const e=${x};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.right-Math.min(3,r.width/2),r.top+r.height/2]})()`), f = await run(`(()=>{const f=document.querySelector('.sd-dev iframe'),r=f.getBoundingClientRect();return[r.left,r.top,r.width/parseFloat(f.style.width)]})()`); return [f[0] + r[0] * f[2], f[1] + r[1] * f[2]]; };
+const spot = async (x, mid) => { const r = await IN(`(()=>{const e=${x};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[${mid?'(r.left+r.right)/2':'r.right-Math.min(3,r.width/2)'},r.top+r.height/2]})()`), f = await run(`(()=>{const f=document.querySelector('.sd-dev iframe'),r=f.getBoundingClientRect();return[r.left,r.top,r.width/parseFloat(f.style.width)]})()`); return [f[0] + r[0] * f[2], f[1] + r[1] * f[2]]; };
 const tap = async x => { const p = await spot(x); for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 }); await wait(80); };
 const write = async (x, t) => { await tap(x); for (const c of t) await send('Input.insertText', { text: c }); await wait(60); };
 try {
@@ -94,6 +95,28 @@ try {
     await size(1440, 900); await fresh(...REAL); console.log(await cells(), await text('.sd-got'), await text('.sd-err')); await sent(); const T = await run(`document.querySelectorAll('.sd-edit [role=tab]').length`); console.log(await text('.sd-top'));
     for (let i = 0; i < T; i++) { await tab(i); await wait(80); await shot('soan-' + String(i + 1).padStart(2, '0')); }
     for (const [d, k] of [['Máy tính', 'mt'], ['Điện thoại', 'dt'], ['iPad ngang', 'ip']]) { await mode(d); await live(); for (let i = 0, last = ''; i < T; i++) { await tab(i); await wait(500); const l = (await run(`document.querySelectorAll('.sd-edit [role=tab]')[${i}].textContent`)).split(' ')[0]; if (d !== 'Máy tính' && l === last) continue; last = l; await shot(k + '-' + String(i + 1).padStart(2, '0')); } console.log(d, await run(`(document.querySelector('.sd-view').dataset.bad||'không lỗi')`)); }
+  } else if (NUT) {
+    /* ---- kéo thả vị trí nút: IELTS Reading (thanh đầu trang), Listening (chân trang) ---- */
+    const drag = async (x, y2, dy = 0) => { const a = await spot(x, 1), b = typeof y2 === 'string' ? await spot(y2, 1) : [a[0], a[1] + dy], M = (type, p, buttons) => send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', buttons, clickCount: 1 }); await M('mousePressed', a, 1); for (let i = 1; i <= 8; i++) { await M('mouseMoved', [a[0] + (b[0] - a[0]) * i / 8 + (typeof y2 === 'string' ? Math.sign(b[0] - a[0]) * 3 : 0), a[1] + (b[1] - a[1]) * i / 8], 1); await wait(16); } if (await IN(`!!$('.pos-drag')`)) await shot('nut-dang-keo'); await M('mouseReleased', b, 0); await wait(500); };
+    const row = q => IN(`A('${q}>*').filter(e=>e.getBoundingClientRect().width>0).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(e=>e.id||e.dataset.v||e.title||e.className.split(' ')[0])`), P = () => (DB.app_settings.find(x => x.key === 'exam_btn_pos') || {}).value || {}, said = () => run(`[...document.querySelectorAll('.sd-vbar .sd-ps')].map(e=>e.textContent).join('')`), flat = async () => ok('thanh đầu trang không vỡ', await IN(`$('#hd').scrollWidth<=innerWidth+1&&$('#hd').offsetHeight<=100`), await IN(`[$('#hd').scrollWidth,$('#hd').offsetHeight]`));
+    await size(1440, 900);
+    if (!/ls/.test(process.env.IE_PART)) {
+    await fresh(RD, RK); await sent(); await mode('Máy tính'); await live(); await wait(300);
+    const r0 = await row('#hd .tools'), T = t => `$('#hd .tools [title="${t}"]')`; ok('chưa kéo thì chưa có nút Đặt lại', !await run(`[...document.querySelectorAll('.sd-vbar button')].some(b=>b.textContent==='Đặt lại nút'&&!b.hidden)`));
+    const fs0 = await IN(`getComputedStyle(document.documentElement).getPropertyValue('--fs')`); await drag(T('Larger text'), `$('#hd .tools .sbar')`); const r1 = await row('#hd .tools');
+    ok('kéo A+ ra sau nút nộp bài', r1.at(-1) === 'Larger text' && r1.length === r0.length, r1); ok('kéo không bị tính là bấm', fs0 === await IN(`getComputedStyle(document.documentElement).getPropertyValue('--fs')`)); ok('lưu vào mẫu chung', P().pc?.mock?.tools?.at(-1) === 'Larger text', P()); ok('báo đã lưu', /Đã lưu vị trí nút/.test(await said()), await said()); await flat(); await shot('nut-may-tinh');
+    await tap(T('Larger text')); ok('kéo xong vẫn bấm được', fs0 !== await IN(`getComputedStyle(document.documentElement).getPropertyValue('--fs')`));
+    await drag(`$('.tabs .tab')`, `$('#hd .brand')`); ok('kéo cả cụm Passage 1, 2, 3', P().pc.mock.hd?.[0] === 'tabs', P().pc.mock); await flat(); await shot('nut-cum');
+    await mode('Practice'); await live(); await wait(300); ok('Practice không bị đổi theo', (await row('#hd .tools')).at(-1) === 'sbar', await row('#hd .tools')); const y0 = await IN(`$('#npt').getBoundingClientRect().top`); await drag(`$('#npt')`, null, 120); const y1 = await IN(`$('#npt').getBoundingClientRect().top`); ok("thẻ Student's notes kéo xuống", y1 > y0 + 60 && P().pc.practice.npt > .5, [y0, y1, P().pc.practice]); await shot('nut-the-doc');
+    await mode('Mock'); await live(); await wait(300); ok('mở lại vẫn đúng chỗ', JSON.stringify(await row('#hd .tools')) === JSON.stringify(r1), [await row('#hd .tools'), P(), await IN(`GBExamPos&&A('#hd .tools>*').map(e=>e.style.order).join()`)]);
+    await mode('Điện thoại'); await live(); await wait(300); ok('điện thoại có vị trí riêng', (await row('#hd .tools')).at(-1) === 'sbar', await row('#hd .tools')); await drag(`$('#hd .mvb[data-v="p"]')`, `$('#hd .mvb[data-v="q"]')`); ok('đổi chỗ Passage và Questions', (await row('#hd .mv')).join() === 'q,p', await row('#hd .mv')); await flat(); await shot('nut-dien-thoai');
+    await mode('Làm thử'); await live(); await wait(300); ok('Làm thử giữ vị trí, không kéo được', (await row('#hd .mv')).join() === 'q,p' && await IN(`getComputedStyle($('#hd .mvb')).cursor!=='grab'`)); await mode('Sửa'); await live(); await mode('Máy tính'); await live(); await wait(300); await mode('Đặt lại nút'); await wait(500); ok('Đặt lại nút', JSON.stringify(await row('#hd .tools')) === JSON.stringify(r0) && !P().pc?.mock && P().pc.practice && P().phone.mock, [await row('#hd .tools'), P()]);
+    }
+    if (!/rd/.test(process.env.IE_PART)) {
+    await fresh(LI); await sent(); await mode('Máy tính'); await live(); await wait(300); await drag(`$('#qnext')`, `$('#qprev')`); ok('Listening: kéo nút ở chân trang', (await row('#ft .fl'))[0] === 'qnext', await row('#ft .fl')); await tab(1); await wait(500); ok('đổi Part, chân trang vẽ lại vẫn giữ', (await row('#ft .fl'))[0] === 'qnext', await row('#ft .fl')); await shot('nut-listening'); await noerr('Listening', 4);
+    await fresh(GS); await sent(); await mode('Máy tính'); await live(); await wait(300); await drag(`$('#hd .tools .sbar')`, `$('#hd .tools [title="Smaller text"]')`); const g = await row('#hd .tools'); ok('đề trắc nghiệm: kéo nút nộp bài ra trước A−', g.indexOf('sbar') === g.indexOf('Smaller text') - 1, g); await flat(); await shot('nut-trac-nghiem'); await mode('In-class'); await live(); await wait(300); const c0 = await row('#hd .tools'); await drag(`$('#hd .tools [title="In-class"]')`, `$('#hd .tools [title="Smaller text"]')`); ok('In-class kéo được', JSON.stringify(await row('#hd .tools')) !== JSON.stringify(c0), await row('#hd .tools')); await flat(); await noerr('In-class', D0().draft.parts.length);
+    }
+    ok('chỉ ghi nháp và mẫu chung', writes.every(t => t === 'exam_docs' || t === 'app_settings')); ok('không có lỗi JS', !(await run('__err')).length, await run('__err'));
   } else if (IELTS) {
     const P = i => D0().draft.parts[i], fq = n => Q(D0().draft, n), PART = process.env.IE_PART || 'rd ls wr'; await size(1440, 900);
     if (PART.includes('rd')) {
@@ -121,7 +144,7 @@ try {
     }
     await size(430, 900); await fresh(RD, RK); await shot('dt-tha'); ok('430px không tràn ngang', await run('document.documentElement.scrollWidth<=innerWidth')); ok('chỉ ghi vào exam_docs', writes.every(t => t === 'exam_docs'), [...new Set(writes)]); ok('không có lỗi JS', !(await run('__err')).length, await run('__err'));
   }
-  if (!PHONE && !EDIT && !IELTS) {
+  if (!PHONE && !EDIT && !IELTS && !NUT) {
   await size(1440, 900); await load(); ok('chưa mở Soạn đề thì chưa nạp file exam-*', !asked.some(x => /^exam-/.test(x)));
   await run(`document.querySelector('#kho-tabs [data-prog^=GS12],#kho-tabs button').click()`); await run(`[...document.querySelectorAll('#kho-tabs button')].find(b=>/AC12/.test(b.textContent)).click()`); await run(`[...document.querySelectorAll('.kho-sub button')].find(b=>/V-ACT/.test(b.textContent)).click()`); await shot('kho-truoc');
   await click('Soạn tài liệu'); await until(`document.querySelector('.sd-new')`); await wait(900); ok('chưa chọn file thì chưa bấm Đọc file được', await run(`document.querySelector('#sd-dlg .btn-primary').disabled`)); await shot('tha-file'); ok('cửa sổ nằm trên trang kho', await run(`!document.getElementById('kho').hidden&&document.getElementById('soan').hidden`));
@@ -216,7 +239,7 @@ try {
   await load('#soan'); await until(`document.querySelector('.sd-new')`); await files(GS); await click('Đọc file'); await until(`document.querySelectorAll('.sd-edit [role=tab]').length===5`); await saved(); const G = () => DB.exam_docs.at(-1).draft, fi = G().parts.findIndex(p => p.qs.some(q => !q.opts.length && q.ans)); await tab(fi); await mode('Máy tính'); await live(); await wait(500);
   const fq = () => G().parts[fi].qs.find(q => !q.opts.length && q.ans), a0 = fq().ans, s0 = fq().stem; await write(`$('#qs input.gap')`, 'kk'); await saved(); ok('câu điền: gõ vào ô là sửa đáp án', fq().ans === a0 + 'kk', [a0, fq().ans]); await write(`$('#qs input.gap').closest('.qi').querySelector('[data-ed]')`, 'ss'); await saved(); ok('câu điền: sửa chữ trước ô, phần sau ô giữ nguyên', fq().stem.replace('ss', '') === s0 && fq().stem !== s0, [s0, fq().stem]); await write(`$('#qs .gh [data-ed]')`, 'll'); await saved(); ok('GS: sửa lời dẫn', /ll/.test(G().parts[fi].lead), G().parts[fi].lead); await shot('sua-gs');
   ok('khung không báo lỗi', !await run(`document.querySelector('.sd-view').dataset.bad||''`), await run(`document.querySelector('.sd-view').dataset.bad||''`));
-  } else if (!IELTS) {
+  } else if (!IELTS && !NUT) {
   /* ---- bảng Chỉnh giao diện: mẫu chung, riêng từng đề, Về mặc định ---- */
   const pick = (r, k) => run(`document.querySelector('.sd-ui [data-r="${r}"] [data-k="${k}"]').click()`), common = () => (DB.app_settings.find(x => x.key === 'exam_phone_ui') || {}).value, on = r => run(`document.querySelector('.sd-ui [data-r="${r}"] [aria-pressed=true]').dataset.k`);
   await size(1440, 900); await load('#soan'); await until(`document.querySelector('.sd-new')`); await files(ALL); await run(`(()=>{const s=document.querySelector('.sd-f select');s.value='TN';s.onchange()})()`); await click('Đọc file'); await until(`document.querySelectorAll('.sd-edit [role=tab]').length===6`); await saved();
@@ -245,6 +268,6 @@ try {
   }
   await run(`document.getElementById('tf').remove()`);
   }
-  ok('chỉ ghi vào exam_docs và mẫu chung', writes.every(x => x === 'exam_docs' || (PHONE && x === 'app_settings')), [...new Set(writes)]); const er = await run('window.__err'); ok('không có lỗi JS', !er.length, er);
+  ok('chỉ ghi vào exam_docs và mẫu chung', writes.every(x => x === 'exam_docs' || ((PHONE || NUT) && x === 'app_settings')), [...new Set(writes)]); const er = await run('window.__err'); ok('không có lỗi JS', !er.length, er);
 } catch (e) { bad++; console.log('✖ dừng: ' + e.message); try { await shot('loi'); console.log(await run('JSON.stringify([window.__err,location.hash,document.getElementById("msg").textContent])')); } catch { /* trang hỏng */ } }
 console.log(bad ? bad + ' chỗ chưa đạt' : 'Đạt hết'); ws.close(); ch.kill(); srv.close(); setTimeout(() => { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); process.exit(bad ? 1 : 0); }, 300);

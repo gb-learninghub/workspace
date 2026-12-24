@@ -110,7 +110,7 @@ window.GBExamPreviewIe = (() => {
     const num = e => { if (!e) return 0; if (e.matches('input.gap')) return +(e.dataset.q || (/\d+/.exec(e.getAttribute('aria-label')) || [0])[0]); for (let z = e; z && !z.matches(ROOT); z = z.parentElement) { const t = z.matches('.qn') ? [z] : all('.qn', z); if (t.length) return parseInt(t[0].textContent, 10) || 0; } return 0; };
     const go = (i, q) => { const b = tab()[i]; if (b && i !== cur()) b.click(); if (q) setTimeout(() => { const t = all('.qn').find(z => parseInt(z.textContent, 10) === q && z.closest('#qs,#pw') && z.offsetParent); if (t) (t.closest('.grp,.gc') || t).scrollIntoView({ block: 'start' }); }, 60); };
     addEventListener('error', e => { if (e.message) tell({ bad: e.message }); });
-    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go, e.data.q); if (e.data.keys) { Object.assign(K, e.data.keys); marks(); } });
+    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go, e.data.q); if (e.data.pos && window.GBExamPos) window.GBExamPos.set(e.data.pos); if (e.data.keys) { Object.assign(K, e.data.keys); marks(); } });
 
     /* gap-fit.js tính bề rộng ô lúc ô vừa vẽ (đáp án đã điền sẵn ở dress); lúc gõ thì sự kiện bị giữ lại nên tự nới ở đây */
     const cx = document.createElement('canvas').getContext('2d'), grow = g => { const b = g.closest('.sentr.qa') || g.closest('.qi,.qcell,.qt'), s = getComputedStyle(g); if (!b) return; cx.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; b.style.setProperty('--gw', 'min(' + Math.max(80, Math.ceil(cx.measureText(g.value).width) + 16) + 'px,100% - 42px)'); };
@@ -159,7 +159,7 @@ window.GBExamPreviewIe = (() => {
         const b = $('.ov .brow .pill:not(.ghost)'); if (b) b.click(); if ((b || !tab().length) && ++k < 60) return; if (!b && ++k < 4) return; clearInterval(t); go(cfg.part, cfg.q); const v = $('.mvb[data-v="' + cfg.v + '"]'); if (v && !v.classList.contains('on')) v.click();
         const SC = ['#passage,#task', '#qs,#pw']; if (!cfg.q) SC.forEach((s, i) => { const e = $(s); if (e) e.scrollTop = cfg.y[i]; });
         let was = cur(), last = ''; setInterval(() => { const c = cur(), s = { v: ($('.mvb.on') || { dataset: { v: 'p' } }).dataset.v, y: SC.map(q => ($(q) || {}).scrollTop || 0), part: c }, j = JSON.stringify(s); if (j !== last) { last = j; tell({ at: s, moved: c !== was }); was = c; } }, 200);
-        tell({ ready: true });
+        if (window.GBExamPos) window.GBExamPos.set(cfg.pos, { ver: cfg.ver, edit: E, tell }); tell({ ready: true });
       }, 40);
     });
   }

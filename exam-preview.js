@@ -4,7 +4,7 @@
    Khung không gọi server, không vào room của lớp, không đụng bộ nhớ của trang quản lý; làm bài, nộp bài trong đó chỉ là thử. */
 window.GBExamPreview = (() => {
   'use strict';
-  const X = window.GBExamImport, PH = window.GBExamPhone, plain = X.plain, KHUNG = 'ac12/tn15/ac12-tn-15-';
+  const X = window.GBExamImport, PH = window.GBExamPhone, PS = window.GBExamPos, plain = X.plain, KHUNG = 'ac12/tn15/ac12-tn-15-';
   const VERS = [['mock', 'Mock'], ['practice', 'Practice'], ['inclass', 'In-class']];
   /* khổ nhìn thấy được của trang (đã trừ thanh trình duyệt); wide: chiếm hết chỗ, không để cạnh phần soạn */
   const DEVS = [['edit', 'Khung soạn', 0, 0], ['phone', 'Điện thoại', 430, 780], ['pad', 'iPad dọc', 820, 1080], ['land', 'iPad ngang', 1180, 740, 1], ['pc', 'Máy tính', 1440, 800, 1]];
@@ -46,7 +46,7 @@ window.GBExamPreview = (() => {
     const tell = m => parent.postMessage({ gbxem: cfg.id, ...m }, '*'), $ = s => document.querySelector(s), tab = () => [...document.querySelectorAll('.tabs .tab')], cur = () => Math.max(0, tab().findIndex(b => b.classList.contains('on')));
     const go = i => { const b = tab()[i]; if (b && i !== cur()) b.click(); };
     addEventListener('error', e => { if (e.message) tell({ bad: e.message }); });
-    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go); if (e.data.ui && window.GBExamPhone) window.GBExamPhone.set(e.data.ui, { mouse: 1 }); });
+    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go); if (e.data.pos && window.GBExamPos) window.GBExamPos.set(e.data.pos); if (e.data.ui && window.GBExamPhone) window.GBExamPhone.set(e.data.ui, { mouse: 1 }); });
     /* ---- chữ trong khung lấy từ nháp (giữ đậm, nghiêng, gạch chân); lúc Sửa thì ô nào cũng gõ được ---- */
     const T = cfg.text, E = !!cfg.edit, num = q => { const t = q && q.querySelector('.qn[id]'); return t ? +t.id.slice(1) : 0; }, tag = /<[biu]>|&/;
     function field(e, h, ref, ph) {
@@ -92,7 +92,7 @@ window.GBExamPreview = (() => {
       let k = 0; const t = setInterval(() => { /* bấm qua ô nhập mã và bảng hướng dẫn */
         const b = $('.ov .brow .pill:not(.ghost)'); if (b) b.click();
         if ((b || !$('.tabs .tab')) && ++k < 60) return; if (!b && ++k < 4) return;
-        clearInterval(t); if (cfg.ui && window.GBExamPhone) window.GBExamPhone.set(cfg.ui, { mouse: 1 }); go(cfg.part); const v = $('.mvb[data-v="' + cfg.v + '"]'); if (v && !v.classList.contains('on')) v.click();
+        clearInterval(t); if (cfg.ui && window.GBExamPhone) window.GBExamPhone.set(cfg.ui, { mouse: 1 }); if (window.GBExamPos) window.GBExamPos.set(cfg.pos, { ver: cfg.ver, edit: E, tell }); go(cfg.part); const v = $('.mvb[data-v="' + cfg.v + '"]'); if (v && !v.classList.contains('on')) v.click();
         ['#passage', '#qs'].forEach((s, i) => { const e = $(s); if (e) e.scrollTop = cfg.y[i]; });
         let was = cur(), last = ''; setInterval(() => { const c = cur(), s = { v: ($('.mvb.on') || { dataset: { v: 'p' } }).dataset.v, y: ['#passage', '#qs'].map(q => ($(q) || {}).scrollTop || 0), part: c }, j = JSON.stringify(s); if (j !== last) { last = j; tell({ at: s, moved: c !== was }); was = c; } }, 200);
         tell({ ready: true });
@@ -112,17 +112,18 @@ window.GBExamPreview = (() => {
   function page(tpl, ver, B, title, cfg, S) {
     const a = tpl.indexOf('window.DATA='), b = tpl.indexOf('</script>', a); if (a < 0 || b < 0) throw new Error('khung');
     const ie = S.format === 'ie', D = ie ? V.data(S, ver, B, title) : { mode: ver === 'mock' ? 'mock' : 'practice', title: title + ' (' + { mock: 'Mock test', practice: 'Practice test', inclass: 'In-class' }[ver] + ')', code: 'xem-thu', tfng: [], legend: [], sb: { url: 'https://xem-thu.invalid', key: '' }, passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
-    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'"><script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + (ver === 'inclass' || ie ? '' : '<script src="' + document.querySelector('script[src*="exam-phone.js"]').src + '"></script>');
+    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'"><script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script><script src="' + document.querySelector('script[src*="exam-pos.js"]').src + '"></script>' + (ver === 'inclass' || ie ? '' : '<script src="' + document.querySelector('script[src*="exam-phone.js"]').src + '"></script>');
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
       .replace(/<script[^>]+src="[^"]*(?:inclass-room|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<style>' + (ie ? V.CSS : CSS) + EDIT + '</style></head>');
   }
 
   /* ---- mẫu chung của giao diện điện thoại: app_settings khoá exam_phone_ui ---- */
-  function shared(client) {
-    const K = 'exam_phone_ui'; let val = null, chain = Promise.resolve(), got = null;
+  function shared(client) { const s = store(client, 'exam_phone_ui', PH.norm); s.pos = store(client, 'exam_btn_pos', PS.norm); return s; } /* pos: vị trí các nút, xem exam-pos.js */
+  function store(client, K, norm) {
+    let val = null, chain = Promise.resolve(), got = null;
     return {
-      load() { return got || (got = (async () => { const r = await client.from('app_settings').select('value').eq('key', K).maybeSingle(); if (r.error) throw r.error; val = PH.norm(r.data && r.data.value); return val; })().catch(e => { got = null; throw e; })); },
-      get: () => val, save(u) { val = PH.norm(u); const body = val; return chain = chain.catch(() => {}).then(async () => { const r = await client.from('app_settings').upsert({ key: K, value: body }); if (r.error) throw r.error; }); }
+      load() { return got || (got = (async () => { const r = await client.from('app_settings').select('value').eq('key', K).maybeSingle(); if (r.error) throw r.error; val = norm(r.data && r.data.value); return val; })().catch(e => { got = null; throw e; })); },
+      get: () => val, save(u) { val = norm(u); const body = val; return chain = chain.catch(() => {}).then(async () => { const r = await client.from('app_settings').upsert({ key: K, value: body }); if (r.error) throw r.error; }); }
     };
   }
 
@@ -142,7 +143,7 @@ window.GBExamPreview = (() => {
       if (!on) return; clearTimeout(timer); timer = 0; const my = ++seq, S = o.doc(); clearTimeout(kill); if (S.format === 'ie' && !V.can(S)) { drop(); say('Phần Speaking chưa có trang cho học sinh, soạn ở Khung soạn.'); return; }
       const B = build(S); at = B.at; of = B.of; let i = of[want] == null ? -1 : of[want];
       if (!at.length) { say('Đề chưa có câu hỏi nào.'); return; } if (i < 0) i = Math.max(0, at.findIndex(x => x > want)); if (i !== pos.part) pos = { v: pos.v, y: [0, 0], part: i };
-      let html; try { html = page(await frame(ver, baseOf(S)), ver, B, o.title(), { id: my, part: i, v: pos.v, y: pos.y, ui: uiNow(), edit: act === 'fix' }, S); } catch (e) { if (my === seq) say('Không mở được bản xem thử, kiểm tra mạng rồi thử lại.'); return; }
+      let html; try { html = page(await frame(ver, baseOf(S)), ver, B, o.title(), { id: my, part: i, v: pos.v, y: pos.y, ui: uiNow(), ver, pos: sh.pos.get() || {}, edit: act === 'fix' }, S); } catch (e) { if (my === seq) say('Không mở được bản xem thử, kiểm tra mạng rồi thử lại.'); return; }
       if (my !== seq || !on) return; if (next) next.remove(); if (!live) say('Đang mở…');
       const f = mk('iframe'); f.title = 'Giao diện trên thiết bị'; f._refs = B.refs; f._b = B; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden'; f.srcdoc = html; next = f; box.append(f); fit(); kill = setTimeout(() => swap(f), 8000);
     }
@@ -152,6 +153,7 @@ window.GBExamPreview = (() => {
       const m = e.data; if (!m || !m.gbxem || !on) return; const f = [live, next].find(z => z && z.contentWindow === e.source); if (!f || +f.dataset.id !== m.gbxem) return;
       if (m.ready) { swap(f); part(want); } if (m.bad) node.dataset.bad = m.bad;
       if (m.q && f === live && !stale && f._refs.q[m.q]) { const i = o.onAsk(f._refs.q[m.q]); if (i != null) want = i; }
+      if (m.pos && f === live) moved(m.pos);
       if (m.ed && f === live && !stale) { if (f._b.ie) takeIe(f, m.ed); else take(f._refs, m.ed); }
       if (m.at && f === live && !next) { pos = m.at; if (m.moved && at[pos.part] != null && of[want] !== pos.part) { want = at[pos.part]; o.onPart(want); } }
     });
@@ -171,14 +173,23 @@ window.GBExamPreview = (() => {
       if (next || timer) { if (next) { seq++; clearTimeout(kill); next.remove(); next = null; } clearTimeout(timer); timer = setTimeout(load, 1500); }
     }
     function part(i) { want = i; const k = of[i], P = o.doc().parts[i]; if (live && k != null && !next) live.contentWindow.postMessage({ go: k, q: P && live._b.ie && P.qs[0] ? P.qs[0].n : 0 }, '*'); }
-    const mode = () => { node.dataset.dev = dev; segVer.hidden = segAct.hidden = tune.hidden = node.hidden = dev === 'edit'; if (o.doc().format === 'ie') tune.hidden = true; /* bảng Chỉnh giao diện mới có cho khung trắc nghiệm */ o.onMode(dev, !!size()[4]); };
+    const mode = () => { node.dataset.dev = dev; segVer.hidden = segAct.hidden = tune.hidden = node.hidden = dev === 'edit'; paintPos(); if (o.doc().format === 'ie') tune.hidden = true; /* bảng Chỉnh giao diện mới có cho khung trắc nghiệm */ o.onMode(dev, !!size()[4]); };
     async function set(k) {
       if (k === dev) return; dev = k; pos.y = [0, 0]; if (open && k !== 'phone') toggle(false); mark(); drop();
       if (k === 'edit') { on = false; seq++; clearTimeout(timer); timer = 0; clearTimeout(kill); mode(); return; }
-      const first = !on; on = true; mode(); fit(); if (first) { want = o.part(); if (!sh.get()) { say('Đang mở…'); try { await sh.load(); } catch (e) { /* chưa có mẫu chung thì theo mặc định */ } if (dev !== k) return; } } load();
+      const first = !on; on = true; mode(); fit(); if (first) { want = o.part(); if (!sh.get()) { say('Đang mở…'); await Promise.all([sh.load(), sh.pos.load()].map(p => p.catch(() => {}))); /* chưa có mẫu chung thì theo mặc định */ if (dev !== k) return; } } load();
     }
+    /* ---- vị trí các nút: kéo trong khung lúc Sửa, lưu chung cho mọi đề, riêng từng bản và riêng điện thoại ---- */
+    const sh = o.shared, undo = mk('button', 'btn-soft sd-mini', 'Đặt lại nút'), told = mk('span', 'sd-ps'); undo.type = 'button'; undo.title = 'Đưa các nút về vị trí cũ'; told.setAttribute('role', 'status'); let sent = 0;
+    const kind = () => size()[2] <= 700 ? 'phone' : 'pc', paintPos = () => { const p = sh.pos.get(); undo.hidden = dev === 'edit' || act !== 'fix' || !(p && p[kind()] && p[kind()][ver]); if (dev === 'edit') told.textContent = ''; };
+    async function savePos(fn) {
+      const my = ++sent; told.textContent = 'Đang lưu'; told.classList.remove('is-bad');
+      try { const p = JSON.parse(JSON.stringify(sh.pos.get() || await sh.pos.load())); fn(p); const w = sh.pos.save(p); paintPos(); await w; if (my === sent) told.textContent = 'Đã lưu vị trí nút'; } catch (e) { if (my === sent) { told.textContent = 'Chưa lưu được vị trí nút, thử lại khi có mạng'; told.classList.add('is-bad'); } }
+    }
+    const moved = m => { if (m.d !== kind() || m.v !== ver) return; savePos(p => { const d = p[m.d] = p[m.d] || {}; (d[m.v] = d[m.v] || {})[m.row] = m.val; }); };
+    undo.onclick = () => { const d = kind(), v = ver; savePos(p => { if (p[d]) delete p[d][v]; }).then(() => { if (live) live.contentWindow.postMessage({ pos: sh.pos.get() || {} }, '*'); }); };
     /* ---- bảng Chỉnh giao diện điện thoại ---- */
-    const sh = o.shared, panel = mk('section', 'sd-card sd-ui'), tune = mk('button', 'btn-soft sd-mini', 'Chỉnh giao diện'); tune.type = 'button'; panel.hidden = true; panel.setAttribute('aria-label', 'Chỉnh giao diện điện thoại');
+    const panel = mk('section', 'sd-card sd-ui'), tune = mk('button', 'btn-soft sd-mini', 'Chỉnh giao diện'); tune.type = 'button'; panel.hidden = true; panel.setAttribute('aria-label', 'Chỉnh giao diện điện thoại');
     const own = () => { const u = o.doc().ui; return !!(u && u.own); }, uiNow = () => PH.norm(own() ? o.doc().ui.set : sh.get());
     const push = () => { if (live) live.contentWindow.postMessage({ ui: uiNow() }, '*'); if (next) load(); };
     function put(u) {
@@ -198,9 +209,9 @@ window.GBExamPreview = (() => {
       if (dev !== 'phone' || ver === 'inclass') { dev = 'phone'; if (ver === 'inclass') ver = 'mock'; mark(); mode(); drop(); load(); } else if (turn) load();
       if (!sh.get()) { panel.replaceChildren(mk('p', 'sd-none', 'Đang tải…')); try { await sh.load(); } catch (e) { if (open) panel.replaceChildren(mk('p', 'sd-none', 'Không tải được mẫu chung, kiểm tra mạng rồi mở lại.')); return; } } paint(); fit();
     }
-    tune.onclick = () => toggle(!open); const segDev = seg('Chế độ', DEVS, () => dev, set), segVer = seg('Bản', VERS, () => ver, k => { ver = k; if (open && k === 'inclass') toggle(false); drop(); load(); }), segAct = seg('Thao tác', [['fix', 'Sửa'], ['try', 'Làm thử']], () => act, k => { if (open) toggle(false); if (k === act && live) return; act = k; load(); });
+    tune.onclick = () => toggle(!open); const segDev = seg('Chế độ', DEVS, () => dev, set), segVer = seg('Bản', VERS, () => ver, k => { ver = k; if (open && k === 'inclass') toggle(false); told.textContent = ''; paintPos(); drop(); load(); }), segAct = seg('Thao tác', [['fix', 'Sửa'], ['try', 'Làm thử']], () => act, k => { if (open) toggle(false); if (k === act && live) return; act = k; paintPos(); load(); });
     const mark = () => [[segDev, dev], [segVer, ver], [segAct, act]].forEach(([s, v]) => [...s.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === v)));
-    bar.append(segDev, segVer, segAct, tune);
+    bar.append(segDev, segVer, segAct, tune, undo, told);
     const drop = () => { [live, next].forEach(f => f && f.remove()); live = next = null; }; /* đổi khổ hay đổi bản thì mở lại từ đầu, vì trang bài tính bố cục lúc mở */
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
     mode();
