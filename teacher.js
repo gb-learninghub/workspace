@@ -241,7 +241,7 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b, cs, cl, as] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path')]);
+      const [a, b, cs, cl, as] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path')]);
       for (const r of [a, b]) if (r.error) throw r.error;
       /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ */
       const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
@@ -277,7 +277,7 @@
     function icPlace(u, x) { const p = icPlaceRaw(u, x); return p.prog === 'TN' || p.prog === 'DGNL' ? Object.assign(p, { prog: 'GS12', order: p.order + 1000, sub: 'TN' }) : p.prog === 'GS12' ? Object.assign(p, { sub: 'GS' }) : p; }
     function icPlaceRaw(u, x) {
       const t = decodeURIComponent(u).toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
-      const sk = (/(reading|listening|writing|speaking)/.exec(t) || [])[1];
+      const sk = (/(reading|listening|writing|speaking)/.exec(t) || /^(reading|listening|writing|speaking) · /.exec(String(x.part || '').toLowerCase()) || [])[1]; /* đề soạn trong Học liệu: link giống nhau, kỹ năng ghi ở part */
       const skill = sk ? sk[0].toUpperCase() + sk.slice(1) : '';
       if (x.program && x.group_label) return { prog: x.program, group: x.group_label, order: x.group_order || 0, skill };
       if ((m = /ielts0*(\d+)/.exec(t))) return { prog: 'IE', group: 'Đề ' + p2(m[1]), order: +m[1] * 10, skill };

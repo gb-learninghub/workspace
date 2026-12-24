@@ -80,19 +80,22 @@ window.GBExamPreviewIe = (() => {
       return B;
     }
     const ts = [...new Set(S.parts.filter(P => P.qs.length).map(P => P.t || 0))].sort((a, b) => a - b);
+    if (S.skill === 'Listening') B.anyOrder = S.parts.filter(P => P.multi).flatMap(P => P.qs.map(q => q.n));
     B.passages = ts.map((t, k) => {
       const mine = S.parts.map((P, i) => [P, i]).filter(([P]) => P.qs.length && (P.t || 0) === t); at.push(mine[0][1]); mine.forEach(([, i]) => { of[i] = k; }); const ns = mine.flatMap(([P]) => P.qs.map(q => q.n)), R = [Math.min(...ns), Math.max(...ns)];
       if (S.skill === 'Listening') return { id: k + 1, label: 'Part ' + (t + 1), range: R, blocks: mine.flatMap(([P, i]) => listening(P, 'g' + i)), audio: '' };
       const T = S.texts[t] || { title: '', paras: [] }; T.paras.forEach((p, i) => { for (const z of p.h.matchAll(/<mark data-q="(\d+)">([\s\S]*?)<\/mark>/g)) (eloc[z[1]] = eloc[z[1]] || []).push([i, bare(z[2])]); });
       return { id: k + 1, title: m(T.title, h => { T.title = h; }, 'Gõ tiêu đề', mine[0][0]), paras: T.paras.map(p => { const c = p.src ? null : /^([A-Z])\. (?=\S)/.exec(p.h), body = c ? p.h.slice(c[0].length) : p.h; return [p.src ? 's' : c ? c[1] : '', m(body, h => { p.h = (c ? c[0] : '') + h; }, 'Đoạn trống', mine[0][0], 0)]; }), range: R, groups: mine.flatMap(([P]) => reading(P)) };
     });
+    /* cắt audio khi đã đủ các Part: chỗ kết thúc của Part này là chỗ bắt đầu của Part sau */
+    if (S.skill === 'Listening') window.GBExamAudio.cut(S, at).forEach((x, i) => { if (x) B.passages[i].snd = x; });
     return B;
   }
 
   /* DATA của trang mẫu */
   const data = (S, ver, B, title) => {
     const o = { mode: ver === 'mock' ? 'mock' : 'practice', title: S.skill !== 'Reading' ? title : title + ' (' + { mock: 'Mock test', practice: 'Practice test', inclass: 'In-class' }[ver] + ')', code: 'xem-thu', mockCode: 'xem-thu-mock', sb: { url: 'https://xem-thu.invalid', key: '' } };
-    return S.skill === 'Writing' ? { ...o, tasks: B.tasks } : S.skill === 'Listening' ? { ...o, audio: '', audioBase: './', dur: B.passages.map(() => 480), anyOrder: [], parts: B.passages } : { ...o, tfng: ['TRUE', 'FALSE', 'NOT GIVEN'], legend: [], passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
+    return S.skill === 'Writing' ? { ...o, tasks: B.tasks } : S.skill === 'Listening' ? { ...o, audio: 'snd:all', audioBase: '', dur: B.passages.map(P => P.snd ? P.snd[3] : 480), anyOrder: B.anyOrder, parts: B.passages.map((P, i) => ({ ...P, audio: 'snd:' + i })) } : { ...o, tfng: ['TRUE', 'FALSE', 'NOT GIVEN'], legend: [], passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
   };
 
   /* chạy trong khung, trước mọi script của trang bài */
@@ -102,8 +105,8 @@ window.GBExamPreviewIe = (() => {
     const RE = { student_assignment: { student_name: 'Xem thử', class_code: '' }, get_progress: { answers: {}, parts: [] }, teacher_review: { students: [], key: cfg.key }, teacher_roster: { students: [], live: [] }, student_notes: [], student_checks: [], student_vocab_lookup: [], teacher_notes_get: [] };
     window.fetch = u => { const f = /rpc\/(\w+)/.exec(String(u)); return Promise.resolve(new Response(JSON.stringify(f && RE[f[1]] || {}), { status: 200, headers: { 'Content-Type': 'application/json' } })); };
     window.WebSocket = function () { this.readyState = 3; this.send = this.close = this.addEventListener = this.removeEventListener = () => {}; }; window.WebSocket.OPEN = 1; history.replaceState = () => {};
-    HTMLMediaElement.prototype.play = () => new Promise(() => {}); /* bản xem thử chưa có âm thanh: không báo lỗi tải */
-    addEventListener('error', e => { if (e.target instanceof HTMLMediaElement) e.stopImmediatePropagation(); }, true);
+    if (!cfg.snd) HTMLMediaElement.prototype.play = () => new Promise(() => {}); /* đề chưa có audio: không báo lỗi tải */
+    if (!cfg.snd) addEventListener('error', e => { if (e.target instanceof HTMLMediaElement) e.stopImmediatePropagation(); }, true);
     const tell = m => parent.postMessage({ gbxem: cfg.id, ...m }, '*'), $ = s => document.querySelector(s), ROOT = '#passage,#qs,#pw,#task', all = (s, r) => [...(r || document).querySelectorAll(s)];
     const tab = () => all('.tabs .tab,#ft .tab') /* Listening: nút Part nằm ở chân trang */, cur = () => Math.max(0, tab().findIndex(b => b.classList.contains('on') || b.parentNode.matches('.pcap'))), E = !!cfg.edit, K = cfg.keys;
     /* số câu của một chỗ: số ghi trong ô, hoặc số gần nhất phía trên */

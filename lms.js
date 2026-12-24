@@ -407,7 +407,7 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
   /* Gắn ?s=<mã học sinh> vào link bài của trang LMS. Link ngoài (Drive...) giữ nguyên để không lộ mã. */
-  /* đường dẫn của bài, bỏ phần sau dấu ?; đề soạn trong Học liệu (soan/tn-mock.html?d=16) mang số đề vào tên: soan/tn-16-mock.html */
+  /* đường dẫn của bài, bỏ phần sau dấu ?; đề soạn trong Học liệu (soan/de-mock.html?d=16) mang số đề vào tên: soan/de-16-mock.html */
   function paperPath(u) {
     u = String(u || ''); var d = /[?&]d=(\d+)/.exec(u), p = u.replace(/[?#].*$/, '');
     return d && /(^|\/)soan\//.test(p) ? p.replace(/-(mock|practice|inclass)(?=\.html$)/, '-' + d[1] + '-$1') : p;

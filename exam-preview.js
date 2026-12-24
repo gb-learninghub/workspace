@@ -33,6 +33,7 @@ window.GBExamPreview = (() => {
       const pre = PRE.exec(plain(P.lead)); T.parts.push({ title: P.title, lead: S.format === 'gs' ? P.lead.replace(PRE, '').replace(/<br>/g, ' <br>') : null, paras: P.paras.map(p => P.mode === 'cloze' ? p.h.replace(/\((\d+)\)/g, (a, d) => num[d] ? '(' + num[d] + ')' : a) : p.h) }); refs.parts[refs.parts.length - 1].pre = pre && PRE.test(P.lead) ? pre[0] : '';
       of[pi] = at.length; at.push(pi); passages.push({ id: String(at.length), label: P.label, short: S.format === 'gs' ? P.label : 'P' + at.length, ...(nop ? { nop: true } : { title: bare(P.title), paras }), range: [first, n], groups });
     });
+    window.GBExamAudio.cut(S, at).forEach((x, i) => { if (x) passages[i].snd = x; });
     return { passages, key, eloc, at, of, text: T, refs };
   }
 
@@ -102,19 +103,17 @@ window.GBExamPreview = (() => {
   /* lúc Sửa: ô gõ được, đáp án đúng nền xanh, câu chưa có đáp án số cam */
   const EDIT = '[data-ed]{cursor:text;outline:0;border-radius:4px;-webkit-user-select:text!important;user-select:text!important}[data-ed]:hover{background:#F6F1E3}[data-ed]:focus{background:#fff;box-shadow:0 0 0 2px #1B1D22}[data-ed]:empty:before{content:attr(data-ph);color:#6F6A5E}.gh [data-ed] br{display:none}#passage mark[data-q]{background:none;color:inherit}'
     + '.ed-on .opt{cursor:pointer}.ed-on .opt>span[data-ed]{flex:1;min-width:0}.ed-on .opt.ed-key{background:#E6F4EC!important;border-color:#1F7A4D!important}.ed-on .opt.ed-key>b{color:#1F7A4D!important}.ed-on .opt:not(.ed-key):hover>b{text-decoration:underline}.ed-on .qi.ed-nk .qn{background:#FFF1DE!important;color:#8A4B08!important}.ed-on input.gap{color:#1F7A4D;font-weight:600}';
-  /* câu điền từ: chữ và ô trống chảy liền thành câu; viết câu (ô nằm cuối) thì ô rộng hết hàng */
-  const CSS = '.qt:has(>.gap){display:block!important}.qt:has(>.gap)>.qn{display:inline-flex!important;margin-right:8px}.qt:has(>.gap)>span:not(.qn){display:inline!important}.qt>.gap{display:inline-block!important;width:130px!important;margin:0 6px!important}.qt>.gap:has(+span:empty){display:block!important;width:100%!important;margin:8px 0 0!important}'
-    + '@media(max-width:700px){#tiles .tg.cur{overflow-x:auto!important;scrollbar-width:none}#tiles .tg.cur .tile{flex:0 0 36px!important;width:36px!important}}'
-    + 'body.many #tiles{overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important}body.many #tiles .tg:not(.cur){display:none!important}body.many #tiles .tile{flex:0 0 32px!important;width:32px!important}body.many .tabs{overflow-x:auto!important;scrollbar-width:none}body.many .tabs .tab{flex:none!important}'; /* đề dài: chỉ hiện số câu của phần đang làm */
   const safe = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' '), cache = {};
   const frame = (v, base = KHUNG) => cache[base + v] || (cache[base + v] = fetch(base + v + '.html').then(r => { if (!r.ok) throw new Error('khung'); return r.text(); }).catch(e => { delete cache[base + v]; throw e; }));
   const baseOf = S => S.format === 'ie' ? V.base(S) : KHUNG;
   function page(tpl, ver, B, title, cfg, S) {
     const a = tpl.indexOf('window.DATA='), b = tpl.indexOf('</script>', a); if (a < 0 || b < 0) throw new Error('khung');
     const ie = S.format === 'ie', D = ie ? V.data(S, ver, B, title) : { mode: ver === 'mock' ? 'mock' : 'practice', title: title + ' (' + { mock: 'Mock test', practice: 'Practice test', inclass: 'In-class' }[ver] + ')', code: 'xem-thu', tfng: [], legend: [], sb: { url: 'https://xem-thu.invalid', key: '' }, passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
-    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'"><script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script><script src="' + document.querySelector('script[src*="exam-pos.js"]').src + '"></script>' + (ver === 'inclass' || ie ? '' : '<script src="' + document.querySelector('script[src*="exam-phone.js"]').src + '"></script>');
+    const SND = (B.passages || []).some(P => P.snd), scr = f => '<script src="' + document.querySelector('script[src*="' + f + '"]').src + '"></script>';
+    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'"><script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
-      .replace(/<script[^>]+src="[^"]*(?:inclass-room|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<style>' + (ie ? V.CSS : CSS) + EDIT + '</style></head>');
+      .replace(/<script[^>]+src="[^"]*(?:inclass-room|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=1', location.href).href + '"><style>') + (ie ? V.CSS : '') + EDIT + '</style></head>')
+      .replace('LIMIT = 3000', () => 'LIMIT = ' + (window.GBExamPublish ? window.GBExamPublish.mins(S) : 50) * 60).replace(/<\/body>|$/i, m => (SND ? scr('exam-audio.js') + '<script>GBExamAudio.start(window.DATA)</script>' : '') + m);
   }
 
   /* ---- mẫu chung của giao diện điện thoại: app_settings khoá exam_phone_ui ---- */

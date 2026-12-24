@@ -75,22 +75,23 @@ begin
       having sum(r.old_score) <> sum((r.res ->> 'correct')::int)) z), '[]'::jsonb));
 end $$;
 
-/* p_meta: {code, name, program, skill, page: 'soan/tn', pre: '' hoặc 'Reading · ', ord: số thứ tự của Mock}; p_key: {q1: {answer, explanation}}; p_parts: [{id, name, qids}] */
+/* p_meta: {code, name, program, skill, page: 'soan/de', pre: '' hoặc 'Reading · ', ord: số thứ tự của Mock}; p_key: {q1: {answer, explanation}}; p_parts: [{id, name, qids}] */
 create or replace function public.exam_publish(p_id bigint, p_rev integer, p_meta jsonb, p_live jsonb, p_teacher jsonb, p_key jsonb, p_parts jsonb, p_regrade boolean default null)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare d exam_docs%rowtype; v_code text := p_meta ->> 'code'; v_page text := p_meta ->> 'page'; pre text := coalesce(p_meta ->> 'pre', ''); ord int := coalesce((p_meta ->> 'ord')::int, 1);
-  qs text[]; nums int[]; v_q jsonb; m bigint; p bigint; first boolean; v_url text; n int := 0; r record; u record;
+  qs text[]; nums int[]; v_q jsonb; m bigint; p bigint; first boolean; wr boolean; v_url text; n int := 0; r record; u record;
 begin
   if not public.is_teacher() then raise exception 'forbidden'; end if;
   select * into d from exam_docs where id = p_id for update;
   if not found then raise exception 'not_found'; end if;
   if d.rev <> p_rev then raise exception 'stale'; end if;
   if v_code !~ '^[A-Za-z0-9-]{3,60}$' or v_page !~ '^soan/[a-z]{1,12}$' or coalesce(btrim(p_meta ->> 'name'), '') = '' then raise exception 'bad_meta'; end if;
-  /* câu liền mạch, câu nào cũng có đáp án, bản học sinh không kèm đáp án */
+  /* số câu không trùng, câu nào chấm máy cũng có đáp án (câu viết đoạn không nằm trong qids), bản học sinh không kèm đáp án. Writing không có câu chấm máy */
+  wr := p_meta ->> 'skill' = 'writing';
   select array_agg(q) into qs from jsonb_array_elements(p_parts) e, jsonb_array_elements_text(e -> 'qids') q;
-  if qs is null then raise exception 'no_questions'; end if;
+  if jsonb_array_length(p_parts) = 0 or (qs is null and not wr) then raise exception 'no_questions'; end if;
   select array_agg(substr(q, 2)::int order by substr(q, 2)::int) into nums from unnest(qs) q;
-  if nums[array_length(nums, 1)] - nums[1] + 1 <> array_length(nums, 1) or (select count(distinct x) from unnest(nums) x) <> array_length(nums, 1) then raise exception 'bad_numbers'; end if;
+  if (select count(distinct x) from unnest(nums) x) <> array_length(nums, 1) then raise exception 'bad_numbers'; end if;
   if exists (select 1 from unnest(qs) q where coalesce(btrim(case when jsonb_typeof(p_key -> q -> 'answer') = 'array' then p_key -> q -> 'answer' ->> 0 else p_key -> q ->> 'answer' end), '') = '') then raise exception 'missing_key'; end if;
   if p_live::text ~ '"(key|ans|exp|answer|explanation|eloc|ev|keys)" ?:' then raise exception 'live_has_key'; end if;
 
@@ -109,14 +110,14 @@ begin
     if p_regrade is null and exists (select 1 from exam_rescore(p_id, p_key) x where x.counts and x.old_score <> (x.res ->> 'correct')::int) then raise exception 'need_choice'; end if;
   end if;
 
-  select jsonb_agg(jsonb_build_object('id', q, 'text', 'Question ' || substr(q, 2), 'type', case when jsonb_typeof(p_key -> q -> 'answer') = 'array' then 'fill' else 'mcq' end) order by substr(q, 2)::int) into v_q from unnest(qs) q;
+  select coalesce(jsonb_agg(jsonb_build_object('id', q, 'text', 'Question ' || substr(q, 2), 'type', case when jsonb_typeof(p_key -> q -> 'answer') = 'array' then 'fill' else 'mcq' end) order by substr(q, 2)::int), '[]'::jsonb) into v_q from unnest(qs) q;
   if m is null then insert into assignments(assignment_code, assignment_name, is_active, questions, page_path, program, parts, kind, skill)
     values (v_code || '-Mock', (p_meta ->> 'name') || ' · Mock test', true, v_q, v_page || '-mock.html?d=' || p_id, p_meta ->> 'program', p_parts, 'homework', p_meta ->> 'skill') returning id into m;
   else update assignments set assignment_name = (p_meta ->> 'name') || ' · Mock test', questions = v_q, parts = p_parts where id = m; end if;
   if p is null then insert into assignments(assignment_code, assignment_name, is_active, questions, page_path, program, parts, kind, skill)
     values (v_code || '-Practice', (p_meta ->> 'name') || ' · Practice test', true, v_q, v_page || '-practice.html?d=' || p_id, p_meta ->> 'program', p_parts, 'lesson', null) returning id into p;
   else update assignments set assignment_name = (p_meta ->> 'name') || ' · Practice test', questions = v_q, parts = p_parts where id = p; end if;
-  insert into assignment_keys(assignment_id, answer_key) values (m, p_key), (p, p_key) on conflict (assignment_id) do update set answer_key = excluded.answer_key;
+  if not wr then insert into assignment_keys(assignment_id, answer_key) values (m, p_key), (p, p_key) on conflict (assignment_id) do update set answer_key = excluded.answer_key; end if;
 
   update exam_docs set code = v_code, live = p_live, live_teacher = p_teacher, mock_id = m, practice_id = p, published_at = coalesce(published_at, now()), published_rev = p_rev where id = p_id;
   insert into exam_versions(exam_id, content) values (p_id, d.draft);
@@ -164,6 +165,12 @@ begin
     'ui', (select value from app_settings where key = 'exam_phone_ui'), 'pos', (select value from app_settings where key = 'exam_btn_pos'));
 end $$;
 
+-- dạng của từng câu ({"tên dạng": [số câu]}), chỉ tên dạng, không có nội dung đề: khung Dạng bài cần luyện, Tiến độ theo dạng bài (lms-kinds.js)
+create or replace function public.exam_kinds(p_exam bigint) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select coalesce(d.live -> 'kinds', '{}'::jsonb) from exam_docs d where d.id = p_exam and d.published_at is not null $$;
+revoke all on function public.exam_kinds(bigint) from public;
+grant execute on function public.exam_kinds(bigint) to anon, authenticated;
+
 revoke all on function public.exam_grade(jsonb, jsonb, jsonb), public.exam_rescore(bigint, jsonb), public.exam_regrade_preview(bigint, jsonb), public.exam_publish(bigint, integer, jsonb, jsonb, jsonb, jsonb, jsonb, boolean), public.student_exam(text, bigint, text), public.teacher_exam(text, bigint) from public, anon, authenticated;
 grant execute on function public.exam_regrade_preview(bigint, jsonb), public.exam_publish(bigint, integer, jsonb, jsonb, jsonb, jsonb, jsonb, boolean) to authenticated;
 grant execute on function public.student_exam(text, bigint, text), public.teacher_exam(text, bigint) to anon, authenticated;
@@ -172,3 +179,4 @@ grant execute on function public.student_exam(text, bigint, text), public.teache
 create policy audio_soan_read on storage.objects for select to authenticated using (bucket_id = 'audio' and (storage.foldername(name))[1] = 'soan' and (select public.is_teacher()));
 create policy audio_soan_add on storage.objects for insert to authenticated with check (bucket_id = 'audio' and (storage.foldername(name))[1] = 'soan' and (select public.is_teacher()));
 create policy audio_soan_edit on storage.objects for update to authenticated using (bucket_id = 'audio' and (storage.foldername(name))[1] = 'soan' and (select public.is_teacher())) with check (bucket_id = 'audio' and (storage.foldername(name))[1] = 'soan' and (select public.is_teacher()));
+create policy audio_soan_del on storage.objects for delete to authenticated using (bucket_id = 'audio' and (storage.foldername(name))[1] = 'soan' and (select public.is_teacher()));

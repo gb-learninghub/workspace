@@ -54,7 +54,15 @@
     }
     return o;
   }
+  /* đề soạn trong Học liệu (soan/de-*.html?d=mã đề): dạng của từng câu đã ghi sẵn lúc đăng */
+  const made = {};
+  async function ofExam(c, gs, d) {
+    const sk = (/^(Reading|Listening) \d/.exec(c.t) || [])[1] || (/^(TN THPT|V-ACT|ĐGNL)/.test(c.t) ? '' : gs ? 'GS' : null); if (sk == null) return null;
+    const k = await (made[d] = made[d] || Promise.resolve(LMS.client().rpc('exam_kinds', { p_exam: d })).then(r => { if (r.error) throw r.error; return r.data || {}; }).catch(e => { delete made[d]; throw e; }));
+    const o = {}; Object.keys(k).forEach(t => k[t].forEach(q => { o[q] = t; })); return Object.keys(o).length ? q => o[q] && { t: o[q], sk } : null;
+  }
   async function of(c, gs) {
+    const own = /^soan\/.*[?&]d=(\d+)/.exec(c.path); if (own) return ofExam(c, gs, +own[1]);
     const ac = /^TN THPT/.test(c.t) ? AC.TN : /^V-ACT/.test(c.t) ? AC.VA : null;
     if (ac) return q => { const x = ac.find(y => q <= y[0]); return x && { t: x[1], sk: '' }; };
     const exam = gs && /^ac\d\d\/(hk\d-de\d+\/|w\d+\/(gs|ac)\d+-hk\d-\d+-)/.test(c.path), sk = exam ? 'GS' : (/^(Reading|Listening) \d/.exec(c.t) || [])[1]; if (!sk || !(exam || /^ielts\//.test(c.path))) return null;
@@ -78,5 +86,5 @@
   const names = l => l.map(x => x[1]);
   const LIST = { Reading: RD, Listening: LS, Writing: names(CR.Writing), Speaking: names(CR.Speaking),
     'Global Success': ['Nghe', 'Ngữ âm', 'Từ vựng', 'Ngữ pháp', 'Đọc điền từ', 'Đọc hiểu', 'Sắp xếp hội thoại, đoạn văn', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
-  window.GBKinds = { of, TABS, CR, LIST, tabOf };
+  window.GBKinds = { of, kindOf: (sk, k, x) => sk === 'Reading' ? readingKind(k, x) : listeningKind(k, x), TABS, CR, LIST, tabOf };
 })();

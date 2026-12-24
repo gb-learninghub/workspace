@@ -1,0 +1,7 @@
+/* Phần thêm cho khung đề nhiều dạng câu (không phải IELTS): trang học sinh (run.js) và bản xem lúc soạn (exam-preview.js) dùng chung. Sửa thì tăng ?v= ở cả hai chỗ. */
+.pt{white-space:pre-line}
+/* câu điền từ: chữ và ô trống chảy liền thành câu; viết câu (ô nằm cuối) thì ô rộng hết hàng */
+.qt:has(>.gap){display:block!important}.qt:has(>.gap)>.qn{display:inline-flex!important;margin-right:8px}.qt:has(>.gap)>span:not(.qn){display:inline!important}.qt>.gap{display:inline-block!important;width:130px!important;margin:0 6px!important}.qt>.gap:has(+span:empty){display:block!important;width:100%!important;margin:8px 0 0!important}
+@media(max-width:700px){#tiles .tg.cur{overflow-x:auto!important;scrollbar-width:none}#tiles .tg.cur .tile{flex:0 0 36px!important;width:36px!important}}
+/* đề dài: chỉ hiện số câu của phần đang làm */
+body.many #tiles{overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important}body.many #tiles .tg:not(.cur){display:none!important}body.many #tiles .tile{flex:0 0 32px!important;width:32px!important}body.many .tabs{overflow-x:auto!important;scrollbar-width:none}body.many .tabs .tab{flex:none!important}
