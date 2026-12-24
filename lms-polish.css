@@ -622,7 +622,6 @@ div:has(>#btn-obj){width:100%;display:flex}
 #student-list-body tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 4px}
 #student-list-body tr>td{display:block!important;border:0!important;padding:4px 6px!important;text-align:left!important}
 #student-list-body tr>td:nth-child(1){grid-column:1;grid-row:1}
-#student-list-body tr>td:nth-child(3){grid-column:2;grid-row:1;justify-self:end}
 #student-list-body tr>td:nth-child(2){grid-column:1/-1;grid-row:2}
 #student-list-body tr>td:nth-child(2)>div{justify-content:flex-start!important}
 }
@@ -673,10 +672,6 @@ div:has(>#btn-obj){width:100%;display:flex}
 .srow>.srow-att span{display:none}
 #att-head,#student-list-body tr>td:nth-child(2){display:none!important}
 #student-list-body tr>td:nth-child(2){display:none!important}
-.hrow{grid-template-columns:auto auto auto minmax(0,1fr)!important;gap:2px 10px!important;padding:8px 10px!important}
-.hrow>.h-att{grid-column:4;grid-row:1;justify-self:end}
-#session-history-list details>summary{padding:10px 12px!important}
-#session-history-list details>div{padding:0 10px 10px!important}
 }
 @media(min-width:641px){
 .tb-ic{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:9999px!important}
@@ -688,20 +683,14 @@ div:has(>#btn-obj){width:100%;display:flex}
 .hero-gear{color:rgba(255,255,255,.8)!important;margin-left:0!important}
 .hero-btn:hover,.hero-gear:hover{background:rgba(255,255,255,.26)!important}
 }
-.wk-done{font-size:.75rem;font-weight:700;color:#166534;background:#dcfce7;border-radius:9999px;padding:2px 8px;white-space:nowrap}
 @media(max-width:640px){
 .tb-ic{width:40px;height:40px;min-height:40px!important;padding:0!important;justify-content:center;border-radius:9999px!important}
 .tb-ic span{display:none!important}
-#student-list-body .pp{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;background:#F3F2EF;text-decoration:none!important;color:#1B1D22}
-#student-list-body .pp .pp-t{display:none}
-#student-list-body .pp svg,#student-list-body .pp i{width:16px;height:16px}
 .hero-btn,.hero-gear{width:40px!important;height:40px!important;min-height:0!important;max-height:40px;padding:0!important;margin-left:0!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:none!important}
 #btn-drive.hero-btn{background:rgba(200,154,58,.22)!important;border-color:#c89a3a!important;color:#f2c76a!important}
 .hero-gear{color:rgba(255,255,255,.8)!important}
 .srow>.srow-mode{font-size:.75rem}
 .srow>.srow-att{justify-self:center}
-.hrow>.h-acts{display:inline-flex;justify-self:end}
-.hrow>.h-att{display:none}
 }
 #hdr-actions{display:flex;align-items:center;gap:8px}
 #class-title-header #class-state{margin-left:12px;vertical-align:middle;font-size:.8125rem}
@@ -718,9 +707,6 @@ div:has(>#btn-obj){width:100%;display:flex}
 .srow.srow>.srow-mat{grid-column:6;grid-row:1}
 .srow.srow>.srow-edit{grid-row:1}
 .srow.srow>.srow-note{display:none!important}
-.hrow.hrow{grid-template-columns:64px 56px 150px 130px 110px minmax(0,1fr)!important;column-gap:12px!important}
-.hrow>span:nth-child(1){font-weight:700}
-.hrow>span:nth-child(3){text-align:center;background:#f0f6ff;border-radius:4px;padding:6px 8px}
 }
 @media(max-width:640px){
 #m-weekbar{flex-wrap:wrap}
@@ -729,11 +715,10 @@ body:has(#btn-prev-week)>header .page-header-title{display:inline-flex!important
 #class-title-header #class-state{margin:2px 0 0;font-size:.75rem}
 #m-weekbar #hdr-actions .hero-btn,#m-weekbar #hdr-actions .hero-gear{border:0!important}
 }
-.srow>span:nth-child(3),.srow>.srow-status,.srow>.srow-mode,.hrow>span:nth-child(3),.hrow>.h-st,.hrow>.h-mode{border-radius:9999px!important;padding-top:6px!important;padding-bottom:6px!important;text-align:center}
+.srow>span:nth-child(3),.srow>.srow-status,.srow>.srow-mode{border-radius:9999px!important;padding-top:6px!important;padding-bottom:6px!important;text-align:center}
 @media(min-width:641px){
 .srow.srow{grid-template-columns:64px 56px 150px 130px 110px 40px minmax(0,1fr) 40px!important}
 .srow.srow>.srow-edit{grid-column:8;justify-self:end}
-.hrow.hrow>span:nth-child(3){background:#f0f6ff}
 #wk-ctl{height:48px;padding:0 8px!important;border-radius:9999px!important;border:0!important;box-sizing:border-box}
 #wk-ctl button{border-radius:9999px!important}
 #btn-curweek{height:48px!important;padding:0 20px!important;margin-left:10px!important;font-size:.8125rem;font-weight:700;border-radius:9999px!important}
@@ -748,10 +733,8 @@ body:has(#btn-prev-week)>header .page-header-title{display:inline-flex!important
 #m-weekbar #hdr-actions #btn-drive{background:transparent!important;color:#b38324!important}
 }
 .m-ic{display:none}
-.wk-done{display:inline-flex;align-items:center;gap:4px}
-.wk-open-i{display:none}
 @media(max-width:640px){
-.t-end,.srow-mode .m-txt,.h-mode .m-txt,.h-st .m-txt,.wk-t,.wk-open-t{display:none!important}
+.t-end,.srow-mode .m-txt{display:none!important}
 .m-ic{display:inline-block}
 #m-weekbar #hdr-actions{gap:6px}
 #m-weekbar #hdr-actions #class-state{margin:0 6px 0 0;font-size:.75rem;white-space:nowrap}
@@ -763,31 +746,14 @@ body:has(#btn-prev-week)>header .page-header-title{display:inline-flex!important
 .srow>.srow-mode{grid-column:4!important;grid-row:1!important;justify-self:start!important;background:none!important;display:inline-flex;align-items:center;padding:0 4px!important}
 .srow>.srow-mat{grid-column:5!important;grid-row:1!important;width:34px!important}
 .srow>.srow-att{grid-column:6!important;grid-row:1!important;width:34px;height:34px}
-#session-history-list summary{flex-wrap:nowrap!important;gap:8px!important;padding:8px 10px!important}
-.wk-done{padding:2px 7px;font-size:.75rem}
-#session-history-list summary>.text-xs{font-size:.75rem;white-space:nowrap}
-#session-history-list summary>button[data-week]{min-height:34px!important;width:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important;border-radius:9999px;background:#F3F2EF;flex:none}
-.wk-open-i{display:inline-block}
-.hrow.hrow{grid-template-columns:auto auto auto auto auto minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:2px 8px!important;padding:6px 8px!important;align-items:center}
-.hrow>span:nth-child(1){grid-column:1!important;grid-row:1!important}
-.hrow>span:nth-child(2){grid-column:2!important;grid-row:1!important}
-.hrow>span:nth-child(3){grid-column:3!important;grid-row:1!important;padding:3px 8px;background:#f0f6ff}
-.hrow>.h-st{grid-column:4!important;grid-row:1!important;min-width:0!important;background:none!important;padding:0 2px!important;justify-self:auto!important;display:inline-flex}
-.hrow>.h-mode{display:inline-flex!important;grid-column:5!important;grid-row:1!important;background:none!important;padding:0 2px!important;align-items:center}
-.hrow>.h-acts{grid-column:7!important;grid-row:1!important}
-.hrow>.h-note{grid-column:1/-1!important;grid-row:2!important;padding-left:2px}
-.hrow>.h-note:empty{display:none}
-.hrow>span:nth-child(1),.hrow>span:nth-child(2),.srow>span:nth-child(1),.srow>span:nth-child(2){white-space:nowrap}
-.hrow .h-att{width:34px;height:34px;padding:0;justify-content:center}
-.hrow .h-att span{display:none}
-.hrow>.h-acts{gap:0}
+.srow>span:nth-child(1),.srow>span:nth-child(2){white-space:nowrap}
 #m-weekbar #class-state[data-st=active]{color:#15803d!important}
 #m-weekbar #class-state[data-st=inactive]{color:#b45309!important}
 #m-weekbar #class-state[data-st=archived]{color:#64748b!important}
 }
 @media(min-width:641px){
-.srow>span,.hrow>span,.hrow .h-st,.hrow .h-mode,.srow .m-txt,.hrow .m-txt{font-size:.8125rem!important;line-height:1.2!important}
-.srow>span:nth-child(n+3),.hrow>span:nth-child(n+3){font-weight:600!important}
+.srow>span,.srow .m-txt{font-size:.8125rem!important;line-height:1.2!important}
+.srow>span:nth-child(n+3){font-weight:600!important}
 #wk-ctl{background:transparent!important}
 #wk-ctl,#wk-ctl *{color:#e5c16b!important}
 #wk-ctl button:hover{background:rgba(255,255,255,.1)!important}
@@ -813,11 +779,6 @@ body:has(#btn-prev-week) #schedule-grid{gap:0!important}
 body:has(#btn-prev-week) .srow{background:transparent!important;border:0!important;border-bottom:1px solid #E6E4DF!important;border-radius:0!important;box-shadow:none!important}
 body:has(#btn-prev-week) .srow:last-child{border-bottom:0!important}
 body:has(#btn-prev-week) .srow.ring-2{background:#F3F2EF!important}
-body:has(#btn-prev-week) #session-history-list{gap:0}
-body:has(#btn-prev-week) #session-history-list>details{background:transparent!important;border:0!important;border-top:1px solid #E6E4DF!important;border-radius:0!important}
-body:has(#btn-prev-week) #session-history-list>details:first-child{border-top:0!important}
-body:has(#btn-prev-week) .hrow{background:transparent!important;border:0!important;border-bottom:1px solid #E6E4DF!important;border-radius:0!important}
-body:has(#btn-prev-week) #session-history-list details a{background:transparent!important;border-radius:0!important;border-bottom:1px solid #E6E4DF!important}
 body:not(.student-dashboard-view){background:#FFFFFF!important}
 body:not(.student-dashboard-view)::before{display:none!important}
 .overview-stats>.overview-stat,.student-stat-strip .stat-tile,body.tuition-page .tuition-main>section:first-child .stat-tile{box-shadow:none!important;transform:none!important}
