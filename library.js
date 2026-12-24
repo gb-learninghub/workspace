@@ -25,13 +25,18 @@
   const weekDays = k => { const [y, m, d] = k.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i)); };
   const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-  let c, items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false;
+  let c, drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false;
 
   /* ---------- đọc dữ liệu ---------- */
   async function loadKho() {
     const r = await c.from('library_items').select('id,program,group_label,group_order,part,part_order,assignment_id,url,title,assignments(assignment_code,assignment_name,kind,page_path,is_active)').order('group_order').order('part_order').order('id');
     if (r.error) throw r.error;
     return (r.data || []).map(x => Object.assign(x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
+  }
+  /* Đề nháp của Soạn đề (bảng exam_docs); đọc lỗi thì kho vẫn hiện như thường */
+  async function loadDrafts() {
+    try { const r = await c.from('exam_docs').select('id,program,group_label,group_order,part,published_at').order('group_order'); drafts = r.error ? [] : (r.data || []).filter(x => !x.published_at); }
+    catch (e) { drafts = []; }
   }
   function groupKho(list) {
     const out = {};
@@ -49,7 +54,8 @@
       c.from('assignments').select('id,assignment_code,assignment_name,kind,page_path').eq('is_active', true).order('id', { ascending: false }),
       c.from('classes').select('id,class_code,class_name,is_active').eq('is_active', true),
       c.from('class_settings').select('class_id,is_archived'),
-      c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle()
+      c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle(),
+      loadDrafts()
     ]);
     for (const r of [a, cl, cs, pg]) if (r.error) throw r.error;
     if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = withExtra(pg.data.value);
@@ -105,8 +111,11 @@
     });
     return out;
   }
+  const draftName = (p, label) => { const t = progNo(p, label); return t === P(p).name ? t + ' ' + label : t; };
   function renderKho() {
     const G = groupKho(items);
+    drafts.forEach(d => { const g = (G[d.program] = G[d.program] || []); if (!g.some(x => x.label === d.group_label)) g.push({ label: d.group_label, order: d.group_order, items: [] }); });
+    const draftsOf = g => drafts.filter(d => d.group_label === g.label && g.subs.some(u => u.p === d.program));
     const extra = Object.keys(G).filter(k => !PROGRAMS.some(p => p.code === k)).map(P);
     const all = PROGRAMS.concat(extra);
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
@@ -144,16 +153,16 @@
       : `<li class="is-empty"><span class="kho-part">${esc(partNo(g, r))}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
     $('kho-list').innerHTML = gs.map(g => {
-      const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length;
+      const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length, dr = draftsOf(g);
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
-        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span></button>
+        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.length ? '<span class="tag">Nháp</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${slots.map(r => row(g, r)).join('')}
+        ${on ? `<ul class="kho-items">${dr.map(d => `<li class="is-pair kho-draft"><span class="kho-part">${esc(draftName(d.program, d.group_label))}</span><span class="kho-name"><span class="tag">Nháp</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">Soạn tiếp</a></span></li>`).join('')}${slots.filter(r => r.list.length || !r.modes || !dr.some(d => d.program === r.p)).map(r => row(g, r)).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
-    lucide.createIcons(); fitList();
+    lucide.createIcons(); if (!$('kho').hidden) fitList();
   }
 
   /* ---------- thêm / sửa trong kho ---------- */
@@ -472,9 +481,35 @@
     const cs = getComputedStyle(sec), below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 24;
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
+  /* ---------- Soạn đề (#soan: thả file, #soan=<id>: soạn nháp) ---------- */
+  const SOAN = ['exam-editor.css?v=1', 'exam-import.js?v=1', 'exam-store.js?v=1', 'exam-editor.js?v=1'];
+  let editor = null, inSoan = false, turn = 0;
+  const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn đề. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
+  async function getEditor() {
+    if (editor) return editor;
+    await Promise.all(SOAN.map(addFile));
+    dispatchEvent(new Event('resize')); /* lms-fit.js thu nhỏ trang ở cửa sổ hẹp: áp luôn cho CSS vừa nạp */
+    const noOf = x => { const m = /^Đề 0*(\d+)$/.exec(x.group_label); return m ? +m[1] : 0; };
+    return editor = window.GBExamEditor.mount($('soan'), {
+      client: c, programs: PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) + ' · Global Success' : p.name })), defaultProgram: () => prog, nameOf: draftName,
+      nextNo: p => String(Math.max(0, ...items.concat(drafts).filter(x => x.program === p).map(noOf)) + 1).padStart(2, '0'),
+      taken: (p, label) => items.concat(drafts).some(x => x.program === p && x.group_label === label),
+      go: id => { location.hash = id == null ? '' : 'soan=' + id; }
+    });
+  }
+  async function route() {
+    const m = /^#soan(?:=(\d+))?$/.exec(location.hash), my = ++turn;
+    $('soan').hidden = !m; $('kho').hidden = !!m;
+    if (!m) { if (!inSoan) return; inSoan = false; if (editor) await editor.leave(); await loadDrafts(); if (my !== turn) return; renderKho(); const d = document.querySelector('.kho-draft'), g = d && d.closest('.kho-group'), l = $('kho-list'); if (g && l.scrollHeight > l.clientHeight) l.scrollTop += g.getBoundingClientRect().top - l.getBoundingClientRect().top - 8; return; }
+    if (inSoan && editor) { await editor.leave(); if (my !== turn) return; }
+    inSoan = true;
+    try { const e = await getEditor(); if (my !== turn) return; if (m[1]) { const d = drafts.find(x => x.id === +m[1]); if (d) open.add(viewOf(d.program) + '|' + d.group_label); await e.open(+m[1]); } else { await loadDrafts(); if (my === turn) e.start(); } }
+    catch (e) { $('msg').textContent = LMS.friendlyError(e); inSoan = false; $('soan').hidden = true; $('kho').hidden = false; }
+  }
   async function boot() {
-    lucide.createIcons(); wire(); fitList(); addEventListener('resize', fitList);
-    try { const a = await LMS.requireTeacher(); c = a.client; await load(); }
+    lucide.createIcons(); wire(); fitList(); addEventListener('resize', () => { if (!inSoan) fitList(); });
+    if (/^#soan/.test(location.hash)) $('kho').hidden = true;
+    try { const a = await LMS.requireTeacher(); c = a.client; await load(); addEventListener('hashchange', route); await route(); }
     catch (e) { $('msg').textContent = LMS.friendlyError(e); }
   }
   boot();

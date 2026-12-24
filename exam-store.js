@@ -37,6 +37,7 @@
           if (e.dirty) put(e); else { drop(e.id); tell('saved'); }
         } catch (x) {
           if (e.gone) return;
+          if (x.message === 'not_found') { e.gone = true; tell('gone'); return; }
           e.dirty = true; e.fail = (e.fail || 0) + 1; tell('offline'); plan(e, Math.min(30000, 2000 * 2 ** e.fail));
         }
       })().finally(() => { e.busy = null; if (e.dirty && !e.timer && !e.clash && !e.gone) plan(e, WAIT); });
@@ -46,6 +47,7 @@
       onState(f) { subs.push(f); },
       list: () => ask(client.from(T).select(COLS).order('group_order')),
       async open(id) {
+        const old = S.get(id); if (old) { clearTimeout(old.timer); if (old.busy) await old.busy; clearTimeout(old.timer); old.gone = true; } /* phần chưa gửi còn trong bản tạm */
         const row = await fetchRow(id), t = peek(id), e = { id, rev: row.rev, doc: row.draft, dirty: false };
         S.set(id, e);
         if (t && t.doc && flat(t.doc) !== flat(row.draft)) {
