@@ -364,18 +364,21 @@
   function parse(format, de, key) {
     const parts = READERS[format].exam(de), qs = parts.flatMap(P => P.qs), out = { v: 1, format, parts, files: { de: '', key: '' }, notes: [] };
     if (!qs.length) throw new Error('de_empty');
-    if (format === 'tn') {
+    if (!key) { if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many'); out.nokey = true; } /* chưa có key: Bảo tick đáp án lúc soạn */
+    else if (format === 'tn') {
       const K = readKey(key); if (!K.n) throw new Error('key_empty');
       qs.forEach(q => { const s = K.say[q.n], t = K.table[q.n]; q.key = (s && s.k) || t || ''; q.exp = (s && s.e) || ''; q.clash = s && t && s.k !== t ? t : ''; });
       delete out.notes; return out;
     }
-    if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many');
-    const L = keyList(key); if (!L.some(e => e.v)) throw new Error('key_empty');
-    fill(parts, L, format === 'va' || parts.up);
-    const off = qs.filter(q => q.off).length; if (off > 4 && off > qs.length * 0.08) out.notes.push('Key và đề có vẻ lệch số câu (' + off + ' câu không khớp chữ), xem lại đáp án');
+    if (key) {
+      if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many');
+      const L = keyList(key); if (!L.some(e => e.v)) throw new Error('key_empty');
+      fill(parts, L, format === 'va' || parts.up);
+      const off = qs.filter(q => q.off).length; if (off > 4 && off > qs.length * 0.08) out.notes.push('Key và đề có vẻ lệch số câu (' + off + ' câu không khớp chữ), xem lại đáp án');
+    }
     if (parts.skipped > 600) out.notes.push('Phần lý thuyết ở đầu file không đưa vào');
     out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: true } : {}),
-      qs: P.qs.map(q => ({ n: q.n, ...(q.no !== q.n ? { no: q.no } : {}), stem: q.stem, opts: q.opts, key: q.key, ans: q.ans, exp: q.exp, ev: '', clash: q.clash === q.key ? '' : q.clash, note: q.clash ? '' : q.note, ...(q.img ? { img: true } : {}) })) }));
+      qs: P.qs.map(q => ({ n: q.n, ...(q.no !== q.n ? { no: q.no } : {}), stem: q.stem, opts: q.opts, key: q.key || '', ans: q.ans || '', exp: q.exp || '', ev: '', clash: !q.clash || q.clash === q.key ? '' : q.clash, note: q.clash ? '' : q.note || '', ...(q.img ? { img: true } : {}) })) }));
     return out;
   }
 
@@ -408,7 +411,7 @@
         if (q.img) add(q.n, 'img', false, 'Có hình trong Word, chưa đưa lên được');
         if (q.opts.some(o => !plain(o))) add(q.n, 'opts', true, 'Thiếu nội dung lựa chọn');
         const e = q.exp.trim();
-        if (doc.format === 'gs') return; /* đề cương ít khi có giải thích từng câu */
+        if (doc.format === 'gs' || doc.nokey) return; /* đề cương ít khi có giải thích từng câu */
         if (!e) add(q.n, 'exp', false, 'Chưa có giải thích'); else if (/^Đoạn \d+\.?$/.test(e) && !q.ev) add(q.n, 'exp', false, 'Giải thích chỉ ghi "' + e.replace(/\.$/, '') + '"');
       });
     });

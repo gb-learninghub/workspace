@@ -96,3 +96,10 @@ test('đoán chương trình, loại, chỗ từ tên file', () => {
   assert.deepEqual(g('GS10 Đề cương ôn tập cuối kì 01 - Bộ 03.docx'), ['GS10', 'Đề cương', 'Review Cuối kì 1', 3]); assert.deepEqual(g('VACT 12.docx').slice(0, 2), ['DGNL', 'Đề thi']); assert.equal(g('VACT 12.docx')[3], 12);
   assert.deepEqual(g('GS08 Bài tập từ vựng Unit 3.docx').slice(0, 3), ['GS8', 'Bài tập', 'Unit 03']); assert.equal(g('IELTS 14 Reading.docx')[0], 'IE'); assert.deepEqual(g('de.docx'), ['', '', '', 0]);
 });
+test('không có key: vẫn đọc đủ câu, đáp án trống, chỉ nhắc thiếu đáp án', () => {
+  for (const [f, de, n] of [['tn', mk(deLines), 40], ['va', mk(VA(0)), 30], ['gs', mk(['I. Choose the best answer A, B, C or D.', ...ms(1), ...ms(2), 'II. Give the correct form of the words in brackets.', '3. Her ______ made us smile. (KIND)']), 3]]) {
+    const d = J(X.parse(f, de, null)), q = d.parts.flatMap(p => p.qs); assert.equal(q.length, n); assert.equal(d.nokey, true); assert.ok(q.every(x => x.key === '' && x.ans === '' && x.exp === ''));
+    const I = J(X.issues(d)); assert.equal(I.filter(i => i.field === 'key').length, n); assert.equal(I.filter(i => i.field === 'exp').length, 0);
+  }
+  assert.throws(() => X.parse('va', mk([...VA(0), ...VA(0)]), null), /many/);
+});
