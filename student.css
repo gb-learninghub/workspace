@@ -1400,7 +1400,9 @@ html body.student-dashboard-view .student-shell .student-materials>.g-kind.g-kin
 .g-kind.g-kind .kd-h h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;white-space:nowrap}
 .kd-l{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5B626E;white-space:nowrap}
 .kd-l i{width:2px;height:14px;margin-left:8px;background:#8A8F98}
-.g-kind .kd-tabs{display:inline-flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:100%;margin-bottom:6px}
+/* thanh chọn gọn, cùng hàng tiêu đề, sát mép phải như trang lớp (Bảo chốt 24/12/2026) */
+.g-kind .kd-tabs{--pb:26px;display:inline-flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:100%;margin-left:auto}
+.g-kind .kd-tabs>button{min-width:0!important;padding:0 7px!important}
 .kd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .kd{border-top:1px solid #E6E4DF}
 .kd-g>div>.kd:first-child{border-top:0}
@@ -1424,7 +1426,7 @@ button.kd-b:hover>b:first-child{text-decoration:underline}
 .kd-q>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E6E4DF}
 .kd-q>div:first-child{border-top:0}
 .kd-q b{display:block;font-size:14px}
-@media(max-width:640px){.kd-g{grid-template-columns:minmax(0,1fr)}.kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}.g-kind .kd-tabs{display:flex!important;width:100%!important}.g-kind .kd-tabs>button{flex:1 1 auto!important;padding:0 8px!important}}
+@media(max-width:640px){.kd-g{grid-template-columns:minmax(0,1fr)}.kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}.kd-h.has-tabs{flex-wrap:wrap}.g-kind .kd-tabs{--pb:36px;display:flex!important;flex:1 0 100%;width:100%!important}.g-kind .kd-tabs>button{flex:1 1 auto!important;padding:0 8px!important}}
 /* Tổng quan (24/12/2026): bỏ khung Tiến độ học tập cũ và Từ của hôm nay. Hàng trên còn Lịch tuần, Học phí; Dạng bài cần luyện nằm cạnh Học liệu, lớp chưa có khung này thì Học liệu rộng hết hàng */
 html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"week tuition"!important;grid-template-rows:auto!important}
 html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib{grid-template-columns:minmax(0,1fr)!important}
@@ -1454,9 +1456,10 @@ html body.student-dashboard-view .student-shell .student-overview-content.studen
 html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content:has(.g-kind:not([hidden])) .g-week-sched .month-detail{padding:6px 10px!important}
 html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content:has(.g-kind:not([hidden])) #tuition-tag .tag{height:24px;padding:0 8px!important;font-size:12px!important}
 }
+.stat-mx{display:none!important} /* ô gộp Buổi tháng N chỉ hiện ở màn hình ngang */
 /* Hàng trên cùng của Tổng quan, màn hình ngang (Bảo chốt 24/12/2026): hồ sơ và các con số chung một khung trắng rộng bằng cột trái, khung đen Buổi học tiếp theo rộng bằng cột Dạng bài cần luyện; số một màu đen, giờ chữ vàng */
 @media(min-width:1024px){
-html body #app#app .student-overview-top{display:grid!important;grid-template-columns:minmax(0,2.3fr) minmax(0,3.7fr) minmax(0,4fr)!important;grid-template-rows:96px!important;grid-template-areas:"profile metrics next"!important;gap:12px!important;height:96px!important;min-height:0!important}
+html body #app#app .student-overview-top{display:grid!important;grid-template-columns:minmax(0,2.8fr) minmax(0,3.2fr) minmax(0,4fr)!important;grid-template-rows:96px!important;grid-template-areas:"profile metrics next"!important;gap:12px!important;height:96px!important;min-height:0!important}
 #app#app .student-overview-top .g-profile{grid-area:profile!important;display:flex!important;align-items:center;gap:12px;height:96px!important;min-height:0!important;padding:0 0 0 18px!important;border-radius:10px 0 0 10px!important;background:#fff!important;overflow:visible!important}
 #app#app .student-overview-top .g-profile .profile-avatar{flex:none!important;width:48px!important;height:48px!important;min-height:0!important;align-self:center!important;border-radius:50%!important;background:#F3F2EF!important}
 #app#app .student-overview-top .g-profile .profile-avatar svg{width:24px!important;height:24px!important}
@@ -1466,7 +1469,7 @@ html body #app#app .student-overview-top{display:grid!important;grid-template-co
 #app#app .student-overview-top .g-profile .profile-meta{grid-row:2;margin:0;font-size:13px}
 #app#app .student-overview-top .g-info{display:block!important;grid-area:metrics!important;position:relative;height:96px!important;min-height:0!important;margin-left:-13px!important;padding:12px 14px 12px 0!important;border-radius:0 10px 10px 0!important;background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important;clip-path:inset(-24px -24px -24px 0)}
 #app#app .student-overview-top .g-info>h2{display:none!important}
-#app#app .student-overview-top .g-info .stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,3.5fr)!important;grid-template-rows:72px!important;gap:0!important;height:72px!important;min-height:0!important}
+#app#app .student-overview-top .g-info .stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr)!important;grid-template-rows:72px!important;gap:0!important;height:72px!important;min-height:0!important}
 #app#app .student-overview-top .g-info :is(.stat,.stat.is-zero){display:flex!important;align-items:center;justify-content:center;height:100%!important;min-height:0!important;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;text-align:center}
 #app#app .student-overview-top .g-info .stat:hover{background:#F3F2EF!important}
 #app#app .student-overview-top .g-info .stat>svg{display:none!important}
@@ -1474,11 +1477,9 @@ html body #app#app .student-overview-top{display:grid!important;grid-template-co
 #app#app .student-overview-top .g-info .stat b,#app#app .student-overview-top .g-info .stat b .n-pad{font-size:20px!important;line-height:1.2!important;font-weight:800!important;color:#16181D!important}
 #app#app .student-overview-top .g-info .stat .l-short{display:block!important;font-size:13px!important;color:#5B626E!important;white-space:nowrap}
 #app#app .student-overview-top .g-info .stat .l-full,#app#app .student-overview-top .g-info .stat .n-raw{display:none!important}
-#app#app .student-overview-top .g-info .stat-mo{grid-column:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch;justify-content:center;gap:2px;height:72px!important;min-height:0!important;margin-left:8px;padding:0 6px!important;border:0!important;border-radius:6px!important;background:#F7F6F3!important}
-#app#app .student-overview-top .g-info .stat-mo .mo-t{flex:none;width:auto!important;padding:0 6px;text-align:left;font-size:13px!important;font-weight:700;line-height:1.35;color:#16181D;white-space:nowrap}
-#app#app .student-overview-top .g-info .stat-mo .mo-r{flex:none!important;display:flex!important;justify-content:space-between;gap:0!important;height:32px!important;min-height:0!important}
-#app#app .student-overview-top .g-info .stat-mo .stat{flex:none;width:auto!important;padding:0 6px!important}
-#app#app .student-overview-top .g-info .stat-mo .stat>div{flex-direction:row!important;align-items:baseline!important;gap:5px!important}
+#app#app .student-overview-top .g-info .stat-mo{display:none!important}
+#app#app .student-overview-top .g-info .stat-mx{display:flex!important}
+#app#app .student-overview-top .g-info .stat-mx span{font-size:13px!important;color:#5B626E!important;white-space:nowrap}
 #app#app .student-overview-top .g-hero{grid-area:next!important;position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-content:center!important;gap:4px 12px!important;height:96px!important;min-height:0!important;padding:0 20px!important;border-radius:10px!important;background:#16181D!important;background-image:none!important}
 #app#app .student-overview-top .g-hero:is(:before,:after),#app#app .student-overview-top .g-hero::before,#app#app .student-overview-top .g-hero::after{display:none!important}
 #app#app .student-overview-top .g-hero .hero-lab{grid-column:1!important;grid-row:1!important;margin:0!important;font-size:13px!important;color:#B9BDC5!important}
@@ -1490,4 +1491,14 @@ html body #app#app .student-overview-top{display:grid!important;grid-template-co
 #app#app .student-overview-top .g-hero .hero-actions{position:static!important;grid-column:2!important;grid-row:1/3!important;align-self:center!important;margin:0!important}
 /* chưa có khung Dạng bài: Lịch tuần, Học phí chia theo đúng mép của hàng trên */
 html body #app#app .student-overview-content:not(:has(.g-kind:not([hidden]))) .student-overview-highlight{grid-template-columns:calc(60% - 2.4px) minmax(0,1fr)!important}
+}
+/* cột hẹp: hàng đầu là tiêu đề và thanh chọn, chú thích thời gian xuống hàng dưới */
+@media(min-width:1024px){
+html:root:root:root:root body #app .kd-h.has-tabs{flex-wrap:wrap;gap:6px 4px;margin-bottom:4px}
+html:root:root:root:root body #app .kd-h.has-tabs h2{gap:5px}
+html:root:root:root:root body #app .kd-h.has-tabs h2 svg{width:22px!important;height:22px!important;padding:3px!important}
+html body #app#app#app .student-materials.has-lib>.g-kind.g-kind{padding:18px 14px!important}
+html:root:root:root:root body #app .kd-h.has-tabs .kd-tabs{gap:0!important;padding:2px!important}
+html:root:root:root:root body #app .kd-h.has-tabs .kd-l{order:3;flex:1 0 100%}
+html:root:root:root:root body #app .kd-h.has-tabs .kd-tabs>button{padding:0 5px!important;font-size:12px!important}
 }
