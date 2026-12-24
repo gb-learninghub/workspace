@@ -97,6 +97,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 ## Supabase
 
 Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targets`, `student_scores`, `week_materials`, `assignments`, `assignment_classes`. RPC: `student_portal`, `student_grades`, `student_skills`, `submit_assignment`, `is_teacher`. Đổi schema phải hỏi Bảo trước.
+- (Bảo chốt 24/12/2026) Máy chấm câu điền, viết câu không kể dấu câu, khoảng trắng thừa, chữ hoa thường, nháy cong hay thẳng; thiếu dấu nháy (`its`, `it's`) và dấu trong số (`9.30`) vẫn tính. Hàm `ans_loose`, `ans_plain`, gọi trong `submit_assignment`, `submit_assignment_part`, `lesson_check`; RPC chấm mới phải gọi `ans_loose`.
 - Loại riêng từng học viên khỏi bài đã giao cho lớp (14/12/2026): bảng `assignment_excluded(assignment_id, student_id)`, hàm `asg_excluded(assignment_id, student_id)` được gọi trong các RPC phía học viên (`student_portal`, `student_assignment`, `student_library`, `get_progress`, `get_writing_progress`, `save_draft`, `submit_*`, `student_results`, `student_vocab_list`). Làm ở hộp Giao bài trong `library.js`: chọn lớp thì hiện học sinh, bỏ tick là loại. RPC mới đọc `assignment_classes` phải thêm điều kiện này.
 
 ## Cách làm việc
