@@ -191,14 +191,14 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <div class="overview-next cw-hero" id="cw-hero" data-t="tong-quan" hidden></div>
     <div class="cw-two" data-t="tong-quan">
       <div>
-      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
-      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"></div></section>
-      </div>
-      <div>
       <section class="cw-c">
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Nợ buổi: <strong id="stat-debt">0</strong></span><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
+      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"></div></section>
+      </div>
+      <div>
+      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
       <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-sky-600"></i><span>Cần để ý</span></h3></div><div id="cw-care"><p class="cw-0">Đang tải...</p></div></section>
       </div>
     </div>
@@ -588,12 +588,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const cancel = S.sessions.filter(s => s.status === 'cancel').length, makeup = S.sessions.filter(s => s.status === 'makeup').length;
       $('stat-debt').textContent = Math.max(0, cancel - makeup); $('stat-makeup').textContent = makeup;
       const days = DAYS.map((label, i) => ({ label, d: dates[i], list: S.sessions.filter(s => s.session_date === ymd(dates[i])) })).filter(x => x.list.length);
-      /* buổi đã nằm trong khung đen thì không ghi lại ở đây */
-      const now = new Date(), nx = nextSess(now);
-      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.filter(s => s !== nx).map(s => {
+      const now = new Date();
+      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => {
         const st = s.status !== 'planned' ? STATUS_TXT[s.status].replace(/ \(.*/, '') : endOf(s) > now ? 'Chưa học' : 'Chưa cập nhật';
         return `<div class="cw-r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label}, ${shortDate(d)}</span><small>${t5(s.start_time)} - ${t5(s.end_time)} · ${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${st}</small>${s.lesson ? `<small>${esc(s.lesson)}</small>` : ''}</b>${attBtn(s, 'cw-att')}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi học">Sửa</button></div>`;
-      })).join('') || `<p class="cw-0">${days.length ? 'Tuần này không còn buổi nào khác.' : 'Tuần này không có buổi học.'}</p>`;
+      })).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
       renderHero();
     }
     /* ---------- Khung buổi học tiếp theo ---------- */
