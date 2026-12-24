@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=6"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=7"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -823,7 +823,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('cw-wrong-tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="pd-w">Global Success</span><span class="pd-n">GS</span>' : esc(t)}</button>`).join('');
       $('cw-wrong').innerHTML = l.map((d, i) => {
         const k = d.o == null ? null : Math.round(10 * (band ? d.band - d.o : d.p - d.o)) / 10, u = band ? '' : '%', w = band ? d.band / 9 * 100 : d.p, o = band ? d.o / 9 * 100 : d.o, tag = band ? 'div' : 'button';
-        return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><${tag} class="pd-b"${band ? '' : ` type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"`}><b>${esc(d.t)}</b><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${o}%"></i>`}<i class="pd-k" style="left:${w}%"></i></span><small>${band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}`}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}${u}` : k < 0 ? `Giảm ${-k}${u}` : 'Không đổi'}</small></${tag}>${band ? '' : `<div class="pd-q" id="pd-${i}" hidden></div>`}</div>`; }).join('')
+        return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><${tag} class="pd-b"${band ? '' : ` type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"`}><b>${esc(d.t)}</b><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${o}%"></i>`}<i class="pd-k" style="left:clamp(9px,${w}%,calc(100% - 9px))"></i></span><small>${band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}`}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}${u}` : k < 0 ? `Giảm ${-k}${u}` : 'Không đổi'}</small></${tag}>${band ? '' : `<div class="pd-q" id="pd-${i}" hidden></div>`}</div>`; }).join('')
         + none.map(t => `<div class="pd is-0"><div class="pd-b"><b>${esc(t)}</b><b></b><span class="pd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`).join('');
       $('cw-wrong-box').classList.add('pd-fix'); $('cw-wrong').scrollTop = 0; S.skills = l;
     }

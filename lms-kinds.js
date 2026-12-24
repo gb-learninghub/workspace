@@ -42,11 +42,14 @@
     while ((m = re.exec(h))) { const t = readingKind(m[1], m[4]); for (let q = Number(m[2]); q <= Number(m[3] || m[2]); q++) o[q] = t; }
     return o;
   }
-  /* Đề thi thử cuối kì lớp 12: dạng là tên phần của đề ("label"), số câu ở "Questions a-b" ngay sau đó */
+  /* Đề thi thử cuối kì lớp 12: dạng ghi sẵn trong file, "kinds": {"Từ vựng": [13, 14]} (từ vựng và ngữ pháp nằm lẫn trong một phần nên phải ghi từng câu).
+     File không có "kinds" thì theo tên phần của đề ("label"), số câu ở "Questions a-b" ngay sau đó */
   function partsIn(h) {
+    const own = /"kinds"\s*:\s*(\{[^{}]*\})/.exec(h);
+    if (own) { const k = JSON.parse(own[1]), z = {}; Object.keys(k).forEach(t => k[t].forEach(q => { z[q] = t; })); return z; }
     const o = {}, re = /"label"\s*:\s*"([^"]+)"|"title"\s*:\s*"[^"]*?Questions? (\d+)(?:\s*[–-]\s*(\d+))?"/g; let m, t = '';
     while ((m = re.exec(h))) {
-      if (m[1]) { t = m[1].replace(/^Cloze.*/, 'Cloze').replace(/^Reading.*/, 'Đọc hiểu').replace(/^Sắp xếp.*/, 'Sắp xếp'); continue; }
+      if (m[1]) { t = m[1].replace(/^Cloze.*/, 'Đọc điền từ').replace(/^Reading.*/, 'Đọc hiểu').replace(/^Sắp xếp.*/, 'Sắp xếp hội thoại, đoạn văn').replace(/^Viết câu.*/, 'Viết lại câu'); continue; }
       if (t) for (let q = Number(m[2]); q <= Number(m[3] || m[2]); q++) o[q] = t;
     }
     return o;
@@ -55,7 +58,7 @@
     const ac = /^TN THPT/.test(c.t) ? AC.TN : /^V-ACT/.test(c.t) ? AC.VA : null;
     if (ac) return q => { const x = ac.find(y => q <= y[0]); return x && { t: x[1], sk: '' }; };
     const exam = gs && /^ac12\/hk\d-de\d+\//.test(c.path), sk = exam ? 'GS' : (/^(Reading|Listening) \d/.exec(c.t) || [])[1]; if (!sk || !(exam || /^ielts\//.test(c.path))) return null;
-    const key = 'gb_kind2:' + c.path; let o = null;
+    const key = 'gb_kind3:' + c.path; let o = null;
     try { o = JSON.parse(localStorage.getItem(key)); } catch (e) { /* đọc lại từ file */ }
     if (!o) {
       const r = await fetch(c.path); if (!r.ok) return null;
@@ -73,6 +76,6 @@
   /* Mọi dạng của từng phần, để khung ở trang lớp liệt kê sẵn cả dạng chưa có bài */
   const names = l => l.map(x => x[1]);
   const LIST = { Reading: RD, Listening: LS, Writing: names(CR.Writing), Speaking: names(CR.Speaking),
-    'Global Success': ['Nghe', 'Trắc nghiệm', 'Cloze', 'Đọc hiểu', 'Sắp xếp', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
+    'Global Success': ['Nghe', 'Ngữ âm', 'Từ vựng', 'Ngữ pháp', 'Đọc điền từ', 'Đọc hiểu', 'Sắp xếp hội thoại, đoạn văn', 'Viết lại câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
   window.GBKinds = { of, TABS, CR, LIST, tabOf };
 })();
