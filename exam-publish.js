@@ -29,6 +29,9 @@ window.GBExamPublish = (() => {
     return o;
   }
   /* bài đọc: khung tự đổi < & thành chữ, chỉ nhận đậm, nghiêng, gạch chân; xuống dòng là ký tự xuống dòng */
+  /* TN THPT, bật Xáo đáp án: số các câu trang Mock được xáo; máy vẫn lưu và chấm theo chữ gốc */
+  const mixOf = A => A.flatMap(P => (P.groups || []).filter(g => g.kind === 'mcq').flatMap(g => g.items.filter(it => Array.isArray(it[2]) && window.GBExamOps.canMix(P.label, it[2].map(o => o[1]))).map(it => it[0])));
+  const canMix = doc => doc.format === 'tn', mixed = doc => mixOf(V.build(doc).passages || []).length;
   const raw = h => h.replace(/<br\s*\/?>/g, '\n').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   /* khung IELTS: bỏ dấu sửa của bản soạn (xem exam-preview-ie.js) */
   const bareOf = o => JSON.parse(JSON.stringify(o).replace(/\uE000\d+\uE001/g, ''));
@@ -44,6 +47,7 @@ window.GBExamPublish = (() => {
       if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids }); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
     }
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
+    if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
     if (B.pics.length) live.pics = B.pics;
     if (ie) { const R = {}; B.refs.list.forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<[biu]>/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts };
@@ -54,7 +58,7 @@ window.GBExamPublish = (() => {
   const ERR = { stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };
   const call = async (c, f, a) => { const r = await c.rpc(f, a); if (r.error) throw r.error; return r.data; };
-  return { can, meta, mins, pack, shuffled, why,
+  return { can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: (c, id, rev, K, regrade) => call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade }) };
 })();

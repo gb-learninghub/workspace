@@ -67,3 +67,9 @@ test('chuyển bài: nối số câu, giữ số trong đề, dẫn chứng và 
   const S = { ...G1(), audio: [{ src: 'http://a/1.mp3' }, { src: 'http://a/2.mp3' }] }, P = S.parts[2]; P.paras = [{ h: 'x <mark data-q="7">y</mark>' }]; P.au = [1, 5]; const D = { format: 'gs', nokey: true, parts: [part('', 'list', qs(1, 2), { kind: 'Đọc hiểu' })] }, was = JSON.stringify(S);
   O.attach(D, P, S); assert.deepEqual(J(D.parts[1].qs.map(z => [z.n, z.no])), [[3, 6], [4, 7]]); assert.match(D.parts[1].paras[0].h, /data-q="4"/); assert.deepEqual(J(D.audio), [{ src: 'http://a/2.mp3' }]); assert.deepEqual(J(D.parts[1].au), [0, 5]); assert.deepEqual(J(D.parts.map(x => x.label)), ['Đọc hiểu 1', 'Đọc hiểu 2']); assert.equal(D.nokey, undefined); assert.equal(JSON.stringify(S), was);
 });
+
+test('xáo đáp án: câu nào phải giữ nguyên', () => {
+  for (const o of [['cat', 'dog', 'fish', 'bird'], ['a-b-c', 'b-a-c', 'c-a-b', 'a-c-b'], ['by all means', 'in vain', 'at all', 'above it'], ['A dog', 'A cat', 'An owl', 'I am'], ['Which is sold', 'sold', 'to sell', 'selling'], ['vitamin A and iron', 'x', 'y', 'z']]) assert.ok(O.canMix('Đọc hiểu', o), o.join());
+  for (const o of [['True', 'False'], ['x', 'y', 'z', 'All of the above'], ['x', 'y', 'Both A and B', 'z'], ['x', 'y', 'z', 'A & C'], ['[I]', '[II]', '[III]', '[IV]'], ['Paragraph 1', 'Paragraph 2', 'Paragraph 3', 'Paragraph 4'], ['A', 'B', 'C', 'D'], ['x', 'y', 'z', 'Cả A và B'], ['x', 'y', 'z', 'Tất cả đều đúng'], ['1', '2', '3', '4'], ['x']]) assert.ok(!O.canMix('Đọc hiểu', o), o.join());
+  assert.ok(!O.canMix('Tìm lỗi sai', ['a', 'b', 'c', 'd']));
+});

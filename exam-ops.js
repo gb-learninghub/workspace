@@ -75,6 +75,9 @@
 
   /* ---- đổi chỗ hai đáp án a, b của một câu, đáp án đúng đi theo; q trống: hai mục trong danh sách nối của phần. Trả về '' là không đổi được, 'said' là lời giải thích có nhắc tới chữ cái vừa đổi ---- */
   const canSwap = (P, q) => q ? q.opts.length > 1 && !P.bank && !/lỗi/i.test(P.label) && !q.opts.some(o => FIX.test(plain(o).trim())) : !!P.bank && P.bank.filter(b => plain(b[1]).trim()).length > 1;
+  /* câu nào xáo đáp án theo từng em được: bỏ câu tìm lỗi sai, đáp án cố định, đáp án nhắc tới đáp án khác, đáp án theo thứ tự sẵn ([I], [II], đoạn 1, 2) */
+  const REFER = /\b(?:all|both|none|neither|either|any)\b.*\b(?:above|below|options?|answers?)\b|\b(?:both|neither|either|only)\s+[A-H]\b|(?:^|[^\w'’])[A-H]\s*(?:,|&|and|or|nor|và|hoặc)\s*[A-H](?![\w'’])|(?:tất cả|cả hai|cả ba|không).*(?:trên|đều|đáp án|phương án)|(?:câu|đáp án|phương án|options?|answers?|pictures?|hình)\s+[A-H](?![\w'’])/i, STEP = /^(?:[[(]?\s*(?:[IVX]+|\d)\s*[\])]?|(?:paragraph|đoạn)\s*\d+)\.?$/i;
+  const canMix = (label, opts) => { const O = opts.map(o => plain(o).trim()); return O.length > 1 && !/lỗi/i.test(label) && !O.some(o => FIX.test(o) || REFER.test(o)) && !O.every(o => STEP.test(o)); };
   function swap(P, q, a, b) {
     const N = q ? q.opts.length : (P.bank || []).length, l = i => q ? 'ABCDEFGH'[i] : P.bank[i][0]; if (a === b || !(a >= 0 && b >= 0 && a < N && b < N) || !canSwap(P, q)) return '';
     const x = l(a), y = l(b), turn = k => k === x ? y : k === y ? x : k, Q = q ? [q] : P.qs, hit = Q.filter(z => q || z.key === x || z.key === y);
@@ -145,5 +148,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

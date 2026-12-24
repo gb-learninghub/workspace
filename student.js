@@ -191,13 +191,18 @@
             if (r.error) throw r.error;
             const x = r.data || {};
             if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
+            /* Mock có xáo đáp án: chữ cái ở đây theo đề gốc nên ghi kèm nội dung đáp án */
+            const pg = /soan\/de-mock\.html\?d=(\d+)/.exec(((window.__gbAsg || {})[b.getAttribute('data-res')] || {}).page_path || ''), op = {};
+            if (pg && !x.locked) { const e = await S.c.rpc('student_exam', { p_student_code: S.code, p_exam: +pg[1], p_kind: 'mock' }), L = !e.error && e.data && e.data.live; if (L && (L.mix || []).length) L.passages.forEach(P => (P.groups || []).forEach(g => g.items.forEach(it => { if (Array.isArray(it[2])) op['q' + it[0]] = Object.fromEntries(it[2].map(o => [o[0], String(o[1]).replace(/<br\s*\/?>/g, ' ').replace(/<\/?[biu]>/g, '')])); }))); }
+            const full = (q, v) => { const t = (op[q.id] || {})[v]; return t ? v + '. ' + t : v; };
             let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
+            if (Object.keys(op).length) h += '<div style="font-size:13px;color:#5B626E">Chữ A, B, C, D ở đây theo đề gốc, có thể khác lúc bạn làm bài.</div>';
             if (x.locked) h += `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
             else (x.parts || []).forEach(pt => {
               const it = (pt.results && pt.results.items) || [];
               h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">${esc(pt.name || ('Part ' + pt.part))} · ${pt.results ? pt.results.correct + '/' + pt.results.total : ''}${pt.late ? ' · nộp trễ' : ''}</div>`;
               h += it.map(q => { const n = String(q.id || '').replace(/^q/, ''); const ok = !!q.correct;
-                return `<div style="border-top:1px solid #E6E4DF;padding:8px 0;font-size:14px;overflow-wrap:anywhere"><b>Câu ${esc(n)}</b> · <span style="color:${ok ? '#15803d' : '#b91c1c'};font-weight:700">${ok ? 'Đúng' : 'Sai'}</span> · Bạn chọn: ${esc(q.given || '(bỏ trống)')}${ok ? '' : `<div>Đáp án: <b>${esc(ans(q.answer))}</b></div>`}${q.explanation ? `<div style="color:#4b5563;margin-top:2px">${esc(q.explanation)}</div>` : ''}</div>`; }).join('');
+                return `<div style="border-top:1px solid #E6E4DF;padding:8px 0;font-size:14px;overflow-wrap:anywhere"><b>Câu ${esc(n)}</b> · <span style="color:${ok ? '#15803d' : '#b91c1c'};font-weight:700">${ok ? 'Đúng' : 'Sai'}</span> · Bạn chọn: ${esc(q.given ? full(q, q.given) : '(bỏ trống)')}${ok ? '' : `<div>Đáp án: <b>${esc(full(q, ans(q.answer)))}</b></div>`}${q.explanation ? `<div style="color:#4b5563;margin-top:2px">${esc(q.explanation)}</div>` : ''}</div>`; }).join('');
             });
             (x.writing || []).forEach(w => {
               h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">Writing · Task ${esc(w.part)} · ${esc(w.word_count || 0)} từ${w.late ? ' · nộp trễ' : ''}</div>`;

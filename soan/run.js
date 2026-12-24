@@ -39,11 +39,21 @@
     if (ver === 'inclass') return t + ' (In-class)'; if (f === 'listening') return t + (ver === 'mock' ? ' (Mock Test)' : ' (Practice)');
     return ver === 'practice' ? (f === 'reading' ? 'Reading' : 'Writing') + ' Practice ' + no : t + (f === 'reading' ? ' (Mock Test)' : ' Mock');
   }
+  /* xáo đáp án: mỗi em một thứ tự, tính từ mã học viên nên tải lại hay đổi máy vẫn y vậy. o[0] là chữ gốc (lưu, chấm theo chữ này), o[2] là chữ hiện ra */
+  function mix(P, on) {
+    return P.map(function (p) { return Object.assign({}, p, { groups: (p.groups || []).map(function (g) { return Object.assign({}, g, { items: g.items.map(function (it) {
+      if (g.kind !== 'mcq' || on.indexOf(it[0]) < 0) return it;
+      var s = code.toLowerCase() + '|' + d + '|' + it[0], x = 2166136261, i, j, t, o = it[2].slice(); for (i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+      var next = function () { x = (x + 0x6D2B79F5) | 0; var z = Math.imul(x ^ x >>> 15, 1 | x); z = z + Math.imul(z ^ z >>> 7, 61 | z) ^ z; return ((z ^ z >>> 14) >>> 0) / 4294967296; };
+      for (i = o.length - 1; i > 0; i--) { j = Math.floor(next() * (i + 1)); t = o[i]; o[i] = o[j]; o[j] = t; }
+      it = it.slice(); it[2] = o.map(function (y, k) { return [y[0], y[1], 'ABCDEFGH'.charAt(k)]; }); return it;
+    }) }); }) }); });
+  }
   function fit(f, L, R, D) {
     var P = L.passages || [], MOCK = ver === 'mock', out = [];
     if (f === 'de') {
       D.tfng = []; D.legend = []; D.passages = P; if (IC) D.eloc = (R.teacher || {}).eloc || {};
-      out.push(['h("span", { text: o[1] })', 'h("span", { html: o[1] })']); if (IC) return out;
+      out.push(['h("span", { text: o[1] })', 'h("span", { html: o[1] })']); if (IC) return out; if (MOCK && L.mix && L.mix.length) { D.passages = mix(P, L.mix); out.push(['h("b", { text: o[0] })', 'h("b", { text: o[2] || o[0] })']); }
       return out.concat([['LIMIT = 3000', 'LIMIT = ' + (L.mins || 50) * 60], ['50 phút', (L.mins || 50) + ' phút'], [count(T.passages) + ' câu', count(P) + ' câu'], [T.passages.length + ' phần', P.length + ' phần'], [labels(T.passages), inJs(labels(P))]]);
     }
     if (f === 'reading') {
