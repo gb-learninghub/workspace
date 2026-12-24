@@ -38,8 +38,8 @@
   const pickDrafts = () => { drafts = docs.filter(x => !x.published_at || hid.has(x.mock_id)).map(x => ({ ...x, off: !!x.published_at })); };
   /* Đề nháp của Soạn đề (bảng exam_docs); đọc lỗi thì kho vẫn hiện như thường */
   async function loadDrafts() {
-    try { const r = await c.from('exam_docs').select('id,program,group_label,group_order,part,published_at,mock_id').order('group_order'); docs = r.error ? [] : r.data || []; }
-    catch (e) { docs = []; } pickDrafts();
+    try { const r = await c.from('exam_docs').select('id,program,group_label,group_order,part,format,published_at,mock_id').order('group_order'); docs = r.error ? [] : r.data || []; pickDrafts(); return r.error || null; }
+    catch (e) { docs = []; pickDrafts(); return e; }
   }
   function groupKho(list) {
     const out = {};
@@ -119,6 +119,8 @@
   const ix = (p, part, none) => { const i = P(p).kind === 'unit' ? partsOf(p).indexOf(bareNo(part)) : -1; return i < 0 ? none : i; }; /* nháp và bài xếp chung theo thứ tự phần */
   const bareNo = s => String(s || '').replace(/ \d+$/, '');
   const draftName = d => { const t = progNo(d.program, d.group_label); return (t === P(d.program).name ? t + ' ' + d.group_label : t) + (d.part ? ' · ' + d.part : ''); };
+  /* các nháp chưa đăng của chương trình đang xem, theo thứ tự trong cây */
+  const waitOf = () => drafts.filter(d => !d.off && viewOf(d.program) === prog).sort((a, b) => a.group_order - b.group_order || ix(a.program, a.part, -1) - ix(b.program, b.part, -1) || a.id - b.id);
   function renderKho() {
     const G = groupKho(items);
     drafts.forEach(d => { const g = (G[d.program] = G[d.program] || []); if (!g.some(x => x.label === d.group_label)) g.push({ label: d.group_label, order: d.group_order, items: [] }); });
@@ -126,7 +128,7 @@
     const extra = Object.keys(G).filter(k => !PROGRAMS.some(p => p.code === k)).map(P);
     const all = PROGRAMS.concat(extra);
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
-    prog = viewOf(prog);
+    prog = viewOf(prog); const nw = waitOf().length; $('btn-dang').hidden = !nw; $('btn-dang').textContent = 'Đăng nháp (' + nw + ')';
     const cnt = p => (G[p] || []).reduce((n, g) => n + g.items.length, 0);
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
@@ -319,14 +321,14 @@
     const k = $('as-week').value;
     $('as-days').innerHTML = k ? weekDays(k).map(d => pickBtn(ymd(d), DAY[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1))).join('') : '';
   }
+  const weekList = () => { const m0 = monOf(new Date()); return [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); return [ymd(d), pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + (n === 0 ? ' (tuần này)' : ''), n === 0]; }); };
   function openAssign(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
     $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + g.label;
     $('as-items').innerHTML = skillRows(g.items);
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
-    const m0 = monOf(new Date());
-    $('as-week').innerHTML = [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); const k = ymd(d); return `<option value="${k}"${n === 0 ? ' selected' : ''}>Tuần ${pad(d.getDate())}/${pad(d.getMonth() + 1)}${n === 0 ? ' (tuần này)' : ''}</option>`; }).join('');
+    $('as-week').innerHTML = weekList().map(([k, t, on]) => `<option value="${k}"${on ? ' selected' : ''}>Tuần ${t}</option>`).join('');
     renderAsgDays(); $('as-due').value = '';
     $('as-due-wrap').hidden = !g.items.some(x => x.asg && x.asg.kind === 'homework');
     $('dlg-assign').hidden = false;
@@ -450,6 +452,7 @@
     $('kho-tabs').addEventListener('click', e => { if (e.target.closest('#btn-addprog')) return openProg(null); const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('btn-editprog').addEventListener('click', () => openProg(prog));
     $('kho-prog-name').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
+    $('btn-dang').addEventListener('click', async () => { const b = $('btn-dang'); b.disabled = true; try { const e = await getEditor(); const er = await loadDrafts(); if (er) throw er; renderKho(); const D = waitOf(); if (D.length) e.bulk(D); } catch (e) { LMS.toast(LMS.friendlyError(e)); } finally { b.disabled = false; } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
     $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
@@ -489,7 +492,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=15', 'exam-import.js?v=8', 'exam-ielts.js?v=4', 'exam-split.js?v=1', 'exam-ops.js?v=2', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=8', 'lms-kinds.js?v=9', 'exam-publish.js?v=4', 'exam-editor.js?v=14'];
+  const SOAN = ['exam-editor.css?v=16', 'exam-import.js?v=8', 'exam-ielts.js?v=4', 'exam-split.js?v=2', 'exam-ops.js?v=3', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=8', 'lms-kinds.js?v=9', 'exam-publish.js?v=5', 'exam-editor.js?v=15'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -501,7 +504,9 @@
     const unit = p => P(p).kind === 'unit', topic = p => P(p).kind === 'topic', nest = p => unit(p) || topic(p), skill = (x, t) => x.part === t || String(x.part).startsWith(t + ' · '), tail = s => { s = String(s || '').replace(/ · (?:Mock|Practice|In-class)$/, ''); const m = /^(.*?) 0*(\d+)$/.exec(s); return m ? [m[1], +m[2]] : [s, 1]; }, all = () => items.concat(drafts);
     return editor = window.GBExamEditor.mount($('soan'), {
       client: c, programs: PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })), defaultProgram: () => prog, nameOf: draftName,
-      groups: p => unit(p) ? defGroups(p) : null, parts: p => unit(p) ? partsOf(p).filter(x => !/Mock|Practice|In-class/.test(x)) : [], made: id => { lastId = id; }, word: GROUP_WORD,
+      groups: p => unit(p) ? defGroups(p) : null, parts: p => unit(p) ? partsOf(p).filter(x => !/Mock|Practice|In-class/.test(x)) : [], made: id => { lastId = id; }, drafts: async () => { const e = await loadDrafts(); if (e) throw e; return drafts; }, refresh: () => load().catch(e => LMS.toast(LMS.friendlyError(e))),
+      classes: () => classes.filter(x => x.class_code !== '00.Teacher').map(x => ({ id: x.id, code: x.class_code })), weeks: weekList,
+      give: async (L, a) => { await load(); const ids = new Set(L.flatMap(x => x.ids)), list = items.filter(x => ids.has(x.assignment_id)); if (list.length < ids.size) return { error: new Error('Kho chưa thấy đủ bài vừa đăng, bấm Giao ở Unit.') }; return assignGroup({ list, dates: [], ...a }); }, word: GROUP_WORD,
       topics: p => topic(p) ? [...new Map(all().filter(x => x.program === p).map(x => [x.group_label, x.group_order || 0]))] : null,
       nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
       taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),

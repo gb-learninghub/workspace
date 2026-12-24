@@ -17,7 +17,8 @@ window.GBExamPublish = (() => {
   const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (doc.format === 'gs' || !!no(r));
   function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[doc.format](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
-  const mins = doc => doc.mins || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
+  const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
+  const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
   /* dạng của từng câu cho khung Dạng bài cần luyện (lms-kinds.js đọc qua exam_kinds); Global Success chỉ tính đề thi */
   const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '' };
   function kinds(doc, B, qids) {

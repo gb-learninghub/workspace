@@ -16,7 +16,7 @@ window.GBExamEditor = (() => {
   /* hình: xem exam-pic.js; img: true là trong Word có hình mà trang không lấy được */
   const URLS = /^https?:\/\/[^"'<>\s]+$/, pics = h => ({ ...(list(h && h.pic).length ? { pic: h.pic.filter(Boolean).slice(0, 12).map(x => ({ src: URLS.test(str(x.src)) ? x.src : '', w: Math.min(2000, Math.max(0, Math.round(+x.w) || 0)), h: Math.min(4000, Math.max(0, Math.round(+x.h) || 0)) })) } : {}), ...(h && h.img ? { img: true } : {}) });
   /* đưa nháp về đúng khuôn, bỏ mọi thẻ lạ */
-  const scrub = d => ({ v: 1, format: str(d && d.format), ...(d && d.format === 'ie' ? { skill: IE.SKILLS.includes(d.skill) ? d.skill : 'Reading', texts: list(d.texts).map(T => ({ title: clean(str(T.title)), paras: list(T.paras).map(p => ({ h: clean(str(p.h)), src: !!p.src, ...pics(p) })), ...pics(T) })) } : {}), type: str(d && d.type).slice(0, 40) || TYPES[0], ...(d && d.mins > 0 ? { mins: Math.min(300, Math.round(+d.mins)) } : {}), ...(list(d && d.audio).length ? { audio: d.audio.map(f => ({ src: URLS.test(str(f && f.src)) ? f.src : '', name: str(f && f.name), dur: +(f && f.dur) || 0 })) } : {}), ...(d && d.nokey ? { nokey: true } : {}), ...(d && d.ui && typeof d.ui === 'object' ? { ui: { own: !!d.ui.own, set: window.GBExamPreview.normUi(d.ui.set) } } : {}), notes: (Array.isArray(d && d.notes) ? d.notes : []).map(str).filter(Boolean), files: { de: str(d && d.files && d.files.de), key: str(d && d.files && d.files.key) }, parts: (Array.isArray(d && d.parts) ? d.parts : []).map(P => ({
+  const scrub = d => ({ v: 1, format: str(d && d.format), ...(d && d.format === 'ie' ? { skill: IE.SKILLS.includes(d.skill) ? d.skill : 'Reading', texts: list(d.texts).map(T => ({ title: clean(str(T.title)), paras: list(T.paras).map(p => ({ h: clean(str(p.h)), src: !!p.src, ...pics(p) })), ...pics(T) })) } : {}), type: str(d && d.type).slice(0, 40) || TYPES[0], ...(d && d.mins > 0 ? { mins: Math.min(300, Math.round(+d.mins)) } : {}), ...(list(d && d.audio).length ? { audio: d.audio.map(f => ({ src: URLS.test(str(f && f.src)) ? f.src : '', name: str(f && f.name), dur: +(f && f.dur) || 0 })) } : {}), ...(d && d.nokey ? { nokey: true } : {}), ...(d && d.keep ? { keep: true } : {}), /* keep: audio, hình của nháp này còn dùng ở nháp khác, xóa nháp thì giữ file */ ...(d && d.ui && typeof d.ui === 'object' ? { ui: { own: !!d.ui.own, set: window.GBExamPreview.normUi(d.ui.set) } } : {}), notes: (Array.isArray(d && d.notes) ? d.notes : []).map(str).filter(Boolean), files: { de: str(d && d.files && d.files.de), key: str(d && d.files && d.files.key) }, parts: (Array.isArray(d && d.parts) ? d.parts : []).map(P => ({
     label: str(P.label), kind: str(P.kind), lead: clean(str(P.lead)), title: clean(str(P.title)), mode: /^(cloze|order|read|list)$/.test(P.mode) ? P.mode : 'cloze', ...(P.chk ? { chk: true } : {}), ...pics(P), ...(d.format === 'ie' ? extra(P) : {}), ...(Array.isArray(P.au) && list(d.audio)[P.au[0]] ? { au: [P.au[0], Number.isFinite(P.au[1]) ? Math.max(0, P.au[1]) : null] } : {}),
     paras: (P.paras || []).map(p => ({ h: clean(str(p.h)), src: !!p.src, ...pics(p) })),
     qs: (P.qs || []).map(q => ({ n: +q.n || 0, ...(+q.no ? { no: +q.no } : {}), stem: clean(str(q.stem)), opts: optsFor(d, q).map(x => clean(str(x))), key: keyFor(d, P, q), ans: str(q.ans), exp: str(q.exp), ev: str(q.ev), clash: KEYS.includes(q.clash) ? q.clash : '', note: str(q.note), ...pics(q) })) })) });
@@ -35,7 +35,7 @@ window.GBExamEditor = (() => {
     const hist = OP.history(); let undoB = null, redoB = null;
     const steps = () => { if (!undoB) return; const [a, b] = hist.can; undoB.disabled = !a; redoB.hidden = !b; };
     function step(d) {
-      const was = S.parts.map(P => JSON.stringify(P)), z = d < 0 ? hist.undo() : hist.redo(); if (!z) return; S = z; ask = null; pick = null; last = null;
+      const was = S.parts.map(P => JSON.stringify(P)), keep = S.keep, z = d < 0 ? hist.undo() : hist.redo(); if (!z) return; S = z; if (keep) S.keep = true; ask = null; pick = null; last = null;
       const i = S.parts.findIndex((P, k) => JSON.stringify(P) !== was[k]); cur = Math.max(0, Math.min(i < 0 ? cur : i, S.parts.length - 1)); draw(i < 0 || i === cur ? 1 : 0); store.save(row.id, S); steps(); if (view) { view.part(cur); view.touch(true); }
       sendPics(X.holders(S).flatMap(h => list(h.pic)).filter(x => !x.src && from.has(x) && !going.has(x)));
     }
@@ -380,7 +380,7 @@ window.GBExamEditor = (() => {
       view = window.GBExamPreview.create({ shared: sharedUi, init: was, part: () => cur, onEdit: edited, onSwap: (q, a, b) => { const P = S.parts.find(z => z.qs.includes(q)); if (P) swapOpt(P, P.bank ? null : q, a, b); }, onAsk: q => { ask = q; const i = S.parts.findIndex(P => P.qs.includes(q)); if (i !== cur && i >= 0) { cur = i; draw(); } mine(); return i; }, onUi: () => { store.save(row.id, S); hist.note(S); steps(); }, onPanel: v => root.classList.toggle('is-ui', v), doc: () => S, title: () => o.nameOf(row), onPart: i => { cur = i; pick = null; draw(); }, onMode: (d, wide) => { pick = null; root.classList.toggle('is-view', d !== 'edit'); root.classList.toggle('is-wide', wide); root.classList.toggle('is-half', d === 'pad'); if (qbox && qbox.isConnected) draw(1); fit(); } });
       pubEl = btn('btn-primary', '', publish); undoB = btn('btn-soft', 'Hoàn tác', () => step(-1)); undoB.title = 'Cmd Z'; redoB = btn('btn-soft', 'Làm lại', () => step(1)); redoB.title = 'Cmd Shift Z'; steps();
       top.append(btn('btn-soft', '‹ Học liệu', () => o.go(null)), h, cnt, offEl, stateEl, el('span', 'sp'), rev, undoB, redoB, ...row.published_at ? [btn('btn-soft', 'Cài đặt', settings)] : [btn('btn-soft', 'Đổi file', () => start(true)),
-        btn('btn-soft', 'Xóa nháp', async () => { if (!await LMS.confirm('Xóa nháp ' + name + '? Mọi chỗ đã sửa sẽ mất, không lấy lại được.')) return; try { const id = row.id, A = [...(S.audio || []), ...X.holders(S).flatMap(h => list(h.pic))].map(f => f.src.split('/audio/')[1] || '').filter(p => p.startsWith('soan/' + id + '/')); await store.remove(id); if (A.length) o.client.storage.from('audio').remove(A); o.go(null); } catch (e) { LMS.toast(err(e)); } })], pubEl); pubState();
+        btn('btn-soft', 'Xóa nháp', async () => { if (!await LMS.confirm('Xóa nháp ' + name + '? Mọi chỗ đã sửa sẽ mất, không lấy lại được.')) return; try { const id = row.id, A = S.keep ? [] : [...(S.audio || []), ...X.holders(S).flatMap(h => list(h.pic))].map(f => f.src.split('/audio/')[1] || '').filter(p => p.startsWith('soan/' + id + '/')); await store.remove(id); if (A.length) o.client.storage.from('audio').remove(A); o.go(null); } catch (e) { LMS.toast(err(e)); } })], pubEl); pubState();
       tabs = el('div', 'kho-sub'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Các phần'); cols = el('div', 'sd-cols'); pas = el('div', 'sd-card sd-pane'); qbox = el('div', 'sd-card sd-pane'); pas.id = 'sd-pas'; qbox.id = 'sd-qs';
       cols.append(pas, qbox); box.append(tabs, cols); const work = el('div', 'sd-work'); work.append(box, view.panel, view.node); root.replaceChildren(top, view.bar, work); root.classList.add('is-edit'); draw(keep); fit();
       sortable(tabs, '[role=tab]', '[role=tab]', true, true, movePart); sortable(qbox, '.sd-q', '.sd-n.mv', false, false, moveQ); swapper(qbox); if (was && was.dev !== 'edit') view.set(was.dev);
@@ -404,7 +404,7 @@ window.GBExamEditor = (() => {
     const passage = P => S.texts && S.texts[P.t] || P, prose = () => S.format === 'ie' && /Writing|Speaking/.test(S.skill);
     const dropPart = P => btn('btn-soft sd-mini', 'Xóa phần', async () => { if (locked()) return; if (!await LMS.confirm('Xóa phần ' + P.label + (P.qs.length ? '? Mất ' + P.qs.length + ' câu trong phần này.' : '?'))) return; S.parts.splice(S.parts.indexOf(P), 1); OP.rename(S); pick = null; cur = Math.max(0, Math.min(cur, S.parts.length - 1)); draw(); changed(); if (view) { view.part(cur); view.touch(true); } });
     /* ---- thêm phần, thêm và xóa câu (exam-ops.js) ---- */
-    const partActs = P => { const w = el('span', 'sd-ka'); if (!prose()) w.append(btn('btn-soft sd-mini', 'Thêm phần', morePart)); w.append(dropPart(P)); return w; };
+    const partActs = P => { const w = el('span', 'sd-ka'); if (!prose()) { if (S.parts.some(z => z.qs.length)) w.append(btn('btn-soft sd-mini', 'Nhập đáp án', typeKeys)); if (S.format === 'gs') w.append(btn('btn-soft sd-mini', 'Chuyển bài', moveOut)); w.append(btn('btn-soft sd-mini', 'Thêm phần', morePart)); } w.append(dropPart(P)); return w; };
     function morePart() {
       if (locked()) return; const f = el('div', 'sd-f'), row1 = (t, x) => { const l = el('label', 'sd-fc'); l.append(el('b', '', t), x); f.append(l); return l; }, k = el('select'), n = el('input'), t = el('select'), P = S.parts[cur], ie = S.format === 'ie';
       OP.kinds(S).forEach(x => k.append(new Option(x, x))); n.inputMode = 'numeric'; n.maxLength = 2; n.value = 5; ['Trắc nghiệm', 'Điền đáp án'].forEach((x, i) => t.append(new Option(x, i || ''))); row1('Dạng bài:', k).classList.add('is-prog'); const nl = row1('Số câu:', n), tl = row1('Kiểu:', t);
@@ -413,6 +413,46 @@ window.GBExamEditor = (() => {
         const v = parseInt(n.value, 10); if (!(v > 0 && v <= 60) && !nl.hidden) { n.focus(); return; } closeWin(); OP.addPart(S, P ? cur : -1, { kind: k.value, n: v || 0, text: !tl.hidden && !!t.value }); cur = P ? cur + 1 : 0; pick = null; draw(); changed(); if (view) { view.part(cur); view.touch(true); }
         if (ie && P) return; const z = pas.hidden ? qbox.querySelector('.sd-lead') : pas.querySelector('.sd-p [contenteditable]'); if (z) z.focus();
       })]);
+    }
+    /* ---- nhập đáp án nhanh: dán cả dãy, xem trước rồi mới điền ---- */
+    function typeKeys() {
+      const f = el('div', 'sd-new'), ta = el('textarea', 'sd-ta'), P = S.parts[cur], see = el('div', 'sd-kp'), say = el('p', 'sd-none'), k = el('select'), l = el('label', 'sd-fc'), all = S.parts.length > 1, ok = btn('btn-primary', 'Điền', () => { OP.giveKeys(R.rows); const n = R.rows.filter(r => r.bad == null).length; closeWin(); draw(1); changed(); if (view) view.touch(true); LMS.toast('Đã điền ' + n + ' đáp án. Bấm Hoàn tác để lấy lại.'); }); let R = { rows: [] };
+      ta.rows = 5; ta.placeholder = '1B 2C 3A hoặc BCADB'; ta.setAttribute('aria-label', 'Đáp án'); ta.spellcheck = false; say.setAttribute('aria-live', 'polite'); k.append(new Option('Phần ' + P.label, '')); if (all) k.append(new Option('Cả đề', '1')); l.append(el('b', '', 'Điền cho:'), k); l.hidden = !all; if (!P.qs.length && all) k.value = '1';
+      const show = () => {
+        R = OP.readKeys(k.value ? S.parts : [P], ta.value); const good = R.rows.filter(r => r.bad == null), bad = R.rows.length - good.length; see.replaceChildren(...R.rows.map(r => { const was = r.q.key || r.q.ans, now = r.key || r.ans, c = el('span', r.bad != null ? 'is-bad' : was && was !== now ? 'is-new' : ''); c.append(el('b', '', numOf(r.q)), ' ' + (r.bad != null ? (r.bad || '?') + ' ✕' : was && was !== now ? was + ' → ' + now : now)); return c; }));
+        say.textContent = !ta.value.trim() ? 'Câu điền thì ghi số: 5. kindness' : [bad ? bad + ' đáp án không khớp câu' : '', R.extra.length ? 'thừa ' + R.extra.length + ' đáp án' : '', R.none.length ? 'còn ' + R.none.length + ' câu chưa có' : 'đủ hết các câu'].filter(Boolean).join(', ').replace(/^./, z => z.toUpperCase()); say.classList.toggle('is-bad', !!(bad || R.extra.length)); ok.disabled = !good.length; ok.textContent = good.length ? 'Điền ' + good.length + ' câu' : 'Điền';
+      };
+      ta.oninput = k.onchange = show; f.append(l, ta, see, say); win('Nhập đáp án', f, [closer('Hủy'), ok]); show(); ta.focus();
+    }
+    /* ---- chuyển bài sang nháp khác, hoặc gộp cả nháp. Ghi nháp kia xong xuôi rồi mới bỏ khỏi nháp này, lỗi giữa chừng thì không mất bài ---- */
+    async function moveOut() {
+      if (locked()) return; if (sending || up) { LMS.toast('Đang tải hình, audio lên, chờ một chút.'); return; }
+      if (row.published_at && S.parts.length === 1) { LMS.toast('Đề đã đăng chỉ còn một phần, không chuyển đi được.'); return; }
+      const my = seq, P = S.parts[cur], here = row, only = S.parts.length === 1; let D; try { D = (await o.drafts()).filter(d => d.program === here.program && d.id !== here.id && !d.off && d.format === 'gs'); } catch (e) { LMS.toast(err(e)); return; } if (my !== seq || S.parts[cur] !== P) return;
+      const f = el('div', 'sd-f'), w = el('select'), t = el('select'), er = el('p', 'sd-err'), box = el('div', 'sd-new'), cellOf = (n, x) => { const l = el('label', 'sd-fc is-prog'); l.append(el('b', '', n), x); f.append(l); return l; }, whole = () => only || !!w.value; er.setAttribute('role', 'alert');
+      const slotAt = sec => ({ program: here.program, group_label: here.group_label, group_order: here.group_order, part: partOf(here.program, sec, +o.nextNo(here.program, here.group_label, sec)) }), fresh = secsOf(here.program).filter(s => !D.some(d => d.group_label === here.group_label && d.part === s) && s !== here.part);
+      w.append(new Option(P.label + (P.qs.length ? ', ' + P.qs.length + ' câu' : ''), '')); if (!only && !here.published_at) w.append(new Option('Cả nháp, ' + S.parts.length + ' phần', '1')); cellOf('Chuyển:', w).hidden = only; cellOf('Tới:', t);
+      const fill = () => { const was = t.value, og = (n, L) => { if (!L.length) return; const g = el('optgroup'); g.label = n; L.forEach(x => g.append(new Option(x[0], x[1]))); t.append(g); }; t.replaceChildren(); og('Nháp đang có', D.map(d => [d.group_label + ' · ' + d.part, 'd' + d.id])); if (!(only && here.published_at)) og('Nháp mới ở ' + here.group_label, fresh.map(s => [s, 's' + s])); if ([...t.options].some(z => z.value === was)) t.value = was; ok.disabled = !t.options.length; note(); };
+      const note = () => { say.textContent = !t.options.length ? 'Chưa có nháp nào khác để chuyển tới.' : whole() && t.value[0] === 'd' ? 'Gộp xong thì nháp đang mở không còn riêng nữa.' : ''; ok.textContent = whole() && t.value[0] === 'd' ? 'Gộp' : 'Chuyển'; }, say = el('p', 'sd-none');
+      const ok = btn('btn-primary', 'Chuyển', async () => {
+        const all = whole(), to = t.value, L = all ? S.parts.slice() : [P], name = t.selectedOptions[0].textContent; er.textContent = ''; ok.disabled = w.disabled = t.disabled = true; let gone = 0;
+        try {
+          await saved(); if (row !== here) return;
+          if (to[0] === 's' && all) { const s = slotAt(to.slice(1)); await store.move(here.id, s); Object.assign(here, s); S.type = to.slice(1); closeWin(); edit(1); changed(); LMS.toast('Đã chuyển sang ' + name + '.'); return; }
+          const files = L.some(p => p.au || X.holders({ parts: [p] }).some(h => list(h.pic).length)); if (files) { S.keep = true; store.save(here.id, S); await saved(); }
+          if (to[0] === 's') { const N = { v: 1, format: 'gs', type: to.slice(1), parts: [], files: { ...S.files }, notes: [], nokey: true, ...(files ? { keep: true } : {}) }; L.forEach(p => OP.attach(N, p, S)); if (!S.nokey) delete N.nokey; await store.add({ ...slotAt(to.slice(1)), format: 'gs', doc: scrub(N) }); }
+          else await into(+to.slice(1), L, files, () => row === here);
+          if (row !== here) return; gone = 1;
+          if (all && !here.published_at) { await store.remove(here.id); LMS.toast('Đã gộp vào ' + name + '.'); closeWin(); o.go(+to.slice(1)); return; }
+          S.parts.splice(S.parts.indexOf(P), 1); OP.rename(S); cur = Math.max(0, Math.min(cur, S.parts.length - 1)); ask = pick = null; closeWin(); draw(); changed(); if (view) { view.part(cur); view.touch(true); } LMS.toast('Đã chuyển sang ' + name + '.');
+        } catch (e) { if (row !== here) return; state(store.clean(here.id) ? 'saved' : 'offline'); er.textContent = gone ? 'Đã chép sang ' + name + ' nhưng chưa bỏ được nháp này, bấm Xóa nháp.' : e.message === 'clash' ? 'Nháp kia đang sửa dở ở máy khác, mở nó ra xem trước.' : e.message === 'unsaved' ? 'Chưa chuyển được, chờ có mạng rồi thử lại.' : err(e); ok.disabled = !!gone; w.disabled = t.disabled = false; }
+      });
+      w.onchange = fill; t.onchange = note; box.append(f, say, er); win('Chuyển bài', box, [closer('Hủy'), ok]); fill();
+    }
+    /* nối các phần L vào cuối nháp id; không lưu được thì trả nháp đó về như cũ */
+    async function into(id, L, files, still) {
+      let clash = false; const see = s => { if (s === 'conflict') clash = true; }; watch = see; let r; try { r = await store.open(id); } finally { watch = null; } if (clash) throw new Error('clash'); if (r.row.published_at) throw new Error('clash'); if (!still()) throw new Error('unsaved');
+      const N = scrub(r.doc), was = scrub(r.doc); L.forEach(p => OP.attach(N, p, S)); if (files) N.keep = true; store.save(id, N); await store.flush(); if (!store.clean(id)) { store.save(id, was); throw new Error('unsaved'); }
     }
     const goQ = q => { const r = q && document.getElementById('sd-q' + q.n); if (r) { r.scrollIntoView({ block: 'nearest' }); r.classList.add('fl'); } return r; };
     function plusQ(P, at, text) {
@@ -616,7 +656,48 @@ window.GBExamEditor = (() => {
         list.forEach(x => { const r = btn('sd-it', null, () => { closeWin(); if (view) view.set('edit'); pick = null; cur = x.part; draw(); const q = x.n && document.getElementById('sd-q' + x.n); if (q) { q.scrollIntoView({ block: 'center' }); q.classList.add('fl'); } else { const f = x.field === 'title' ? pas.querySelector('.sd-ttl') : x.field === 'kind' && qbox.querySelector('select'); if (f) f.focus(); } }); const q = x.n && S.parts[x.part].qs.find(z => z.n === x.n); r.append(el('b', '', q ? 'Câu ' + numOf(q) : x.field === 'count' ? 'Cả đề' : S.parts[x.part].label), el('span', '', x.text)); b.append(r); });
       }); win('Chỗ nên xem', b, [closer('Đóng')]);
     }
-    return { start: () => start(false), open, async leave() { seq++; pubEl = null; undoB = redoB = offEl = null; pick = null; if (view) { view.close(); view = null; } root.classList.remove('is-view', 'is-wide', 'is-half'); bar.hidden = true; closeWin(); stateEl = null; root.classList.remove('is-edit'); root.replaceChildren(); await store.flush(); S = null; row = null; } };
+    /* ---- đăng nhiều nháp một lần, giao lớp luôn nếu có chọn lớp. D: các nháp chưa đăng của chương trình đang xem ---- */
+    const issuesOf = doc => { const was = S; S = doc; try { return issues(); } finally { S = was; } };
+    async function bulk(D) {
+      const box = el('div', 'sd-bulk'), rows = el('div'), er = el('p', 'sd-err'), say = el('p', 'sd-none', 'Đang xem ' + D.length + ' nháp'), cls = el('div', 'as-grid'), week = el('select'), due = el('input'), when = el('div', 'sd-f'), cellOf = (n, x) => { const l = el('label', 'sd-fc is-prog'); l.append(el('b', '', n), x); when.append(l); }, pickC = () => [...cls.querySelectorAll('input:checked')].map(i => ({ id: +i.value, code: i.dataset.code })); er.setAttribute('role', 'alert'); say.setAttribute('aria-live', 'polite'); let busy = false, stop = false, any = false;
+      const go = btn('btn-primary', 'Đăng', run), d = win('Đăng nhiều nháp', box, [closer('Đóng'), go], () => { stop = true; if (any && !busy) o.go(null); }), A = D.map(row => ({ row, st: 'wait' }));
+      go.disabled = true; o.classes().forEach(c => { const l = el('label', 'as-pick'), i = el('input'); i.type = 'checkbox'; i.value = c.id; i.dataset.code = c.code; i.onchange = count; l.append(i, el('span', '', c.code)); cls.append(l); }); o.weeks().forEach(z => week.append(new Option(z[1], z[0], false, z[2]))); due.type = 'datetime-local'; cellOf('Tuần:', week); cellOf('Hạn:', due);
+      const giao = el('div', 'sd-bg'); giao.append(el('p', 'sd-gh', 'Giao lớp, bỏ trống thì giao sau'), cls, when); box.append(say, rows, giao, er);
+      function draw1(a) {
+        const r = a.el || (a.el = el('div', 'sd-br')), l = el('label'), i = el('input'), m = el('div', 'sd-bm'); i.type = 'checkbox'; i.checked = !!a.on; i.disabled = busy || a.st !== 'ok'; i.onchange = () => { a.on = i.checked; count(); }; l.append(i, el('b', '', a.row.group_label + (a.row.part ? ' · ' + a.row.part : ''))); r.className = 'sd-br' + (a.st === 'bad' ? ' is-bad' : a.st === 'done' ? ' is-done' : '');
+        m.append(el('span', '', a.st === 'done' ? 'Đã đăng' : a.st === 'run' ? 'Đang đăng' : a.why || a.info || 'Đang xem'));
+        if (a.st === 'bad') m.append(btn('sd-lk', 'Mở sửa', () => { if (busy) return; closeWin(); o.go(a.row.id); })); else if (a.st === 'ok' && a.doc.format !== 'ie') { const n = el('input', 'sd-bn'); n.inputMode = 'numeric'; n.maxLength = 3; n.value = PB.mins(a.doc); n.disabled = busy; n.setAttribute('aria-label', 'Số phút Mock của ' + a.row.group_label + ' ' + a.row.part); n.oninput = () => { const v = parseInt(n.value, 10); if (v > 0) { a.doc.mins = Math.min(300, v); a.mins = 1; } }; n.onblur = () => { n.value = PB.mins(a.doc); }; const z = el('label', 'sd-bp'); z.append(n, ' phút'); m.append(z); } r.replaceChildren(l, m);
+      }
+      function count() {
+        const n = A.filter(a => a.on && a.st === 'ok').length, k = pickC().length, left = A.filter(a => a.st === 'done' && !a.given).length, bad = A.filter(a => a.st === 'bad').length; when.hidden = !k; if (busy) return;
+        go.disabled = !n && !(left && k); go.textContent = n ? 'Đăng ' + n + ' nháp' + (k ? ', giao ' + k + ' lớp' : '') : left && k ? 'Giao ' + left + ' bài' : 'Đăng'; say.textContent = bad ? bad + ' nháp chưa đăng được, mở ra sửa trước.' : left ? '' : 'Đủ đáp án hết, đăng được.'; say.hidden = !say.textContent;
+      }
+      A.forEach(a => { rows.append(a.el = el('div')); draw1(a); }); when.hidden = true;
+      const look = async a => {
+        try {
+          let clash = false; const r = await store.open(a.row.id); clash = r.local && !store.clean(a.row.id) && store.rev(a.row.id) !== r.row.rev; if (clash) throw new Error('clash'); if (r.local) { await store.flush(); if (!store.clean(a.row.id)) throw new Error('unsaved'); }
+          Object.assign(a.row, r.row); a.doc = scrub(r.doc); const L = issuesOf(a.doc).filter(x => x.block), n = a.doc.parts.reduce((k, P) => k + P.qs.length, 0), nk = L.filter(x => x.field === 'key').length;
+          if (!PB.can(a.doc, a.row)) { a.st = 'bad'; a.why = a.doc.skill === 'Speaking' ? 'Speaking chưa đăng được' : 'Chưa có số đề'; } else if (!n && !a.doc.parts.length) { a.st = 'bad'; a.why = 'Chưa có câu nào'; } else if (L.length) { a.st = 'bad'; a.why = nk === L.length ? 'Thiếu ' + nk + ' đáp án' : L.length === 1 ? L[0].text : L.length + ' chỗ phải sửa'; } else { a.st = 'ok'; a.on = true; a.info = n ? n + ' câu' : a.doc.parts.length + ' phần'; const au = issuesOf(a.doc).filter(x => x.field === 'audio').length; if (au) { a.on = false; a.info += ', chưa có audio'; } }
+        } catch (e) { a.st = 'bad'; a.why = e.message === 'clash' ? 'Đang sửa dở ở máy khác' : e.message === 'unsaved' ? 'Chưa lưu được, chờ mạng' : err(e); } if (d.isConnected) draw1(a);
+      };
+      for (let i = 0; i < A.length && !stop; i += 4) await Promise.all(A.slice(i, i + 4).map(look)); if (stop) return; count();
+      async function run() {
+        const L = A.filter(a => a.on && a.st === 'ok'), C = pickC(), due0 = due.value; if (busy || !L.length && !C.length) return;
+        if (!await LMS.confirm((L.length ? 'Đăng ' + L.length + ' nháp' : 'Giao các bài vừa đăng') + (C.length ? (L.length ? ' và giao cho ' : ' cho ') + C.map(c => c.code).join(', ') : '') + '?', { ok: L.length ? 'Đăng' : 'Giao' }) || busy || !d.isConnected) return;
+        busy = true; er.textContent = ''; go.disabled = true; giao.inert = true; A.forEach(draw1); let k = 0;
+        for (const a of L) {
+          if (stop) break; go.textContent = 'Đang đăng ' + ++k + '/' + L.length; a.st = 'run'; draw1(a); const id = a.row.id;
+          try { if (a.mins) { store.save(id, a.doc); await store.flush(); if (!store.clean(id)) throw new Error('unsaved'); a.mins = 0; } const r = await PB.send(o.client, id, store.rev(id), PB.pack(a.doc, a.row), null); Object.assign(a, { st: 'done', on: false, ids: [r.mock_id, r.practice_id] }); any = true; }
+          catch (e) { a.st = 'bad'; a.why = pubErr(e); } draw1(a);
+        }
+        const G = A.filter(a => a.st === 'done' && !a.given); let fail = '';
+        if (G.length && C.length && !stop) { go.textContent = 'Đang giao'; try { const r = await o.give(G.map(a => ({ id: a.row.id, ids: a.ids })), { classIds: C.map(c => c.id), codes: C.map(c => c.code), weekStart: week.value, dueAt: due0 ? new Date(due0).toISOString() : null }); if (r.error) throw r.error; G.forEach(a => { a.given = 1; }); } catch (e) { fail = 'Đã đăng nhưng chưa giao xong: ' + err(e); } }
+        busy = false; const n = L.filter(a => a.st === 'done').length, bad = L.length - n, given = C.length && G.some(a => a.given);
+        if (stop || !bad && !fail) { if (d.isConnected) closeWin(); LMS.toast((n ? 'Đã đăng ' + n + ' đề' : 'Đã giao') + (n && given ? ', giao ' + C.length + ' lớp.' : n && !given ? '. Giao lớp thì học sinh mới thấy.' : '.')); if (!/^#soan=/.test(location.hash)) await o.refresh(); return; }
+        giao.inert = false; A.forEach(draw1); count(); er.textContent = fail || 'Đăng được ' + n + ', còn ' + bad + ' nháp chưa đăng.'; o.refresh();
+      }
+    }
+    return { start: () => start(false), bulk, open, async leave() { seq++; pubEl = null; undoB = redoB = offEl = null; pick = null; if (view) { view.close(); view = null; } root.classList.remove('is-view', 'is-wide', 'is-half'); bar.hidden = true; closeWin(); stateEl = null; root.classList.remove('is-edit'); root.replaceChildren(); await store.flush(); S = null; row = null; } };
   }
   return { mount };
 })();

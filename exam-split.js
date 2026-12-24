@@ -75,7 +75,7 @@
   function docs(blocks, names, order) {
     const G = new Map(); blocks.filter(b => b.sec).forEach(b => { const k = b.u + '|' + b.sec; if (!G.has(k)) G.set(k, { u: b.u, sec: b.sec, L: [] }); G.get(k).L.push(b.part); });
     const S = order || SECS; return [...G.values()].sort((a, b) => a.u.localeCompare(b.u) || S.indexOf(a.sec) - S.indexOf(b.sec)).map(g => {
-      let n = 0; const parts = X.relabel(g.L.map(P => ({ ...P, qs: P.qs.map(q => { const was = q.no || q.n, z = { ...q, n: ++n }; delete z.no; if (was !== n) z.no = was; return z; }) })));
+      let n = 0; const parts = X.relabel(g.L.map(P => { const mark = {}, qs = P.qs.map(q => { const was = q.no || q.n, z = { ...q, n: ++n }; mark[q.n] = n; delete z.no; if (was !== n) z.no = was; return z; }); return { ...P, qs, paras: P.paras.map(p => ({ ...p, h: p.h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (mark[d] || d) + '"') })) }; }));
       const doc = { v: 1, format: 'gs', type: g.sec, parts, files: { ...names }, notes: [] }; if (parts.every(P => P.qs.every(q => !q.key && !q.ans))) doc.nokey = true; return { u: g.u, sec: g.sec, doc };
     });
   }

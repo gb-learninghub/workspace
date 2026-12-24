@@ -84,6 +84,53 @@
     return hit.some(z => re.test(z.exp || '')) ? 'said' : 'ok';
   }
 
+  /* ---- nhập đáp án nhanh: đọc "1B 2C", "1-5: BCADB", "BCADB", "5. kindness" hoặc mỗi dòng một đáp án. Có số thì ghép theo số câu ghi trong đề, không số thì ghép lần lượt.
+     Trả về { rows: [{ q, key | ans | bad }], extra: đáp án không có câu nào nhận, none: các câu chưa có } ---- */
+  const WORDS = { t: 'true', f: 'false', ng: 'not given', y: 'yes', n: 'no', 'đúng': 'true', 'đ': 'true', sai: 'false', s: 'false' }, TFS = '(?:true|false|not given|yes|no|ng|t|f|y|n|đúng|sai)';
+  function oneKey(P, q, w) {
+    const t = w.trim().replace(/^[([]|[)\].,;]+$/g, '').trim(), low = t.toLowerCase(), O = q.opts.map(o => plain(o).trim().toLowerCase()), L = 'ABCDEFGH'.slice(0, O.length), U = t.toUpperCase();
+    if (P.bank) { const b = P.bank.find(x => x[0].toLowerCase() === low.replace(/[.)].*$/, '')); return b ? { key: b[0] } : { bad: t }; }
+    if (!O.length) return w.trim() ? { ans: w.trim() } : { bad: '' };
+    const tf = O.every(o => /^(?:true|false|not given|yes|no)$/.test(o)), word = O.indexOf(low); if (word >= 0) return { key: L[word] }; if (tf && WORDS[low] && O.includes(WORDS[low])) return { key: L[O.indexOf(WORDS[low])] };
+    if (P.any && /^[A-H](?:[\s,;&+/]*[A-H])*$/.test(U)) { const k = [...new Set(U.match(/[A-H]/g))].sort(); return k.every(x => L.includes(x)) ? { key: k.join(' ') } : { bad: t }; }
+    const m = /^([A-H])(?:\s*[.):–-]\s*\S.*|\s+\S.*)?$/i.exec(t), k = m && m[1].toUpperCase(); return k && L.includes(k) && (t.length === 1 || /^.\s*[.):–-]/.test(t) || O[L.indexOf(k)] === low.slice(1).trim()) ? { key: k } : { bad: t };
+  }
+  const TITLE = /^(?:(?:answer )?keys?|(?:bảng )?đáp án|(?:exercise|unit|part|section|bài|phần)\s*(?:tập\s*)?(?:\d+|[IVX]+)?(?:\s*[.:–-].*)?|[IVX]+\s*[.)]\s*[A-ZÀ-Ỹ &]{4,})\s*:?$/i;
+  function keyTokens(text, count) {
+    const lines = text.replace(/\u00a0/g, ' ').replace(/(?:câu|question)\s*(?=\d)/gi, '').split(/\r?\n/).map(x => x.trim()).filter(x => x && !TITLE.test(x)), out = []; if (!lines.length) return out;
+    const HEAD = new RegExp('^(\\d{1,3})(?:\\s*[.):=–-]\\s*(?!\\d)|\\s+|(?=(?:[A-H]|' + TFS + ')(?![A-Za-zÀ-ỹ])))', 'i'), RANGE = /^(\d{1,3})\s*[-–]\s*(\d{1,3})\s*[.):]?\s*([A-H][A-H\s,;]*)$/i, PAIRS = /^(?:\d{1,3}\s*[.):=–-]?\s*[A-H](?![A-Za-z])[\s,;|]*)+$/i;
+    if (!HEAD.test(lines[0]) && !RANGE.test(lines[0]) && lines.filter(l => HEAD.test(l) || RANGE.test(l)).length * 2 < lines.length) {
+      const one = lines.join(' '); if (lines.length > 1 && lines.length === count) return lines.map(w => ({ w }));
+      if (/^[A-H\s,;.|-]+$/.test(one) || /^[A-Ha-h](?:[\s,;.|-]+[A-Ha-h])*$/.test(one)) return one.match(/[A-H]/gi).map(w => ({ w })); if (new RegExp('^' + TFS + '(?:[\\s,;]+' + TFS + ')*$', 'i').test(one)) return one.match(new RegExp(TFS + '(?![a-zđ])', 'gi')).map(w => ({ w })); return lines.map(w => ({ w }));
+    }
+    let prev = 0; const MID = new RegExp('[\\s,;|]+(\\d{1,3})(?:\\s*[.):=–-]\\s*(?!\\d)|\\s*(?=(?:[A-H]|' + TFS + ')(?![\\wÀ-ỹ\'’])))', 'gi');
+    lines.forEach(l => {
+      const r = RANGE.exec(l), rk = r && r[3].match(/[A-H]/gi); if (r && rk.length === r[2] - r[1] + 1) { rk.forEach((w, i) => out.push({ n: +r[1] + i, w })); prev = +r[2]; return; }
+      if (PAIRS.test(l.replace(/(\d)([A-H])(?=\d)/gi, '$1$2 '))) { for (const m of l.matchAll(/(\d{1,3})\s*[.):=–-]?\s*([A-H])/gi)) { out.push({ n: +m[1], w: m[2] }); prev = +m[1]; } return; }
+      const h = HEAD.exec(l); if (!h) { const z = out[out.length - 1]; if (z && !z.w) z.w = l; return; }
+      let cur = { n: +h[1], w: '' }, from = h[0].length; prev = cur.n; MID.lastIndex = Math.max(0, from - 1);
+      for (let m; (m = MID.exec(l));) { if (+m[1] !== prev + 1 || !l.slice(from, m.index).trim()) { MID.lastIndex = m.index + 1; continue; } cur.w = l.slice(from, m.index).replace(/[\s,;|]+$/, '').trim(); out.push(cur); cur = { n: +m[1], w: '' }; prev = cur.n; from = m.index + m[0].length; MID.lastIndex = Math.max(from - 1, m.index + 1); }
+      cur.w = l.slice(from).trim(); out.push(cur);
+    }); return out;
+  }
+  function readKeys(parts, text) {
+    const T = parts.flatMap(P => P.kind === 'Viết đoạn' ? [] : P.qs.map(q => ({ P, q }))), rows = [], extra = [], got = new Set(); let at = 0;
+    keyTokens(String(text), T.length).forEach(k => {
+      let i = at; if (k.n != null) { i = T.findIndex((z, j) => j >= at && lab(z.q) === k.n); if (i < 0) i = T.findIndex((z, j) => j < at && !got.has(z.q) && lab(z.q) === k.n); }
+      const z = T[i]; if (!z) { extra.push((k.n != null ? k.n + ' ' : '') + k.w); return; } at = i + 1; got.add(z.q); rows.push({ q: z.q, ...(k.w ? oneKey(z.P, z.q, k.w) : { bad: '' }) });
+    });
+    return { rows, extra, none: T.map(z => z.q).filter(q => !rows.some(r => r.q === q && r.bad == null) && !(q.key || String(q.ans).trim())) };
+  }
+  const giveKeys = rows => rows.filter(r => r.bad == null).forEach(r => { if (r.key) r.q.key = r.key; else r.q.ans = r.ans; r.q.clash = ''; r.q.note = ''; });
+
+  /* ---- chép phần P của nháp S vào cuối nháp D: câu nối số tiếp theo, số ghi trong đề giữ nguyên, dẫn chứng và audio đi theo ---- */
+  function attach(D, P, S) {
+    let n = Math.max(0, ...all(D).map(q => q.n)); const Z = JSON.parse(JSON.stringify(P)), mark = {}; Z.qs.forEach(q => { const l = lab(q); mark[q.n] = ++n; q.n = n; setLab(q, l); });
+    Z.paras.forEach(p => { p.h = p.h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (mark[d] || d) + '"'); }); delete Z.au;
+    const f = P.au && (S.audio || [])[P.au[0]]; if (f) { D.audio = D.audio || []; let k = D.audio.findIndex(x => x.src === f.src); if (k < 0) k = D.audio.push({ ...f }) - 1; Z.au = [k, P.au[1]]; }
+    D.parts.push(Z); if (!S.nokey) delete D.nokey; rename(D); return Z;
+  }
+
   /* ---- Hoàn tác: mỗi bước giữ nguyên nháp. Gõ liền một chỗ gom thành một bước. Hình giữ đúng đối tượng đang dùng, tải lên sau vẫn có link ---- */
   function history(max = 60, gap = 800, clock = Date.now) {
     let past = [], next = [], now = '', kind = null, at = 0, k = 0; const ids = new WeakMap(), pics = new Map();
@@ -98,5 +145,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, swap, history };
+  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

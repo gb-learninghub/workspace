@@ -39,10 +39,11 @@
     .kho-items li.is-pair{grid-template-columns:200px minmax(0,1fr)}.kho-pair .kho-link,.kho-part .kho-link{font-weight:inherit;min-height:28px}.kho-pair .kho-mode{white-space:nowrap}.kho-mode.is-add{min-height:26px!important;border-style:dashed;background:none;color:#64748b;font-family:inherit;cursor:pointer}#ad-modes{margin-bottom:12px}#ad-modes button{min-height:36px}
     .kho-group.is-blank .kho-gname{color:#64748b}.kho-assign[disabled]{opacity:.4;cursor:default}
     .kho-ghead .kho-assign{min-height:28px!important;padding:0 12px;gap:5px;font-size:12px}.kho-ghead .kho-assign svg{width:14px;height:14px}
+    html:root:root:root:root body .kho-toggle>.tag{grid-column:2;justify-self:start}
     .kho-newgroup{margin-top:4px}#kho[hidden]{display:none!important}.kho-ghead .tag,.kho-draft .tag{background:#FFF1DE;color:#8A4B08}.kho-draft .kho-name{display:flex;align-items:center;gap:8px}
     .kho-addprog{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;border:1px dashed #cbd2da;background:transparent;border-radius:6px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.kho-addprog:hover{background:#E9EBEF}
     .kho-sub{display:inline-flex;gap:4px;background:#F3F2EF;border-radius:9999px;padding:4px;flex-wrap:wrap}.kho-sub button{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}.kho-sub button span{color:#778392;font-weight:600;margin-left:4px}.kho-sub button[aria-selected=true]{background:#1B1D22;color:#fff}.kho-sub button[aria-selected=true] span{color:#cbd2da}
-    .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}#btn-soan{margin-left:auto}@media(max-width:640px){.kho-phead{flex-wrap:wrap}#btn-soan{width:100%}}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
+    .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}#btn-soan{margin-left:auto}#btn-dang:not([hidden]){margin-left:auto}#btn-dang:not([hidden])~#btn-soan{margin-left:0}@media(max-width:640px){.kho-phead{flex-wrap:wrap}#btn-soan{width:100%}#btn-dang{flex:1}#btn-dang:not([hidden])~#btn-soan{width:auto;flex:1}}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
     .kho-phead .icon-btn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
     .dlg textarea.field{font-size:16px;line-height:1.5;resize:vertical}
     .kho-empty{padding:28px 8px;text-align:center;color:#778392;font-size:14px}
@@ -71,7 +72,7 @@
     <section id="soan" aria-label="Soạn tài liệu" hidden></section>
     <section id="kho" aria-label="Kho học liệu" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="kho-wrap"><div id="kho-tabs" role="tablist" aria-label="Chương trình" aria-orientation="vertical"></div>
-      <div class="kho-main"><div class="kho-phead"><h3 id="kho-prog-name"></h3><button type="button" id="btn-editprog" class="icon-btn" aria-label="Sửa chương trình" title="Sửa chương trình"><i data-lucide="settings-2" class="w-4 h-4"></i></button><a id="btn-soan" href="#soan" class="btn-primary"><i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Soạn tài liệu</span></a></div>
+      <div class="kho-main"><div class="kho-phead"><h3 id="kho-prog-name"></h3><button type="button" id="btn-editprog" class="icon-btn" aria-label="Sửa chương trình" title="Sửa chương trình"><i data-lucide="settings-2" class="w-4 h-4"></i></button><button type="button" id="btn-dang" class="btn-soft" hidden>Đăng nháp</button><a id="btn-soan" href="#soan" class="btn-primary"><i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Soạn tài liệu</span></a></div>
       <div id="kho-list"><p class="kho-empty">Đang tải…</p></div></div></div>
       <p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
@@ -124,6 +125,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=61"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=62"></script>
 </body>
 </html>
