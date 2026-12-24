@@ -103,3 +103,6 @@ test('không có key: vẫn đọc đủ câu, đáp án trống, chỉ nhắc t
   }
   assert.throws(() => X.parse('va', mk([...VA(0), ...VA(0)]), null), /many/);
 });
+test('đoán IELTS theo tên file dù không có chữ IELTS; không lẫn với đề khác', () => {
+  for (const [n, p] of [['Practice Test 14 - Reading.docx', 'IE'], ['Practice Test 09 - Writing.docx', 'IE'], ['IELTS 08 Listening.docx', 'IE'], ['TOEIC Test 03 - Reading.docx', 'TO'], ['TN THPT 2026 - Tuần 11.docx', 'TN']]) assert.equal(X.guess(n, []).program, p, n);
+});

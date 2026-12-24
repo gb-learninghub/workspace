@@ -481,7 +481,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=7', 'exam-import.js?v=4', 'exam-store.js?v=2', 'exam-phone.js?v=1', 'exam-preview.js?v=3', 'exam-editor.js?v=7'];
+  const SOAN = ['exam-editor.css?v=8', 'exam-import.js?v=5', 'exam-ielts.js?v=1', 'exam-store.js?v=2', 'exam-phone.js?v=1', 'exam-preview-ie.js?v=1', 'exam-preview.js?v=4', 'exam-editor.js?v=8'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -489,12 +489,14 @@
     await Promise.all(SOAN.map(addFile));
     dispatchEvent(new Event('resize')); /* lms-fit.js thu nhỏ trang ở cửa sổ hẹp: áp luôn cho CSS vừa nạp */
     /* TN THPT, V-ACT xếp theo Đề NN; Global Success xếp theo Unit, Review rồi tới loại và số (Đề cương 01) */
-    const unit = p => P(p).kind === 'unit', tail = s => { const m = /^(.*?) 0*(\d+)$/.exec(s || ''); return m ? [m[1], +m[2]] : ['', 0]; }, all = () => items.concat(drafts);
+    /* IELTS xếp theo Đề NN rồi kỹ năng; Giao tiếp xếp theo tên chủ đề rồi tới loại và số */
+    const unit = p => P(p).kind === 'unit', topic = p => P(p).kind === 'topic', nest = p => unit(p) || topic(p), skill = (x, t) => x.part === t || String(x.part).startsWith(t + ' · '), tail = s => { const m = /^(.*?) 0*(\d+)$/.exec(s || ''); return m ? [m[1], +m[2]] : ['', 0]; }, all = () => items.concat(drafts);
     return editor = window.GBExamEditor.mount($('soan'), {
       client: c, programs: PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })), defaultProgram: () => prog, nameOf: draftName,
-      groups: p => unit(p) ? defGroups(p) : null,
-      nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (!unit(p) || (x.group_label === g && tail(x.part)[0] === type))).map(x => tail(unit(p) ? x.part : x.group_label)[1])) + 1),
-      taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? x.part === s.part : !x.part || /Mock|Practice/.test(x.part))),
+      groups: p => unit(p) ? defGroups(p) : null, word: GROUP_WORD,
+      topics: p => topic(p) ? [...new Map(all().filter(x => x.program === p).map(x => [x.group_label, x.group_order || 0]))] : null,
+      nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
+      taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),
       go: id => { location.hash = id == null ? '' : 'soan=' + id; }
     });
   }

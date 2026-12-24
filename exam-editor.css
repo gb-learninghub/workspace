@@ -39,8 +39,8 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-st{font-weight:600;margin-bottom:6px!important}.sd-st.lite{font-weight:400}
 .sd-os{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}.sd-os.w{grid-template-columns:1fr}
 .sd-o{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:3px 0}
-#soan .sd-o>button{width:28px;height:28px;min-width:0;min-height:0;border-radius:50%;border:1px solid #CFCBC2;background:#fff;font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer}#soan .sd-o>button:hover{border-color:#1B1D22}
-#soan .sd-o.y>button{background:#0F7A4D;border-color:#0F7A4D;color:#fff}.sd-o.y [contenteditable]{font-weight:600;color:#0B5F3C}
+#soan .sd-o>button:not(.sd-lk){width:28px;height:28px;min-width:0;min-height:0;border-radius:50%;border:1px solid #CFCBC2;background:#fff;font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer}#soan .sd-o>button:not(.sd-lk):hover{border-color:#1B1D22}
+#soan .sd-o.y>button:not(.sd-lk){background:#0F7A4D;border-color:#0F7A4D;color:#fff}.sd-o.y [contenteditable]{font-weight:600;color:#0B5F3C}
 .sd-ex{margin-top:8px;background:#F7F6F3;border-radius:6px;padding:8px 12px;font-size:14px}.sd-ex .r{display:flex;gap:8px;align-items:flex-start}.sd-ex .r+.r{margin-top:4px}.sd-ex .r>b{flex:none;font-weight:600;color:#5B626E;font-size:13px;line-height:1.8}.sd-ex .r>div{flex:1;min-width:0}.sd-ex [contenteditable]:hover{background:#ECEAE4}
 .sd-lk{border:0;background:transparent;padding:0;font:inherit;font-size:13px;font-weight:600;line-height:1.8;text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer;color:inherit}.sd-lk.ev{font-style:italic;line-height:1.5}
 #soan :is(button,select,input):focus-visible,#sd-dlg :is(button,select,input):focus-visible{outline:2px solid #1B1D22;outline-offset:2px}.sd-pick button:focus-visible{outline-color:#E5C16B!important}
@@ -65,3 +65,8 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 @media(max-width:1023px) and (pointer:coarse){.sd-kind .sd-fc select{font-size:16px}}
 @media(max-width:1023px){.sd-cols,.sd-os{grid-template-columns:minmax(0,1fr)}.sd-pane{padding:16px}.sd-pick{top:56px;margin:-16px -16px 12px;padding:10px 16px}}
 @media(max-width:640px){.sd-f .sd-fc:is(.is-prog,.is-grp){grid-column:1/-1}.sd-f .sd-fc:not(.is-prog,.is-grp){order:1}.sd-drop{min-height:140px}.sd-top h2{flex:1 1 auto}.sd-top .sp{display:none}}
+/* IELTS: danh sách nối, ghi chú, bảng */
+.sd-bank,.sd-sheet{background:#F7F6F3;border-radius:6px;padding:10px 12px;margin:0 0 14px;font-size:15px}.sd-bank .sd-o{grid-template-columns:34px minmax(0,1fr) auto}.sd-bt{font-weight:700;margin-bottom:4px}.sd-bl{font-size:13px;font-weight:700;line-height:28px;text-align:center}
+.sd-bank .sd-o>.sd-lk{line-height:28px}
+.sd-bk{display:flex;flex-wrap:wrap;gap:6px;padding:3px 0}#soan .sd-bk>button{min-width:32px;height:32px;min-height:0;padding:0 8px;border-radius:999px;border:1px solid #CFCBC2;background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}#soan .sd-bk>button:hover{border-color:#1B1D22}#soan .sd-bk>button[aria-pressed=true]{background:#0F7A4D;border-color:#0F7A4D;color:#fff}
+.sd-tf{line-height:28px}.sd-more{display:flex;gap:14px;padding:4px 0 0 40px}.sd-os:not(.w) .sd-more{grid-column:1/-1}.sd-said{margin:0;font-size:14px;font-weight:600}.sd-tw{overflow-x:auto;margin:6px 0}.sd-sheet table{border-collapse:collapse;width:100%;background:#fff}.sd-sheet td{border:1px solid #E6E4DF;padding:6px 8px;vertical-align:top;min-width:90px}.is-view :is(.sd-bank,.sd-sheet){font-size:14px}

@@ -1,11 +1,11 @@
 /* Đọc đề và key (Word .docx, chung một file hoặc hai file) thành dữ liệu đề cho Soạn tài liệu trong Học liệu. Đọc ngay trên máy, không gửi file đi đâu.
-   FORMATS: cách đọc của từng chương trình (tn: TN THPT, va: V-ACT, gs: Global Success); chương trình không có ở đây là "Chưa mở".
+   FORMATS: cách đọc của từng chương trình (tn: TN THPT, va: V-ACT, gs: Global Success); chương trình không có ở đây (Extra Exercises, chương trình tự thêm) đọc như gs (fmtOf).
    Đề: { v, parts: [{ label, kind, lead, title, mode: cloze|order|read|list, paras: [{ h, src }], qs: [{ n, no, stem, opts[0|2..4], key, ans, exp, ev, clash, note, img }] }] }
    n: số riêng của câu trong cả đề; no: số in trong file khi khác n (đề cương đánh số lại từ 1). opts rỗng là câu viết, đáp án ở ans. kind rỗng (chỉ gs) là chưa rõ dạng.
    Thử: node --test tools/exam-import.test.mjs ; với file thật: node tools/check-exam-import.mjs <thư mục> */
 (function (root) {
   'use strict';
-  const FORMATS = { TN: 'tn', DGNL: 'va', GS6: 'gs', GS7: 'gs', GS8: 'gs', GS9: 'gs', GS10: 'gs', GS11: 'gs', GS12: 'gs' };
+  const FORMATS = { TN: 'tn', DGNL: 'va', GS6: 'gs', GS7: 'gs', GS8: 'gs', GS9: 'gs', GS10: 'gs', GS11: 'gs', GS12: 'gs', TO: 'to', GT: 'gs' };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const plain = h => String(h || '').replace(/<br>/g, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
@@ -155,7 +155,7 @@
       const x = pend; pend = []; return x;
     };
     ps.forEach((p, i) => {
-      const t = p.t.trim(); if (JUNK.test(t) || END.test(t)) return;
+      const t = p.t.trim(); if (JUNK.test(t) || END.test(t) || /^(?:\d{1,2}\s*[.)]\s*[_.…]{3,}\s*){3,}$/.test(t) || /^(?:[2-9]|\d\d)\s*[.)]\s*[_.…]{3,}\s+\d{1,2}\s*[.)]\s*[_.…]{3,}$/.test(t)) return; /* dòng cuối: ô ghi đáp án */
       if (/^\W*(?:listening script|tapescript|audio ?script|lời thoại)/i.test(t)) return;
       const next = ps[i + 1], q = LINEQ.exec(p.t), bare = !q && !strict && BAREQ.exec(p.t); let m = null, a = 0;
       if (q) m = [+q[1], q[0].length];
@@ -209,6 +209,8 @@
     if (ph.length && body.length < 60 && !/\(\d+\)/.test(body) && P.qs.length) { P.lead += (P.lead ? '<br>' : '') + ph.map(p => htmlOf(p, 0, undefined, true)).join('<br>'); paras = []; }
     else if (ph.length > 1 && ph[0].t.trim().length < 90 && !/\(\d+\)|[.:]\s*$/.test(ph[0].t) && ph[1].t.length > ph[0].t.length) { P.title = esc(ph[0].t.trim()); paras = ph.slice(1); }
     if (P.paras.some(p => p.img)) P.img = true;
+    /* bảng nối từ và nghĩa: cột phải "A. …" không phải nội dung câu, đưa lên lời dẫn thành danh sách */
+    const side = P.qs.map(q => !q.opts.length && q.stem.length === 2 && /^(?:<b>)?\s*([A-Ja-j])\s*[.)]/.exec(q.stem[1])); if (side.length > 2 && side.every((m, i) => m && m[1].toUpperCase() === 'ABCDEFGHIJ'[i])) P.qs.forEach(q => { P.lead += '<br>' + q.stem.pop().replace(/<\/?b>/g, ''); q.stem[0] = q.stem[0].replace(/[\s.…_]{4,}$/, ''); });
     P.paras = paras.map(p => ({ h: htmlOf(p), src: /^\s*\(?(Adapted|Source|Nguồn)\b/i.test(p.t) }));
     /* chỗ trống (n) trong bài mà không có câu hỏi riêng thì thành câu điền */
     const have = new Set(P.qs.map(q => q.no)), seen = []; if (P.paras.some(p => FILL.test(plain(p.h)))) P.paras.forEach(p => { for (const m of plain(p.h).matchAll(BLANK)) if (!have.has(+m[1]) && !seen.includes(+m[1])) seen.push(+m[1]); });
@@ -281,6 +283,7 @@
       let m = new RegExp('^((?:' + ROM + ')\\s*[.:)]|' + NAME + '\\s*\\d+\\s*[.:)]?)\\s+(?=\\d)', 'i').exec(t), body = t; if (m && m[1].length > 1) { h = headId(m[1]); body = t.slice(m[0].length); cur = null; }
       const many = [...body.matchAll(MANY)]; if (many.length > 1 && !body.replace(MANY, '').replace(/[\s,;.|]/g, '')) { many.forEach(z => say(+z[1], z[2], 't')); cur = null; continue; }
       if (/^(?:Câu|Questions?)\s*\d+\s*[-–—]\s*\d+/i.test(body)) { cur = null; continue; }
+      const row = body.split(/\t+|\s{4,}/).map(x => /^(\d{1,3})\s*[.:)]\s*(\S[\s\S]*)$/.exec(x.trim())); if (row.length > 2 && row.every(Boolean)) { row.forEach(z => say(+z[1], z[2], 't')); cur = null; continue; } /* "1. department <tab> 2. branch <tab> 3. promotion" */
       if ((m = /^(?:Câu|Question)\s*(\d{1,3})\s*(?:\([^)]*\))?\s*[.:)–-]?\s*([\s\S]*)$/i.exec(body)) && !/^(?:s\b|\d*\s*[-–])/.test(m[2])) { const a = /^(?:Đáp án|Answer|Chọn|ĐA)?\s*(?:đúng)?\s*:?\s*/i.exec(m[2])[0], r = m[2].slice(a.length), one = new RegExp('^' + ONE + '(?=$|[\\s.,:;|)–—-])').test(r); if (a || one || !/kiến thức|dạng/i.test(r)) say(+m[1], r, 's'); else { say(+m[1], '', 's'); } continue; }
       if ((m = /^(\d{1,3})\s*[.:)]\s*(\S[\s\S]*)$/.exec(body)) || (m = /^(\d{1,3})\s*[-–]?\s*([A-D])$/.exec(body))) { say(+m[1], m[2], 's'); continue; }
       const id = (HEAD.test(t) && t.length < 160 || SECT.test(t)) && headId(t); if (id || SECT.test(t)) { if (id) h = id; cur = null; continue; }
@@ -313,6 +316,7 @@
       if (r && r !== o[g.k]) { const other = o.indexOf(r); if (other >= 0) { if (!q.clash && 'ABCD'[other] !== q.key) q.clash = 'ABCD'[other]; q.off = 1; } else if (/^\s*[|.]/.test(e.v.slice(1)) && !e.e.length && g.rest.length > 60 || !/^\s*[|.]/.test(e.v.slice(1))) more = g.rest; else { q.off = 1; if (!q.note && r.length < 80 && !near(r, o[g.k]) && !o[g.k].includes(r) && !r.includes(o[g.k])) q.note = 'Key ghi ' + L + ' là "' + plain(g.rest).slice(0, 60) + '", trong đề ' + L + ' là chữ khác'; else q.off = 0; } }
       if (e.x && !q.clash && e.x !== q.key) q.clash = e.x;
     } else if (!q.ans) {
+      const w = /^([A-J])\s*\([^()]{1,70}\)\s*(\S[\s\S]*)$/.exec(e.v); if (w) { e.v = w[1]; more = w[2]; } /* câu nối: "C (leftovers)  giải thích" */
       const m = /^(.{1,60}?)\s+[–—]\s+(.*[à-ỹđ].*)$/i.exec(e.v); if (m && FILL.test(plain(q.stem)) && m[1].split(' ').length < 6) { e.v = m[1]; more = m[2]; } /* "peaceful – sau more cần tính từ" */
       q.ans = e.v.replace(/\s+/g, ' ').replace(/\s*\([A-Z][A-Z\s'’-]*\)$/, '').replace(/^→\s*/, '').replace(/\*$/, ''); }
     if (!q.exp) q.exp = [more.replace(/\s+/g, ' ').trim(), ...e.e].filter(Boolean).join('\n');
@@ -336,12 +340,68 @@
     }
   }
 
+  /* TOEIC đánh số chuẩn 1–200 (Lesson, đề ETS): xếp theo Part 1 đến 7. Đề thi, bài tập TOEIC kiểu khác thì đọc như Global Success. */
+  const TOPART = [[1, 6, 'Photographs'], [7, 31, 'Question–Response'], [32, 70, 'Conversations'], [71, 100, 'Talks'], [101, 130, 'Incomplete Sentences'], [131, 146, 'Text Completion'], [147, 200, 'Reading Comprehension']];
+  function toExam(ps) {
+    const Q = new Map(), text = []; let cur = null, box = null, said = null; const RE = /^\s*(\d{1,3})\s*[.)]\s*/;
+    ps.forEach(p => {
+      const t = p.t.trim(), m = RE.exec(p.t), n = m && +m[1]; if (p.img && cur) cur.img = true; if (!t) return;
+      if (m && n >= 1 && n <= 200 && !Q.has(n)) {
+        const rest = p.t.slice(m[0].length); box = null;
+        if (/^(?:Mark your answer[^A-D]*)?\s*A\s+B\s+C(?:\s+D)?\s*$/i.test(rest)) { cur = { n, stem: [], opts: /D\s*$/.test(rest) ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C'], done: true }; Q.set(n, cur); return; }
+        const all = [...p.t].every((c, i) => /\s/.test(c) || p.s[i].includes('b')); cur = { n, stem: [htmlOf(p, m[0].length, undefined, all)], opts: [] }; if (said) cur.lead = said; said = null; Q.set(n, cur); return;
+      }
+      const g = /^\W*Questions?\s+(\d{1,3})\s*[-–—]\s*(\d{1,3})\b/i.exec(t);
+      if (g) { cur = null; box = +g[1] >= 131 ? { a: +g[1], b: +g[2], lead: htmlOf(p, 0, undefined, true), paras: [] } : null; if (box) text.push(box); return; }
+      if (cur && !cur.done && /^\s*[A-D]\s*[.)]/.test(p.t)) { const re = /(?:^|\t|\s{2,})\s*([A-D])\s*[.)]\s*/g, at = []; let x; while ((x = re.exec(p.t))) if (x[1] === 'ABCD'[cur.opts.length + at.length]) at.push([x.index, x.index + x[0].length]); if (at.length) { const flat = [...p.t].every((c, i) => /\s/.test(c) || p.s[i].includes('b')); at.forEach((a, i) => cur.opts.push(htmlOf(p, a[1], at[i + 1] ? at[i + 1][0] : undefined, flat))); return; } }
+      if (box) { box.paras.push({ h: htmlOf(p) }); return; }
+      if (cur && !cur.done && !cur.opts.length && !p.tb && !SECT.test(t)) { cur.stem.push(htmlOf(p)); return; } cur = null;
+    });
+    const qs = [...Q.values()].filter(q => q.opts.length > 1).sort((a, b) => a.n - b.n), parts = [];
+    qs.forEach(q => {
+      const k = TOPART.findIndex(r => q.n <= r[1]), b = k > 4 && text.find(x => q.n >= x.a && q.n <= x.b), id = b || k; let P = parts[parts.length - 1];
+      if (!P || P.id !== id) { P = { id, heads: [], lead: 'Part ' + (k + 1) + ': ' + TOPART[k][2] + (b ? '<br>' + b.lead : ''), title: '', kind: k < 4 ? 'Nghe' : k === 4 ? 'Ngữ pháp' : k === 5 ? 'Đọc điền từ' : 'Đọc hiểu', mode: b && b.paras.length ? (k === 5 ? 'cloze' : 'read') : 'list', paras: b ? b.paras : [], qs: [] }; parts.push(P); }
+      P.qs.push({ n: q.n, no: q.n, stem: q.stem.filter(Boolean).join('<br>'), opts: q.opts, ...(q.img ? { img: true } : {}) });
+    });
+    return relabel(parts);
+  }
+  /* key TOEIC: "32  C" trong bảng, "101. câu" rồi "Đáp án: B. opening", hoặc "32. Đáp án: C To ask"; lời thoại trong bảng thì bỏ */
+  function toKey(ps) {
+    const K = {}; let cur = null; const put = (n, v) => { const k = K[n] = K[n] || { k: '', e: [] }; if (v && !k.k) k.k = v; return k; };
+    ps.forEach(p => {
+      const t = p.t.trim(); let m; if (!t) return; if (p.tb) { [...t.matchAll(/(?:^|\s)(\d{1,3})\s*[.:)]?\s+([A-D])(?=\s|$)/g)].forEach(x => { if (+x[1] <= 200 && t.length < 60) put(+x[1], x[2]); }); return; }
+      if (/^\W*(?:Questions?|Part|Làm|Giải ·|[A-D]\. (?:Trên lớp|Về nhà))/i.test(t) && t.length < 90) { cur = null; return; }
+      if ((m = /^(\d{1,3})\s*[.)]?\s*(?:(?:Đáp án|Answer)\s*:?\s*)?\(?([A-D])\)?(?=$|[\s.,:(–-])(?!\s*[a-z]+ )/i.exec(t)) && +m[1] <= 200 && /[A-D]/.test(m[2]) && (/đáp án|answer/i.test(t) || t.length < 8 || /^\d+\s*[.)]?\s*[A-D]\s*[.(–-]/.test(t))) { cur = put(+m[1], m[2]); return; }
+      if ((m = /^(\d{1,3})\s*[.)]\s+\S/.exec(t)) && +m[1] <= 200) { cur = put(+m[1], ''); return; }
+      if ((m = /^\W*(?:Đáp án|Answer)\s*:?\s*([A-D])\b/i.exec(t))) { if (cur) { if (!cur.k) cur.k = m[1]; } else ps.first = m[1]; return; }
+      if (cur && cur.e.length < 14 && !(cur.k && /^[A-D]\.\s/.test(t) && !cur.say)) cur.e.push(t.replace(/^(?:Giải thích|Explanation)\s*:\s*/i, '')); else if (cur && cur.k) cur.e.push(t);
+    });
+    return K;
+  }
+  const toSize = K => Object.values(K).filter(k => k.k).length, toStd = (ps, P) => { const q = P.flatMap(x => x.qs); return q.length >= 5 && (q[0].n > 30 || q[q.length - 1].n > 100 || ps.some(p => /^\W*Part [1-7]\s*[·:–-]\s*(?:Photographs|Question|Conversations|Talks|Incomplete|Text Completion)/i.test(p.t))); };
+  const only = (ps, P) => toStd(ps, P) && gsExam(ps).reduce((n, x) => n + x.qs.length, 0) <= P.reduce((n, x) => n + x.qs.length, 0) * 1.2; /* file trộn bài tập từ vựng, ngữ pháp thì đừng bỏ sót phần đó */
+  const TOEIC = {
+    split(ps, name) {
+      if (KEYFILE.test(String(name || '').normalize('NFC').replace(/\.docx$/i, ''))) return { de: null, key: toSize(toKey(ps)) >= 5 ? ps : split('gs', ps, name).key };
+      const P = toExam(ps); if (!only(ps, P)) return split('gs', ps, name);
+      const n = P.reduce((k, x) => k + x.qs.length, 0); for (let i = 0; i < ps.length; i++) { const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t)) continue; const A = toExam(ps.slice(0, i)).reduce((k, x) => k + x.qs.length, 0); if (A >= n * 0.9 && toSize(toKey(ps.slice(i))) >= 5) return { de: ps.slice(0, i), key: ps.slice(i) }; }
+      return { de: ps, key: null };
+    },
+    parse(de, key) {
+      const P = toExam(de); if (!only(de, P)) return parse('gs', de, key);
+      const out = { v: 1, format: 'gs', parts: P, files: { de: '', key: '' }, notes: [] }, K = key ? toKey(key) : {}; if (key && !toSize(K)) throw new Error('key_empty'); if (!key) out.nokey = true;
+      out.parts = P.map(x => ({ label: x.label, kind: x.kind, lead: x.lead, title: '', mode: x.mode, paras: x.paras, qs: x.qs.map(q => { const k = K[q.n] || { k: '', e: [] }, bad = k.k && 'ABCD'.indexOf(k.k) >= q.opts.length; return { n: q.n, stem: q.stem, opts: q.opts, key: bad ? '' : k.k, ans: '', exp: k.e.join('\n'), ev: '', clash: '', note: bad ? 'Key ghi ' + k.k + ', đề không có lựa chọn này' : '', ...(q.img ? { img: true } : {}) }; }) }));
+      return out;
+    }
+  };
+  const MORE = { to: TOEIC }; /* bộ đọc nằm ở file khác (exam-ielts.js): { split, parse, issues } */
   const READERS = { tn: { exam: tnExam, from: 1, total: 40 }, va: { exam: vaExam, from: 31, total: 30 }, gs: { exam: ps => { const P = gsExam(ps); P.up = number(P); return relabel(P); } } };
   /* Một file có gì: { de, key }, mỗi phần là danh sách đoạn hoặc null. File chung: đề trước, đáp án sau câu cuối cùng. name: tên file, giúp nhận ra key. */
   const KEYHEAD = /^\W*(?:(?:phần|part)?\s*[IVX\d]*\W*)?(bảng đáp án|đáp án|hướng dẫn giải|lời giải|giải thích|answers?\b|answer key|key\b)/i;
   const KEYTOP = /(?:bảng đáp án|đáp án|answer keys?|^\W*keys?\b|hướng dẫn (?:giải|chấm)|lời giải)/i, KEYFILE = /(?:^|[\s_-])(?:key|answers?|đáp[ _]án|dap[ _]an)(?:[\s_.-]|$)/i;
   const asks = parts => parts.reduce((n, P) => n + P.qs.filter(q => q.opts.filter(o => plain(o)).length > 1).length, 0);
   function split(format, ps, name) {
+    if (MORE[format]) return MORE[format].split(ps, name);
     if (format !== 'tn') {
       const N = String(name || '').normalize('NFC').replace(/\.docx$/i, ''), good = x => keyList(x).filter(e => e.v).length >= 5, read = x => { try { return READERS[format].exam(x); } catch (e) { return []; } };
       if (KEYFILE.test(N)) return { de: null, key: good(ps) ? ps : null };
@@ -361,7 +421,8 @@
     const de = ps.slice(0, cut), asked = READERS[format].exam(de).some(P => P.qs.some(q => q.opts.filter(o => plain(o)).length > 1)), key = asked ? ps.slice(cut) : ps;
     return { de: asked ? de : null, key: readKey(key).n >= 5 ? key : null };
   }
-  function parse(format, de, key) {
+  function parse(format, de, key, skill) {
+    if (MORE[format]) return MORE[format].parse(de, key, skill);
     const parts = READERS[format].exam(de), qs = parts.flatMap(P => P.qs), out = { v: 1, format, parts, files: { de: '', key: '' }, notes: [] };
     if (!qs.length) throw new Error('de_empty');
     if (!key) { if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many'); out.nokey = true; } /* chưa có key: Bảo tick đáp án lúc soạn */
@@ -387,13 +448,14 @@
     const N = String(name || '').normalize('NFC').replace(/\.docx$/i, '').replace(/_/g, ' '), H = (ps || []).slice(0, 25).map(p => p.t).join('\n').slice(0, 1500).normalize('NFC'), g = {}; let m;
     const prog = s => /\bIELTS\b/i.test(s) ? 'IE' : /\bTOEIC\b/i.test(s) ? 'TO' : /V-?\s?ACT\b|ĐGNL|đánh giá năng lực/i.test(s) ? 'DGNL' : /TN\s*THPT|THPT\s*(?:QG|quốc gia)|tốt nghiệp/i.test(s) ? 'TN'
       : (m = /(?:\bGS|\bAC|Global Success|Tiếng Anh|English|\bAnh|lớp|grade|\bG)\s*0?(1[0-2]|[6-9])(?!\d)/i.exec(s)) ? 'GS' + m[1] : '';
-    g.program = prog(N) || prog(H); const kind = s => /đề cương|de cuong|revision|review/i.test(s) ? 'Đề cương' : /đề thi|đề kiểm tra|kiểm tra|đề (?:số )?\d|\btest\b|form hcm|cuối (?:học )?k[ìỳ]|giữa (?:học )?k[ìỳ]|\bCK\s?\d|đề ôn/i.test(s) ? 'Đề thi' : /bài tập|exercise|bai tap|chuyên đề/i.test(s) ? 'Bài tập' : '';
+    g.program = prog(N) || (/\btest\s*\d+\W+(?:reading|listening|writing|speaking)\b/i.test(N) && !/TOEIC/i.test(H) ? 'IE' : '') || prog(H); const kind = s => /đề cương|de cuong|revision|review/i.test(s) ? 'Đề cương' : /đề thi|đề kiểm tra|kiểm tra|đề (?:số )?\d|\btest\b|form hcm|cuối (?:học )?k[ìỳ]|giữa (?:học )?k[ìỳ]|\bCK\s?\d|đề ôn/i.test(s) ? 'Đề thi' : /bài tập|exercise|bai tap|chuyên đề/i.test(s) ? 'Bài tập' : '';
     g.type = /^(TN|DGNL)$/.test(g.program) ? (/đề cương/i.test(N) ? 'Đề cương' : 'Đề thi') : kind(N) || kind(H) || (g.program ? 'Bài tập' : '');
     const place = s => { const term = /(?:cuối|giữa)?\s*(?:học )?(?:k[ìỳ]|HK|CK|GK|term)\s*(?:0?(\d)|(II|I)\b)/i.exec(s), two = term && (term[1] === '2' || (term[2] || '').toUpperCase() === 'II'); if (/cuối (?:học )?k[ìỳ]|\bHK\s*\d|\bCK\s?\d|học k[ìỳ]|first-term/i.test(s)) return 'Review Cuối kì ' + (two ? 2 : 1); if (/giữa (?:học )?k[ìỳ]|\bGK\s?\d/i.test(s)) return 'Review Giữa kì ' + (two ? 2 : 1); const u = [...new Set([...s.matchAll(/\bUnit\s*0?(\d+)/gi)].map(x => +x[1]))]; return u.length === 1 && !/Unit\s*\d+\s*[-–]\s*(?:Unit\s*)?\d/i.test(s) ? 'Unit ' + String(u[0]).padStart(2, '0') : ''; };
-    g.group = place(N) || place(H); m = /(?:VACT|V-ACT|THPT|đề(?: số)?|tuần|bộ|test)\s*0?(\d{1,3})(?!\d)/i.exec(N) || / - 0?(\d{1,2})(?:$|\s-)/.exec(N) || /\s0?(\d{1,2})$/.exec(N.replace(/k[ìỳ]\s*0?\d$/i, '')); g.no = m ? +m[1] : 0;
+    g.group = place(N) || place(H); m = g.program === 'IE' && /IELTS\s*0?(\d{1,2})(?!\d)/i.exec(N) || /(?:VACT|V-ACT|THPT|đề(?: số)?|tuần|bộ|test)\s*0?(\d{1,3})(?!\d)/i.exec(N) || / - 0?(\d{1,2})(?:$|\s-)/.exec(N) || /\s0?(\d{1,2})$/.exec(N.replace(/k[ìỳ]\s*0?\d$/i, '')); g.no = m ? +m[1] : 0;
     return g;
   }
   function issues(doc) {
+    if (MORE[doc.format]) return MORE[doc.format].issues(doc);
     const L = [], all = doc.parts.flatMap(P => P.qs.map(q => q.n)), R = READERS[doc.format] || {}, total = R.total, from = R.from || 1;
     if (total ? all.length !== total || all.some((n, i) => n !== i + from) : false) L.push({ part: 0, field: 'count', block: true, text: 'Đề có ' + all.length + ' câu, phải đủ ' + total + ' câu liền số' });
     (doc.notes || []).forEach(t => L.push({ part: 0, field: 'count', block: false, text: t }));
@@ -417,5 +479,5 @@
     });
     return L;
   }
-  root.GBExamImport = { FORMATS, KINDS, readDocx, split, parse, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { htmlOf, plain, esc }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, parse, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);
