@@ -187,7 +187,7 @@
       const N = String(name || '').normalize('NFC').replace(/\.docx$/i, '');
       if (KEYFILE.test(N)) return { de: null, key: size(keyOf(ps)) >= 5 ? ps : null };
       const E = exam(ps); if (E.skill === 'Writing' || E.skill === 'Speaking') return { de: E.parts.length ? ps : null, key: null };
-      for (let i = 0; i < ps.length; i++) { const t = ps[i].t.trim(); if (ps[i].tb || t.length > 90 || !/answer key|answer sheet|đáp án|^\W*keys?\b|answers\b/i.test(t) || LEAD.test(t)) continue; const a = exam(ps.slice(0, i), E.skill); if (count(a) >= 5 && size(keyOf(ps.slice(i))) >= 5) return { de: ps.slice(0, i), key: ps.slice(i) }; }
+      for (let i = 0; i < ps.length; i++) { const t = ps[i].t.trim(); if (ps[i].tb || t.length > 90 || !/answer key|answer sheet|đáp án|^\W*keys?\b|answers\b/i.test(t) || LEAD.test(t) && !/^\W*answers?(?:\s+(?:keys?|sheet))?\W*$/i.test(t)) continue; const a = exam(ps.slice(0, i), E.skill); if (count(a) >= 5 && size(keyOf(ps.slice(i))) >= 5) return { de: ps.slice(0, i), key: ps.slice(i) }; }
       const n = count(E), asked = E.parts.some(P => P.sheet || P.bank || P.qs.some(q => q.stem || q.opts.length)); return { de: n >= 3 && asked ? ps : null, key: n < 3 && size(keyOf(ps)) >= 5 ? ps : null };
     },
     parse(de, key, want) {
