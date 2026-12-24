@@ -43,5 +43,9 @@
   const TABS = { ielts: ['Reading', 'Listening', 'Writing', 'Speaking'], ac12: ['Global Success', 'TN THPT', 'V-ACT'] };
   const CR = [['tr', 'Trả lời đúng đề'], ['cc', 'Mạch lạc, liên kết'], ['lr', 'Từ vựng'], ['gra', 'Ngữ pháp']];
   const tabOf = (k, t) => k.sk === 'GS' ? 'Global Success' : k.sk || t.replace(/\s*\d.*$/, '');
-  window.GBKinds = { of, TABS, CR, tabOf };
+  /* Mọi dạng của từng phần, để khung ở trang lớp liệt kê sẵn cả dạng chưa có bài */
+  const names = l => l.map(x => x[1]);
+  const LIST = { Reading: ['Điền từ', 'True/False, Yes/No', 'Tiêu đề đoạn', 'Nối thông tin', 'Trắc nghiệm', 'Chọn nhiều đáp án'], Listening: ['Điền từ', 'Trắc nghiệm', 'Nối thông tin'], Writing: names(CR), Speaking: ['Band chung'],
+    'Global Success': ['Nghe', 'Trắc nghiệm', 'Cloze', 'Đọc hiểu', 'Sắp xếp', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
+  window.GBKinds = { of, TABS, CR, LIST, tabOf };
 })();
