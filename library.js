@@ -482,7 +482,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=11', 'exam-import.js?v=5', 'exam-ielts.js?v=1', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=3', 'exam-preview.js?v=6', 'lms-kinds.js?v=9', 'exam-publish.js?v=2', 'exam-editor.js?v=10'];
+  const SOAN = ['exam-editor.css?v=12', 'exam-import.js?v=6', 'exam-ielts.js?v=2', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=4', 'exam-preview.js?v=7', 'lms-kinds.js?v=9', 'exam-publish.js?v=3', 'exam-editor.js?v=11'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

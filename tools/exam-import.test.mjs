@@ -106,3 +106,10 @@ test('không có key: vẫn đọc đủ câu, đáp án trống, chỉ nhắc t
 test('đoán IELTS theo tên file dù không có chữ IELTS; không lẫn với đề khác', () => {
   for (const [n, p] of [['Practice Test 14 - Reading.docx', 'IE'], ['Practice Test 09 - Writing.docx', 'IE'], ['IELTS 08 Listening.docx', 'IE'], ['TOEIC Test 03 - Reading.docx', 'TO'], ['TN THPT 2026 - Tuần 11.docx', 'TN']]) assert.equal(X.guess(n, []).program, p, n);
 });
+
+test('hình trong Word: vào đúng câu, đúng phần; hình không lấy được thì nhắc', () => {
+  const img = (...a) => ({ t: '', s: [], c: false, img: a }), pic = { b: new Uint8Array([1]), type: 'image/png', w: 100 };
+  const d = X.parse('gs', [...mk(['I. Look at the signs and choose the best answer A, B, C or D.']), img(pic), ...mk(['1. What is it?', 'A. a1\tB. b1\tC. c1\tD. d1']), img(pic), ...mk(['2. What is this?', 'A. a2\tB. b2\tC. c2\tD. d2', '3. And this?']), img({}), ...mk(['A. a3\tB. b3\tC. c3\tD. d3'])], null), g = n => Q(d, n);
+  assert.equal(g(1).pic.length, 1); assert.equal(g(2).pic.length, 1); assert.equal(d.parts[0].pic, undefined); assert.equal(g(3).pic, undefined); assert.equal(g(3).img, true); assert.equal(g(1).pic[0].f.b.length, 1);
+  assert.ok(X.issues(d).some(x => x.n === 3 && x.field === 'img')); assert.ok(!X.issues(d).some(x => x.n === 1 && x.field === 'img'));
+});

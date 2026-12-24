@@ -7,7 +7,7 @@ window.GBExamPreviewIe = (() => {
   const bare = h => plain(h).trim(), nomark = h => h.replace(/<\/?mark[^>]*>/g, ''), can = S => S.skill !== 'Speaking', base = S => KHUNG + S.skill.toLowerCase() + '-';
 
   function build(S) {
-    const refs = [], key = {}, eloc = {}, at = [], of = [], keys = {}, group = {}, tf = {}, B = { refs: { list: refs, q: {} }, key, eloc, at, of, keys, group, tf, ie: true };
+    const refs = [], key = {}, eloc = {}, at = [], of = [], keys = {}, group = {}, tf = {}, B = { refs: { list: refs, q: {} }, key, eloc, at, of, keys, group, tf, ie: true }; B.pics = window.GBExamPic.map(S, null);
     /* m: chữ có dấu. get/set: đọc, ghi vào nháp */
     const m = (h, set, ph, P, q) => { refs.push({ h, ph: ph || '…', set, P, q }); return '\uE000' + (refs.length - 1) + '\uE001' + plain(h).replace(/\s+/g, ' '); };
     /* đoạn chữ xen chỗ trống: mỗi mẩu chữ một ô sửa; f(số câu) là cách trang mẫu ghi chỗ trống */
@@ -76,7 +76,7 @@ window.GBExamPreviewIe = (() => {
 
     if (S.skill === 'Writing') { /* trang mẫu tự ghi "Write at least ... words" */
       const TIME = /^you should spend/i, LEAST = /^(?:you should )?write at least \d+ words\W*$/i, one = p => p ? m(p.h, h => { p.h = h; }, 'Đoạn trống', S.parts.find(P => P.paras.includes(p))) : '';
-      B.tasks = S.parts.map((P, i) => { at.push(i); of[i] = i; const n = +(/\d+/.exec(P.label) || [i + 1])[0]; return { id: n, name: P.label, mins: n === 1 ? 20 : 40, min: +(/at least (\d+) words/i.exec(P.paras.map(p => bare(p.h)).join(' ')) || [0, n === 1 ? 150 : 250])[1], time: one(P.paras.find(p => TIME.test(bare(p.h)))), lines: P.paras.filter(p => !TIME.test(bare(p.h)) && !LEAST.test(bare(p.h))).map(p => ({ t: one(p), ...(/^<b>[\s\S]*<\/b>$/.test(p.h) ? { q: 1 } : {}) })) }; });
+      B.tasks = S.parts.map((P, i) => { at.push(i); of[i] = i; const n = +(/\d+/.exec(P.label) || [i + 1])[0]; return { id: n, name: P.label, ...window.GBExamPic.fig(P), mins: n === 1 ? 20 : 40, min: +(/at least (\d+) words/i.exec(P.paras.map(p => bare(p.h)).join(' ')) || [0, n === 1 ? 150 : 250])[1], time: one(P.paras.find(p => TIME.test(bare(p.h)))), lines: P.paras.filter(p => !TIME.test(bare(p.h)) && !LEAST.test(bare(p.h))).map(p => ({ t: one(p), ...(/^<b>[\s\S]*<\/b>$/.test(p.h) ? { q: 1 } : {}) })) }; });
       return B;
     }
     const ts = [...new Set(S.parts.filter(P => P.qs.length).map(P => P.t || 0))].sort((a, b) => a - b);
