@@ -1431,19 +1431,3 @@ html body.student-dashboard-view .student-shell .student-materials.has-lib.has-l
 @media(min-width:1024px){html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib:has(>.g-kind:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important}
 html body.student-dashboard-view .student-shell .student-materials.has-lib>.g-kind.g-kind{grid-column:auto;height:460px!important;overflow-y:auto!important;overscroll-behavior:contain}
 .has-lib>.g-kind .kd-g.kd-g{flex:0 0 auto!important;grid-template-columns:minmax(0,1fr);align-content:start;overflow:visible!important}.has-lib>.g-kind .kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}}
-/* Tổng quan trên màn hình ngang (24/12/2026): Lịch tuần, Học phí thu gọn 150px; Học liệu và Dạng bài cần luyện cao thêm, ít nhất 560px, màn hình cao thì kéo tới gần đáy, tối đa 760px */
-@media(min-width:1024px){
-html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content{grid-template-rows:auto 150px auto!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight{height:150px!important;min-height:0!important;max-height:none!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight :is(.g-week-sched,.g-tuition){height:150px!important;min-height:150px!important;max-height:150px!important;padding:12px 16px!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight :is(.week-calendar-head,.tuition-head){height:32px!important;min-height:32px!important;margin:0 0 6px!important;flex:none!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-week-sched .week-calendar .week-calendar-day.week-calendar-day.week-calendar-day{height:46px!important;min-height:46px!important;gap:2px!important;padding:0 0 2px!important;border-radius:14px!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-week-sched .month-detail{display:flex;align-items:center;gap:12px;flex:1 1 0!important;min-height:0!important;max-height:none!important;margin-top:6px!important;padding:0 10px!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-week-sched .month-detail>.text-xs{flex:none;margin:0!important;white-space:nowrap}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-week-sched .month-session{flex:1 1 auto;min-height:0;padding:0;border:0}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-week-sched .month-session-meta .tag{padding:3px 9px;font-size:12px}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-tuition #tuition-status-text{margin-top:0!important;padding:6px 12px!important;overflow:hidden!important}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-tuition .tuition-amts:not(.compact){display:grid;grid-template-rows:auto auto;grid-template-columns:none!important;padding-right:0;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:10px}
-html body.student-dashboard-view .student-shell .student-overview-highlight .g-tuition .tuition-amts:not(.compact)>*{text-align:left;white-space:nowrap}
-html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib>.student-lib-path,html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib>.g-kind.g-kind{height:clamp(560px,calc(100dvh - 401px),760px)!important}
-}
