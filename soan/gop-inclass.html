@@ -15,22 +15,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-appl
 @media(max-width:640px){#bar b{display:none}}
 </style></head>
 <body>
-<div id="bar" role="tablist" aria-label="Kỹ năng"><b></b></div>
+<div id="bar" role="tablist" aria-label="Phần"><b></b></div>
 <div id="wrap"></div>
 <script>
-/* In-class chung của một đề IELTS soạn trong Học liệu: ?n=14&reading=<mã>&listening=<mã>&writing=<mã>&s=0000, teacher.js tự ghép link.
-   Mỗi kỹ năng là một iframe mở soan/de-inclass.html, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng kỹ năng vẫn riêng). */
+/* In-class chung của một đề soạn trong Học liệu, teacher.js tự ghép link: IELTS ?n=14&reading=<mã>&listening=<mã>&writing=<mã>&s=0000, AC12 ?n=16&tn=<mã>&dgnl=<mã>&s=0000.
+   Mỗi tab là một iframe mở soan/de-inclass.html, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng tab vẫn riêng). */
 (function () {
   var Q = new URLSearchParams(location.search), bar = document.getElementById('bar'), wrap = document.getElementById('wrap'), frames = {}, tabs = {}, s = Q.get('s');
-  var L = ['reading', 'listening', 'writing'].filter(function (k) { return /^\d+$/.test(Q.get(k) || ''); }), name = 'IELTS Test ' + (/^\d+$/.test(Q.get('n') || '') ? Q.get('n') : '') + ' · In-class';
+  var NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', tn: 'TN THPT', dgnl: 'V-ACT' }, L = Object.keys(NAME).filter(function (k) { return /^\d+$/.test(Q.get(k) || ''); }), name = (Q.get('tn') || Q.get('dgnl') ? 'AC12 ' : 'IELTS Test ') + (/^\d+$/.test(Q.get('n') || '') ? Q.get('n') : '') + ' · In-class';
   bar.querySelector('b').textContent = document.title = name;
   function show(k) {
     if (L.indexOf(k) < 0) k = L[0]; if (!k) return;
-    if (!frames[k]) { var f = document.createElement('iframe'); f.title = k; f.src = 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
+    if (!frames[k]) { var f = document.createElement('iframe'); f.title = NAME[k]; f.src = 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
     L.forEach(function (x) { if (frames[x]) frames[x].classList.toggle('on', x === k); tabs[x].setAttribute('aria-selected', x === k); });
     if (location.hash.slice(1) !== k) history.replaceState(null, '', location.search + '#' + k);
   }
-  L.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = k[0].toUpperCase() + k.slice(1); b.onclick = function () { show(k); }; bar.appendChild(b); tabs[k] = b; });
+  L.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = NAME[k]; b.onclick = function () { show(k); }; bar.appendChild(b); tabs[k] = b; });
   if (!L.length) wrap.textContent = 'Link này thiếu mã đề. Mở lại từ mục In-class ở trang giáo viên.';
   show(location.hash.slice(1));
 })();
