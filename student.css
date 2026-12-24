@@ -1516,3 +1516,36 @@ html body.student-dashboard-view .student-shell .student-overview-content .g-pro
 html body.student-dashboard-view .student-shell .student-overview-content .g-prog.g-prog>.prog-body.two .sk .sl span{overflow-wrap:normal!important}
 html body.student-dashboard-view .student-shell .student-overview-content .g-prog.g-prog>.prog-body.two .sk .sv{margin-top:1px!important}
 }
+
+/* Dạng bài cần luyện (Tổng quan, lớp IELTS và AC12): mỗi dạng một thanh, code ở drawKinds trong student.js */
+html body.student-dashboard-view .student-shell .student-materials>.g-kind.g-kind{grid-column:1/-1;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:18px!important}
+.student-materials>.g-kind.g-kind[hidden]{display:none!important}
+.kd-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.g-kind.g-kind .kd-h h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;white-space:nowrap}
+.kd-l{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5B626E;white-space:nowrap}
+.kd-l i{width:2px;height:14px;margin-left:8px;background:#8A8F98}
+.g-kind .kd-tabs{display:inline-flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:100%;margin-bottom:6px}
+.kd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.kd{border-top:1px solid #E6E4DF}
+.kd-g>div>.kd:first-child{border-top:0}
+.kd-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;box-sizing:border-box;width:100%;padding:12px 0;border:0;background:none;color:#16181D;text-align:left}
+button.kd-b{cursor:pointer}
+button.kd-b.kd-b:focus-visible{outline-offset:-2px!important;border-radius:6px}
+.kd-b>b{font-size:15px;font-weight:700}
+.kd-b>b+b,.kd-b>small+small{text-align:right}
+.kd.low .kd-b>b+b{color:#B54708}
+button.kd-b:hover>b:first-child{text-decoration:underline}
+.kd small{font-size:13px;color:#5B626E}
+.kd-t{grid-column:1/-1;position:relative;height:8px;margin:8px 0;border-radius:9999px;background:#E9E7E1}
+.kd-t i{position:absolute;border-radius:9999px}
+.kd-f{inset:0 auto 0 0;background:#16181D}
+.kd-k{top:-5px;width:18px;height:18px;margin-left:-9px;box-sizing:border-box;border:5px solid #16181D;background:#fff}
+.kd.low .kd-f{background:#D9822B}
+.kd.low .kd-k{border-color:#D9822B}
+.kd-t .kd-o{top:-5px;width:4px;height:18px;margin-left:-2px;box-sizing:border-box;border:1px solid #fff;border-radius:2px;background:#8A8F98}
+.kd-q{margin:0 0 12px;padding:0 14px;border-radius:6px;background:#F7F6F3}
+.kd-q>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E6E4DF}
+.kd-q>div:first-child{border-top:0}
+.kd-q b{display:block;font-size:14px}
+.kd-n{margin:12px 0 2px;font-size:14px;color:#5B626E}
+@media(max-width:640px){.kd-g{grid-template-columns:minmax(0,1fr)}.kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}.g-kind .kd-tabs{display:flex!important;width:100%!important}.g-kind .kd-tabs>button{flex:1 1 auto!important;padding:0 8px!important}}
