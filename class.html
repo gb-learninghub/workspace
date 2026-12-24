@@ -788,8 +788,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
           y.n++; if (!x.correct) { y.bad++; (y.g[g] = y.g[g] || []).push(shortName(st.student_name)); } if (!y.ex && x.explanation) y.ex = String(x.explanation);
         }));
       }));
-      S.kdFew = {}; Object.values(m).forEach(d => { if (d.now.n < 10) S.kdFew[d.tab + '|' + d.t] = d.now.n; });
-      Object.values(m).filter(d => d.now.n >= 10).map(d => ({ ...d, p: Math.round(100 * d.now.ok / d.now.n), o: d.was.n >= 10 ? Math.round(100 * d.was.ok / d.was.n) : null })).sort((x, y) => x.p - y.p || y.now.n - x.now.n).forEach(d => { (out[d.tab] = out[d.tab] || []).push(d); if (d.at > last) { last = d.at; S.kdTab0 = d.tab; } });
+      Object.values(m).filter(d => d.now.n).map(d => ({ ...d, p: Math.round(100 * d.now.ok / d.now.n), o: d.was.n ? Math.round(100 * d.was.ok / d.was.n) : null })).sort((x, y) => x.p - y.p || y.now.n - x.now.n).forEach(d => { (out[d.tab] = out[d.tab] || []).push(d); if (d.at > last) { last = d.at; S.kdTab0 = d.tab; } });
       if (LMS.score.programOf(S.cls.class_code) === 'ielts') await bandsOf(out);
       return out;
     }
@@ -825,7 +824,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('cw-wrong').innerHTML = l.map((d, i) => {
         const k = d.o == null ? null : Math.round(10 * (band ? d.band - d.o : d.p - d.o)) / 10, u = band ? '' : '%', w = band ? d.band / 9 * 100 : d.p, o = band ? d.o / 9 * 100 : d.o, tag = band ? 'div' : 'button';
         return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><${tag} class="pd-b"${band ? '' : ` type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"`}><b>${esc(d.t)}</b><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${o}%"></i>`}<i class="pd-k" style="left:${w}%"></i></span><small>${band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}`}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}${u}` : k < 0 ? `Giảm ${-k}${u}` : 'Không đổi'}</small></${tag}>${band ? '' : `<div class="pd-q" id="pd-${i}" hidden></div>`}</div>`; }).join('')
-        + none.map(t => { const n = (S.kdFew || {})[cur + '|' + t]; return `<div class="pd is-0"><div class="pd-b"><b>${esc(t)}</b><b></b><span class="pd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : n ? `Mới có ${n} câu, chưa đủ 10` : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`; }).join('');
+        + none.map(t => `<div class="pd is-0"><div class="pd-b"><b>${esc(t)}</b><b></b><span class="pd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`).join('');
       $('cw-wrong-box').classList.add('pd-fix'); $('cw-wrong').scrollTop = 0; S.skills = l;
     }
     function openSkill(b) {
