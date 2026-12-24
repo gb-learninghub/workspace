@@ -191,15 +191,15 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <div class="overview-next cw-hero" id="cw-hero" data-t="tong-quan" hidden></div>
     <div class="cw-two" data-t="tong-quan">
       <div>
+      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
+      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"></div></section>
+      </div>
+      <div>
       <section class="cw-c">
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Nợ buổi: <strong id="stat-debt">0</strong></span><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
-      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
-      </div>
-      <div>
       <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-sky-600"></i><span>Cần để ý</span></h3></div><div id="cw-care"><p class="cw-0">Đang tải...</p></div></section>
-      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"><p class="cw-0">Đang tải...</p></div></section>
       </div>
     </div>
     <section class="cw-c" data-t="bai-tap">
@@ -643,7 +643,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       [li, ex, tg].forEach(r => { if (r.error) throw r.error; });
       S.goal = tg.data || [];
       const off = new Set((ex.data || []).map(x => x.assignment_id + '|' + x.student_id)), done = {};
-      S.libUrl = (li.data || []).filter(x => x.url);
+      S.libUrl = (li.data || []).filter(x => x.url); S.libOf = {}; (li.data || []).forEach(x => { if (x.assignment_id) S.libOf[x.assignment_id] = x; });
       a.concat(b).forEach(r => { (done[r.assignment_id] = done[r.assignment_id] || new Set()).add(r.student_id); });
       S.score = {}; S.students.forEach(st => { S.score[st.id] = lastScore(a.concat(b).filter(r => r.student_id === st.id)); });
       buildCols(list, off, a.concat(b));
@@ -671,7 +671,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       list.forEach(x => {
         const path = String(x.page_path || '').replace(/\?.*$/, ''); if (/-lesson\.html$/.test(path)) return;
         const nm = String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()), key = path ? path.replace(/-(mock|practice)(?=\.html$)/, '') : 'a' + x.id;
-        const c = m[key] = m[key] || { t: (nm[1] || nm[0]).replace(/^ĐGNL/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', due: null, at: '' };
+        const c = m[key] = m[key] || { stem: path && stemOf(path), t: (nm[1] || nm[0]).replace(/^ĐGNL/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', due: null, at: '' };
         c.ids.push(x.id); (x.kind === 'lesson' ? c.prac : c.mock).push(x.id);
         if (x.week > c.week) c.week = x.week; if (x.due_at && x.kind !== 'lesson') c.due = new Date(x.due_at); if (/\(cũ\)/.test(x.assignment_name || '')) c.old = true;
       });
@@ -719,14 +719,28 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     const cutTxt = t => t.length > 60 ? t.slice(0, 58) + '...' : t;
     const wrongHtml = (w, max) => w.list.slice(0, max).map(x => `<div class="cw-r"><b>Câu ${x.no}<small>Đáp án: ${esc(cutTxt(x.ans))}${x.pick ? ' · ' + (x.pick[0] ? (w.n === 1 ? 'Em chọn: ' : 'Hay chọn: ') + esc(cutTxt(x.pick[0])) : w.n === 1 ? 'Bỏ trống' : 'Nhiều em bỏ trống') : ''}</small></b>${w.n > 1 ? `<em>${x.bad}/${x.n} em sai</em>` : ''}</div>`).join('') || `<p class="cw-0">${!w.n ? 'Chưa có bài nộp để xem câu sai.' : w.n === 1 ? 'Em làm đúng hết.' : 'Không có câu nào từ 2 em cùng sai.'}</p>`;
+    /* File In-class của một bài: cùng tên gốc; không có thì lấy file chung của Đề, Unit đó (V-ACT nằm chung file với TN THPT, trừ file chỉ có TN) */
+    const stemOf = p => String(p).replace(/[?#].*$/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/(-(mock|practice|inclass))?\.html$/, '');
+    function icOf(c) {
+      const all = (S.libUrl || []).map(x => ({ u: x.url, p: x.program, g: x.group_label })).concat(Object.values(S.shared).flatMap(w => (w.slides || []).map(x => ({ u: x.url })))).filter(x => x.u);
+      let tab = '', hit = c.stem && all.find(x => stemOf(x.u) === c.stem);
+      const l = c.ids.map(a => S.libOf[a]).find(Boolean);
+      if (!hit && l && !/^Review/.test(l.group_label)) {
+        const act = l.program === 'DGNL', same = all.filter(x => x.p === (act ? 'TN' : l.program) && x.g === l.group_label && !(act && /-tn-\d+-inclass/.test(x.u)));
+        if (same.length === 1) { hit = same[0]; tab = act ? 'dgnl' : l.program === 'TN' ? 'tn' : (/-(reading|listening|writing)$/.exec(c.stem) || [])[1] || ''; }
+      }
+      if (!hit) return '';
+      try { const k = new URL(hit.u, location.href); if (!/^https?:$/.test(k.protocol)) return ''; k.searchParams.set('s', '0000'); if (tab) k.hash = tab; return k.href; } catch (e) { return ''; }
+    }
+    /* Chỉ lấy bài nộp trong 14 ngày gần đây; không có thì ẩn cả khung */
     async function renderWrong() {
       if (!S.cols) return;
-      const done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
-      if (!t) { $('cw-wrong').innerHTML = '<p class="cw-0">Chưa có bài nộp để xem câu sai.</p>'; return; }
+      const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
+      $('cw-wrong-box').hidden = !t; if (!t) return;
       try {
-        const w = await wrongOf(t.c);
+        const w = await wrongOf(t.c), ic = icOf(t.c);
         $('cw-wrong-t').textContent = w.n > 1 ? 'Câu nhiều em sai' : 'Câu sai gần đây';
-        $('cw-wrong').innerHTML = `<div class="cw-r"><b>${esc(t.c.t)}<small>${w.n} em đã làm, gần nhất ${shortDate(new Date(t.c.last))}</small></b><button type="button" class="icon-btn is-tx" data-col="${t.i}" aria-label="Xem ${esc(t.c.t)}">Xem hết</button></div>` + wrongHtml(w, 5);
+        $('cw-wrong').innerHTML = `<div class="cw-r"><b>${esc(t.c.t)}<small>${w.n} em đã làm, gần nhất ${shortDate(new Date(t.c.last))}</small></b>${ic ? `<a class="pill pb" href="${esc(ic)}" target="_blank" rel="noopener">Mở In-class</a>` : ''}<button type="button" class="icon-btn is-tx" data-col="${t.i}" aria-label="Xem ${esc(t.c.t)}">Xem hết</button></div>` + wrongHtml(w, 5);
       } catch (e) { $('cw-wrong').innerHTML = '<p class="cw-0">Chưa tải được câu sai. Tải lại trang để thử lại.</p>'; }
     }
     async function openItem(i) {
@@ -980,7 +994,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       try {
         const { client } = await LMS.requireTeacher();
         S.c = client; await load(); renderAll();
-        loadProg().catch(() => { S.progErr = true; ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => { $(id).innerHTML = '<p class="cw-0">Chưa tải được bài tập. Tải lại trang để thử lại.</p>'; }); }).then(() => { renderProg(); renderNow(); renderWrong(); renderCare(); renderStudents(); icons(); });
+        loadProg().catch(() => { S.progErr = true; ['cw-prog', 'cw-now'].forEach(id => { $(id).innerHTML = '<p class="cw-0">Chưa tải được bài tập. Tải lại trang để thử lại.</p>'; }); }).then(() => { renderProg(); renderNow(); renderWrong(); renderCare(); renderStudents(); icons(); });
         $('btn-obj').style.display = (['gs', 'comm'].includes(LMS.score.programOf(S.cls.class_code)) || /^00\./.test(S.cls.class_code)) ? '' : 'none';
       } catch (e) {
         document.querySelector('main').innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center"><p class="text-sm text-rose-700">${esc(LMS.friendlyError(e))}</p><a href="index.html" class="btn-soft mt-4">Về trang Tổng quan</a></div>`;
