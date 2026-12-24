@@ -47,7 +47,6 @@
   .ochip.on{background:#16a34a;border-color:#16a34a;color:#fff}
   .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink,#1B1D22);margin:12px 0 6px}
   .dlg .field{width:100%}
-  #week-mats[hidden]{display:none!important}
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
   body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"],body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"]{display:none!important}
   html body:is([data-tab="bai-tap"],[data-tab="lich-su"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
@@ -146,7 +145,7 @@
 #da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=61">
+  <link rel="stylesheet" href="lms-polish.css?v=62">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
@@ -206,7 +205,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <section class="cw-c" data-t="bai-tap">
       <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bảng điểm</span></h3><div><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div></div>
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
-      <button type="button" id="btn-mats" class="pill pb mt-3" style="display:none!important" hidden>Thêm học liệu tuần này</button>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3 mb-4">
@@ -232,35 +230,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
           <tbody id="student-list-body" class="divide-y divide-slate-100 text-xs"></tbody>
         </table>
       </div>
-    </div>
-
-    <div id="week-mats" hidden data-t="bai-tap" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 mb-3"><i data-lucide="book-open" class="w-4 h-4 text-sky-600"></i><span>Học liệu tuần <span id="mats-wk"></span></span></h3>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-3.5 rounded-xl panel-soft space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="presentation" class="w-4 h-4 text-sky-600"></i>Bài học tuần</span>
-            <button type="button" id="add-lesson-link" class="teacher-feature hidden add-link-btn" title="Thêm bài học" aria-label="Thêm bài học"><i data-lucide="plus"></i></button>
-          </div>
-          <div id="lesson-links-list" class="space-y-2"></div>
-          <div id="lesson-shared" class="space-y-2"></div>
-        </div>
-        <div class="p-3.5 rounded-xl panel-soft space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="file-check-2" class="w-4 h-4 text-sky-600"></i>Bài tập (Homework)</span>
-            <button type="button" id="add-hw-link" class="teacher-feature hidden add-link-btn" title="Thêm bài tập" aria-label="Thêm bài tập"><i data-lucide="plus"></i></button>
-          </div>
-          <div id="hw-links-list" class="space-y-2"></div>
-          <div id="hw-shared" class="space-y-2"></div>
-        </div>
-        <div class="p-3.5 rounded-xl panel-soft space-y-3 lp-panel">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="monitor-play" class="w-4 h-4 text-sky-600"></i>Lesson presentation</span>
-          </div>
-          <div id="slide-shared" class="space-y-2"></div>
-        </div>
-      </div>
-      
     </div>
 
     <section class="cw-c" data-t="lich-su">
@@ -338,16 +307,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </div>
   </div>
 
-  <div id="dlg-links" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dl-title">
-    <form class="card" novalidate>
-      <h2 id="dl-title">Học liệu tuần</h2>
-      <input type="hidden" id="dl-kind">
-      <div id="dl-list" class="space-y-2"></div>
-      <button type="button" id="dl-add" class="btn-soft mt-3"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm dòng</span></button>
-      <div class="err" id="dl-err" role="alert"></div>
-      <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
-    </form>
-  </div>
 
   <div id="dlg-class" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dc-title">
     <form class="card" novalidate>
@@ -451,19 +410,17 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       S.cls = (cl.data || []).find(c => c.class_code.toLowerCase() === low) || (cl.data || []).find(c => c.class_name.toLowerCase() === low);
       if (!S.cls) throw new Error('Lớp "' + code + '" chưa có trong hệ thống.');
       const id = S.cls.id;
-      const [st, se, ss, wl, wm, ac] = await Promise.all([
+      const [st, se, ss, wm, ac] = await Promise.all([
         S.c.from('students').select('id,student_name,student_code').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id'),
         S.c.from('class_settings').select('drive_url,meet_url,is_archived').eq('class_id', id).maybeSingle(),
         S.c.from('sessions').select('id,session_no,session_date,start_time,end_time,status,lesson,note,mode').eq('class_id', id).order('session_date').order('start_time'),
-        S.c.from('week_links').select('week_start,lessons,homeworks').eq('class_id', id),
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
         S.c.from('assignment_classes').select('assignment_id,week_start,due_at').eq('class_id', id).eq('is_active', true)
       ]);
-      [st, se, ss, wl, wm, ac].forEach(r => { if (r.error) throw r.error; });
+      [st, se, ss, wm, ac].forEach(r => { if (r.error) throw r.error; });
       const gm = await S.c.from('app_settings').select('value').eq('key', 'online_meet_url').maybeSingle();
       S.meet = (gm.data && typeof gm.data.value === 'string') ? gm.data.value : '';
       S.students = st.data || []; S.set = se.data || {}; S.sessions = ss.data || [];
-      S.links = {}; (wl.data || []).forEach(r => { S.links[r.week_start] = { lessons: r.lessons || [], homeworks: r.homeworks || [] }; });
       S.shared = {}; (wm.data || []).forEach(r => { const w = S.shared[r.week_start] = S.shared[r.week_start] || { lessons: [], homeworks: [], slides: [] }; if (r.kind === 'slide') { (w.slides = w.slides || []).push({ title: r.title, url: r.url }); return; } (r.kind === 'homework' ? w.homeworks : w.lessons).push({ title: r.title, url: r.url }); });
       const ids = (ac.data || []).map(r => r.assignment_id), am = {};
       if (ids.length) {
@@ -544,10 +501,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     const monKey = ds => { const d = dateOf(ds), dow = (d.getDay() + 6) % 7; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow)); };
     function openMat(sid) {
       const x = S.sessions.find(v => v.id === Number(sid)); if (!x) return;
-      const k = monKey(x.session_date), own = S.links[k] || { lessons: [], homeworks: [] }, shr = (S.shared || {})[k] || { lessons: [], homeworks: [], slides: [] };
+      const k = monKey(x.session_date), shr = (S.shared || {})[k] || { lessons: [], homeworks: [], slides: [] };
       const sec = (t, ic, h) => `<div class="p-3 rounded-xl panel-soft space-y-2"><div class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="${ic}" class="w-4 h-4 text-sky-600"></i>${t}</div>${h}</div>`;
       $('dmt-title').textContent = sessionLabel(x) + ' ' + shortDate(dateOf(x.session_date)) + (x.lesson ? ' · ' + x.lesson : '');
-      $('dmt-body').innerHTML = sec('Bài học', 'presentation', roList([...(own.lessons || []), ...(shr.lessons || [])], 'Bài học')) + sec('Bài tập', 'file-check-2', roList([...(own.homeworks || []), ...(shr.homeworks || [])], 'Bài tập')) + sec('Lesson presentation', 'monitor-play', roList(shr.slides || [], 'Presentation'));
+      $('dmt-body').innerHTML = sec('Bài học', 'presentation', roList(shr.lessons || [], 'Bài học')) + sec('Bài tập', 'file-check-2', roList(shr.homeworks || [], 'Bài tập')) + sec('Lesson presentation', 'monitor-play', roList(shr.slides || [], 'Presentation'));
       icons(); openDlg('dlg-mat');
     }
     /* ---------- Thời khóa biểu tuần ---------- */
@@ -845,51 +802,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
 
     /* ---------- Học liệu tuần ---------- */
-    const weekKey = () => ymd(weekDates(S.offset)[0]);
-    function linkRow(item, kind) {
-      return `<div class="link-item-row flex items-center gap-2" data-kind="${kind}">
-        <input data-field="title" value="${esc(item.title)}" placeholder="Tên ${kind === 'lesson' ? 'bài học' : 'bài tập'} (không bắt buộc)" class="min-w-0 flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-lg">
-        <input data-field="url" value="${esc(item.url)}" placeholder="${kind === 'lesson' ? 'Dán link Google Slides...' : 'Dán link bài tập...'}" class="min-w-0 flex-[2] text-xs p-2.5 bg-white border border-slate-200 rounded-lg">
-        ${isHttp(item.url) ? `<a href="${esc(item.url)}" class="icon-btn" aria-label="Mở link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
-        <button type="button" class="icon-btn danger remove-link-row" aria-label="Xóa dòng"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
-    }
-    function fillLinks(id, items, kind) {
-      const c = $(id), list = (items || []).map(v => ({ title: v.title || '', url: v.url || '' }));
-      if (!list.length) list.push({ title: '', url: '' });
-      c.innerHTML = list.map(it => linkRow(it, kind)).join('');
-    }
-    const collect = id => [...document.querySelectorAll('#' + id + ' .link-item-row')].map(r => ({
-      title: r.querySelector('[data-field="title"]').value.trim(), url: r.querySelector('[data-field="url"]').value.trim() })).filter(x => x.title || x.url);
     const roList = (items, label) => { const l = (items || []).filter(x => x.title || x.url); return l.length ? l.map((x, i) => isHttp(x.url)
       ? `<a class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-sky-800 font-semibold" style="min-height:44px;overflow-wrap:anywhere" href="${esc(x.url)}"><span class="flex-1">${esc(x.title || label + ' ' + (i + 1))}</span><i data-lucide="external-link" class="w-4 h-4"></i></a>`
       : `<div class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-slate-700" style="min-height:44px">${esc(x.title || label + ' ' + (i + 1))}</div>`).join('') : '<p class="text-[11px] text-slate-400">Chưa có.</p>'; };
-    function openLinksDlg(kind) {
-      const l = S.links[weekKey()] || { lessons: [], homeworks: [] };
-      $('dl-kind').value = kind; $('dl-title').textContent = kind === 'lesson' ? 'Bài học tuần' : 'Bài tập tuần'; $('dl-err').textContent = '';
-      fillLinks('dl-list', kind === 'lesson' ? l.lessons : l.homeworks, kind); icons(); openDlg('dlg-links');
-    }
-    function renderWeekLinks() {
-      const l = S.links[weekKey()] || { lessons: [], homeworks: [] };
-      const sh = (S.shared || {})[weekKey()] || { lessons: [], homeworks: [] };
-      const has = a => (a || []).some(x => x.title || x.url);
-      $('lesson-links-list').innerHTML = (!has(l.lessons) && has(sh.lessons)) ? '' : roList(l.lessons, 'Bài học'); $('hw-links-list').innerHTML = (!has(l.homeworks) && has(sh.homeworks)) ? '' : roList(l.homeworks, 'Bài tập');
-      const shHtml = list => list.length ? '<p class="text-[11px] text-slate-400 pt-1 m-hide-note">Giao từ tab Bài học theo tuần (sửa ở trang Tổng quan)</p>' + list.map(x => `<a class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-sky-800 font-semibold" style="min-height:44px;overflow-wrap:anywhere" href="${isHttp(x.url) ? esc(x.url) : '#'}">${esc(x.title)}</a>`).join('') : '';
-      $('lesson-shared').innerHTML = shHtml(sh.lessons); $('hw-shared').innerHTML = shHtml(sh.homeworks);
-      /* tuần không có học liệu thì ẩn cả khung */
-      $('week-mats').hidden = ![l.lessons, l.homeworks, sh.lessons, sh.homeworks, sh.slides].some(x => has(x)) && S.matsOpen !== weekKey(); $('btn-mats').hidden = !$('week-mats').hidden; $('btn-mats').style.setProperty('display', $('btn-mats').hidden ? 'none' : '', 'important');
-      $('mats-wk').textContent = $('week-indicator').textContent;
-      const sl = (sh.slides || []); $('slide-shared').innerHTML = sl.length ? sl.map(x => `<a class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-sky-800 font-semibold" style="min-height:44px;overflow-wrap:anywhere" href="${isHttp(x.url) ? esc(x.url) : '#'}"><span class="flex-1">${esc(x.title)}</span><i data-lucide="external-link" class="w-4 h-4"></i></a>`).join('') : '<p class="text-[11px] text-slate-400">Chưa có.</p>';
-    }
-    async function saveLinks(e) {
-      e.preventDefault();
-      const kind = $('dl-kind').value, items = collect('dl-list');
-      if (items.some(x => x.url && !isHttp(x.url))) { $('dl-err').textContent = 'Link phải bắt đầu bằng https://'; return; }
-      const cur = S.links[weekKey()] || { lessons: [], homeworks: [] };
-      const next = { lessons: kind === 'lesson' ? items : (cur.lessons || []), homeworks: kind === 'lesson' ? (cur.homeworks || []) : items };
-      const r = await S.c.from('week_links').upsert({ class_id: S.cls.id, week_start: weekKey(), lessons: next.lessons, homeworks: next.homeworks });
-      if (r.error) { $('dl-err').textContent = LMS.friendlyError(r.error); return; }
-      S.links[weekKey()] = next; closeDlgs(); refresh(); renderWeekLinks(); icons(); toast('Đã lưu học liệu tuần.');
-    }
 
     /* ---------- Học sinh và điểm danh ---------- */
     /* Vắng, trễ 4 tuần và số bài đã làm của từng em */
@@ -959,8 +874,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     /* Tên học liệu giao trong tuần của buổi đó, Mock, Practice, In-class cùng bài ghi một lần */
     function weekMats(s) {
-      const k = monKey(s.session_date), own = S.links[k] || {}, shr = (S.shared || {})[k] || {};
-      return [...new Set([own.lessons, shr.lessons, own.homeworks, shr.homeworks, shr.slides].flatMap(x => x || []).map(x => { const p = String(x.title || '').split('·').map(y => y.trim()); return (p[1] || p[0]).replace(/^ĐGNL/, 'V-ACT'); }).filter(Boolean))];
+      const k = monKey(s.session_date), shr = (S.shared || {})[k] || {};
+      return [...new Set([shr.lessons, shr.homeworks, shr.slides].flatMap(x => x || []).map(x => { const p = String(x.title || '').split('·').map(y => y.trim()); return (p[1] || p[0]).replace(/^ĐGNL/, 'V-ACT'); }).filter(Boolean))];
     }
     function renderHistory() {
       const now = new Date(), today = ymd(now), M = {};
@@ -976,7 +891,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
 
     function refresh() { renderSchedule(); renderStudents(); renderHistory(); renderCare(); if (!$('dlg-atts').hidden) renderAttDlg(); icons(); }
-    function renderAll() { renderTitle(); renderSchedule(); renderWeekLinks(); renderStudents(); renderHistory(); renderProg(); renderCare(); icons(); }
+    function renderAll() { renderTitle(); renderSchedule(); renderStudents(); renderHistory(); renderProg(); renderCare(); icons(); }
 
     function bind() {
       showTab(); window.addEventListener('hashchange', showTab);
@@ -999,16 +914,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('student-list-body').addEventListener('click', e => { const b = e.target.closest('[data-att]'); if (b) { const [a, c] = b.dataset.att.split('|'); openAtt(a, c); } });
       ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if ('more' in b.dataset) { S.histAll = true; renderHistory(); icons(); } });
-      $('btn-mats').addEventListener('click', () => { S.matsOpen = weekKey(); renderWeekLinks(); icons(); $('week-mats').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-      $('add-lesson-link').addEventListener('click', () => openLinksDlg('lesson'));
-      $('add-hw-link').addEventListener('click', () => openLinksDlg('hw'));
-      $('dl-add').addEventListener('click', () => { const k = $('dl-kind').value, l = collect('dl-list'); l.push({ title: '', url: '' }); fillLinks('dl-list', l, k); icons(); });
-      $('dl-list').addEventListener('click', e => {
-        const b = e.target.closest('.remove-link-row'); if (!b) return;
-        const kind = $('dl-kind').value; b.closest('.link-item-row').remove();
-        if (!$('dl-list').querySelector('.link-item-row')) fillLinks('dl-list', [], kind); icons();
-      });
-      $('dlg-links').querySelector('form').addEventListener('submit', saveLinks);
       $('edit-class').addEventListener('click', openClassDlg);
       $('edit-meet').addEventListener('click', openMeetDlg);
       $('dlg-class').querySelector('form').addEventListener('submit', saveClassDlg);

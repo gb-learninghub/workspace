@@ -616,7 +616,6 @@ body:has(>#lms-nav) #lms-nav:has(a[aria-label="Lớp này"])>a{flex:0 0 auto!imp
 #btn-obj,#btn-obj+a{display:flex}
 div:has(>#btn-obj){width:100%;display:flex}
 }
-.m-hide-note{display:none!important}
 .lp-row{display:flex!important}
 @media(max-width:640px){
 #student-list-body tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 4px}
@@ -694,9 +693,6 @@ div:has(>#btn-obj){width:100%;display:flex}
 }
 #hdr-actions{display:flex;align-items:center;gap:8px}
 #class-title-header #class-state{margin-left:12px;vertical-align:middle;font-size:.8125rem}
-.add-link-btn{border:0!important;background:transparent!important;padding:0!important;width:36px;height:36px;min-width:0!important;min-height:0!important;color:#1B1D22!important}
-.add-link-btn svg{width:20px!important;height:20px!important}
-.add-link-btn:hover{background:#F3F2EF!important}
 @media(min-width:641px){
 .srow.srow{grid-template-rows:auto!important;justify-content:start;column-gap:12px!important;padding:8px 14px!important}
 .srow.srow>span:nth-child(1){grid-column:1;grid-row:1;align-self:center}
@@ -774,7 +770,6 @@ body:has(#btn-prev-week) .grid>.panel-soft+.panel-soft{border-top:1px solid #E6E
 @media(min-width:768px){
 body:has(#btn-prev-week) .grid>.panel-soft+.panel-soft{border-top:0!important;padding-top:0!important;border-left:1px solid #E6E4DF!important;padding-left:16px!important}
 }
-body:has(#btn-prev-week) #lesson-shared a,body:has(#btn-prev-week) #hw-shared a,body:has(#btn-prev-week) #slide-shared a,body:has(#btn-prev-week) #lesson-links-list>*,body:has(#btn-prev-week) #hw-links-list>*{background:transparent!important;border:0!important;border-bottom:1px solid #E6E4DF!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 body:has(#btn-prev-week) #schedule-grid{gap:0!important}
 body:has(#btn-prev-week) .srow{background:transparent!important;border:0!important;border-bottom:1px solid #E6E4DF!important;border-radius:0!important;box-shadow:none!important}
 body:has(#btn-prev-week) .srow:last-child{border-bottom:0!important}
@@ -837,7 +832,6 @@ body.tuition-page .tuition-main>section:first-child{box-shadow:0 -24px 0 #FFFFFF
 }
 body:has(#btn-prev-week) .panel-soft>div:first-child{min-height:36px}
 body:has(#btn-prev-week) .panel-soft p,body:has(#btn-prev-week) .panel-soft>div[id]>*:only-child:not(a):not(div){border:0!important;box-shadow:none!important}
-body:has(#btn-prev-week) #lesson-links-list>p,body:has(#btn-prev-week) #hw-links-list>p,body:has(#btn-prev-week) #lesson-shared>p,body:has(#btn-prev-week) #hw-shared>p,body:has(#btn-prev-week) #slide-shared>p{border:0!important;padding-bottom:0!important}
 .lib-week-title{gap:6px}
 #lib-list .mt-class.mt-item{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 0 0 2px!important}
 #lib-list .mt-row{min-height:40px;padding:4px 0!important}
