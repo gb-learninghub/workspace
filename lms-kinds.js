@@ -2,19 +2,44 @@
    GBKinds.of({t, path}) trả hàm: số câu -> {t: dạng bài, sk: phần}; bài chưa chia được theo dạng thì trả null. */
 (function () {
   const AC = { TN: [[12, 'Điền từ'], [17, 'Sắp xếp'], [22, 'Điền câu'], [40, 'Đọc hiểu']], VA: [[35, 'Trắc nghiệm'], [40, 'Tìm lỗi sai'], [45, 'Câu đồng nghĩa'], [60, 'Đọc hiểu']] };
-  /* IELTS: đọc dạng câu ngay trong file bài (nhóm câu và lời dẫn), nhớ lại trên máy để lần sau khỏi tải */
+  /* IELTS: tên và thứ tự dạng câu theo ielts.org (IELTS Academic, Reading 11 dạng, Listening 6 dạng) */
+  const RD = ['Multiple choice', 'True/False/Not given', 'Yes/No/Not given', 'Matching information', 'Matching headings', 'Matching features', 'Matching sentence endings', 'Sentence completion', 'Summary/note/table/flow chart completion', 'Diagram label completion', 'Short-answer questions'];
+  const LS = ['Multiple choice', 'Matching', 'Plan/map/diagram labelling', 'Form/note/table/flow chart completion', 'Sentence completion', 'Short-answer questions'];
+  /* x là lời dẫn của nhóm câu, k là kiểu ô trả lời trong file bài */
+  function readingKind(k, x) {
+    if (k === 'tfng') return /\b(views|claims)\b/i.test(x) ? RD[2] : RD[1];
+    if (/heading/i.test(x)) return RD[4];
+    if (/which (paragraph|section)|re-order/i.test(x)) return RD[3]; /* sắp thứ tự sự kiện (Reading 13) không có trong 11 dạng, xếp tạm vào đây */
+    if (/\bmatch each|classify/i.test(x)) return RD[5];
+    if (/phrase from the list/i.test(x) && /sentences/i.test(x)) return RD[6];
+    if (k === 'mcq' || k === 'multi') return RD[0];
+    if (/label|diagram/i.test(x)) return RD[9];
+    if (/summary|notes?\b|table|flow-?\s?chart|description/i.test(x)) return RD[8];
+    if (/sentences?/i.test(x)) return RD[7];
+    return k === 'fill' ? RD[10] : k === 'notes' || k === 'cells' ? RD[8] : RD[5];
+  }
+  function listeningKind(k, x, map) {
+    if (k === 'mcq' || /choose (two|three|four|five) letters/i.test(x)) return LS[0];
+    if (map || /\blabel\b|\b(map|plan|diagram)\b(?! ?ning)/i.test(x) && k !== 'table') return LS[2];
+    if (k === 'table' || k === 'form' || /summary|notes?\b|table|form\b|flow-?\s?chart/i.test(x)) return LS[3];
+    if (k === 'match') return LS[1];
+    if (!x || /sentences?/i.test(x)) return LS[4];
+    return /complete|fill in/i.test(x) ? LS[3] : LS[5];
+  }
+  /* đọc dạng câu ngay trong file bài (nhóm câu và lời dẫn), nhớ lại trên máy để lần sau khỏi tải */
   function kindsIn(h, skill) {
     const o = {}; let m;
     if (skill === 'Listening') {
-      const re = /"kind"\s*:\s*"(\w+)"[^{}[\]]*"qs"\s*:\s*\[([\d,\s]+)\]/g;
-      while ((m = re.exec(h))) { const t = m[1] === 'mcq' ? 'Trắc nghiệm' : m[1] === 'match' ? 'Nối thông tin' : 'Điền từ'; m[2].split(',').forEach(q => { o[Number(q)] = t; }); }
+      const re = /"kind"\s*:\s*"(\w+)"[^{}[\]]*"qs"\s*:\s*\[([\d,\s]+)\]/g; let was = '';
+      while ((m = re.exec(h))) {
+        const from = Math.max(0, h.lastIndexOf('"gid"', m.index)), end = h.indexOf('"gid"', re.lastIndex), b = h.slice(from, end < 0 ? re.lastIndex + 3000 : end), gi = (/"gi"\s*:\s*"([^"]*)"/.exec(b) || [])[1];
+        if (gi != null) was = gi; else if (/"gh"\s*:/.test(b)) was = ''; /* nhóm không có lời dẫn thì theo nhóm ngay trước */
+        const t = listeningKind(m[1], gi != null || !/^(match|mcq)$/.test(m[1]) ? was : '', /"imgAlt"\s*:\s*"[^"]*\b(map|plan)\b/i.test(b)); m[2].split(',').forEach(q => { o[Number(q)] = t; });
+      }
       return o;
     }
     const re = /"kind"\s*:\s*"(\w+)"[^{}]*?"title"\s*:\s*"Questions? (\d+)(?:\s*[–-]\s*(\d+))?"[^{}]*?"lines"\s*:\s*\[([^\]]*)\]/g;
-    while ((m = re.exec(h))) {
-      const k = m[1], x = m[4], t = k === 'tfng' ? 'True/False, Yes/No' : /heading/i.test(x) ? 'Tiêu đề đoạn' : k === 'multi' ? 'Chọn nhiều đáp án' : k === 'para' || /\bmatch |which paragraph|re-order|phrase from the list/i.test(x) ? 'Nối thông tin' : /^(fill|notes|cells)$/.test(k) || /complete/i.test(x) ? 'Điền từ' : k === 'mcq' ? 'Trắc nghiệm' : 'Nối thông tin';
-      for (let q = Number(m[2]); q <= Number(m[3] || m[2]); q++) o[q] = t;
-    }
+    while ((m = re.exec(h))) { const t = readingKind(m[1], m[4]); for (let q = Number(m[2]); q <= Number(m[3] || m[2]); q++) o[q] = t; }
     return o;
   }
   /* Đề thi thử cuối kì lớp 12: dạng là tên phần của đề ("label"), số câu ở "Questions a-b" ngay sau đó */
@@ -30,7 +55,7 @@
     const ac = /^TN THPT/.test(c.t) ? AC.TN : /^V-ACT/.test(c.t) ? AC.VA : null;
     if (ac) return q => { const x = ac.find(y => q <= y[0]); return x && { t: x[1], sk: '' }; };
     const exam = gs && /^ac12\/hk\d-de\d+\//.test(c.path), sk = exam ? 'GS' : (/^(Reading|Listening) \d/.exec(c.t) || [])[1]; if (!sk || !(exam || /^ielts\//.test(c.path))) return null;
-    const key = 'gb_kind1:' + c.path; let o = null;
+    const key = 'gb_kind2:' + c.path; let o = null;
     try { o = JSON.parse(localStorage.getItem(key)); } catch (e) { /* đọc lại từ file */ }
     if (!o) {
       const r = await fetch(c.path); if (!r.ok) return null;
@@ -45,7 +70,7 @@
   const tabOf = (k, t) => k.sk === 'GS' ? 'Global Success' : k.sk || t.replace(/\s*\d.*$/, '');
   /* Mọi dạng của từng phần, để khung ở trang lớp liệt kê sẵn cả dạng chưa có bài */
   const names = l => l.map(x => x[1]);
-  const LIST = { Reading: ['Điền từ', 'True/False, Yes/No', 'Tiêu đề đoạn', 'Nối thông tin', 'Trắc nghiệm', 'Chọn nhiều đáp án'], Listening: ['Điền từ', 'Trắc nghiệm', 'Nối thông tin'], Writing: names(CR), Speaking: ['Band chung'],
+  const LIST = { Reading: RD, Listening: LS, Writing: names(CR), Speaking: ['Band chung'],
     'Global Success': ['Nghe', 'Trắc nghiệm', 'Cloze', 'Đọc hiểu', 'Sắp xếp', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
   window.GBKinds = { of, TABS, CR, LIST, tabOf };
 })();
