@@ -258,7 +258,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       </div>
     </div>
     <section class="cw-c" data-t="bai-tap">
-      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài tập</span></h3><div><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div></div>
+      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài tập</span></h3><div style="margin-left:auto"><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div><div class="lp-progs pd-tabs" id="cw-prog-tabs" role="tablist" aria-label="Chọn chương trình" style="margin-left:0" hidden></div></div>
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
@@ -767,7 +767,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     function renderProg() {
       if (!S.cols) return;
-      const hid = S.cols.filter(c => !c.at).length, cols = S.cols.map((c, i) => ({ c, i })).filter(x => S.allCols || x.c.at), b = $('btn-allcols');
+      /* Lớp học nhiều chương trình (AC12) thì chọn từng chương trình, mở sẵn chương trình có bài gần nhất */
+      const PG = ['Global Success', 'TN THPT', 'V-ACT'], progOf = c => PG.includes(placeOf(c)[0]) ? placeOf(c)[0] : '', tabs = PG.filter(p => S.cols.some(c => progOf(c) === p)), cur = tabs.length < 2 ? '' : tabs.includes(S.progTab) ? S.progTab : progOf(S.cols.find(c => progOf(c)));
+      $('cw-prog-tabs').hidden = !cur;
+      $('cw-prog-tabs').innerHTML = cur && tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-prog="${t}">${t === 'Global Success' ? '<span class="pd-w">Global Success</span><span class="pd-n">GS</span>' : t}</button>`).join('');
+      const all = S.cols.map((c, i) => ({ c, i })).filter(x => !cur || progOf(x.c) === cur), hid = all.filter(x => !x.c.at).length, cols = all.filter(x => S.allCols || x.c.at), b = $('btn-allcols');
       b.hidden = !hid; b.style.setProperty('display', hid ? '' : 'none', 'important'); b.textContent = S.allCols ? 'Ẩn bài chưa ai làm' : 'Thêm ' + hid + ' bài chưa ai làm';
       if (!S.students.length || !cols.length) { $('cw-prog').innerHTML = `<p class="cw-0">${S.students.length ? 'Chưa em nào làm bài.' : 'Lớp chưa có học sinh.'}</p>`; return; }
       const G = {}; cols.forEach(x => { const [g, t, o] = placeOf(x.c); (G[g] = G[g] || { g, l: [], at: '' }).l.push(Object.assign({ t, o }, x)); if (x.c.at > G[g].at) G[g].at = x.c.at; });
@@ -1068,6 +1072,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('cw-wrong').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) openSkill(b); });
       $('cw-wrong-tabs').addEventListener('click', e => { const b = e.target.closest('[data-kd-tab]'); if (!b) return; S.kdTab = b.dataset.kdTab; drawSkills(); const x = $('cw-wrong-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
       ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) openItem(b.dataset.col); }));
+      $('cw-prog-tabs').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (!b) return; S.progTab = b.dataset.prog; renderProg(); const x = $('cw-prog-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
       $('btn-allcols').addEventListener('click', () => { S.allCols = !S.allCols; renderProg(); });
       $('btn-prev-week').addEventListener('click', () => { S.offset--; renderAll(); });
       $('btn-next-week').addEventListener('click', () => { S.offset++; renderAll(); });
