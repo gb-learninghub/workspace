@@ -72,14 +72,15 @@
   #class-title-text{max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
   #class-title-text::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
   .cw-hero{align-items:center!important;flex-wrap:wrap}
+  .cw-c>div>.cw-r:first-child{border-top:0}
   .cw-hero b i{font-style:normal;color:#E5C16B}
   .cw-acts{display:flex;flex-wrap:wrap;gap:8px}
   .cw-acts>*{display:inline-flex;align-items:center;height:36px!important;min-height:0!important;padding:0 14px;border:0;border-radius:999px;background:#2B2E36;color:#fff!important;font-size:13px;font-weight:600;text-decoration:none!important;cursor:pointer}
   .cw-acts>:first-child{background:#fff;color:#16181D!important}
-  .cw-two{display:grid;gap:16px}
+  .cw-two,.cw-two>div{display:grid;gap:16px;align-content:start;min-width:0}
   .cw-c{min-width:0;padding:20px;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
   .cw-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
-  #dic-list>.cw-r:first-child{border-top:0}
+  :is(#dic-list,#dit-list)>.cw-r:first-child{border-top:0}
   .cw-h>div{display:flex;gap:6px}
   .cw-r{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;border-top:1px solid #E6E4DF;color:#16181D;font-size:15px}
   .cw-h+*>.cw-r:first-child{border-top:0}
@@ -87,20 +88,25 @@
   .cw-r.now>b>span{box-shadow:inset 0 -8px #F6E3B0}
   .cw-r em{font-style:normal;font-size:13px;color:#5B626E;white-space:nowrap}
   .cw-0{margin:0;padding:16px 0;font-size:14px;color:#5B626E}
-  .cw-p{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 8px;padding:2px 20px}
-  .cw-p::-webkit-scrollbar{display:none}
-  .cw-p button{flex:none;height:var(--pb);padding:0 13px;border:1px solid #E6E4DF;border-radius:999px;background:#fff;color:#1B1D22;font-size:13px;font-weight:600}
-  .cw-p button[aria-pressed="true"]{border-color:#16181D;background:#16181D;color:#fff}
-  .cw-b{padding:12px 0;border-top:1px solid #E6E4DF}.cw-p+*>.cw-b:first-child{border-top:0}
-  .cw-b>div{display:grid;grid-template-columns:minmax(0,1fr) 96px 52px;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#16181D}
-  .cw-b u{display:block;height:6px;border-radius:9px;background:#E9E7E1;overflow:hidden}.cw-b u i{display:block;height:100%;background:#2F9E6B}
-  .cw-b em{font-style:normal;font-size:13px;font-weight:400;color:#5B626E;text-align:right;white-space:nowrap}
-  .cw-b p{margin:4px 0 0;font-size:13px;color:#5B626E}.cw-b .late{color:#B42318;font-weight:600}
+  /* Bảng điểm: hàng là học sinh, cột là bài; tên và hàng đầu đứng yên khi cuộn */
+  .gb-w{overflow:auto;max-height:max(320px,calc(100dvh - 250px));margin:0 -20px;scrollbar-width:thin}
+  .gb{width:100%;max-width:none;border-collapse:separate;border-spacing:0;font-size:14px;color:#1B1D22}
+  .gb :is(th,td){min-width:92px;height:52px;padding:6px 8px;border-bottom:1px solid #E6E4DF;text-align:center;font-weight:400;background:#fff;vertical-align:middle}
+  .gb thead th{position:sticky;top:0;z-index:2;height:auto;padding:0;background:#F7F6F3}
+  .gb thead button{display:block;width:100%;min-height:60px;padding:8px;border:0;background:none;font-size:13px;font-weight:600;line-height:1.3;color:#1B1D22;cursor:pointer}
+  .gb thead button:hover{text-decoration:underline}
+  .gb thead button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .gb small{display:block;font-size:12px;font-weight:400;color:#5B626E;white-space:nowrap}
+  .gb :is(th,td):first-child{position:sticky;left:0;z-index:1;width:230px;min-width:190px;padding-left:20px;text-align:left;font-weight:600;border-right:1px solid #E6E4DF}
+  .gb thead th:first-child{z-index:3;font-size:13px}
+  .gb .low{color:#B54708;font-weight:600}.gb .miss{color:#B42318;font-weight:600;font-size:13px}.gb .no{color:#A8A49B}
+  .gb-l{margin:10px 0 0;font-size:13px;color:#5B626E}
+  @media(max-width:640px){.gb thead{display:table-header-group}.gb :is(th,td){min-width:84px}.gb :is(th,td):first-child{width:124px;min-width:124px}.gb-w{max-height:none}}
   .cw-cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .cw-cls a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;background:#F3F2EF;color:#16181D;font-size:14px;font-weight:600;text-decoration:none}
   .cw-cls a[aria-current]{background:#16181D;color:#fff}
   .cw-g{margin:0 0 2px;padding-top:12px;font-size:13px;font-weight:600;color:#5B626E}
-  @media(min-width:641px){.cw-two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.cw-b>div{grid-template-columns:minmax(0,1fr) 260px 60px}}
+  @media(min-width:641px){.cw-two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
   @media(min-width:1024px){#lms-nav>a.nav-back{color:#B4B9C3!important;margin-bottom:6px!important}#lms-nav>a.nav-back .ic-t,#lms-nav>a.nav-back svg{background:none!important}}
   @media(max-width:1023px){#lms-nav>a.nav-back{display:none!important}html body:has(>#lms-nav)>header #class-title-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important}#class-title-text{white-space:nowrap}.cw-back{display:inline-flex;align-items:center;justify-content:center;width:32px;height:44px;margin-right:2px;color:inherit;vertical-align:middle}}
   @media(max-width:640px){html body #lms-nav[data-page="class"]{gap:0!important;justify-content:space-between!important}html body:has(>#lms-nav)>#lms-nav[data-page="class"]>a{min-width:0!important}}
@@ -178,15 +184,20 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <main class="flex-1 w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-6">
     <div class="overview-next cw-hero" id="cw-hero" data-t="tong-quan" hidden></div>
     <div class="cw-two" data-t="tong-quan">
+      <div>
       <section class="cw-c">
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Nợ buổi: <strong id="stat-debt">0</strong></span><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
+      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
+      </div>
+      <div>
       <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-sky-600"></i><span>Cần để ý</span></h3></div><div id="cw-care"><p class="cw-0">Đang tải...</p></div></section>
+      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3></div><div id="cw-wrong"><p class="cw-0">Đang tải...</p></div></section>
+      </div>
     </div>
     <section class="cw-c" data-t="bai-tap">
-      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Tiến độ bài tập</span></h3></div>
-      <div class="cw-p" id="cw-packs" role="group" aria-label="Chọn Unit hoặc Đề"></div>
+      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bảng điểm</span></h3><div><button type="button" id="btn-allcols" class="pill pb" hidden></button></div></div>
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
       <button type="button" id="btn-mats" class="pill pb mt-3" hidden>Thêm học liệu tuần này</button>
     </section>
@@ -257,6 +268,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   </main>
 
   <div id="dlg-pick" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dpk-title"><div class="card"><h2 id="dpk-title">Đổi lớp</h2><div id="dpk-list" class="cw-cls"></div></div></div>
+  <div id="dlg-item" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dit-title"><div class="card"><h2 id="dit-title"></h2><div id="dit-list"></div></div></div>
   <div id="dlg-ic" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dic-title"><div class="card"><h2 id="dic-title">Mở In-class</h2><div id="dic-list"></div></div></div>
   <div id="dlg-care" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dcr-title"><div class="card"><h2 id="dcr-title"></h2><div id="dcr-list"></div></div></div>
   <div id="dlg-sess" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dss-title">
@@ -464,7 +476,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       S.asg = [];
       (ac.data || []).forEach(r => {
         const a = am[r.assignment_id]; if (!a || !a.is_active) return;
-        S.asg.push(Object.assign({}, a, { due_at: r.due_at || a.due_at }));
+        S.asg.push(Object.assign({}, a, { due_at: r.due_at || a.due_at, week: r.week_start || a.week_start || '' }));
         const wk = r.week_start || a.week_start; if (!wk) return;
         const w = S.shared[wk] = S.shared[wk] || { lessons: [], homeworks: [] };
         let url = ''; try { if (a.page_path) url = new URL(a.page_path, location.href).href; } catch (e) {}
@@ -622,52 +634,47 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const cancel = S.sessions.filter(s => s.status === 'cancel').length, makeup = S.sessions.filter(s => s.status === 'makeup').length;
       $('stat-debt').textContent = Math.max(0, cancel - makeup); $('stat-makeup').textContent = makeup;
       const days = DAYS.map((label, i) => ({ label, d: dates[i], list: S.sessions.filter(s => s.session_date === ymd(dates[i])) })).filter(x => x.list.length);
-      const now = new Date();
-      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => {
+      /* buổi đã nằm trong khung đen thì không ghi lại ở đây */
+      const now = new Date(), nx = nextSess(now);
+      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.filter(s => s !== nx).map(s => {
         const st = s.status !== 'planned' ? STATUS_TXT[s.status].replace(/ \(.*/, '') : endOf(s) > now ? 'Chưa học' : 'Chưa cập nhật';
         return `<div class="cw-r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label}, ${shortDate(d)}</span><small>${t5(s.start_time)} - ${t5(s.end_time)} · ${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${st}</small>${s.lesson ? `<small>${esc(s.lesson)}</small>` : ''}</b>${attBtn(s, 'cw-att')}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi học">Sửa</button></div>`;
-      })).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
+      })).join('') || `<p class="cw-0">${days.length ? 'Tuần này không còn buổi nào khác.' : 'Tuần này không có buổi học.'}</p>`;
       renderHero();
     }
     /* ---------- Khung buổi học tiếp theo ---------- */
     const endOf = s => new Date(s.session_date + 'T' + (s.end_time || s.start_time || '23:59'));
     const isOff = s => ['cancel', 'holiday', 'cancel_free'].includes(s.status);
+    const nextSess = now => S.sessions.find(x => !isOff(x) && x.status !== 'done' && endOf(x) > now) || S.sessions.find(x => !isOff(x) && endOf(x) > now);
     function renderHero() {
-      const now = new Date(), s = S.sessions.find(x => !isOff(x) && x.status !== 'done' && endOf(x) > now) || S.sessions.find(x => !isOff(x) && endOf(x) > now), h = $('cw-hero');
+      const now = new Date(), s = nextSess(now), h = $('cw-hero');
       h.hidden = false;
       const ic = '<button type="button" data-ic>Mở In-class</button>', meet = s && s.mode === 'online' && isHttp(S.meet) ? `<a href="${esc(S.meet)}" target="_blank" rel="noopener">Vào lớp online</a>` : '';
-      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} · <i>${t5(s.start_time)}</i></b><p>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}</div>`
+      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} · <i>${t5(s.start_time)}</i></b><p>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}<button type="button" data-sid="${s.id}" aria-label="Sửa buổi học tiếp theo">Sửa</button></div>`
         : `<div><small>Buổi học tiếp theo</small><b>Chưa có lịch</b></div><div class="cw-acts">${ic}</div>`;
     }
 
     /* ---------- Tiến độ bài tập: bài đã giao cho lớp, xếp theo Unit/Đề ---------- */
     const pageAll = async f => { const out = []; for (let i = 0; ; i += 1000) { const r = await f().order('id').range(i, i + 999); if (r.error) throw r.error; out.push(...(r.data || [])); if ((r.data || []).length < 1000) return out; } };
     const shortName = n => String(n || '').trim().split(/\s+/).pop();
-    /* Bài nằm ở nhóm nào: theo kho Học liệu; bài cũ ngoài kho thì suy từ tên bài (Chương trình · Nội dung · Loại) */
-    function placeOf(a, l) {
-      const p = String(a.assignment_name || a.assignment_code || '').split('·').map(x => x.trim()), what = p.length > 1 ? p[1] : p[0], kind = (p[2] || '').replace(/ test$/i, '');
-      const own = /^AC0*(\d+)/i.exec(S.cls.class_code), gs = /^GS0*(\d+)$/i.exec(l ? l.program : p[0]), pre = own && gs && gs[1] !== own[1] ? 'AC' + pad(gs[1]) + ' ' : '';
-      if (l) {
-        const nm = { TN: 'TN THPT', DGNL: 'V-ACT' }[l.program];
-        return { g: pre + l.group_label, o: (l.group_order || 0) + (nm ? 1000 : 0) - (pre ? 5000 : 0), t: [nm, ...String(l.part || what).split('·').map(x => x.trim())].filter(Boolean).join(' '), po: (l.program === 'DGNL' ? 100 : 0) + (l.part_order || 0) };
-      }
-      let m; const t = (what + ' ' + kind).trim();
-      if (/HK1|cuối kì|học kì/i.test(what)) return { g: pre + 'Review Cuối kì 1', o: 55, t, po: 200 };
-      if (p[0] === 'GT' && (m = /^(\d+)\.\d/.exec(what))) return { g: 'Chủ đề ' + pad(m[1]), o: +m[1] * 10, t, po: 200 };
-      if ((m = /Unit 0*(\d+)/i.exec(what))) return { g: pre + 'Unit ' + pad(m[1]), o: +m[1] * 10, t, po: 200 };
-      if ((m = /(\d+)(?!.*\d)/.exec(what))) return { g: pre + 'Đề ' + pad(m[1]), o: +m[1] * 10 + (own ? 1000 : 0), t, po: 200 };
-      return { g: 'Bài khác', o: -9000, t, po: 200 };
+    const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+    /* Lần nộp đầu tiên của từng part */
+    const firstOf = rows => { const m = {}; rows.forEach(r => { const k = r.part || 0; if (!m[k] || (r.attempt_no || 1) < (m[k].attempt_no || 1)) m[k] = r; }); return Object.values(m); };
+    /* Điểm một bài của một em: {v: chữ hiện, p: tỉ lệ đúng}; Writing chưa chấm thì chỉ ghi Đã nộp */
+    function markOf(rows) {
+      if (!rows.length) return null;
+      const b = rows.filter(r => r.band != null); if (b.length) return { v: 'Band ' + num(b.reduce((t, r) => t + Number(r.band), 0) / b.length) };
+      const l = firstOf(rows.filter(r => r.score != null)); if (!l.length) return { v: 'Đã nộp' };
+      const sum = k => l.reduce((t, r) => t + Number(r[k] || 0), 0), all = l.every(r => Number(r.total) > 0);
+      return { v: num(sum('score')) + (all ? '/' + num(sum('total')) : ''), p: all ? sum('score') / sum('total') : null };
     }
     /* Điểm bài nộp gần nhất của một em: lần nộp đầu của từng part cộng lại (như trang chấm điểm), bài Writing lấy band đã chấm */
     function lastScore(rows) {
       const l = rows.filter(r => r.score != null || r.band != null).sort((x, y) => String(y.submitted_at).localeCompare(String(x.submitted_at)))[0];
       if (!l) return null;
-      const x = S.asg.find(y => y.id === l.assignment_id), nm = x ? String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()) : [], num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+      const x = S.asg.find(y => y.id === l.assignment_id), nm = x ? String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()) : [];
       const out = { t: ((nm[1] || nm[0] || '') + ' ' + (nm[2] || '').replace(/ test$/i, '')).trim(), d: shortDate(new Date(l.submitted_at)) };
-      if (l.band != null) return Object.assign(out, { v: 'Band ' + l.band });
-      const first = {}; rows.filter(r => r.assignment_id === l.assignment_id && r.score != null).forEach(r => { const k = r.part || 0; if (!first[k] || (r.attempt_no || 1) < (first[k].attempt_no || 1)) first[k] = r; });
-      const p = Object.values(first), sum = k => p.reduce((t, r) => t + Number(r[k] || 0), 0);
-      return Object.assign(out, { v: num(sum('score')) + (p.every(r => Number(r.total) > 0) ? '/' + num(sum('total')) : '') });
+      return Object.assign(out, { v: markOf(rows.filter(r => r.assignment_id === l.assignment_id)).v });
     }
     async function loadProg() {
       const list = S.asg, ids = list.map(a => a.id), stu = S.students.map(x => x.id);
@@ -679,43 +686,101 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         has ? pageAll(() => S.c.from('writing_submissions').select('id,assignment_id,student_id,submitted_at,band').in('student_id', stu)) : []
       ]);
       [li, ex].forEach(r => { if (r.error) throw r.error; });
-      const lib = {}, off = new Set((ex.data || []).map(x => x.assignment_id + '|' + x.student_id)), done = {}, last = {};
-      S.libUrl = (li.data || []).filter(x => x.url); (li.data || []).forEach(x => { if (x.assignment_id) lib[x.assignment_id] = x; });
-      a.concat(b).forEach(r => { (done[r.assignment_id] = done[r.assignment_id] || new Set()).add(r.student_id); if (!(last[r.assignment_id] > r.submitted_at)) last[r.assignment_id] = r.submitted_at; });
+      const off = new Set((ex.data || []).map(x => x.assignment_id + '|' + x.student_id)), done = {};
+      S.libUrl = (li.data || []).filter(x => x.url);
+      a.concat(b).forEach(r => { (done[r.assignment_id] = done[r.assignment_id] || new Set()).add(r.student_id); });
       S.score = {}; S.students.forEach(st => { S.score[st.id] = lastScore(a.concat(b).filter(r => r.student_id === st.id)); });
-      const G = {}, now = new Date();
+      buildCols(list, off, a.concat(b));
+      const now = new Date();
       S.miss = {}; S.hot = []; S.did = {};
       list.forEach(x => {
-        const p = placeOf(x, lib[x.id]), who = S.students.filter(st => !off.has(x.id + '|' + st.id)), d = done[x.id] || new Set(), miss = who.filter(st => !d.has(st.id));
+        const who = S.students.filter(st => !off.has(x.id + '|' + st.id)), d = done[x.id] || new Set(), miss = who.filter(st => !d.has(st.id));
         if (!who.length) return;
         const nm = String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()), old = /\(cũ\)/.test(x.assignment_name || '');
-        const it = { t: p.t, full: ((nm[1] || nm[0]) + ' ' + (nm[2] || '').replace(/ test$/i, '')).trim(), po: p.po, n: who.length, miss, due: x.due_at ? new Date(x.due_at) : null, hw: x.kind !== 'lesson' };
-        const g = G[p.g] = G[p.g] || { g: p.g, o: p.o, list: [], last: '' }; g.list.push(it); if (lib[x.id]) g.o = p.o; if ((last[x.id] || '') > g.last) g.last = last[x.id];
+        const it = { full: ((nm[1] || nm[0]) + ' ' + (nm[2] || '').replace(/ test$/i, '')).trim(), due: x.due_at ? new Date(x.due_at) : null, hw: x.kind !== 'lesson' };
         /* thiếu bài: bài tập có hạn đã qua mà chưa nộp */
         if (!it.hw || old) return;
         who.forEach(st => { const k = S.did[st.id] = S.did[st.id] || { k: 0, n: 0 }; k.n++; if (d.has(st.id)) k.k++; });
         if (!it.due || it.due >= now || !miss.length) return;
         /* từ nửa lớp chưa nộp thì gom thành một dòng cho cả lớp, không ghi tên từng em (lớp 1, 2 em vẫn ghi tên) */
-        if (who.length > 2 && miss.length * 2 >= who.length) S.hot.push({ t: it.full, k: miss.length, n: who.length, g: p.g, due: it.due });
+        if (who.length > 2 && miss.length * 2 >= who.length) S.hot.push({ t: it.full, k: miss.length, n: who.length, aid: x.id, due: it.due });
         else miss.forEach(st => { (S.miss[st.id] = S.miss[st.id] || []).push(x.assignment_name || x.assignment_code); });
       });
-      S.packs = Object.values(G).sort((x, y) => x.o - y.o); S.packs.forEach(g => { const c = {}; g.list.forEach(x => { c[x.t] = (c[x.t] || 0) + 1; }); g.list.forEach(x => { if (c[x.t] > 1) x.t = x.full; }); });
-      S.hot.sort((x, y) => y.due - x.due); S.packs.forEach(g => g.list.sort((x, y) => x.po - y.po || x.t.localeCompare(y.t, 'vi', { numeric: true })));
-      /* mở sẵn nhóm có bài nộp gần nhất */
-      if (!S.packs.some(g => g.g === S.pack)) S.pack = (S.packs.slice().sort((x, y) => y.last < x.last ? -1 : y.last > x.last ? 1 : y.o - x.o)[0] || {}).g;
+      S.hot.sort((x, y) => y.due - x.due);
+    }
+    /* ---------- Bảng điểm: mỗi bài một cột, Mock và Practice của cùng bài gộp một ---------- */
+    function buildCols(list, off, rows) {
+      const by = {}, m = {};
+      rows.forEach(r => { const k = r.assignment_id + '|' + r.student_id; (by[k] = by[k] || []).push(r); });
+      list.forEach(x => {
+        const path = String(x.page_path || '').replace(/\?.*$/, ''); if (/-lesson\.html$/.test(path)) return;
+        const nm = String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()), key = path ? path.replace(/-(mock|practice)(?=\.html$)/, '') : 'a' + x.id;
+        const c = m[key] = m[key] || { t: (nm[1] || nm[0]).replace(/^ĐGNL/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', due: null, at: '' };
+        c.ids.push(x.id); (x.kind === 'lesson' ? c.prac : c.mock).push(x.id);
+        if (x.week > c.week) c.week = x.week; if (x.due_at && x.kind !== 'lesson') c.due = new Date(x.due_at); if (/\(cũ\)/.test(x.assignment_name || '')) c.old = true;
+      });
+      const now = new Date();
+      S.cols = Object.values(m).map(c => {
+        c.cell = {}; c.last = '';
+        S.students.forEach(st => {
+          const get = ids => ids.flatMap(a => by[a + '|' + st.id] || []), given = c.ids.some(a => !off.has(a + '|' + st.id)), mk = get(c.mock), pr = get(c.prac);
+          mk.concat(pr).forEach(r => { if (r.submitted_at > c.last) c.last = r.submitted_at; });
+          if (!given && !mk.length && !pr.length) return;
+          c.cell[st.id] = { mock: markOf(mk), prac: markOf(pr), late: !!(c.mock.some(a => !off.has(a + '|' + st.id)) && !mk.length && c.due && c.due < now && !c.old) };
+        });
+        c.who = S.students.filter(st => c.cell[st.id]); c.did = c.who.filter(st => c.cell[st.id].mock || c.cell[st.id].prac);
+        /* xếp theo lúc giao; bài kho tự giao thì theo lúc có em nộp */
+        c.at = c.week || c.last.slice(0, 10); return c;
+      }).filter(c => c.who.length).sort((x, y) => y.at.localeCompare(x.at) || y.t.localeCompare(x.t, 'vi', { numeric: true }));
     }
     function renderProg() {
-      if (!S.packs) return;
-      const box = $('cw-packs'), g = S.packs.find(x => x.g === S.pack), now = new Date();
-      box.innerHTML = S.packs.map(x => `<button type="button" data-pack="${esc(x.g)}" aria-pressed="${x === g}">${esc(x.g)}</button>`).join('');
-      $('cw-prog').innerHTML = !S.students.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : !g ? '<p class="cw-0">Lớp chưa được giao bài nào.</p>' : g.list.map(x => {
-        const k = x.n - x.miss.length, late = x.hw && x.due && x.due < now && x.miss.length;
-        const sub = [x.due ? `<span${late ? ' class="late"' : ''}>Hạn ${shortDate(x.due)}</span>` : '', x.miss.length ? (k ? 'Chưa làm: ' + x.miss.map(s => esc(shortName(s.student_name))).join(', ') : 'Chưa em nào làm') : ''].filter(Boolean).join(' · ');
-        return `<div class="cw-b"><div><span>${esc(x.t)}</span><u><i style="width:${Math.round(k / x.n * 100)}%"></i></u><em>${k}/${x.n} em</em></div>${sub ? `<p>${sub}</p>` : ''}</div>`;
-      }).join('');
-      showPack();
+      if (!S.cols) return;
+      const hid = S.cols.filter(c => !c.at).length, cols = S.cols.map((c, i) => ({ c, i })).filter(x => S.allCols || x.c.at), b = $('btn-allcols');
+      b.hidden = !hid; b.style.setProperty('display', hid ? '' : 'none', 'important'); b.textContent = S.allCols ? 'Ẩn bài chưa ai làm' : 'Thêm ' + hid + ' bài chưa ai làm';
+      if (!S.students.length || !cols.length) { $('cw-prog').innerHTML = `<p class="cw-0">${S.students.length ? 'Chưa em nào làm bài.' : 'Lớp chưa có học sinh.'}</p>`; return; }
+      const mark = (m, sub) => `<span class="${m.p != null && m.p < .5 ? 'low' : ''}">${esc(m.v)}</span>${sub ? `<small>${sub}</small>` : ''}`;
+      const cell = x => !x ? '<td></td>' : `<td>${x.mock ? mark(x.mock) : x.prac ? mark(x.prac, 'Practice') : x.late ? '<span class="miss">Thiếu</span>' : '<span class="no" aria-label="Chưa làm">–</span>'}</td>`;
+      $('cw-prog').innerHTML = `<div class="gb-w" tabindex="0" role="region" aria-label="Bảng điểm cả lớp"><table class="gb"><thead><tr><th scope="col">Học sinh</th>${cols.map(({ c, i }) => `<th scope="col"><button type="button" data-col="${i}" title="${esc(c.t)}"><span>${esc(c.t)}</span><small>${c.did.length}/${c.who.length} em</small></button></th>`).join('')}</tr></thead><tbody>${S.students.map(st => `<tr><th scope="row">${esc(st.student_name)}</th>${cols.map(({ c }) => cell(c.cell[st.id])).join('')}</tr>`).join('')}</tbody></table></div><p class="gb-l">Điểm lần làm đầu. Bấm tên bài để xem câu sai. Chữ cam: đúng dưới 50%.</p>`;
     }
-    function showPack() { const b = $('cw-packs').querySelector('[aria-pressed="true"]'); if (b && b.offsetWidth) $('cw-packs').scrollLeft = b.offsetLeft - ($('cw-packs').clientWidth - b.offsetWidth) / 2 - $('cw-packs').offsetLeft; }
+    const missTxt = c => { const l = c.who.filter(st => !c.did.includes(st)); return !l.length ? 'Cả lớp đã làm' : !c.did.length ? 'Chưa em nào làm' : 'Chưa làm: ' + l.map(st => esc(shortName(st.student_name))).join(', '); };
+    /* Bài giao tuần này, tuần trước, hoặc còn hạn */
+    function renderNow() {
+      if (!S.cols) return;
+      const now = new Date(), from = ymd(weekDates(-1)[0]), to = ymd(weekDates(0)[6]), l = S.cols.map((c, i) => ({ c, i })).filter(({ c }) => c.due && c.due >= now || c.week >= from && c.week <= to);
+      $('cw-now').innerHTML = l.slice(0, 6).map(({ c, i }) => `<div class="cw-r"><b>${esc(c.t)}<small>${[c.due ? 'Hạn ' + shortDate(c.due) : '', missTxt(c)].filter(Boolean).join(' · ')}</small></b><em>${c.did.length}/${c.who.length} em</em><button type="button" class="icon-btn is-tx" data-col="${i}" aria-label="Xem ${esc(c.t)}">Xem</button></div>`).join('') + (l.length > 6 ? `<p class="cw-0">Còn ${l.length - 6} bài nữa, xem ở mục Bài tập.</p>` : '') || '<p class="cw-0">Hai tuần nay chưa giao bài nào.</p>';
+    }
+    /* Câu sai của một bài: mỗi em tính lần làm đầu (có Mock thì lấy Mock). Lớp nhiều em làm thì chỉ lấy câu từ 2 em sai */
+    async function wrongOf(c) {
+      if (c.wrong) return c.wrong;
+      const rows = await pageAll(() => S.c.from('submissions').select('id,assignment_id,student_id,part,attempt_no,items:results->items').in('assignment_id', c.ids).in('student_id', S.students.map(x => x.id)));
+      const q = {}, clean = v => String(Array.isArray(v) ? v[0] : v == null ? '' : v).trim(); let n = 0;
+      S.students.forEach(st => {
+        const mine = rows.filter(r => r.student_id === st.id), mk = mine.filter(r => c.mock.includes(r.assignment_id)), use = firstOf(mk.length ? mk : mine); if (!use.length) return; n++;
+        use.flatMap(r => r.items || []).forEach(x => { const k = q[x.id] = q[x.id] || { id: x.id, n: 0, bad: 0, ans: clean(x.answer), g: {} }; k.n++; if (!x.correct) { k.bad++; const g = clean(x.given); k.g[g] = (k.g[g] || 0) + 1; } });
+      });
+      const no = x => Number(String(x.id).replace(/\D/g, '')) || 0;
+      return c.wrong = { n, list: Object.values(q).filter(x => x.bad >= Math.min(2, n)).sort((x, y) => y.bad - x.bad || no(x) - no(y)).map(x => { const top = Object.entries(x.g).sort((p, r) => r[1] - p[1])[0]; return { no: no(x), n: x.n, bad: x.bad, ans: x.ans, pick: top && (n === 1 || top[1] > 1) ? top : null }; }) };
+    }
+    const cutTxt = t => t.length > 60 ? t.slice(0, 58) + '...' : t;
+    const wrongHtml = (w, max) => w.list.slice(0, max).map(x => `<div class="cw-r"><b>Câu ${x.no}<small>Đáp án: ${esc(cutTxt(x.ans))}${x.pick ? ' · ' + (x.pick[0] ? (w.n === 1 ? 'Em chọn: ' : 'Hay chọn: ') + esc(cutTxt(x.pick[0])) : w.n === 1 ? 'Bỏ trống' : 'Nhiều em bỏ trống') : ''}</small></b>${w.n > 1 ? `<em>${x.bad}/${x.n} em sai</em>` : ''}</div>`).join('') || `<p class="cw-0">${!w.n ? 'Chưa có bài nộp để xem câu sai.' : w.n === 1 ? 'Em làm đúng hết.' : 'Không có câu nào từ 2 em cùng sai.'}</p>`;
+    async function renderWrong() {
+      if (!S.cols) return;
+      const done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
+      if (!t) { $('cw-wrong').innerHTML = '<p class="cw-0">Chưa có bài nộp để xem câu sai.</p>'; return; }
+      try {
+        const w = await wrongOf(t.c);
+        $('cw-wrong-t').textContent = w.n > 1 ? 'Câu nhiều em sai' : 'Câu sai gần đây';
+        $('cw-wrong').innerHTML = `<div class="cw-r"><b>${esc(t.c.t)}<small>${w.n} em đã làm, gần nhất ${shortDate(new Date(t.c.last))}</small></b><button type="button" class="icon-btn is-tx" data-col="${t.i}" aria-label="Xem ${esc(t.c.t)}">Xem hết</button></div>` + wrongHtml(w, 5);
+      } catch (e) { $('cw-wrong').innerHTML = '<p class="cw-0">Chưa tải được câu sai. Tải lại trang để thử lại.</p>'; }
+    }
+    async function openItem(i) {
+      const c = S.cols && S.cols[i]; if (!c) return; S.item = c;
+      const k = m => c.who.filter(st => c.cell[st.id][m]).length, head = [c.mock.length ? `Mock ${k('mock')}/${c.who.length} em` : '', c.prac.length ? `Practice ${k('prac')}/${c.who.length} em` : '', c.due ? 'Hạn ' + shortDate(c.due) : ''].filter(Boolean).join(' · ');
+      $('dit-title').textContent = c.t;
+      const draw = h => { $('dit-list').innerHTML = `<div class="cw-r"><b>${head}<small>${missTxt(c)}</small></b></div><p class="cw-g">Câu sai</p>${h}`; };
+      draw('<p class="cw-0">Đang tải...</p>'); openDlg('dlg-item');
+      try { const w = await wrongOf(c); if (S.item === c) draw(wrongHtml(w, 99)); } catch (e) { if (S.item === c) draw('<p class="cw-0">Chưa tải được câu sai.</p>'); }
+    }
 
     /* ---------- Cần để ý: bài quá hạn mà phần lớn lớp đã nộp (lớp 1, 2 em: từ 2 bài), hoặc vắng không phép, trễ từ 2 buổi trong 4 tuần ---------- */
     const ATT_TXT = { absent: 'Vắng', late: 'Trễ' };
@@ -756,7 +821,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       nav.querySelectorAll('a[href^="#"]').forEach(a => { if (a.getAttribute('href') === '#' + t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       /* khung vừa hiện: đặt lề giống lms.js ngay, để không nhảy khung lúc chờ nó tính lại */
       if (matchMedia('(min-width:1024px)').matches) document.querySelectorAll('main>[data-t="' + t + '"]:not([data-hang])').forEach(e => { if (!e.offsetWidth) return; e.setAttribute('data-hang', '1'); ['left', 'right'].forEach(k => e.style.setProperty('margin-' + k, e.id === 'cw-hero' ? '-21px' : '-20px', 'important')); });
-      [0, 200].forEach(n => setTimeout(() => window.dispatchEvent(new Event('resize')), n)); showPack();
+      [0, 200].forEach(n => setTimeout(() => window.dispatchEvent(new Event('resize')), n));
     }
     function openPick() {
       $('dpk-list').innerHTML = S.allClasses.filter(c => c.id === S.cls.id || c.is_active && !/^00\./.test(c.class_code)).sort((a, b) => a.class_code.localeCompare(b.class_code, 'vi', { numeric: true }))
@@ -915,9 +980,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function bind() {
       showTab(); window.addEventListener('hashchange', showTab);
       $('class-title-text').addEventListener('click', () => { if (S.cls) openPick(); });
-      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) openIc(); });
-      $('cw-care').addEventListener('click', e => { const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) { S.pack = S.hot[h.dataset.hot].g; renderProg(); location.hash = '#bai-tap'; } });
-      $('cw-packs').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (b) { S.pack = b.dataset.pack; renderProg(); } });
+      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
+      $('cw-care').addEventListener('click', e => { const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
+      ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) openItem(b.dataset.col); }));
+      $('btn-allcols').addEventListener('click', () => { S.allCols = !S.allCols; renderProg(); });
       $('btn-prev-week').addEventListener('click', () => { S.offset--; renderAll(); });
       $('btn-next-week').addEventListener('click', () => { S.offset++; renderAll(); });
       $('schedule-grid').addEventListener('click', e => { const q = e.target.closest('button[data-atts]'); if (q) return openAtts(q.dataset.atts); const m = e.target.closest('button[data-mat]'); if (m) return openMat(m.dataset.mat); const b = e.target.closest('button[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
@@ -1008,7 +1074,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       try {
         const { client } = await LMS.requireTeacher();
         S.c = client; await load(); renderAll();
-        loadProg().catch(() => { S.progErr = true; $('cw-prog').innerHTML = '<p class="cw-0">Chưa tải được bài tập. Tải lại trang để thử lại.</p>'; }).then(() => { renderProg(); renderCare(); renderStudents(); icons(); });
+        loadProg().catch(() => { S.progErr = true; ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => { $(id).innerHTML = '<p class="cw-0">Chưa tải được bài tập. Tải lại trang để thử lại.</p>'; }); }).then(() => { renderProg(); renderNow(); renderWrong(); renderCare(); renderStudents(); icons(); });
         $('btn-obj').style.display = (['gs', 'comm'].includes(LMS.score.programOf(S.cls.class_code)) || /^00\./.test(S.cls.class_code)) ? '' : 'none';
       } catch (e) {
         document.querySelector('main').innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center"><p class="text-sm text-rose-700">${esc(LMS.friendlyError(e))}</p><a href="index.html" class="btn-soft mt-4">Về trang Tổng quan</a></div>`;
