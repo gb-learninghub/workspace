@@ -494,8 +494,8 @@
         if (S.code !== code) return;
         list.forEach((c, i) => {
           const f = kd[i]; if (!f) return;
-          (c.mock.length ? c.mock : c.prac).forEach(x => String(x.q || '').split(',').forEach(y => {
-            const [q, v] = y.split(':').map(Number), k = f(q); if (!k) return;
+          (c.mock.length ? c.mock : c.prac).forEach(x => String(x.q || '').split(',').forEach((y, _, all) => {
+            const [q, v] = y.split(':').map(Number), k = f(q); if (!k || (k.sk === 'GS' && all.every(z => /:2$/.test(z)))) return; /* đề Global Success nộp trắng cả bài thì không tính */
             const tab = GBKinds.tabOf(k, c.t), m = tabs[tab] = tabs[tab] || {};
             const d = m[k.t] = m[k.t] || { t: k.t, n: 0, ok: 0, no: 0, n0: 0, ok0: 0, p: {} };
             if (new Date(x.at) < from) { d.n0++; if (v === 1) d.ok0++; return; }
@@ -531,7 +531,7 @@
       };
       const h = Math.ceil(l.length / 2), old = l.some(d => d.o != null);
       box.innerHTML = `<div class="kd-h"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '14 ngày qua'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}</div>
-        <div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>
+        ${tabs.length < 2 ? '' : `<div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>`}
         ${l.length ? `<div class="kd-g"><div>${l.slice(0, h).map(row).join('')}</div><div>${l.slice(h).map(row).join('')}</div></div>` : `<p class="kd-n">${/^(Writing|Speaking)$/.test(cur) ? `Chưa có bài ${cur} được chấm.` : 'Chưa có bài trong 14 ngày qua.'}</p>`}`;
       icons();
     }

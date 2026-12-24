@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=7"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=8"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -770,7 +770,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     /* ---------- Tiến độ theo dạng bài: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó ---------- */
     /* Cách xếp câu vào dạng bài nằm ở lms-kinds.js, dùng chung với trang học viên */
-    const kindsOf = c => GBKinds.of(c, LMS.score.programOf(S.cls.class_code) === 'ac12');
+    const kindsOf = c => GBKinds.of(c, /^(ac12|gs)$/.test(LMS.score.programOf(S.cls.class_code)));
     async function skillsOf() {
       const day = 864e5, from = new Date(Date.now() - 14 * day).toISOString(), old = new Date(Date.now() - 56 * day).toISOString();
       const cols = S.cols.map((c, i) => ({ c, i })).filter(x => x.c.last && new Date(x.c.last) >= new Date(old)), kd = await Promise.all(cols.map(x => kindsOf(x.c).catch(() => null))), use = cols.map((x, j) => ({ ...x, kd: kd[j] })).filter(x => x.kd);
@@ -779,8 +779,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const m = {}, clean = v => String(Array.isArray(v) ? v[0] : v == null ? '' : v).trim(), no = x => Number(String(x.id).replace(/\D/g, '')) || 0;
       use.forEach(({ c, i, kd }) => S.students.forEach(st => {
         const mine = rows.filter(r => r.student_id === st.id && c.ids.includes(r.assignment_id)), mk = mine.filter(r => c.mock.includes(r.assignment_id));
-        firstOf(mk.length ? mk : mine).forEach(r => (r.items || []).forEach(x => {
-          const q = no(x), k = kd(q); if (!k) return;
+        firstOf(mk.length ? mk : mine).forEach(r => (r.items || []).forEach((x, _, all) => {
+          const q = no(x), k = kd(q); if (!k || (k.sk === 'GS' && all.every(y => !clean(y.given)))) return; /* đề Global Success nộp trắng cả bài thì không tính */
           const tab = GBKinds.tabOf(k, c.t), d = m[tab + '|' + k.t] = m[tab + '|' + k.t] || { tab, t: k.t, at: '', now: { n: 0, ok: 0, no: 0, st: new Set() }, was: { n: 0, ok: 0 }, q: {} };
           if (new Date(r.submitted_at) < new Date(from)) { d.was.n++; if (x.correct) d.was.ok++; return; }
           const g = clean(x.given); if (r.submitted_at > d.at) d.at = r.submitted_at; d.now.n++; d.now.st.add(st.id); if (x.correct) d.now.ok++; else if (!g) d.now.no++;
@@ -835,7 +835,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     /* Lớp chưa chia được theo dạng (GS, TOEIC) thì hiện câu nhiều em sai. Chỉ lấy bài nộp trong 14 ngày gần đây; không có thì ẩn cả khung */
     async function renderWrong() {
       if (!S.cols) return;
-      try { const o = await skillsOf(); if (Object.keys(o).length || GBKinds.TABS[LMS.score.programOf(S.cls.class_code)]) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
+      try { const o = await skillsOf(); const pg = LMS.score.programOf(S.cls.class_code); if (Object.keys(o).length || (pg !== 'gs' && GBKinds.TABS[pg])) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
       $('cw-wrong-l').hidden = $('cw-wrong-tabs').hidden = true; $('cw-wrong-box').classList.remove('pd-fix');
       const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
       $('cw-wrong-box').hidden = !t; if (!t) return;
