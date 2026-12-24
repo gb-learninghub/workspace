@@ -21,7 +21,7 @@ window.GBExamEditor = (() => {
   function mount(root, o) {
     let storage = null; try { storage = window.localStorage; } catch (e) { /* bị chặn: chỉ lưu trên server */ }
     const store = window.GBExamStore.create(o.client, storage);
-    let S = null, row = null, now = 'saved', cur = 0, pick = null, last = null, seq = 0, pas, qbox, bar, stateEl;
+    let S = null, row = null, now = 'saved', cur = 0, ask = null, askT = 0, pick = null, last = null, seq = 0, pas, qbox, bar, stateEl;
     const err = e => ERR[e.message] ? ERR[e.message]('') : e.message === 'not_found' ? 'Không tìm thấy nháp này.' : LMS.friendlyError(e);
     const changed = () => { store.save(row.id, S); head(); if (view) view.touch(); };
     let view = null; const sharedUi = window.GBExamPreview.shared(o.client);
@@ -54,7 +54,7 @@ window.GBExamEditor = (() => {
     function askConflict() {
       const id = row.id, p = el('p', '', 'Lấy bản máy kia thì mất phần vừa sửa ở máy này. Giữ bản máy này thì mất phần máy kia đã lưu.'); p.style.margin = '0';
       const run = f => async () => { try { await f(); closeWin(); } catch (e) { LMS.toast(err(e)); } };
-      win('Đề đã sửa ở máy khác', p, [closer('Để sau'), btn('btn-soft', 'Lấy bản máy kia', run(async () => { S = scrub(await store.takeTheirs(id)); pick = null; cur = Math.min(cur, S.parts.length - 1); draw(); })), btn('btn-primary', 'Giữ bản máy này', run(() => store.keepMine(id)))]);
+      win('Đề đã sửa ở máy khác', p, [closer('Để sau'), btn('btn-soft', 'Lấy bản máy kia', run(async () => { S = scrub(await store.takeTheirs(id)); pick = null; cur = Math.min(cur, S.parts.length - 1); draw(); if (view) view.touch(true); })), btn('btn-primary', 'Giữ bản máy này', run(() => store.keepMine(id)))]);
     }
 
     /* ---- chương trình, loại, chỗ trong kho; only: chỉ cho đổi giữa các chương trình cùng kiểu đề ---- */
@@ -142,7 +142,7 @@ window.GBExamEditor = (() => {
     }
     let watch = null; store.onState(s => { if (watch) watch(s); });
     const state = s => { stateEl.textContent = STATE[s]; stateEl.dataset.s = s; stateEl.classList.toggle('is-bad', s !== 'saved' && s !== 'saving'); stateEl.disabled = s !== 'conflict'; };
-    let cnt, rev, tabs, cols, seeBtn;
+    let cnt, rev, tabs, cols;
 
     /* ---- đổi vị trí: kéo tab để đổi chỗ các phần, kéo số câu để đổi chỗ câu trong phần. Số câu tự đánh lại theo chỗ mới ---- */
     const spread = (qs, k) => { const v = qs.map(q => q[k]).sort((a, b) => a - b); return i => v[i]; };
@@ -156,11 +156,11 @@ window.GBExamEditor = (() => {
       const stay = S.parts[cur], at = spread(S.parts.flatMap(P => P.qs), 'n'); S.parts.splice(to, 0, S.parts.splice(from, 1)[0]); let i = 0;
       S.parts.forEach(P => { const mark = {}, shown = {}; P.qs.forEach(q => { const n = at(i++); mark[q.n] = n; if (!q.no) shown[q.n] = n; q.n = n; }); follow(P, mark, shown); });
       if (S.format === 'gs') X.relabel(S.parts); else { const base = P => P.label.replace(/\s+\d+$/, ''), all = {}, k = {}; S.parts.forEach(P => { all[base(P)] = (all[base(P)] || 0) + 1; }); S.parts.forEach(P => { const l = base(P); if (all[l] > 1) P.label = l + ' ' + (k[l] = (k[l] || 0) + 1); }); }
-      pick = null; cur = S.parts.indexOf(stay); draw(1); changed(); if (view) view.part(cur);
+      pick = null; cur = S.parts.indexOf(stay); draw(1); changed(); if (view) { view.part(cur); view.touch(true); }
     }
     function moveQ(from, to) {
       const P = S.parts[cur], n = spread(P.qs, 'n'), no = P.qs.every(q => q.no) ? spread(P.qs, 'no') : null, mark = {}; P.qs.splice(to, 0, P.qs.splice(from, 1)[0]);
-      P.qs.forEach((q, i) => { mark[q.n] = n(i); q.n = n(i); if (no) q.no = no(i); }); follow(P, mark, {}); pick = null; draw(1); changed();
+      P.qs.forEach((q, i) => { mark[q.n] = n(i); q.n = n(i); if (no) q.no = no(i); }); follow(P, mark, {}); pick = null; draw(1); changed(); if (view) view.touch(true);
       const q = qbox.querySelectorAll('.sd-q')[to]; if (q) { q.scrollIntoView({ block: 'nearest' }); q.classList.add('fl'); }
     }
     /* chuột kéo ngay; cảm ứng: hold thì giữ 0,35 giây rồi kéo (để còn vuốt ngang được); bàn phím: Alt + mũi tên */
@@ -175,21 +175,20 @@ window.GBExamEditor = (() => {
       box.addEventListener('touchmove', e => { if (d && d.on) e.preventDefault(); }, { passive: false }); box.addEventListener('contextmenu', e => { if (d && d.on) e.preventDefault(); });
       box.addEventListener('keydown', e => { const g = e.altKey && e.target.closest(grip), v = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!g || !v) return; const L = list(), i = L.indexOf(g.closest(item)), to = i + v; if (to < 0 || to >= L.length) return; e.preventDefault(); move(i, to); const n = list()[to], f = n && (n.matches(grip) ? n : n.querySelector(grip)); if (f) f.focus(); });
     }
-    function see() {
-      if (view.on) { view.close(); root.classList.remove('is-view', 'is-wide', 'is-half'); } else { root.classList.add('is-view'); view.open(cur); }
-      seeBtn.setAttribute('aria-pressed', view.on); seeBtn.textContent = view.on ? 'Đóng xem thử' : 'Xem thử'; seeBtn.className = view.on ? 'btn-primary' : 'btn-soft'; fit();
-    }
+    /* câu đang bấm trong khung thiết bị thì hiện ở khung bên cạnh: đáp án, giải thích, dẫn chứng */
+    const mine = () => { const P = S.parts[cur]; if (!P) return; [...qbox.querySelectorAll('.sd-q')].forEach((r, i) => r.classList.toggle('now', P.qs[i] === ask)); };
+    function edited(P, q, k) { store.save(row.id, S); if (k === 'para') { const d = pas.scrollTop; syncEv(P); pas.scrollTop = d; } head(); clearTimeout(askT); askT = setTimeout(() => { if (S && !qbox.contains(document.activeElement)) draw(1); }, 250); }
     function edit(keep) {
       const top = el('div', 'sd-top'), name = o.nameOf(row), h = el('h2'), nm = btn('sd-name', name, relocate), box = el('div', 'sd-edit');
       nm.title = 'Đổi loại, chỗ'; h.append(nm); cnt = el('span', 'tag'); stateEl = btn('tag', '', askConflict); stateEl.setAttribute('aria-live', 'polite'); state(now);
       rev = btn('btn-soft sd-warn', '', showIssues);
-      const again = !!(view && view.on); if (view) view.close(); root.classList.remove('is-view', 'is-wide', 'is-half'); seeBtn = btn('btn-soft', 'Xem thử', see);
-      view = window.GBExamPreview.create({ shared: sharedUi, onUi: () => store.save(row.id, S), onPanel: v => root.classList.toggle('is-ui', v), doc: () => S, title: () => o.nameOf(row), onPart: i => { cur = i; pick = null; draw(); }, onMode: (wide, d) => { root.classList.toggle('is-wide', wide); root.classList.toggle('is-half', d === 'pad'); } });
-      top.append(btn('btn-soft', '‹ Học liệu', () => o.go(null)), h, cnt, stateEl, el('span', 'sp'), rev, seeBtn, btn('btn-soft', 'Đổi file', () => start(true)),
+      const was = view && view.state; if (view) view.close(); ask = null;
+      view = window.GBExamPreview.create({ shared: sharedUi, init: was, part: () => cur, onEdit: edited, onAsk: q => { ask = q; mine(); }, onUi: () => store.save(row.id, S), onPanel: v => root.classList.toggle('is-ui', v), doc: () => S, title: () => o.nameOf(row), onPart: i => { cur = i; pick = null; draw(); }, onMode: (d, wide) => { pick = null; root.classList.toggle('is-view', d !== 'edit'); root.classList.toggle('is-wide', wide); root.classList.toggle('is-half', d === 'pad'); if (qbox && qbox.isConnected) draw(1); fit(); } });
+      top.append(btn('btn-soft', '‹ Học liệu', () => o.go(null)), h, cnt, stateEl, el('span', 'sp'), rev, btn('btn-soft', 'Đổi file', () => start(true)),
         btn('btn-soft', 'Xóa nháp', async () => { if (!await LMS.confirm('Xóa nháp ' + name + '? Mọi chỗ đã sửa sẽ mất, không lấy lại được.')) return; try { await store.remove(row.id); o.go(null); } catch (e) { LMS.toast(err(e)); } }));
       tabs = el('div', 'kho-sub'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Các phần'); cols = el('div', 'sd-cols'); pas = el('div', 'sd-card sd-pane'); qbox = el('div', 'sd-card sd-pane'); pas.id = 'sd-pas'; qbox.id = 'sd-qs';
-      cols.append(pas, qbox); box.append(tabs, cols); const work = el('div', 'sd-work'); work.append(box, view.panel, view.node); root.replaceChildren(top, work); root.classList.add('is-edit'); draw(keep); fit();
-      sortable(tabs, '[role=tab]', '[role=tab]', true, true, movePart); sortable(qbox, '.sd-q', '.sd-n.mv', false, false, moveQ); if (again) see();
+      cols.append(pas, qbox); box.append(tabs, cols); const work = el('div', 'sd-work'); work.append(box, view.panel, view.node); root.replaceChildren(top, view.bar, work); root.classList.add('is-edit'); draw(keep); fit();
+      sortable(tabs, '[role=tab]', '[role=tab]', true, true, movePart); sortable(qbox, '.sd-q', '.sd-n.mv', false, false, moveQ); if (was && was.dev !== 'edit') view.set(was.dev);
     }
     function ed(cls, h, set, ph) {
       const e = el('div', cls); e.contentEditable = 'true'; e.spellcheck = false; e.innerHTML = clean(h); e.dataset.ph = ph; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', ph);
@@ -226,8 +225,9 @@ window.GBExamEditor = (() => {
       }
       qbox.append(gs ? ed('sd-lead', P.lead, h => { P.lead = h; }, 'Gõ lời dẫn') : el('p', 'sd-lead', plain(P.lead)));
       if (!P.qs.length) qbox.append(el('p', 'sd-none', 'Phần này không có câu hỏi.'));
+      if (!P.qs.includes(ask)) ask = P.qs[0] || null;
       P.qs.forEach(q => {
-        const r = el('div', 'sd-q' + (q.key || q.ans.trim() || (!q.opts.length && P.kind === 'Viết đoạn') ? '' : ' nk')), b = el('div'), os = el('div', 'sd-os' + (q.opts.some(x => plain(x).length > 34) ? ' w' : '')); r.id = 'sd-q' + q.n; const nb = el('div', 'sd-n', numOf(q)); if (P.mode !== 'cloze' && P.qs.length > 1) { nb.classList.add('mv'); nb.tabIndex = 0; nb.title = 'Kéo để đổi vị trí'; nb.setAttribute('role', 'button'); nb.setAttribute('aria-label', 'Câu ' + numOf(q) + ', kéo hoặc Alt và mũi tên để đổi vị trí'); } r.append(nb, b);
+        const r = el('div', 'sd-q' + (q.key || q.ans.trim() || (!q.opts.length && P.kind === 'Viết đoạn') ? '' : ' nk')), b = el('div'), os = el('div', 'sd-os' + (q.opts.some(x => plain(x).length > 34) ? ' w' : '')); r.id = 'sd-q' + q.n; r.classList.toggle('now', q === ask); const nb = el('div', 'sd-n', numOf(q)); if (P.mode !== 'cloze' && P.qs.length > 1) { nb.classList.add('mv'); nb.tabIndex = 0; nb.title = 'Kéo để đổi vị trí'; nb.setAttribute('role', 'button'); nb.setAttribute('aria-label', 'Câu ' + numOf(q) + ', kéo hoặc Alt và mũi tên để đổi vị trí'); } r.append(nb, b);
         if (P.mode !== 'cloze') b.append(ed('sd-st' + (P.mode === 'order' ? ' lite' : ''), q.stem, h => { q.stem = h; }, 'Gõ câu hỏi'));
         q.opts.forEach((x, i) => {
           const L = KEYS[i], w = el('div', 'sd-o' + (q.key === L ? ' y' : '')), c = btn('', L, () => { q.key = L; q.clash = ''; q.note = ''; r.classList.remove('nk'); [...os.children].forEach((z, j) => { z.classList.toggle('y', j === i); z.firstChild.setAttribute('aria-pressed', j === i); }); changed(); });
@@ -238,6 +238,7 @@ window.GBExamEditor = (() => {
         if (P.mode === 'read') {
           const v = el('div', 'r'), d = el('div'); v.append(el('b', '', 'Dẫn chứng'), d);
           d.append(btn('sd-lk' + (q.ev ? ' ev' : ''), q.ev ? '“' + q.ev + '”' : 'Gắn câu trong bài đọc', () => {
+            if (view && view.on) view.set('edit'); /* gắn dẫn chứng cần bài đọc ở Khung soạn */
             if (!q.ev) { pick = q; last = null; draw(1); pas.scrollTop = 0; if (innerWidth < 1024) pas.scrollIntoView({ block: 'start' }); return; }
             const m = pas.querySelector('mark[data-q="' + q.n + '"]'); if (m) { m.scrollIntoView({ block: 'center', behavior: 'smooth' }); m.classList.add('hot'); setTimeout(() => m.classList.remove('hot'), 1500); }
           }));
@@ -272,7 +273,7 @@ window.GBExamEditor = (() => {
     function showIssues() {
       const b = el('div'), L = X.issues(S); [['Phải sửa', L.filter(x => x.block)], ['Nên xem', L.filter(x => !x.block)]].forEach(([t, list]) => {
         if (!list.length) return; b.append(el('p', 'sd-gh', t + ' (' + list.length + ')'));
-        list.forEach(x => { const r = btn('sd-it', null, () => { closeWin(); pick = null; cur = x.part; draw(); const q = x.n && document.getElementById('sd-q' + x.n); if (q) { q.scrollIntoView({ block: 'center' }); q.classList.add('fl'); } else if (x.field === 'title') pas.querySelector('.sd-ttl').focus(); else if (x.field === 'kind') qbox.querySelector('select').focus(); }); const q = x.n && S.parts[x.part].qs.find(z => z.n === x.n); r.append(el('b', '', q ? 'Câu ' + numOf(q) : x.field === 'count' ? 'Cả đề' : S.parts[x.part].label), el('span', '', x.text)); b.append(r); });
+        list.forEach(x => { const r = btn('sd-it', null, () => { closeWin(); if (view) view.set('edit'); pick = null; cur = x.part; draw(); const q = x.n && document.getElementById('sd-q' + x.n); if (q) { q.scrollIntoView({ block: 'center' }); q.classList.add('fl'); } else if (x.field === 'title') pas.querySelector('.sd-ttl').focus(); else if (x.field === 'kind') qbox.querySelector('select').focus(); }); const q = x.n && S.parts[x.part].qs.find(z => z.n === x.n); r.append(el('b', '', q ? 'Câu ' + numOf(q) : x.field === 'count' ? 'Cả đề' : S.parts[x.part].label), el('span', '', x.text)); b.append(r); });
       }); win('Chỗ nên xem', b, [closer('Đóng')]);
     }
     return { start: () => start(false), open, async leave() { seq++; pick = null; if (view) { view.close(); view = null; } root.classList.remove('is-view', 'is-wide', 'is-half'); bar.hidden = true; closeWin(); stateEl = null; root.classList.remove('is-edit'); root.replaceChildren(); await store.flush(); S = null; row = null; } };
