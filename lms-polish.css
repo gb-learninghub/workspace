@@ -1505,10 +1505,10 @@ body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif!important}
 html:not(.embed) body:not(.student-dashboard-view){background:#F3F2EF!important}
 html main{background:transparent!important}
-html body>#lms-nav{width:228px!important;padding:0 12px 16px!important;gap:2px!important;border:0!important;background:#16181D!important}
+html body>#lms-nav{width:228px!important;padding:0 12px 16px!important;gap:4px!important;border:0!important;background:#16181D!important}
 html body>#lms-nav .nav-brand{flex:0 0 68px!important;height:68px!important;min-height:68px!important;margin:0 0 12px!important}
 html body>#lms-nav .nav-brand-full{height:28px!important;filter:invert(1) hue-rotate(180deg)!important}
-html body>#lms-nav>a{min-height:44px!important;flex:0 0 44px!important;gap:12px!important;padding:0 12px!important;border-radius:12px!important;font-size:15px!important;font-weight:600!important;color:#B4B9C3!important;transform:none!important}
+html body>#lms-nav>a{min-height:48px!important;flex:0 0 48px!important;gap:12px!important;padding:0 12px!important;border-radius:12px!important;font-size:16px!important;font-weight:600!important;color:#B4B9C3!important;transform:none!important}
 html body>#lms-nav>a svg{width:20px!important;height:20px!important}
 html body>#lms-nav>a:not([aria-current="page"]):hover{background:#23262D!important;color:#fff!important}
 html body>#lms-nav>a[aria-current="page"],html body>#lms-nav>a[aria-current="page"] span{color:#fff!important}
