@@ -204,9 +204,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       </div>
     </div>
     <section class="cw-c" data-t="bai-tap">
-      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bảng điểm</span></h3><div><button type="button" id="btn-allcols" class="pill pb" hidden></button></div></div>
+      <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bảng điểm</span></h3><div><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div></div>
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
-      <button type="button" id="btn-mats" class="pill pb mt-3" hidden>Thêm học liệu tuần này</button>
+      <button type="button" id="btn-mats" class="pill pb mt-3" style="display:none!important" hidden>Thêm học liệu tuần này</button>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3 mb-4">
@@ -234,7 +234,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       </div>
     </div>
 
-    <div id="week-mats" data-t="bai-tap" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+    <div id="week-mats" hidden data-t="bai-tap" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <h3 class="font-bold text-slate-900 text-base flex items-center gap-2 mb-3"><i data-lucide="book-open" class="w-4 h-4 text-sky-600"></i><span>Học liệu tuần <span id="mats-wk"></span></span></h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="p-3.5 rounded-xl panel-soft space-y-3">
