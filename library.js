@@ -112,8 +112,12 @@
       const t = k.modes[m[2]]; t.part = r.part; if (t.order == null) t.order = r.order;
       t.list.push(...r.list); k.list.push(...r.list);
     });
-    return out;
+    /* bài soạn trong Học liệu (Từ vựng, Từ vựng 02) nằm đúng hàng của phần, hàng trống cùng tên thì bỏ */
+    const at = r => { const i = def.indexOf(bareNo(r.part)); return i < 0 ? 999 : i; };
+    return out.filter(r => r.modes || r.list.length || !out.some(o => o.modes && bareNo(o.part) === r.part)).sort((a, b) => at(a) - at(b));
   }
+  const ix = (p, part, none) => { const i = P(p).kind === 'unit' ? partsOf(p).indexOf(bareNo(part)) : -1; return i < 0 ? none : i; }; /* nháp và bài xếp chung theo thứ tự phần */
+  const bareNo = s => String(s || '').replace(/ \d+$/, '');
   const draftName = d => { const t = progNo(d.program, d.group_label); return (t === P(d.program).name ? t + ' ' + d.group_label : t) + (d.part ? ' · ' + d.part : ''); };
   function renderKho() {
     const G = groupKho(items);
@@ -161,7 +165,7 @@
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${dr.map(d => `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`).join('')}${slots.filter(r => r.list.length || !r.modes || !dr.some(d => d.program === r.p)).map(r => row(g, r)).join('')}
+        ${on ? `<ul class="kho-items">${[...dr.map(d => [ix(d.program, d.part, -1), `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`]), ...slots.filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
@@ -485,7 +489,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=14', 'exam-import.js?v=7', 'exam-ielts.js?v=4', 'exam-ops.js?v=2', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=8', 'lms-kinds.js?v=9', 'exam-publish.js?v=4', 'exam-editor.js?v=13'];
+  const SOAN = ['exam-editor.css?v=15', 'exam-import.js?v=8', 'exam-ielts.js?v=4', 'exam-split.js?v=1', 'exam-ops.js?v=2', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=8', 'lms-kinds.js?v=9', 'exam-publish.js?v=4', 'exam-editor.js?v=14'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -494,10 +498,10 @@
     dispatchEvent(new Event('resize')); /* lms-fit.js thu nhỏ trang ở cửa sổ hẹp: áp luôn cho CSS vừa nạp */
     /* TN THPT, V-ACT xếp theo Đề NN; Global Success xếp theo Unit, Review rồi tới loại và số (Đề cương 01) */
     /* IELTS xếp theo Đề NN rồi kỹ năng; Giao tiếp xếp theo tên chủ đề rồi tới loại và số */
-    const unit = p => P(p).kind === 'unit', topic = p => P(p).kind === 'topic', nest = p => unit(p) || topic(p), skill = (x, t) => x.part === t || String(x.part).startsWith(t + ' · '), tail = s => { const m = /^(.*?) 0*(\d+)$/.exec(s || ''); return m ? [m[1], +m[2]] : ['', 0]; }, all = () => items.concat(drafts);
+    const unit = p => P(p).kind === 'unit', topic = p => P(p).kind === 'topic', nest = p => unit(p) || topic(p), skill = (x, t) => x.part === t || String(x.part).startsWith(t + ' · '), tail = s => { s = String(s || '').replace(/ · (?:Mock|Practice|In-class)$/, ''); const m = /^(.*?) 0*(\d+)$/.exec(s); return m ? [m[1], +m[2]] : [s, 1]; }, all = () => items.concat(drafts);
     return editor = window.GBExamEditor.mount($('soan'), {
       client: c, programs: PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })), defaultProgram: () => prog, nameOf: draftName,
-      groups: p => unit(p) ? defGroups(p) : null, word: GROUP_WORD,
+      groups: p => unit(p) ? defGroups(p) : null, parts: p => unit(p) ? partsOf(p).filter(x => !/Mock|Practice|In-class/.test(x)) : [], made: id => { lastId = id; }, word: GROUP_WORD,
       topics: p => topic(p) ? [...new Map(all().filter(x => x.program === p).map(x => [x.group_label, x.group_order || 0]))] : null,
       nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
       taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),

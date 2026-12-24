@@ -46,6 +46,11 @@
       /* tb: [bảng, hàng, cột] khi đoạn nằm trong bảng; img: các hình trong đoạn [{b: byte, type, w: bề rộng trong Word, cut: phần bị cắt}], hình không đọc được là {}; li: Word tự đánh số (số không có trong chữ) */
       const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006', tables = [...D.getElementsByTagNameNS(W, 'tbl')], up = (n, t) => { while (n && n.localName !== t) n = n.parentElement; return n; };
       const inFall = n => { while (n && !(n.localName === 'Fallback' && n.namespaceURI === MC)) n = n.parentElement; return !!n; };
+      /* số Word tự đánh (1. A. I.) không có trong chữ: ghi ở num, chỉ exam-split.js dùng */
+      const N = Z['word/numbering.xml'] && new DOMParser().parseFromString(await text('word/numbering.xml'), 'application/xml'), lv = {}, cnt = {}, val = (n, t) => { const x = n && [...n.children].find(c => c.localName === t); return x ? x.getAttributeNS(W, 'val') : null; };
+      if (N) { const abs = {}; [...N.getElementsByTagNameNS(W, 'abstractNum')].forEach(a => { abs[a.getAttributeNS(W, 'abstractNumId')] = [...a.children].filter(c => c.localName === 'lvl').map(l => ({ f: val(l, 'numFmt'), t: val(l, 'lvlText') || '', s: +(val(l, 'start') || 1) })); });
+        [...N.getElementsByTagNameNS(W, 'num')].forEach(n => { const L = (abs[val(n, 'abstractNumId')] || []).map(x => ({ ...x })); [...n.children].filter(c => c.localName === 'lvlOverride').forEach(v => { const s = val(v, 'startOverride'), i = +v.getAttributeNS(W, 'ilvl'); if (s != null && L[i]) L[i].s = +s; }); lv[n.getAttributeNS(W, 'numId')] = L; }); }
+      const numOf = pr => { const id = val(pr, 'numId'), i = +(val(pr, 'ilvl') || 0), l = (lv[id] || [])[i]; if (!l) return ''; const c = cnt[id] = cnt[id] || []; c.length = Math.min(c.length, i + 1); const n = c[i] = c[i] == null ? l.s : c[i] + 1; const s = { decimal: String(n), upperLetter: String.fromCharCode(64 + (n - 1) % 26 + 1), lowerLetter: String.fromCharCode(96 + (n - 1) % 26 + 1), upperRoman: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] }[l.f]; return s && new RegExp('^[^%]*%' + (i + 1) + '[^%]*$').test(l.t) ? l.t.replace(/%\d/, s) : ''; };
       const out = [...D.getElementsByTagNameNS(W, 'p')].filter(P => !inFall(P)).map(P => {
         let t = ''; const s = [], jc = P.getElementsByTagNameNS(W, 'jc')[0];
         for (const r of P.getElementsByTagNameNS(W, 'r')) {
@@ -61,7 +66,7 @@
           return A.map(b => { const pic = up(b, 'pic'), c = pic && pic.getElementsByTagName('a:srcRect')[0], cut = c ? ['l', 't', 'r', 'b'].map(k => Math.max(0, (+c.getAttribute(k) || 0) / 1e5)) : null; return { id: b.getAttribute('r:embed') || '', w: A.length > 1 && pic ? px(pic.getElementsByTagName('a:ext')[0]) || box : box, ...(cut && cut.some(x => x > 0) ? { cut } : {}) }; })
             .concat(B.map(b => { const m = /(?:^|;)\s*width:\s*([\d.]+)(pt|in|px)?/.exec(b.parentElement.getAttribute('style') || ''); return { id: b.getAttribute('r:id') || '', w: m ? Math.round(m[1] * ({ pt: 96 / 72, in: 96 }[m[2]] || 1)) : 0 }; }));
         }); if (pics.length) o.img = pics;
-        if (P.getElementsByTagNameNS(W, 'numPr').length) o.li = 1;
+        const np = P.getElementsByTagNameNS(W, 'numPr')[0]; if (np) { o.li = 1; const n = (o.t.trim() || o.img) && numOf(np); if (n) o.num = n; }
         return o;
       }).filter(x => x.t.trim() || x.img);
       const rel = {}, R = out.some(x => x.img) && new DOMParser().parseFromString(await text('word/_rels/document.xml.rels') || '<x/>', 'application/xml'); if (R) [...R.getElementsByTagName('Relationship')].forEach(r => { if (r.getAttribute('TargetMode') !== 'External') rel[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?(?:word\/)?/, 'word/'); });
@@ -164,8 +169,8 @@
   const mkQ = no => ({ n: 0, no, stem: [], opts: [], key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
   const hasPic = x => [x, ...x.paras].some(h => h.pic || h.img); /* phần chỉ có hình vẫn giữ, đừng bỏ hình mà không báo */
   function gsExam(ps, strict) {
-    const parts = []; let P = null, Q = null, last = 0, sect = '', heads = [], pend = [], carry = [], skipped = 0, go = false;
-    const part = () => { P = { heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; parts.push(P); Q = null; pend = []; return P; };
+    const parts = []; let P = null, Q = null, here = null, last = 0, sect = '', heads = [], pend = [], carry = [], skipped = 0, go = false;
+    const part = () => { P = { at: here && here.at, heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; parts.push(P); Q = null; pend = []; return P; };
     const full = () => Q && Q.opts.length >= 2, toStem = (q, p) => { put(q, p); if (p.t.trim()) q.stem.push(htmlOf(p, 0, undefined, allBold(p, 0))); };
     const settle = () => { /* chữ nằm giữa hai câu: ngắn là phần mở đầu của câu sau, dài hoặc có chỗ trống là bài đọc mới */
       const t = pend.map(p => p.t).join(' '); if (!t.trim() && !pend.some(p => p.img)) { pend = []; return []; }
@@ -173,7 +178,7 @@
       const x = pend; pend = []; return x;
     };
     ps.forEach((p, i) => {
-      const t = p.t.trim(); if (JUNK.test(t) || END.test(t) || /^(?:\d{1,2}\s*[.)]\s*[_.…]{3,}\s*){3,}$/.test(t) || /^(?:[2-9]|\d\d)\s*[.)]\s*[_.…]{3,}\s+\d{1,2}\s*[.)]\s*[_.…]{3,}$/.test(t)) return; /* dòng cuối: ô ghi đáp án */
+      here = p; const t = p.t.trim(); if (JUNK.test(t) || END.test(t) || /^(?:\d{1,2}\s*[.)]\s*[_.…]{3,}\s*){3,}$/.test(t) || /^(?:[2-9]|\d\d)\s*[.)]\s*[_.…]{3,}\s+\d{1,2}\s*[.)]\s*[_.…]{3,}$/.test(t)) return; /* dòng cuối: ô ghi đáp án */
       if (/^\W*(?:listening script|tapescript|audio ?script|lời thoại)/i.test(t)) return;
       const next = ps[i + 1], q = LINEQ.exec(p.t), bare = !q && !strict && BAREQ.exec(p.t); let m = null, a = 0;
       if (q) m = [+q[1], q[0].length];
@@ -219,7 +224,7 @@
   const TF = /^\s*(?:t(?:rue)?|đúng)\s*[/,]\s*(?:f(?:alse)?|sai)(?:\s*[/,]\s*n(?:ot )?g(?:iven)?)?\s*$/i;
   function finish(P) {
     const asked = P.heads.slice(-8).filter(p => asksFor(p.t)).slice(-3), near = asked.length ? P.heads.slice(Math.min(-4, P.heads.indexOf(asked[0]) - P.heads.length)) : P.heads.slice(-4), own = (asked.length ? asked : near).map(p => p.t).join(' ').trim(), all = own + (P.kin && !P.heads.length ? ' ' + P.kin.all : ''); P.all = all;
-    const lines = near.filter(p => asksFor(p.t) || RANGES.test(p.t)), lead = (lines.length ? lines : near.slice(-2)).map(p => htmlOf(p, 0, undefined, true)); P.lead = lead.join('<br>') || (P.kin ? P.kin.lead : '');
+    const lines = near.filter(p => asksFor(p.t) || RANGES.test(p.t)), lead = (lines.length ? lines : near.slice(-2)).filter(p => !p.cut).map(p => htmlOf(p, 0, undefined, true)); P.lead = lead.join('<br>') || (P.kin ? P.kin.lead : '');
     const isTF = /true.{0,14}false|\bT\b.{0,12}\bF\b|đúng.{0,8}sai/i.test(all);
     /* bài đọc: dòng đầu ngắn là tiêu đề; chỉ có vài chữ lẻ thì nhập vào lời dẫn */
     const ph = P.paras.filter(p => p.t.trim()); let paras = ph;
@@ -459,7 +464,7 @@
       const off = qs.filter(q => q.off).length; if (off > 4 && off > qs.length * 0.08) out.notes.push('Key và đề có vẻ lệch số câu (' + off + ' câu không khớp chữ), xem lại đáp án');
     }
     if (parts.skipped > 600) out.notes.push('Phần lý thuyết ở đầu file không đưa vào');
-    out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}),
+    out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.at ? { at: P.at } : {}), ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}),
       qs: P.qs.map(q => ({ n: q.n, ...(q.no !== q.n ? { no: q.no } : {}), stem: q.stem, opts: q.opts, key: q.key || '', ans: q.ans || '', exp: q.exp || '', ev: '', clash: !q.clash || q.clash === q.key ? '' : q.clash, note: q.clash ? '' : q.note || '', ...(q.img ? { img: q.img } : {}) })) }));
     return out;
   }
@@ -500,5 +505,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { htmlOf, plain, esc, put }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, parse: (...a) => seal(parse(...a)), holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, parse: (...a) => seal(parse(...a)), holders, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);
