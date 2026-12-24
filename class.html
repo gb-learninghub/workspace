@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=8"></script>
+  <script src="lms.js?v=10"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=8"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -705,7 +705,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const by = {}, m = {};
       rows.forEach(r => { const k = r.assignment_id + '|' + r.student_id; (by[k] = by[k] || []).push(r); });
       list.forEach(x => {
-        const path = String(x.page_path || '').replace(/\?.*$/, ''); if (/-lesson\.html$/.test(path)) return;
+        const path = LMS.paperPath(x.page_path); if (/-lesson\.html$/.test(path)) return;
         const nm = String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()), key = path ? path.replace(/-(mock|practice)(?=\.html$)/, '') : 'a' + x.id;
         const c = m[key] = m[key] || { path, stem: path && stemOf(path), t: (nm[1] || nm[0]).replace(/^ĐGNL/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', due: null, at: '' };
         c.ids.push(x.id); (x.kind === 'lesson' ? c.prac : c.mock).push(x.id);
@@ -756,7 +756,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     const cutTxt = t => t.length > 60 ? t.slice(0, 58) + '...' : t;
     const wrongHtml = (w, max) => w.list.slice(0, max).map(x => `<div class="cw-r"><b>Câu ${x.no}<small>Đáp án: ${esc(cutTxt(x.ans))}${x.pick ? ' · ' + (x.pick[0] ? (w.n === 1 ? 'Em chọn: ' : 'Hay chọn: ') + esc(cutTxt(x.pick[0])) : w.n === 1 ? 'Bỏ trống' : 'Nhiều em bỏ trống') : ''}</small></b>${w.n > 1 ? `<em>${x.bad}/${x.n} em sai</em>` : ''}</div>`).join('') || `<p class="cw-0">${!w.n ? 'Chưa có bài nộp để xem câu sai.' : w.n === 1 ? 'Em làm đúng hết.' : 'Không có câu nào từ 2 em cùng sai.'}</p>`;
     /* File In-class của một bài: cùng tên gốc; không có thì lấy file chung của Đề, Unit đó (V-ACT nằm chung file với TN THPT, trừ file chỉ có TN) */
-    const stemOf = p => String(p).replace(/[?#].*$/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/(-(mock|practice|inclass))?\.html$/, '');
+    const stemOf = p => LMS.paperPath(p).replace(/^https?:\/\/[^/]+\//, '').replace(/(-(mock|practice|inclass))?\.html$/, '');
     function icOf(c) {
       const all = (S.libUrl || []).map(x => ({ u: x.url, p: x.program, g: x.group_label })).concat(Object.values(S.shared).flatMap(w => (w.slides || []).map(x => ({ u: x.url })))).filter(x => x.u);
       let tab = '', hit = c.stem && all.find(x => stemOf(x.u) === c.stem);

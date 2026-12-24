@@ -407,6 +407,11 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
   /* Gắn ?s=<mã học sinh> vào link bài của trang LMS. Link ngoài (Drive...) giữ nguyên để không lộ mã. */
+  /* đường dẫn của bài, bỏ phần sau dấu ?; đề soạn trong Học liệu (soan/tn-mock.html?d=16) mang số đề vào tên: soan/tn-16-mock.html */
+  function paperPath(u) {
+    u = String(u || ''); var d = /[?&]d=(\d+)/.exec(u), p = u.replace(/[?#].*$/, '');
+    return d && /(^|\/)soan\//.test(p) ? p.replace(/-(mock|practice|inclass)(?=\.html$)/, '-' + d[1] + '-$1') : p;
+  }
   function withStudent(u, code) {
     if (!u || !code) return u;
     try {
@@ -541,7 +546,7 @@
   window.LMS = {
     pushBack: pushBack, popBack: popBack,
     score: { KINDS: KINDS, KIND_LABEL: KIND_LABEL, KIND_SHORT: KIND_SHORT, convert: convert, fmt: fmtScore, targets: targets, progress: progress, contentProgress: contentProgress, programOf: programOf },
-    isTeacherNow: isTeacherNow, siteBase: SITE_BASE, slug: slug, withStudent: withStudent, studentGate: studentGate,
+    isTeacherNow: isTeacherNow, siteBase: SITE_BASE, slug: slug, withStudent: withStudent, paperPath: paperPath, studentGate: studentGate,
     client: client, requireTeacher: requireTeacher, signOut: signOut,
     esc: esc, toast: toast, friendlyError: friendlyError, confirm: confirmBox, alert: alertBox, modal: modal,
     theme: { apply: applyTheme, get: getTheme, DEF: DEF }

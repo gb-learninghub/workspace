@@ -487,7 +487,7 @@
         /* Mock và Practice cùng bài: có Mock thì chỉ lấy Mock, như bảng điểm của giáo viên */
         const papers = {}, from = Date.now() - 14 * 864e5, tabs = {}; let last = '';
         (r.data || []).forEach(x => {
-          const path = String(x.path || '').replace(/\?.*$/, ''), nm = String(x.name || '').split('·').map(y => y.trim()), key = path.replace(/-(mock|practice)(?=\.html$)/, '');
+          const path = LMS.paperPath(x.path), nm = String(x.name || '').split('·').map(y => y.trim()), key = path.replace(/-(mock|practice)(?=\.html$)/, '');
           const c = papers[key] = papers[key] || { path, t: (nm[1] || nm[0]).replace(/^ĐGNL/, 'V-ACT'), mock: [], prac: [] }; (x.kind === 'lesson' ? c.prac : c.mock).push(x);
         });
         const list = Object.values(papers), kd = await Promise.all(list.map(c => GBKinds.of(c, true).catch(() => null)));
@@ -624,7 +624,7 @@
           const go = btn ? `<span class="rp-do${isDone(a) ? ' again' : ''}">${isDone(a) ? 'Làm lại' : (a.parts_done || 0) > 0 ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài'}</span>` : '<span class="rp-go">›</span>';
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
           const tag = isDone(a) ? 'Đã làm' : [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
-          const key = x => String(x.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
+          const key = x => LMS.paperPath(x.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
           if (pr) {
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
             (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: mockDone(a), mPart: mockPart(a), pDone: !!pr.attempts };
@@ -633,7 +633,7 @@
           return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
         };
         /* Bài được giao trong tuần: giáo viên bấm Giao thì có week_start; bài kho tự giao để trống week_start nên chỉ nằm ở danh sách bài chưa làm */
-        const pathKey = a => String(a.page_path || '').replace(/\?.*$/, '').replace(/-(mock|practice|lesson)(?=\.html)/i, '');
+        const pathKey = a => LMS.paperPath(a.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, '');
         const inWeek = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && a.week_start && mondayKey(dOf(a.week_start)) === wk0 && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')));
         const hwKeys = new Set(inWeek.filter(a => a.kind === 'homework').map(pathKey));
         const week = inWeek.filter(a => a.kind === 'homework' || !hwKeys.has(pathKey(a))).sort((x, y) => isDone(x) - isDone(y) || dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));

@@ -54,7 +54,7 @@
     var p = el("button"); p.type = "button"; p.appendChild(dot); p.appendChild(document.createTextNode(" Room"));
     p.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:30;display:flex;gap:6px;align-items:center;font:600 13px system-ui,sans-serif;background:#fff;border:1.5px solid #d6dae3;border-radius:999px;padding:6px 12px;cursor:pointer;opacity:.85";
     p.onclick = function () {
-      var url = location.origin + location.pathname + "?s=0000";
+      var nd = new URLSearchParams(location.search).get("d"), url = location.origin + location.pathname + (nd ? "?d=" + nd + "&s=0000" : "?s=0000"); /* đề soạn trong Học liệu: giữ số đề */
       var c = el("div"); c.style.cssText = "position:fixed;left:10px;bottom:52px;z-index:31;background:#fff;border:1.5px solid #d6dae3;border-radius:12px;padding:12px;max-width:min(420px,92vw);font:14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.15)";
       c.appendChild(el("div", "", "Mở link này trên thiết bị khác, hai máy sẽ đồng bộ:"));
       var u = el("div", "", url); u.style.cssText = "margin:8px 0;word-break:break-all;font-weight:600;user-select:all"; c.appendChild(u);

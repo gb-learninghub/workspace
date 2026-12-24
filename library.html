@@ -5,7 +5,7 @@
   <title>Học liệu | gblearning</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <script src="lms-icons.js?v=1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=10"></script><script src="lms-dlg.js?v=2"></script>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=62">
   <style>
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
@@ -87,7 +87,7 @@
     <div class="row2"><div><label class="lb" for="ad-group">Nhóm</label><input id="ad-group" class="field" list="ad-group-list" autocomplete="off" placeholder="Unit, Đề, Chủ đề"></div><div><label class="lb" for="ad-gorder">Thứ tự</label><input id="ad-gorder" class="field" type="number" min="0" aria-label="Thứ tự nhóm"></div></div><datalist id="ad-group-list"></datalist>
     <div class="row2"><div><label class="lb" for="ad-part">Phần</label><input id="ad-part" class="field" list="ad-part-list" autocomplete="off" placeholder="Từ vựng"></div><div><label class="lb" for="ad-porder">Thứ tự</label><input id="ad-porder" class="field" type="number" min="0" aria-label="Thứ tự phần"></div></div><datalist id="ad-part-list"></datalist>
     <p class="err" id="ad-err" role="alert"></p>
-    <div class="acts"><button type="button" id="ad-del" class="btn-soft" hidden>Bỏ khỏi kho</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
+    <div class="acts"><button type="button" id="ad-del" class="btn-soft" hidden>Bỏ khỏi kho</button><button type="button" id="ad-soan" class="btn-soft" hidden>Sửa nội dung</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
   <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
@@ -124,6 +124,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=54"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=55"></script>
 </body>
 </html>

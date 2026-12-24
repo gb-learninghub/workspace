@@ -4,9 +4,10 @@
    node tools/check-exam-editor.mjs --edit [thư mục lưu ảnh]     sửa thẳng trên giao diện điện thoại, iPad, máy tính
    node tools/check-exam-editor.mjs --nut [thư mục lưu ảnh]      kéo thả vị trí các nút
    node tools/check-exam-editor.mjs --ielts [thư mục lưu ảnh]    IELTS Reading, Listening, Writing, Giao tiếp; đặt IE_FILES="đề.docx|key.docx" thì chỉ mở đề đó rồi chụp; IE_PART=rd, ls, wr để chạy từng phần
-   Bốn phần không dính nhau, chạy cùng lúc được. */
+   node tools/check-exam-editor.mjs --dang [thư mục lưu ảnh]     Đăng, Cập nhật, chấm lại, bản cũ, tải về
+   Các phần không dính nhau, chạy cùng lúc được. */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), PHONE = process.argv.includes('--phone'), EDIT = process.argv.includes('--edit'), IELTS = process.argv.includes('--ielts'), NUT = process.argv.includes('--nut'), SHOT = process.argv.slice(2).find(x => !x.startsWith('--')), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), PHONE = process.argv.includes('--phone'), EDIT = process.argv.includes('--edit'), IELTS = process.argv.includes('--ielts'), NUT = process.argv.includes('--nut'), DANG = process.argv.includes('--dang'), SHOT = process.argv.slice(2).find(x => !x.startsWith('--')), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cked-'));
 /* ---- file Word giả ---- */
 const crc = b => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return ~c >>> 0; };
@@ -53,11 +54,22 @@ function query(m) {
 const STUB = `<script>window.__err=[];addEventListener('error',e=>{if(e.message)__err.push(e.message)});addEventListener('unhandledrejection',e=>__err.push('promise: '+(e.reason&&e.reason.message||e.reason)));
 window.supabase={createClient(){const from=table=>{const q={table,op:'select',where:[],body:null,one:false},a={then(y,n){return fetch('/db',{method:'POST',body:JSON.stringify(q)}).then(r=>r.json()).catch(e=>({data:null,error:{message:e.message}})).then(y,n)}};
 for(const k of ['select','order','limit','in','gte','lte','not','neq'])a[k]=()=>a;for(const k of ['single','maybeSingle'])a[k]=()=>{q.one=true;return a};for(const k of ['eq','is'])a[k]=(c,v)=>{q.where.push([c,v]);return a};for(const k of ['insert','update','delete','upsert'])a[k]=b=>{q.op=k;q.body=b||null;return a};return a};
-return{from,rpc:async()=>({data:true,error:null}),auth:{getSession:async()=>({data:{session:{user:{id:'t'}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({})}}}};</script>`;
+return{from,rpc:(f,b)=>/^exam_/.test(f)?fetch('/rpc/'+f,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json()).catch(e=>({data:null,error:{message:e.message}})):Promise.resolve({data:true,error:null}),auth:{getSession:async()=>({data:{session:{user:{id:'t'}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({})}}}};</script>`;
+/* exam_publish giả: chỉ làm đủ để màn hình soạn chạy, luật thật nằm ở Supabase */
+const sentPub = []; let chg = [], pubFail = null;
+function rpc(f, b) {
+  if (f === 'exam_regrade_preview') return { data: { submitted: (DB.submissions || []).length, changed: chg }, error: null };
+  const x = DB.exam_docs.find(d => d.id === b.p_id); sentPub.push(b); if (pubFail) return { data: null, error: { message: pubFail } }; if (x.rev !== b.p_rev) return { data: null, error: { message: 'stale' } };
+  const first = !x.published_at; Object.assign(x, { published_at: x.published_at || new Date().toISOString(), published_rev: x.rev, live: b.p_live, code: b.p_meta.code, mock_id: 71, practice_id: 72 });
+  (DB.exam_versions = DB.exam_versions || []).unshift({ id: nid++, exam_id: x.id, saved_at: new Date().toISOString(), content: JSON.parse(JSON.stringify(x.draft)) });
+  if (first) ['Mock', 'Practice'].forEach((p, i) => { const a = { id: 71 + i, assignment_code: b.p_meta.code + '-' + p, assignment_name: b.p_meta.name + ' · ' + p + ' test', kind: i ? 'lesson' : 'homework', page_path: 'soan/tn-' + p.toLowerCase() + '.html?d=' + x.id, is_active: true }; DB.assignments.push(a); DB.library_items.push({ id: 71 + i, program: x.program, group_label: x.group_label, group_order: x.group_order, part: p, part_order: i + 1, assignment_id: a.id, url: null, title: null, assignments: a }); });
+  return { data: { code: x.code, mock_id: 71, practice_id: 72, first, regraded: b.p_regrade ? chg.length : 0 }, error: null };
+}
 const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' }, asked = [];
 const srv = http.createServer((r, s) => {
   const u = decodeURIComponent(r.url.split('?')[0]).slice(1);
   if (u === 'db') { if (down) return r.socket.destroy(); let b = ''; r.on('data', x => { b += x; }); r.on('end', () => s.end(JSON.stringify(query(JSON.parse(b))))); return; }
+  if (u.startsWith('rpc/')) { let b = ''; r.on('data', x => { b += x; }); r.on('end', () => s.end(JSON.stringify(rpc(u.slice(4), JSON.parse(b))))); return; }
   const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { s.writeHead(404); return s.end(); }
   asked.push(u); let b = fs.readFileSync(f); if (u === 'library.html') b = String(b).replace('<head>', () => '<head>' + STUB);
   const t = TYPE[u.split('.').pop()] || 'application/octet-stream'; s.writeHead(200, { 'Cache-Control': 'no-store', 'Content-Type': t + (t.startsWith('text') ? '; charset=utf-8' : '') }); s.end(b);
@@ -95,6 +107,39 @@ try {
     await size(1440, 900); await fresh(...REAL); console.log(await cells(), await text('.sd-got'), await text('.sd-err')); await sent(); const T = await run(`document.querySelectorAll('.sd-edit [role=tab]').length`); console.log(await text('.sd-top'));
     for (let i = 0; i < T; i++) { await tab(i); await wait(80); await shot('soan-' + String(i + 1).padStart(2, '0')); }
     for (const [d, k] of [['Máy tính', 'mt'], ['Điện thoại', 'dt'], ['iPad ngang', 'ip']]) { await mode(d); await live(); for (let i = 0, last = ''; i < T; i++) { await tab(i); await wait(500); const l = (await run(`document.querySelectorAll('.sd-edit [role=tab]')[${i}].textContent`)).split(' ')[0]; if (d !== 'Máy tính' && l === last) continue; last = l; await shot(k + '-' + String(i + 1).padStart(2, '0')); } console.log(d, await run(`(document.querySelector('.sd-view').dataset.bad||'không lỗi')`)); }
+  } else if (DANG) {
+    const top = () => text('.sd-top'), W = () => text('#sd-dlg'), toast = () => run(`document.body.innerText`), btnOff = () => run(`document.querySelector('.sd-top .btn-primary').disabled`), pubs = async n => { for (let i = 0; i < 60 && sentPub.length < n; i++) await wait(80); await wait(500); };
+    const DE = docx('TN THPT 16.docx', DEL); await size(1440, 900); await fresh(DE, KEY); await sent(); await saved(); const d = D0(); d.rev = d.rev || 1;
+    ok('nháp mới: nút Đăng, còn Đổi file, Xóa nháp', /Đổi file/.test(await top()) && /Xóa nháp/.test(await top()) && !/Cài đặt/.test(await top()) && await run(`document.querySelector('.sd-top .btn-primary').textContent`) === 'Đăng', await top()); await shot('dang-1');
+    /* thiếu đáp án thì không đăng được */
+    await click('Đổi file'); await until(`document.querySelector('.sd-new')`); await files(DE); await click('Đọc file'); await wait(400); await click('Đồng ý'); await wait(900); await saved(); await click('Đăng'); await wait(300);
+    ok('thiếu đáp án: chặn, chỉ chỗ sửa', /Sửa các chỗ này/.test(await W()) && !sentPub.length, await W()); await shot('dang-2'); await load('#soan=' + d.id); await until(`document.querySelectorAll('.sd-edit [role=tab]').length>0`);
+    await click('Đổi file'); await until(`document.querySelector('.sd-new')`); await files(DE, KEY); await click('Đọc file'); await wait(400); await click('Đồng ý'); await wait(900); await saved();
+    await click('Đăng'); await until(`/Mock, Practice/.test((document.querySelector('#sd-dlg')||{}).textContent)`); await shot('dang-3'); await run(`document.querySelector('#sd-dlg .btn-primary').click()`); await pubs(1);
+    const p = sentPub[0]; ok('gửi đúng mã, tên', p.p_meta.code === 'tn2627-' + d.group_label.slice(-2) && p.p_meta.name === 'AC12 · TN THPT ' + d.group_label.slice(-2) && p.p_meta.page === 'soan/tn', p.p_meta);
+    ok('gửi đủ 40 câu, đáp án, giải thích', p.p_parts[0].qids.length === 40 && Object.keys(p.p_key).length === 40 && p.p_key.q5.answer === 'B' && /Lời giải 5/.test(p.p_key.q5.explanation), p.p_key.q5);
+    ok('bản học sinh không có đáp án, giải thích', !/Lời giải|"(key|ans|exp|answer|explanation|eloc|ev|keys)":/.test(JSON.stringify(p.p_live)) && p.p_live.passages.length === 6); await until(`/Cài đặt/.test((document.querySelector('#sd-dlg')||{}).textContent)`); await wait(300);
+    ok('đăng xong mở Cài đặt', /Chưa giao lớp nào/.test(await W()) && /Mock.*Practice.*In-class/.test(await W()) && /Giao lớp/.test(await W()), await W()); await shot('dang-4'); ok('link xem thử đúng', await run(`[...document.querySelectorAll('#sd-dlg a')].map(a=>a.getAttribute('href')).join()`) === ['mock', 'practice', 'inclass'].map(v => `soan/tn-${v}.html?d=${d.id}&s=0000`).join());
+    await click('Giao lớp'); await until(`!document.querySelector('#dlg-assign').hidden`); ok('Giao lớp mở đúng hộp của đề', (await text('#as-title')).includes(d.group_label), await text('#as-title')); await shot('dang-5'); await run(`document.querySelector('#dlg-assign [data-close]').click()`);
+    ok('nút thành Cập nhật và mờ khi chưa sửa', /Cập nhật/.test(await top()) && await btnOff() && !/Xóa nháp|Đổi file/.test(await top()), await top());
+    /* sửa rồi cập nhật */
+    await type('.sd-ttl', ' sửa'); await saved(); await wait(100); if (d.rev === d.published_rev) d.rev++; ok('sửa xong thì Cập nhật sáng', !await btnOff()); await click('Cập nhật'); await until(`/bản vừa sửa/.test((document.querySelector('#sd-dlg')||{}).textContent)`); await shot('dang-6'); await run(`document.querySelector('#sd-dlg .btn-primary').click()`); await pubs(2); ok('cập nhật không đòi chấm lại', sentPub[1].p_regrade === false && await btnOff(), sentPub[1].p_regrade);
+    /* đã có em nộp, đổi đáp án */
+    DB.submissions = [{ id: 1 }]; chg = [{ name: 'Em Thử Một', cls: 'AC12', kind: 'homework', old: 30, new: 31 }, { name: 'Em Thử Hai', cls: 'AC12', kind: 'lesson', old: 22, new: 21 }];
+    await run(`(()=>{const o=document.querySelectorAll('#sd-q1 .sd-o>button:first-child');o[0].click()})()`); await saved(); await wait(100); await click('Cập nhật'); await until(`/Chấm lại/.test((document.querySelector('#sd-dlg')||{}).textContent)`); ok('hiện em nào đổi điểm', /Em Thử Một.*30 → 31/.test(await W()) && /Practice/.test(await W()), await W()); await shot('dang-7');
+    pubFail = 'count_changed'; await click('Chấm lại'); await pubs(3); ok('server chặn thì báo rõ, cửa sổ còn đó', /không thêm, bớt câu/.test(await W()), await W()); pubFail = null; await click('Chấm lại'); await pubs(4); ok('chấm lại', sentPub[3].p_regrade === true && sentPub[3].p_key.q1.answer === 'A', sentPub[3].p_key.q1); chg = [];
+    await tab(4); await wait(200); const P0 = JSON.stringify(d.draft.parts.map(x => x.qs.length)); await run(`(()=>{const b=document.querySelectorAll('.sd-edit [role=tab]')[0];b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',altKey:true,bubbles:true,cancelable:true}))})()`); await wait(300); ok('có em nộp thì không đổi thứ tự phần', JSON.stringify(d.draft.parts.map(x => x.qs.length)) === P0 && /không đổi thứ tự/.test(await toast()));
+    /* bản cũ, tải về */
+    await click('Cài đặt'); await until(`document.querySelectorAll('#sd-dlg .sd-set:last-child button').length>0`); ok('có bản cũ', await run(`document.querySelectorAll('#sd-dlg .sd-set:last-child button').length`) === 2); await shot('dang-8');
+    await run(`(()=>{window.__dl=[];const c=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>__dl.push(t));return c(b)}})()`); await click('Lưu một bản'); await until(`window.__dl.length`); const js = JSON.parse(await run(`window.__dl[0]`)); ok('tải về đủ đề', js.gbexam === 1 && js.doc.parts.length === 6 && js.program === 'TN'); const jf = path.join(dir, 'ban-luu.json'); fs.writeFileSync(jf, JSON.stringify({ ...js, group_label: 'Đề 33' }));
+    await run(`document.querySelector('#sd-dlg .sd-set:last-child button:last-child').click()`); await wait(300); await click('Lấy lại'); await wait(500); await saved(); ok('lấy lại bản cũ: đáp án câu 1 về như trước', Q(d.draft, 1).key === 'B' && !await btnOff(), Q(d.draft, 1).key);
+    /* về kho: hết là nháp, có Sửa nội dung */
+    await load(''); await wait(300); await run(`(()=>{const b=[...document.querySelectorAll('#kho-tabs [data-prog]')].find(b=>/AC12/.test(b.textContent));b.click();const z=[...document.querySelectorAll('#kho-prog-name [data-prog]')].find(b=>b.dataset.prog==='TN');if(z)z.click()})()`); await wait(200); ok('kho: có đề, hết nhãn Nháp', (await text('#kho-list')).includes(d.group_label) && !/Nháp/.test(await text('#kho-list')), (await text('#kho-list')).slice(0, 200));
+    await run(`(()=>{const s=[...document.querySelectorAll('.kho-toggle')].find(b=>b.dataset.key.endsWith(${JSON.stringify(d.group_label)}));if(s.getAttribute('aria-expanded')!=='true')s.click()})()`); await wait(200); await run(`document.querySelector('.kho-group.is-open [data-pair]').click()`); await wait(200); await shot('dang-9'); await run(`document.querySelector('#ad-soan').click()`); await until(`document.querySelectorAll('.sd-edit [role=tab]').length>0`); ok('Sửa nội dung mở lại đề', (await top()).includes('Cập nhật'));
+    await size(430, 860); await wait(300); await shot('dang-dt'); await click('Cài đặt'); await wait(500); await shot('dang-dt-2'); await size(1440, 900);
+    /* thả lại bản đã lưu */
+    await fresh(jf); ok('thả bản đã lưu: nhận ra số đề', (await cells()).includes('33') && /Bản đã lưu/.test(await text('.sd-got')), await cells()); await sent(); ok('mở lại đủ đề', D0().group_label === 'Đề 33' && D0().draft.parts.length === 6 && Q(D0().draft, 40).key, D0().group_label);
+    await fresh(VA); await sent(); await saved(); await click('Đăng'); await wait(300); ok('chương trình chưa mở thì nói rõ', /mới đăng được đề TN THPT/.test(await toast()));
   } else if (NUT) {
     /* ---- kéo thả vị trí nút: IELTS Reading (thanh đầu trang), Listening (chân trang) ---- */
     const drag = async (x, y2, dy = 0) => { const a = await spot(x, 1), b = typeof y2 === 'string' ? await spot(y2, 1) : [a[0], a[1] + dy], M = (type, p, buttons) => send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', buttons, clickCount: 1 }); await M('mousePressed', a, 1); for (let i = 1; i <= 8; i++) { await M('mouseMoved', [a[0] + (b[0] - a[0]) * i / 8 + (typeof y2 === 'string' ? Math.sign(b[0] - a[0]) * 3 : 0), a[1] + (b[1] - a[1]) * i / 8], 1); await wait(16); } if (await IN(`!!$('.pos-drag')`)) await shot('nut-dang-keo'); await M('mouseReleased', b, 0); await wait(500); };
@@ -144,7 +189,7 @@ try {
     }
     await size(430, 900); await fresh(RD, RK); await shot('dt-tha'); ok('430px không tràn ngang', await run('document.documentElement.scrollWidth<=innerWidth')); ok('chỉ ghi vào exam_docs', writes.every(t => t === 'exam_docs'), [...new Set(writes)]); ok('không có lỗi JS', !(await run('__err')).length, await run('__err'));
   }
-  if (!PHONE && !EDIT && !IELTS && !NUT) {
+  if (!PHONE && !EDIT && !IELTS && !NUT && !DANG) {
   await size(1440, 900); await load(); ok('chưa mở Soạn đề thì chưa nạp file exam-*', !asked.some(x => /^exam-/.test(x)));
   await run(`document.querySelector('#kho-tabs [data-prog^=GS12],#kho-tabs button').click()`); await run(`[...document.querySelectorAll('#kho-tabs button')].find(b=>/AC12/.test(b.textContent)).click()`); await run(`[...document.querySelectorAll('.kho-sub button')].find(b=>/V-ACT/.test(b.textContent)).click()`); await shot('kho-truoc');
   await click('Soạn tài liệu'); await until(`document.querySelector('.sd-new')`); await wait(900); ok('chưa chọn file thì chưa bấm Đọc file được', await run(`document.querySelector('#sd-dlg .btn-primary').disabled`)); await shot('tha-file'); ok('cửa sổ nằm trên trang kho', await run(`!document.getElementById('kho').hidden&&document.getElementById('soan').hidden`));
@@ -239,7 +284,7 @@ try {
   await load('#soan'); await until(`document.querySelector('.sd-new')`); await files(GS); await click('Đọc file'); await until(`document.querySelectorAll('.sd-edit [role=tab]').length===5`); await saved(); const G = () => DB.exam_docs.at(-1).draft, fi = G().parts.findIndex(p => p.qs.some(q => !q.opts.length && q.ans)); await tab(fi); await mode('Máy tính'); await live(); await wait(500);
   const fq = () => G().parts[fi].qs.find(q => !q.opts.length && q.ans), a0 = fq().ans, s0 = fq().stem; await write(`$('#qs input.gap')`, 'kk'); await saved(); ok('câu điền: gõ vào ô là sửa đáp án', fq().ans === a0 + 'kk', [a0, fq().ans]); await write(`$('#qs input.gap').closest('.qi').querySelector('[data-ed]')`, 'ss'); await saved(); ok('câu điền: sửa chữ trước ô, phần sau ô giữ nguyên', fq().stem.replace('ss', '') === s0 && fq().stem !== s0, [s0, fq().stem]); await write(`$('#qs .gh [data-ed]')`, 'll'); await saved(); ok('GS: sửa lời dẫn', /ll/.test(G().parts[fi].lead), G().parts[fi].lead); await shot('sua-gs');
   ok('khung không báo lỗi', !await run(`document.querySelector('.sd-view').dataset.bad||''`), await run(`document.querySelector('.sd-view').dataset.bad||''`));
-  } else if (!IELTS && !NUT) {
+  } else if (!IELTS && !NUT && !DANG) {
   /* ---- bảng Chỉnh giao diện: mẫu chung, riêng từng đề, Về mặc định ---- */
   const pick = (r, k) => run(`document.querySelector('.sd-ui [data-r="${r}"] [data-k="${k}"]').click()`), common = () => (DB.app_settings.find(x => x.key === 'exam_phone_ui') || {}).value, on = r => run(`document.querySelector('.sd-ui [data-r="${r}"] [aria-pressed=true]').dataset.k`);
   await size(1440, 900); await load('#soan'); await until(`document.querySelector('.sd-new')`); await files(ALL); await run(`(()=>{const s=document.querySelector('.sd-f select');s.value='TN';s.onchange()})()`); await click('Đọc file'); await until(`document.querySelectorAll('.sd-edit [role=tab]').length===6`); await saved();

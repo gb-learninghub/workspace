@@ -67,6 +67,7 @@
         catch (x) { if (x.code === '23505') throw new Error('slot_taken'); throw x; }
       },
       save(id, doc) { const e = S.get(id); if (!e || e.gone) return; e.doc = JSON.parse(JSON.stringify(doc)); e.dirty = true; put(e); if (e.clash) return; if (!e.fail) { tell('saving'); plan(e, WAIT); } else if (!e.timer && !e.busy) plan(e, WAIT); },
+      rev: id => (S.get(id) || {}).rev, clean: id => { const e = S.get(id); return !!e && !e.dirty && !e.busy && !e.clash && !e.gone; },
       async flush() { for (const e of S.values()) { if (e.busy) await e.busy; await send(e); } },
       async takeTheirs(id) { const row = await fetchRow(id); clearTimeout((S.get(id) || {}).timer); S.set(id, { id, rev: row.rev, doc: row.draft, dirty: false }); drop(id); tell('saved'); return row.draft; },
       async keepMine(id) { const e = S.get(id), row = await fetchRow(id); e.rev = row.rev; e.clash = false; e.dirty = true; put(e); await send(e); },

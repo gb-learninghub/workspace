@@ -201,7 +201,7 @@
     pair = null; $('ad-modes').hidden = true;
     const f = $('ad-form'), x = id ? items.find(y => y.id === id) : null;
     f.reset(); $('ad-err').textContent = ''; f.dataset.id = x ? x.id : ''; f.dataset.asg = x && x.assignment_id ? x.assignment_id : '';
-    $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x;
+    $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x; const sd = x && x.asg && /^soan\/.*[?&]d=(\d+)/.exec(x.asg.page_path || ''); $('ad-soan').hidden = !sd; $('ad-soan').dataset.d = sd ? sd[1] : ''; /* đề soạn ở đây thì mở lại màn hình soạn */
     $('ad-prog').value = x ? x.program : ((pre && pre[4]) || prog || 'IE');
     setSrc(x && x.url ? 'url' : 'asg');
     if (x) {
@@ -458,6 +458,7 @@
     });
     $('ad-form').addEventListener('submit', saveAdd);
     $('ad-del').addEventListener('click', delAdd);
+    $('ad-soan').addEventListener('click', () => { $('dlg-add').hidden = true; location.hash = 'soan=' + $('ad-soan').dataset.d; });
     $('ad-modes').addEventListener('click', pickMode);
     $('ad-prog').addEventListener('change', fillLists);
     document.querySelectorAll('[name=ad-src]').forEach(r => r.addEventListener('change', () => setSrc(r.value)));
@@ -481,7 +482,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=9', 'exam-import.js?v=5', 'exam-ielts.js?v=1', 'exam-store.js?v=2', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=2', 'exam-preview.js?v=5', 'exam-editor.js?v=8'];
+  const SOAN = ['exam-editor.css?v=10', 'exam-import.js?v=5', 'exam-ielts.js?v=1', 'exam-store.js?v=3', 'exam-phone.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=2', 'exam-preview.js?v=5', 'exam-publish.js?v=1', 'exam-editor.js?v=9'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -497,7 +498,9 @@
       topics: p => topic(p) ? [...new Map(all().filter(x => x.program === p).map(x => [x.group_label, x.group_order || 0]))] : null,
       nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
       taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),
-      go: id => { location.hash = id == null ? '' : 'soan=' + id; }
+      go: id => { location.hash = id == null ? '' : 'soan=' + id; },
+      published: r => { prog = viewOf(r.program); open.add(prog + '|' + r.group_label); return load().catch(e => LMS.toast(LMS.friendlyError(e))); },
+      assign: async r => { try { await load(); openAssign(viewOf(r.program) + '|' + r.group_label); } catch (e) { LMS.toast(LMS.friendlyError(e)); } }
     });
   }
   async function route() {
