@@ -36,7 +36,14 @@ test('key đọc được cả ba kiểu', () => {
   assert.equal(Q(doc, 31).key, ans(31)); assert.equal(Q(doc, 31).exp, 'Vì thế 31.');
 });
 test('bảng và lời giải lệch nhau', () => { const d = J(X.parse('tn', DE, [para('5.D'), ...KEY])); assert.equal(Q(d, 5).key, 'B'); assert.equal(Q(d, 5).clash, 'D'); assert.ok(J(X.issues(d)).some(i => i.n === 5 && i.field === 'clash' && i.block)); });
-test('thả nhầm ô, file trống', () => { const E = (a, b, r) => assert.throws(() => X.parse('tn', a, b), r); E(KEY, DE, /de_is_key/); E(DE, DE, /key_is_de/); E(mk(['chữ']), KEY, /de_empty/); E(DE, mk(['chữ']), /key_empty/); });
+test('file trống', () => { const E = (a, b, r) => assert.throws(() => X.parse('tn', a, b), r); E(mk(['chữ']), KEY, /de_empty/); E(DE, mk(['chữ']), /key_empty/); });
+test('tự nhận đề, key, file chung', () => {
+  const role = ps => { const r = X.split('tn', ps); return [!!r.de, !!r.key]; }, all = [...DE, para('ĐÁP ÁN', 1), ...KEY];
+  assert.deepEqual(role(DE), [true, false]); assert.deepEqual(role(KEY), [false, true]); assert.deepEqual(role(mk(['chữ'])), [false, false]);
+  assert.deepEqual(role(mk(seq(1, 40, n => [`Question ${n}. ${ans(n)} – Vì thế.`]))), [false, true]);
+  const qk = mk(seq(1, 40, n => [`Question ${n}. ${ans(n)} – ${n === 23 ? 'Đoạn 1.' : 'Vì thế ' + n + '.'}`]));
+  for (const ps of [all, [...DE.slice(0, -1), ...KEY], [...DE.slice(0, -1), ...qk], [...DE, para('KEY'), ...mk(seq(1, 40, n => [`${n}.${ans(n)}`])), para('II. GIẢI THÍCH'), ...KEY]]) { const r = X.split('tn', ps); assert.deepEqual(J(X.parse('tn', r.de, r.key)), doc); }
+});
 test('cleanHtml', () => {
   assert.equal(X.cleanHtml('<p onclick=x><b>a</b><img src=x onerror=y><script>z</script> &lt;c&gt;</p>'), '<b>a</b> &lt;c&gt;');
   assert.equal(X.cleanHtml('<strong>a</strong><div>b</div><mark data-q="23" onclick="x">c</mark><mark data-q="x">d</mark>'), '<b>a</b><br>b<mark data-q="23">c</mark>d');

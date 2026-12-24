@@ -1,4 +1,4 @@
-/* Đọc file đề và file key (Word .docx) thành dữ liệu đề cho Soạn đề trong Học liệu. Đọc ngay trên máy, không gửi file đi đâu.
+/* Đọc đề và key (Word .docx, chung một file hoặc hai file) thành dữ liệu đề cho Soạn tài liệu trong Học liệu. Đọc ngay trên máy, không gửi file đi đâu.
    Mỗi chương trình một cách đọc (READERS); chương trình chưa có trong FORMATS là "Chưa mở".
    Đề: { v, parts: [{ label, lead, title, mode: cloze|order|read, paras: [{ h, src }], qs: [{ n, stem, opts[4], key, exp, ev, clash }] }] }
    Thử: node --test tools/exam-import.test.mjs ; với file thật: node tools/check-exam-import.mjs <thư mục> */
@@ -114,11 +114,18 @@
     return { say, table, n: new Set([...Object.keys(say), ...Object.keys(table)]).size };
   }
   const READERS = { tn: { exam: tnExam, total: 40 } };
+  /* Một file có gì: { de, key }, mỗi phần là danh sách đoạn hoặc null. File chung: đề trước, đáp án sau câu cuối cùng. */
+  const KEYHEAD = /^\W*(?:(?:phần|part)?\s*[IVX\d]*\W*)?(bảng đáp án|đáp án|hướng dẫn giải|lời giải|giải thích|answers?\b|answer key|key\b)/i;
+  function split(format, ps) {
+    let n = 0, last = -1;
+    ps.forEach((p, i) => { const m = QN.exec(p.t); if (m && +m[1] > n && +m[1] <= n + 3) { n = +m[1]; last = i; } });
+    let cut = last < 0 ? 0 : ps.findIndex((p, i) => i > last && (END.test(p.t) || KEYHEAD.test(p.t) || /^\s*(Câu|Question)\s+\d+\s*([.:]|$)/.test(p.t) || readKey([p]).n));
+    if (cut < 0) cut = ps.length;
+    const de = ps.slice(0, cut), asked = READERS[format].exam(de).some(P => P.qs.some(q => q.opts.filter(o => plain(o)).length > 1)), key = asked ? ps.slice(cut) : ps;
+    return { de: asked ? de : null, key: readKey(key).n >= 5 ? key : null };
+  }
   function parse(format, de, key) {
-    const count = ps => ps.filter(p => QN.test(p.t)).length, K = readKey(key), D = readKey(de);
-    if (!count(de) && D.n >= 30) throw new Error('de_is_key');
-    if (!K.n && count(key) >= 30) throw new Error('key_is_de');
-    const parts = READERS[format].exam(de);
+    const K = readKey(key), parts = READERS[format].exam(de);
     if (!parts.length) throw new Error('de_empty');
     if (!K.n) throw new Error('key_empty');
     parts.forEach(P => P.qs.forEach(q => { const s = K.say[q.n], t = K.table[q.n]; q.key = (s && s.k) || t || ''; q.exp = (s && s.e) || ''; q.clash = s && t && s.k !== t ? t : ''; }));
@@ -140,5 +147,5 @@
     });
     return L;
   }
-  root.GBExamImport = { FORMATS, readDocx, parse, issues, cleanHtml, plain };
+  root.GBExamImport = { FORMATS, readDocx, split, parse, issues, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);

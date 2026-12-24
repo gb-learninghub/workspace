@@ -1,5 +1,6 @@
 /* Thử bộ đọc Word (exam-import.js) với file thật, chỉ đọc, không ghi gì.
    node tools/check-exam-import.mjs [--only "TN THPT"] <thư mục> [<thư mục>...]
+   Kiểm cả việc tự nhận file nào là đề, là key, và khi gộp hai file làm một.
    Mỗi thư mục: tìm cặp "X.docx" và "X - Key.docx". Mã thoát 1 nếu có đề không đạt. */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process';
 const args = process.argv.slice(2), k = args.indexOf('--only'), only = k >= 0 ? args.splice(k, 2)[1] : '';
@@ -31,7 +32,8 @@ for (let i = 0; i < 40 && !(await run('!!window.GBExamImport')); i++) await wait
 let ok = 0;
 for (let i = 0; i < pairs.length; i++) {
   const bad = await run(`(async()=>{const X=GBExamImport,get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('thiếu file '+u.split('/')[1]);return X.readDocx(await r.arrayBuffer())};
-    try{const d=X.parse('tn',await get('/de/${i}'),await get('/key/${i}')),out=X.issues(d).filter(x=>x.block).map(x=>(x.n?'câu '+x.n+': ':'')+x.text);
+    try{const A=await get('/de/${i}'),B=await get('/key/${i}'),d=X.parse('tn',A,B),a=X.split('tn',A),b=X.split('tn',B),c=X.split('tn',[...A,...B]),out=X.issues(d).filter(x=>x.block).map(x=>(x.n?'câu '+x.n+': ':'')+x.text);
+      if(!a.de||a.key)out.push('không nhận ra file đề');if(b.de||!b.key)out.push('không nhận ra file key');if(!c.de||!c.key||JSON.stringify(X.parse('tn',c.de,c.key))!==JSON.stringify(d))out.push('gộp một file thì đọc khác');
       const shape=d.parts.map(p=>p.label.replace(/ \\d$/,'')+' '+p.qs.length).sort().join(', ');if(shape!=='Sắp xếp 5, Điền câu 5, Điền từ 6, Điền từ 6, Đọc hiểu 10, Đọc hiểu 8')out.push('chia phần: '+shape);
       d.parts.forEach(p=>{const t=p.paras.map(x=>x.h).join(' ');p.qs.forEach(q=>{if(p.mode==='cloze'&&!t.includes('('+q.n+')'))out.push('câu '+q.n+': bài đọc không có chỗ trống');if(q.opts.some(o=>X.plain(o).length>260))out.push('câu '+q.n+': lựa chọn quá dài');if(!q.exp)out.push('câu '+q.n+': không có giải thích');if(p.mode!=='cloze'&&!X.plain(q.stem))out.push('câu '+q.n+': thiếu đề câu')})});
       d.parts.forEach(p=>[p.title,p.lead,...p.paras.map(x=>x.h),...p.qs.flatMap(q=>[q.stem,...q.opts])].forEach(h=>{if(X.cleanHtml(h)!==h)out.push('cleanHtml làm đổi chữ: '+h.slice(0,80))}));

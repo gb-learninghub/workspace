@@ -11,10 +11,9 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-f{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .sd-fc{display:flex;align-items:center;gap:8px;background:#F3F2EF;border-radius:6px;padding:0 12px;height:44px;font-size:15px}.sd-fc b{font-weight:600;color:#5B626E;white-space:nowrap}.sd-fc:has(select){flex:1;min-width:0}.sd-fc select{flex:1;padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B626E' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right center/18px no-repeat!important}.sd-fc:focus-within{box-shadow:0 0 0 2px #1B1D22}
 .sd-fc :is(input,select){border:0;background:transparent;outline:0;font:inherit;font-size:16px;font-weight:600;min-width:0;color:inherit}.sd-fc input{width:56px}
-.sd-dz{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sd-drop{position:relative;min-height:170px;border:2px dashed #CFCBC2;border-radius:10px;background:#F7F6F3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:16px;cursor:pointer}
 .sd-drop:is(:hover,.ov,:focus-within){border-color:#1B1D22;background:#F3F2EF}.sd-drop.ok{border-style:solid;border-color:#1B1D22;background:#fff}
-.sd-drop b{font-size:16px}.sd-drop small{font-size:13px;color:#5B626E;overflow-wrap:anywhere}.sd-drop input{position:absolute;opacity:0;pointer-events:none}
+.sd-drop b{font-size:16px}.sd-drop small{font-size:13px;color:#5B626E;overflow-wrap:anywhere}.sd-got{display:grid;gap:4px;max-width:100%}.sd-got span{font-size:14px;overflow-wrap:anywhere}.sd-got span b{font-size:14px}.sd-got .no{color:#8A4B08}.sd-drop input{position:absolute;opacity:0;pointer-events:none}
 .sd-new .sd-err{margin-top:12px}.sd-new .sd-err:empty{display:none}#sd-dlg .btn-primary:disabled{opacity:.4;cursor:default}.sd-err{color:#be123c;font-size:14px;margin:0}
 /* soạn */
 .sd-edit{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
@@ -46,4 +45,4 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-gh{margin:14px 0 2px;font-size:13px;font-weight:700;color:#5B626E}.sd-gh:first-child{margin-top:0}
 @media(min-width:1024px){#soan.is-edit{height:calc(100dvh - var(--sd-top,100px));min-height:420px}.sd-pane{overflow:auto;overscroll-behavior:contain;scroll-padding:70px}}
 @media(max-width:1023px){.sd-cols,.sd-os{grid-template-columns:minmax(0,1fr)}.sd-pane{padding:16px}.sd-pick{top:56px;margin:-16px -16px 12px;padding:10px 16px}}
-@media(max-width:640px){.sd-dz{grid-template-columns:minmax(0,1fr)}.sd-drop{min-height:110px}.sd-top h2{flex:1 1 auto}.sd-top .sp{display:none}}
+@media(max-width:640px){.sd-drop{min-height:140px}.sd-top h2{flex:1 1 auto}.sd-top .sp{display:none}}

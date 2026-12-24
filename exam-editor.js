@@ -1,4 +1,4 @@
-/* Soạn tài liệu trong Học liệu: cửa sổ thả file đề, file key; màn hình sửa chữ, đáp án, giải thích, dẫn chứng; tự lưu nháp.
+/* Soạn tài liệu trong Học liệu: cửa sổ thả file đề và key; màn hình sửa chữ, đáp án, giải thích, dẫn chứng; tự lưu nháp.
    library.js nạp file này khi mở #soan. Đọc Word: exam-import.js; lưu: exam-store.js.
    Mọi chữ có định dạng đều qua cleanHtml trước khi hiện và trước khi lưu. */
 window.GBExamEditor = (() => {
@@ -12,7 +12,7 @@ window.GBExamEditor = (() => {
     label: str(P.label), lead: clean(str(P.lead)), title: clean(str(P.title)), mode: /^(cloze|order|read)$/.test(P.mode) ? P.mode : 'cloze',
     paras: (P.paras || []).map(p => ({ h: clean(str(p.h)), src: !!p.src })),
     qs: (P.qs || []).map(q => ({ n: +q.n || 0, stem: clean(str(q.stem)), opts: KEYS.map((_, i) => clean(str((q.opts || [])[i]))), key: KEYS.includes(q.key) ? q.key : '', exp: str(q.exp), ev: str(q.ev), clash: KEYS.includes(q.clash) ? q.clash : '' })) })) });
-  const ERR = { not_docx: f => f + ' không phải file Word (.docx).', de_is_key: () => 'Ô File đề đang là file key.', key_is_de: () => 'Ô File key đang là file đề.', de_empty: () => 'Không thấy câu hỏi nào trong file đề.', key_empty: () => 'Không thấy đáp án nào trong file key.' };
+  const ERR = { de_empty: () => 'Không thấy câu hỏi nào trong file đề.', key_empty: () => 'Không thấy đáp án nào trong file key.' };
   const STATE = { saving: 'Đang lưu', saved: 'Đã lưu', offline: 'Chưa lưu, chờ mạng', conflict: 'Đề đã sửa ở máy khác', gone: 'Nháp đã bị xóa ở máy khác' };
 
   /* o: { client, programs, defaultProgram(), nameOf(program, label), nextNo(program), taken(program, label), go(id | null | 'new') } */
@@ -57,17 +57,32 @@ window.GBExamEditor = (() => {
     /* ---- cửa sổ thả file; rep = đang đổi file của nháp row ---- */
     function start(rep) {
       if (!rep) { seq++; pick = null; stateEl = null; S = null; row = null; root.classList.remove('is-edit'); root.replaceChildren(); }
-      const F = {}, bad = {}, card = el('div', 'sd-new'), f = el('div', 'sd-f'), dz = el('div', 'sd-dz'), er = el('p', 'sd-err'); er.setAttribute('role', 'alert');
+      const F = {}, card = el('div', 'sd-new'), f = el('div', 'sd-f'), dz = el('div', 'sd-dz'), er = el('p', 'sd-err'); er.setAttribute('role', 'alert');
       const sel = el('select'), no = el('input'), cell = (t, x) => { const l = el('label', 'sd-fc'); l.append(el('b', '', t), x); return l; };
       o.programs.forEach(p => { const on = !!X.FORMATS[p.code], z = el('option', '', p.name + (on ? '' : ' (Chưa mở)')); z.value = p.code; z.disabled = !on; sel.append(z); });
       const want = o.defaultProgram(); sel.value = X.FORMATS[want] ? want : Object.keys(X.FORMATS)[0]; no.inputMode = 'numeric'; no.maxLength = 3; no.value = o.nextNo(sel.value);
       sel.onchange = () => { no.value = o.nextNo(sel.value); }; f.append(cell('Chương trình:', sel), cell('Đề:', no)); f.hidden = !!rep;
       const read = btn('btn-primary', 'Đọc file', run); read.disabled = true;
-      [['de', 'File đề'], ['key', 'File key']].forEach(([k, t]) => {
-        const d = el('label', 'sd-drop'), i = el('input'), s = el('small', '', 'Kéo thả hoặc bấm để chọn'); i.type = 'file'; i.accept = '.docx'; i.dataset.k = k; d.append(i, el('b', '', t), s); dz.append(d);
-        const set = async file => { if (!file) return; delete bad[k]; try { F[k] = { ps: await X.readDocx(await file.arrayBuffer()), name: file.name }; s.textContent = file.name; d.classList.add('ok'); } catch (e) { delete F[k]; d.classList.remove('ok'); s.textContent = 'Kéo thả hoặc bấm để chọn'; bad[k] = ERR.not_docx(file.name); } er.textContent = Object.values(bad).join(' '); read.disabled = !(F.de && F.key); i.value = ''; };
-        i.onchange = () => set(i.files[0]); d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); set(e.dataTransfer.files[0]); };
-      });
+      /* một ô cho cả đề và key: một file chung hoặc hai file, thả cùng lúc hay lần lượt; trang tự nhận file nào là gì */
+      const d = el('label', 'sd-drop'), i = el('input'), info = el('div', 'sd-got'); i.type = 'file'; i.accept = '.docx'; i.multiple = true; d.append(i, info); dz.append(d);
+      const show = () => {
+        const line = (k, t) => { const r = el('span', F[k] ? '' : 'no'); r.append(el('b', '', t + ': '), F[k] ? F[k].name : 'chưa có, thả thêm vào đây'); return r; };
+        d.classList.toggle('ok', !!(F.de && F.key)); read.disabled = !(F.de && F.key);
+        info.replaceChildren(...!F.de && !F.key ? [el('b', '', 'File đề và key'), el('small', '', 'Kéo thả hoặc bấm để chọn'), el('small', '', 'Một file chung hoặc hai file đều được')] : F.de && F.key && F.de.file === F.key.file ? [line('de', 'Đề và key')] : [line('de', 'Đề'), line('key', 'Key')]);
+      };
+      const set = async list => {
+        const got = [], bad = []; er.textContent = '';
+        for (const file of list) {
+          try { const r = X.split(X.FORMATS[rep ? row.program : sel.value], await X.readDocx(await file.arrayBuffer())); if (r.de || r.key) got.push({ file, r }); else bad.push(file.name + ' không có câu hỏi hay đáp án nào đọc được.'); }
+          catch (e) { bad.push(file.name + ' không phải file Word (.docx).'); }
+        }
+        const two = k => got.filter(g => g.r[k] && !(g.r.de && g.r.key)).length > 1;
+        if (two('de') || two('key') || got.filter(g => g.r.de && g.r.key).length > 1) bad.push(two('key') ? 'Các file này đều là key.' : 'Mỗi lần chỉ thả một đề.');
+        /* file chung xếp trước, file riêng thả cùng lúc thì thay phần của nó */
+        else got.sort((a, b) => !!(b.r.de && b.r.key) - !!(a.r.de && a.r.key)).forEach(g => ['de', 'key'].forEach(k => { if (g.r[k]) F[k] = { ps: g.r[k], name: g.file.name, file: g.file }; }));
+        er.textContent = bad.join(' '); show();
+      };
+      i.onchange = async () => { const l = [...i.files]; i.value = ''; await set(l); }; d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); set([...e.dataTransfer.files]); }; show();
       async function run() {
         er.textContent = ''; const p = rep ? row.program : sel.value, n = parseInt(no.value, 10), label = 'Đề ' + String(n).padStart(2, '0');
         if (!rep && !(n > 0 && /^\d+$/.test(no.value.trim()))) { er.textContent = 'Nhập số đề.'; return; }
