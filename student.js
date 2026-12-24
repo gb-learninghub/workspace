@@ -547,8 +547,7 @@
     }
 
     /* ---------- Dạng bài cần luyện: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó; chỉ bài của chính em ---------- */
-    const KD_TABS = { ielts: ['Reading', 'Listening', 'Writing', 'Speaking'], ac12: ['Global Success', 'TN THPT', 'V-ACT'] };
-    const KD_CR = [['tr', 'Trả lời đúng đề'], ['cc', 'Mạch lạc, liên kết'], ['lr', 'Từ vựng'], ['gra', 'Ngữ pháp']];
+    const KD_TABS = GBKinds.TABS, KD_CR = GBKinds.CR;
     async function loadKinds(code) {
       if (!KD_TABS[(S.data || {}).program] && code !== '0001') return;
       try {
@@ -566,7 +565,7 @@
           const f = kd[i]; if (!f) return;
           (c.mock.length ? c.mock : c.prac).forEach(x => String(x.q || '').split(',').forEach(y => {
             const [q, v] = y.split(':').map(Number), k = f(q); if (!k) return;
-            const tab = k.sk === 'GS' ? 'Global Success' : k.sk || c.t.replace(/\s*\d.*$/, ''), m = tabs[tab] = tabs[tab] || {};
+            const tab = GBKinds.tabOf(k, c.t), m = tabs[tab] = tabs[tab] || {};
             const d = m[k.t] = m[k.t] || { t: k.t, n: 0, ok: 0, no: 0, n0: 0, ok0: 0, p: {} };
             if (new Date(x.at) < from) { d.n0++; if (v === 1) d.ok0++; return; }
             d.n++; if (v === 1) d.ok++; if (v === 2) d.no++;

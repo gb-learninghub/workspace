@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=1"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=2"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -105,16 +105,18 @@
   @media(max-width:640px){.gb thead{display:table-header-group}.gb :is(th,td){min-width:84px}.gb :is(th,td):first-child{width:124px;min-width:124px}.gb-w{max-height:none}}
   /* Tiến độ theo dạng bài: mỗi dạng một thanh, vạch nhỏ là tỉ lệ đúng trước đó */
   .pd{border-top:1px solid #E6E4DF}.pd:first-child{border-top:0}
-  .pd>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:12px 0;border:0;background:none;color:#16181D;text-align:left;cursor:pointer}
-  .pd>button>b{font-size:15px;font-weight:600}.pd>button>b+b{text-align:right}.pd.low>button>b+b{color:#B54708}.pd>button:hover>b:first-child{text-decoration:underline}
+  .pd>.pd-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:12px 0;border:0;background:none;color:#16181D;text-align:left}button.pd-b{cursor:pointer}
+  .pd>.pd-b>b{font-size:15px;font-weight:600}.pd>.pd-b>b+b{text-align:right}.pd.low>button>b+b{color:#B54708}.pd>button.pd-b:hover>b:first-child{text-decoration:underline}
   .pd-t{grid-column:1/-1;position:relative;height:8px;margin:8px 0;border-radius:9999px;background:#E9E7E1}
   .pd-t i{position:absolute;border-radius:9999px}
   .pd-f{inset:0 auto 0 0;background:#16181D}.pd-k{top:-5px;width:18px;height:18px;margin-left:-9px;border:5px solid #16181D;background:#fff}
   .pd.low .pd-f{background:#D9822B}.pd.low .pd-k{border-color:#D9822B}
   .pd-t .pd-o{top:-5px;width:4px;height:18px;margin-left:-2px;border:1px solid #fff;border-radius:2px;background:#8A8F98}
-  .pd>button>small{font-size:13px;color:#5B626E}.pd>button>small+small{text-align:right}
+  .pd>.pd-b>small{font-size:13px;color:#5B626E}.pd>.pd-b>small+small{text-align:right}
   .pd-q{margin:0 0 12px;padding:0 14px;border-radius:6px;background:#F7F6F3}.pd-q>.cw-r:first-child{border-top:0}
   .cw-r small.pd-x{display:-webkit-box;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#16181D}
+  .pd-tabs{display:inline-flex;max-width:100%;margin:10px 0 4px}.pd-tabs[hidden]{display:none}.pd-tabs>button{padding:0 14px;cursor:pointer}.pd-tabs>.on{background:#16181D;color:#fff}.pd-n{display:none}
+  @media(max-width:640px){.pd-tabs:not([hidden]){display:flex}.pd-tabs>button{flex:1 1 auto;padding:0 8px}.pd-w{display:none}.pd-n{display:inline}}
   .pd-l{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5B626E}.pd-l[hidden]{display:none}.pd-l i{width:2px;height:14px;background:#8A8F98}
   /* Lịch sử: mỗi buổi một hàng */
   .hs{display:grid;grid-template-columns:150px 76px minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-top:1px solid #E6E4DF;font-size:14px;color:#1B1D22}
@@ -210,7 +212,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Nợ buổi: <strong id="stat-debt">0</strong></span><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
-      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><span class="pd-l" id="cw-wrong-l" hidden><i></i>Trước đó</span></div><div id="cw-wrong"></div></section>
+      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><span class="pd-l" id="cw-wrong-l" hidden><i></i>Trước đó</span></div><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div><div id="cw-wrong"></div></section>
       </div>
       <div>
       <section class="cw-c cw-fix"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
@@ -748,25 +750,27 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     /* ---------- Tiến độ theo dạng bài: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó ---------- */
     /* Cách xếp câu vào dạng bài nằm ở lms-kinds.js, dùng chung với trang học viên */
-    const kindsOf = c => GBKinds.of(c);
+    const kindsOf = c => GBKinds.of(c, LMS.score.programOf(S.cls.class_code) === 'ac12');
     async function skillsOf() {
       const day = 864e5, from = new Date(Date.now() - 14 * day).toISOString(), old = new Date(Date.now() - 56 * day).toISOString();
       const cols = S.cols.map((c, i) => ({ c, i })).filter(x => x.c.last && new Date(x.c.last) >= new Date(old)), kd = await Promise.all(cols.map(x => kindsOf(x.c).catch(() => null))), use = cols.map((x, j) => ({ ...x, kd: kd[j] })).filter(x => x.kd);
-      if (!use.length) return [];
-      const rows = await pageAll(() => S.c.from('submissions').select('id,assignment_id,student_id,part,attempt_no,submitted_at,items:results->items').in('assignment_id', use.flatMap(x => x.c.ids)).in('student_id', S.students.map(x => x.id)).gte('submitted_at', old));
+      const out = {}; let last = '';
+      const rows = !use.length ? [] : await pageAll(() => S.c.from('submissions').select('id,assignment_id,student_id,part,attempt_no,submitted_at,items:results->items').in('assignment_id', use.flatMap(x => x.c.ids)).in('student_id', S.students.map(x => x.id)).gte('submitted_at', old));
       const m = {}, clean = v => String(Array.isArray(v) ? v[0] : v == null ? '' : v).trim(), no = x => Number(String(x.id).replace(/\D/g, '')) || 0;
       use.forEach(({ c, i, kd }) => S.students.forEach(st => {
         const mine = rows.filter(r => r.student_id === st.id && c.ids.includes(r.assignment_id)), mk = mine.filter(r => c.mock.includes(r.assignment_id));
         firstOf(mk.length ? mk : mine).forEach(r => (r.items || []).forEach(x => {
           const q = no(x), k = kd(q); if (!k) return;
-          const d = m[k.sk + k.t] = m[k.sk + k.t] || { id: k.sk + k.t, t: k.t, sk: k.sk, now: { n: 0, ok: 0, no: 0, st: new Set() }, was: { n: 0, ok: 0 }, q: {} };
+          const tab = GBKinds.tabOf(k, c.t), d = m[tab + '|' + k.t] = m[tab + '|' + k.t] || { tab, t: k.t, at: '', now: { n: 0, ok: 0, no: 0, st: new Set() }, was: { n: 0, ok: 0 }, q: {} };
           if (new Date(r.submitted_at) < new Date(from)) { d.was.n++; if (x.correct) d.was.ok++; return; }
-          const g = clean(x.given); d.now.n++; d.now.st.add(st.id); if (x.correct) d.now.ok++; else if (!g) d.now.no++;
+          const g = clean(x.given); if (r.submitted_at > d.at) d.at = r.submitted_at; d.now.n++; d.now.st.add(st.id); if (x.correct) d.now.ok++; else if (!g) d.now.no++;
           const y = d.q[i + '|' + q] = d.q[i + '|' + q] || { c, no: q, n: 0, bad: 0, ans: clean(x.answer), ex: '', g: {} };
           y.n++; if (!x.correct) { y.bad++; (y.g[g] = y.g[g] || []).push(shortName(st.student_name)); } if (!y.ex && x.explanation) y.ex = String(x.explanation);
         }));
       }));
-      return Object.values(m).filter(d => d.now.n >= 10).map(d => ({ ...d, p: Math.round(100 * d.now.ok / d.now.n), o: d.was.n >= 10 ? Math.round(100 * d.was.ok / d.was.n) : null })).sort((x, y) => x.p - y.p || y.now.n - x.now.n);
+      Object.values(m).filter(d => d.now.n >= 10).map(d => ({ ...d, p: Math.round(100 * d.now.ok / d.now.n), o: d.was.n >= 10 ? Math.round(100 * d.was.ok / d.was.n) : null })).sort((x, y) => x.p - y.p || y.now.n - x.now.n).forEach(d => { (out[d.tab] = out[d.tab] || []).push(d); if (d.at > last) { last = d.at; S.kdTab0 = d.tab; } });
+      if (LMS.score.programOf(S.cls.class_code) === 'ielts') await bandsOf(out);
+      return out;
     }
     /* Câu nên chữa: ưu tiên câu nhiều em cùng chọn một đáp án sai, rồi tới câu nhiều em sai */
     function skillQs(d) {
@@ -778,10 +782,27 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         return `<div class="cw-r"><b>${esc(y.c.t)} · Câu ${y.no}<small>${y.bad > 3 ? `${y.bad}/${y.n} em sai. ` : ''}Đáp án ${esc(cutTxt(y.ans))}. ${who}</small>${ex ? `<small class="pd-x">${esc(ex)}</small>` : ''}</b>${ic ? `<a class="pill pb" href="${esc(ic)}" target="_blank" rel="noopener">Mở In-class</a>` : ''}</div>`;
       }).join('') || '<p class="cw-0">Không có câu nào sai.</p>';
     }
-    function drawSkills(l) {
-      const both = new Set(l.map(d => d.sk)).size > 1;
-      $('cw-wrong-t').textContent = 'Tiến độ theo dạng bài'; $('cw-wrong-l').hidden = !l.some(d => d.o != null);
-      $('cw-wrong').innerHTML = l.map((d, i) => { const k = d.o == null ? null : d.p - d.o; return `<div class="pd${d.p < 50 ? ' low' : ''}"><button type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"><b>${esc(both ? d.sk + ' · ' + d.t : d.t)}</b><b>${d.p}%</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${d.p}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${d.o}%"></i>`}<i class="pd-k" style="left:${d.p}%"></i></span><small>${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}%` : k < 0 ? `Giảm ${-k}%` : 'Không đổi'}</small></button><div class="pd-q" id="pd-${i}" hidden></div></div>`; }).join('');
+    /* Writing, Speaking: band từng tiêu chí, trung bình bài chấm mới nhất của các em, so với bài chấm trước */
+    async function bandsOf(out) {
+      const r = await S.c.from('grades').select('student_id,skill,band,criteria,graded_at').in('student_id', S.students.map(x => x.id)).in('skill', ['writing', 'speaking']).order('graded_at', { ascending: false });
+      if (r.error) return;
+      ['Writing', 'Speaking'].forEach(t => {
+        const g = (r.data || []).filter(x => x.skill === t.toLowerCase() && (x.criteria || x.band != null)), of = {}; g.forEach(x => (of[x.student_id] = of[x.student_id] || []).push(x));
+        const b = (x, k) => x && (k ? (x.criteria || {})[k] : x.band) != null ? Number(k ? x.criteria[k] : x.band) : null, avg = l => l.length ? Math.round(10 * l.reduce((p, q) => p + q, 0) / l.length) / 10 : null, L = Object.values(of);
+        const cr = GBKinds.CR.filter(([k]) => L.some(x => b(x[0], k) != null));
+        /* chỉ so sánh những em có cả hai bài, để số không đổi vì thêm bớt học sinh */
+        const l = (cr.length ? cr : [['', 'Band chung']]).map(([k, n]) => { const now = L.filter(x => b(x[0], k) != null), two = now.filter(x => b(x[1], k) != null); return { t: n, band: avg(now.map(x => b(x[0], k))), n: now.length, o: two.length === now.length ? avg(two.map(x => b(x[1], k))) : null }; }).filter(x => x.band != null).sort((x, y) => x.band - y.band);
+        if (l.length) out[t] = l;
+      });
+    }
+    function drawSkills() {
+      const kd = S.kd, tabs = GBKinds.TABS[LMS.score.programOf(S.cls.class_code)] || Object.keys(kd), cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]), l = kd[cur] || [], band = l.some(d => d.band != null);
+      $('cw-wrong-t').textContent = 'Tiến độ theo dạng bài'; $('cw-wrong-l').hidden = !l.some(d => d.o != null); $('cw-wrong-l').lastChild.textContent = band ? 'Bài trước' : 'Trước đó';
+      $('cw-wrong-tabs').hidden = tabs.length < 2;
+      $('cw-wrong-tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="pd-w">Global Success</span><span class="pd-n">GS</span>' : esc(t)}</button>`).join('');
+      $('cw-wrong').innerHTML = l.map((d, i) => {
+        const k = d.o == null ? null : Math.round(10 * (band ? d.band - d.o : d.p - d.o)) / 10, u = band ? '' : '%', w = band ? d.band / 9 * 100 : d.p, o = band ? d.o / 9 * 100 : d.o, tag = band ? 'div' : 'button';
+        return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><${tag} class="pd-b"${band ? '' : ` type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"`}><b>${esc(d.t)}</b><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${o}%"></i>`}<i class="pd-k" style="left:${w}%"></i></span><small>${band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}`}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}${u}` : k < 0 ? `Giảm ${-k}${u}` : 'Không đổi'}</small></${tag}>${band ? '' : `<div class="pd-q" id="pd-${i}" hidden></div>`}</div>`; }).join('') || `<p class="cw-0">${/^(Writing|Speaking)$/.test(cur) ? `Chưa có bài ${cur} được chấm.` : 'Chưa đủ bài trong 14 ngày qua.'}</p>`;
       S.skills = l;
     }
     function openSkill(b) {
@@ -791,8 +812,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     /* Lớp chưa chia được theo dạng (GS, TOEIC) thì hiện câu nhiều em sai. Chỉ lấy bài nộp trong 14 ngày gần đây; không có thì ẩn cả khung */
     async function renderWrong() {
       if (!S.cols) return;
-      try { const l = await skillsOf(); if (l.length) { drawSkills(l); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
-      $('cw-wrong-l').hidden = true;
+      try { const o = await skillsOf(); if (Object.keys(o).length) { S.kd = o; if (!o[S.kdTab]) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
+      $('cw-wrong-l').hidden = $('cw-wrong-tabs').hidden = true;
       const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
       $('cw-wrong-box').hidden = !t; if (!t) return;
       try {
@@ -971,6 +992,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
       $('cw-care').addEventListener('click', e => { const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
       $('cw-wrong').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) openSkill(b); });
+      $('cw-wrong-tabs').addEventListener('click', e => { const b = e.target.closest('[data-kd-tab]'); if (!b) return; S.kdTab = b.dataset.kdTab; drawSkills(); const x = $('cw-wrong-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
       ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) openItem(b.dataset.col); }));
       $('btn-allcols').addEventListener('click', () => { S.allCols = !S.allCols; renderProg(); });
       $('btn-prev-week').addEventListener('click', () => { S.offset--; renderAll(); });

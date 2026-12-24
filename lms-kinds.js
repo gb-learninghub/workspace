@@ -39,5 +39,9 @@
     }
     return q => o[q] && { t: o[q], sk };
   }
-  window.GBKinds = { of };
+  /* Thanh chọn của hai khung, tiêu chí chấm Writing, và phần mà một bài thuộc về */
+  const TABS = { ielts: ['Reading', 'Listening', 'Writing', 'Speaking'], ac12: ['Global Success', 'TN THPT', 'V-ACT'] };
+  const CR = [['tr', 'Trả lời đúng đề'], ['cc', 'Mạch lạc, liên kết'], ['lr', 'Từ vựng'], ['gra', 'Ngữ pháp']];
+  const tabOf = (k, t) => k.sk === 'GS' ? 'Global Success' : k.sk || t.replace(/\s*\d.*$/, '');
+  window.GBKinds = { of, TABS, CR, tabOf };
 })();
