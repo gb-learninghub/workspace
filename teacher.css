@@ -203,6 +203,7 @@ body.student-dashboard-view .t-row-head .t-sum{flex-wrap:nowrap!important;justif
 .gr-f{display:grid;gap:4px;font-size:13px;font-weight:600;color:#334155}
 .gr-f input,.gr-f textarea{font:inherit;font-weight:500;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;width:100%;background:#fff}
 .gr-f input:disabled{background:#F7F6F3;color:#94a3b8}
+.gr-bands{display:grid;gap:0}
 .gr-act{display:flex;justify-content:flex-end}
 @media(max-width:520px){
 .gr-grid{grid-template-columns:1fr}

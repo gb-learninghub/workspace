@@ -88,6 +88,53 @@
     const toBand = (n, tb) => { for (const [m, b] of tb) if (n >= m) return b; return n >= 1 ? 2 : 0; };
     /* Tổng điểm = lần nộp đầu tiên của từng part cộng lại */
     const sumFirst = rows => { const m = new Map(); rows.filter(r => r.score != null).forEach(r => { const k = r.part == null ? 0 : r.part, o = m.get(k); if (!o || (r.attempt_no || 1) < (o.attempt_no || 1)) m.set(k, r); }); return m.size ? [...m.values()].reduce((t, r) => t + Number(r.score), 0) : null; };
+    /* Ô điểm theo band descriptor IELTS: khoá lưu trong grades.criteria, tên ô */
+    const CRIT = { writing: [['tr', 'Task response'], ['cc', 'Coherence and cohesion'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy']],
+      speaking: [['fc', 'Fluency and coherence'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy'], ['pr', 'Pronunciation']] };
+    const grInp = (id, label, val, extra) => `<label class="gr-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" value="${val == null ? '' : val}" ${extra || ''}></label>`;
+    const BANDS = 'step="0.5" min="0" max="9"';
+    const bandForm = (l, cr, band) => `<div class="gr-bands">${l.map(([k, n]) => grInp('gr-' + k, n, cr[k], BANDS)).join('')}</div>${grInp('gr-band', 'Overall band', band, BANDS)}`;
+    /* Đủ bốn tiêu chí thì tự tính Overall, làm tròn 0.5 như cũ */
+    const bindBands = (m, l) => { const el = k => m.querySelector('#gr-' + k); l.forEach(([k]) => { if (el(k)) el(k).addEventListener('input', () => { const v = l.map(([x]) => el(x).value); if (v.every(x => x !== '')) el('band').value = Math.round(v.reduce((p, q) => p + Number(q), 0) / l.length * 2) / 2; }); }); };
+    const badBand = v => v != null && (Number.isNaN(v) || v < 0 || v > 9 || v * 2 % 1);
+    /* Chấm Speaking ngay trong buổi học, không cần bài đã giao: mỗi em mỗi ngày một dòng trong grades (assignment_id để trống) */
+    async function tSpeak(sid) {
+      const s = T.sess.find(x => x.id === sid); if (!s) return;
+      const list = T.stu[s.class_id] || []; if (!list.length) { LMS.toast('Lớp chưa có học viên.'); return; }
+      const now = ymd(new Date()), day = s.session_date > now ? now : s.session_date, L = CRIT.speaking, at = day === now ? null : new Date(day + 'T' + (hhmm(s.start_time) || '12:00') + ':00+07:00').toISOString();
+      const r0 = await S.c.from('grades').select('id,student_id,band,criteria,feedback').in('student_id', list.map(x => x.id)).eq('skill', 'speaking').is('assignment_id', null).gte('graded_at', day + 'T00:00:00+07:00').lt('graded_at', addDays(day, 1) + 'T00:00:00+07:00').order('graded_at');
+      if (r0.error) throw r0.error;
+      const saved = {}, draft = {}; (r0.data || []).forEach(g => { saved[g.student_id] = g; });
+      const old = document.getElementById('gm-modal'); if (old) old.remove();
+      const m = document.createElement('div'); m.id = 'gm-modal'; let cur = (list.find(x => !saved[x.id]) || list[0]).id;
+      m.innerHTML = `<div class="gm-box" role="dialog" aria-modal="true" aria-label="Chấm Speaking"><div class="gm-head"><span class="gm-title">Speaking · ${esc((s.classes || {}).class_name || (s.classes || {}).class_code || '')} · ${fmtDay(day)}</span><button type="button" class="icon-btn" data-gm-close aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="gm-body gr-body"><label class="gr-f"><span>Học viên</span><select class="field" id="gr-st"></select></label>${bandForm(L, {}, null)}<label class="gr-f"><span>Nhận xét</span><textarea id="gr-fb" rows="3"></textarea></label><div class="gr-act"><button type="button" class="btn-soft" id="gr-save">Lưu điểm</button></div></div></div>`;
+      const $g = id => m.querySelector('#' + id), ids = L.map(x => x[0]), num0 = id => $g(id).value === '' ? null : Number($g(id).value);
+      const read = () => ({ criteria: Object.fromEntries(ids.map(k => [k, num0('gr-' + k)])), band: num0('gr-band'), feedback: $g('gr-fb').value.trim() || null });
+      const put = () => {
+        const g = draft[cur] || saved[cur] || {}, cr = g.criteria || {}; ids.forEach(k => { $g('gr-' + k).value = cr[k] == null ? '' : cr[k]; }); $g('gr-band').value = g.band == null ? '' : g.band; $g('gr-fb').value = g.feedback || '';
+        $g('gr-st').innerHTML = list.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.student_name)}${saved[x.id] ? ' ✓' : ''}</option>`).join('');
+      };
+      put(); bindBands(m, L);
+      m.addEventListener('input', e => { if (e.target.id !== 'gr-st') draft[cur] = read(); });
+      const close = async () => { if (Object.keys(draft).length && !await LMS.confirm('Có điểm chưa lưu. Đóng và bỏ các điểm này?')) return; m.remove(); };
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-gm-close]')) close(); });
+      $g('gr-st').addEventListener('change', () => { cur = Number($g('gr-st').value); put(); });
+      $g('gr-save').onclick = async () => {
+        const v = read(), id = cur, b = $g('gr-save'); if (v.band == null) { LMS.toast('Nhập đủ bốn tiêu chí hoặc Overall band.'); return; }
+        if ([...Object.values(v.criteria), v.band].some(badBand)) { LMS.toast('Band từ 0 đến 9, bước 0.5.'); return; }
+        if (ids.every(k => v.criteria[k] == null)) v.criteria = null;
+        b.disabled = true;
+        try {
+          const r = saved[id] ? await S.c.from('grades').update(v).eq('id', saved[id].id).select('id').single()
+            : await S.c.from('grades').insert({ ...v, student_id: id, week_start: mondayKey(dOf(day)), skill: 'speaking', source: 'manual', graded_at: at || new Date().toISOString() }).select('id').single();
+          if (r.error) { LMS.toast('Không lưu được: ' + r.error.message); return; }
+          saved[id] = { ...v, id: r.data.id }; delete draft[id];
+          const next = list.find(x => !saved[x.id]); LMS.toast('Đã lưu điểm ' + ((list.find(x => x.id === id) || {}).student_name || ''));
+          if (next) { cur = next.id; put(); } else if (!Object.keys(draft).length) m.remove(); else put();
+        } finally { b.disabled = false; }
+      };
+      document.body.appendChild(m); if (window.lucide) window.lucide.createIcons();
+    }
     async function tGrade(aid, stid) {
       const xs = T.asg.find(x => x.assignment_id === aid);
       let a = xs && xs.assignments, D = T.sub, st = D && D.students.find(z => z.id === stid), wk = T.monday || null;
@@ -110,14 +157,16 @@
       const cls = D.classes.find(c => c.id === st.class_id) || {}, code = cls.class_code || '';
       const nm = ((a.skill || '') + ' ' + (a.assignment_name || '')).toLowerCase();
       const prog = /^IE/i.test(code) ? 'ielts' : /^AC12/i.test(code) ? 'ac12' : /^TO/i.test(code) ? 'toeic' : 'gs';
-      const skill = /writing/.test(nm) ? 'writing' : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
+      const skill = /writing/.test(nm) ? 'writing' : /speaking/.test(nm) ? 'speaking' : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
       const tot0 = sumFirst(D.subs.filter(r => r.assignment_id === aid && r.student_id === stid)), first = tot0 != null ? { score: tot0 } : null;
       const old = await S.c.from('grades').select('*').eq('student_id', stid).eq('assignment_id', aid).maybeSingle();
       const g = (old && old.data) || {}, cr = g.criteria || {};
-      const inp = (id, label, val, extra) => `<label class="gr-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" value="${val == null ? '' : val}" ${extra || ''}></label>`;
+      const inp = grInp;
       let body = '';
       if (prog === 'ielts' && skill === 'writing') {
-        body = `<div class="gr-grid">${inp('gr-tr', 'Task response', cr.tr, 'step="0.5" min="0" max="9"')}${inp('gr-cc', 'Coherence and cohesion', cr.cc, 'step="0.5" min="0" max="9"')}${inp('gr-lr', 'Lexical resource', cr.lr, 'step="0.5" min="0" max="9"')}${inp('gr-gra', 'Grammatical range and accuracy', cr.gra, 'step="0.5" min="0" max="9"')}</div>${inp('gr-band', 'Overall band', g.band, 'step="0.5" min="0" max="9"')}`;
+        body = bandForm(CRIT.writing, cr, g.band);
+      } else if (prog === 'ielts' && skill === 'speaking') {
+        body = bandForm(CRIT.speaking, cr, g.band);
       } else if (prog === 'ielts') {
         body = `<div class="gr-grid">${inp('gr-score', 'Số câu đúng (/40)', g.score != null ? g.score : (first ? first.score : ''), 'step="1" min="0" max="40"')}${inp('gr-band', 'Band', g.band, 'step="0.5" min="0" max="9"')}</div><button type="button" class="btn-soft" id="gr-conv">Quy đổi sang band${skill === 'reading' ? ' (Academic)' : ''}</button>`;
       } else if (prog === 'gs') {
@@ -126,7 +175,7 @@
         body = `<div class="gr-grid">${inp('gr-score', 'Số câu đúng', g.score != null ? g.score : (first ? first.score : ''), 'step="1" min="0"')}${inp('gr-total', 'Tổng số câu', g.total, 'step="1" min="0"')}</div>`;
       }
       /* Cách làm bài (mock-track.js): chỉ để giáo viên xem, học viên không thấy */
-      if (skill !== 'writing' && window.GBTrack) {
+      if (!CRIT[skill] && window.GBTrack) {
         try {
           const rt = await S.c.from('submissions').select('part,attempt_no,duration_seconds,trk:answers->trk').eq('student_id', stid).eq('assignment_id', aid).eq('counts_for_score', true);
           const rows = (rt && rt.data) || [];
@@ -149,11 +198,11 @@
       document.body.appendChild(m); if (window.lucide) window.lucide.createIcons();
       const $g = id => m.querySelector('#' + id), val = id => { const el = $g(id); return el && el.value !== '' ? Number(el.value) : null; };
       if ($g('gr-conv')) $g('gr-conv').onclick = () => { const n = val('gr-score'); if (n == null) return; $g('gr-band').value = toBand(n, skill === 'reading' ? BAND_R : BAND_L); };
-      ['gr-tr', 'gr-cc', 'gr-lr', 'gr-gra'].forEach(id => { if ($g(id)) $g(id).oninput = () => { const v = ['gr-tr', 'gr-cc', 'gr-lr', 'gr-gra'].map(val); if (v.every(x => x != null)) $g('gr-band').value = Math.round(v.reduce((p, q) => p + q, 0) / 4 * 2) / 2; }; });
+      if (CRIT[skill] && $g('gr-lr')) bindBands(m, CRIT[skill]);
       $g('gr-save').onclick = async () => {
         const row = { student_id: stid, assignment_id: aid, week_start: wk, skill: skill || null, source: 'manual', feedback: ($g('gr-fb').value || '').trim() || null, graded_at: new Date().toISOString() };
         if ($g('gr-score')) row.score = val('gr-score'); if ($g('gr-total')) row.total = val('gr-total'); if ($g('gr-band')) row.band = val('gr-band');
-        if ($g('gr-tr')) row.criteria = { tr: val('gr-tr'), cc: val('gr-cc'), lr: val('gr-lr'), gra: val('gr-gra') };
+        if ($g('gr-lr')) row.criteria = Object.fromEntries(CRIT[skill].map(([k]) => [k, val('gr-' + k)]));
         const r = await S.c.from('grades').upsert(row, { onConflict: 'student_id,assignment_id' });
         if (r.error) { LMS.toast('Không lưu được: ' + r.error.message); return; }
         LMS.toast('Đã lưu điểm'); m.remove();
@@ -360,7 +409,7 @@
           <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span></div></div>
         <div class="t-body" ${open ? '' : 'hidden'}>
           <div class="t-grid t-day-ic"><div><h3><i data-lucide="monitor-play"></i>In-class</h3><div class="t-ic-box">${icDayBox(s)}</div></div>${old ? `<div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div>` : ''}</div>
-          <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>
+          <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>${LMS.score.programOf(cl.class_code) === 'ielts' ? `<div><button type="button" class="btn-soft" data-t="speak" data-sid="${s.id}">Chấm Speaking</button></div>` : ''}
         </div></div>`;
     }
     /* Mỗi khung giờ là 1 thẻ: giờ + trạng thái ở trên, mỗi lớp trong khung giờ đó là 1 hàng */
@@ -530,6 +579,7 @@
           else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'inclass' && (!T.ic || T.icErr)) { drawTeacher(); await ensureIc(); } if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'go') { document.documentElement.classList.add('lms-leaving'); location.href = b.dataset.href; }
           else if (k === 'grade') { await tGrade(Number(b.dataset.aid), Number(b.dataset.stid)); }
+          else if (k === 'speak') { b.disabled = true; try { await tSpeak(Number(b.dataset.sid)); } finally { b.disabled = false; } }
           else if (k === 'sub-approve') await approveAll();
           else if (k === 'sub-refresh') { await loadSubs(); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
           else if (k === 'day') { const d = b.dataset.date; if (T.view !== 'rail') T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
