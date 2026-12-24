@@ -1429,8 +1429,10 @@ button.kd-b:hover>b:first-child{text-decoration:underline}
 html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"week tuition"!important;grid-template-rows:auto!important}
 html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib{grid-template-columns:minmax(0,1fr)!important}
 @media(min-width:1024px){html body.student-dashboard-view .student-shell .student-materials.has-lib.has-lib:has(>.g-kind:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important}
-html body.student-dashboard-view .student-shell .student-materials.has-lib>.g-kind.g-kind{grid-column:auto;height:460px!important;overflow-y:auto!important;overscroll-behavior:contain}
-.has-lib>.g-kind .kd-g.kd-g{flex:0 0 auto!important;grid-template-columns:minmax(0,1fr);align-content:start;overflow:visible!important}.has-lib>.g-kind .kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}}
+html body.student-dashboard-view .student-shell .student-materials.has-lib>.g-kind.g-kind{grid-column:auto;height:460px!important;display:flex;flex-direction:column;overflow:hidden!important}
+/* tiêu đề và thanh chọn đứng yên, chỉ danh sách cuộn; chừa trắng ở đáy khung, thanh cuộn cách mép phải */
+.has-lib>.g-kind :is(.kd-h,.kd-tabs){flex:none}
+.has-lib>.g-kind .kd-g.kd-g{flex:1 1 0!important;min-height:0!important;grid-template-columns:minmax(0,1fr);align-content:start;margin-right:-10px;padding-right:10px;overflow:hidden auto!important;overscroll-behavior:contain}.has-lib>.g-kind .kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}}
 /* Tổng quan trên màn hình ngang, khi có Dạng bài cần luyện (Bảo chốt 24/12/2026): cột trái là Lịch tuần, Học phí cạnh nhau rồi tới Học liệu; Dạng bài cần luyện trọn cột phải, cao bằng cả cột trái */
 @media(min-width:1024px){
 html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content:has(.g-kind:not([hidden])){display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,4fr)!important;grid-template-rows:auto 224px 460px!important;gap:12px!important}

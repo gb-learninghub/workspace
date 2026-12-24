@@ -533,10 +533,11 @@
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), mark = /^(Writing|Speaking)$/.test(cur);
       const all = l.map(row).concat(none.map(t => `<div class="kd is-0"><div class="kd-b"><b>${esc(t)}</b><b></b><span class="kd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`));
       const h = Math.ceil(all.length / 2), old = l.some(d => d.o != null);
+      const sc = box.querySelector('.kd-g'), top = sc && box.dataset.cur === cur ? sc.scrollTop : 0; box.dataset.cur = cur; /* mở một dạng thì danh sách không nhảy về đầu */
       box.innerHTML = `<div class="kd-h"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '14 ngày qua'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}</div>
         ${tabs.length < 2 ? '' : `<div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>`}
         <div class="kd-g"><div>${all.slice(0, h).join('')}</div><div>${all.slice(h).join('')}</div></div>`;
-      icons();
+      icons(); if (top) box.querySelector('.kd-g').scrollTop = top;
     }
 
     /* ---------- Làm bài ---------- */
