@@ -1454,3 +1454,38 @@ html body.student-dashboard-view .student-shell .student-overview-content.studen
 html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content:has(.g-kind:not([hidden])) .g-week-sched .month-detail{padding:6px 10px!important}
 html body.student-dashboard-view .student-shell .student-overview-content.student-overview-content:has(.g-kind:not([hidden])) #tuition-tag .tag{height:24px;padding:0 8px!important;font-size:12px!important}
 }
+/* Hàng trên cùng của Tổng quan, màn hình ngang (Bảo chốt 24/12/2026): hồ sơ và các con số chung một khung trắng rộng bằng cột trái, khung đen Buổi học tiếp theo rộng bằng cột Dạng bài cần luyện; số một màu đen, giờ chữ vàng */
+@media(min-width:1024px){
+html body #app#app .student-overview-top{display:grid!important;grid-template-columns:minmax(0,2.3fr) minmax(0,3.7fr) minmax(0,4fr)!important;grid-template-rows:96px!important;grid-template-areas:"profile metrics next"!important;gap:12px!important;height:96px!important;min-height:0!important}
+#app#app .student-overview-top .g-profile{grid-area:profile!important;display:flex!important;align-items:center;gap:12px;height:96px!important;min-height:0!important;padding:0 0 0 18px!important;border-radius:10px 0 0 10px!important;background:#fff!important;overflow:visible!important}
+#app#app .student-overview-top .g-profile .profile-avatar{flex:none!important;width:48px!important;height:48px!important;min-height:0!important;align-self:center!important;border-radius:50%!important;background:#F3F2EF!important}
+#app#app .student-overview-top .g-profile .profile-avatar svg{width:24px!important;height:24px!important}
+#app#app .student-overview-top .g-profile .profile-info{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);flex:1 1 0!important;min-width:0!important;align-items:center;align-self:center!important;gap:4px 8px!important;padding:0 10px 0 0!important}
+#app#app .student-overview-top .g-profile .profile-name{grid-column:1/-1;grid-row:1;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;margin:0;font-size:18px!important;line-height:1.2!important;white-space:normal!important;overflow:hidden!important}
+#app#app .student-overview-top .g-profile .profile-class{grid-row:2;height:24px;padding:0 8px!important;display:inline-flex;align-items:center;font-size:12px!important}
+#app#app .student-overview-top .g-profile .profile-meta{grid-row:2;margin:0;font-size:13px}
+#app#app .student-overview-top .g-info{display:block!important;grid-area:metrics!important;position:relative;height:96px!important;min-height:0!important;margin-left:-13px!important;padding:12px 14px 12px 0!important;border-radius:0 10px 10px 0!important;background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important;clip-path:inset(-24px -24px -24px 0)}
+#app#app .student-overview-top .g-info>h2{display:none!important}
+#app#app .student-overview-top .g-info .stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,3.5fr)!important;grid-template-rows:72px!important;gap:0!important;height:72px!important;min-height:0!important}
+#app#app .student-overview-top .g-info :is(.stat,.stat.is-zero){display:flex!important;align-items:center;justify-content:center;height:100%!important;min-height:0!important;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;text-align:center}
+#app#app .student-overview-top .g-info .stat:hover{background:#F3F2EF!important}
+#app#app .student-overview-top .g-info .stat>svg{display:none!important}
+#app#app .student-overview-top .g-info .stat>div{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:0!important}
+#app#app .student-overview-top .g-info .stat b,#app#app .student-overview-top .g-info .stat b .n-pad{font-size:20px!important;line-height:1.2!important;font-weight:800!important;color:#16181D!important}
+#app#app .student-overview-top .g-info .stat .l-short{display:block!important;font-size:13px!important;color:#5B626E!important;white-space:nowrap}
+#app#app .student-overview-top .g-info .stat .l-full,#app#app .student-overview-top .g-info .stat .n-raw{display:none!important}
+#app#app .student-overview-top .g-info .stat-mo{grid-column:auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:0;height:72px!important;min-height:0!important;margin-left:8px;padding:0 6px 0 12px!important;border:0!important;border-radius:6px!important;background:#F7F6F3!important}
+#app#app .student-overview-top .g-info .stat-mo .mo-t{flex:none;width:44px;text-align:left;font-size:13px!important;font-weight:700;line-height:1.35;color:#16181D}
+#app#app .student-overview-top .g-info .stat-mo .mo-r{flex:1;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;height:100%!important;min-height:0!important}
+#app#app .student-overview-top .g-hero{grid-area:next!important;position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-content:center!important;gap:4px 12px!important;height:96px!important;min-height:0!important;padding:0 20px!important;border-radius:10px!important;background:#16181D!important;background-image:none!important}
+#app#app .student-overview-top .g-hero:is(:before,:after),#app#app .student-overview-top .g-hero::before,#app#app .student-overview-top .g-hero::after{display:none!important}
+#app#app .student-overview-top .g-hero .hero-lab{grid-column:1!important;grid-row:1!important;margin:0!important;font-size:13px!important;color:#B9BDC5!important}
+#app#app .student-overview-top .g-hero .hero-lab svg{display:none!important}
+#app#app .student-overview-top .g-hero .hero-next-time{grid-column:1!important;grid-row:2!important;display:flex!important;flex-wrap:nowrap;align-items:baseline;gap:12px;margin:0!important}
+#app#app .student-overview-top .g-hero .hero-next-time>.text-xl{font-size:20px!important;white-space:nowrap}
+#app#app .student-overview-top .g-hero .hero-next-time>.text-sm{margin:0!important;font-size:20px!important;font-weight:800;color:#E5C16B!important;opacity:1!important;white-space:nowrap}
+#app#app .student-overview-top .g-hero .hero-next-time svg{display:none!important}
+#app#app .student-overview-top .g-hero .hero-actions{position:static!important;grid-column:2!important;grid-row:1/3!important;align-self:center!important;margin:0!important}
+/* chưa có khung Dạng bài: Lịch tuần, Học phí chia theo đúng mép của hàng trên */
+html body #app#app .student-overview-content:not(:has(.g-kind:not([hidden]))) .student-overview-highlight{grid-template-columns:calc(60% - 2.4px) minmax(0,1fr)!important}
+}
