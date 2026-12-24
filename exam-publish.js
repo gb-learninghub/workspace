@@ -40,8 +40,9 @@ window.GBExamPublish = (() => {
     if (B.tasks) { live.tasks = bareOf(B.tasks); B.tasks.forEach(t => parts.push({ id: t.id, name: t.name })); }
     else {
       live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids);
-      if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids }); if (doc.ui && doc.ui.own) live.ui = doc.ui.set; } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
+      if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids }); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
     }
+    if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
     if (B.pics.length) live.pics = B.pics;
     if (ie) { const R = {}; B.refs.list.forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<[biu]>/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts };

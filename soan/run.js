@@ -1,13 +1,13 @@
 /* Trang bài dùng chung cho mọi đề soạn trong Học liệu: de-mock.html, de-practice.html, de-inclass.html?d=<mã đề>.
    Không có file riêng từng đề: hỏi mã, lấy nội dung đề từ Supabase (student_exam, teacher_exam), thay vào khung của một đề đang chạy (FRAME, đề ghi sẵn dùng khung nào ở live.frame) rồi mở khung đó tại chỗ.
    de: TN THPT, V-ACT, Global Success, Giao tiếp, TOEIC; reading, listening, writing: IELTS. Phần nghe: exam-audio.js. Hình: exam-pic.js.
-   Bản học sinh nhận về không có đáp án. Vị trí nút và giao diện điện thoại Bảo đã chỉnh áp lại bằng exam-pos.js, exam-phone.js.
+   Bản học sinh nhận về không có đáp án. Vị trí nút, cỡ chữ, khoảng cách, cột đáp án và giao diện điện thoại Bảo đã chỉnh áp lại bằng exam-pos.js, exam-look.js, exam-phone.js.
    Sửa khung (file ở FRAME) thì chạy node tools/check-soan.mjs. Sửa file này thì tăng ?v= ở ba trang trong soan/. */
 (function () {
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=1', SND = 'exam-audio.js?v=1', PIC = 'exam-pic.js?v=1', CSS = 'soan/khung.css?v=1';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=2', LOOK = 'exam-look.js?v=1', SND = 'exam-audio.js?v=1', PIC = 'exam-pic.js?v=1', CSS = 'soan/khung.css?v=1';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -73,9 +73,9 @@
     var D = { mode: ver === 'mock' ? 'mock' : 'practice', title: title, code: R.code, sb: SB }, list = fit(f, L, R, D);
     var head = swap(tpl[0], [[/<title>[^<]*<\/title>/, '<title>' + html(title) + '</title>']]).replace(/(<meta name="assignment-title" content=")[^"]*"/, function (m, a) { return a + html(title) + '"'; });
     var tail = swap(tpl[1], list); if (f !== 'writing' || !IC) tail = swap(tail, [[/(FILEKEY = |fileKey: )"ielts[^"]*"|(FILEKEY = )"[^"]*"/, function (m, a, b) { return (a || b) + safe(key); }]]);
-    var ui = IC || f !== 'de' ? null : L.ui || R.ui, pos = R.pos, src = function (u) { return '<script src="' + ROOT + u + '"><\/script>'; }, add = '', run = '';
-    if (pos) add += src(POS); if (ui) add += src(PHONE); if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
-    if (ui) run += 'GBExamPhone.set(' + safe(ui) + ');'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
+    var ui = IC ? null : L.ui || R.ui, phone = ui && f === 'de', pos = R.pos, src = function (u) { return '<script src="' + ROOT + u + '"><\/script>'; }, add = '', run = '';
+    if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
+    if (phone) run += 'GBExamPhone.set(' + safe(ui) + ');'; if (ui) run += 'var u=' + safe(ui) + ';GBExamLook.set(GBExamLook.norm(u));'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
     add = (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + add;

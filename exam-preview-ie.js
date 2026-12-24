@@ -147,7 +147,7 @@ window.GBExamPreviewIe = (() => {
       const t0 = Date.now(); Date.now = () => t0; let was = 0; const inside = e => e.target.closest && e.target.closest(ROOT) && !e.target.closest('.sbar'), at = n => { if (n && n !== was) { was = n; tell({ q: n }); } };
       const type = e => { const g = e.target.closest('input.gap'), f = e.target.closest('[data-ed]'); if (g) { const n = num(g); K[n] = g.value; marks(); grow(g); tell({ ed: { k: 'ans', n, h: g.value } }); return; } if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; cfg.refs[f._ed].h = f.innerHTML; tell({ ed: { k: 'text', id: f._ed, h: f.innerHTML } }); };
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend', 'keydown', 'keyup', 'input', 'paste', 'drop', 'dragstart', 'contextmenu'].forEach(t => addEventListener(t, e => {
-        if (!inside(e)) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
+        if (!inside(e) || (window.GBExamLook && window.GBExamLook.hit(e, num))) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
         if (t === 'pointerdown') at(num(e.target)); else if (t === 'input') type(e); else if (t === 'drop' || t === 'dragstart') e.preventDefault();
         else if (t === 'paste' && f) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')); }
         else if (t === 'keydown' && e.key === 'Enter' && f) { e.preventDefault(); if (f.closest('#passage .para')) document.execCommand('insertLineBreak'); }
@@ -162,7 +162,7 @@ window.GBExamPreviewIe = (() => {
         const b = $('.ov .brow .pill:not(.ghost)'); if (b) b.click(); if ((b || !tab().length) && ++k < 60) return; if (!b && ++k < 4) return; clearInterval(t); go(cfg.part, cfg.q); const v = $('.mvb[data-v="' + cfg.v + '"]'); if (v && !v.classList.contains('on')) v.click();
         const SC = ['#passage,#task', '#qs,#pw']; if (!cfg.q) SC.forEach((s, i) => { const e = $(s); if (e) e.scrollTop = cfg.y[i]; });
         let was = cur(), last = ''; setInterval(() => { const c = cur(), s = { v: ($('.mvb.on') || { dataset: { v: 'p' } }).dataset.v, y: SC.map(q => ($(q) || {}).scrollTop || 0), part: c }, j = JSON.stringify(s); if (j !== last) { last = j; tell({ at: s, moved: c !== was }); was = c; } }, 200);
-        if (window.GBExamPos) window.GBExamPos.set(cfg.pos, { ver: cfg.ver, edit: E, tell }); tell({ ready: true });
+        if (cfg.look) window.GBExamLook.set(cfg.look.set, { ...cfg.look.o, tell }); if (window.GBExamPos) window.GBExamPos.set(cfg.pos, { ver: cfg.ver, edit: E, tell }); tell({ ready: true });
       }, 40);
     });
   }
