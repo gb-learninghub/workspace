@@ -46,3 +46,9 @@ test('số phần chỉ có hình, phần viết thư: hình không bị bỏ', 
   const p = (t, img) => ({ t, s: [...t].map(() => ''), c: false, ...(img ? { img: [{ b: new Uint8Array([1]), type: 'image/png', w: 100 }] } : {}) }), d = X.parse('gs', [p('I. Choose the best answer A, B, C or D.'), p('1. Fake ______ here.'), p('A. a\tB. b\tC. c\tD. d'), p('Part 3. Look at the poster. Write an application letter (120-150 words) for this position.'), p('', 1), p('Hết')], null);
   assert.deepEqual(J(d.parts.map(P => [P.kind, (P.pic || []).length])), [['Ngữ pháp', 0], ['Viết đoạn', 1]]);
 });
+test('đổi chỗ đáp án: đáp án đúng đi theo, danh sách nối cũng vậy, True/False và câu tìm lỗi thì không', () => {
+  const P = part('Đọc hiểu', 'read', qs(1, 1, () => ({ exp: 'Chọn B vì đoạn 1.' }))), z = P.qs[0]; assert.equal(O.swap(P, z, 1, 3), 'said'); assert.deepEqual(J(z.opts), ['a1', 'd1', 'c1', 'b1']); assert.equal(z.key, 'D'); assert.equal(O.swap(P, z, 0, 2), 'ok'); assert.equal(z.key, 'D'); assert.equal(O.swap(P, z, 0, 4), '');
+  const M = part('', 'list', qs(1, 1, () => ({ key: 'A C' }))); O.swap(M, M.qs[0], 0, 1); assert.equal(M.qs[0].key, 'B C');
+  const B = part('', 'list', qs(1, 2, n => ({ opts: [], key: n === 1 ? 'i' : 'iii' })), { bank: [['i', 'x'], ['ii', 'y'], ['iii', 'z']] }); O.swap(B, null, 0, 1); assert.deepEqual(J(B.bank), [['i', 'y'], ['ii', 'x'], ['iii', 'z']]); assert.deepEqual(B.qs.map(k => k.key), ['ii', 'iii']);
+  const T = IE().parts[0]; assert.equal(O.swap(T, T.qs[0], 0, 1), ''); assert.equal(O.swap(part('Tìm lỗi sai', 'list', qs(1, 1)), q(1), 0, 1), '');
+});

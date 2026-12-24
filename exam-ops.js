@@ -73,6 +73,17 @@
   /* chữ dán nhiều dòng thành nhiều đoạn */
   const paste = (T, i, t) => { const L = t.replace(/\r/g, '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (L.length < 2) return false; T.paras.splice(i, 1, ...L.map((x, k) => k ? { h: esc(x), src: false } : { ...T.paras[i], h: esc(x) })); return true; };
 
+  /* ---- đổi chỗ hai đáp án a, b của một câu, đáp án đúng đi theo; q trống: hai mục trong danh sách nối của phần. Trả về '' là không đổi được, 'said' là lời giải thích có nhắc tới chữ cái vừa đổi ---- */
+  const canSwap = (P, q) => q ? q.opts.length > 1 && !P.bank && !/lỗi/i.test(P.label) && !q.opts.some(o => FIX.test(plain(o).trim())) : !!P.bank && P.bank.filter(b => plain(b[1]).trim()).length > 1;
+  function swap(P, q, a, b) {
+    const N = q ? q.opts.length : (P.bank || []).length, l = i => q ? 'ABCDEFGH'[i] : P.bank[i][0]; if (a === b || !(a >= 0 && b >= 0 && a < N && b < N) || !canSwap(P, q)) return '';
+    const x = l(a), y = l(b), turn = k => k === x ? y : k === y ? x : k, Q = q ? [q] : P.qs, hit = Q.filter(z => q || z.key === x || z.key === y);
+    if (q) [q.opts[a], q.opts[b]] = [q.opts[b], q.opts[a]]; else [P.bank[a][1], P.bank[b][1]] = [P.bank[b][1], P.bank[a][1]];
+    Q.forEach(z => { if (z.key) z.key = z.key.split(' ').map(turn).sort().join(' '); if (z.clash) z.clash = turn(z.clash); });
+    const s = '(?:' + x + '|' + y + ')', end = '(?![\\wÀ-ỹ])', re = new RegExp('(?:^|\\n)\\s*' + s + '\\s*[.):–-]|(?:[Đđ]áp án|ĐÁP ÁN|[Pp]hương án|[Cc]họn|[Oo]ption|[Aa]nswer)\\W{0,3}' + s + end + '|(?:^|[^\\wÀ-ỹ])' + s + '\\s+(?:đúng|sai|không|correct|incorrect|wrong)|\\(' + s + '\\)');
+    return hit.some(z => re.test(z.exp || '')) ? 'said' : 'ok';
+  }
+
   /* ---- Hoàn tác: mỗi bước giữ nguyên nháp. Gõ liền một chỗ gom thành một bước. Hình giữ đúng đối tượng đang dùng, tải lên sau vẫn có link ---- */
   function history(max = 60, gap = 800, clock = Date.now) {
     let past = [], next = [], now = '', kind = null, at = 0, k = 0; const ids = new WeakMap(), pics = new Map();
@@ -87,5 +98,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, history };
+  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, swap, history };
 })(typeof window === 'undefined' ? globalThis : window);

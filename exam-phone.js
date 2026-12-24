@@ -1,26 +1,19 @@
 /* Giao diện điện thoại của đề soạn trong Học liệu: danh sách mục chỉnh được (bảng Chỉnh giao diện trong exam-preview.js dùng)
    và phần áp lên trang làm bài (chạy trong khung Mock, Practice; chỉ khi màn hình từ 700px trở xuống).
-   Mặc định là giá trị ghi ở cuối mục, không ghi thì là lựa chọn đầu tiên; để mặc định thì trang giữ nguyên như khung gốc. In-class không áp dụng.
+   Mặc định là lựa chọn đầu tiên; để mặc định thì trang giữ nguyên như khung gốc. In-class, IELTS không áp dụng. Cỡ chữ, khoảng cách, số cột: exam-look.js.
    Lưu: mẫu chung ở app_settings khoá exam_phone_ui, riêng từng đề ở draft.ui = { own, set }. */
 window.GBExamPhone = (() => {
   'use strict';
   const ITEMS = [
-    ['fs', 'Cỡ chữ', [['s', 'Nhỏ'], ['m', 'Vừa'], ['l', 'Lớn']], 'm'],
-    ['gap', 'Khoảng cách', [['s', 'Gọn'], ['m', 'Vừa'], ['l', 'Thoáng']], 'm'],
-    ['opt', 'Đáp án', [['auto', 'Tự động'], ['1', '1 cột'], ['2', '2 cột']]],
     ['view', 'Bài đọc và câu hỏi', [['tab', 'Hai nút'], ['split', 'Chia đôi']]],
     ['list', 'Câu hỏi', [['all', 'Cả danh sách'], ['one', 'Từng câu']]],
     ['swipe', 'Vuốt ngang', [['off', 'Tắt'], ['q', 'Qua câu'], ['part', 'Qua phần']]],
     ['next', 'Chọn xong đáp án', [['stay', 'Đứng yên'], ['go', 'Tự qua câu kế']]],
     ['nums', 'Hàng số câu', [['show', 'Hiện'], ['hide', 'Ẩn']]]
   ];
-  const norm = u => { const r = {}; ITEMS.forEach(([k, , L, def]) => { const v = u && u[k]; r[k] = L.some(x => x[0] === v) ? v : def || L[0][0]; }); return r; };
+  const norm = u => { const r = {}; ITEMS.forEach(([k, , L]) => { const v = u && u[k]; r[k] = L.some(x => x[0] === v) ? v : L[0][0]; }); return r; };
 
   const CSS = '@media(max-width:700px){'
-    + 'body:is([data-ph-fs=s],[data-ph-fs=l]) :is(.qt,.opt){font-size:var(--fs)!important}'
-    + 'body[data-ph-gap=s] #qs .qi{margin-bottom:8px!important;padding-top:2px!important;padding-bottom:2px!important}body[data-ph-gap=s] .opt{padding:4px 10px!important}body[data-ph-gap=s] .opts{gap:4px!important}body[data-ph-gap=s] .pt{line-height:1.45!important}body[data-ph-gap=s] .para{margin-bottom:8px!important}'
-    + 'body[data-ph-gap=l] #qs .qi{margin-bottom:30px!important}body[data-ph-gap=l] .opt{padding:13px 14px!important}body[data-ph-gap=l] .opts{gap:12px!important}body[data-ph-gap=l] .pt{line-height:1.85!important}body[data-ph-gap=l] .para{margin-bottom:20px!important}'
-    + 'body[data-ph-opt="1"] #qs .opts{grid-template-columns:minmax(0,1fr)!important}body[data-ph-opt="2"] #qs .opts{grid-template-columns:repeat(2,minmax(0,1fr))!important}'
     + 'body[data-ph-view=split]:not(.nopass) .mv{display:none!important}body[data-ph-view=split] #main:not(.nop){display:flex!important;flex-direction:column!important}'
     + 'body[data-ph-view=split] #main:not(.nop) #passage{display:block!important;flex:0 0 45%!important;height:45%!important;padding-bottom:16px!important}body[data-ph-view=split] #main:not(.nop) #qs{display:block!important;flex:1 1 0!important;min-height:0!important;border-top:2px solid #111;padding-bottom:24px!important}'
     + 'body[data-ph-nums=hide] #tiles{display:none!important}'
@@ -78,9 +71,8 @@ window.GBExamPhone = (() => {
   }
   /* o.mouse: cho kéo chuột thay vuốt (Xem thử) */
   function set(u, o) {
-    const was = U; U = norm(u); if (o && o.mouse) mouse = true; if (!ready) start(); const b = document.body.dataset;
-    ['fs', 'gap', 'opt', 'view', 'swipe', 'nums'].forEach(k => { b['ph' + k[0].toUpperCase() + k.slice(1)] = U[k]; });
-    let own = null; try { own = localStorage.getItem('fs'); } catch (e) { /* bị chặn */ } if (mob() && (U.fs !== was.fs || U.fs !== 'm') && !own) document.documentElement.style.setProperty('--fs', { s: 14, m: 16, l: 18 }[U.fs] + 'px');
+    U = norm(u); if (o && o.mouse) mouse = true; if (!ready) start(); const b = document.body.dataset;
+    ['view', 'swipe', 'nums'].forEach(k => { b['ph' + k[0].toUpperCase() + k.slice(1)] = U[k]; });
     if (split() && popped()) { const x = $('#qs .popbar .x'); if (x) x.click(); } sync();
   }
   return { ITEMS, norm, set };
