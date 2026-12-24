@@ -59,7 +59,7 @@
       const past = sess.filter(s => s.date <= todayKey && s.status !== 'planned').slice().reverse();
       const weeks = (d.week_links || []).filter(w => (w.lessons || []).length || (w.homeworks || []).length).slice().reverse();
 
-      const isAll = /^00\./.test((cls && (cls.code || cls.class_code)) || ''), PNAME = { ielts: 'IE', toeic: 'TO', ac12: 'AC12', gs: 'GS', comm: 'GT' }, prog = isAll ? (S.demoProg || 'gs') : (d.program || 'gs');
+      const isAll = /^00\./.test((cls && (cls.code || cls.class_code)) || ''), prog = isAll ? (S.demoProg || 'gs') : (d.program || 'gs');
       window.__demoProg = v => { S.demoProg = v; renderHome(); };
       const titleCaseName = value => String(value || '').toLocaleLowerCase('vi').replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase('vi'));
       const attP = sess.filter(x => x.attendance === 'present' || x.attendance === 'late').length, attA = sess.filter(x => x.attendance === 'absent').length, attRate = (attP + attA) ? Math.round(attP * 100 / (attP + attA)) : null;
@@ -157,7 +157,6 @@
         document.addEventListener('click', e => {
           const st = e.target.closest('[data-stat]');
           if (st && S.statLists && S.statLists[st.dataset.stat]) { const [t, h] = S.statLists[st.dataset.stat]; window.__gbModal(t, h, 'list'); return; }
-          const gl = e.target.closest('[data-goal]'); if (gl && S.goalPop && S.goalPop[gl.dataset.goal]) { const [t, h] = S.goalPop[gl.dataset.goal]; window.__gbModal(t, h, 'target'); return; }
           const pv = e.target.closest('[data-prev]'); if (!pv) return;
           const a = (window.__gbAsg || {})[pv.dataset.prev]; if (!a) return;
           const due = a.due_at ? new Date(a.due_at) : null, multi = a.kind === 'homework' && a.parts_total > 1;
@@ -394,40 +393,6 @@
       const matWeekHtml = weekOnlyPreview('lesson', 'Bài học', 'book-open', 'g-mat');
       const hwWeekHtml = weekOnlyPreview('homework', 'Bài tập', 'pencil-line', 'g-asg');
 
-      /* Tiến độ học tập: Type 1 (điểm) cho IELTS / TOEIC / AC12, Type 2 (nội dung) cho Global Success / Giao tiếp */
-      const SC = LMS.score, SK_ICON = { listening: 'headphones', reading: 'book-open', writing: 'pencil-line', speaking: 'mic' };
-      const goalBox = (label, icon, big, sub, pct, tail, outsideLabel = false, gk = '') => {
-        const ga = gk ? ` data-goal="${gk}" role="button" tabindex="0" title="Xem mục tiêu cụ thể"` : '';
-        const value = `<div class="gv"><b>${big}</b>${pct != null ? `<span class="pct">${pct}%</span>` : ''}</div><div class="gs">${sub}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}${tail || ''}`;
-        return outsideLabel ? `<div class="goal-column"${ga}><div class="goal-column-title"><i data-lucide="${icon}"></i>${esc(label)}</div><div class="goal goal-value-only">${value}</div></div>` : `<div class="goal"${ga}><div class="gl"><i data-lucide="${icon}"></i>${esc(label)}</div>${value}</div>`;
-      };
-      S.goalPop = {};
-      let progBody = '';
-      if (prog === 'ielts' || prog === 'toeic' || prog === 'ac12') {
-        const rows = SC.targets(prog, d.targets, d.scores), F = (k, v) => SC.fmt(prog, k, v);
-        const big = r => `${F(r.kind, r.current)} <em>/ ${F(r.kind, r.target)}</em>`;
-        const popRows = rr => { const hp = rr.some(r => r.pct != null); return `<table class="gr-tbl"><thead><tr><th></th><th>Đầu vào</th><th>Hiện tại</th><th>Mục tiêu</th>${hp ? '<th>Tiến độ</th>' : ''}</tr></thead><tbody>${rr.map(r => `<tr><td>${esc(r.label)}</td><td>${F(r.kind, r.baseline)}</td><td>${F(r.kind, r.current)}</td><td>${F(r.kind, r.target)}</td>${hp ? `<td>${r.pct != null ? r.pct + '%' : '–'}</td>` : ''}</tr>`).join('')}</tbody></table>`; };
-        S.goalPop.main = ['Mục tiêu điểm', popRows(rows) + '<p class="gr-note" style="margin-top:10px">Điểm đầu vào là điểm lúc bắt đầu học. Tiến độ tính từ điểm đầu vào đến mục tiêu.</p>'];
-        if (prog === 'ac12') {
-          progBody = `<div class="goal-pair">${rows.map(r => goalBox('Mục tiêu ' + r.label, 'target', big(r), 'Số câu đúng: hiện tại / mục tiêu (' + (r.kind === 'thpt' ? 40 : 30) + ' câu)', r.pct, '', false, 'main')).join('')}</div>`;
-        } else {
-          const ov = rows[0], sk = rows.slice(1);
-          progBody = `<div class="prog-body two">${goalBox('Mục tiêu điểm', 'target', big(ov), 'Hiện tại / Mục tiêu', ov.pct, '', true, 'main')}
-            <div><div class="sk-title"><i data-lucide="bar-chart-3"></i>Điểm</div><div class="sk-grid">${sk.map((r, i) => `<div class="sk c${i % 4}" data-sk="${r.kind}"><div class="sl"><i data-lucide="${SK_ICON[r.kind] || 'book-open'}"></i><span class="skill-code">${SC.KIND_SHORT[r.kind] || esc(r.label)}</span></div>
-              <div class="sv">${F(r.kind, r.current)}</div>${r.target != null ? `<div class="st">Mục tiêu ${F(r.kind, r.target)}</div>` : ''}${r.pct != null ? `<div class="bar"><i style="width:${r.pct}%"></i></div>` : ''}</div>`).join('')}</div></div></div>`;
-        }
-      } else {
-        const objs = d.objectives || [], cp = SC.contentProgress(objs);
-        if (!objs.length) progBody = '<div class="progress-empty"><i data-lucide="target"></i><span>Chưa có mục tiêu nội dung.</span></div>';
-        else {
-          const gm = {}, order = []; objs.forEach(o => { const g = o.group || 'Khác'; if (!gm[g]) { gm[g] = []; order.push(g); } gm[g].push(o); });
-          S.goalPop.main = ['Mục tiêu chương trình', order.map(g => `<p class="gr-note" style="margin-top:10px">${esc(g)}</p>` + gm[g].map(o => `<div class="gr-bd"><span>${esc(o.title || '')}</span><b>${o.done ? 'Đã xong' : 'Chưa xong'}</b></div>`).join('')).join('')];
-          progBody = `<div class="prog-body two">${goalBox('Mục tiêu chương trình', 'target', `${cp.done} <em>/ ${cp.total} mục tiêu</em>`, 'Đã hoàn thành / Tổng số', cp.pct, '', false, 'main')}
-            <div><div class="sk-title"><i data-lucide="bar-chart-3"></i>Tiến độ theo chủ điểm</div><div class="sk-grid">${order.map((g, i) => { const a = gm[g], n = a.filter(o => o.done).length;
-              return `<div class="sk c${i % 3}"><div class="sl"><i data-lucide="book-open"></i><span style="overflow-wrap:anywhere">${esc(g)}</span></div><div class="sv">${n} / ${a.length}</div><div class="bar"><i style="width:${Math.round(100 * n / a.length)}%"></i></div></div>`; }).join('')}</div></div></div>`;
-        }
-      }
-      const progHtml = `<section class="card g-prog" id="student-overview"><div class="prog-head"><h2><i data-lucide="bar-chart-3"></i>Tiến độ học tập</h2><span class="prog-pill">Chương trình: <b>${esc(PNAME[prog] || '')}</b></span></div>${progBody}</section>`;
 
       /* Lịch sử buổi học: thu gọn mặc định, buổi mới nhất trước, không có buổi tương lai */
       const HF = { done: x => x.status === 'done' || x.status === 'makeup', present: x => x.attendance === 'present' || x.attendance === 'late', absent: x => x.attendance === 'absent' }, pastF = HF[S.histF] ? past.filter(HF[S.histF]) : past;
@@ -443,7 +408,7 @@
           : '<div class="text-sm text-slate-500">Chưa có lịch sử đóng học phí.</div>';
       const tuitionHistoryHtml = `<section class="card g-tuition-history"><h2><i data-lucide="wallet"></i>Lịch sử đóng học phí</h2><p class="text-xs text-slate-500 mb-3">Theo dõi trạng thái và ngày đóng theo từng tháng.</p><div id="tuition-history-list">${tuitionHistoryContent()}</div></section>`;
       const views = {
-        overview: `<div class="student-week-materials"><div class="student-materials${libBox ? ' has-lib' : ''}">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}<div id="wotd-root"></div>${KD_TABS[prog] ? `<section class="card g-kind" id="kind-box" data-prog="${prog}" hidden></section>` : ''}</div></div>`,
+        overview: `<div class="student-week-materials"><div class="student-materials${libBox ? ' has-lib' : ''}">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${KD_TABS[prog] ? `<section class="card g-kind" id="kind-box" data-prog="${prog}" hidden></section>` : ''}</div></div>`,
         library: libBox ? libBox.page + `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>` : '',
         lessons: matHtml,
         homework: hwHtml,
@@ -460,8 +425,8 @@
       /* Vẽ lại #app sẽ xoá các nút đang nằm trong thanh trên: giữ lại để gắn vào thanh mới */
       const barBtns = S.barBtns || (S.barBtns = {}); ['btn-home','btn-mode','btn-theme'].forEach(id => { barBtns[id] = $(id) || barBtns[id]; });
       const demoBar = isAll ? `<div class="demo-prog" role="tablist" aria-label="Xem thử theo chương trình"><span>Xem thử:</span>${window.GBLibPrograms.DEFAULT_PROGRAMS.filter(x => !/^(TN|DGNL)$/.test(x.code)).map(x => { const k = x.code, on = k === libPc || libPc === k + 'X' || (k === 'GS12' && prog === 'ac12'); /* GS12 gồm cả TN THPT và V-ACT: chọn trong khung kho */ return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}" data-lib-prog="${k}">${k.replace(/^GS(\d+)$/, (m, n) => 'AC' + String(n).padStart(2, '0'))}</button>`; }).join('')}</div>` : ''; /* mã 0001: máy tính nằm trên thanh đầu trang, điện thoại là hàng riêng dưới menu (.m-demo) */
-      $('app').innerHTML = `<div class="student-shell ${isOverview ? '' : 'student-shell-inner-tabs'}"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${demoBar}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${isOverview ? overviewWeekToolbar : ''}</div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan','layout-dashboard')}${libBox ? navItem('library','Học liệu','library') : navItem('lessons','Bài học','book-open') + navItem('homework','Bài tập','pencil-line')}${navItem('vocab','<span class="t-desk">Sổ từ vựng</span><span class="t-mob">Từ vựng</span>','notebook-pen')}${navItem('calendar','Lịch học','calendar-days')}${navItem('tuition','Học phí','wallet')}${navItem('history','Lịch sử','history')}</nav></aside><div class="student-workspace ${isOverview ? 'student-workspace-overview' : ''}"><div class="m-stick">${demoBar && `<div class="m-demo">${demoBar}</div>`}${miniProfile.replace(/<\/div>$/, (isOverview ? `<div class="m-week">${overviewWeekToolbar}</div>` : '') + '</div>')}</div><section class="student-main ${isOverview ? 'student-overview-view' : ''}" aria-label="Nội dung học tập"><div class="student-main-content ${isOverview ? 'student-overview-content' : ''} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}">${isOverview ? `<div class="student-overview-top">${profileHtml}${infoHtml}${heroHtml}</div><div class="student-overview-highlight">${weekSchedHtml}${tuitionHtml}${progHtml}</div>` : ''}<div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section>${isOverview ? '' : `<aside class="student-rail" aria-label="Hồ sơ và thông tin học tập">${railHtml}</aside>`}</div></div>`; icons(); drawKinds();
-      { const sp = document.querySelector('.lp-strip'), cu = sp && sp.querySelector('.lp-chip.cur'); if (cu) sp.scrollLeft += cu.getBoundingClientRect().left - sp.getBoundingClientRect().left - (sp.clientWidth - cu.offsetWidth) / 2; } /* đưa Unit, Đề đang xem vào giữa dãy */
+      $('app').innerHTML = `<div class="student-shell ${isOverview ? '' : 'student-shell-inner-tabs'}"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${demoBar}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${isOverview ? overviewWeekToolbar : ''}</div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan','layout-dashboard')}${libBox ? navItem('library','Học liệu','library') : navItem('lessons','Bài học','book-open') + navItem('homework','Bài tập','pencil-line')}${navItem('vocab','<span class="t-desk">Sổ từ vựng</span><span class="t-mob">Từ vựng</span>','notebook-pen')}${navItem('calendar','Lịch học','calendar-days')}${navItem('tuition','Học phí','wallet')}${navItem('history','Lịch sử','history')}</nav></aside><div class="student-workspace ${isOverview ? 'student-workspace-overview' : ''}"><div class="m-stick">${demoBar && `<div class="m-demo">${demoBar}</div>`}${miniProfile.replace(/<\/div>$/, (isOverview ? `<div class="m-week">${overviewWeekToolbar}</div>` : '') + '</div>')}</div><section class="student-main ${isOverview ? 'student-overview-view' : ''}" aria-label="Nội dung học tập"><div class="student-main-content ${isOverview ? 'student-overview-content' : ''} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}">${isOverview ? `<div class="student-overview-top">${profileHtml}${infoHtml}${heroHtml}</div><div class="student-overview-highlight">${weekSchedHtml}${tuitionHtml}</div>` : ''}<div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section>${isOverview ? '' : `<aside class="student-rail" aria-label="Hồ sơ và thông tin học tập">${railHtml}</aside>`}</div></div>`; icons(); drawKinds();
+      midStrip();
       const tools = document.querySelector('.student-welcome-tools');
       if (tools) ['btn-home','btn-mode','btn-theme'].forEach(id => { const el = barBtns[id]; if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = false; }
@@ -488,7 +453,6 @@
         popTuition({ code: S.code, month: curMonth, status: row.status, date, old, rest });
         el.innerHTML = money.length ? amtLines(old, fee, paidNow, rest, date) : (good && date ? (document.querySelector('.student-rail #student-tuition') ? `<div class="tuition-amts compact"><span class="ta-date" style="grid-row:1">${esc(date)}</span></div>` : `<div class="tuition-bar-cap"><span>Ngày đóng: ${esc(date)}</span></div>`) : '');
       }).catch(() => { const el = $('tuition-status-text'); if (el) el.textContent = 'Chưa có thông tin học phí tháng này.'; if (S.data === d) popTuition({ code: S.code, none: true }); });
-      if (S.view === 'overview' && window.GBVocabTab) GBVocabTab.wotd($('wotd-root'), { c: S.c, code: S.code });
       if (S.view === 'vocab' && window.GBVocabTab) GBVocabTab.mount($('vocab-root'), { c: S.c, code: S.code });
       if (S.view === 'tuition' && S.tuitionHistory === null && !S.tuitionHistoryLoading) {
         const codeAtRequest = S.code, currentMonth = `${now.getFullYear()}-${pad(now.getMonth()+1)}`;
@@ -510,39 +474,6 @@
           const list = $('tuition-history-list'); if (list) list.innerHTML = tuitionHistoryContent();
         });
       }
-      /* Điểm theo tuần (bảng grades): ô kỹ năng hiện điểm mới nhất trong tuần đang chọn */
-      if (document.querySelector('.g-prog .sk[data-sk]')) (async () => {
-        const root = document.querySelector('.g-prog'), ttl = root.querySelector('.sk-title'), P = n => String(n).padStart(2, '0');
-        const key = dt => dt.getFullYear() + '-' + P(dt.getMonth() + 1) + '-' + P(dt.getDate());
-        const mon = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-        const fromKey = k => { const [y, m, dd] = k.split('-').map(Number); return new Date(y, m - 1, dd); };
-        const cur = key(mon(new Date()));
-        if (!ttl) return;
-        if (!S.grades || S.gCode !== S.code) { try { const r = await S.c.rpc('student_grades', { p_student_code: S.code }); S.grades = r.error ? [] : (r.data || []); } catch (e) { S.grades = []; } S.gCode = S.code; S.gWeek = cur; }
-        const show = g => g.band != null ? String(g.band) : (g.score != null ? String(g.score) : '–');
-        const full = g => g.band != null ? 'Band ' + g.band : (g.score != null ? g.score + (g.total ? ' / ' + g.total : '') : '–');
-        const draw = () => {
-          const w = S.gWeek || cur, a = fromKey(w), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), fm = x => P(x.getDate()) + '/' + P(x.getMonth() + 1);
-          ttl.innerHTML = `<i data-lucide="bar-chart-3"></i><span>Điểm</span><span class="wk-mini"><button type="button" class="tap-sm" data-wk="-1" aria-label="Tuần trước"><i data-lucide="chevron-left"></i></button><span class="wk-lab">${fm(a)} - ${fm(b)}</span><button type="button" class="tap-sm" data-wk="1" aria-label="Tuần sau"><i data-lucide="chevron-right"></i></button><button type="button" class="tap-sm" data-wk="0" aria-label="Về tuần hiện tại" title="Tuần hiện tại" ${w !== cur ? '' : 'style="visibility:hidden" tabindex="-1" aria-hidden="true"'}><i data-lucide="rotate-ccw"></i></button></span>`;
-          root.querySelectorAll('.sk[data-sk]').forEach(tile => {
-            const k = tile.dataset.sk, gs = S.grades.filter(g => g.week_start === w && g.skill === k).sort((x, y) => (y.graded_at > x.graded_at ? 1 : -1)), g = gs[0] || S.grades.filter(z => z.skill === k && z.week_start && z.week_start < w).sort((x, y) => (x.week_start !== y.week_start ? (y.week_start > x.week_start ? 1 : -1) : (y.graded_at > x.graded_at ? 1 : -1)))[0], sv = tile.querySelector('.sv');
-            if (sv) sv.textContent = g ? show(g) : '–';
-            tile.querySelectorAll('.bar,.st').forEach(x => x.style.display = 'none');
-            tile.classList.toggle('sk-has', !!g); tile.title = g && !gs.length ? 'Điểm tuần ' + g.week_start.slice(8) + '/' + g.week_start.slice(5, 7) + ' (tuần này chưa có điểm mới)' : ''; tile.dataset.gid = g ? g.id : '';
-          });
-          if (window.lucide) window.lucide.createIcons();
-        };
-        ttl.addEventListener('click', e => { const el = e.target.closest('[data-wk]'); if (!el) return; const n = Number(el.dataset.wk); if (n === 0) S.gWeek = cur; else { const x = fromKey(S.gWeek || cur); x.setDate(x.getDate() + 7 * n); S.gWeek = key(x); } draw(); });
-        root.addEventListener('click', e => {
-          const tile = e.target.closest('.sk[data-gid]'); if (!tile || !tile.dataset.gid) return;
-          const g = S.grades.find(z => String(z.id) === tile.dataset.gid); if (!g) return;
-          const cr = g.criteria ? [['tr', 'Task response'], ['cc', 'Coherence and cohesion'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy']].filter(([k]) => g.criteria[k] != null).map(([k, l]) => `<div class="gr-bd"><span>${l}</span><b>${g.criteria[k]}</b></div>`).join('') : '';
-          const bd = g.breakdown ? Object.keys(g.breakdown).map(k => `<div class="gr-bd"><span>${esc(k)}</span><b>${g.breakdown[k].ok} / ${g.breakdown[k].n}</b></div>`).join('') : '';
-          const html = `<div class="gr-bd"><span>Kết quả</span><b>${esc(full(g))}</b></div>${cr}${bd ? '<p class="gr-note" style="margin-top:10px">Theo dạng câu</p>' + bd : ''}${g.feedback ? '<p class="gr-note" style="margin-top:10px">Nhận xét</p><p>' + esc(g.feedback) + '</p>' : ''}${g.body ? '<p class="gr-note" style="margin-top:10px">Bài làm</p><p style="white-space:pre-wrap">' + esc(g.body) + '</p>' : ''}`;
-          window.__gbModal(g.name || 'Kết quả', html, 'clipboard-check');
-        });
-        draw();
-      })();
       (LMS.isTeacherNow ? LMS.isTeacherNow() : Promise.resolve(false)).then(ok => { const b = $('btn-class'); if (ok && b && S.data === d) { b.href = 'class.html?class=' + encodeURIComponent(cls.code); b.classList.remove('hidden'); const bh = $('btn-home'); if (bh) { bh.classList.remove('hidden'); bh.href = 'index.html#overview'; } document.querySelectorAll('a.logo-home[data-student-home]').forEach(l => { l.href = 'index.html#overview'; l.removeAttribute('data-student-home'); l.setAttribute('aria-label', 'Về trang tổng quan'); }); } });
     }
 
@@ -586,9 +517,11 @@
         S.kd = out; if (!out[S.kdTab]) S.kdTab = Object.keys(out)[0] || ''; S.kdOpen = ''; drawKinds();
       } catch (e) { /* không lấy được thì ẩn khung, các phần khác vẫn chạy */ }
     }
+    /* đưa Unit, Đề đang xem vào giữa dãy; gọi lại khi khung Dạng bài hiện ra vì dãy hẹp đi */
+    function midStrip() { const sp = document.querySelector('.lp-strip'), cu = sp && sp.querySelector('.lp-chip.cur'); if (cu) sp.scrollLeft += cu.getBoundingClientRect().left - sp.getBoundingClientRect().left - (sp.clientWidth - cu.offsetWidth) / 2; }
     function drawKinds() {
       const box = $('kind-box'); if (!box) return;
-      const tabs = KD_TABS[box.dataset.prog] || [], kd = S.kd || {}; box.hidden = !tabs.some(t => kd[t]); if (box.hidden) return;
+      const tabs = KD_TABS[box.dataset.prog] || [], kd = S.kd || {}, was = box.hidden; box.hidden = !tabs.some(t => kd[t]); if (box.hidden) return; if (was) midStrip();
       const cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]), l = kd[cur] || [], isBand = l.some(d => d.band != null), asg = (S.data && S.data.assignments) || [];
       const row = d => {
         const w = isBand ? d.band / 9 * 100 : d.v, o = d.o == null ? null : isBand ? d.o / 9 * 100 : d.o, k = d.o == null ? null : isBand ? d.band - d.o : d.v - d.o, u = isBand ? '' : '%', open = S.kdOpen === cur + '|' + d.t, tag = isBand ? 'div' : 'button';
