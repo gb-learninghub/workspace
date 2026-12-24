@@ -456,7 +456,6 @@
       else if (sn) openSeen(sn.dataset.seen);
       else if (ed) openAdd(Number(ed.dataset.edit));
     });
-    $('btn-add').addEventListener('click', () => openAdd(null));
     $('ad-form').addEventListener('submit', saveAdd);
     $('ad-del').addEventListener('click', delAdd);
     $('ad-modes').addEventListener('click', pickMode);
