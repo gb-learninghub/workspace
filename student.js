@@ -529,10 +529,13 @@
           const a = asg.find(x => x.code === z.code), href = a && a.page_path && a.is_open !== false ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : '';
           return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
-      const h = Math.ceil(l.length / 2), old = l.some(d => d.o != null);
+      /* liệt kê đủ mọi dạng của phần đang xem (Bảo chốt 24/12/2026); dạng chưa có số thì nằm dưới cùng, thanh trống */
+      const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), mark = /^(Writing|Speaking)$/.test(cur);
+      const all = l.map(row).concat(none.map(t => `<div class="kd is-0"><div class="kd-b"><b>${esc(t)}</b><b></b><span class="kd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`));
+      const h = Math.ceil(all.length / 2), old = l.some(d => d.o != null);
       box.innerHTML = `<div class="kd-h"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '14 ngày qua'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}</div>
         ${tabs.length < 2 ? '' : `<div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>`}
-        ${l.length ? `<div class="kd-g"><div>${l.slice(0, h).map(row).join('')}</div><div>${l.slice(h).map(row).join('')}</div></div>` : `<p class="kd-n">${/^(Writing|Speaking)$/.test(cur) ? `Chưa có bài ${cur} được chấm.` : 'Chưa có bài trong 14 ngày qua.'}</p>`}`;
+        <div class="kd-g"><div>${all.slice(0, h).join('')}</div><div>${all.slice(h).join('')}</div></div>`;
       icons();
     }
 

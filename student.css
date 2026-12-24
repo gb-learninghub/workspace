@@ -1410,6 +1410,7 @@ button.kd-b.kd-b:focus-visible{outline-offset:-2px!important;border-radius:6px}
 .kd-b>b{font-size:15px;font-weight:700}
 .kd-b>b+b,.kd-b>small+small{text-align:right}
 .kd.low .kd-b>b+b{color:#B54708}
+.kd.is-0 b{color:#5B626E}
 button.kd-b:hover>b:first-child{text-decoration:underline}
 .kd small{font-size:13px;color:#5B626E}
 .kd-t{grid-column:1/-1;position:relative;height:8px;margin:8px 0;border-radius:9999px;background:#E9E7E1}
@@ -1423,7 +1424,6 @@ button.kd-b:hover>b:first-child{text-decoration:underline}
 .kd-q>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E6E4DF}
 .kd-q>div:first-child{border-top:0}
 .kd-q b{display:block;font-size:14px}
-.kd-n{margin:12px 0 2px;font-size:14px;color:#5B626E}
 @media(max-width:640px){.kd-g{grid-template-columns:minmax(0,1fr)}.kd-g>div:nth-child(2)>.kd:first-child{border-top:1px solid #E6E4DF}.g-kind .kd-tabs{display:flex!important;width:100%!important}.g-kind .kd-tabs>button{flex:1 1 auto!important;padding:0 8px!important}}
 /* Tổng quan (24/12/2026): bỏ khung Tiến độ học tập cũ và Từ của hôm nay. Hàng trên còn Lịch tuần, Học phí; Dạng bài cần luyện nằm cạnh Học liệu, lớp chưa có khung này thì Học liệu rộng hết hàng */
 html body.student-dashboard-view .student-shell .student-overview-highlight.student-overview-highlight{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"week tuition"!important;grid-template-rows:auto!important}
