@@ -87,7 +87,7 @@ begin
   if d.rev <> p_rev then raise exception 'stale'; end if;
   if v_code !~ '^[A-Za-z0-9-]{3,60}$' or v_page !~ '^soan/[a-z]{1,12}$' or coalesce(btrim(p_meta ->> 'name'), '') = '' then raise exception 'bad_meta'; end if;
   /* số câu không trùng, câu nào chấm máy cũng có đáp án (câu viết đoạn không nằm trong qids), bản học sinh không kèm đáp án. Writing không có câu chấm máy */
-  wr := p_meta ->> 'skill' = 'writing';
+  wr := coalesce(p_meta ->> 'skill', '') = 'writing'; /* skill trống mà không coalesce thì wr là null, đáp án không được lưu */
   select array_agg(q) into qs from jsonb_array_elements(p_parts) e, jsonb_array_elements_text(e -> 'qids') q;
   if jsonb_array_length(p_parts) = 0 or (qs is null and not wr) then raise exception 'no_questions'; end if;
   select array_agg(substr(q, 2)::int order by substr(q, 2)::int) into nums from unnest(qs) q;
