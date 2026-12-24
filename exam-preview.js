@@ -141,12 +141,19 @@ window.GBExamPreview = (() => {
       box.style.width = w * k + 'px'; box.style.height = h * k + 'px'; [live, next].forEach(f => { if (f) { f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + k + ')'; } }); if (live && !next) live.contentWindow.postMessage({ look: lookOf() }, '*');
     }
     async function load() {
-      if (!on) return; clearTimeout(timer); timer = 0; const my = ++seq, S = o.doc(); clearTimeout(kill); if (S.format === 'ie' && !V.can(S)) { drop(); say('Phần Speaking chưa có trang cho học sinh, soạn ở Khung soạn.'); return; }
+      if (!on) return; clearTimeout(timer); timer = 0; const my = ++seq, S = o.doc(); clearTimeout(kill); if (S.format === 'ly') { loadLy(S, my); return; } if (S.format === 'ie' && !V.can(S)) { drop(); say('Phần Speaking chưa có trang cho học sinh, soạn ở Khung soạn.'); return; }
       const B = build(S); at = B.at; of = B.of; let i = of[want] == null ? -1 : of[want];
       if (!at.length) { say('Đề chưa có câu hỏi nào.'); return; } if (i < 0) i = Math.max(0, at.findIndex(x => x > want)); if (i !== pos.part) pos = { v: pos.v, y: [0, 0], part: i };
       let html; try { html = page(await frame(ver, baseOf(S)), ver, B, o.title(), { id: my, part: i, v: pos.v, y: pos.y, ui: uiNow(), look: lookOf(), ver, pos: sh.pos.get() || {}, edit: act === 'fix' }, S); } catch (e) { if (my === seq) say('Không mở được bản xem thử, kiểm tra mạng rồi thử lại.'); return; }
       if (my !== seq || !on) return; if (next) next.remove(); if (!live) say('Đang mở…');
       const f = mk('iframe'); f.title = 'Giao diện trên thiết bị'; f._refs = B.refs; f._b = B; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden'; f.srcdoc = html; next = f; box.append(f); fit(); kill = setTimeout(() => swap(f), 8000);
+    }
+    /* Lý thuyết: đúng trang học sinh (soan/doc.js), chỉ xem, sửa ở Khung soạn */
+    const ly = () => (o.doc() || {}).format === 'ly';
+    function loadLy(S, my) {
+      at = of = S.parts.map((_, i) => i); if (!at.length) { drop(); say('Bài chưa có mục nào.'); return; } if (next) next.remove(); if (!live) say('Đang mở…');
+      const f = mk('iframe'), base = new URL('./', location.href).href; f.title = 'Giao diện trên thiết bị'; f._refs = { q: {}, parts: {} }; f._b = {}; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden';
+      f.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + base.replace(/"/g, '%22') + '"><script src="soan/doc.js?v=1"></script></head><body><script>GBDoc.show(' + JSON.stringify({ title: o.title(), parts: window.GBExamTheory.pack(S) }).replace(/</g, '\\u003c') + ',' + my + ',' + (+pos.y[0] || 0) + ')</script></body></html>'; next = f; box.append(f); fit(); kill = setTimeout(() => swap(f), 8000);
     }
     const say = t => { msg.textContent = t; msg.hidden = !t; box.hidden = !!t && !live && !next; };
     function swap(f) { if (f !== next) return; clearTimeout(kill); if (live) live.remove(); live = f; next = null; stale = false; f.style.visibility = ''; say(''); paintWho(); live.contentWindow.postMessage({ look: lookOf() }, '*'); }
@@ -175,7 +182,7 @@ window.GBExamPreview = (() => {
       if (next || timer) { if (next) { seq++; clearTimeout(kill); next.remove(); next = null; } clearTimeout(timer); timer = setTimeout(load, 1500); }
     }
     function part(i) { want = i; const k = of[i], P = o.doc().parts[i]; if (live && k != null && !next) live.contentWindow.postMessage({ go: k, q: P && live._b.ie && P.qs[0] ? P.qs[0].n : 0 }, '*'); }
-    const mode = () => { node.dataset.dev = dev; segVer.hidden = segAct.hidden = tune.hidden = node.hidden = dev === 'edit'; paintPos(); paintWho(); o.onMode(dev, !!size()[4]); };
+    const mode = () => { node.dataset.dev = dev; node.hidden = dev === 'edit'; segVer.hidden = segAct.hidden = tune.hidden = dev === 'edit' || ly(); paintPos(); paintWho(); o.onMode(dev, !!size()[4]); };
     async function set(k) {
       if (k === dev) return; dev = k; pos.y = [0, 0]; seenNow = {}; if (open && k === 'edit') toggle(false); mark(); drop(); if (open) paint();
       if (k === 'edit') { on = false; seq++; clearTimeout(timer); timer = 0; clearTimeout(kill); mode(); return; }
@@ -183,7 +190,7 @@ window.GBExamPreview = (() => {
     }
     /* ---- vị trí các nút: kéo trong khung lúc Sửa, lưu chung cho mọi đề, riêng từng bản và riêng điện thoại ---- */
     const sh = o.shared, undo = mk('button', 'btn-soft sd-mini', 'Đặt lại nút'), told = mk('span', 'sd-ps'); undo.type = 'button'; undo.title = 'Đưa các nút về vị trí cũ'; told.setAttribute('role', 'status'); let sent = 0;
-    const kind = () => size()[2] <= 700 ? 'phone' : 'pc', paintPos = () => { const p = sh.pos.get(); undo.hidden = dev === 'edit' || act !== 'fix' || !(p && p[kind()] && p[kind()][ver]); if (dev === 'edit') told.textContent = ''; };
+    const kind = () => size()[2] <= 700 ? 'phone' : 'pc', paintPos = () => { const p = sh.pos.get(); undo.hidden = dev === 'edit' || ly() || act !== 'fix' || !(p && p[kind()] && p[kind()][ver]); if (dev === 'edit') told.textContent = ''; };
     async function savePos(fn) {
       const my = ++sent; told.textContent = 'Đang lưu'; told.classList.remove('is-bad');
       try { const p = JSON.parse(JSON.stringify(sh.pos.get() || await sh.pos.load())); fn(p); const w = sh.pos.save(p); paintPos(); await w; if (my === sent) told.textContent = 'Đã lưu vị trí nút'; } catch (e) { if (my === sent) { told.textContent = 'Chưa lưu được vị trí nút, thử lại khi có mạng'; told.classList.add('is-bad'); } }
@@ -204,7 +211,7 @@ window.GBExamPreview = (() => {
     back.onclick = () => { const u = past.pop(); if (u) put(u, true); };
     const who = seg('Áp dụng cho', [['all', 'Mẫu chung'], ['own', 'Riêng đề này']], () => own() ? 'own' : 'all', k => { const d = o.doc(); if ((k === 'own') === own()) return; if (k === 'own') d.ui = { own: true, set: UI(d.ui && d.ui.set || sh.get()) }; else if (d.ui) d.ui.own = false; note.textContent = ''; o.onUi(); push(); paint(); }); who.dataset.r = 'who';
     const note = mk('span', 'sd-un'); note.setAttribute('role', 'status');
-    const paintWho = () => { who.hidden = tune.hidden = dev === 'edit' || !stu(); back.hidden = who.hidden || own() || !past.length; [...who.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (own() ? 'own' : 'all'))); };
+    const paintWho = () => { who.hidden = tune.hidden = dev === 'edit' || !stu() || ly(); back.hidden = who.hidden || own() || !past.length; [...who.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (own() ? 'own' : 'all'))); };
     function paint() {
       paintWho(); if (!open) return; const u = uiNow(), h = mk('h3', '', 'Giao diện ' + (size() ? size()[1] : '')), row = (t, s) => { const r = mk('div', 'sd-ur'); r.append(mk('b', '', t), s); return r; }, focus = document.activeElement && panel.contains(document.activeElement) ? [document.activeElement.closest('[data-r]') && document.activeElement.closest('[data-r]').dataset.r, document.activeElement.dataset.k] : null, d = dev;
       const more = d === 'phone' && o.doc().format !== 'ie', step = ([k, t, f]) => { const v = u.look[d] && u.look[d][k] || seenNow[k]; if (v == null) return []; const s = mk('div', 'sd-st2'), out = mk('output', '', f(v)); s.dataset.r = k; const go = (n, c, l) => { const b = mk('button', 'btn-soft', c), to = LK.next(k, v, k === 'lw' ? n * 5 : n, d); b.type = 'button'; b.dataset.k = n; b.setAttribute('aria-label', t + ': ' + l); b.disabled = to === v; b.onclick = () => tweak(d, k, to); return b; }; s.append(go(-1, '−', 'giảm'), out, go(1, '+', 'tăng')); return [row(t, s)]; };

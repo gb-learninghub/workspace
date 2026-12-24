@@ -2,12 +2,13 @@
    Không có file riêng từng đề: hỏi mã, lấy nội dung đề từ Supabase (student_exam, teacher_exam), thay vào khung của một đề đang chạy (FRAME, đề ghi sẵn dùng khung nào ở live.frame) rồi mở khung đó tại chỗ.
    de: TN THPT, V-ACT, Global Success, Giao tiếp, TOEIC; reading, listening, writing: IELTS. Phần nghe: exam-audio.js. Hình: exam-pic.js.
    Bản học sinh nhận về không có đáp án. Vị trí nút, cỡ chữ, khoảng cách, cột đáp án và giao diện điện thoại Bảo đã chỉnh áp lại bằng exam-pos.js, exam-look.js, exam-phone.js.
-   Sửa khung (file ở FRAME) thì chạy node tools/check-soan.mjs. Sửa file này thì tăng ?v= ở ba trang trong soan/. */
+   Bài Lý thuyết: doc-lesson.html?d=<mã>, không mượn khung nào, soan/doc.js vẽ thẳng.
+   Sửa khung (file ở FRAME) thì chạy node tools/check-soan.mjs. Sửa file này thì tăng ?v= ở bốn trang trong soan/. */
 (function () {
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=2', LOOK = 'exam-look.js?v=1', SND = 'exam-audio.js?v=1', PIC = 'exam-pic.js?v=1', CSS = 'soan/khung.css?v=1';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=2', LOOK = 'exam-look.js?v=1', SND = 'exam-audio.js?v=1', PIC = 'exam-pic.js?v=1', CSS = 'soan/khung.css?v=1', DOC = 'soan/doc.js?v=1', READ = ver === 'lesson';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -96,7 +97,7 @@
   function ask() {
     document.body.innerHTML = '<style>html,body{height:100%;margin:0}body{font:16px/1.5 Arial,Helvetica,sans-serif;color:#111;background:#F3F2EF;display:grid;place-items:center}form{width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border-radius:10px;padding:24px}h1{font-size:20px;margin:0 0 6px}p{margin:0 0 14px}#m{min-height:24px;color:#8A2B1E;margin:10px 0}input{width:100%;box-sizing:border-box;height:46px;font:inherit;border:1.5px solid #9B978D;border-radius:6px;padding:0 12px}input:focus-visible,button:focus-visible{outline:3px solid #C9922B;outline-offset:2px}button{height:44px;padding:0 24px;border:0;border-radius:999px;background:#1B1D22;color:#fff;font:600 15px Arial,Helvetica,sans-serif;cursor:pointer}</style><form><h1></h1><p></p><input autocomplete="off" spellcheck="false"><div id="m" role="status"></div><button></button></form>';
     box = document.querySelector('form'); inp = box.querySelector('input'); msg = box.querySelector('#m'); go = box.querySelector('button');
-    box.querySelector('h1').textContent = IC ? 'In-class' : ver === 'mock' ? 'Mock test' : 'Practice'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
+    box.querySelector('h1').textContent = IC ? 'In-class' : READ ? 'Lý thuyết' : ver === 'mock' ? 'Mock test' : 'Practice'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
     inp.setAttribute('aria-label', IC ? 'Teacher code' : 'Student code'); go.textContent = 'Start'; inp.value = code || (IC ? '' : get('localStorage', 'sc'));
     box.onsubmit = function (e) { e.preventDefault(); code = inp.value.trim(); if (!code) { msg.textContent = 'Please enter the code.'; return; } open(); }; inp.focus();
   }
@@ -107,10 +108,14 @@
   }
   function open() {
     if (msg) { msg.textContent = 'Loading...'; go.disabled = true; }
-    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: ver })).then(function (R) {
+    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: READ ? 'practice' : ver })).then(function (R) {
+      if (READ) {
+        if (R.live.frame !== 'ly') throw new Error('frame');
+        return new Promise(function (ok, no) { if (window.GBDoc) return ok(); var s = document.createElement('script'); s.src = ROOT + DOC; s.onload = ok; s.onerror = function () { no(new Error('doc')); }; document.head.append(s); }).then(function () { rs(null, '', location.pathname + '?d=' + d + '&s=' + encodeURIComponent(code)); window.GBDoc.show(R.live); });
+      }
       if (!FRAME[R.live.frame]) throw new Error('frame'); return frame(R.live.frame).then(function () { return R; });
     }).then(function (R) {
-      var h = build(R); rs(null, '', location.pathname + '?d=' + d + '&s=' + encodeURIComponent(code)); document.open(); document.write(h); document.close();
+      if (!R) return; var h = build(R); rs(null, '', location.pathname + '?d=' + d + '&s=' + encodeURIComponent(code)); document.open(); document.write(h); document.close();
     }).catch(fail);
   }
   addEventListener('DOMContentLoaded', function () { if (!/^\d+$/.test(d)) { ask(); go.disabled = inp.disabled = true; msg.textContent = 'This link is incomplete. Please open the test from your student page.'; } else if (code) open(); else ask(); }, { once: true });

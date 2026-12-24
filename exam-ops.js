@@ -56,6 +56,7 @@
   }
   /* tên phần: hai phần cùng tên thì đánh số sau tên */
   function rename(S) {
+    if (S.format === 'ly') return; /* mục lý thuyết giữ tên của đề mục */
     if (S.format === 'ie') { if (/Reading|Listening/.test(S.skill)) IE.relabel(S.parts); return; } if (S.format === 'gs') { X.relabel(S.parts); return; }
     const base = P => P.label.replace(/\s+\d+$/, ''), n = {}, k = {}; if (S.format === 'to') return; S.parts.forEach(P => { n[base(P)] = (n[base(P)] || 0) + 1; }); S.parts.forEach(P => { const l = base(P); P.label = n[l] > 1 ? l + ' ' + (k[l] = (k[l] || 0) + 1) : l; });
   }

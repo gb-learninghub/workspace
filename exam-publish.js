@@ -12,9 +12,10 @@ window.GBExamPublish = (() => {
     va: r => ({ code: 'dgnl' + year() + '-' + no(r), title: 'V-ACT - Đề ' + no(r), name: 'AC12 · ĐGNL ' + no(r), program: 'ac12', skill: 'dgnl' }),
     to: r => ({ code: 'to' + year() + '-' + no(r), title: 'TOEIC - Đề ' + no(r), name: 'TO · TOEIC ' + no(r), program: 'toeic' }),
     gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
+    ly: r => { const m = META.gs(r); return { ...m, page: 'soan/doc' }; },
     ie: (r, k) => ({ code: 'IELTS' + no(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5 }[k] })
   };
-  const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (doc.format === 'gs' || !!no(r));
+  const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(doc.format) || !!no(r));
   function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[doc.format](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
   const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
@@ -36,6 +37,7 @@ window.GBExamPublish = (() => {
   /* khung IELTS: bỏ dấu sửa của bản soạn (xem exam-preview-ie.js) */
   const bareOf = o => JSON.parse(JSON.stringify(o).replace(/\uE000\d+\uE001/g, ''));
   function pack(doc, r) {
+    if (doc.format === 'ly') { const M = meta(doc, r); return { meta: M, live: { frame: 'ly', title: M.title, parts: window.GBExamTheory.pack(doc) } }; }
     const B = V.build(doc), M = meta(doc, r), ie = doc.format === 'ie', key = {}, qids = [], A = B.passages || [], parts = [];
     A.forEach((P, i) => { const own = []; for (let n = P.range[0]; n <= P.range[1]; n++) { const k = B.key['q' + n]; if (k) { own.push('q' + n); key['q' + n] = { answer: k.a, explanation: k.e || '' }; } } qids.push(...own); if (ie) parts.push({ id: i + 1, name: (doc.skill === 'Reading' ? 'Passage ' : 'Part ') + (i + 1), qids: own }); });
     /* chọn hai, chọn ba: Reading tự xếp chữ cái theo thứ tự nên đáp án cũng vậy; Listening thì câu nào cũng nhận mọi đáp án của nhóm */
@@ -58,7 +60,17 @@ window.GBExamPublish = (() => {
   const ERR = { stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };
   const call = async (c, f, a) => { const r = await c.rpc(f, a); if (r.error) throw r.error; return r.data; };
+  /* Lý thuyết: một bài lesson để đọc, không câu hỏi, không Mock, không In-class. Làm lại được từ đầu nếu đứt mạng giữa chừng: bài đã tạo thì tìm theo đường dẫn */
+  async function sendRead(c, id, rev, K) {
+    const ask = async q => { const r = await q; if (r.error) throw r.error; return r.data; }, M = K.meta, url = M.page + '-lesson.html?d=' + id;
+    const d = await ask(c.from('exam_docs').select('*').eq('id', id).maybeSingle()); if (!d || d.rev !== rev) throw new Error('stale'); const L = await ask(c.from('library_items').select('id,assignment_id').eq('program', d.program).eq('group_label', d.group_label).eq('part', d.part));
+    let a = d.practice_id || ((await ask(c.from('assignments').select('id').eq('page_path', url).limit(1)))[0] || {}).id; if (L.some(x => x.assignment_id !== a)) throw new Error('slot_taken');
+    if (!a) a = (await ask(c.from('assignments').insert({ assignment_code: M.code + '-Lesson', assignment_name: M.name, is_active: true, questions: [], page_path: url, program: M.program, parts: [], kind: 'lesson', skill: null }).select('id').single())).id;
+    const hit = await ask(c.from('exam_docs').update({ code: d.code || M.code, live: K.live, practice_id: a, published_at: d.published_at || new Date().toISOString(), published_rev: rev }).eq('id', id).eq('rev', rev).select('id')); if (!hit.length) throw new Error('stale');
+    if (!L.length) await ask(c.from('library_items').insert({ program: d.program, group_label: d.group_label, group_order: d.group_order, part: d.part, part_order: 0, assignment_id: a, auto_assign: false }));
+    return { code: d.code || M.code, mock_id: null, practice_id: a, regraded: 0 };
+  }
   return { can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
-    send: (c, id, rev, K, regrade) => call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade }) };
+    send: (c, id, rev, K, regrade) => K.live.frame === 'ly' ? sendRead(c, id, rev, K) : call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade }) };
 })();

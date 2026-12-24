@@ -93,7 +93,7 @@
       } else owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
       const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone) : curList.filter(x => x.status === 'planned').length, showRem = (monthTotal || newRule) && !bySession;
       const owedUp = owedBase + (showRem ? curLeft : 0);
-      const asgAll = (d.assignments || []).filter(a => (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
+      const asgAll = (d.assignments || []).filter(a => !isRead(a) && (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => { const fd = fmtDay(s.date).split(', '); return `<div class="gm-row gm-3"><span class="gm-d">${fd[0]}</span><span class="gm-dt">${fd[1]}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`; };
       const gmEmpty = t => `<p class="gm-empty">${t}</p>`;
       const doneList = sessUp.filter(x => (x.status === 'done' || x.status === 'makeup') && x.attendance !== 'absent' && x.attendance !== 'excused').slice().reverse();
@@ -165,7 +165,7 @@
           const locked = a.is_open === false;
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           window.__gbModal(cleanName(a.name), line('Loại', a.kind === 'lesson' ? 'Bài học' : 'Bài tập về nhà') + line('Kỹ năng', a.skill ? esc(a.skill) : '') + line('Nội dung', multi ? `${a.parts_total} phần` : (a.question_count ? `${a.question_count} câu` : '')) + line('Ngày học', esc(days)) + line('Hạn nộp', due ? esc(due.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })) : '') + line('Trạng thái', a.attempts ? (multi ? `Đã làm ${a.parts_done || 0}/${a.parts_total} phần` : `Đã làm ${a.attempts} lần`) : 'Chưa làm') + line('Điểm lần đầu', a.first_score != null ? `${a.first_score}/${a.first_total || a.question_count}` : '')
-            + (locked ? '<p class="gm-note">Bài này mở sau khi bạn hoàn thành bài học Writing của tuần.</p>' : `<div class="gm-foot"><a class="gm-go" href="${esc(href)}">${a.attempts ? 'Làm lại' : 'Bắt đầu làm'}</a></div>`), 'eye');
+            + (locked ? '<p class="gm-note">Bài này mở sau khi bạn hoàn thành bài học Writing của tuần.</p>' : `<div class="gm-foot"><a class="gm-go" href="${esc(href)}">${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : 'Bắt đầu làm'}</a></div>`), 'eye');
         });
       }
       if (!window.__resBind) {
@@ -219,7 +219,7 @@
         window.__gbAsg[a.code] = a;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
-        const state = a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : 'Chưa làm');
+        const state = isRead(a) ? 'Để đọc' : a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
         if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
         if (a.first_score != null) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
@@ -227,7 +227,7 @@
         const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
         const open = locked
           ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành Mock test hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
-          : `<a class="icon-btn" href="${esc(href)}" aria-label="${a.attempts ? 'Làm lại' : 'Làm bài'}" title="${a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
+          : `<a class="icon-btn" href="${esc(href)}" aria-label="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : 'Làm bài'}" title="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
         return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(cleanName(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name))}</span></div>${dayTag(a.session_dates)}</div>
           <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
@@ -276,11 +276,11 @@
         const wkMax = g => g.list.reduce((m, x) => { const w = byCode[x.code].week_start || ''; return w > m ? w : m; }, '');
         const latest = gs.filter(g => g.list.length).sort((a, b) => wkMax(b).localeCompare(wkMax(a)) || b.order - a.order)[0];
         const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest || gs[0] || (gs[0] = { label: W + ' 01', order: 10, list: [] });
-        const isDone = g => g.list.length && g.list.every(x => byCode[x.code].attempts);
+        const work = g => g.list.filter(x => !isRead(byCode[x.code])), isDone = g => work(g).length && work(g).every(x => byCode[x.code].attempts);
         const short = l => l.replace(/^(Unit|Đề|Chủ đề|Bài tập) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
         const strip = gs.map(g => { const st = g === cur ? 'cur' : isDone(g) ? 'done' : g.list.length ? 'has' : 'off';
           return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
-        const rowsOf = g => { const out = [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
+        const rowsOf = g => { const out = g.list.some(x => base(x.part) === 'Lý thuyết') ? ['Lý thuyết'] : [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
         const rowsN = rowsOf(cur);
         /* Hàng mang tên chương trình (TN THPT, V-ACT, TOEIC) thì kèm số đề, giống trang Học liệu: "TN THPT 13" */
         const numbered = (n, g) => { const m = /^Đề 0*(\d+)$/.exec(g.label); return m && (pc === 'TN' ? duo.some(x => x.name === n) : P.name === n) ? n + ' ' + pad(+m[1]) : n; };
@@ -291,6 +291,7 @@
           if (!only && n === 'Đề cương' && list.length > 1) return list.map((x, i) => rowHtml(n, g, x.code).replace(`<span class="lp-name">${esc(n)}</span>`, `<span class="lp-name">${esc(n)} · Bài số ${pad(i + 1)}</span>`)).join('');
           if (only) list = list.filter(x => x.code === only);
           if (!list.length) return `<div class="lp-row off"><span class="lp-name">${esc(nm)}</span><span class="lp-off">Chưa mở</span></div>`;
+          if (isRead(list[0])) return list.map(x => `<div class="lp-row"><span class="lp-name">${esc(nm)}</span><span class="lp-bits"></span><a class="lp-btn" href="${esc(LMS.withStudent(new URL(x.page_path, location.href).href, S.code))}">Đọc bài</a></div>`).join('');
           const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
@@ -316,8 +317,8 @@
         const card = `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${rowsN.map(n => rowHtml(n)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
         /* Trang Học liệu: chương trình làm tiêu đề, mỗi Unit/Đề là một gói bấm để mở ra từng phần/kỹ năng; tên bài lấy từ cấu hình chương trình (titles) */
         const titles = P.titles || {}, opened = S.libPack || (S.libPack = {}), isOpen = g => opened[pc + '|' + g.label] != null ? opened[pc + '|' + g.label] : g === cur;
-        const packs = gs.map(g => { const st = isDone(g) ? 'done' : g === cur && g.list.length ? 'cur' : g.list.length ? 'has' : 'off', n = g.list.length, d = g.list.filter(x => byCode[x.code].attempts).length, op = isOpen(g);
-          return `<div class="lb-pack ${st}${op ? ' open' : ''}"><button type="button" class="lb-ph" data-lib-pack="${esc(pc + '|' + g.label)}" aria-expanded="${op}"><span class="lb-pl">${esc(g.label)}</span><span class="lb-pt">${esc(titles[g.label] || '')}</span><span class="lb-ps">${(() => { const ds = g.list.map(x => byCode[x.code]).filter(x => x.due_at && !x.attempts).map(x => new Date(x.due_at)).sort((p, q) => p - q); if (!ds.length) return ''; const d0 = ds[0]; return `<span class="lb-due${d0 < now ? ' late' : ''}">Hạn ${pad(d0.getDate())}/${pad(d0.getMonth() + 1)}${d0 < now ? ' · quá hạn' : ''}</span>`; })()}${n ? (d === n ? '<i data-lucide="check"></i>Đã xong' : `${d}/${n} bài`) : 'Chưa có bài'}</span><i data-lucide="chevron-down" class="lb-chev"></i></button>${op ? `<div class="lb-pb">${rowsOf(g).map(x => rowHtml(x, g)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>` : ''}</div>`; }).join('');
+        const packs = gs.map(g => { const st = isDone(g) ? 'done' : g === cur && g.list.length ? 'cur' : g.list.length ? 'has' : 'off', n = work(g).length, d = work(g).filter(x => byCode[x.code].attempts).length, op = isOpen(g);
+          return `<div class="lb-pack ${st}${op ? ' open' : ''}"><button type="button" class="lb-ph" data-lib-pack="${esc(pc + '|' + g.label)}" aria-expanded="${op}"><span class="lb-pl">${esc(g.label)}</span><span class="lb-pt">${esc(titles[g.label] || '')}</span><span class="lb-ps">${(() => { const ds = g.list.map(x => byCode[x.code]).filter(x => x.due_at && !x.attempts).map(x => new Date(x.due_at)).sort((p, q) => p - q); if (!ds.length) return ''; const d0 = ds[0]; return `<span class="lb-due${d0 < now ? ' late' : ''}">Hạn ${pad(d0.getDate())}/${pad(d0.getMonth() + 1)}${d0 < now ? ' · quá hạn' : ''}</span>`; })()}${n ? (d === n ? '<i data-lucide="check"></i>Đã xong' : `${d}/${n} bài`) : g.list.length ? 'Có lý thuyết' : 'Chưa có bài'}</span><i data-lucide="chevron-down" class="lb-chev"></i></button>${op ? `<div class="lb-pb">${rowsOf(g).map(x => rowHtml(x, g)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>` : ''}</div>`; }).join('');
         const page = `<div class="student-lib-page"><section class="card lb-head">${head.replace('<h2>', '<h2 class="lb-title">')}${cur.list.length ? `<button type="button" class="lb-goto" data-lib-goto="${esc(pc + '|' + cur.label)}" title="Tới bài đang học">Đang học: <b>${esc(cur.label)}</b><i data-lucide="arrow-down"></i></button>` : '<span>Chưa có bài</span>'}</section>${otherHtml ? `<section class="card">${otherHtml}</section>` : ''}<section class="card lb-list">${packs}</section></div>`;
         return { card, page };
       })();
@@ -619,14 +620,14 @@
         const now = new Date();
         const isDC = a => /đề cương|first-sem-revision|-hk1-/i.test((a.name || a.assignment_name || '') + ' ' + (a.page_path || ''));
         const wk0 = mondayKey(now), list = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')) /* mã xem thử có bài của mọi lớp: chỉ lấy chương trình đang xem */ && (a.week_start ? mondayKey(dOf(a.week_start)) : wk0) === wk0 && (
-          (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts)));
+          (a.kind === 'homework' && (!a.attempts || (a.parts_total > 1 && (a.parts_done || 0) < a.parts_total))) || (isDC(a) && !a.attempts && !isRead(a))));
         todoPopShown = true;
         const isDone = a => !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total);
         const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
         list.sort((x, y) => dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
         const nm = a => String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
         const row = (a, btn) => {
-          const go = btn ? `<span class="rp-do${isDone(a) ? ' again' : ''}">${isDone(a) ? 'Làm lại' : (a.parts_done || 0) > 0 ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài'}</span>` : '<span class="rp-go">›</span>';
+          const go = btn ? `<span class="rp-do${isDone(a) ? ' again' : ''}">${isDone(a) ? 'Làm lại' : (a.parts_done || 0) > 0 ? 'Làm tiếp' : isRead(a) ? 'Đọc bài' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài'}</span>` : '<span class="rp-go">›</span>';
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
           const tag = isDone(a) ? 'Đã làm' : [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
           const key = x => LMS.paperPath(x.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
@@ -791,6 +792,8 @@
   
 
 /* Thi thử chỉ khoá khi đã nộp đủ các phần; nộp dở thì vào làm tiếp được */
+/* bài Lý thuyết (soan/doc-lesson.html) chỉ để đọc: không tính xong hay chưa làm */
+function isRead(a) { return /soan\/doc-lesson\.html/.test((a && a.page_path) || ''); }
 function mockDone(a) { return !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total); }
 function mockPart(a) { return !mockDone(a) && (a.parts_done || 0) > 0 ? a.parts_done + '/' + a.parts_total : ''; }
 function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế độ */

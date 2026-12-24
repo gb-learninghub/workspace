@@ -113,10 +113,11 @@
       t.list.push(...r.list); k.list.push(...r.list);
     });
     /* bài soạn trong Học liệu (Từ vựng, Từ vựng 02) nằm đúng hàng của phần, hàng trống cùng tên thì bỏ */
-    const at = r => { const i = def.indexOf(bareNo(r.part)); return i < 0 ? 999 : i; };
+    const at = r => { const i = def.indexOf(bareNo(r.part)); return i < 0 ? bareNo(r.part) === LYT ? -1 : 999 : i; };
     return out.filter(r => r.modes || r.list.length || !out.some(o => o.modes && bareNo(o.part) === r.part)).sort((a, b) => at(a) - at(b));
   }
-  const ix = (p, part, none) => { const i = P(p).kind === 'unit' ? partsOf(p).indexOf(bareNo(part)) : -1; return i < 0 ? none : i; }; /* nháp và bài xếp chung theo thứ tự phần */
+  const ix = (p, part, none) => { const i = P(p).kind === 'unit' ? partsOf(p).indexOf(bareNo(part)) : -1; return i < 0 ? bareNo(part) === LYT ? -1 : none : i; }; /* nháp và bài xếp chung theo thứ tự phần */
+  const LYT = 'Lý thuyết'; /* bài lý thuyết của Unit đứng trước các phần */
   const bareNo = s => String(s || '').replace(/ \d+$/, '');
   const draftName = d => { const t = progNo(d.program, d.group_label); return (t === P(d.program).name ? t + ' ' + d.group_label : t) + (d.part ? ' · ' + d.part : ''); };
   /* các nháp chưa đăng của chương trình đang xem, theo thứ tự trong cây */
@@ -492,7 +493,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=16', 'exam-import.js?v=8', 'exam-ielts.js?v=4', 'exam-split.js?v=2', 'exam-ops.js?v=4', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=8', 'lms-kinds.js?v=9', 'exam-publish.js?v=6', 'exam-editor.js?v=16'];
+  const SOAN = ['exam-editor.css?v=17', 'exam-import.js?v=9', 'exam-ielts.js?v=4', 'exam-split.js?v=2', 'exam-theory.js?v=1', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-editor.js?v=17'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

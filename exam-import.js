@@ -86,10 +86,10 @@
   /* hình đi theo đoạn, câu, phần: lúc đọc nằm ở img, đọc xong seal() đổi thành pic [{src, w, f}] (f: file chờ tải lên); img: true là có hình mà không lấy được */
   const put = (o, p) => { if (p && p.img) o.img = (o.img || []).concat(p.img); return o; };
   const paraOf = p => put({ h: htmlOf(p), src: /^\s*\(?(Adapted|Source|Nguồn)\b/i.test(p.t) }, p);
-  const holders = doc => [...(doc.texts || []), ...(doc.parts || [])].flatMap(P => [P, ...(P.paras || []), ...(P.qs || [])]);
+  const holders = doc => [...(doc.texts || []), ...(doc.parts || [])].flatMap(P => [P, ...(P.paras || []).flatMap(p => p.tb ? [p, ...p.tb.flat()] : [p]), ...(P.qs || [])]); /* tb: bảng của bài Lý thuyết, từng ô cũng giữ được hình */
   function seal(doc) {
     const one = (h, top) => { if (!h.img) return; const A = [].concat(h.img), ok = A.filter(x => x && x.b); delete h.img; if (ok.length) h.pic = ok.map(x => ({ src: '', w: x.w || 0, h: 0, f: x })); if (ok.length < A.length) top.img = true; };
-    [...(doc.texts || []), ...doc.parts].forEach(P => { one(P, P); (P.paras || []).forEach(p => one(p, P)); (P.qs || []).forEach(q => { const has = q.img; one(q, q); if (has && q.opts.length) q.opts = q.opts.map((o, i) => plain(o) ? o : 'ABCDEFGH'[i]); }); }); return doc;
+    [...(doc.texts || []), ...doc.parts].forEach(P => { one(P, P); (P.paras || []).forEach(p => { one(p, P); (p.tb || []).flat().forEach(c => one(c, P)); }); (P.qs || []).forEach(q => { const has = q.img; one(q, q); if (has && q.opts.length) q.opts = q.opts.map((o, i) => plain(o) ? o : 'ABCDEFGH'[i]); }); }); return doc;
   }
   const allBold = (p, a) => [...p.t].every((c, i) => i < a || /\s/.test(c) || p.s[i].includes('b'));
 
@@ -505,5 +505,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, parse: (...a) => seal(parse(...a)), holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, parse: (...a) => seal(parse(...a)), seal, holders, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);
