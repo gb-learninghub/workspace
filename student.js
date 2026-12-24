@@ -735,9 +735,9 @@
 
     function bind() {
       $('app').addEventListener('click', e => {
-        if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; window.scrollTo(0, 0); renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const nav = e.target.closest('[data-student-view]');
-        if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
+        if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
         const hfb = e.target.closest('[data-hist-f]'); if (hfb) { S.histF = S.histF === hfb.dataset.histF ? '' : hfb.dataset.histF; S.historyLimit = 10; renderHome(); return; }
         if (e.target.closest('[data-history-more]')) { S.historyLimit += 10; renderHome(); return; }
       });
