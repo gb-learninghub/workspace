@@ -122,6 +122,7 @@
     'html body .overview-shortcut-icon{background:none!important;border-color:transparent!important;width:36px;height:36px}html body .overview-shortcut-icon svg.ic-t.ic-t.ic-t{width:36px!important;height:36px!important;padding:7px!important;border-radius:9px!important}' +
     '@media(max-width:1023px){' + N + '{width:22px!important;height:22px!important;padding:0!important;background:none!important;color:inherit!important;stroke:none!important}}' +
     '@media(min-width:1024px){' + N + '{width:30px!important;height:30px!important;padding:5.5px!important;background:rgb(var(--icd)/.2)!important;color:rgb(var(--icd))!important;stroke:none!important}}' +
+    '@media(min-width:1024px){html body #lms-nav>a svg.ic-t.ic-t.ic-t,html body.student-dashboard-view .student-nav.t-gnav button svg.ic-t.ic-t{width:32px!important;height:32px!important;padding:6px!important}}' +
     'html body :is(.icon-btn,.t-ic,.vnb-ib,.lmt-act)>svg.lucide{width:18px!important;height:18px!important}' +
     'html body .t-daybar .btn-soft>svg.lucide{width:16px;height:16px}@media(max-width:640px){html body .t-daybar .btn-soft>svg.lucide{display:none}}' +
     'html body :is(.icon-btn,.t-ic).is-tx{width:auto!important;min-width:44px!important;padding:0 8px!important;font-size:13px;font-weight:600;color:#1B1D22;white-space:nowrap;text-decoration:none}';
