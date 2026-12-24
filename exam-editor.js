@@ -1,4 +1,4 @@
-/* Màn hình Soạn đề trong Học liệu: thả file đề, file key; sửa chữ, đáp án, giải thích, dẫn chứng; tự lưu nháp.
+/* Soạn tài liệu trong Học liệu: cửa sổ thả file đề, file key; màn hình sửa chữ, đáp án, giải thích, dẫn chứng; tự lưu nháp.
    library.js nạp file này khi mở #soan. Đọc Word: exam-import.js; lưu: exam-store.js.
    Mọi chữ có định dạng đều qua cleanHtml trước khi hiện và trước khi lưu. */
 window.GBExamEditor = (() => {
@@ -29,12 +29,15 @@ window.GBExamEditor = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush(); });
     addEventListener('pagehide', () => { store.flush(); });
 
-    /* ---- cửa sổ ---- */
-    function win(title, body, acts) {
+    /* ---- cửa sổ; gone: việc cần làm khi người dùng tự đóng (nút, X, Esc, bấm ra ngoài) ---- */
+    function win(title, body, acts, gone) {
       closeWin(); const d = el('div', 'dlg'), w = el('div', 'card'), a = el('div', 'acts'); d.id = 'sd-dlg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', title);
       a.append(...acts); w.append(el('h2', '', title), body, a); d.append(w); let down = false;
-      d.addEventListener('pointerdown', e => { down = e.target === d; }); d.addEventListener('click', e => { if ((down && e.target === d) || e.target.closest('[data-close]')) closeWin(); });
-      document.body.append(d); const f = w.querySelector('.sd-it,.btn-primary'); if (f) f.focus(); return d;
+      d.addEventListener('pointerdown', e => { down = e.target === d; }); d.addEventListener('click', e => { if ((down && e.target === d) || e.target.closest('[data-close]')) shut(); });
+      const shut = () => { if (!d.isConnected) return; closeWin(); if (gone) gone(); };
+      new MutationObserver(() => { if (d.hidden) shut(); }).observe(d, { attributes: true, attributeFilter: ['hidden'] }); /* library.js: Esc ẩn mọi .dlg */
+      ['dragover', 'drop'].forEach(t => d.addEventListener(t, e => e.preventDefault())); /* thả trượt ra ngoài ô thì trình duyệt không mở file */
+      if (bar) bar.hidden = true; w.tabIndex = -1; w.style.outline = 'none'; document.body.append(d); (w.querySelector('.sd-it,.btn-primary:not(:disabled)') || w).focus(); return d;
     }
     const closeWin = () => { const d = document.getElementById('sd-dlg'); if (d) d.remove(); };
     const closer = t => { const b = btn('btn-soft', t, null); b.dataset.close = ''; return b; };
@@ -51,19 +54,18 @@ window.GBExamEditor = (() => {
       win('Đề đã sửa ở máy khác', p, [closer('Để sau'), btn('btn-soft', 'Lấy bản máy kia', run(async () => { S = scrub(await store.takeTheirs(id)); pick = null; cur = Math.min(cur, S.parts.length - 1); draw(); })), btn('btn-primary', 'Giữ bản máy này', run(() => store.keepMine(id)))]);
     }
 
-    /* ---- màn hình thả file; rep = đang đổi file của nháp row ---- */
+    /* ---- cửa sổ thả file; rep = đang đổi file của nháp row ---- */
     function start(rep) {
-      seq++; pick = null; stateEl = null; closeWin(); if (!rep) { S = null; row = null; } root.classList.remove('is-edit');
-      const F = {}, bad = {}, top = el('div', 'sd-top'), card = el('div', 'sd-card sd-new'), f = el('div', 'sd-f'), dz = el('div', 'sd-dz'), go = el('div', 'sd-go'), er = el('p', 'sd-err'); er.setAttribute('role', 'alert');
-      top.append(btn('btn-soft', rep ? '‹ Trở lại' : '‹ Học liệu', () => rep ? edit() : o.go(null)), el('h2', '', rep ? 'Đổi file ' + o.nameOf(row.program, row.group_label) : 'Soạn đề'));
+      if (!rep) { seq++; pick = null; stateEl = null; S = null; row = null; root.classList.remove('is-edit'); root.replaceChildren(); }
+      const F = {}, bad = {}, card = el('div', 'sd-new'), f = el('div', 'sd-f'), dz = el('div', 'sd-dz'), er = el('p', 'sd-err'); er.setAttribute('role', 'alert');
       const sel = el('select'), no = el('input'), cell = (t, x) => { const l = el('label', 'sd-fc'); l.append(el('b', '', t), x); return l; };
       o.programs.forEach(p => { const on = !!X.FORMATS[p.code], z = el('option', '', p.name + (on ? '' : ' (Chưa mở)')); z.value = p.code; z.disabled = !on; sel.append(z); });
       const want = o.defaultProgram(); sel.value = X.FORMATS[want] ? want : Object.keys(X.FORMATS)[0]; no.inputMode = 'numeric'; no.maxLength = 3; no.value = o.nextNo(sel.value);
       sel.onchange = () => { no.value = o.nextNo(sel.value); }; f.append(cell('Chương trình:', sel), cell('Đề:', no)); f.hidden = !!rep;
       const read = btn('btn-primary', 'Đọc file', run); read.disabled = true;
       [['de', 'File đề'], ['key', 'File key']].forEach(([k, t]) => {
-        const d = el('label', 'sd-drop'), i = el('input'), s = el('small', '', 'Kéo file Word vào đây, hoặc bấm để chọn'); i.type = 'file'; i.accept = '.docx'; i.dataset.k = k; d.append(i, el('b', '', t), s); dz.append(d);
-        const set = async file => { if (!file) return; delete bad[k]; try { F[k] = { ps: await X.readDocx(await file.arrayBuffer()), name: file.name }; s.textContent = file.name; d.classList.add('ok'); } catch (e) { delete F[k]; d.classList.remove('ok'); s.textContent = 'Kéo file Word vào đây, hoặc bấm để chọn'; bad[k] = ERR.not_docx(file.name); } er.textContent = Object.values(bad).join(' '); read.disabled = !(F.de && F.key); i.value = ''; };
+        const d = el('label', 'sd-drop'), i = el('input'), s = el('small', '', 'Kéo thả hoặc bấm để chọn'); i.type = 'file'; i.accept = '.docx'; i.dataset.k = k; d.append(i, el('b', '', t), s); dz.append(d);
+        const set = async file => { if (!file) return; delete bad[k]; try { F[k] = { ps: await X.readDocx(await file.arrayBuffer()), name: file.name }; s.textContent = file.name; d.classList.add('ok'); } catch (e) { delete F[k]; d.classList.remove('ok'); s.textContent = 'Kéo thả hoặc bấm để chọn'; bad[k] = ERR.not_docx(file.name); } er.textContent = Object.values(bad).join(' '); read.disabled = !(F.de && F.key); i.value = ''; };
         i.onchange = () => set(i.files[0]); d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); set(e.dataTransfer.files[0]); };
       });
       async function run() {
@@ -73,14 +75,13 @@ window.GBExamEditor = (() => {
         if (!rep && o.taken(p, label)) return used();
         let doc; try { doc = X.parse(X.FORMATS[p], F.de.ps, F.key.ps); } catch (e) { er.textContent = err(e); return; }
         doc.files = { de: F.de.name, key: F.key.name }; doc = scrub(doc);
-        if (rep) { if (!await LMS.confirm('Đổi file sẽ mất mọi chỗ đã sửa trong nháp này.')) return; S = doc; cur = 0; edit(); store.save(row.id, S); return; }
+        if (rep) { if (!await LMS.confirm('Đổi file sẽ mất mọi chỗ đã sửa trong nháp này.')) return; closeWin(); pick = null; S = doc; cur = 0; edit(); store.save(row.id, S); return; }
         read.disabled = true;
         try { const r = await store.add({ program: p, group_label: label, group_order: n * 10, part: '', format: doc.format, doc }); o.go(r.id); }
         catch (e) { read.disabled = false; if (e.message === 'slot_taken') used(); else er.textContent = err(e); }
       }
-      go.append(read, er); card.append(f, dz, go);
-      /* bọc thêm hai lớp để lms.js không kéo khung ra lề trái, cho thẳng mép với màn hình soạn */
-      const w1 = el('div'), w2 = el('div'); w2.append(card); w1.append(w2); root.replaceChildren(top, w1); fit();
+      card.append(f, dz, er);
+      win(rep ? 'Đổi file ' + o.nameOf(row.program, row.group_label) : 'Soạn tài liệu', card, [closer('Hủy'), read], rep ? null : () => o.go(null));
     }
 
     /* ---- màn hình soạn ---- */
