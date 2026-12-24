@@ -56,3 +56,43 @@ test('issues', () => {
   const K = J(X.issues(d)).filter(i => i.field !== 'title').map(i => [i.field, i.n || 0, i.block]); assert.deepEqual(K.sort(), [['count', 0, true], ['exp', 3, false], ['key', 1, true], ['opts', 2, true]].sort());
 });
 test('số chỗ trống chỉ đậm con số vẫn liền "(1)"', () => { const a = mk(deLines); a[2] = para('go (<b>1</b>) ___ x <b>(2)</b> ___ <i>all (<b>3</b>) in</i>'); assert.equal(J(X.parse('tn', a, KEY)).parts[0].paras[0].h, 'go (1) ______ x (2) ______ <i>all (3) in</i>'); });
+
+/* ---- Global Success và V-ACT ---- */
+const fill = 'Filler words make this a real paragraph in a fake passage. '.repeat(5), ms = (n, a = 1) => [`${n}. Fake sentence ${n} has a ______ in it.`, 'ABCD'.split('').map(l => `${l}. word${n * a}${l}`).join('\t')];
+test('GS: chia phần, dạng bài, đúng sai, câu viết, đáp án', () => {
+  const de = mk(['Lý thuyết ngắn ở đầu.', 'I. Choose the best answer A, B, C or D.', ...ms(1), ...ms(2), 'II. Give the correct form of the words in brackets.', '3. Her ______ made us smile. (KIND)', 'III. Read the passage and decide whether the statements are true or false.', fill, '4. The fox is quick.', '5. The dog is busy.', 'IV. Rewrite the sentences without changing the meaning.', '6. It is fake. → This ______', 'V. Fun time', '7. blue ______']);
+  const d = J(X.parse('gs', de, mk(['1. A', '2. D', '3. kindness – sau “her” cần danh từ', '4. T', '5. F', '6. This is fake.', '7. sky'])));
+  assert.deepEqual(d.parts.map(p => [p.label, p.qs.length]), [['Ngữ pháp', 2], ['Dạng của từ', 1], ['Đọc hiểu', 2], ['Viết câu', 1], ['Chưa rõ dạng', 1]]);
+  assert.deepEqual(d.parts.flatMap(p => p.qs.map(x => x.key || x.ans)), ['A', 'D', 'kindness', 'A', 'B', 'This is fake.', 'sky']);
+  assert.equal(d.parts[1].qs[0].exp, 'sau “her” cần danh từ'); assert.deepEqual(d.parts[2].qs[0].opts, ['True', 'False']); assert.equal(d.parts[2].paras.length, 1);
+  assert.deepEqual(J(X.issues(d)).filter(i => i.block).map(i => [i.field, i.part]), [['kind', 4]]);
+});
+test('GS: đánh số lại từng phần, key dạng bảng, đáp án là con số', () => {
+  const de = mk(['TASK 1. Listen and complete the notes.', 'FAKE NOTES', 'Room: (1) ______ on floor (2) ______ and seat (3) ______ for the whole fake group of people', 'TASK 2. Choose the best answer A, B, C or D.', ...ms(1), ...ms(2), ...ms(3)]);
+  const key = mk(['ANSWER KEY', 'Task 1']).concat([['1', '18'], ['2', '3'], ['3', '4']].flatMap((r, i) => r.map(t => ({ ...para(t), tb: [1, 0, i] }))), mk(['Task 2', '1. D', '2. C', '3. B']));
+  const d = J(X.parse('gs', de, key)); assert.deepEqual(d.parts.map(p => p.qs.map(x => x.ans || x.key).join()), ['18,3,4', 'D,C,B']); assert.deepEqual(d.parts.flatMap(p => p.qs.map(x => [x.n, x.no || x.n])), [[1, 1], [2, 2], [3, 3], [4, 1], [5, 2], [6, 3]]);
+});
+test('GS: hai phần liền nhau không có câu hỏi thì không xóa mất phần trước', () => {
+  const d = J(X.parse('gs', mk(['Exercise 1. Choose the best answer A, B, C or D.', ...ms(1), ...ms(2), 'Exercise 2. Fun', 'one two three', 'Exercise 3. More fun', 'four five six', 'Exercise 4. Choose the best answer A, B, C or D.', ...ms(1, 7), ...ms(2, 7)]), mk(['Exercise 1', '1. A', '2. B', 'Exercise 4', '1. C', '2. D'])));
+  assert.deepEqual(d.parts.filter(p => p.qs.length).map(p => p.qs.map(x => x.key).join()), ['A,B', 'C,D']);
+});
+test('GS: key ghi hai kiểu khác nhau thì báo, không tự chọn', () => {
+  const d = J(X.parse('gs', mk(['I. Choose the best answer A, B, C or D.', ...ms(1), ...ms(2), ...ms(3)]), mk(['1. A', '2. B', '3. word3C', '1. B'])));
+  assert.equal(d.parts[0].qs[2].key, 'C'); assert.equal(d.parts[0].qs[0].clash, 'B');
+});
+const vq = (a, b) => seq(a, b, n => [`Câu ${n}. Fake stem ${n} ______ here?`, 'ABCD'.split('').map(l => `${l}. choice ${n}${l}`).join('\t')]), PASS = [fill, fill];
+const VA = lead => ['Questions 31-35: Choose a suitable word.', ...vq(31, 35), 'Questions 36-40: Each of the following sentences has one error.', ...vq(36, 40), 'Questions 41-45: Which of the following best restates each sentence?', ...vq(41, 45), ...(lead ? PASS : []), 'Questions 46-52: Read the passage carefully.', ...(lead ? [] : PASS), 'Choose an option (A, B, C, or D) that best answers each question.', ...vq(46, 52), ...(lead ? PASS : []), 'Questions 53-60: Read the passage carefully.', ...(lead ? [] : PASS), 'Choose an option (A, B, C, or D) that best answers each question.', ...vq(53, 60)];
+const VKEY = ['BẢNG ĐÁP ÁN', ...seq(31, 60, n => `${n}.${L[n % 4]}`), ...seq(31, 60, n => [`Câu ${n}. Kiến thức về chữ giả`, `Lời giải ${n}.`, `Chọn ${L[n % 4]}.`])];
+test('V-ACT: file chung, 5 phần, 30 câu, bài đọc đứng trước hay sau dòng Questions đều giữ', () => {
+  for (const lead of [0, 1]) {
+    const s = X.split('va', mk([...VA(lead), ...VKEY]), 'VACT 16.docx'); assert.ok(s.de && s.key); const d = J(X.parse('va', s.de, s.key));
+    assert.deepEqual(d.parts.map(p => [p.label, p.qs.length, p.paras.length]), [['Trắc nghiệm', 5, 0], ['Tìm lỗi sai', 5, 0], ['Câu đồng nghĩa', 5, 0], ['Đọc hiểu 1', 7, 2], ['Đọc hiểu 2', 8, 2]]);
+    assert.ok(d.parts.flatMap(p => p.qs).every(x => x.key === L[x.n % 4] && x.exp === `Lời giải ${x.n}.` && !x.clash)); assert.deepEqual(J(X.issues(d)).filter(i => i.block), []);
+  }
+});
+test('V-ACT: nhiều đề trong một file thì báo many', () => { assert.throws(() => X.parse('va', mk([...VA(0), ...VA(0)]), mk(VKEY)), /many/); });
+test('đoán chương trình, loại, chỗ từ tên file', () => {
+  const g = n => { const x = X.guess(n, []); return [x.program, x.type, x.group, x.no]; };
+  assert.deepEqual(g('GS10 Đề cương ôn tập cuối kì 01 - Bộ 03.docx'), ['GS10', 'Đề cương', 'Review Cuối kì 1', 3]); assert.deepEqual(g('VACT 12.docx').slice(0, 2), ['DGNL', 'Đề thi']); assert.equal(g('VACT 12.docx')[3], 12);
+  assert.deepEqual(g('GS08 Bài tập từ vựng Unit 3.docx').slice(0, 3), ['GS8', 'Bài tập', 'Unit 03']); assert.equal(g('IELTS 14 Reading.docx')[0], 'IE'); assert.deepEqual(g('de.docx'), ['', '', '', 0]);
+});

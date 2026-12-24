@@ -2,20 +2,24 @@
 #soan{display:flex;flex-direction:column;gap:12px;min-width:0;color:#1B1D22}#soan[hidden]{display:none}
 :is(#soan,#sd-dlg) [hidden]{display:none!important}
 .sd-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sd-top h2{margin:0 4px;font-size:18px;font-weight:700}.sd-top .sp{flex:1}
-#soan .sd-top button:not(.tag),#soan .sd-mini{height:36px!important;padding:0 14px!important;font-size:13px!important}
+#soan .sd-top button:not(.tag,.sd-name),#soan .sd-mini{height:36px!important;padding:0 14px!important;font-size:13px!important}
 #soan .sd-warn{background:#FFF1DE!important;border:1px solid #F3D3A6!important;color:#8A4B08!important}
 .sd-top .tag{background:#E9E7E1;color:#4A4E57}.sd-top .tag.is-bad{background:#FFF1DE;color:#8A4B08}
 button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-card{background:#fff;border-radius:10px;box-shadow:var(--card-shadow,0 1px 2px rgba(27,29,34,.05),0 4px 14px rgba(27,29,34,.05))}
 /* thả file */
-.sd-f{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sd-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.sd-f .sd-fc{min-width:0}
 .sd-fc{display:flex;align-items:center;gap:8px;background:#F3F2EF;border-radius:6px;padding:0 12px;height:44px;font-size:15px}.sd-fc b{font-weight:600;color:#5B626E;white-space:nowrap}.sd-fc:has(select){flex:1;min-width:0}.sd-fc select{flex:1;padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B626E' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right center/18px no-repeat!important}.sd-fc:focus-within{box-shadow:0 0 0 2px #1B1D22}
-.sd-fc :is(input,select){border:0;background:transparent;outline:0;font:inherit;font-size:16px;font-weight:600;min-width:0;color:inherit}.sd-fc input{width:56px}
+.sd-fc :is(input,select){border:0;background:transparent;outline:0;font:inherit;font-size:16px;font-weight:600;min-width:0;color:inherit}.sd-fc input{width:56px;flex:1}.sd-f .sd-fc:has(select){flex:none}
 .sd-drop{position:relative;min-height:170px;border:2px dashed #CFCBC2;border-radius:10px;background:#F7F6F3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:16px;cursor:pointer}
 .sd-drop:is(:hover,.ov,:focus-within){border-color:#1B1D22;background:#F3F2EF}.sd-drop.ok{border-style:solid;border-color:#1B1D22;background:#fff}
 .sd-drop b{font-size:16px}.sd-drop small{font-size:13px;color:#5B626E;overflow-wrap:anywhere}.sd-got{display:grid;gap:4px;max-width:100%}.sd-got span{font-size:14px;overflow-wrap:anywhere}.sd-got span b{font-size:14px}.sd-got .no{color:#8A4B08}.sd-drop input{position:absolute;opacity:0;pointer-events:none}
 .sd-new .sd-err{margin-top:12px}.sd-new .sd-err:empty{display:none}#sd-dlg .btn-primary:disabled{opacity:.4;cursor:default}.sd-err{color:#be123c;font-size:14px;margin:0}
 /* soạn */
+.sd-name{border:0;background:transparent;font:inherit;color:inherit;padding:0;cursor:pointer;text-align:left}
+.sd-pane .sd-lead[contenteditable]{margin:0 -6px 14px}.sd-top h2 .sd-name:hover{text-decoration:underline;text-underline-offset:4px}#soan .sd-top .sd-name{height:auto!important;padding:0!important;font-size:18px!important}
+.sd-kind{display:flex;align-items:center;gap:8px;margin-bottom:12px}.sd-kind .sd-fc{height:36px;font-size:14px;flex:0 1 300px}.sd-kind button{margin-left:auto}.sd-kind .sd-fc select{font-size:14px}.sd-kind .sd-fc.is-bad{background:#FFF1DE}.sd-kind .sd-fc.is-bad select{color:#8A4B08}.sd-none{font-size:14px;color:#5B626E;margin:0}
+.sd-an{display:flex;gap:8px;align-items:flex-start;padding:3px 0}.sd-an b{flex:none;font-size:13px;font-weight:600;color:#0F7A4D;line-height:2.1}.sd-an>div{flex:1;min-width:0;font-weight:600;color:#0B5F3C}.sd-ex .r>[contenteditable]{white-space:pre-line}
 .sd-edit{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
 #soan .kho-sub{align-self:flex-start;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sd-edit .kho-sub button{flex:none}
 #soan .kho-sub i{font-style:normal;margin-left:6px;color:#B45309;font-weight:700}#soan .kho-sub [aria-selected=true] i{color:#F5B65C}
@@ -44,5 +48,6 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-it{display:flex;width:100%;gap:12px;border:0;border-top:1px solid #ECEAE4;background:transparent;padding:10px 4px;text-align:left;font:inherit;font-size:14px;cursor:pointer}.sd-it:first-child{border-top:0}.sd-it:hover{background:#F7F6F3}.sd-it b{flex:0 0 92px}
 .sd-gh{margin:14px 0 2px;font-size:13px;font-weight:700;color:#5B626E}.sd-gh:first-child{margin-top:0}
 @media(min-width:1024px){#soan.is-edit{height:calc(100dvh - var(--sd-top,100px));min-height:420px}.sd-pane{overflow:auto;overscroll-behavior:contain;scroll-padding:70px}}
+@media(max-width:1023px) and (pointer:coarse){.sd-kind .sd-fc select{font-size:16px}}
 @media(max-width:1023px){.sd-cols,.sd-os{grid-template-columns:minmax(0,1fr)}.sd-pane{padding:16px}.sd-pick{top:56px;margin:-16px -16px 12px;padding:10px 16px}}
-@media(max-width:640px){.sd-drop{min-height:140px}.sd-top h2{flex:1 1 auto}.sd-top .sp{display:none}}
+@media(max-width:640px){.sd-f .sd-fc:is(.is-prog,.is-grp){grid-column:1/-1}.sd-f .sd-fc:not(.is-prog,.is-grp){order:1}.sd-drop{min-height:140px}.sd-top h2{flex:1 1 auto}.sd-top .sp{display:none}}
