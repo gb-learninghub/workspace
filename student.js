@@ -511,7 +511,7 @@
         /* Writing, Speaking: band từng tiêu chí của bài chấm mới nhất, so với bài chấm trước */
         ['Writing', 'Speaking'].forEach(t => {
           const g = S.grades.filter(x => x.skill === t.toLowerCase() && (x.criteria || x.band != null)).sort((x, y) => String(y.graded_at).localeCompare(String(x.graded_at))); if (!g.length) return;
-          const b = (x, k) => x && (k ? (x.criteria || {})[k] : x.band) != null ? Number(k ? x.criteria[k] : x.band) : null, cr = KD_CR.filter(([k]) => b(g[0], k) != null);
+          const b = (x, k) => x && (k ? (x.criteria || {})[k] : x.band) != null ? Number(k ? x.criteria[k] : x.band) : null, cr = KD_CR[t].filter(([k]) => b(g[0], k) != null);
           const l = (cr.length ? cr : [['', 'Band chung']]).map(([k, n]) => ({ t: n, band: b(g[0], k), o: b(g[1], k), src: cleanName(g[0].name) })).filter(x => x.band != null).sort((x, y) => x.band - y.band); if (l.length) out[t] = l;
         });
         S.kd = out; if (!out[S.kdTab]) S.kdTab = Object.keys(out)[0] || ''; S.kdOpen = ''; drawKinds();

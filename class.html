@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=4"></script>
+  <script src="lms.js?v=9"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=5"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -793,7 +793,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       ['Writing', 'Speaking'].forEach(t => {
         const g = (r.data || []).filter(x => x.skill === t.toLowerCase() && (x.criteria || x.band != null)), of = {}; g.forEach(x => (of[x.student_id] = of[x.student_id] || []).push(x));
         const b = (x, k) => x && (k ? (x.criteria || {})[k] : x.band) != null ? Number(k ? x.criteria[k] : x.band) : null, avg = l => l.length ? Math.round(10 * l.reduce((p, q) => p + q, 0) / l.length) / 10 : null, L = Object.values(of);
-        const cr = GBKinds.CR.filter(([k]) => L.some(x => b(x[0], k) != null));
+        const cr = GBKinds.CR[t].filter(([k]) => L.some(x => b(x[0], k) != null));
         /* chỉ so sánh những em có cả hai bài, để số không đổi vì thêm bớt học sinh */
         const l = (cr.length ? cr : [['', 'Band chung']]).map(([k, n]) => { const now = L.filter(x => b(x[0], k) != null), two = now.filter(x => b(x[1], k) != null); return { t: n, band: avg(now.map(x => b(x[0], k))), n: now.length, o: two.length === now.length ? avg(two.map(x => b(x[1], k))) : null }; }).filter(x => x.band != null).sort((x, y) => x.band - y.band);
         if (l.length) out[t] = l;

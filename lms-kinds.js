@@ -66,11 +66,13 @@
   }
   /* Thanh chọn của hai khung, tiêu chí chấm Writing, và phần mà một bài thuộc về */
   const TABS = { ielts: ['Reading', 'Listening', 'Writing', 'Speaking'], ac12: ['Global Success', 'TN THPT', 'V-ACT'] };
-  const CR = [['tr', 'Trả lời đúng đề'], ['cc', 'Mạch lạc, liên kết'], ['lr', 'Từ vựng'], ['gra', 'Ngữ pháp']];
+  /* Speaking: bốn tiêu chí theo band descriptor của IELTS; khoá trong grades.criteria là fc, lr, gra, pr */
+  const CR = { Writing: [['tr', 'Trả lời đúng đề'], ['cc', 'Mạch lạc, liên kết'], ['lr', 'Từ vựng'], ['gra', 'Ngữ pháp']],
+    Speaking: [['fc', 'Fluency and coherence'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy'], ['pr', 'Pronunciation']] };
   const tabOf = (k, t) => k.sk === 'GS' ? 'Global Success' : k.sk || t.replace(/\s*\d.*$/, '');
   /* Mọi dạng của từng phần, để khung ở trang lớp liệt kê sẵn cả dạng chưa có bài */
   const names = l => l.map(x => x[1]);
-  const LIST = { Reading: RD, Listening: LS, Writing: names(CR), Speaking: ['Band chung'],
+  const LIST = { Reading: RD, Listening: LS, Writing: names(CR.Writing), Speaking: names(CR.Speaking),
     'Global Success': ['Nghe', 'Trắc nghiệm', 'Cloze', 'Đọc hiểu', 'Sắp xếp', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
   window.GBKinds = { of, TABS, CR, LIST, tabOf };
 })();
