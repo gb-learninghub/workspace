@@ -106,7 +106,7 @@
         all: ['Buổi đã học', pills('all') + (allList.length ? allList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.'))],
         done: ['Buổi đã học', pills('done') + (doneList.length ? doneList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa có buổi học nào.'))],
         absent: ['Buổi đã học', pills('absent') + (absList.length ? absList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.'))],
-        month: ['Hoàn thành tháng ' + Number(selMonth.slice(5)), monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.')],
+        month: ['Hoàn thành tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` + (monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa có buổi hoàn thành.'))],
         owed: ['Còn lại tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Nợ</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (showRem ? `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` : '')],
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
@@ -117,7 +117,7 @@
           <button type="button" class="stat s0" data-stat="done"><i data-lucide="calendar-check"></i><div>${numB(doneUp, p2(doneUp))}<span class="l-full">Buổi đã học</span><span class="l-short" aria-hidden="true">Đã học</span></div></button>
           <button type="button" class="stat s1${Number(owedBase) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-x"></i><div>${numB(owedBase, p2(owedBase))}<span class="l-full">Nợ</span><span class="l-short" aria-hidden="true">Nợ</span></div></button>
           <button type="button" class="stat s3" data-stat="asg"><i data-lucide="clipboard-list"></i><div>${numB(asgDone + '/' + asgAll.length, p2(asgDone) + '/' + p2(asgAll.length))}<span class="l-full">Bài đã làm</span><span class="l-short" aria-hidden="true">Bài làm</span></div></button>
-          <div class="stat-mo"><span class="mo-t">Tháng ${Number(selMonth.slice(5))}</span><div class="mo-r">
+          <div class="stat-mo"><span class="mo-t">Số buổi tháng ${Number(selMonth.slice(5))}</span><div class="mo-r">
             <button type="button" class="stat s2" data-stat="month"><i data-lucide="calendar-check"></i><div>${numB(monthList.length, p2(monthList.length))}<span class="l-full">Buổi hoàn thành</span><span class="l-short" aria-hidden="true">Hoàn thành</span></div></button>
             <button type="button" class="stat s4${Number(curLeft) ? '' : ' is-zero'}" data-stat="owed"><i data-lucide="calendar-clock"></i><div>${numB(curLeft, p2(curLeft))}<span class="l-full">Buổi còn lại</span><span class="l-short" aria-hidden="true">Còn lại</span></div></button>
           </div></div>
@@ -534,8 +534,8 @@
       const all = l.map(row).concat(none.map(t => `<div class="kd is-0"><div class="kd-b"><b>${esc(t)}</b><b></b><span class="kd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`));
       const h = Math.ceil(all.length / 2), old = l.some(d => d.o != null);
       const sc = box.querySelector('.kd-g'), top = sc && box.dataset.cur === cur ? sc.scrollTop : 0; box.dataset.cur = cur; /* mở một dạng thì danh sách không nhảy về đầu */
-      box.innerHTML = `<div class="kd-h"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '14 ngày qua'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}</div>
-        ${tabs.length < 2 ? '' : `<div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>`}
+      box.innerHTML = `<div class="kd-h${tabs.length < 2 ? '' : ' has-tabs'}"><h2><i data-lucide="target"></i>Dạng bài cần luyện</h2>${l.length ? `<span class="kd-l">${isBand ? 'Bài mới nhất' : '02 tuần gần nhất'}${old ? `<i></i>${isBand ? 'Bài trước' : 'Trước đó'}` : ''}</span>` : ''}
+        ${tabs.length < 2 ? '' : `<div class="lp-progs kd-tabs" role="tablist" aria-label="Chọn phần">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="t-desk">Global Success</span><span class="t-mob">GS</span>' : esc(t)}</button>`).join('')}</div>`}</div>
         <div class="kd-g"><div>${all.slice(0, h).join('')}</div><div>${all.slice(h).join('')}</div></div>`;
       icons(); if (top) box.querySelector('.kd-g').scrollTop = top;
     }
