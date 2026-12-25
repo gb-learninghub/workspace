@@ -1710,3 +1710,11 @@ html body:has(#lms-tile-dlg:not([hidden])) #view-overview .overview-stats>.overv
 html body #overview-next.overview-next small{grid-column:1/-1}
 html body #overview-next.overview-next b{margin:0;white-space:nowrap}
 html body #overview-next.overview-next p{font-size:15px;line-height:25px}}
+/* Trang lớp, khung Buổi học tiếp theo trên máy tính: hai hàng, hình thức và số học sinh nằm cùng hàng với tên khung (25/12/2026) */
+@media(min-width:1024px){html body #cw-hero.overview-next>div:first-child{flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 10px}
+html body #cw-hero.overview-next small{grid-area:1/1}
+html body #cw-hero.overview-next p{grid-area:1/2;font-size:13px;line-height:16px;color:#B4B9C3}
+html body #cw-hero.overview-next b{grid-area:2/1/3/3;margin:0;white-space:nowrap}
+html body #cw-hero.overview-next small{white-space:nowrap}
+html body #cw-hero .cw-acts{flex:none;flex-wrap:nowrap;gap:6px}html body #cw-hero .cw-acts>*{padding:0 12px}}
+@media(min-width:1024px) and (max-width:1399px){html body #cw-hero:has(.cw-acts>a) p{display:none}html body #cw-hero:has(.cw-acts>a) .cw-acts>*{padding:0 10px}html body #cw-hero.overview-next:has(.cw-acts>a) b{font-size:18px}}

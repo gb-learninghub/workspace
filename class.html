@@ -199,7 +199,7 @@
 #da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=82">
+  <link rel="stylesheet" href="lms-polish.css?v=83">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=4">
@@ -676,8 +676,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderHero() {
       const now = new Date(), s = nextSess(now), h = $('cw-hero');
       h.hidden = false;
-      const ic = '<button type="button" data-ic>Mở In-class</button>', meet = s && s.mode === 'online' && isHttp(S.meet) ? `<a href="${esc(S.meet)}" target="_blank" rel="noopener">Vào lớp online</a>` : '';
-      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} · <i>${t5(s.start_time)}</i></b><p>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}<button type="button" data-sid="${s.id}" aria-label="Sửa buổi học tiếp theo">Sửa</button></div>`
+      const ic = '<button type="button" data-ic>Mở In-class</button>', meet = s && s.mode === 'online' && isHttp(S.meet) ? `<a href="${esc(S.meet)}" target="_blank" rel="noopener" aria-label="Vào lớp online" title="Vào lớp online">Vào lớp</a>` : '';
+      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} · <i>${t5(s.start_time)}</i></b><p${s.lesson ? ` title="${esc(s.lesson)}"` : ''}>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}<button type="button" data-sid="${s.id}" aria-label="Sửa buổi học tiếp theo">Sửa</button></div>`
         : `<div><small>Buổi học tiếp theo</small><b>Chưa có lịch</b></div><div class="cw-acts">${ic}</div>`;
     }
 
