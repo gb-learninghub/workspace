@@ -36,6 +36,7 @@
   .cls-t .sm{color:#5F6B7A;font-weight:600}.cls-t .sl>:first-child{color:#16181D;font-weight:600}
   @media(min-width:641px){.cls-t:has(.sl){display:grid;grid-template-columns:repeat(2,86px) auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{display:grid;grid-template-columns:29px auto;justify-content:start}}
   @media(min-width:641px) and (max-width:1279px){.cls-t:has(.sl){grid-template-columns:repeat(2,44px) auto}.cls-t .sl{grid-template-columns:auto;line-height:18px;font-size:13px}}
+  @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   @media(max-width:640px){.cls-t .sl+.sl::before{content:"· "}}
   .cls-off .cls-n{color:#5B626E}
   .cls-c{justify-self:start}.cls-e{justify-self:end}
@@ -64,9 +65,9 @@
     <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 classes-main">
-    <section class="student-stat-strip hd-strip" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-nosl">–</div><div class="stat-l">Chưa có lịch</div></div><div class="stat-tile"><div class="stat-n" id="hd-arch">–</div><div class="stat-l">Lưu trữ</div></div></div></section>
+    <section class="student-stat-strip hd-strip" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-nosl">–</div><div class="stat-l">Chưa có lịch tuần này</div></div><div class="stat-tile"><div class="stat-n" id="hd-arch">–</div><div class="stat-l">Lưu trữ</div></div></div></section>
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
-      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="nosl">Chưa có lịch</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
+      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="nosl">Chưa có lịch tuần này</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
       <div class="classes-table-scroll" id="rows"><p class="cls-0">Đang tải…</p></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
   </main>
@@ -90,7 +91,7 @@
         c.from('app_settings').select('value').eq('key','class_month_sessions').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_week_sessions').maybeSingle(),
         c.from('app_settings').select('value').eq('key','class_tuition_rules').maybeSingle(),
-        c.from('sessions').select('class_id,session_date,start_time').gte('session_date',day(-7)).lte('session_date',day(13)).order('session_date').order('start_time'),
+        c.from('sessions').select('class_id,session_date,start_time').gte('session_date',day(0)).lte('session_date',day(6)).order('session_date').order('start_time'),
         c.from('app_settings').select('value').eq('key',GBPlan.KEY).maybeSingle()
       ]);
       for(const r of [a,b,d,p,mt,wk,fr,ss,pl])if(r.error)throw r.error;
@@ -103,14 +104,14 @@
       students=d.data||[];
       classes=(a.data||[]).map(x=>({...x,...settings[x.id],is_archived:!!(settings[x.id]||{}).is_archived,program:programs[x.id]||''}));
       counts={};students.filter(x=>x.is_active).forEach(x=>{if(x.class_id)counts[x.class_id]=(counts[x.class_id]||0)+1});
-      /* lịch học: buổi của tuần này (kể cả buổi hủy); tuần này trống thì lấy tuần sau, rồi tuần trước */
-      slots={};const wkOf=x=>x.session_date<day(0)?2:x.session_date<day(7)?0:1,byC={};(ss.data||[]).forEach(x=>{const g=byC[x.class_id]=byC[x.class_id]||[[],[],[]];g[wkOf(x)].push(x)});
-      Object.keys(byC).forEach(id=>{const all=[];(byC[id].find(w=>w.length)||[]).slice().sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),k=(n?'T'+(n+1):'CN')+' '+String(x.start_time||'').slice(0,5);if(!all.includes(k))all.push(k)});
+      /* lịch học: buổi của tuần này, kể cả buổi hủy */
+      slots={};const byC={};(ss.data||[]).forEach(x=>(byC[x.class_id]=byC[x.class_id]||[]).push(x));
+      Object.keys(byC).forEach(id=>{const all=[];byC[id].sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),k=(n?'T'+(n+1):'CN')+' '+String(x.start_time||'').slice(0,5);if(!all.includes(k))all.push(k)});
         /* mỗi buổi một cột; hiện 2 buổi, từ buổi thứ 3 ghi +N, rê chuột hiện đủ */
         const more=all.length-2;slots[id]=all.slice(0,2).map(k=>'<span class="sl">'+k.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
       render();
     }
-    const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà cột lịch ghi Chưa có lịch: không có buổi nào từ tuần trước tới tuần sau */
+    const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà tuần này không có buổi nào (Bảo chốt 25/12/2026) */
     const isDemoCls=x=>/^00\./.test((x&&x.class_code)||'');
     const isSes=x=>(feeRules[x.id]||{}).mode==='session';
     const stuNames=id=>{const n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean);return n.length?n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):''):'Chưa có học viên'};
@@ -139,7 +140,7 @@
       const bs=[...$('plan-form').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
       try{plans=await GBPlan.save(c,plId,p=>del?null:kd.k==='topic'?{...p,t:tx}:GBPlan.plan(p,v.at,v.end,v.by,t));$('plan-dlg').hidden=true;render();document.querySelector('[data-plan="'+plId+'"]')?.focus();LMS.toast(del?'Đã xóa kế hoạch.':'Đã lưu.');if(window.GBTodo)GBTodo.refresh()}catch(er){err(LMS.friendlyError(er))}finally{bs.forEach(b=>b.disabled=false)}}
     function row(x){const n=counts[x.id]||0,off=state(x)==='archived';
-      return `<div class="cls-r${off?' cls-off':''}"><a class="cls-n" href="${esc(classHref(x))}" title="Mở trang lớp">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch'}</span>${planCell(x)}<span class="cls-s">${esc(stuNames(x.id))}</span><button type="button" class="pill pb cls-c" data-show-students="${x.id}" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${n} học viên</button><span class="cls-f">${isSes(x)?'Theo buổi':'Theo tháng'}</span><button type="button" class="icon-btn is-tx cls-e" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}">Sửa</button></div>`}
+      return `<div class="cls-r${off?' cls-off':''}"><a class="cls-n" href="${esc(classHref(x))}" title="Mở trang lớp">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span>${planCell(x)}<span class="cls-s">${esc(stuNames(x.id))}</span><button type="button" class="pill pb cls-c" data-show-students="${x.id}" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${n} học viên</button><span class="cls-f">${isSes(x)?'Theo buổi':'Theo tháng'}</span><button type="button" class="icon-btn is-tx cls-e" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}">Sửa</button></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
