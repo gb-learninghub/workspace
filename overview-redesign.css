@@ -140,6 +140,7 @@ main .bg-white.rounded-2xl>div.overflow-auto{max-height:calc(100dvh - 238px)!imp
 .idle-n>small{color:#5B626E;font-size:13px;line-height:1.4}
 /* tên lớp một cột rộng cố định để lần vào thẳng hàng, vẫn sát tên lớp (Bảo chốt 25/12/2026) */
 .idle-n>small>i{display:inline-block;min-width:64px;font-style:normal}
+.idle-n>small>em{color:#B45309;font-style:normal;font-weight:600}.idle-n>small>em.is-no{color:#B42318}
 .idle-r>button{flex:none;cursor:pointer}
 .idle-list{margin-top:13px}
 .idle-list:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}
