@@ -21,12 +21,11 @@
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
     td.cell-main .nm-row>a.nm{display:block!important;flex:0 1 var(--nmw,auto);min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    td.cell-main .nm-row>a.pp-tag{display:inline-block!important;min-width:0!important;min-height:0!important;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;background:#F7F6F3;color:#475569;white-space:nowrap;text-decoration:none}
     /* Trạng thái là ô chọn, chọn là lưu ngay, giống trang Lớp học (Bảo chốt 25/12/2026). Điện thoại hẹp nên là chấm màu, bấm vào thì hiện danh sách chọn */
     .st-sel{-webkit-appearance:none;appearance:none;height:36px;padding:0;border:0;background:none;color:#4A4E57;font-family:inherit;font-size:13px;cursor:pointer}.st-sel.off{color:#B45309;font-weight:600}.st-sel option{color:#16181D;font-weight:400}
     .st-sel.st-sel:focus{outline:0;box-shadow:none}
     @media(min-width:641px){.st-sel.st-sel{color:#047857;font-weight:500;text-align-last:center;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.st-sel.st-sel.off{--b:#B45309;color:#B45309}.st-sel.st-sel:hover,.by-key .st-sel.st-sel:focus{background-size:100% 3px}}
-    @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;margin-left:-5px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#6B7280 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
+    @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#B45309 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     html body #rows td.cell-main .nm-row>a.nm-go{flex:none;margin:0;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:0;padding:0;border-radius:6px;color:#1D5FBF;text-decoration:none}@media(hover:hover){html body #rows td.cell-main .nm-row>a.nm-go:hover{background:#E8EFFA}}html body #rows td.cell-main .nm-row>a.nm-go:focus-visible{outline:2px solid #1D5FBF;outline-offset:-2px}
     html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
@@ -40,13 +39,9 @@
     /* Bấm vào mã là chép, không có icon riêng (Bảo chốt 25/12/2026) */
     html body #rows button.code-chip{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;cursor:pointer;text-align:left}@media(hover:hover){html body #rows button.code-chip:hover{color:#16181D;text-decoration:underline;text-underline-offset:3px}}html body #rows button.code-chip:focus-visible{outline:2px solid #1D5FBF;border-radius:4px}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
-    /* Nút tạo trang phụ huynh nằm đúng chỗ tag Phụ huynh */
-    td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
     #btn-del{display:none!important}@media(max-width:640px){#editor.is-edit #btn-del{display:inline-flex!important}html body #rows td.cell-actions .icon-btn.danger{display:none!important}}
-    td.cell-main .nm-row>button.pp-add{display:inline-block}
     /* Máy tính: một học viên một hàng (Bảo chốt 25/12/2026) */
     @media(min-width:641px){
-      td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){width:86px;padding-left:0!important;padding-right:0!important;text-align:center;box-sizing:border-box}
       td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
       table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}
       table.one td.cell-main .cell-in{display:flex;align-items:center;gap:12px}
@@ -71,34 +66,39 @@
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=4">
 <style>
-@media(max-width:640px){html:root:root:root:root body #rows tr.grp{display:none!important}}
-/* Máy tính: nhóm theo lớp, tag phụ huynh là chữ, tên cột cho mã và lần vào (Bảo chốt 25/12/2026) */
+/* Tên lớp đầu mỗi nhóm, màu icon thao tác: máy tính và điện thoại như nhau (Bảo chốt 25/12/2026) */
+html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
+html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
+html:root:root:root:root body #rows td.cell-actions .tg-ic.on{color:#C2410C}html:root:root:root:root body #rows td.cell-actions a.pp-ic{color:#0F766E}html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on)){color:#5F6B7A;opacity:.35}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on,.tg-no)):is(:hover,:focus-visible){opacity:1}
+html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
+/* Máy tính: nhóm theo lớp, tên cột cho mã và lần vào (Bảo chốt 25/12/2026) */
 .hd-ma,.hd-vis{display:none}
 @media(min-width:641px){
 table.by-cls :is(col[data-column=class],thead th:nth-child(2)),table.by-cls #rows tr:not(.grp)>td:nth-child(2){display:none}
-html:root:root:root:root body #rows tr.grp{display:table-row}html:root:root:root:root body #rows tr.grp>td{padding:20px 8px 6px!important;text-align:left;background:#fff}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:12px!important}
-html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
-html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
-html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add){display:none!important}html:root:root:root:root body #rows td.cell-actions .tg-ic.on{color:#C2410C}html:root:root:root:root body #rows td.cell-actions a.pp-ic{color:#0F766E}html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on)){color:#5F6B7A;opacity:.35}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on,.tg-no)):is(:hover,:focus-visible){opacity:1}
-html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows .st-day{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}html:root:root:root:root body #rows .st-day.no{width:60px;text-align:left;color:#5F6B7A}html:root:root:root:root body #rows .st-day:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
+html:root:root:root:root body #rows tr.grp>td{padding:20px 8px 6px!important;text-align:left;background:#fff}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:12px!important}
+html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows .st-day{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}html:root:root:root:root body #rows .st-day.no{width:60px;text-align:left;color:#5F6B7A}html:root:root:root:root body #rows .st-day:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}
 table.one thead th:first-child{position:relative}table.one :is(.hd-ma,.hd-vis){display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 58px)}table.one .hd-vis{left:calc(var(--nmw) + var(--cdw) + 70px)}table.no-vis .hd-vis{display:none}
 }
 /* Điện thoại: mỗi học viên 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
-   Hàng 1: tên, mở trang, lớp, trạng thái, mục tiêu, link. Hàng 2: phụ huynh, mã, lần vào, ngày tạo, học phí */
+   Chia nhóm theo lớp như máy tính, xếp kiểu khác thì hiện cột lớp.
+   Hàng 1: tên, mở trang, lớp, mục tiêu, phụ huynh, link, trạng thái. Hàng 2: mã, lần vào, ngày tạo, học phí */
 @media(max-width:640px){
-html:root:root:root:root body #rows tr:not(:has(>td[colspan])){display:grid!important;grid-template-columns:78px 82px 94px minmax(0,1fr) 20px;grid-template-rows:36px 28px;gap:0 6px;align-items:center!important;padding:8px 2px!important}
+html:root:root:root:root body #rows tr:not(:has(>td[colspan])){display:grid!important;grid-template-columns:78px 86px minmax(0,1fr) 96px 18px;grid-template-rows:36px 28px;gap:0 6px;align-items:center!important;padding:8px 2px!important}
 html:root:root:root:root body #rows td.cell-main:not([colspan]),html:root:root:root:root body #rows :is(.cell-in,.nm-row,.cv-row){display:contents!important}
 html:root:root:root:root body #rows tr>td:not([colspan]){align-self:center!important;margin:0!important;max-width:none}
 html:root:root:root:root body #rows a.nm{grid-area:1/1/2/3;justify-self:start;width:min(var(--nmw,90px),134px)!important;max-width:none!important;font-size:15px;line-height:20px!important}
 html:root:root:root:root body #rows a.nm-go{grid-area:1/1/2/3;justify-self:start;margin-left:min(var(--nmw,90px),134px)!important;width:30px!important}
-html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:1/3;justify-self:start;max-width:100%;font-size:13px!important;line-height:20px}
-html:root:root:root:root body #rows tr>td.cell-start{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/4;justify-self:start;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important}
-html:root:root:root:root body #rows :is(.pp-ic,.tg-no){display:none!important}html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4/2/6;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:34px!important;height:36px!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
-html:root:root:root:root body #rows :is(a.pp-tag,button.pp-add){grid-area:2/1;width:78px!important;margin:0!important;padding:0!important;line-height:22px!important;text-align:center;box-sizing:border-box}
-html:root:root:root:root body #rows .code-chip{grid-area:2/2;width:100%;height:28px;margin:0!important;line-height:20px}
-html:root:root:root:root body #rows .vis{grid-area:2/3;min-width:0;margin:0!important;overflow:hidden;font-size:12px;line-height:20px;white-space:nowrap}html:root:root:root:root body #rows .vl-full{display:none}html:root:root:root:root body #rows .vl-short{display:inline}
-html:root:root:root:root body #rows tr>td.cell-made{grid-area:2/4;justify-self:start;font-size:12px!important;line-height:20px}html:root:root:root:root body #rows :is(.made-ph,.yy){display:none}html:root:root:root:root body #rows tr:has(.mh.m-show)>td.cell-made{visibility:hidden}
-html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display:flex!important;align-items:center;height:20px;justify-self:end;z-index:1;background:#fff;font-size:12px!important;line-height:20px}
+html:root:root:root:root body #rows tr.grp{display:block!important;padding:0!important}html:root:root:root:root body #rows tr.grp>td{display:block!important;box-sizing:border-box;width:100%!important;justify-self:stretch!important;padding:16px 0 6px!important;text-align:left!important}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:8px!important}html:root:root:root:root body #rows tr.grp a{display:block!important;text-align:left}html:root:root:root:root body #rows tr.grp div{padding-left:2px}
+html:root:root:root:root body table.by-cls #rows tr:not(.grp)>td:nth-child(2):not([colspan]){display:none!important}
+html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:1/3;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px!important;line-height:20px}
+html:root:root:root:root body #rows tr>td.cell-start{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/5;justify-self:end;width:24px;padding:0!important;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important;width:24px!important;min-width:0!important;margin:0 0 0 5px!important}
+/* chia nhóm thì không có cột lớp, tên được rộng thêm */
+html:root:root:root:root body table.by-cls #rows a.nm{grid-area:1/1/2/4;width:min(var(--nmw,90px),180px)!important}html:root:root:root:root body table.by-cls #rows a.nm-go{grid-area:1/1/2/4;margin-left:min(var(--nmw,90px),180px)!important}
+html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4;justify-self:end}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:32px!important;min-width:0!important;height:36px!important;margin:0!important}
+html:root:root:root:root body #rows .code-chip{grid-area:2/1;width:100%;height:28px;margin:0!important;line-height:20px}
+html:root:root:root:root body #rows .vis{grid-area:2/2;min-width:0;margin:0!important;overflow:hidden;font-size:12px;line-height:20px;white-space:nowrap}html:root:root:root:root body #rows .vl-full{display:none}html:root:root:root:root body #rows .vl-short{display:inline}
+html:root:root:root:root body #rows tr>td.cell-made{grid-area:2/3;justify-self:start;font-size:12px!important;line-height:20px}html:root:root:root:root body #rows :is(.made-ph,.yy){display:none}
+html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display:flex!important;align-items:center;height:20px;justify-self:end;z-index:1;background:#fff;font-size:12px!important;line-height:20px}
 }
 </style>
 </head>
@@ -360,7 +360,8 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const table = $('rows').closest('table');
         const cols = [...$('student-columns').querySelectorAll('col')];
         if (window.matchMedia('(max-width: 640px)').matches) {
-          /* điện thoại: tên cùng một độ rộng để tag Phụ huynh thẳng cột */
+          /* điện thoại: tên cùng một độ rộng để nút mở trang thẳng cột */
+          table.classList.toggle('by-cls', byClass());
           const c2 = document.createElement('canvas').getContext('2d');
           c2.font = `600 15px ${getComputedStyle(table).fontFamily || 'Arial, sans-serif'}`;
           table.style.setProperty('--nmw', Math.ceil(state.students.reduce((m, s) => Math.max(m, c2.measureText(s.student_name || '').width), 0)) + 2 + 'px');
@@ -430,7 +431,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return head + `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="cell-in"><div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a><a class="nm-go" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}" title="Mở trang">${GBIcon('external-link',14)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
+              <div class="cell-in"><div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a><a class="nm-go" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}" title="Mở trang">${GBIcon('external-link',14)}</a></div>
               <div class="cv-row"><button type="button" class="code-chip" data-act="copy" data-id="${s.id}" title="Bấm để chép mã" aria-label="Chép mã ${esc(s.student_code)} của ${esc(s.student_name)}">${esc(s.student_code)}</button>${visitLine(s)}</div></div>
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
