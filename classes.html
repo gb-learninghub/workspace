@@ -26,7 +26,7 @@
   body.classes-page>main.classes-main{grid-template-rows:minmax(0,1fr)}
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
-  .cls-g>h3{display:grid;grid-template-columns:minmax(152px,max-content) auto;justify-content:start;align-items:baseline;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}.cls-g>h3>span:first-child{padding-right:12px;font-size:15px;font-weight:700;color:#1D5FBF}.cls-g>h3>span+span{color:#1D5FBF;font-variant-numeric:tabular-nums}
+  .cls-g>h3{display:grid;grid-template-columns:minmax(152px,max-content) auto;justify-content:start;align-items:baseline;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}.cls-g>h3>span:first-child{padding-right:12px;font-size:15px;font-weight:700}.cls-g>h3>span{color:var(--pg,#5B626E)}.cls-g>h3>span+span{font-variant-numeric:tabular-nums}
   .cls-r{display:grid;grid-template-columns:80px 20px minmax(0,5fr) minmax(128px,3.6fr) minmax(206px,4.6fr) 96px 104px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;padding:4px 0;border:0;background:none;color:#16181D;font-family:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.cls-n:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
@@ -83,6 +83,7 @@
   <script>
   (()=>{'use strict';
     const $=id=>document.getElementById(id), esc=LMS.esc;
+    const PG_COLOR={gs:'#1D5FBF',ac12:'#B91C1C',ielts:'#0F766E',toeic:'#C2410C',comm:'#56700F'};/* màu tên chương trình */
     const PROGRAM={gs:'Global Success',ac12:'V-ACT & TN THPT',ielts:'IELTS',toeic:'TOEIC',comm:'Giao tiếp',all:'Tất cả chương trình'};
     let c,classes=[],students=[],counts={},monthTotals={},weekSess={},feeRules={},slots={},plans={};
     const state=x=>x.is_active&&!x.is_archived?'active':'archived'; /* lớp chỉ còn Đang học, Lưu trữ (Bảo chốt 25/12/2026) */
@@ -154,8 +155,8 @@
       /* máy tính đã có số ở hàng ô đầu trang */
       $('cls-sum').innerHTML='<span class="hd-pc">Danh sách lớp</span><span class="hd-ph">'+nOn+' lớp, '+nStu+' học viên</span>';
       const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('cls-un').hidden=!nun;$('cls-un').style.setProperty('display',nun?'':'none','important');$('cls-un').textContent=nun+' chưa xếp lớp';
-      const G=[['','Chưa gắn chương trình'],...Object.entries(PROGRAM)].map(([k,t])=>[t,shown.filter(x=>k?x.program===k:!PROGRAM[x.program])]).filter(g=>g[1].length);
-      $('rows').innerHTML=G.map(([t,l])=>`<section class="cls-g"><h3><span>${esc(t)}</span><span>${l.length} lớp</span></h3>${l.map(row).join('')}</section>`).join('')||`<p class="cls-0">${f==='archived'?'Chưa có lớp lưu trữ.':'Không có lớp phù hợp.'}</p>`;
+      const G=[['','Chưa gắn chương trình'],...Object.entries(PROGRAM)].map(([k,t])=>[t,shown.filter(x=>k?x.program===k:!PROGRAM[x.program]),PG_COLOR[k]]).filter(g=>g[1].length);
+      $('rows').innerHTML=G.map(([t,l,pg])=>`<section class="cls-g"><h3${pg?` style="--pg:${pg}"`:''}><span>${esc(t)}</span><span>${l.length} lớp</span></h3>${l.map(row).join('')}</section>`).join('')||`<p class="cls-0">${f==='archived'?'Chưa có lớp lưu trữ.':'Không có lớp phù hợp.'}</p>`;
       lucide.createIcons();
     }
     function openUnassigned(){const roster=students.filter(x=>x.is_active&&!x.class_id);$('student-dlg-title').textContent='Học viên chưa xếp lớp';$('student-dlg-subtitle').textContent=roster.length+' học viên · bấm tên để mở và xếp lớp';$('class-student-list').innerHTML=roster.map(x=>`<div class="class-student-row">${x.student_code?`<a class="class-student-name" href="student.html?s=${encodeURIComponent(x.student_code)}">${esc(x.student_name||'Chưa có tên')}</a>`:`<span class="class-student-name">${esc(x.student_name||'Chưa có tên')}</span>`}<span class="class-student-code">${esc(x.student_code||'Chưa có mã')}</span></div>`).join('')||'<p class="roster-empty">Không có học viên nào chưa xếp lớp.</p>';$('student-dlg').hidden=false;lucide.createIcons();$('student-dlg-close').focus()}
