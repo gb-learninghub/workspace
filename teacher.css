@@ -175,7 +175,7 @@ a.t-open:hover span{text-decoration:underline}
 .t-sr-cls small{display:block;font-size:.75rem;color:var(--t-muted)}
 .t-sr-code{font-variant-numeric:tabular-nums;color:var(--t-muted)}
 .t-sub-cap{font-size:.75rem;font-weight:700;color:var(--t-muted);border-bottom:1px solid var(--t-border);padding-bottom:6px;margin-top:10px}
-.t-tt-cls{display:block;margin-top:2px;font-size:.75rem;font-weight:500;color:#64748b;font-variant-numeric:normal}
+.t-tt-cls{display:block;margin-top:2px;font-size:.75rem;font-weight:500;color:#5F6B7A;font-variant-numeric:normal}
 .t-next{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;color:var(--t-ink)}
 .t-next span{font-size:.8125rem;color:var(--t-muted)}
 .t-next .t-when{font-weight:800;color:var(--t-accent)}
@@ -317,3 +317,10 @@ body.student-dashboard-view .student-main .card.t-daybar h2 svg{background:#F3F2
 body.student-dashboard-view .t-daybar .tag{background:#F3F2EF!important;color:#454B57!important}
 body.student-dashboard-view .t-daybar .t-ic{color:#1B1D22;background:#F3F2EF}
 html[data-mode="dark"] body.student-dashboard-view .t-daybar{filter:none!important}
+/* Điện thoại: tên lớp trong buổi dạy không gãy hàng; hẹp quá thì nhãn xuống hàng */
+@media(max-width:780px){
+html body.student-dashboard-view .t-row-head{grid-template-columns:auto minmax(0,1fr)!important}
+.t-row-head .t-cname{white-space:nowrap}
+html body.student-dashboard-view .t-row-head .t-sum{flex-wrap:wrap!important;gap:4px}
+html body.student-dashboard-view .t-row-head .t-chip svg{display:none}
+}

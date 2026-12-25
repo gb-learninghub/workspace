@@ -169,7 +169,7 @@
     '.vm-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.vm-act button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #D9D6CF;background:#fff;color:#1B1D22;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}' +
     '.vm-act button.pri{background:#16181D;border-color:#16181D;color:#fff}.vm-act button.del{color:#B42318}.vm-act svg{width:16px;height:16px}' +
     '.vp{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#ECEBE7;color:#475569;font-size:.75rem;font-weight:700;white-space:nowrap;line-height:1}' +
-    '.vp-n{background:#E3EDFF;color:#1D4ED8}.vp-v{background:#DFF5E6;color:#15803D}.vp-adj{background:#FFF1CC;color:#92400E}.vp-adv{background:#EFE7FF;color:#6D28D9}' +
+    '.vp-n{background:#E3EDFF;color:#1D4ED8}.vp-v{background:#DFF5E6;color:#15803D}.vp-adj{background:#FFF1CC;color:#92400E}.vp-adv{background:#FFE8DC;color:#C2410C}' +
     '.vp-np{background:#DCF0FB;color:#0369A1}.vp-vp{background:#D9F3EE;color:#0F766E}.vp-topic{background:#FCE8EF;color:#9D174D}' +
     '.vp-warn{background:#FEF3C7;color:#92400E}.vp-info{background:#E0F2FE;color:#075985}.vp-mute{background:transparent;color:#818999;box-shadow:inset 0 0 0 1px #DADDE3}';
   function uiCss() { if (document.getElementById('ve-css')) return; var s = document.createElement('style'); s.id = 've-css'; s.textContent = UI_CSS; document.head.appendChild(s); }
@@ -181,7 +181,7 @@
       '<button type="button" class="ve-au" ' + o.au + ' aria-label="Phát âm"><i data-lucide="volume-2"></i></button></div>';
   }
   /* Mỗi chủ đề tự có một màu cố định (tính từ tên chủ đề), ghi đủ tên */
-  var TOPIC_COLORS = [['#FCE8EF', '#9D174D'], ['#E3EDFF', '#1D4ED8'], ['#DFF5E6', '#15803D'], ['#FFF1CC', '#92400E'], ['#EFE7FF', '#6D28D9'],
+  var TOPIC_COLORS = [['#FCE8EF', '#9D174D'], ['#E3EDFF', '#1D4ED8'], ['#DFF5E6', '#15803D'], ['#FFF1CC', '#92400E'], ['#DCF0FB', '#0369A1'],
     ['#D9F3EE', '#0F766E'], ['#FFE8DC', '#C2410C'], ['#FDE2E2', '#B91C1C'], ['#EEF5D6', '#4D7C0F'], ['#E8EDF3', '#334155']];
   function topicColor(t) { var k = key(t), h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return TOPIC_COLORS[h % TOPIC_COLORS.length]; }
   function topicPill(t) { var c = topicColor(t); return '<span class="vp" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(norm(t)) + '</span>'; }

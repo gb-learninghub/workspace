@@ -19,6 +19,7 @@
   <style>
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
+    #ph-del{display:none!important}
     .edlg-card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto}
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"]{background:var(--t-primary);border-color:var(--t-primary);color:#fff}
@@ -29,7 +30,7 @@ table.stack thead{display:none!important}
 #rows td{display:block!important;padding:0!important;border:0!important;text-align:left!important;min-width:0}
 #rows td.cell-main{grid-column:1;grid-row:1;flex:none}
 #rows td.cell-actions{grid-column:2;grid-row:1;padding-right:0!important}
-#rows td.cell-actions .icon-btn{width:36px;height:36px;min-width:36px;min-height:36px}
+#rows td.cell-actions .icon-btn{width:40px;height:40px;min-width:40px;min-height:40px}#rows td.cell-actions .icon-btn.danger{display:none}#editor.is-edit #ph-del{display:inline-flex!important}
 #rows td:nth-child(2),#rows td:nth-child(3){grid-column:1/-1;display:flex!important;gap:8px;align-items:baseline;font-size:.8125rem}
 #rows td:nth-child(2){grid-row:2}
 #rows td:nth-child(3){grid-row:3}
@@ -39,7 +40,7 @@ table.stack thead{display:none!important}
 #rows td[colspan]{grid-column:1/-1;display:block!important;text-align:center!important}
 }
 </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=63">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=64">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -97,6 +98,7 @@ table.stack thead{display:none!important}
       <div class="flex flex-wrap items-center gap-3">
         <button type="button" id="ph-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
         <button type="button" id="ph-cancel" class="btn-soft">Hủy</button>
+        <button type="button" id="ph-del" class="btn-soft">Xóa</button>
         <span id="ph-msg" role="alert" class="text-sm text-rose-700"></span>
       </div>
     </section>
@@ -197,7 +199,7 @@ table.stack thead{display:none!important}
       }
 
       function openEditor(p) {
-        ph.editId = p ? p.id : null; ph.sel = new Set(p ? kidsOf(p).map(k => k.id) : []);
+        ph.editId = p ? p.id : null; $('editor').classList.toggle('is-edit', !!p); ph.sel = new Set(p ? kidsOf(p).map(k => k.id) : []);
         $('editor-title').textContent = p ? 'Sửa phụ huynh' : 'Thêm phụ huynh';
         $('ph-label').value = p ? p.label : ''; $('ph-search').value = ''; setMsg(''); renderPick();
         $('editor').hidden = false; LMS.modal($('editor'), { onClose: () => { $('editor').hidden = true; } }); setTimeout(() => $('ph-label').focus(), 30);
@@ -248,6 +250,7 @@ table.stack thead{display:none!important}
         $('btn-add').addEventListener('click', () => openEditor(null));
         $('ph-cancel').addEventListener('click', closeEditor);
         $('ph-save').addEventListener('click', save);
+        $('ph-del').addEventListener('click', async () => { const id = ph.editId, p = state.parents.find(x => x.id === id); if (!p) return; await act('delete', id); if (state.parents.find(x => x.id === id) !== p) closeEditor(); });
         $('editor').addEventListener('mousedown', e => { if (e.target === $('editor')) closeEditor(); });
         $('ph-search').addEventListener('input', renderPick);
         $('ph-label').addEventListener('input', renderPick);

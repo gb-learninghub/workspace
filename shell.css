@@ -246,7 +246,7 @@ body.student-dashboard-view #app.wrap{width:100%;padding:8px 10px calc(8px + env
 .student-rail .week-calendar-day b{font-size:.9375rem!important;line-height:1.05;font-weight:800}
 .student-rail .week-calendar-day.has-session{border:0;background:transparent}
 .student-rail .week-calendar-day.has-session::after{display:block;background:#b38324}
-.student-rail .week-calendar-day.today:not(.selected) b{color:#a8781c;font-weight:850}
+.student-rail .week-calendar-day.today:not(.selected) b{color:#8A6100;font-weight:850}
 .student-rail .week-calendar-day.today:not(.selected){box-shadow:none!important}
 .student-rail .week-calendar-day.selected{background:#f8f1df;border:0;border-radius:50%;color:#1B1D22;box-shadow:none}
 .student-rail .week-calendar-day.selected span{color:#66758b}
@@ -264,7 +264,7 @@ body.student-dashboard-view .week-calendar-day b{font-size:.8125rem!important}
 body.student-dashboard-view .week-calendar-day.week-calendar-day,body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day,body.student-dashboard-view .m-week .week-calendar-day.week-calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;width:min(42px,100%)!important;height:64px!important;min-height:64px!important;aspect-ratio:auto;padding:0 0 4px!important;margin:0 auto;border:0;border-radius:21px!important;background:transparent;color:#1B1D22;box-shadow:none;opacity:1}
 body.student-dashboard-view .week-calendar-day.week-calendar-day.selected,body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.selected{background:#f8f1df!important;color:#1B1D22;border-radius:21px}
 body.student-dashboard-view .week-calendar-day.selected b,body.student-dashboard-view .week-calendar-day.selected span,body.student-dashboard-view .t-rail .week-calendar-day.selected b,body.student-dashboard-view .t-rail .week-calendar-day.selected span{color:#1B1D22}
-body.student-dashboard-view .week-calendar-day.today b,body.student-dashboard-view .t-rail .week-calendar-day.today b{color:#a8781c!important;font-weight:850}
+body.student-dashboard-view .week-calendar-day.today b,body.student-dashboard-view .t-rail .week-calendar-day.today b{color:#8A6100!important;font-weight:850}
 body.student-dashboard-view .week-calendar-day.week-calendar-day::after,body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day::after,body.student-dashboard-view .week-calendar-day.selected::after{content:""!important;display:block!important;position:static!important;flex:none;width:5px;height:5px;margin:0!important;border-radius:50%;background:transparent!important;transform:none!important}
 body.student-dashboard-view .week-calendar-day.has-session::after,body.student-dashboard-view .t-rail .week-calendar-day.has-session::after,body.student-dashboard-view .week-calendar-day.has-session.selected::after{background:#b38324!important}
 /* ==== mobile-fix ==== */

@@ -95,7 +95,7 @@
     .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink);margin:12px 0 6px}
     .dlg .field{width:100%}
     .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-    .fin-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #f0f2f5;font-size:.875rem}.fin-row:first-child{border-top:0}.fin-row small{color:#778597}.fin-row span{font-variant-numeric:tabular-nums;font-weight:700;min-width:96px;text-align:right}.fin-total{font-weight:800;border-top:2px solid #E6E4DF}
+    .fin-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #f0f2f5;font-size:.875rem}.fin-row:first-child{border-top:0}.fin-row small{color:#5F6B7A}.fin-row span{font-variant-numeric:tabular-nums;font-weight:700;min-width:96px;text-align:right}.fin-total{font-weight:800;border-top:2px solid #E6E4DF}
     .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
     .btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9999px;border:1px solid #fecdd3;background:#fff;color:#be123c;font-weight:700;font-size:.9375rem}
     .btn-danger:hover{background:#fff1f2}
@@ -123,8 +123,8 @@
       #grid[data-day="0"] .d0,#grid[data-day="1"] .d1,#grid[data-day="2"] .d2,#grid[data-day="3"] .d3,#grid[data-day="4"] .d4,#grid[data-day="5"] .d5,#grid[data-day="6"] .d6{display:table-cell}
     }
   </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=14">
-  <link rel="stylesheet" href="lms-polish.css?v=63">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=15">
+  <link rel="stylesheet" href="lms-polish.css?v=64">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -534,7 +534,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=3"></script>
-  <script src="index.js?v=56"></script>
+  <script src="index.js?v=57"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

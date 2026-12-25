@@ -6,7 +6,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <script src="lms-icons.js?v=3"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=10"></script><script src="lms-dlg.js?v=2"></script>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=63">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=64">
   <style>
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
     .dlg .card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}
@@ -22,18 +22,18 @@
     #kho-tabs button:hover:not([aria-selected=true]){background:#E9EBEF}
     @media(min-width:641px){#kho-list{height:calc(100dvh - var(--kho-top,240px));min-height:360px;overflow:auto;overscroll-behavior:contain;padding-right:4px}#kho-tabs{position:static;max-height:calc(100dvh - var(--kho-top,240px));overflow:auto}}
     @media(max-width:640px){.kho-wrap{grid-template-columns:1fr}#kho-tabs{flex-direction:row;overflow-x:auto;position:static}#kho-tabs button{width:auto;flex:none;gap:6px}}
-    #kho-tabs button span{color:#778392;font-weight:600;margin-left:4px}
+    #kho-tabs button span{color:#566170;font-weight:600;margin-left:4px}
     #kho-tabs button[aria-selected=true]{background:#1B1D22;color:#fff;border-color:#1B1D22}#kho-tabs button[aria-selected=true] span{color:#cbd2da}
     .kho-group{border:1px solid #E6E4DF;border-radius:10px;background:#fff;margin-bottom:10px}
     .kho-ghead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px}
     .kho-toggle{flex:1;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:6px;color:#1B1D22;min-width:0}
     .kho-toggle svg{transition:transform .15s;flex:none}.kho-group.is-open .kho-toggle svg{transform:rotate(90deg)}
-    .kho-gname{font-size:16px;font-weight:700}.kho-count{font-size:13px;color:#778392}
+    .kho-gname{font-size:16px;font-weight:700}.kho-count{font-size:13px;color:#5F6B7A}
     .kho-items{list-style:none;margin:0;padding:0 12px 10px 38px;display:grid;gap:4px}
     .kho-items li{display:grid;grid-template-columns:200px minmax(0,1fr) 36px 36px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F3F2EF}
-    .kho-part{font-size:14px;font-weight:700;color:#1B1D22}.kho-name{font-size:14px;color:#1B1D22;min-width:0;overflow-wrap:anywhere}.kho-name small{display:block;font-size:12px;color:#778392}
+    .kho-part{font-size:14px;font-weight:700;color:#1B1D22}.kho-name{font-size:14px;color:#1B1D22;min-width:0;overflow-wrap:anywhere}.kho-name small{display:block;font-size:12px;color:#5F6B7A}
     .kho-items .icon-btn{justify-self:center;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
-    .kho-items li.is-empty .kho-name{color:#94a3b8}.kho-mode{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid #E6E4DF;border-radius:9999px;font-size:12px;font-weight:600;color:#1B1D22;text-decoration:none;vertical-align:1px}.kho-mode:hover{border-color:#1B1D22}.kho-link{border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:#1B1D22;text-decoration:none}.kho-link:hover{color:#2563eb;text-decoration:underline}.kho-add{all:unset;cursor:pointer;color:#94a3b8;font-size:14px}.kho-add:hover{color:#2563eb;text-decoration:underline}.kho-add:focus-visible,.kho-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}.kho-items li.is-empty .kho-part{color:#64748b;font-weight:600}
+    .kho-items li.is-empty .kho-name{color:#5F6B7A}.kho-mode{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid #E6E4DF;border-radius:9999px;font-size:12px;font-weight:600;color:#1B1D22;text-decoration:none;vertical-align:1px}.kho-mode:hover{border-color:#1B1D22}.kho-link{border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:#1B1D22;text-decoration:none}.kho-link:hover{color:#2563eb;text-decoration:underline}.kho-add{all:unset;cursor:pointer;color:#94a3b8;font-size:14px}.kho-add:hover{color:#2563eb;text-decoration:underline}.kho-add:focus-visible,.kho-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}.kho-items li.is-empty .kho-part{color:#64748b;font-weight:600}
     /* Mock, Practice, tên riêng: cột cố định để nút thẳng hàng giữa các kĩ năng */
     .kho-pair{display:grid;grid-template-columns:72px 92px minmax(0,1fr);gap:8px;align-items:center}.kho-pair .kho-mode{margin-left:0;justify-self:start}
     .kho-items li.is-pair{grid-template-columns:200px minmax(0,1fr)}.kho-pair .kho-link,.kho-part .kho-link{font-weight:inherit;min-height:28px}.kho-pair .kho-mode{white-space:nowrap}.kho-mode.is-add{min-height:26px!important;border-style:dashed;background:none;color:#64748b;font-family:inherit;cursor:pointer}#ad-modes{margin-bottom:12px}#ad-modes button{min-height:36px}
@@ -42,11 +42,11 @@
     html:root:root:root:root body .kho-toggle>.tag{grid-column:2;justify-self:start}
     .kho-newgroup{margin-top:4px}#kho[hidden]{display:none!important}.kho-ghead .tag,.kho-draft .tag{background:#FFF1DE;color:#8A4B08}.kho-draft .kho-name{display:flex;align-items:center;gap:8px}
     .kho-addprog{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;border:1px dashed #cbd2da;background:transparent;border-radius:6px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.kho-addprog:hover{background:#E9EBEF}
-    .kho-sub{display:inline-flex;gap:4px;background:#F3F2EF;border-radius:9999px;padding:4px;flex-wrap:wrap}.kho-sub button{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}.kho-sub button span{color:#778392;font-weight:600;margin-left:4px}.kho-sub button[aria-selected=true]{background:#1B1D22;color:#fff}.kho-sub button[aria-selected=true] span{color:#cbd2da}
+    .kho-sub{display:inline-flex;gap:4px;background:#F3F2EF;border-radius:9999px;padding:4px;flex-wrap:wrap}.kho-sub button{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}.kho-sub button span{color:#5F6B7A;font-weight:600;margin-left:4px}.kho-sub button[aria-selected=true]{background:#1B1D22;color:#fff}.kho-sub button[aria-selected=true] span{color:#cbd2da}
     .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}#btn-soan{margin-left:auto}#btn-dang:not([hidden]){margin-left:auto}#btn-dang:not([hidden])~#btn-soan{margin-left:0}@media(max-width:640px){.kho-phead{flex-wrap:wrap}#btn-soan{width:100%}#btn-dang{flex:1}#btn-dang:not([hidden])~#btn-soan{width:auto;flex:1}}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
     .kho-phead .icon-btn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
     .dlg textarea.field{font-size:16px;line-height:1.5;resize:vertical}
-    .kho-empty{padding:28px 8px;text-align:center;color:#778392;font-size:14px}
+    .kho-empty{padding:28px 8px;text-align:center;color:#5F6B7A;font-size:14px}
     .kho-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-top:1px solid #F3F2EF}.kho-row b{margin-right:4px}
     .as-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.as-grid.as-names{padding:3px}
     .as-skill{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #F3F2EF}.as-sname{font-size:14px;font-weight:700;color:#1B1D22}.as-sname small{font-size:14px;font-weight:400;margin-left:4px}.as-cell{display:grid;gap:6px}.as-one{grid-column:2/-1}
@@ -125,6 +125,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=64"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=65"></script>
 </body>
 </html>

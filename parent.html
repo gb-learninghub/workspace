@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1B1D22;--mut:#6B7280;--line:#E6E4DF;--panel:#F3F2EF;--bg:#F3F2EF;--dark:#1B1D22;--gold:#D4A017;--gold-bg:#F7EBC8;--gold-t:#8A6100;--blue:#DCEBFA;--blue-t:#1D4E89;--orange:#FDE8D3;--orange-t:#9A4A0B;--ok:#157A3C;--ok-bg:#E3F5E9;--bad:#B42318;--bad-bg:#FDE7E5;--warn-bg:#FFF4D6;--warn:#8A6100}
+:root{--ink:#1B1D22;--mut:#5F6B7A;--line:#E6E4DF;--panel:#F3F2EF;--bg:#F3F2EF;--dark:#1B1D22;--gold:#D4A017;--gold-bg:#F7EBC8;--gold-t:#8A6100;--blue:#DCEBFA;--blue-t:#1D4E89;--orange:#FDE8D3;--orange-t:#9A4A0B;--ok:#157A3C;--ok-bg:#E3F5E9;--bad:#B42318;--bad-bg:#FDE7E5;--warn-bg:#FFF4D6;--warn:#8A6100}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',Aptos,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5}
@@ -30,8 +30,8 @@ h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
 .kid[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
 .kid-one{display:inline-flex;align-items:center;background:var(--dark);border-color:var(--dark);color:#fff;cursor:default}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column}}
-.col{display:contents}
+.col{display:contents}.c-hw{order:1}.c-fee{order:2}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col{display:flex;flex-direction:column;gap:14px;min-width:0}.c-hw{flex:1;display:flex;flex-direction:column}.c-hw .hw-list{max-height:none;flex:1 1 360px;height:0;min-height:360px}}
 .card{background:#fff;border:1px solid transparent;border-radius:10px;padding:16px;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-height:44px}
 .row:last-child{border-bottom:0}
@@ -40,7 +40,7 @@ h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:600;white-space:nowrap}
 .c-off{background:var(--blue);color:var(--blue-t)}.c-on{background:var(--orange);color:var(--orange-t)}
 .c-ok{background:var(--ok-bg);color:var(--ok)}.c-bad{background:var(--bad-bg);color:var(--bad)}.c-warn{background:var(--warn-bg);color:var(--warn)}.c-mut{background:var(--panel);color:var(--mut)}
-.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:var(--gold);color:#fff;white-space:nowrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:var(--gold);color:var(--ink);white-space:nowrap}
 .rt{display:flex;align-items:center;gap:6px;flex:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .stat{border-radius:10px;padding:10px 6px;text-align:center}
@@ -61,11 +61,12 @@ form.code button{height:48px;padding:0 20px;border:0;border-radius:999px;backgro
 .hw-list{max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;margin-right:-6px}.hw-list>.mh2:first-child{margin-top:4px}.hw .chip{justify-self:end;text-align:center}
 @media(max-width:520px){.hw b{font-size:.9375rem}.hw{grid-template-columns:minmax(0,1fr) 7.6em 76px;gap:8px}.stat b{font-size:1.25rem}}
 .pill{display:inline-block;padding:6px 14px;border-radius:999px;font-family:inherit;font-size:.9375rem;font-weight:700;line-height:1.5;border:0;margin:0}
-.card>h3.pill{margin:0 0 12px}
+.ct{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem;font-weight:700;line-height:1.3;color:var(--ink)}.card>.ct{margin:0 0 12px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.ph .pill{margin:0;white-space:nowrap}
+.hw .l span{font-size:.8125rem}
 .pl-att{background:var(--ok-bg);color:var(--ok)}.pl-week{background:var(--gold-bg);color:var(--gold-t)}.pl-hw{background:var(--blue);color:var(--blue-t)}.pl-fee{background:var(--orange);color:var(--orange-t)}
 .pb{background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:.8125rem;padding:6px 14px;flex:none}
-button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:hover{background:#E9EBEF}
+button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:hover{background:#E9E7E1}
 .fr{padding:11px 0;border-bottom:1px solid var(--line)}.fr:last-of-type{border-bottom:0}
 .fr .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
 .mh2~.row,.mh2~.fr{border-bottom:0}.row.ses{gap:8px}.row.ses b{flex:none;width:7.4em}.row.ses .stm{flex:1;min-width:0;color:var(--mut);font-size:.8125rem;white-space:nowrap}.mh2{font-weight:700;color:var(--mut);font-size:.8125rem;margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}.mh2:first-child{margin-top:0;padding-top:0;border-top:0}
@@ -79,6 +80,7 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
 .sheet .mbd{overflow-y:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
 </style>
 <style>p:not([class*="text-center"]),.card p,.text-sm.text-slate-500:not([class*="text-center"]){text-align:justify;text-justify:inter-word;hyphens:auto;overflow-wrap:break-word}</style><script src="lms-fit.js?v=2"></script>
+<script src="lms-icons.js?v=3"></script>
 <script src="lms-dlg.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -190,11 +192,21 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
       (owed === null ? '' : '<div class="owed"><span>Số buổi nghỉ chưa học bù</span><b>' + owed + '</b></div>');
   }
 
+  function ct(icon, text) { return '<h3 class="ct"><i data-lucide="' + icon + '"></i>' + esc(text) + '</h3>'; }
   function hwWeek(x) { return x.week_start ? String(x.week_start).slice(0, 10) : (x.due_at ? mondayOf(ymd(new Date(x.due_at))) : weekRange()[0]); }
+  /* Tên bài cho phụ huynh: bỏ mã chương trình ở đầu, loại bài ghi tiếng Việt ở hàng dưới */
+  var HWT = { 'mock test': 'Thi thử', 'practice test': 'Luyện tập', 'lesson': 'Bài học' };
+  function hwName(n) {
+    var p = String(n == null ? '' : n).split(' · '), t = p.length > 1 ? HWT[p[p.length - 1].trim().toLowerCase()] : '';
+    if (t) p.pop();
+    if (p.length > 1 && /^(IE|TO|GT|AC\d+|GS\d+)$/.test(p[0].trim())) p.shift();
+    return [p.join(' · '), t || ''];
+  }
   function hwRow(x) {
+    var nm = hwName(x.name);
     var s = HW[x.state] || HW.pending, due = x.due_at ? new Date(x.due_at) : null;
     var d = due ? 'Hạn ' + pad(due.getDate()) + '/' + pad(due.getMonth() + 1) + ' ' + pad(due.getHours()) + ':' + pad(due.getMinutes()) : 'Chưa đặt hạn';
-    return '<div class="row hw"><b>' + esc(x.name) + '</b><span class="due">' + esc(d) + '</span><span class="chip ' + s[1] + '">' + s[0] + '</span></div>';
+    return '<div class="row hw"><div class="l"><b>' + esc(nm[0]) + '</b>' + (nm[1] ? '<span>' + nm[1] + '</span>' : '') + '</div><span class="due">' + esc(d) + '</span><span class="chip ' + s[1] + '">' + s[0] + '</span></div>';
   }
   function homeworkHtml(ch) {
     var w = weekRange()[0], l = (ch.homework || []).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; });
@@ -230,7 +242,7 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
       var now = ms.filter(function (m) { return m.month === cur; })[0] || null;
       return feeRow(k.name, now, true);
     }).join('');
-    var h = '<div class="card"><div class="ph"><h3 class="pill pl-fee">Học phí tháng ' + Number(cur.slice(5)) + '</h3><button type="button" class="pill pb" data-pop="fee" aria-haspopup="dialog">Lịch sử đóng học phí</button></div>' + rows;
+    var h = '<div class="card c-fee"><div class="ph">' + ct('wallet', 'Học phí tháng ' + Number(cur.slice(5))) + '<button type="button" class="pill pb" data-pop="fee" aria-haspopup="dialog">Lịch sử đóng học phí</button></div>' + rows;
     if (kids.length > 1) h += '<div class="owed" style="margin-top:10px"><span>Tổng chưa đóng (tất cả các tháng)</span><b>' + vnd(total) + '</b></div>';
     return h + '</div>';
   }
@@ -260,13 +272,13 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     if (kids.length === 1) h += '<div class="kids"><span class="kid kid-one">' + esc(ch.name) + '</span></div>';
     else h += '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>';
     h += '<div class="cols"><div class="col">' +
-      '<div class="card"><h3 class="pill pl-att">Tổng quan chuyên cần</h3>' + attendanceHtml(ch) + '</div>' +
-      '<div class="card"><div class="ph"><h3 class="pill pl-week">Lịch tuần này</h3><button type="button" class="pill pb" data-pop="hist" aria-haspopup="dialog">Lịch sử buổi học</button></div>' + weekHtml(ch) + '</div>' +
-      '</div><div class="col">' +
-      '<div class="card"><div class="ph"><h3 class="pill pl-hw">Bài tập về nhà</h3><button type="button" class="pill pb" data-pop="hw" aria-haspopup="dialog">Lịch sử bài tập</button></div>' + homeworkHtml(ch) + '</div>' +
+      '<div class="card">' + ct('user-round', 'Chuyên cần') + '' + attendanceHtml(ch) + '</div>' +
+      '<div class="card"><div class="ph">' + ct('calendar-days', 'Lịch tuần này') + '<button type="button" class="pill pb" data-pop="hist" aria-haspopup="dialog">Lịch sử buổi học</button></div>' + weekHtml(ch) + '</div>' +
       feeHtml() +
+      '</div><div class="col">' +
+      '<div class="card c-hw"><div class="ph">' + ct('clipboard-check', 'Bài tập về nhà') + '<button type="button" class="pill pb" data-pop="hw" aria-haspopup="dialog">Lịch sử bài tập</button></div>' + homeworkHtml(ch) + '</div>' +
       '</div></div></div>';
-    app.innerHTML = h; document.title = 'Parent Portal';
+    app.innerHTML = h; document.title = 'Parent Portal'; if (window.lucide) lucide.createIcons();
     Array.prototype.forEach.call(app.querySelectorAll('[data-pop]'), function (b) { b.addEventListener('click', function () {
       var k = b.getAttribute('data-pop');
       if (k === 'hist') openPop('Lịch sử buổi học', 'pl-week', historyHtml(ch));

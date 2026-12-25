@@ -149,7 +149,7 @@ input::placeholder,textarea::placeholder{color:#6B7280!important;opacity:1}
 .roster-card{width:min(560px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:14px}
 .roster-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #F3F2EF}
 .roster-head h2{margin:0;color:#1B1D22;font-size:1.125rem;font-weight:750}
-.roster-head p{margin:4px 0 0;color:#778392;font-size:.75rem}
+.roster-head p{margin:4px 0 0;color:#5F6B7A;font-size:.75rem}
 .class-student-list{overflow:auto;display:flex;flex-direction:column;gap:5px}
 .class-student-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:11px;padding:9px 8px;border-radius:6px}
 .class-student-row:hover{background:#F7F6F3}
@@ -944,7 +944,7 @@ main>section.rounded-2xl,main>.bg-white.rounded-2xl,.overview-finance,.overview-
 #grid .scol{vertical-align:middle;text-align:center}
 #grid td.stu,#grid th.stu{text-align:left}
 .stu-btn{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;padding:0;border:0;background:none;color:#1B1D22;font:inherit;font-size:.75rem;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.stu-btn em{font-style:normal;font-weight:700;color:#718096}
+.stu-btn em{font-style:normal;font-weight:700;color:#5F6B7A}
 .s-none{color:#b6bcc6;font-weight:600}
 .chip.s-chip{margin:0 auto;padding:5px 4px;font-size:.75rem;white-space:nowrap}
 @media(min-width:641px){
@@ -963,14 +963,14 @@ body.wk-open .wk-tab svg{transform:rotate(180deg)}
 body.wk-open .wk-drawer{transform:none;visibility:visible;transition:transform .22s ease}
 .wk-head{font-weight:800;font-size:.9375rem;color:#1B1D22;padding:0 4px 10px}
 .wk-day h3{margin:12px 4px 4px;font-size:.8125rem;font-weight:800;color:#1B1D22}
-.wk-day h3 span{font-weight:500;color:#718096;margin-left:4px}
+.wk-day h3 span{font-weight:500;color:#5F6B7A;margin-left:4px}
 .wk-day.today h3{color:#8a6a12}
 .wk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:52px;padding:9px 12px;margin-bottom:6px;border-radius:6px;border:1px solid #bae6fd;background:#e0f2fe;color:#1B1D22;text-align:left;font:inherit;cursor:pointer}
 .wk-row.online{background:#ffedd5;border-color:#fed7aa}
-.wk-row.cancel,.wk-row.holiday{background:#fff;border-color:#E6E4DF;color:#718096}
+.wk-row.cancel,.wk-row.holiday{background:#fff;border-color:#E6E4DF;color:#5F6B7A}
 .wk-row b{font-size:.9375rem}.wk-row span{font-size:.8125rem;font-weight:600;text-align:right}
 .wk-row em{grid-column:1/-1;font-style:normal;font-size:.75rem;color:#596579}
-.wk-empty{margin:16px 4px;color:#718096;font-size:.875rem}
+.wk-empty{margin:16px 4px;color:#5F6B7A;font-size:.875rem}
 }
 
 /* Hộp thoại buổi học: nút dạng pill đồng bộ, chế độ đổi giờ */
@@ -998,14 +998,14 @@ body.wk-open .wk-tab svg{transform:rotate(180deg)}
 body.wk-open .wk-drawer{transform:none;visibility:visible;transition:transform .22s ease}
 .wk-head{font-weight:800;font-size:.9375rem;color:#1B1D22;padding:0 4px 10px}
 .wk-day h3{margin:12px 4px 4px;font-size:.8125rem;font-weight:800;color:#1B1D22}
-.wk-day h3 span{font-weight:500;color:#718096;margin-left:4px}
+.wk-day h3 span{font-weight:500;color:#5F6B7A;margin-left:4px}
 .wk-day.today h3{color:#8a6a12}
 .wk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:52px;padding:9px 12px;margin-bottom:6px;border-radius:6px;border:1px solid #bae6fd;background:#e0f2fe;color:#1B1D22;text-align:left;font:inherit;cursor:pointer}
 .wk-row.online{background:#ffedd5;border-color:#fed7aa}
-.wk-row.cancel,.wk-row.holiday{background:#fff;border-color:#E6E4DF;color:#718096}
+.wk-row.cancel,.wk-row.holiday{background:#fff;border-color:#E6E4DF;color:#5F6B7A}
 .wk-row b{font-size:.9375rem}.wk-row span{font-size:.8125rem;font-weight:600;text-align:right}
 .wk-row em{grid-column:1/-1;font-style:normal;font-size:.75rem;color:#596579}
-.wk-empty{margin:16px 4px;color:#718096;font-size:.875rem}
+.wk-empty{margin:16px 4px;color:#5F6B7A;font-size:.875rem}
 }
 .stu-btn{display:block!important;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset!important}
 
@@ -1632,3 +1632,8 @@ html body:has(.sw-fold)>main{padding-bottom:72px!important}
 @media(max-width:640px){html:root:root:root body:has(.sw-fold)>main::after{content:''!important;display:block!important;height:64px!important;flex:none!important}
 html body:has(.sw-fold) #grid{margin-bottom:64px!important}}
 html[data-lms-view="schedule"] body:has(.sw-fold) .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}
+
+/* Chữ phụ: xám đủ đậm để đọc được trên nền trắng lẫn nền #F3F2EF (tỉ lệ từ 4,5 trở lên) */
+html .text-slate-400,html .text-slate-500{color:#5F6B7A}
+/* Lịch tuần, máy tính: bảng bo góc gọn, không lòi nền trắng, trang không cuộn thừa */
+@media(min-width:1024px){.sched-main,.sched-main>div{padding-bottom:0!important;border-radius:10px}.sched-main>div{padding-bottom:1px!important}html[data-lms-view="schedule"] body main{padding-bottom:20px!important}}

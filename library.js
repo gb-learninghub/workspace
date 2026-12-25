@@ -489,7 +489,7 @@
   function fitList() {
     const l = $('kho-list'), sec = l.closest('section'); if (!sec) return;
     /* khoảng dưới khung lấy theo padding của section, không đo theo đáy danh sách (danh sách ngắn làm cột lớp bị cắt ngắn) */
-    const cs = getComputedStyle(sec), below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 24;
+    const cs = getComputedStyle(sec), below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 32;
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */

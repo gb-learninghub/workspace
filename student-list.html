@@ -30,6 +30,7 @@
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
     /* Nút tạo trang phụ huynh: máy tính ở cột Thao tác, điện thoại là nút nhỏ dưới tên (cột Thao tác điện thoại hẹp) */
     td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
+    #btn-del{display:none!important}@media(max-width:640px){#editor.is-edit #btn-del{display:inline-flex!important}html body #rows td.cell-actions .icon-btn.danger{display:none!important}}
     @media(max-width:640px){td.cell-main .nm-row>button.pp-add{display:inline-block}td.cell-actions .mk-desk{display:none!important}}
     /* Điện thoại: thẻ 2 hàng, vị trí cố định. Hàng 1: tên, tag phụ huynh, lớp, học phí (cuối hàng).
        Hàng 2: mã, lần vào, trạng thái, nút (cột nút rộng cố định 4 nút, canh phải, có hay không có nút Mục tiêu đều không xê dịch) */
@@ -45,7 +46,7 @@
       html body.student-list-page table.stack tbody tr>td:nth-child(4){grid-column:2;grid-row:2}
       html body.student-list-page table.stack tbody tr>td.cell-actions{grid-column:3;grid-row:2;justify-self:stretch}
       html body.student-list-page table.stack td.cell-actions>div{justify-content:flex-end}
-      html body.student-list-page table.stack td.cell-actions .icon-btn{width:28px!important}
+      html body.student-list-page table.stack td.cell-actions .icon-btn{width:40px!important}
       html body.student-list-page table.stack td.cell-actions .icon-btn.danger{margin-left:0!important}
       td.cell-main .nm-row>a.nm{flex:none;width:var(--nmc)}
       td.cell-main .nm-row>a.pp-tag,td.cell-main .nm-row>button.pp-add{width:80px;padding-left:4px!important;padding-right:4px!important;text-align:center;box-sizing:border-box}
@@ -63,7 +64,7 @@
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"],.tuition-mode-btn[aria-pressed="true"]:hover{background:#23262D!important;border-color:#23262D!important;color:#fff!important}
     </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=63">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=64">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -159,6 +160,7 @@
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button type="submit" id="btn-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
           <button type="button" id="btn-cancel" class="btn-soft">Hủy</button>
+          <button type="button" id="btn-del" class="btn-soft">Xóa</button>
           <span id="form-msg" role="alert" class="text-sm text-rose-700"></span>
         </div>
       </form>
@@ -521,7 +523,7 @@
           await reload('Đã tạo trang phụ huynh cho ' + s.student_name + '.');
         } catch (e) { LMS.toast(LMS.friendlyError(e)); if (btn) btn.disabled = false; }
       }
-      function openEditor() { $('editor').hidden = false; LMS.modal($('editor'), { onClose: () => { resetForm(); $('editor').hidden = true; } }); setTimeout(() => $('student-name').focus(), 30); }
+      function openEditor() { $('editor').hidden = false; LMS.modal($('editor'), { onClose: () => { resetForm(); $('editor').classList.remove('is-edit'); $('editor').hidden = true; } }); setTimeout(() => $('student-name').focus(), 30); }
       function closeEditor() { const m = $('editor')._lmsModal; if (m) m.close(); else { resetForm(); $('editor').hidden = true; } }
 
       function edit(id) {
@@ -535,7 +537,7 @@
         const rule = tuitionRuleFor(s, monthKeyNow()); $('student-tuition-mode').value = rule.mode || 'monthly'; $('student-tuition').value = Number(rule.amount ?? s.monthly_tuition ?? 0).toLocaleString('en-US'); $('student-session-rate').value = rule.rate ? Number(rule.rate).toLocaleString('en-US') : ''; updateTuitionFields();
         $('editor-title').textContent = 'Sửa học viên';
         $('code-view').textContent = s.student_code; $('code-row').classList.remove('hidden'); renderPhBox(s); setMsg('');
-        openEditor();
+        $('editor').classList.add('is-edit'); openEditor();
       }
 
       async function reload(msg) {
@@ -601,6 +603,8 @@
         await reload(s.is_active ? 'Đã chuyển sang Tạm ngưng.' : 'Đã chuyển sang Đang học.');
       }
 
+      /* Điện thoại: nút Xóa nằm trong cửa sổ Sửa (ở hàng dễ bấm nhầm) */
+      async function removeFromEditor() { const id = $('student-id').value, s = find(id); if (!s) return; await remove(id); if (find(id) !== s) closeEditor(); }
       async function remove(id) {
         const s = find(id); if (!s) return;
         if (!(await LMS.confirm(`Xóa "${s.student_name}" khỏi danh sách?`, { ok: 'Xóa', danger: true }))) return;
@@ -729,6 +733,7 @@
         $('filter-class').addEventListener('change', render);
         $('btn-add').addEventListener('click', () => { resetForm(); openEditor(); });
         $('btn-cancel').addEventListener('click', closeEditor);
+        $('btn-del').addEventListener('click', removeFromEditor);
         $('ph-box').addEventListener('click', e => { const b = e.target.closest('button[data-ph]'); if (b) phAction(b); });
         $('editor').addEventListener('mousedown', e => { if (e.target === $('editor')) closeEditor(); });
         $('student-form').addEventListener('submit', onSubmit);

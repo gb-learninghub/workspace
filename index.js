@@ -243,7 +243,7 @@
         let now = ''; if (k === todayKey) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= a && m <= b) now = `<div class="dv-now" style="top:${y(m)}px"><span>Bây giờ ${pad(n.getHours())}:${pad(n.getMinutes())}</span></div>`; }
         $('sv-day').innerHTML = `<div class="dv-tabs">${tabs}</div><div class="dv-wrap"><div class="dv-head"><span></span><span class="dv-ttl">${DAY[i]}, ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span><span class="dv-leg"><button type="button" class="fb free" data-dvt="free" aria-pressed="${sh.free}">Rảnh</button><button type="button" class="fb busy" data-dvt="busy" aria-pressed="${sh.busy}">Bận</button></span></div><div class="dv-scroll"><div class="dv"><div class="dv-hours" style="height:${y(b)}px">${hours}</div><div class="dv-body" style="height:${y(b)}px" data-day-date="${k}" data-a="${a}" data-h="${H}">${lines}${bands}${blocks}${now}</div></div></div>${items.length ? '' : '<p class="dv-empty">Ngày này chưa có buổi học.</p>'}</div>`;
       }
-      const CLS_CLR = ['#1d4ed8', '#7e22ce', '#9f1239', '#92400e', '#15803d', '#0f766e', '#c2410c', '#be185d', '#0369a1', '#334155'];
+      const CLS_CLR = ['#1d4ed8', '#4d7c0f', '#9f1239', '#92400e', '#15803d', '#0f766e', '#c2410c', '#be185d', '#0369a1', '#334155'];
       function classClr(id) { const t = String(classLabel(id)); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return CLS_CLR[h % CLS_CLR.length]; }
       function svClick(e) {
         const sg = e.target.closest('[data-sv]'); if (sg && sg.closest('#sv-seg')) { st.sv = sg.dataset.sv; try { localStorage.setItem('gb.sv', st.sv); } catch (x) {} return render(); }
