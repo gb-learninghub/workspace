@@ -45,12 +45,27 @@
   function rows(L) { return [].filter.call(L.children, function (e) { var k = keyOf(e); return k && DEF.some(function (x) { return x[0] === k; }); }); }
   /* đặt lại các mục trên menu theo ITEMS, không vẽ lại nên giữ mục đang mở và các nút đã gắn */
   function place(L) { var els = rows(L); order().forEach(function (k) { els.forEach(function (e) { if (keyOf(e) === k) L.appendChild(e); }); }); }
-  function save(L, old) {
-    touched++; arrange(rows(L).map(keyOf)); remember();
-    var bad = function () { arrange(old); remember(); if (box) place(box); if (window.LMS && LMS.toast) LMS.toast('Không lưu được thứ tự menu.'); };
-    var c = window.LMS && LMS.client && LMS.client(); if (!c) return bad();
-    c.from('app_settings').upsert({ key: 'nav_order', value: order() }).then(function (r) { if (r.error) bad(); }, bad);
+  /* đang lưu dở thì có gb_nav_p: kéo xong bấm sang trang khác ngay thì trang đó lưu tiếp, không lấy lại thứ tự cũ trên mạng */
+  var leaving = false; addEventListener('pagehide', function () { leaving = true; });
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function pend(on) { try { if (on) localStorage.setItem(KEY + '_p', '1'); else localStorage.removeItem(KEY + '_p'); } catch (e) {} }
+  function push(c, bad) {
+    var t = touched, no = function () { if (!leaving && t === touched) { pend(false); bad(); } };
+    c.from('app_settings').upsert({ key: 'nav_order', value: order() }).then(function (r) { if (r.error) no(); else if (t === touched) pend(false); }, no);
   }
+  function save(L, old) {
+    touched++; arrange(rows(L).map(keyOf)); remember(); pend(true);
+    var bad = function () { arrange(old); remember(); if (box) place(box); if (window.LMS && LMS.toast) LMS.toast('Không lưu được thứ tự menu.'); };
+    var c = window.LMS && LMS.client && LMS.client(); if (!c) { pend(false); return bad(); }
+    push(c, bad);
+  }
+  /* trang mở lại bằng nút Back, hoặc tab khác vừa đổi thứ tự: xếp theo bản đang nhớ trên máy */
+  function local() {
+    var v = null; try { v = JSON.parse(read(KEY)); } catch (e) {} if (!v || document.querySelector('.nd-on')) return;
+    var was = order().join(); arrange(v); if (order().join() !== was && box && box.isConnected) place(box);
+  }
+  addEventListener('pageshow', function () { leaving = false; local(); });
+  addEventListener('storage', function (e) { if (e.key === KEY) local(); });
   function bind(L) {
     if (!L || L._nd) return; L._nd = true; box = L;
     var d = null, skip = false;
@@ -84,10 +99,11 @@
     }
     function end(keep) {
       if (!d) return; var x = d; clearTimeout(x.timer); d = live = null; if (!x.on) return;
+      var slip = keep && !x.touch && Date.now() - x.t0 < 220; /* bấm nhanh mà tay trượt: vẫn là bấm, không đổi chỗ */
       x.el.classList.remove('nd-on'); x.el.style.removeProperty('transform'); document.documentElement.classList.remove('nd-ing');
-      skip = true; setTimeout(function () { skip = false; }, 60);
+      if (!slip) { skip = true; setTimeout(function () { skip = false; }, 60); }
       if (!L.isConnected) return;
-      if (!keep) return place(L);
+      if (!keep || slip) return place(L);
       if (rows(L).map(keyOf).join() !== x.old.join()) save(L, x.old);
     }
     function track(e) {
@@ -98,7 +114,7 @@
     }
     L.addEventListener('pointerdown', function (e) {
       var el = e.target.closest('a,button'); if (!el || d || e.button || e.ctrlKey || e.metaKey || rows(L).indexOf(el) < 0) return;
-      d = { el: el, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, shift: 0, touch: e.pointerType === 'touch' };
+      d = { el: el, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, shift: 0, t0: Date.now(), touch: e.pointerType === 'touch' };
       live = { move: track, end: function (keep, ev) { if (d && (!ev || ev.pointerId === d.id)) end(keep); } };
       if (d.touch) d.timer = setTimeout(start, 350);
     });
@@ -119,10 +135,11 @@
   document.head.appendChild(css);
   /* thứ tự đổi ở máy khác: mở trang xong mới hỏi, khác thì xếp lại */
   addEventListener('load', function () { setTimeout(function () {
-    var c = window.LMS && LMS.client && LMS.client(), t = touched, ok = null; try { ok = sessionStorage.getItem('lms_teacher_ok'); } catch (e) {}
+    var c = window.LMS && LMS.client && LMS.client(), t = touched, had = read(KEY), ok = null; try { ok = sessionStorage.getItem('lms_teacher_ok'); } catch (e) {}
     if (!c || !ok) return;
+    if (read(KEY + '_p')) return push(c, function () {});
     c.from('app_settings').select('value').eq('key', 'nav_order').maybeSingle().then(function (r) {
-      if (r.error || !r.data || !Array.isArray(r.data.value) || t !== touched || document.querySelector('.nd-on')) return;
+      if (r.error || !r.data || !Array.isArray(r.data.value) || t !== touched || read(KEY) !== had || document.querySelector('.nd-on')) return;
       var was = order().join(); arrange(r.data.value); remember();
       if (order().join() !== was && box && box.isConnected) place(box);
     }, function () {});
