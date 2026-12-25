@@ -27,7 +27,7 @@
     html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
-    #ph-del{display:none!important}
+    #ph-del,#editor:not(.is-edit) #ph-regen{display:none!important}
     .edlg-card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto}
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"]{background:var(--t-primary);border-color:var(--t-primary);color:#fff}
@@ -54,10 +54,10 @@ table.stack thead th:first-child{position:relative}.hd-ma{display:block;position
 /* chia nhóm thì không có cột Lớp, dồn chỗ cho Mã, Học sinh */
 @media(min-width:1024px){html:root:root:root:root body table.by-cls thead th:first-child{width:calc(var(--nmw,160px) + 390px)}html:root:root:root:root body table.by-cls #rows .cell-in{gap:110px}table.by-cls .hd-ma{left:calc(var(--nmw) + 156px)}}
 html:root:root:root:root body table.stack thead th:last-child{width:120px;padding-right:8px!important}html:root:root:root:root body #rows td.cell-actions{padding-right:2px!important}html:root:root:root:root body #rows td.cell-actions>div{gap:0}table.un .hd-ma{display:none}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}
-html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions [data-act=regen]{color:#C2410C}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}
+html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}
 }
 /* Điện thoại: mỗi phụ huynh 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
-   Hàng 1: tên, mở trang, link, đổi mã. Hàng 2: học sinh, lớp, mã */
+   Hàng 1: tên, mở trang, link. Hàng 2: học sinh, lớp, mã */
 @media(max-width:640px){
 html:root:root:root:root body table.stack thead th:nth-child(3){display:none!important}
 html:root:root:root:root body #rows tr:not(:has(>td[colspan])){display:grid!important;grid-template-columns:minmax(0,1fr) 74px 88px;grid-template-rows:36px 28px;gap:0 8px;align-items:center!important;padding:8px 2px!important}
@@ -65,7 +65,7 @@ html:root:root:root:root body #rows td.cell-main:not([colspan]),html:root:root:r
 html:root:root:root:root body #rows tr>td:not([colspan]){align-self:center!important;margin:0!important;padding:0!important;min-width:0}
 html:root:root:root:root body #rows td.cell-main>span{grid-area:1/1/2/3;min-height:0!important}
 html:root:root:root:root body #rows .pn-row{grid-area:1/1/2/3;gap:0}html:root:root:root:root body #rows .pn-row>a.nm{display:block;min-width:0;min-height:0;line-height:20px!important}
-html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/3;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:36px!important;height:36px!important}
+html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/3;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:36px!important;height:36px!important;position:relative;left:17px}
 html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:2/1;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/2;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:root:root:root:root body #rows tr:not(:has(.code-chip))>td:nth-child(3){grid-column:2/4}
@@ -128,6 +128,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
         <button type="button" id="ph-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
         <button type="button" id="ph-cancel" class="btn-soft">Hủy</button>
         <button type="button" id="ph-del" class="btn-soft">Xóa</button>
+        <button type="button" id="ph-regen" class="btn-soft">Đổi mã</button>
         <span id="ph-msg" role="alert" class="text-sm text-rose-700"></span>
       </div>
     </section>
@@ -241,7 +242,6 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               <button type="button" class="icon-btn" data-act="copylink" data-id="${p.id}" aria-label="Sao chép link ${esc(p.label)}" title="Sao chép link trang phụ huynh"><i data-lucide="link" class="w-4 h-4"></i></button>
-              <button type="button" class="icon-btn" data-act="regen" data-id="${p.id}" aria-label="Đổi mã ${esc(p.label)}" title="Đổi mã"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${p.id}" aria-label="Xóa ${esc(p.label)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
           </tr>`];
@@ -312,6 +312,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
         $('btn-add').addEventListener('click', () => openEditor(null));
         $('ph-cancel').addEventListener('click', closeEditor);
         $('ph-save').addEventListener('click', save);
+        $('ph-regen').addEventListener('click', () => { if (ph.editId) act('regen', ph.editId); }); /* đổi xong vẫn mở cửa sổ, phần đang sửa dở còn nguyên */
         $('ph-del').addEventListener('click', async () => { const id = ph.editId, p = state.parents.find(x => x.id === id); if (!p) return; await act('delete', id); if (state.parents.find(x => x.id === id) !== p) closeEditor(); });
         $('editor').addEventListener('mousedown', e => { if (e.target === $('editor')) closeEditor(); });
         $('ph-search').addEventListener('input', renderPick);
