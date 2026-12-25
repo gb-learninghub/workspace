@@ -361,3 +361,14 @@ html body.student-dashboard-view .student-shell .student-main.student-main,html 
 .hd-strip button.stat-tile{min-width:0;padding:0;border:0;border-radius:10px;background:transparent;font:inherit;cursor:pointer}
 .hd-strip button.stat-tile:hover{background:#F7F6F3}
 @media(max-width:640px){.hd-strip.hd-4>div.grid{gap:0;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr)}.hd-strip .stat-l{font-size:12px;white-space:nowrap}}
+/* Khớp từng điểm ảnh với các trang quản lý, để chuyển trang menu và khung không xê dịch */
+.student-sidebar{view-transition-name:lms-nav}
+@media(min-width:1024px){
+html body.student-dashboard-view .student-sidebar>.student-nav{margin-top:4px}
+html body.student-dashboard-view .student-shell>.student-welcome{padding-left:clamp(18px,3vw,44px)}
+.hd-strip.hd-4>div.grid{gap:0}
+}
+@media(max-width:640px){
+html body.student-dashboard-view .student-shell .student-workspace{padding-left:14px!important;padding-right:14px!important}
+.hd-strip{padding-top:30px}
+}

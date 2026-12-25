@@ -66,7 +66,7 @@
         const n = (r.data || []).find(s => s.session_date > k || hhmm(s.end_time) > h);
         if (!n) { T.next = null; T.nextAt = Date.now(); return; }
         T.next = { s: n }; T.nextAt = Date.now();
-      } catch (e) { T.next = null; }
+      } catch (e) { T.next = null; T.nextAt = T.nextAt || 1; }
     }
 
     /* Bài Writing chưa chấm của mọi tuần: chấm hoặc đánh dấu Đã sửa trên lớp xong thì có reviewed_at nên tự ra khỏi danh sách */
@@ -551,7 +551,7 @@
       const railBase = `<section class="card t-sum"><h2><i data-lucide="bar-chart-3"></i>Tổng kết tuần</h2><div class="t-stats"><div class="t-stat c-all"><b>${T.loading ? '–' : total}</b><span>Buổi</span></div><div class="t-stat c-done"><b>${T.loading ? '–' : done}</b><span>Đã dạy</span></div><div class="t-stat c-left"><b>${T.loading ? '–' : left}</b><span>Còn lại</span></div></div></section>
         <section class="card"><div class="week-calendar-head"><span class="week-calendar-title"><i data-lucide="calendar-days"></i>Thời khóa biểu tuần ${wk}</span><span class="week-calendar-range">${range}</span></div><div class="week-calendar" role="grid" aria-label="Chọn ngày">${cal}</div><div class="t-tt">${tt}</div></section>
         `;
-      const rail = railBase + (T.loading ? `<section class="card"><h2><i data-lucide="bell"></i>Lớp sắp tới</h2>${LD}</section>` : T.pick &&slots.find(g => g.key === T.pick) ? tPickCard(slots.find(g => g.key === T.pick).all) : tNextCard());
+      const rail = railBase + (T.loading || !T.nextAt && !T.pick ? `<section class="card"><h2><i data-lucide="bell"></i>Lớp sắp tới</h2>${LD}</section>` : T.pick &&slots.find(g => g.key === T.pick) ? tPickCard(slots.find(g => g.key === T.pick).all) : tNextCard());
       const keepDict = T.view === 'dict' ? $('t-dict') : null; /* giữ nguyên khung Từ điển khi vẽ lại, không mất chữ đang gõ */
       $('app').innerHTML = `<div class="student-shell student-shell-inner-tabs"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="index.html#overview"  aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${titles[T.view]}</h1><p>Khu vực giảng dạy</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${wkCtl}</div><div class="student-welcome-tools"></div></div></div>
         <aside class="student-sidebar" aria-label="Điều hướng giáo viên"><div class="student-brand"><a class="logo-home" href="index.html#overview"  aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav t-gnav">${gnav}</nav></aside>
