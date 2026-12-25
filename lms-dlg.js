@@ -11,7 +11,7 @@
     ['.rp-box', '.rp-top', 'S', 1], ['.mp-box', '.mp-h', 'S', 0], ['#modal .sheet', '.mhd', 'M', 1]];
   var SMALL = '#dlg-att,#dlg-atts,#dlg-state,#dlg-arrange,#dlg-meet,#dlg-roster', LARGE = '#dlg-mat:has(.dm-grid)', FLAT = '#dlg-asg';
   var FOOT = '.acts,.cf-acts,.sw-foot,.lmt-foot,.att-foot,.gr-act,.cf-foot';
-  var CLOSE = '[data-close],[data-close-card],[data-close-loan],[data-gm-close],[data-res-close],#tg-cancel,#class-cancel,#btn-cancel,#tg-close,#ph-cancel,#cf-cancel,#sw-later,.lmt-close,.att-close,.mp-x,.m-pop-ok,.cf-no,.cf-ok';
+  var CLOSE = '[data-close],[data-close-card],[data-close-loan],[data-gm-close],[data-res-close],#tg-cancel,#class-cancel,#pl-cancel,#btn-cancel,#tg-close,#ph-cancel,#cf-cancel,#sw-later,.lmt-close,.att-close,.mp-x,.m-pop-ok,.cf-no,.cf-ok';
   var XI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   var ALL = BOX.map(function (b) { return b[0]; }).join(',');
   var N = ':not(#_):not(#_)', D = '.dw' + N;

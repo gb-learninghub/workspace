@@ -27,6 +27,7 @@
     '.vhn-st{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid #ECEBE7;font-size:15px;font-weight:500}.vhn-sg+.vhn-st{border-top:0;margin-top:6px}.vhn-st>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.vhn-c{flex:none;display:flex;gap:8px}' +
     '.vhn-c button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#F3F2EF;color:#5F6B7A;font-family:inherit;font-size:15px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}@media(hover:hover){.vhn-c button:hover{background:#E9E7E1;color:#1B1D22}}.vhn-c button[aria-pressed=true]{color:#fff}.vhn-c [data-v=present][aria-pressed=true]{background:#067647}.vhn-c [data-v=late][aria-pressed=true]{background:#B45309}.vhn-c [data-v=excused][aria-pressed=true]{background:#1E4FA3}.vhn-c [data-v=absent][aria-pressed=true]{background:#BE123C}' +
     '.vhn-n{margin:10px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:10px 0;background:#fff}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-f .ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-f :disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
+    '.vhn-pl{display:flex;align-items:center;gap:8px;margin-top:8px;padding:0 14px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#5F6B7A}.vhn-pl:focus-within{box-shadow:inset 0 0 0 1.5px #16181D}.vhn-pl :is(select,input){flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-pl select{-webkit-appearance:none;appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B626E%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right center/16px no-repeat}.vhn-pl input::placeholder{color:#5F6B7A;font-weight:400;opacity:1}' +
     '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:10px 20px 18px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
     '.vhn-a button{flex:none;height:44px;padding:0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}' +
     '.vhn-p{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
@@ -50,7 +51,8 @@
     root = document.createElement('div'); root.id = 'gb-todo';
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
-    root.addEventListener('click', click); drags(root.querySelector('.vhn-p')); spot();
+    root.addEventListener('click', click);
+    ['input', 'change'].forEach(function (k) { root.addEventListener(k, function (e) { if (ed && e.target.matches('[data-pl]')) ed.p = e.target.value; }); }); drags(root.querySelector('.vhn-p')); spot();
     /* bấm ra ngoài thì tự thu; bắt ở pha capture vì vẽ lại danh sách sẽ gỡ nút vừa bấm khỏi trang. Phần đang điểm danh dở, chữ đang gõ vẫn giữ */
     document.addEventListener('click', function (e) { if (open && e.isTrusted && !root.contains(e.target)) { show(false); remember(); } }, true);
     root.querySelector('form').addEventListener('submit', add);
@@ -93,7 +95,8 @@
       var old = Math.round((new Date(t + 'T00:00:00') - new Date(x.d + 'T00:00:00')) / 864e5);
       return '<button type="button" class="vhn-r" role="checkbox" aria-checked="' + !!x.x + '" data-td="tick" data-id="' + esc(x.id) + '"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg></i><span><span class="t">' + esc(x.t) + '</span>' + (old > 0 && !x.x ? '<small>' + (old === 1 ? 'Từ hôm qua' : 'Từ ' + dm(x.d)) + '</small>' : '') + '</span></button>';
     }).join('');
-    var f = document.activeElement, key = f && b.contains(f) ? keyOf(f) : '', y = b.scrollTop; b.innerHTML = h; b.scrollTop = y;
+    var f = document.activeElement, key = f && b.contains(f) ? keyOf(f) : '', y = b.scrollTop, inPl = f && b.contains(f) && f.matches('[data-pl]'), ca = inPl && f.tagName === 'INPUT' ? f.selectionStart : null; b.innerHTML = h; b.scrollTop = y;
+    if (inPl) { var pl = b.querySelector('[data-pl]'); if (pl) { pl.focus({ preventScroll: true }); if (ca !== null) pl.setSelectionRange(ca, ca); } return; }
     if (key) { var again = [].filter.call(b.querySelectorAll('button'), function (x) { return keyOf(x) === key; })[0]; if (again) again.focus({ preventScroll: true }); }
   }
 
@@ -108,10 +111,13 @@
     if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
     else if (!x.stu.length) h += '<p class="vhn-n">Lớp chưa có học viên.</p>';
     else h += x.stu.map(function (u) { return '<div class="vhn-st"><span>' + esc(u.student_name) + '</span><div class="vhn-c">' + AT.map(function (a) { return '<button type="button" data-td="at" data-u="' + u.id + '" data-v="' + a[0] + '" aria-pressed="' + (ed.v[u.id] === a[0]) + '" title="' + a[1] + '" aria-label="' + a[1] + ': ' + esc(u.student_name) + '">' + (a[2] ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[2] + '</svg>' : 'P') + '</button>'; }).join('') + '</div></div>'; }).join('');
+    /* lớp đang học tới đâu, lưu cùng lúc với điểm danh (lms-plan.js) */
+    if (!off) h += '<label class="vhn-pl"><span>Đang học:</span>' + (x.kd.k === 'topic' ? '<input type="text" data-pl maxlength="60" autocomplete="off" placeholder="Chủ đề" value="' + esc(ed.p) + '">' : '<select data-pl>' + GBPlan.opts(x.kd, ed.p, 'Chưa chọn') + '</select>') + '</label>';
     if (ed.err) h += '<p class="vhn-n r" role="alert">' + esc(ed.err) + '</p>';
     return h + '<div class="vhn-f">' + (!off && x.stu.length && !all ? '<button type="button" class="vhn-go" data-td="all">Có mặt hết</button>' : '') + '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy ? ' disabled' : '') + '>Lưu</button></div></div>';
   }
-  function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att) }; paint(); }
+  function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att), p: atOf(x) }; paint(); }
+  function atOf(x) { return String((x.kd.k === 'topic' ? x.pl.t : x.pl.at) || ''); }
   /* chỉ ghi chỗ có đổi, để không đè phần máy khác vừa điểm danh */
   async function saveAtt(x) {
     var e = ed, ts = new Date().toISOString(), off = e.st === 'cancel', none = x.stu.filter(function (u) { return !e.v[u.id]; });
@@ -126,6 +132,8 @@
         if (put.length) { r = await c.from('attendance').upsert(put); if (r.error) throw r.error; }
       }
       if (e.st !== x.ses.status) { r = await c.from('sessions').update({ status: e.st, updated_at: ts }).eq('id', e.id); if (r.error) throw r.error; }
+      var p = String(e.p || '').trim();
+      if (!off && p && p !== atOf(x)) await GBPlan.save(c, x.ses.class_id, function (o) { return x.kd.k === 'topic' ? Object.assign({}, o, { t: p }) : GBPlan.move(o, Number(p), today()); });
       if (ed === e) ed = null;
       LMS.toast(off ? 'Đã hủy buổi học.' : 'Đã lưu điểm danh.');
       await refresh(true);
@@ -189,8 +197,9 @@
       c.from('class_settings').select('class_id,is_archived').then(ok),
       c.from('students').select('id,class_id,student_name').eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('student_name').then(ok),
       c.from('writing_submissions').select('assignment_id,student_id').is('reviewed_at', null).then(ok),
-      c.from('app_settings').select('key,value').in('key', [KEY, 'tuition_ledger']).then(ok),
-      window.GBDue && GBDue.list ? null : script('money-due.js?v=4')
+      c.from('app_settings').select('key,value').in('key', [KEY, 'tuition_ledger', 'class_programs', 'class_plans']).then(ok),
+      window.GBDue && GBDue.list ? null : script('money-due.js?v=4'),
+      window.GBPlan ? null : script('lms-plan.js?v=1')
     ]);
     var arch = {}, cls = {}, has = {}, where = {}, set = {};
     R[2].forEach(function (x) { if (x.is_archived) arch[x.class_id] = 1; });
@@ -205,7 +214,7 @@
     past.forEach(function (s) {
       var stu = has[s.class_id] || [], a = att[s.id] || {}, name = cls[s.class_id].class_code, on = s.session_date === t && String(s.end_time || s.start_time).slice(0, 5) > now, full = stu.every(function (u) { return a[u.id]; });
       if (on ? full : !(s.status === 'planned' || (stu.length && !att[s.id] && s.session_date >= week))) return;
-      out.push({ ses: s, stu: stu, att: a, live: on, t: (full ? 'Cập nhật ' : 'Điểm danh ') + name,
+      out.push({ ses: s, stu: stu, att: a, live: on, kd: GBPlan.kind((set.class_programs || {})[s.class_id], name), pl: (set.class_plans || {})[s.class_id] || {}, t: (full ? 'Cập nhật ' : 'Điểm danh ') + name,
         s: on ? 'Đang học, từ ' + s.start_time.slice(0, 5) : (s.session_date === t ? 'Hôm nay' : dayName(s.session_date) + ', ' + dm(s.session_date)) + ', ' + s.start_time.slice(0, 5) });
     });
     out.sort(function (a, b) { return b.live - a.live; });
