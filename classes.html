@@ -56,6 +56,7 @@
   @media(max-width:640px){
   /* mỗi lớp 2 hàng: tên, mở trang, lịch học; học viên, tiến độ (Bảo chốt 25/12/2026) */
   .cls-r{grid-template-columns:80px minmax(0,1fr) 172px;grid-template-rows:36px 28px;gap:0 8px;min-height:0;padding:8px 0}
+  .cls-n,.cls-s,.cls-p{min-height:0;min-width:0} /* bỏ mức 44px của lms.css trên máy cảm ứng, không thì hai ô cùng hàng lệch nhau */
   .cls-n{grid-area:1/1;padding:0;line-height:20px}.cls-e{grid-area:1/2}.cls-f{display:none}
   .cls-t{grid-area:1/3;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t:has(.sl){display:grid;grid-template-columns:68px 80px auto;align-items:center}.cls-t .sl{grid-template-columns:20px auto;justify-content:start}
   .cls-s{grid-area:2/1/3/3;font-size:13px;line-height:20px;padding:4px 0}
@@ -124,7 +125,8 @@
     const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà tuần này không có buổi nào (Bảo chốt 25/12/2026) */
     const isDemoCls=x=>/^00\./.test((x&&x.class_code)||'');
     const isSes=x=>(feeRules[x.id]||{}).mode==='session';
-    const stuNames=id=>{const n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean);return n.length?n.slice(0,6).join(', ')+(n.length>6?' +'+(n.length-6):''):'Chưa có học viên'};
+    const PHONE=matchMedia('(max-width:640px)');PHONE.addEventListener('change',()=>{if(classes.length)render()}); /* điện thoại 3 tên, máy tính 6 tên */
+    const stuNames=id=>{const m=PHONE.matches?3:6,n=students.filter(x=>x.is_active&&x.class_id===id).map(x=>String(x.student_name||'').trim().split(/\s+/).pop()).filter(Boolean);return n.length?n.slice(0,m).join(', ')+(n.length>m?' +'+(n.length-m):''):'Chưa có học viên'};
     /* buổi/tháng và buổi/tuần chỉ dùng một; thu theo buổi thì không dùng cả hai */
     function syncCount(){const s=$('new-fee').value==='session',m=$('new-month'),w=$('new-week');m.disabled=s||(!!w.value&&!m.value);w.disabled=s||!!m.value}
     function openEditClass(id){const x=id?classes.find(y=>y.id===Number(id)):null;if(id&&!x)return;$('class-form').reset();$('class-err').textContent='';$('class-eid').value=x?x.id:'';$('class-dlg-title').textContent=x?'Sửa lớp':'Thêm lớp';
