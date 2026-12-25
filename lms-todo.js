@@ -54,21 +54,43 @@
   }
   /* Máy tính: kéo thẻ lên xuống dọc mép phải (bàn phím: Alt + mũi tên), nhớ chỗ trên từng máy theo tỉ lệ chiều cao */
   var LY = 'gb_todo_y', WIDE = matchMedia('(min-width:1024px)'), dragged = false;
-  function moveTo(y, keep) {
-    var p = root.querySelector('.vhn-p'), half = p.getBoundingClientRect().height / 2, H = window.innerHeight;
-    y = Math.max(76 + half, Math.min(H - 8 - half, y)); root.style.setProperty('--vy', (y / H * 100).toFixed(3) + '%'); /* theo % vì màn hình nhỏ trang tự thu nhỏ (zoom) */
-    if (keep) try { localStorage.setItem(LY, (y / H).toFixed(4)); } catch (e) { }
+  /* giới hạn kéo: cạnh trên khung đầu tiên, cạnh dưới khung cuối ở mép phải trang đang mở; khung ngắn chưa tới đáy thì dừng cách đáy 24px */
+  function limits() {
+    var W = document.documentElement.clientWidth, H = window.innerHeight, l = [], far = 0;
+    document.querySelectorAll('main *').forEach(function (e) {
+      var q = e.getBoundingClientRect(); if (q.width < 120 || q.height < 40 || W - q.right < 8 || W - q.right > 60 || q.right < far - 2) return;
+      var s = getComputedStyle(e); if (parseFloat(s.borderTopRightRadius) < 6 || s.backgroundColor === 'rgba(0, 0, 0, 0)' || (e.checkVisibility && !e.checkVisibility())) return;
+      far = Math.max(far, q.right); l.push(q);
+    });
+    l = l.filter(function (q) { return q.right >= far - 2; });
+    var a = l.length ? Math.min.apply(null, l.map(function (q) { return q.top; })) : 88, b = l.length ? Math.max.apply(null, l.map(function (q) { return q.bottom; })) : 0;
+    return [a >= 40 && a < H / 3 ? a : 88, b > H - 72 && b <= H - 8 ? b : H - 24];
+  }
+  function moveTo(y, keep, lim) {
+    var half = root.querySelector('.vhn-p').getBoundingClientRect().height / 2, H = window.innerHeight, l = lim || limits(), a = l[0] + half, b = l[1] - half;
+    y = y === 't' ? a : y === 'b' ? b : Math.max(a, Math.min(b, y));
+    root.style.setProperty('--vy', (y / H * 100).toFixed(3) + '%'); /* theo % vì màn hình nhỏ trang tự thu nhỏ (zoom) */
+    if (keep) try { localStorage.setItem(LY, y <= a + 1 ? 't' : y >= b - 1 ? 'b' : (y / H).toFixed(4)); } catch (e) { } /* t, b: sát cạnh thì trang nào cũng sát cạnh */
     return y;
   }
-  function spot() { var v = 0; try { v = Number(localStorage.getItem(LY)); } catch (e) { } if (v > 0 && v < 1 && WIDE.matches && !open) moveTo(v * window.innerHeight); }
+  function spot() {
+    var v = ''; try { v = localStorage.getItem(LY) || ''; } catch (e) { }
+    if (!v || !WIDE.matches || open || root.querySelector('.vhn-p.drag')) return;
+    if (v === 't' || v === 'b') moveTo(v); else if (v > 0 && v < 1) moveTo(v * window.innerHeight);
+  }
+  var later = 0;
+  function spotSoon() { clearTimeout(later); later = setTimeout(spot, 100); }
   function drags(p) {
-    var from = null, off = 0, y = 0;
-    p.addEventListener('pointerdown', function (e) { if (!WIDE.matches || e.button) return; var q = p.getBoundingClientRect(); from = e.clientY; y = q.top + q.height / 2; off = y - from; dragged = false; p.setPointerCapture(e.pointerId); });
-    p.addEventListener('pointermove', function (e) { if (from === null || (!dragged && Math.abs(e.clientY - from) < 5)) return; dragged = true; p.classList.add('drag'); y = moveTo(e.clientY + off); });
+    var from = null, off = 0, y = 0, lim = null;
+    p.addEventListener('pointerdown', function (e) { if (!WIDE.matches || e.button) return; var q = p.getBoundingClientRect(); from = e.clientY; y = q.top + q.height / 2; off = y - from; dragged = false; lim = limits(); p.setPointerCapture(e.pointerId); });
+    p.addEventListener('pointermove', function (e) { if (from === null || (!dragged && Math.abs(e.clientY - from) < 5)) return; dragged = true; p.classList.add('drag'); y = moveTo(e.clientY + off, false, lim); });
     function end() { if (from === null) return; from = null; p.classList.remove('drag'); if (dragged) { moveTo(y, true); setTimeout(function () { dragged = false; }, 0); } }
     p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
     p.addEventListener('keydown', function (e) { if (!e.altKey || !WIDE.matches || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); var q = p.getBoundingClientRect(); moveTo(q.top + q.height / 2 + (e.key === 'ArrowUp' ? -24 : 24), true); });
-    window.addEventListener('resize', spot);
+    /* trang tải xong, đổi mục, cuộn thì khung đổi cỡ: canh lại */
+    window.addEventListener('resize', spotSoon); document.addEventListener('scroll', function (e) { if (e.target === document) spotSoon(); }, { passive: true });
+    var m = document.querySelector('main'); if (m) { var ro = new ResizeObserver(spotSoon); ro.observe(m); new MutationObserver(spotSoon).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+    new MutationObserver(spotSoon).observe(document.body, { attributes: true, attributeFilter: ['data-tab', 'class'] });
   }
   function show(on, byUser) {
     open = on; if (byUser) remember();
