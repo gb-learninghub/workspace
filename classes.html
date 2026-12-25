@@ -27,7 +27,7 @@
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
   .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
-  .cls-r{display:grid;grid-template-columns:80px 92px minmax(0,1fr) 236px 128px 84px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r{display:grid;grid-template-columns:80px 92px minmax(0,1fr) 128px 236px 78px 74px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;padding:4px 0;border:0;background:none;color:#16181D;font-family:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.cls-n:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
   .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
@@ -40,12 +40,13 @@
   @media(max-width:640px){.cls-t .sl{margin:2px 6px 2px 0}}
   @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   .cls-off .cls-n{color:#5B626E}
+  @media(min-width:1280px){.cls-off .cls-t{visibility:hidden}} /* cột trạng thái đã ghi Lưu trữ */
   .cls-e{justify-self:start;padding:0 12px;white-space:nowrap;text-decoration:none}
   /* Tiến độ chương trình (Bảo chốt mẫu 25/12/2026) */
   .cls-p{min-width:0;padding:4px 0;border:0;background:none;font:inherit;line-height:1.35;text-align:left;cursor:pointer}.cls-p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:#16181D}.cls-p i{font-style:normal;font-weight:400;color:#5F6B7A}
   .cls-p small{display:block;font-size:12px;color:#5F6B7A}.cls-p small.late{color:#B45309;font-weight:600}.cls-p.no{font-size:13px;color:#5F6B7A}.cls-p:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}
   @media(hover:hover){button.cls-p:hover :is(b,small),button.cls-p.no:hover{text-decoration:underline;text-underline-offset:3px}}
-  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 92px minmax(0,1fr) 232px 116px}.cls-f{display:none}}
+  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 92px minmax(0,1fr) 116px 232px}.cls-f{display:none}}
   #pl-hint{min-height:20px;margin:10px 0 0;font-size:13px;color:#5F6B7A}
   .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
   @media(max-width:640px){
@@ -141,7 +142,7 @@
       const bs=[...$('plan-form').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
       try{plans=await GBPlan.save(c,plId,p=>del?null:kd.k==='topic'?{...p,t:tx}:GBPlan.plan(p,v.at,v.end,v.by,t));$('plan-dlg').hidden=true;render();document.querySelector('[data-plan="'+plId+'"]')?.focus();LMS.toast(del?'Đã xóa kế hoạch.':'Đã lưu.');if(window.GBTodo)GBTodo.refresh()}catch(er){err(LMS.friendlyError(er))}finally{bs.forEach(b=>b.disabled=false)}}
     function row(x){const n=counts[x.id]||0,off=state(x)==='archived';
-      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="pill pb cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}">Mở trang</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span>${planCell(x)}<select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select></div>`}
+      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="pill pb cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}">Mở trang</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button>${planCell(x)}<span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span><select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select><select class="cls-f" data-state="${x.id}" aria-label="Trạng thái lớp ${esc(x.class_code)}"><option value="active">Đang học</option><option value="archived"${off?' selected':''}>Lưu trữ</option></select></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
@@ -168,6 +169,10 @@
     /* đổi cách thu học phí ngay ở hàng (Bảo chốt 25/12/2026) */
     $('rows').addEventListener('change',async e=>{const s=e.target.closest('[data-fee]');if(!s)return;const id=Number(s.dataset.fee),x=classes.find(y=>y.id===id),mode=s.value;s.disabled=true;
       try{await saveFee(id,mode);LMS.toast(mode==='session'?x.class_code+' thu theo buổi, '+Number((feeRules[id]||{}).rate||0).toLocaleString('vi-VN')+' đ mỗi buổi.':x.class_code+' thu theo tháng.')}catch(er){s.value=isSes(x)?'session':'monthly';LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}finally{s.disabled=false;s.focus({preventScroll:true})}});
+    /* đổi trạng thái lớp ngay ở hàng (Bảo chốt 25/12/2026); lưu trữ thì hỏi trước vì lớp rời khỏi danh sách */
+    $('rows').addEventListener('change',async e=>{const s=e.target.closest('[data-state]');if(!s)return;const id=Number(s.dataset.state),x=classes.find(y=>y.id===id),v=s.value,back=()=>{s.value=state(x)};
+      if(v==='archived'&&!(await LMS.confirm('Lưu trữ lớp '+x.class_code+'? Lớp ẩn khỏi danh sách và Lịch tuần, dữ liệu giữ nguyên.',{ok:'Lưu trữ'})))return back();
+      s.disabled=true;try{await saveState(id,v,x.page_url);x.is_active=v==='active';x.is_archived=v==='archived';render();LMS.toast(x.class_code+(v==='archived'?' đã lưu trữ.':' đang học lại.'))}catch(er){back();s.disabled=false;LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}});
     $('cls-un').addEventListener('click',openUnassigned);
     ['new-fee','new-month','new-week'].forEach(i=>$(i).addEventListener('input',syncCount));
     /* ô đầu trang: Đang học, Chưa có lịch, Lưu trữ lọc danh sách; mặc định ẩn lớp lưu trữ (dùng chung ô lọc trạng thái) */
