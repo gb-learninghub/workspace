@@ -219,11 +219,14 @@
               h += bad.map(q => resItem(q, P, href)).join('');
               if (good.length) h += `<details class="rs-d"><summary>${good.length} câu đúng</summary>${good.map(q => resItem(q, P, href)).join('')}</details>`;
             });
-            (x.writing || []).forEach(w => {
-              h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">Writing · Task ${esc(w.part)} · ${esc(w.word_count || 0)} từ${w.late ? ' · nộp trễ' : ''}</div>`;
-              h += w.reviewed ? `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">${w.band != null ? `<div style="margin-bottom:6px"><b>Band ${esc(w.band)}</b></div>` : ''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(w.feedback || '')}</div></div>` : `<div style="font-size:14px;color:#5F6B7A">Giáo viên chưa chấm bài này.</div>`;
-              h += `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#5F6B7A">Bài viết của bạn</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:6px">${esc(w.body || '')}</div></details>`;
+            /* Hai Task chấm chung một nhận xét thì chỉ hiện một lần ở trên */
+            const WR = x.writing || [], one = WR.length > 1 && WR.every(w => w.reviewed && w.band === WR[0].band && w.feedback === WR[0].feedback);
+            const note = w => !w.reviewed ? '<div class="wr-no">Giáo viên chưa chấm bài này.</div>' : w.band == null && !w.feedback ? '<div class="wr-no">Giáo viên đã sửa bài này trên lớp.</div>' : `<div class="wr-nx">${w.band != null ? `<b>Band ${esc(Number(w.band))}</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}</div>`;
+            if (one) h += note(WR[0]);
+            WR.forEach(w => {
+              h += `<h3 class="rs-p">Task ${esc(w.part)}<span>${esc(w.word_count || 0)} từ${w.late ? ', nộp trễ' : ''}</span></h3>${one ? '' : note(w)}<details class="rs-d wr-b"><summary>Bài viết của bạn</summary><div>${esc(w.body || '')}</div></details>`;
             });
+            wrSee(code, WR);
             if (!x.locked && !(x.parts || []).length && !(x.writing || []).length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
             showRes(h);
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
@@ -238,6 +241,7 @@
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
         if (draftOf(a)) bits.push(`<span>${draftTx(a)}</span>`); else if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
         if (a.first_score != null) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
+        if (wrOf(a)) bits.push(`<span>${wrTx(wrOf(a))}</span>`);
         if (due) bits.push(`<span>Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
         const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
         const open = locked
@@ -309,7 +313,7 @@
           if (isRead(list[0])) return list.map(x => `<div class="lp-row"><span class="lp-name">${esc(nm)}</span><span class="lp-bits"></span><a class="lp-btn" href="${esc(LMS.withStudent(new URL(x.page_path, location.href).href, S.code))}">Đọc bài</a></div>`).join('');
           const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
-          const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : sc); } });
+          const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : sc); } else if (wrOf(x)) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem bài viết và nhận xét">${wrTx(wrOf(x))}</button>`); });
           if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : draftOf(a) ? 'Làm tiếp' : 'Làm bài';
@@ -635,6 +639,20 @@
     function draftTx(a) { const x = draftOf(a); return !x ? '' : x.n ? `Đã làm ${x.n} câu` : 'Đang viết dở'; }
     function draftList(l) { return l.filter(a => { const x = draftOf(a); return x && Date.now() - new Date(x.at) < 30 * 864e5; }).sort((p, q) => String(draftOf(q).at).localeCompare(String(draftOf(p).at))); }
     function shortName(a) { return String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, ''); }
+    /* Writing đã nộp: giáo viên chấm chưa, lấy bằng student_results của từng bài (tối đa 6 bài mới nhất) */
+    async function loadWr(code, d) {
+      const l = (d.assignments || []).filter(a => a.kind === 'homework' && a.attempts && /writing/i.test((a.skill || '') + (a.name || '') + (a.page_path || ''))).slice(0, code === '0001' ? 0 : 6), out = {};
+      await Promise.all(l.map(async a => { try { const r = await S.c.rpc('student_results', { p_student_code: code, p_assignment_code: a.code }), w = (r.data && r.data.writing) || []; if (w.length) out[a.code] = w; } catch (_) { } }));
+      return out;
+    }
+    const wrOf = a => (a && (S.wr || {})[a.code]) || null, wrBand = w => { const b = w.find(x => x.reviewed && x.band != null); return b ? Number(b.band) : null; };
+    const wrNote = w => w.some(x => x.reviewed && (x.band != null || x.feedback)); /* có điểm hoặc nhận xét, không chỉ là Đã sửa trên lớp */
+    const wrTx = w => wrBand(w) != null ? 'Band ' + wrBand(w) : wrNote(w) ? 'Có nhận xét' : w.every(x => x.reviewed) ? 'Đã sửa trên lớp' : 'Chờ chấm';
+    /* Nhận xét mới: chưa mở xem trên máy này */
+    const wrSig = w => w.map(x => [x.part, x.band, x.feedback].join('|')).join('/'), wrKey = () => 'gb_nx:' + S.code;
+    const wrSeen = () => { try { return JSON.parse(localStorage.getItem(wrKey())) || {}; } catch (_) { return {}; } };
+    const wrNew = a => { const w = wrOf(a); return !!w && wrNote(w) && wrSeen()[a.code] !== wrSig(w); };
+    const wrSee = (code, w) => { if (w && w.length && wrNote(w)) try { localStorage.setItem(wrKey(), JSON.stringify({ ...wrSeen(), [code]: wrSig(w) })); } catch (_) { } };
     let todoPopShown = false;
     function revPopup(d) {
       try {
@@ -664,6 +682,7 @@
         const pathKey = a => LMS.paperPath(a.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, '');
         const inWeek = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && a.week_start && mondayKey(dOf(a.week_start)) === wk0 && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')));
         const hwKeys = new Set(inWeek.filter(a => a.kind === 'homework').map(pathKey));
+        const fresh = (d.assignments || []).filter(wrNew);
         const doing = draftList((d.assignments || []).filter(a => S.code !== '0001' || a.prog === (S.demoProg || 'gs'))).slice(0, 3), dk = new Set(doing.map(pathKey)); /* bài đang làm dở đứng riêng ở trên, không lặp lại bên dưới */
         const week = inWeek.filter(a => !dk.has(pathKey(a))).filter(a => a.kind === 'homework' || !hwKeys.has(pathKey(a))).sort((x, y) => isDone(x) - isDone(y) || dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
         const shown = new Set(week.map(pathKey)), others = list.filter(a => !shown.has(pathKey(a)) && !dk.has(pathKey(a))); /* bài đã hiện ở tuần này thì không lặp lại */
@@ -676,6 +695,7 @@
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
+          ${fresh.length ? `<section>${head('message-circle', 'Nhận xét Writing', 'c-dft')}${fresh.map(a => `<button type="button" class="rp-row" data-res="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${wrBand(wrOf(a)) != null ? `<span class="rp-t">${wrTx(wrOf(a))}</span>` : ''}<span class="rp-do">Xem</span></button>`).join('')}</section>` : ''}
           ${doing.length ? `<section>${head('clock', 'Bài đang làm dở', 'c-dft')}${doing.map(a => row(a, true)).join('')}</section>` : ''}
           <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(a => row(a, true)).join('') : `<p class="rp-none">${inWeek.length ? 'Không còn bài nào khác.' : 'Tuần này chưa có bài được giao.'}</p>`}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
@@ -729,9 +749,9 @@
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
           await new Promise(res => setTimeout(res, 500));
           if (stale()) return;
-          const [lb, df] = await Promise.all(['student_library', 'student_drafts'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))));
+          const [lb, df, wr] = await Promise.all(['student_library', 'student_drafts'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
           if (stale()) return;
-          S.lib = lb.error ? null : lb.data; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
+          S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
           S.data = data;
           S.kd = null; renderHome(); logVisit(myCode); revPopup(data); loadKinds(myCode);
         }

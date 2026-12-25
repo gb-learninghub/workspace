@@ -69,6 +69,28 @@
       } catch (e) { T.next = null; }
     }
 
+    /* Bài Writing chưa chấm của mọi tuần: chấm hoặc đánh dấu Đã sửa trên lớp xong thì có reviewed_at nên tự ra khỏi danh sách */
+    async function loadWait() {
+      const r = await S.c.from('writing_submissions').select('assignment_id,student_id,part,submitted_at,assignments(assignment_name),students(student_name,is_active,classes(class_code,class_name))').is('reviewed_at', null).order('submitted_at', { ascending: false });
+      if (r.error) throw r.error;
+      const by = new Map();
+      (r.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!by.has(k)) by.set(k, { ...w, parts: [] }); by.get(k).parts.push(w.part); });
+      T.wait = [...by.values()];
+    }
+    /* Ghi kết quả vào chính bài viết: trang học viên đọc nhận xét ở đây, không đọc ở bảng grades. v trống là Đã sửa trên lớp */
+    async function markWriting(aid, stid, v, on) {
+      let q = S.c.from('writing_submissions').update({ ...v, reviewed_at: on === false ? null : new Date().toISOString() }).eq('assignment_id', aid).eq('student_id', stid);
+      if (!v && on !== false) q = q.is('reviewed_at', null); /* chỉ đánh dấu Task chưa chấm, giữ nguyên nhận xét của Task đã chấm */
+      const r = await q.select('id');
+      if (r.error) throw r.error;
+      if (!(r.data || []).length) throw new Error('Không tìm thấy bài viết của học viên.');
+    }
+    async function afterWriting() { await Promise.all([loadWait(), T.sub ? loadSubs() : null]).catch(() => {}); if (T.view === 'submissions') drawTeacher(); }
+    function waitHtml() {
+      const L = T.wait || []; if (!L.length) return '';
+      return `<section class="card t-wait"><h2>Writing chờ chấm<span class="tag bg-slate-100 text-slate-600">${L.length} bài</span></h2>${L.map(w => { const st = w.students, c = st.classes || {}, d = `data-aid="${w.assignment_id}" data-stid="${w.student_id}"`, at = new Date(w.submitted_at);
+        return `<div class="t-wait-r"><div><b>${esc(st.student_name)}</b><span>${esc(c.class_name || c.class_code || '')} · ${esc(String((w.assignments || {}).assignment_name || '').replace(/^IE · | · Mock test$/g, ''))} · nộp ${pad(at.getDate())}/${pad(at.getMonth() + 1)}</span></div><button type="button" class="btn-soft" data-t="wr-class" ${d}>Đã sửa trên lớp</button><button type="button" class="btn-soft t-wait-go" data-t="grade" ${d}>Chấm</button></div>`; }).join('')}</section>`;
+    }
     /* Bài nộp: ai đã nộp / chưa nộp các bài online được giao trong tuần */
     async function loadSubs() {
       const ids = [...new Set(T.asg.map(x => x.assignment_id))], cids = [...new Set(T.asg.map(x => x.class_id))];
@@ -159,12 +181,13 @@
       const prog = /^IE/i.test(code) ? 'ielts' : /^AC12/i.test(code) ? 'ac12' : /^TO/i.test(code) ? 'toeic' : 'gs';
       const skill = /writing/.test(nm) ? 'writing' : /speaking/.test(nm) ? 'speaking' : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
       const tot0 = sumFirst(D.subs.filter(r => r.assignment_id === aid && r.student_id === stid)), first = tot0 != null ? { score: tot0 } : null;
-      const old = await S.c.from('grades').select('*').eq('student_id', stid).eq('assignment_id', aid).maybeSingle();
+      const [old, ws] = await Promise.all([S.c.from('grades').select('*').eq('student_id', stid).eq('assignment_id', aid).maybeSingle(), S.c.from('writing_submissions').select('part,body,word_count,reviewed_at,band,feedback').eq('student_id', stid).eq('assignment_id', aid).order('part')]);
+      const W = (ws && ws.data) || [], inClass = W.length > 0 && W.every(w => w.reviewed_at && w.band == null && !w.feedback);
       const g = (old && old.data) || {}, cr = g.criteria || {};
       const inp = grInp;
       let body = '';
       if (prog === 'ielts' && skill === 'writing') {
-        body = bandForm(CRIT.writing, cr, g.band);
+        body = W.map(w => `<div class="gr-essay"><b>Task ${esc(w.part)} · ${w.word_count || 0} từ</b><div tabindex="0" role="region" aria-label="Bài viết Task ${esc(w.part)}">${esc(w.body || '')}</div></div>`).join('') + bandForm(CRIT.writing, cr, g.band);
       } else if (prog === 'ielts' && skill === 'speaking') {
         body = bandForm(CRIT.speaking, cr, g.band);
       } else if (prog === 'ielts') {
@@ -190,7 +213,7 @@
           }
         } catch (e) { /* không có số liệu thì bỏ qua */ }
       }
-      body += `<label class="gr-f"><span>Nhận xét</span><textarea id="gr-fb" rows="4">${esc(g.feedback || '')}</textarea></label><div class="gr-act"><button type="button" class="btn-soft" id="gr-save">Lưu điểm</button></div>`;
+      body += `<label class="gr-f"><span>Nhận xét</span><textarea id="gr-fb" rows="4">${esc(g.feedback || '')}</textarea></label><div class="gr-act">${W.length && (inClass || W.some(w => !w.reviewed_at)) ? `<button type="button" class="btn-soft" id="gr-class">${inClass ? 'Bỏ đánh dấu đã sửa' : 'Đã sửa trên lớp'}</button>` : ''}<button type="button" class="btn-soft" id="gr-save">Lưu điểm</button></div>`;
       const old2 = document.getElementById('gm-modal'); if (old2) old2.remove();
       const m = document.createElement('div'); m.id = 'gm-modal';
       m.innerHTML = `<div class="gm-box" role="dialog" aria-modal="true"><div class="gm-head"><span class="gm-title"><i data-lucide="pencil-line"></i>${esc(st.student_name)} · ${esc(a.assignment_name)}</span><button type="button" class="icon-btn" data-gm-close aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="gm-body gr-body">${body}</div></div>`;
@@ -199,13 +222,21 @@
       const $g = id => m.querySelector('#' + id), val = id => { const el = $g(id); return el && el.value !== '' ? Number(el.value) : null; };
       if ($g('gr-conv')) $g('gr-conv').onclick = () => { const n = val('gr-score'); if (n == null) return; $g('gr-band').value = toBand(n, skill === 'reading' ? BAND_R : BAND_L); };
       if (CRIT[skill] && $g('gr-lr')) bindBands(m, CRIT[skill]);
+      if ($g('gr-class')) $g('gr-class').onclick = async () => {
+        if (!inClass && [...m.querySelectorAll('.gr-f input,.gr-f textarea')].some(x => x.value.trim())) { LMS.toast('Đã nhập điểm hoặc nhận xét thì bấm Lưu điểm'); return; }
+        const b = $g('gr-class'); b.disabled = true;
+        try { await markWriting(aid, stid, null, !inClass); LMS.toast(inClass ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu sửa trên lớp'); m.remove(); await afterWriting(); } catch (e) { b.disabled = false; LMS.toast('Không lưu được: ' + e.message); }
+      };
       $g('gr-save').onclick = async () => {
+        if (W.length && ![...m.querySelectorAll('.gr-f input,.gr-f textarea')].some(x => x.value.trim())) { LMS.toast('Nhập điểm hoặc nhận xét trước khi lưu'); return; }
+        if (W.length && [...m.querySelectorAll('.gr-bands input,#gr-band')].some(x => badBand(x.value === '' ? null : Number(x.value)))) { LMS.toast('Band từ 0 đến 9, bước 0.5'); return; }
         const row = { student_id: stid, assignment_id: aid, week_start: wk, skill: skill || null, source: 'manual', feedback: ($g('gr-fb').value || '').trim() || null, graded_at: new Date().toISOString() };
         if ($g('gr-score')) row.score = val('gr-score'); if ($g('gr-total')) row.total = val('gr-total'); if ($g('gr-band')) row.band = val('gr-band');
         if ($g('gr-lr')) row.criteria = Object.fromEntries(CRIT[skill].map(([k]) => [k, val('gr-' + k)]));
         const r = await S.c.from('grades').upsert(row, { onConflict: 'student_id,assignment_id' });
         if (r.error) { LMS.toast('Không lưu được: ' + r.error.message); return; }
-        LMS.toast('Đã lưu điểm'); m.remove();
+        if (W.length) { try { await markWriting(aid, stid, { band: row.band, feedback: row.feedback }); } catch (e) { LMS.toast('Đã lưu điểm nhưng chưa gửi được nhận xét. Bấm Lưu lại.'); return; } }
+        LMS.toast('Đã lưu điểm'); m.remove(); if (W.length) await afterWriting();
       };
     }
     /* Duyệt toàn bộ: ghi điểm tự chấm vào grades cho mọi học viên đã nộp mà chưa có điểm. Không đè điểm đã chấm tay. Writing bỏ qua (cần chấm band). */
@@ -386,7 +417,7 @@
         return `<section class="card t-sub" data-aid="${aid}"><div class="t-sub-head" aria-expanded="${T.subOpen.has(String(aid))}"><div class="t-cls"><b>${esc(g.a.assignment_name)}</b><span>${sub}</span></div><div class="t-sum"><span class="tag ${done.length === all.length && all.length ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${done.length}/${all.length} đã nộp</span>${late ? `<span class="tag bg-rose-50 text-rose-700">${late} nộp trễ</span>` : ''}${avg != null ? `<span class="tag bg-slate-100 text-slate-600">Điểm TB ${num(avg)}</span>` : ''}</div></div>
           <div class="t-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="t-sub-body" ${T.subOpen.has(String(aid)) ? '' : 'hidden'}>${list}</div></section>`;
       });
-      return `<section class="card t-daybar"><h2><i data-lucide="inbox"></i><span>Bài nộp<span class="t-wide"> trong tuần</span></span></h2><button type="button" class="btn-soft" data-t="sub-approve"><i data-lucide="check-check"></i> Duyệt điểm toàn bộ</button><button type="button" class="t-ic" data-t="sub-refresh" aria-label="Tải lại bài nộp" title="Tải lại"><i data-lucide="refresh-cw"></i></button></section>${cards.join('') || '<section class="card text-center text-sm text-slate-500">Tuần này chưa giao bài online nào.</section>'}`;
+      return `<section class="card t-daybar"><h2><i data-lucide="inbox"></i><span>Bài nộp<span class="t-wide"> trong tuần</span></span></h2><button type="button" class="btn-soft" data-t="sub-approve"><i data-lucide="check-check"></i> Duyệt điểm toàn bộ</button><button type="button" class="t-ic" data-t="sub-refresh" aria-label="Tải lại bài nộp" title="Tải lại"><i data-lucide="refresh-cw"></i></button></section>${waitHtml()}${cards.join('') || '<section class="card text-center text-sm text-slate-500">Tuần này chưa giao bài online nào.</section>'}`;
     }
 
     const matFor = (m, cid, date) => (m.class_ids || []).includes(cid) && (!(m.session_dates || []).length || m.session_dates.includes(date));
@@ -579,12 +610,13 @@
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'icsub') { T.icSub = b.dataset.sub; drawTeacher(); }
           else if (k === 'icprog') { T.icProg = b.dataset.prog; drawTeacher(); }
-          else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'inclass' && (!T.ic || T.icErr)) { drawTeacher(); await ensureIc(); } if (T.view === 'submissions') { drawTeacher(); await loadSubs(); } drawTeacher(); window.scrollTo(0, 0); }
+          else if (k === 'view') { T.view = b.dataset.view; if (T.view === 'inclass' && (!T.ic || T.icErr)) { drawTeacher(); await ensureIc(); } if (T.view === 'submissions') { drawTeacher(); await Promise.all([loadSubs(), loadWait()]); } drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'go') { document.documentElement.classList.add('lms-leaving'); location.href = b.dataset.href; }
           else if (k === 'grade') { await tGrade(Number(b.dataset.aid), Number(b.dataset.stid)); }
           else if (k === 'speak') { b.disabled = true; try { await tSpeak(Number(b.dataset.sid)); } finally { b.disabled = false; } }
           else if (k === 'sub-approve') await approveAll();
-          else if (k === 'sub-refresh') { await loadSubs(); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
+          else if (k === 'sub-refresh') { await Promise.all([loadSubs(), loadWait()]); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
+          else if (k === 'wr-class') { b.disabled = true; try { await markWriting(Number(b.dataset.aid), Number(b.dataset.stid)); LMS.toast('Đã đánh dấu sửa trên lớp'); await afterWriting(); } finally { b.disabled = false; } }
           else if (k === 'day') { const d = b.dataset.date; if (T.view !== 'rail') T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
           else if (k === 'wk') { location.hash = '#' + addDays(T.date, Number(b.dataset.step)); }
           else if (k === 'today') { location.hash = '#' + ymd(new Date()); }
