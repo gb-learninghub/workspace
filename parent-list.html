@@ -42,34 +42,34 @@ table.stack thead{display:none!important}
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=4">
 <style>
-/* Máy tính: nhóm theo lớp, bấm mã là chép, icon có màu (Bảo chốt 25/12/2026, giống trang Học viên) */
+/* Nhóm theo lớp, bấm mã là chép, icon có màu, máy tính và điện thoại như nhau (Bảo chốt 25/12/2026, giống trang Học viên) */
 .hd-ma{display:none}html:root:root:root:root body #rows .code-bt{min-width:0;min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer}
+html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
+html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
+html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}
 @media(min-width:641px){
 table.by-cls :is(thead th:nth-child(3)),table.by-cls #rows tr:not(.grp)>td:nth-child(3):not([colspan]){display:none}
 html:root:root:root:root body #rows tr.grp>td{padding:20px 8px 6px!important;text-align:left;background:#fff}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:12px!important}
-html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
-html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
-html:root:root:root:root body #rows .cell-in{gap:64px}html:root:root:root:root body #rows .code-chip .icon-btn{display:none}html:root:root:root:root body #rows .code-bt{height:32px}html:root:root:root:root body #rows .code-bt:hover{color:#16181D;text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows .code-bt:focus-visible{outline:2px solid #1D5FBF;border-radius:4px}
+html:root:root:root:root body #rows .cell-in{gap:64px}html:root:root:root:root body #rows .code-bt{height:32px}html:root:root:root:root body #rows .code-bt:hover{color:#16181D;text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows .code-bt:focus-visible{outline:2px solid #1D5FBF;border-radius:4px}
 table.stack thead th:first-child{position:relative}.hd-ma{display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 110px)}
 /* chia nhóm thì không có cột Lớp, dồn chỗ cho Mã, Học sinh */
 @media(min-width:1024px){html:root:root:root:root body table.by-cls thead th:first-child{width:calc(var(--nmw,160px) + 390px)}html:root:root:root:root body table.by-cls #rows .cell-in{gap:110px}table.by-cls .hd-ma{left:calc(var(--nmw) + 156px)}}
 html:root:root:root:root body table.stack thead th:last-child{width:120px;padding-right:8px!important}html:root:root:root:root body #rows td.cell-actions{padding-right:2px!important}html:root:root:root:root body #rows td.cell-actions>div{gap:0}table.un .hd-ma{display:none}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}
-html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}
 }
-/* Điện thoại: mỗi phụ huynh 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
-   Hàng 1: tên, mở trang, link. Hàng 2: học sinh, lớp, mã */
+/* Điện thoại: mỗi phụ huynh 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026, giống trang Học viên).
+   Hàng 1: tên, mở trang, lớp (chỉ khi xếp theo tên), link. Hàng 2: mã, học sinh */
 @media(max-width:640px){
-html:root:root:root:root body table.stack thead th:nth-child(3){display:none!important}
-html:root:root:root:root body #rows tr:not(:has(>td[colspan])){display:grid!important;grid-template-columns:minmax(0,1fr) 74px 88px;grid-template-rows:36px 28px;gap:0 8px;align-items:center!important;padding:8px 2px!important}
+html:root:root:root:root body #rows tr:not(:has(>td[colspan])){display:grid!important;grid-template-columns:78px minmax(0,1fr) 74px 36px;grid-template-rows:36px 28px;gap:0 6px;align-items:center!important;padding:8px 2px!important}
+html:root:root:root:root body #rows tr.grp{display:block!important;padding:0!important}html:root:root:root:root body #rows tr.grp>td{display:block!important;box-sizing:border-box;width:100%!important;padding:16px 0 6px!important;text-align:left!important}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:8px!important}html:root:root:root:root body #rows tr.grp a{display:block!important;text-align:left}html:root:root:root:root body #rows tr.grp div{padding-left:2px}
 html:root:root:root:root body #rows td.cell-main:not([colspan]),html:root:root:root:root body #rows .cell-in{display:contents!important}
 html:root:root:root:root body #rows tr>td:not([colspan]){align-self:center!important;margin:0!important;padding:0!important;min-width:0}
-html:root:root:root:root body #rows td.cell-main>span{grid-area:1/1/2/3;min-height:0!important}
-html:root:root:root:root body #rows .pn-row{grid-area:1/1/2/3;gap:0}html:root:root:root:root body #rows .pn-row>a.nm{display:block;min-width:0;min-height:0;line-height:20px!important}
-html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/3;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:36px!important;height:36px!important;position:relative;left:17px}
-html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:2/1;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/2;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html:root:root:root:root body #rows tr:not(:has(.code-chip))>td:nth-child(3){grid-column:2/4}
-html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;margin:0!important;line-height:20px}
+html:root:root:root:root body #rows td.cell-main>span{grid-area:1/1/2/4;min-height:0!important}
+html:root:root:root:root body #rows .pn-row{grid-area:1/1/2/3;gap:0}html:root:root:root:root body table.by-cls #rows .pn-row{grid-area:1/1/2/4}html:root:root:root:root body #rows .pn-row>a.nm{display:block;min-width:0;min-height:0;line-height:20px!important}
+html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:36px!important;min-width:0!important;height:36px!important;margin:0!important;position:relative;left:8px}html:root:root:root:root body #rows tr:has([data-act=mk])>td.cell-actions{grid-area:1/3/3/5}
+html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:2/2/3/5;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root:root:root:root body #rows tr:has([data-act=mk])>td:nth-child(2){grid-area:2/1/3/3}
+html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:1/3;display:block!important;font-size:13px!important;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root:root:root:root body #rows tr:has([data-act=mk])>td:nth-child(3){grid-area:2/2;justify-self:end}
+html:root:root:root:root body table.by-cls #rows tr:not(.grp)>td:nth-child(3):not([colspan]){display:none!important}
+html:root:root:root:root body #rows .code-chip{grid-area:2/1;margin:0!important;line-height:20px}html:root:root:root:root body #rows .code-bt{height:28px}
 }
 </style>
 </head>
@@ -139,7 +139,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
     (function () {
       const $ = id => document.getElementById(id);
       const esc = LMS.esc;
-      const state = { client: null, classes: [], students: [], parents: [], links: [], q: '', sort: matchMedia('(max-width:640px)').matches ? 'name' : 'class', sortDir: 1 };
+      const state = { client: null, classes: [], students: [], parents: [], links: [], q: '', sort: 'class', sortDir: 1 };
       const ph = { editId: null, sel: new Set() };
       const natural = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true });
       const icons = () => { if (window.lucide) lucide.createIcons(); };
@@ -168,9 +168,8 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
         f.value = [...f.options].some(o => o.value === old) ? old : 'all';
       }
 
-      /* máy tính: đang xếp theo lớp (mặc định) thì chia nhóm theo lớp, ẩn cột Lớp; xếp theo tên thì danh sách liền (Bảo chốt 25/12/2026, giống trang Học viên). Điện thoại luôn xếp theo tên */
-      const PHONE = matchMedia('(max-width:640px)'); PHONE.addEventListener('change', () => { if (state.client) render(); });
-      const byClass = () => !PHONE.matches && state.sort === 'class';
+      /* đang xếp theo lớp (mặc định) thì chia nhóm theo lớp, ẩn cột Lớp; xếp theo tên thì danh sách liền (Bảo chốt 25/12/2026, giống trang Học viên, cả điện thoại) */
+      const byClass = () => state.sort === 'class';
       const PG = [[/^AC12/i, '#B91C1C'], [/^AC/i, '#1D5FBF'], [/^IE/i, '#0F766E'], [/^TO/i, '#C2410C'], [/^GT/i, '#56700F']]; /* cùng màu chương trình ở trang Lớp học */
       /* lớp của phụ huynh: con học đúng lớp đang lọc, rồi con đang học, rồi con đầu tiên */
       const homeOf = p => { const f = $('filter-class').value, k = kidsOf(p), h = k.find(x => String(x.class_id) === f) || k.find(x => x.is_active && classOf(x)) || k.find(classOf); return h && classOf(h) || null; };
@@ -192,7 +191,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
           if (!q) return true;
           const hay = [p.label, p.code].concat(kids.map(k => k.student_name), kids.map(k => (classOf(k) || {}).class_code || '')).join(' ').toLowerCase();
           return hay.includes(q);
-        }).sort((a, b) => byClass() ? state.sortDir * cmpCls(homeOf(a), homeOf(b)) || natural(a.label, b.label) : (state.sort === 'name' ? state.sortDir : 1) * natural(a.label, b.label));
+        }).sort((a, b) => byClass() ? state.sortDir * cmpCls(homeOf(a), homeOf(b)) || natural(a.label, b.label) : state.sortDir * natural(a.label, b.label));
       }
 
       /* tên dài nhất quyết định cột nút mở trang, để nút thẳng hàng */
@@ -217,7 +216,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
         LMSTile.mark();
         if (state.tile === 'un') { /* học sinh chưa có phụ huynh: mỗi em một hàng, bấm Tạo là mở cửa sổ đã nối sẵn em đó */
           const q = state.q.trim().toLowerCase(), cls = $('filter-class').value, code = s => (classOf(s) || {}).class_code || '';
-          const un = state.students.filter(s => s.is_active && !linked.has(s.id) && (cls === 'all' || String(s.class_id) === cls) && (s.student_name + ' ' + code(s)).toLowerCase().includes(q)).sort((a, b) => byClass() ? state.sortDir * cmpCls(classOf(a), classOf(b)) || natural(a.student_name, b.student_name) : (state.sort === 'name' ? state.sortDir : 1) * natural(a.student_name, b.student_name));
+          const un = state.students.filter(s => s.is_active && !linked.has(s.id) && (cls === 'all' || String(s.class_id) === cls) && (s.student_name + ' ' + code(s)).toLowerCase().includes(q)).sort((a, b) => byClass() ? state.sortDir * cmpCls(classOf(a), classOf(b)) || natural(a.student_name, b.student_name) : state.sortDir * natural(a.student_name, b.student_name));
           $('rows').innerHTML = grouped(un.map(s => [classOf(s) || null, `<tr class="hover:bg-slate-50/60"><td class="cell-main py-3 px-2"><span class="inline-flex items-center font-semibold text-sm" style="min-height:44px">${esc(s.student_name)}</span></td><td class="py-3 px-2 text-xs text-slate-700">Chưa có phụ huynh</td><td class="py-3 px-2 text-xs text-slate-600">${esc((classOf(s) || {}).class_name || 'Chưa xếp lớp')}</td><td class="cell-actions py-3 px-2"><div class="flex justify-end"><button type="button" class="pill pb" style="width:auto!important;min-width:60px!important;padding:0 14px!important;justify-content:center" data-act="mk" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">Tạo</button></div></td></tr>`]), 'em', 'Chưa xếp lớp') || '<tr><td colspan="4" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học sinh phù hợp.</td></tr>';
           return icons();
         }
@@ -235,7 +234,6 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/3;justify-self:end;ma
             <td class="cell-main py-3 px-2">
               <div class="cell-in"><div class="pn-row"><a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="nm font-semibold text-sky-700 hover:underline">${esc(p.label)}</a><a class="nm-go" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang">${GBIcon('external-link',14)}</a></div>
               <div class="code-chip mt-0.5"><button type="button" class="code-bt" data-act="copy" data-id="${p.id}" title="Bấm để chép mã" aria-label="Chép mã ${esc(p.code)} của ${esc(p.label)}">${esc(p.code)}</button>
-                <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${p.id}" aria-label="Sao chép mã ${esc(p.label)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div></div>
             </td>
             <td class="py-3 px-2 text-xs text-slate-700" style="overflow-wrap:anywhere">${kidCell}</td>
