@@ -1660,3 +1660,15 @@ html .overview-top>.overview-next.overview-next,html .cw-top>.overview-next.over
 html body #view-overview .overview-stats>.overview-stat.overview-stat{padding:0 4px!important}
 html body #view-overview .overview-stat.overview-stat>b{font-size:26px!important;line-height:1.15}
 }
+/* Hàng ô đầu trang gộp thành một dải trắng, chữ ở giữa như bốn số ở Tổng quan (Bảo chốt 25/12/2026) */
+@media(min-width:1024px){
+html body .student-stat-strip.student-stat-strip>div{gap:0!important;border-radius:10px!important;background:#fff!important;box-shadow:var(--card-shadow)!important}
+html body.tuition-page .tuition-main>section.grid:first-child{gap:0!important}
+html body.tuition-page .tuition-main>section.grid:first-child::before{content:"";position:absolute;z-index:-1;inset:12px 0;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
+html body .student-stat-strip.student-stat-strip .stat-tile.stat-tile,html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile{align-items:center;padding-left:6px!important;padding-right:6px!important;border-color:transparent!important;background:transparent!important;box-shadow:none!important;text-align:center}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-n.stat-n{justify-content:center}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.is-on{border-radius:10px!important;box-shadow:inset 0 0 0 2px #1B1D22!important}
+html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile{height:82px;min-height:0;padding-top:0!important;padding-bottom:0!important;box-shadow:none!important}
+html body .student-stat-strip .stat-tile .stat-n.stat-n{font-size:26px!important;line-height:1.15!important;font-weight:800!important;letter-spacing:normal}
+html body :is(.student-stat-strip,.tuition-main>section.grid:first-child) .stat-tile .stat-l.stat-l{margin-top:2px;font-size:13px!important;line-height:1.4!important}
+}
