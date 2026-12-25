@@ -27,11 +27,15 @@
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
   .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
-  .cls-r{display:grid;grid-template-columns:110px 200px 128px minmax(0,1fr) 116px 90px 56px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r{display:grid;grid-template-columns:110px 150px 128px minmax(0,1fr) 116px 90px 56px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;color:#16181D;font-size:16px;font-weight:700;text-decoration:none}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
   .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
   .cls-t,.cls-s,.cls-f{min-width:0;font-size:14px;color:#4A4E57}.cls-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cls-f{font-size:13px;text-align:right}
+  /* máy tính: mỗi giờ học một hàng, thứ và giờ thẳng cột ở mọi lớp (Bảo chốt 25/12/2026); điện thoại viết liền một dòng */
+  @media(min-width:641px){.cls-t .sl{display:grid;grid-template-columns:78px auto auto;column-gap:0;justify-content:start;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-r:has(.sl:nth-child(3)){padding:6px 0}}
+  .cls-t .sm{color:#5F6B7A;font-weight:600}@media(min-width:641px){.cls-t .sm{margin-left:6px}}
+  @media(max-width:640px){.cls-t .sl+.sl::before{content:"· "}}
   .cls-off .cls-n{color:#5B626E}
   .cls-c{justify-self:start}.cls-e{justify-self:end}
   /* Tiến độ chương trình (Bảo chốt mẫu 25/12/2026) */
@@ -100,7 +104,7 @@
       counts={};students.filter(x=>x.is_active).forEach(x=>{if(x.class_id)counts[x.class_id]=(counts[x.class_id]||0)+1});
       /* lịch học: buổi của tuần này (kể cả buổi hủy); tuần này trống thì lấy tuần sau, rồi tuần trước */
       slots={};const wkOf=x=>x.session_date<day(0)?2:x.session_date<day(7)?0:1,byC={};(ss.data||[]).forEach(x=>{const g=byC[x.class_id]=byC[x.class_id]||[[],[],[]];g[wkOf(x)].push(x)});
-      Object.keys(byC).forEach(id=>{const l=byC[id].find(w=>w.length)||[],by=[];l.slice().sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),dn=n?'T'+(n+1):'CN',t=String(x.start_time||'').slice(0,5),h=by.find(z=>z.t===t);if(!h)by.push({t,d:[dn]});else if(!h.d.includes(dn))h.d.push(dn)});slots[id]=by.map(z=>z.d.join(', ')+' '+z.t).join(' · ')});
+      Object.keys(byC).forEach(id=>{const l=byC[id].find(w=>w.length)||[],by=[],all=[];l.slice().sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),dn=n?'T'+(n+1):'CN',t=String(x.start_time||'').slice(0,5),h=by.find(z=>z.t===t);if(all.includes(dn+' '+t))return;all.push(dn+' '+t);if(all.length>3)return;/* quá 3 buổi thì ghi +N, rê chuột hiện đủ */if(!h)by.push({t,d:[dn]});else h.d.push(dn)});const more=all.length-3;slots[id]=by.map((z,i)=>'<span class="sl"><span>'+z.d.join(', ')+'</span> <span>'+esc(z.t)+'</span>'+(more>0&&i===by.length-1?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')+'</span>').join(' ')});
       render();
     }
     const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà cột lịch ghi Chưa có lịch: không có buổi nào từ tuần trước tới tuần sau */
@@ -132,7 +136,7 @@
       const bs=[...$('plan-form').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
       try{plans=await GBPlan.save(c,plId,p=>del?null:kd.k==='topic'?{...p,t:tx}:GBPlan.plan(p,v.at,v.end,v.by,t));$('plan-dlg').hidden=true;render();document.querySelector('[data-plan="'+plId+'"]')?.focus();LMS.toast(del?'Đã xóa kế hoạch.':'Đã lưu.');if(window.GBTodo)GBTodo.refresh()}catch(er){err(LMS.friendlyError(er))}finally{bs.forEach(b=>b.disabled=false)}}
     function row(x){const n=counts[x.id]||0,off=state(x)==='archived';
-      return `<div class="cls-r${off?' cls-off':''}"><a class="cls-n" href="${esc(classHref(x))}" title="Mở trang lớp">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="cls-t">${off?'Lưu trữ':esc(slots[x.id]||'Chưa có lịch')}</span>${planCell(x)}<span class="cls-s">${esc(stuNames(x.id))}</span><button type="button" class="pill pb cls-c" data-show-students="${x.id}" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${n} học viên</button><span class="cls-f">${isSes(x)?'Theo buổi':'Theo tháng'}</span><button type="button" class="icon-btn is-tx cls-e" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}">Sửa</button></div>`}
+      return `<div class="cls-r${off?' cls-off':''}"><a class="cls-n" href="${esc(classHref(x))}" title="Mở trang lớp">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</a><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch'}</span>${planCell(x)}<span class="cls-s">${esc(stuNames(x.id))}</span><button type="button" class="pill pb cls-c" data-show-students="${x.id}" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${n} học viên</button><span class="cls-f">${isSes(x)?'Theo buổi':'Theo tháng'}</span><button type="button" class="icon-btn is-tx cls-e" data-edit-class="${x.id}" aria-label="Sửa lớp ${esc(x.class_code)}">Sửa</button></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
