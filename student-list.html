@@ -22,6 +22,10 @@
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
     td.cell-main .nm-row>a.nm{display:block!important;flex:0 1 var(--nmw,auto);min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     td.cell-main .nm-row>a.pp-tag{display:inline-block!important;min-width:0!important;min-height:0!important;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;background:#F7F6F3;color:#475569;white-space:nowrap;text-decoration:none}
+    /* Trạng thái là ô chọn, chọn là lưu ngay, giống trang Lớp học (Bảo chốt 25/12/2026). Điện thoại hẹp nên là chấm màu, bấm vào thì hiện danh sách chọn */
+    .st-sel{-webkit-appearance:none;appearance:none;height:36px;padding:0;border:0;background:none;color:#4A4E57;font-family:inherit;font-size:13px;cursor:pointer}.st-sel.off{color:#B45309;font-weight:600}.st-sel option{color:#16181D;font-weight:400}
+    .st-sel.st-sel:focus{outline:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}@media(hover:hover){.st-sel:hover{text-decoration:underline;text-underline-offset:3px}}
+    @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;margin-left:-5px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#6B7280 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     html body #rows td.cell-main .nm-row>a.nm-go{flex:none;width:auto;min-width:0;padding:0 12px;white-space:nowrap;text-decoration:none}
     html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
@@ -39,7 +43,7 @@
     @media(min-width:641px){
       td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){width:86px;padding-left:0!important;padding-right:0!important;text-align:center;box-sizing:border-box}
       td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
-      table.one td{white-space:nowrap}table.one td:nth-child(5){overflow:hidden;text-overflow:ellipsis}
+      table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}table.one td:nth-child(5){overflow:hidden;text-overflow:ellipsis}
       table.one td.cell-main .cell-in{display:flex;align-items:center;gap:12px}
       table.one td.cell-main .cv-row{margin-top:0;gap:12px!important}html body table.one #rows td.cell-main .code-chip{width:var(--cdw);margin:0!important}html body table.one #rows td.cell-main .vis{margin:0}
       html body #rows td.cell-main .nm-row>a.nm{flex:none;width:var(--nmw,auto)}html body table.one #rows td:not([colspan]){padding-top:5px!important;padding-bottom:5px!important}
@@ -352,7 +356,7 @@
         const visW = Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4;
         const PILL = 188; /* nút Mở trang, tag Phụ huynh */
         table.style.setProperty('--cdw', codeW + 'px');
-        const classNames = maxText(classes.map(c => c.class_name || c.class_code).concat(students.some(s => !classOf(s)) ? 'Chưa xếp lớp' : []), 400, 13);
+        const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
         const notes = maxText(students.map(s => s.note || '—'), 400, 13);
         const targets = students.some(s => { const cls = classOf(s); return SCORE.KINDS[SCORE.programOf(cls && cls.class_code)]; });
@@ -360,7 +364,7 @@
           0,
           Math.min(300, W(classNames, headW('Lớp') + 14, 80)),
           Math.min(210, W(fees, headW('Học phí'), 80)),
-          W(measure('Tạm ngưng', 600, 12) + 20, headW('Trạng thái'), 100),
+          W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 84),
           W(notes, headW('Ghi chú'), 74),
           W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
           targets ? 120 : 84
@@ -408,7 +412,7 @@
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
-            <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="st-pill cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
+            <td class="py-3 px-2"><select class="st-sel${s.is_active ? '' : ' off'}" data-status="${s.id}" aria-label="Trạng thái ${esc(s.student_name)}"><option value="1">Đang học</option><option value="0"${s.is_active ? '' : ' selected'}>Tạm ngưng</option></select></td>
             <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '—')}</td>
             <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s)}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
@@ -634,11 +638,12 @@
         await reload(id ? 'Đã cập nhật học viên.' : parentFail ? 'Đã thêm học viên. Chưa tạo được trang phụ huynh, bấm Sửa để tạo lại.' : 'Đã thêm học viên và trang phụ huynh.');
       }
 
-      async function toggleStatus(id) {
-        const s = find(id); if (!s) return;
-        const u = await state.client.from('students').update({ is_active: !s.is_active }).eq('id', s.id);
-        if (u.error) { await LMS.alert(LMS.friendlyError(u.error)); return; }
-        await reload(s.is_active ? 'Đã chuyển sang Tạm ngưng.' : 'Đã chuyển sang Đang học.');
+      async function setStatus(b) {
+        const s = find(b.dataset.status); if (!s) return;
+        const on = b.value === '1'; b.disabled = true;
+        const u = await state.client.from('students').update({ is_active: on }).eq('id', s.id);
+        if (u.error) { b.value = s.is_active ? '1' : '0'; b.disabled = false; await LMS.alert(LMS.friendlyError(u.error)); return; }
+        await reload(s.student_name + (on ? ' đang học lại.' : ' đã tạm ngưng.'));
       }
 
       /* Điện thoại: nút Xóa nằm trong cửa sổ Sửa (ở hàng dễ bấm nhầm) */
@@ -789,8 +794,9 @@
           const b = e.target.closest('[data-act]'); if (!b) return;
           if (b.tagName === 'A') { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); }
           const act = b.dataset.act, id = b.dataset.id;
-          if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b); else if (act === 'status') toggleStatus(id);
+          if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b);
         });
+        $('rows').addEventListener('change', e => { const b = e.target.closest('[data-status]'); if (b) setStatus(b); });
       }
 
       async function boot() {
