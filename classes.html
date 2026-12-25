@@ -27,7 +27,7 @@
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
   .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
-  .cls-r{display:grid;grid-template-columns:80px 36px minmax(0,1fr) 214px 128px 84px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r{display:grid;grid-template-columns:80px 92px minmax(0,1fr) 214px 128px 84px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;padding:4px 0;border:0;background:none;color:#16181D;font-family:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.cls-n:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
   .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
@@ -40,16 +40,16 @@
   @media(max-width:640px){.cls-t .sl{margin-right:10px}}
   @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   .cls-off .cls-n{color:#5B626E}
-  .cls-e{justify-self:start;margin-left:-8px}
+  .cls-e{justify-self:start;padding:0 12px;white-space:nowrap;text-decoration:none}
   /* Tiến độ chương trình (Bảo chốt mẫu 25/12/2026) */
   .cls-p{min-width:0;padding:4px 0;border:0;background:none;font:inherit;line-height:1.35;text-align:left;cursor:pointer}.cls-p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:#16181D}.cls-p i{font-style:normal;font-weight:400;color:#5F6B7A}
   .cls-p small{display:block;font-size:12px;color:#5F6B7A}.cls-p small.late{color:#B45309;font-weight:600}.cls-p.no{font-size:13px;color:#5F6B7A}.cls-p:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}
   @media(hover:hover){button.cls-p:hover :is(b,small),button.cls-p.no:hover{text-decoration:underline;text-underline-offset:3px}}
-  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 36px minmax(0,1fr) 206px 116px}.cls-f{display:none}}
+  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 92px minmax(0,1fr) 206px 116px}.cls-f{display:none}}
   #pl-hint{min-height:20px;margin:10px 0 0;font-size:13px;color:#5F6B7A}
   .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
   @media(max-width:640px){
-  .cls-r{grid-template-columns:80px 36px minmax(0,1fr);gap:1px 8px;padding:12px 0}
+  .cls-r{grid-template-columns:80px 92px minmax(0,1fr);gap:1px 8px;padding:12px 0}
   .cls-n{grid-column:1}.cls-e{grid-column:2}.cls-t,.cls-s{grid-column:1/4;font-size:13px}.cls-f{display:none}
   .cls-p{grid-column:1/4;display:flex;gap:8px;align-items:baseline;padding:3px 0}span.cls-p{display:none}.cls-p b{font-size:13px}
   }
@@ -141,7 +141,7 @@
       const bs=[...$('plan-form').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
       try{plans=await GBPlan.save(c,plId,p=>del?null:kd.k==='topic'?{...p,t:tx}:GBPlan.plan(p,v.at,v.end,v.by,t));$('plan-dlg').hidden=true;render();document.querySelector('[data-plan="'+plId+'"]')?.focus();LMS.toast(del?'Đã xóa kế hoạch.':'Đã lưu.');if(window.GBTodo)GBTodo.refresh()}catch(er){err(LMS.friendlyError(er))}finally{bs.forEach(b=>b.disabled=false)}}
     function row(x){const n=counts[x.id]||0,off=state(x)==='archived';
-      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="icon-btn cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}" title="Mở trang lớp"><i data-lucide="external-link" class="w-4 h-4"></i></a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span>${planCell(x)}<select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select></div>`}
+      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="pill pb cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}">Mở trang</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button><span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span>${planCell(x)}<select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));

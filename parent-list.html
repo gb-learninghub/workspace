@@ -20,8 +20,10 @@
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     .pn-row{display:flex;align-items:center;gap:6px;min-width:0}
     .pn-row>a.nm{flex:0 1 var(--nmw,auto);min-width:0;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    html body #rows .pn-row>a.nm-go{flex:none;width:32px;height:32px;min-width:0;min-height:0}
-    @media(max-width:640px){html body #rows .pn-row>a.nm-go{width:40px;height:40px}}
+    html body #rows .pn-row>a.nm-go{flex:none;width:auto;min-width:0;padding:0 12px;white-space:nowrap;text-decoration:none}
+    /* điện thoại: tên và nút trọn hàng đầu, các nút khác ngang hàng với học sinh, lớp */
+    @media(max-width:640px){html body #rows tr>td.cell-main:not([colspan]):has(.pn-row){grid-column:1/-1}html body #rows tr:has(.pn-row)>td:is(:nth-child(2),:nth-child(3)){grid-column:1}html body #rows tr:has(.pn-row)>td.cell-actions{grid-column:2;grid-row:2/4}}
+    @media(min-width:641px){table.stack thead th:first-child{width:calc(var(--nmw,160px) + 124px)}}
     html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
@@ -158,7 +160,7 @@ table.stack thead{display:none!important}
 
       /* tên dài nhất quyết định cột nút mở trang, để nút thẳng hàng */
       function syncName() {
-        const t = $('rows'), x = document.createElement('canvas').getContext('2d');
+        const t = $('rows').closest('table'), x = document.createElement('canvas').getContext('2d');
         x.font = `600 15px ${getComputedStyle(t).fontFamily || 'Arial, sans-serif'}`;
         t.style.setProperty('--nmw', Math.ceil(state.parents.reduce((m, p) => Math.max(m, x.measureText(p.label || '').width), 0)) + 2 + 'px');
       }
@@ -192,7 +194,7 @@ table.stack thead{display:none!important}
           const clsCell = [...new Set(kids.map(k => (classOf(k) || {}).class_name).filter(Boolean))].map(esc).join(', ') || '—';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="pn-row"><a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="nm font-semibold text-sky-700 hover:underline">${esc(p.label)}</a><a class="icon-btn nm-go" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a></div>
+              <div class="pn-row"><a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="nm font-semibold text-sky-700 hover:underline">${esc(p.label)}</a><a class="pill pb nm-go" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}">Mở trang</a></div>
               <div class="code-chip mt-0.5"><span>${esc(p.code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${p.id}" aria-label="Sao chép mã ${esc(p.label)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>
