@@ -580,6 +580,8 @@
         if (Date.now() - T.nextAt >= 60000) loadNext().then(() => { if (T.on && $('app').querySelector('.t-content')) drawTeacher(); });
       } catch (e) { T.loading = false; showError(errText(e)); }
     }
+    /* vừa điểm danh ở cửa sổ Việc hôm nay; đang mở một buổi thì không vẽ lại, tránh mất ghi chú đang gõ */
+    document.addEventListener('gb-att', () => { if (T.on && !document.querySelector('.t-body:not([hidden])')) tRefresh().catch(() => {}); });
     async function tRefresh() { await Promise.all([loadTeacherWeek(T.monday, true), loadNext()]); if (T.view === 'submissions') await Promise.all([loadSubs(), loadWait()]); drawTeacher(); }
     function tToggle(sid) {
       const card = $('app').querySelector('.t-row[data-sid="' + sid + '"]'); if (!card) return;

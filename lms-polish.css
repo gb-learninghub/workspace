@@ -1135,48 +1135,6 @@ body.wk-open .wk-drawer{transform:none;visibility:visible;transition:transform .
 #grid .chip.is-past{opacity:.55}
 #grid .chip.is-next{background:#fef9c3!important;border-color:#facc15!important;color:#713f12!important}
 
-/* Thẻ điểm danh, danh sách chưa cập nhật và popup xác nhận buổi học */
-.sw-box{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px))}
-.sw-box:empty{display:none}
-.sw-card{background:#fff;border:1px solid #dfe3e8;border-radius:10px;padding:14px 16px;box-shadow:0 8px 24px rgba(15,23,42,.12)}
-.sw-card>b{display:block;font-size:.9375rem;font-weight:800;color:#1B1D22}
-.sw-card>p{font-size:.8125rem;color:#596579;margin:2px 0 12px;line-height:1.5}
-.sw-btns{display:flex;gap:8px}
-.sw-btns button,.sw-foot button{flex:1;min-height:44px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-weight:700;font-size:.875rem;color:#1B1D22}
-.sw-primary{background:var(--t-primary,#1B1D22)!important;color:#fff!important;border-color:transparent!important}
-.sw-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ECEBE7;font-size:.875rem}
-.sw-row small{display:block;font-size:.75rem;color:#596579}
-.sw-row>button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-weight:700;font-size:.8125rem}
-.sw-dlg .sw-sub{font-size:.8125rem;color:#596579;margin:0 0 10px}
-.sw-seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.sw-seg button{flex:1 1 30%;min-height:44px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-weight:700;font-size:.9375rem}
-.sw-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.sw-dlg .sw-row{display:block;padding:10px 0}.sw-dlg .sw-row>span{display:block;font-weight:600;margin-bottom:6px}
-.sw-dlg .sw-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sw-dlg .sw-chips button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;min-height:56px;line-height:1.2;white-space:nowrap;text-align:center;font-size:.75rem;font-weight:700}
-.sw-dlg .on-yel{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}
-.sw-dlg .sw-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sw-dlg .sw-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;min-height:56px;line-height:1.2;white-space:nowrap;font-size:.75rem;font-weight:700}
-#sw-detail{display:flex;align-items:center;gap:6px;font-size:.8125rem}
-.sw-chips button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-size:.8125rem;font-weight:600}
-.sw-dlg .on-none{background:#F7F6F3!important;color:#475569!important;border-color:#e2e8f0!important}
-.sw-dlg .on-ok{background:#dcfce7!important;color:#166534!important;border-color:#bbf7d0!important}
-.sw-dlg .on-bu{background:#ffedd5!important;color:#9a3412!important;border-color:#fed7aa!important}
-.sw-dlg .on-no{background:#ffe4e6!important;color:#be123c!important;border-color:#fecdd3!important}
-.sw-dlg .on-late{background:#dbeafe!important;color:#1e40af!important;border-color:#bfdbfe!important}
-.sw-err{color:#be123c;font-size:.8125rem;min-height:1em;margin:6px 0 0}
-.sw-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.sw-foot button{flex:0 0 auto;padding:0 22px}
-#sw-detail{margin-right:auto}
-#sw-att.hidden{display:none}
-@media(min-width:641px) and (max-width:1023px){.sw-box{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:640px){.sw-box{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
-/* Danh sách buổi chưa cập nhật: mặc định gọn một dòng, bấm để mở */
-.sw-fold:not(.is-open)>.sw-list,.sw-fold:not(.is-open)>p,.sw-fold:not(.is-open)>.sw-btns{display:none}
-.sw-list{max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.sw-fold{padding-top:2px;padding-bottom:2px}
-.sw-fold.is-open{padding-bottom:14px}
-.sw-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:.9375rem;font-weight:800;color:#1B1D22;text-align:left;cursor:pointer}
-.sw-toggle::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}
-.sw-fold.is-open .sw-toggle::after{transform:rotate(-135deg);margin-top:3px}
 
 /* Biểu tượng hình thức học: nằm cùng dòng với giờ, đổi màu theo chữ của thẻ */
 #grid .chip .c-t{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
@@ -1483,12 +1441,6 @@ body.student-list-page table.stack td.cell-main>a{white-space:nowrap;overflow:hi
 body.student-list-page table.stack tbody tr>td:nth-child(3){overflow:visible}
 .border-b.border-slate-100 h3.font-bold.text-base{font-size:.875rem}
 }
-.dlg .card.sw-dlg{display:flex;flex-direction:column;overflow:hidden}
-.sw-dlg #sw-att{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
-.sw-dlg #sw-att.hidden{display:none}
-.sw-dlg .sw-seg,.sw-dlg .sw-err,.sw-dlg .sw-foot,.sw-dlg h2,.sw-dlg>.sw-sub{flex:none}
-.sw-dlg .sw-foot{padding-top:12px;border-top:1px solid #ECEBE7}
-.sw-dlg h2{margin-bottom:2px}.sw-dlg .sw-when{flex:none;font-size:.9375rem;font-weight:700;color:#1B1D22;margin:0 0 14px}
 
 .sv-pills .sv-add{display:block;width:100%;max-width:138px;height:40px;border:0;background:transparent;cursor:pointer}.sv-pills .sv-add svg{display:none}
 .chip.pl.clash{background:#fee2e2!important;color:#b91c1c!important;box-shadow:inset 0 0 0 1.5px #f87171}
@@ -1553,7 +1505,6 @@ html:not(.embed),html:not(.embed) body:not(.student-dashboard-view){background:#
 html main{background:transparent!important}
 html .class-stat-strip,html .student-stat-strip,html body.tuition-page .tuition-main>section:first-child{background:#F3F2EF!important}
 html .stat-tile .stat-l{color:#5B626E!important}
-html .sw-btns .sw-primary,html .sw-foot .sw-primary{background:#16181D!important;border-color:#16181D!important}
 /* Học viên: tên một dòng riêng, tag phụ huynh và lớp ở dòng dưới */
 html body.student-list-page table.stack tbody tr{grid-template-columns:auto minmax(0,1fr) 14px 112px;grid-template-rows:auto auto auto;column-gap:8px;row-gap:2px;padding:10px 2px!important}
 html body.student-list-page table.stack tbody td.cell-main .nm-row{display:contents}
@@ -1624,14 +1575,9 @@ html body #view-overview .overview-stats>.overview-stat:focus-visible{outline:2p
 html body #view-overview .overview-stat.overview-stat>b{font-size:32px!important}
 }
 
-/* ===== Khung "N buổi chưa cập nhật": lúc gập chỉ là một pill nhỏ, trang chừa chỗ ở cuối để không che nội dung (24/12/2026) ===== */
-html body .sw-box:not(:has(.is-open)):not(:has(.sw-card:not(.sw-fold))){width:auto!important;left:auto!important;right:16px!important}
-html body .sw-fold:not(.is-open){padding:0!important;border-radius:999px!important}
-html body .sw-fold:not(.is-open) .sw-toggle{width:auto!important;height:40px!important;min-height:0!important;padding:0 16px!important;gap:8px;font-size:13px!important}
-html body:has(.sw-fold)>main{padding-bottom:72px!important}
-@media(max-width:640px){html:root:root:root body:has(.sw-fold)>main::after{content:''!important;display:block!important;height:64px!important;flex:none!important}
-html body:has(.sw-fold) #grid{margin-bottom:64px!important}}
-html[data-lms-view="schedule"] body:has(.sw-fold) .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}
+/* Lịch tuần chừa chỗ cho nút Việc hôm nay */
+@media(max-width:640px){html body.has-todo #grid{margin-bottom:64px!important}}
+html[data-lms-view="schedule"] body.has-todo .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}
 
 /* Chữ phụ: xám đủ đậm để đọc được trên nền trắng lẫn nền #F3F2EF (tỉ lệ từ 4,5 trở lên) */
 html .text-slate-400,html .text-slate-500{color:#5F6B7A}

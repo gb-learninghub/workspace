@@ -124,13 +124,13 @@
     }
   </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=15">
-  <link rel="stylesheet" href="lms-polish.css?v=64">
+  <link rel="stylesheet" href="lms-polish.css?v=65">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
   <nav id="lms-nav" data-page="index" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
-  <script src="nav.js?v=5"></script><script src="lms-todo.js?v=1" defer></script>
+  <script src="nav.js?v=5"></script><script src="lms-todo.js?v=2" defer></script>
   <script>
     (function () {
       var target = location.hash === '#lib' ? 'nav-lib' : location.hash === '#schedule' ? 'nav-home' : 'nav-overview';
@@ -534,7 +534,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=4"></script>
-  <script src="index.js?v=57"></script>
+  <script src="index.js?v=58"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

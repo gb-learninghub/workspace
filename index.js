@@ -858,142 +858,18 @@
         if (sessEnd(s) < new Date()) return ' is-past';
         return nextSid() === s.id ? ' is-next' : '';
       }
-      const SW_DOW = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-      const sw = { shown: new Set(), dismissed: new Set(), busy: false, sig: '', html: '', byId: {} };
-      const swDow = s => SW_DOW[new Date(s.session_date + 'T00:00:00').getDay()];
-      const swDm = s => s.session_date.slice(8, 10) + '/' + s.session_date.slice(5, 7);
-
-      async function swTick() {
-        if (!st.c || sw.busy || document.hidden) return;
-        sw.busy = true;
-        try {
-          const now = new Date(), today = ymd(now), from = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14));
-          const r = await st.c.from('sessions').select('id,class_id,session_date,start_time,end_time,status,mode')
-            .gte('session_date', from).lte('session_date', today).eq('status', 'planned');
-          if (r.error) return;
-          const list = (r.data || []).filter(s => sessStart(s) <= now && classState(st.classes.find(c => c.id === s.class_id) || {}) === 'active');
-          const live = list.filter(s => sessEnd(s) >= now);
-          const cut = s => new Date(sessEnd(s) - 5 * 60000);
-          const dueEnd = live.filter(s => now >= cut(s));
-          const startable = live.filter(s => !sw.dismissed.has('a' + s.id));
-          const backlog = list.filter(s => sessEnd(s) < now).sort((a, b) => sessStart(b) - sessStart(a));
-          let taken = new Set();
-          if (startable.length) {
-            const [a, u] = await Promise.all([
-              st.c.from('attendance').select('session_id,student_id').in('session_id', startable.map(s => s.id)),
-              st.c.from('students').select('id,class_id').eq('is_active', true).in('class_id', [...new Set(startable.map(s => s.class_id))])]);
-            if (!a.error && !u.error) startable.forEach(s => { const ids = (u.data || []).filter(x => x.class_id === s.class_id).map(x => x.id), got = new Set((a.data || []).filter(x => x.session_id === s.id).map(x => x.student_id)); if (got.size && ids.every(i => got.has(i))) taken.add(s.id); });
-          }
-          swRender(startable.filter(s => !taken.has(s.id)), backlog);
-          if (!document.querySelector('.dlg:not([hidden])')) {
-            const s = dueEnd.find(x => !sw.shown.has(x.id));
-            if (s) { sw.shown.add(s.id); swOpen(s, 'full'); }
-          }
-          const sig = nextSid() + '|' + (st.sessions || []).filter(s => sessEnd(s) < now).length;
-          if (sig !== sw.sig) { const first = sw.sig === ''; sw.sig = sig; if (!first && (st.view === 'schedule' || st.view === 'overview')) render(); }
-        } catch (_) { /* lần sau thử lại */ } finally { sw.busy = false; }
+      /* Điểm danh và buổi chưa cập nhật nằm ở cửa sổ Việc hôm nay (lms-todo.js); ở đây chỉ tô lại buổi vừa qua, buổi kế tiếp */
+      let pastSig = '';
+      function pastTick() {
+        if (document.hidden) return;
+        const now = new Date(), sig = nextSid() + '|' + (st.sessions || []).filter(s => sessEnd(s) < now).length, first = pastSig === '';
+        if (sig === pastSig) return; pastSig = sig;
+        if (!first && (st.view === 'schedule' || st.view === 'overview') && !document.querySelector('.dlg:not([hidden])')) render();
       }
-
-      function swRender(starts, backlog) {
-        let box = document.getElementById('sw-box');
-        if (!box) {
-          box = document.createElement('div'); box.id = 'sw-box'; box.className = 'sw-box'; document.body.appendChild(box);
-          document.addEventListener('click', e => {
-            if (!sw.open || e.target.closest('#sw-box, #dlg-sw')) return;
-            sw.open = false;
-            const c = box.querySelector('.sw-fold'); if (c) { c.classList.remove('is-open'); const t = c.querySelector('.sw-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
-          });
-          box.addEventListener('click', e => {
-            const b = e.target.closest('[data-sw]'); if (!b) return;
-            const k = b.dataset.sw, id = Number(b.dataset.swid), s = sw.byId[id], card = b.closest('.sw-card');
-            if (k === 'att-later') { sw.dismissed.add('a' + id); if (card) card.remove(); sw.html = ''; }
-            else if (k === 'att-open' && s) swOpen(s, 'att');
-            else if (k === 'open' && s) swOpen(s, 'full');
-            else if (k === 'toggle' && card) { const open = card.classList.toggle('is-open'); sw.open = open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-            else if (k === 'hide' && card) { sw.open = false; card.classList.remove('is-open'); const t = card.querySelector('.sw-toggle'); if (t) t.setAttribute('aria-expanded', 'false'); }
-          });
-        }
-        sw.byId = {}; starts.concat(backlog).forEach(s => { sw.byId[s.id] = s; });
-        let h = starts.map(s => `<div class="sw-card"><b>Điểm danh lớp ${esc(classLabel(s.class_id))}</b><p>${swDow(s)}, buổi bắt đầu lúc ${t5(s.start_time)}.</p><div class="sw-btns"><button type="button" data-sw="att-later" data-swid="${s.id}">Để sau</button><button type="button" class="sw-primary" data-sw="att-open" data-swid="${s.id}">Điểm danh</button></div></div>`).join('');
-        if (backlog.length) {
-          const rows = backlog.map(s => `<div class="sw-row"><span><b>${esc(classLabel(s.class_id))}</b><small>${swDow(s)}, ${swDm(s)} · ${t5(s.start_time)}</small></span><button type="button" data-sw="open" data-swid="${s.id}">Cập nhật</button></div>`).join('');
-          h += `<div class="sw-card sw-fold${sw.open ? ' is-open' : ''}"><button type="button" class="sw-toggle" data-sw="toggle" aria-expanded="${sw.open ? 'true' : 'false'}"><span>${backlog.length} buổi chưa cập nhật</span></button><div class="sw-list">${rows}</div><div class="sw-btns" style="margin-top:8px"><button type="button" data-sw="hide">Ẩn danh sách</button></div></div>`;
-        }
-        if (h !== sw.html) { sw.html = h; box.innerHTML = h; }
-      }
-
-      function closeSw() { const d = document.getElementById('dlg-sw'); if (d) { if (d._lmsModal) d._lmsModal.close(); else d.remove(); } }
-
-      async function swOpen(s, mode) {
-        closeSw();
-        const full = mode === 'full'; let status = full ? 'planned' : null;
-        const d = document.createElement('div'); d.id = 'dlg-sw'; d.className = 'dlg';
-        d.innerHTML = `<div class="card sw-dlg" role="dialog" aria-modal="true"><h2>${esc(classLabel(s.class_id))}</h2><p class="sw-when">${swDow(s)}, ${swDm(s)} · ${t5(s.start_time)} đến ${t5(s.end_time)}</p><p class="sw-sub">${full ? 'Tình trạng buổi học' : 'Điểm danh đầu buổi'}</p>`
-          + ('<div class="sw-seg" id="sw-st">' + [['planned', 'Chưa', 'Chưa cập nhật', '<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'], ['done', 'Xong', 'Hoàn thành', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], ['makeup', 'Bù', 'Bù', '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>'], ['cancel', 'Hủy', 'Hủy (còn nợ buổi)', '<path d="M6 6l12 12M18 6L6 18"/>']].concat(s.status === 'cancel_free' ? [['cancel_free', 'Hủy cũ', 'Hủy (cũ, không nợ)', '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>']] : []).map(a => '<button type="button" data-v="' + a[0] + '" aria-label="' + a[2] + '"' + (a[0] === 'planned' && full ? ' class="on-none"' : '') + '><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[3] + '</svg><span>' + a[1] + '</span></button>').join('') + '</div>')
-          + '<div id="sw-att"><p class="sw-sub">Đang tải học viên…</p></div><p class="sw-err" id="sw-err" role="alert"></p><div class="sw-foot"><button type="button" id="sw-detail" aria-label="Cập nhật chi tiết"><span>Chi tiết</span></button><button type="button" id="sw-later">Để sau</button><button type="button" id="sw-save" class="sw-primary">Lưu</button></div></div>';
-        document.body.appendChild(d); LMS.modal(d, { onClose: () => d.remove() });
-        d.addEventListener('click', e => { if (e.target === d) closeSw(); });
-        d.querySelector('#sw-later').onclick = closeSw;
-        d.querySelector('#sw-detail').onclick = () => { closeSw(); openSession(s.id, s.class_id, s.session_date); };
-        const err = d.querySelector('#sw-err'), box = d.querySelector('#sw-att'), save = d.querySelector('#sw-save');
-        const SEGC = { planned: 'on-none', done: 'on-ok', makeup: 'on-bu', cancel: 'on-no', cancel_free: 'on-no' };
-        const seg = d.querySelector('#sw-st');
-        let markAll = null;
-        if (seg) seg.addEventListener('click', e => {
-          const b = e.target.closest('[data-v]'); if (!b) return;
-          status = b.dataset.v;
-          seg.querySelectorAll('button').forEach(x => { x.className = x === b ? SEGC[status] : ''; });
-          box.classList.toggle('hidden', status === 'cancel' || status === 'cancel_free');
-          if (status === 'done' && markAll) markAll();
-        });
-        const [sr, ar] = await Promise.all([
-          st.c.from('students').select('id,student_name').eq('class_id', s.class_id).eq('is_active', true).order('student_name'),
-          st.c.from('attendance').select('student_id,status').eq('session_id', s.id)]);
-        if (!document.getElementById('dlg-sw')) return;
-        if (sr.error || ar.error) { box.innerHTML = ''; err.textContent = LMS.friendlyError(sr.error || ar.error); return; }
-        const stu = sr.data || [], cur = {}, val = {};
-        (ar.data || []).forEach(x => { cur[x.student_id] = x.status; });
-        stu.forEach(u => { val[u.id] = cur[u.id] || 'none'; });
-        const AC = { none: 'on-none', present: 'on-ok', late: 'on-yel', absent: 'on-no', excused: 'on-late' }, AT = { none: 'Chưa điểm danh', present: 'Có mặt', late: 'Trễ', absent: 'Vắng không phép', excused: 'Vắng có phép' }, AS = { none: 'Chưa', present: 'Có mặt', late: 'Trễ', excused: 'Có phép', absent: 'Ko phép' };
-        const ic = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-        const AI = { none: ic('<circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>'), present: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), late: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'), excused: ic('<path d="M8 19V5h5a4 4 0 0 1 0 8H8"/>'), absent: ic('<path d="M6 6l12 12M18 6L6 18"/>') };
-        box.innerHTML = stu.length
-          ? '<p class="sw-sub">Điểm danh</p>' + stu.map(u => `<div class="sw-row"><span>${esc(u.student_name)}</span><div class="sw-chips" data-stu="${u.id}">${['none', 'present', 'late', 'excused', 'absent'].map(k => `<button type="button" data-v="${k}" class="${val[u.id] === k ? AC[k] : ''}" aria-label="${AT[k]}: ${esc(u.student_name)}">${AI[k]}<span>${AS[k]}</span></button>`).join('')}</div></div>`).join('')
-          : '<p class="sw-sub">Lớp chưa có học viên.</p>';
-        box.addEventListener('click', e => {
-          const b = e.target.closest('[data-v]'), g = b && b.parentNode; if (!g || !g.dataset.stu) return;
-          val[g.dataset.stu] = b.dataset.v;
-          g.querySelectorAll('button').forEach(x => { x.className = x === b ? AC[b.dataset.v] : ''; });
-        });
-        markAll = () => {
-          stu.forEach(u => {
-            if (val[u.id] !== 'none') return;
-            val[u.id] = 'present';
-            const g = box.querySelector('[data-stu="' + u.id + '"]'); if (!g) return;
-            g.querySelectorAll('button').forEach(x => { x.className = x.dataset.v === 'present' ? AC.present : ''; });
-          });
-        };
-        save.onclick = async () => {
-          save.disabled = true; err.textContent = '';
-          try {
-            const ts = new Date().toISOString();
-            if (status === 'cancel' || status === 'cancel_free') {
-              const x = await st.c.from('attendance').delete().eq('session_id', s.id); if (x.error) throw x.error;
-            } else if (stu.length) {
-              const none = stu.filter(u => val[u.id] === 'none').map(u => u.id), got = stu.filter(u => val[u.id] !== 'none');
-              if (none.length) { const x = await st.c.from('attendance').delete().eq('session_id', s.id).in('student_id', none); if (x.error) throw x.error; }
-              if (got.length) { const x = await st.c.from('attendance').upsert(got.map(u => ({ session_id: s.id, student_id: u.id, status: val[u.id], updated_at: ts }))); if (x.error) throw x.error; }
-            }
-            if (status) { const y = await st.c.from('sessions').update({ status, updated_at: ts }).eq('id', s.id); if (y.error) throw y.error; }
-            closeSw(); if (!stu.some(u => val[u.id] === 'none')) sw.dismissed.add('a' + s.id);
-            await refresh(status && status !== 'planned' ? 'Đã chuyển sang: ' + STATUS_TXT[status] + '.' : 'Đã lưu điểm danh.');
-            sw.html = ''; swTick();
-          } catch (e) { err.textContent = LMS.friendlyError(e); save.disabled = false; }
-        };
-      }
-      function swStart() {
-        swTick(); setInterval(swTick, 30000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) swTick(); });
+      function pastStart() {
+        pastTick(); setInterval(pastTick, 30000);
+        document.addEventListener('visibilitychange', pastTick);
+        document.addEventListener('gb-att', () => refresh());
       }
 
       (function () {
@@ -1015,7 +891,7 @@
           const failed = results.find(r => r.status === 'rejected');
           const route = location.hash === '#lib' ? 'lib' : location.hash === '#schedule' ? 'schedule' : 'overview';
           await setView(route, true);
-          swStart();
+          pastStart();
           if (failed) $('page-msg').textContent = LMS.friendlyError(failed.reason);
         } catch (e) {
           $('page-msg').textContent = LMS.friendlyError(e);

@@ -1,5 +1,5 @@
 /* Việc hôm nay (Bảo chốt mẫu 25/12/2026): cửa sổ nổi góc phải dưới ở trang giáo viên và mọi trang quản lý, thu gọn thành nút đen luôn hiện.
-   Trang tự nhắc: buổi 7 ngày qua chưa điểm danh, Writing chờ chấm, khoản tiền tới hạn hoặc trễ. Làm xong thì tự mất.
+   Trang tự nhắc: buổi chưa điểm danh hoặc chưa cập nhật (điểm danh ngay trong cửa sổ này), Writing chờ chấm, khoản tiền tới hạn hoặc trễ. Làm xong thì tự mất.
    Việc của Bảo: lưu ở app_settings khoá teacher_todo {items:[{id,t,d: ngày thêm,x: ngày xong}]}; chưa xong thì theo qua ngày sau.
    Mở hay thu gọn nhớ trên từng máy (localStorage.gb_todo), mỗi ngày tự mở một lần. Trang khác gọi GBTodo.refresh() khi vừa làm xong một việc. */
 (function () {
@@ -10,7 +10,8 @@
   var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }, today = function () { return ymd(new Date()); };
   var dm = function (k) { return k.slice(8, 10) + '/' + k.slice(5, 7); };
   var DAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'], dayName = function (k) { return DAY[new Date(k + 'T00:00:00').getDay()]; };
-  var c, root, open = false, ready = false, auto = [], items = [], teach = null, failed = false, at = 0, busy = null, classes = [];
+  var c, root, open = false, ready = false, auto = [], items = [], teach = null, failed = false, at = 0, busy = null, ed = null, asked = {};
+  /* ed: buổi đang mở để điểm danh {id, st: trạng thái, v: {học viên: điểm danh}, err, sure, busy} */
 
   var css = '#gb-todo{position:relative;z-index:60;font-family:inherit}#gb-todo [hidden]{display:none!important}' +
     '.vhn-w{position:fixed;right:24px;bottom:24px;width:380px;max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#fff;color:#1B1D22;box-shadow:0 2px 6px rgba(22,24,29,.08),0 24px 64px rgba(22,24,29,.24)}' +
@@ -22,6 +23,10 @@
     '.vhn-go{flex:none;height:32px;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
     'button.vhn-r{cursor:pointer}.vhn-r i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1.5px solid #7C8593;border-radius:50%;display:grid;place-items:center}.vhn-r i svg{display:none}' +
     '.vhn-r[aria-checked=true]{color:#5F6B7A}.vhn-r[aria-checked=true] .t{text-decoration:line-through}.vhn-r[aria-checked=true] i{background:#067647;border-color:#067647}.vhn-r[aria-checked=true] i svg{display:block}' +
+    '.vhn-e{padding:2px 0 4px}.vhn-sg{display:flex;padding:3px;border-radius:9999px;background:#E9E7E1}.vhn-sg button{flex:1;height:34px;padding:0 6px;border:0;border-radius:9999px;background:none;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}.vhn-sg button[aria-pressed=true]{background:#16181D;color:#fff}' +
+    '.vhn-st{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid #ECEBE7;font-size:15px;font-weight:500}.vhn-sg+.vhn-st{border-top:0;margin-top:6px}.vhn-st>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.vhn-c{flex:none;display:flex;gap:5px}' +
+    '.vhn-c button{width:38px;height:36px;padding:0;border:1px solid #E6E4DF;border-radius:6px;background:#fff;color:#7C8593;display:grid;place-items:center;cursor:pointer}.vhn-c [data-v=present][aria-pressed=true]{background:#e7f6ec;border-color:#9bd3ad;color:#1d7a3e}.vhn-c [data-v=late][aria-pressed=true]{background:#fdf3dc;border-color:#e6c46f;color:#8a6410}.vhn-c [data-v=excused][aria-pressed=true]{background:#e3edfb;border-color:#9db9e8;color:#1e4fa3}.vhn-c [data-v=absent][aria-pressed=true]{background:#fde8e6;border-color:#eba39d;color:#b42318}' +
+    '.vhn-n{margin:10px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:10px 0;background:#fff}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-f .ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-f :disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
     '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:10px 20px 18px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
     '.vhn-a button{flex:none;height:44px;padding:0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}' +
     '.vhn-p{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
@@ -57,12 +62,49 @@
     root.querySelector('.vhn-p').setAttribute('aria-label', 'Việc hôm nay, còn ' + n + ' việc');
     h = '<p class="vhn-s">' + dayName(t) + ', ' + dm(t) + '. ' + (n ? 'Còn ' + n + ' việc' : 'Hết việc') + (teach && teach.n ? ', ' + teach.n + ' buổi dạy từ ' + teach.at : '') + '</p>';
     if (failed) h += '<p class="vhn-s" style="margin-top:8px;color:#BE123C">Chưa tải đủ, thu gọn rồi mở lại để thử.</p>';
-    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return '<div class="vhn-r"><span>' + esc(x.t) + '<small class="' + (x.c || '') + '">' + esc(x.s) + '</small></span><button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc(x.b + ': ' + x.t + ', ' + x.s) + '">' + x.b + '</button></div>'; }).join('');
+    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return '<div class="vhn-r"><span>' + esc(x.t) + '<small class="' + (x.c || '') + '">' + esc(x.s) + '</small></span><button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc(x.b + ': ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : x.b) + '</button></div>' + (isEd(x) ? editor(x) : ''); }).join('');
     if (my.length) h += '<h3>Việc của Bảo</h3>' + my.map(function (x) {
       var old = Math.round((new Date(t + 'T00:00:00') - new Date(x.d + 'T00:00:00')) / 864e5);
       return '<button type="button" class="vhn-r" role="checkbox" aria-checked="' + !!x.x + '" data-td="tick" data-id="' + esc(x.id) + '"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg></i><span><span class="t">' + esc(x.t) + '</span>' + (old > 0 && !x.x ? '<small>' + (old === 1 ? 'Từ hôm qua' : 'Từ ' + dm(x.d)) + '</small>' : '') + '</span></button>';
     }).join('');
-    var y = b.scrollTop; b.innerHTML = h; b.scrollTop = y;
+    var f = document.activeElement, key = f && b.contains(f) ? keyOf(f) : '', y = b.scrollTop; b.innerHTML = h; b.scrollTop = y;
+    if (key) { var again = [].filter.call(b.querySelectorAll('button'), function (x) { return keyOf(x) === key; })[0]; if (again) again.focus({ preventScroll: true }); }
+  }
+
+  function keyOf(x) { var d = x.dataset; return [d.td, d.id, d.u, d.v, d.i].join('|'); }
+
+  /* ---------- Điểm danh, cập nhật buổi học ngay tại dòng nhắc ---------- */
+  var AT = [['present', 'Có mặt', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], ['late', 'Trễ', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'], ['excused', 'Vắng có phép', '<path d="M8 19V5h5a4 4 0 0 1 0 8H8"/>'], ['absent', 'Vắng không phép', '<path d="M6 6l12 12M18 6L6 18"/>']];
+  function isEd(x) { return !!(ed && x.ses && x.ses.id === ed.id); }
+  function editor(x) {
+    var off = ed.st === 'cancel', had = Object.keys(x.att).length, all = x.stu.length && x.stu.every(function (u) { return ed.v[u.id]; });
+    var h = '<div class="vhn-e"><div class="vhn-sg" role="group" aria-label="Tình trạng buổi học">' + [['done', 'Hoàn thành'], ['makeup', 'Học bù'], ['cancel', 'Hủy buổi']].map(function (s) { return '<button type="button" data-td="st" data-v="' + s[0] + '" aria-pressed="' + (ed.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
+    else if (!x.stu.length) h += '<p class="vhn-n">Lớp chưa có học viên.</p>';
+    else h += x.stu.map(function (u) { return '<div class="vhn-st"><span>' + esc(u.student_name) + '</span><div class="vhn-c">' + AT.map(function (a) { return '<button type="button" data-td="at" data-u="' + u.id + '" data-v="' + a[0] + '" aria-pressed="' + (ed.v[u.id] === a[0]) + '" title="' + a[1] + '" aria-label="' + a[1] + ': ' + esc(u.student_name) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[2] + '</svg></button>'; }).join('') + '</div></div>'; }).join('');
+    if (ed.err) h += '<p class="vhn-n r" role="alert">' + esc(ed.err) + '</p>';
+    return h + '<div class="vhn-f">' + (!off && x.stu.length && !all ? '<button type="button" class="vhn-go" data-td="all">Có mặt hết</button>' : '') + '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy ? ' disabled' : '') + '>Lưu</button></div></div>';
+  }
+  function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att) }; paint(); }
+  /* chỉ ghi chỗ có đổi, để không đè phần máy khác vừa điểm danh */
+  async function saveAtt(x) {
+    var e = ed, ts = new Date().toISOString(), off = e.st === 'cancel', none = x.stu.filter(function (u) { return !e.v[u.id]; });
+    if (!off && !x.live && none.length && !e.sure) { e.sure = true; e.err = 'Còn ' + none.length + ' em chưa chọn. Bấm Lưu lần nữa để bỏ trống.'; return paint(); }
+    e.busy = true; e.err = ''; paint();
+    try {
+      var put = [], del = [], r;
+      if (off) { r = await c.from('attendance').delete().eq('session_id', e.id); if (r.error) throw r.error; }
+      else {
+        x.stu.forEach(function (u) { var v = e.v[u.id]; if (v === x.att[u.id]) return; if (v) put.push({ session_id: e.id, student_id: u.id, status: v, updated_at: ts }); else del.push(u.id); });
+        if (del.length) { r = await c.from('attendance').delete().eq('session_id', e.id).in('student_id', del); if (r.error) throw r.error; }
+        if (put.length) { r = await c.from('attendance').upsert(put); if (r.error) throw r.error; }
+      }
+      if (e.st !== x.ses.status) { r = await c.from('sessions').update({ status: e.st, updated_at: ts }).eq('id', e.id); if (r.error) throw r.error; }
+      if (ed === e) ed = null;
+      LMS.toast(off ? 'Đã hủy buổi học.' : 'Đã lưu điểm danh.');
+      await refresh(true);
+      document.dispatchEvent(new CustomEvent('gb-att')); /* trang đang mở tự tải lại lịch, điểm danh */
+    } catch (err) { e.busy = false; e.err = LMS.friendlyError(err); paint(); }
   }
 
   /* ---------- Việc của Bảo: đọc bản mới nhất rồi mới sửa, để hai máy không đè nhau; làm lần lượt từng thao tác ---------- */
@@ -90,7 +132,13 @@
     var k = b.dataset.td;
     if (k === 'open') { show(true, true); refresh(); }
     else if (k === 'shut') show(false, true);
-    else if (k === 'go') { var a = auto[+b.dataset.i]; if (a) { if (PHONE.matches) show(false, true); a.go(); } }
+    else if (k === 'go') { var a = auto[+b.dataset.i]; if (a && a.ses) edit(a); else if (a) { if (PHONE.matches) show(false, true); a.go(); } }
+    else if (ed && !ed.busy && k === 'st') { ed.st = b.dataset.v; ed.err = ''; ed.sure = false; paint(); }
+    else if (ed && !ed.busy && k === 'at') { var u = b.dataset.u; if (ed.v[u] === b.dataset.v) delete ed.v[u]; else ed.v[u] = b.dataset.v; ed.err = ''; ed.sure = false; paint(); }
+    else if (ed && !ed.busy && (k === 'all' || k === 'save')) {
+      var s = auto.filter(isEd)[0]; if (!s) return;
+      if (k === 'save') saveAtt(s); else { s.stu.forEach(function (y) { if (!ed.v[y.id]) ed.v[y.id] = 'present'; }); ed.err = ''; paint(); root.querySelector('[data-td=save]').focus({ preventScroll: true }); }
+    }
     else if (k === 'tick') {
       var id = b.dataset.id, on = b.getAttribute('aria-checked') !== 'true';
       change(function (l) { l.forEach(function (x) { if (x.id === id) { if (on) x.x = today(); else delete x.x; } }); });
@@ -100,37 +148,41 @@
 
   /* ---------- Trang tự nhắc ---------- */
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
-  async function attend(date) {
-    try { if (!window.LMSAtt) await script('lms-att.js?v=8'); LMSAtt.open({ c: c, classes: classes, date: date }); }
-    catch (e) { LMS.toast('Không mở được điểm danh. Kiểm tra mạng rồi thử lại.'); }
-  }
   /* cùng trang thì đổi # rồi báo, khác trang thì chuyển trang */
   function go(page, hash) {
     if (location.pathname.split('/').pop() === page) { if (location.hash === hash) history.replaceState(null, '', location.pathname + location.search); location.hash = hash; }
     else location.href = page + hash;
   }
   async function load() {
-    var t = today(), d = new Date(); d.setDate(d.getDate() - 7); var from = ymd(d), now = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+    var t = today(), d = new Date(); d.setDate(d.getDate() - 7); var week = ymd(d); d.setDate(d.getDate() - 7); var from = ymd(d), now = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
     var ok = function (r) { if (r.error) throw r.error; return r.data || []; };
     var R = await Promise.all([
       c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').gte('session_date', from).lte('session_date', t).order('session_date').order('start_time').then(ok),
       c.from('classes').select('id,class_code,class_name,is_active').then(ok),
       c.from('class_settings').select('class_id,is_archived').then(ok),
-      c.from('students').select('id,class_id').eq('is_active', true).then(ok),
+      c.from('students').select('id,class_id,student_name').eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('student_name').then(ok),
       c.from('writing_submissions').select('assignment_id,student_id').is('reviewed_at', null).then(ok),
       c.from('app_settings').select('key,value').in('key', [KEY, 'tuition_ledger']).then(ok),
       window.GBDue && GBDue.list ? null : script('money-due.js?v=4')
     ]);
     var arch = {}, cls = {}, has = {}, where = {}, set = {};
     R[2].forEach(function (x) { if (x.is_archived) arch[x.class_id] = 1; });
-    classes = R[1].map(function (x) { return Object.assign({}, x, { is_archived: !!arch[x.id] }); });
-    classes.forEach(function (x) { if (x.is_active && !x.is_archived && !/^00\./.test(x.class_code)) cls[x.id] = x; });
-    R[3].forEach(function (x) { has[x.class_id] = 1; where[x.id] = x.class_id; });
+    R[1].forEach(function (x) { if (x.is_active && !arch[x.id] && !/^00\./.test(x.class_code)) cls[x.id] = x; });
+    R[3].forEach(function (x) { (has[x.class_id] = has[x.class_id] || []).push(x); where[x.id] = x.class_id; });
     R[5].forEach(function (x) { set[x.key] = x.value; });
     var live = R[0].filter(function (s) { return cls[s.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(s.status) < 0; });
-    var past = live.filter(function (s) { return has[s.class_id] && (s.session_date < t || String(s.end_time || s.start_time).slice(0, 5) <= now); });
-    var att = {}; if (past.length) ok(await c.from('attendance').select('session_id').in('session_id', past.map(function (s) { return s.id; }))).forEach(function (a) { att[a.session_id] = 1; });
-    var out = past.filter(function (s) { return !att[s.id]; }).map(function (s) { return { t: 'Điểm danh ' + (cls[s.class_id].class_code), s: (s.session_date === t ? 'Buổi hôm nay' : 'Buổi ' + dayName(s.session_date).toLowerCase() + ', ' + dm(s.session_date)), b: 'Điểm danh', go: function () { attend(s.session_date); } }; });
+    /* nhắc: buổi đang học chưa điểm danh đủ; buổi đã xong còn Chưa cập nhật (14 ngày) hoặc chưa có điểm danh (7 ngày) */
+    var past = live.filter(function (s) { return s.session_date < t || String(s.start_time).slice(0, 5) <= now; });
+    var att = {}; if (past.length) ok(await c.from('attendance').select('session_id,student_id,status').in('session_id', past.map(function (s) { return s.id; }))).forEach(function (a) { (att[a.session_id] = att[a.session_id] || {})[a.student_id] = a.status; });
+    var out = [];
+    past.forEach(function (s) {
+      var stu = has[s.class_id] || [], a = att[s.id] || {}, name = cls[s.class_id].class_code, on = s.session_date === t && String(s.end_time || s.start_time).slice(0, 5) > now, full = stu.every(function (u) { return a[u.id]; });
+      if (on ? full : !(s.status === 'planned' || (stu.length && !att[s.id] && s.session_date >= week))) return;
+      out.push({ ses: s, stu: stu, att: a, live: on, t: (full ? 'Cập nhật ' : 'Điểm danh ') + name, b: full ? 'Cập nhật' : 'Điểm danh',
+        s: on ? 'Đang học, từ ' + s.start_time.slice(0, 5) : (s.session_date === t ? 'Hôm nay' : dayName(s.session_date) + ', ' + dm(s.session_date)) + ', ' + s.start_time.slice(0, 5) });
+    });
+    out.sort(function (a, b) { return b.live - a.live; });
+    if (ed && !ed.busy && !out.some(isEd)) ed = null;
     var wr = {}; R[4].forEach(function (w) { if (cls[where[w.student_id]]) wr[w.assignment_id + '|' + w.student_id] = 1; }); var nw = Object.keys(wr).length;
     if (nw) out.push({ t: 'Chấm Writing', s: nw + ' bài đang chờ', b: 'Xem', go: function () { go('teacher.html', '#bai-nop'); } });
     /* tiền: chỉ khoản tới hạn hôm nay hoặc đã trễ; từ 3 khoản thì gom một dòng */
@@ -153,8 +205,15 @@
     await refresh(true);
     var s = saved();
     if (!open) { if (s.day !== today()) { if (left()) { show(true); remember(); } } else if (s.open) show(true); }
+    /* Tổng quan: còn 5 phút hết buổi mà chưa điểm danh xong thì tự mở đúng buổi đó, mỗi buổi một lần */
+    function ending() {
+      if (!document.getElementById('view-overview') || ed || document.querySelector('.dlg:not([hidden])')) return;
+      var x = auto.filter(function (y) { return y.live && !asked[y.ses.id] && new Date(y.ses.session_date + 'T' + (y.ses.end_time || y.ses.start_time)) - Date.now() <= 3e5; })[0];
+      if (x) { asked[x.ses.id] = 1; if (!open) show(true); edit(x); }
+    }
+    ending();
     var day = today();
-    setInterval(function () { if (!document.hidden) { if (today() !== day) { day = today(); refresh(true); } else if (Date.now() - at > 120000) refresh(); } }, 30000);
+    setInterval(function () { if (!document.hidden) { if (today() !== day) { day = today(); refresh(true); } else if (Date.now() - at > 120000) refresh(); ending(); } }, 30000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   }
   function boot() {
