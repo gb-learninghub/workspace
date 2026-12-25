@@ -20,7 +20,7 @@
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     .pn-row{display:flex;align-items:center;gap:6px;min-width:0}
     .pn-row>a.nm{flex:0 1 var(--nmw,auto);min-width:0;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    html body #rows .pn-row>a.nm-go{flex:none;margin:0 6px;display:inline-flex;align-items:center;height:32px;min-width:0;padding:0;color:#16181D;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;background:linear-gradient(#1D5FBF,#1D5FBF) center 27px/60% 3px no-repeat}@media(hover:hover){html body #rows .pn-row>a.nm-go:hover{background-size:100% 3px}}
+    html body #rows .pn-row>a.nm-go{flex:none;margin:0 6px;display:inline-flex;align-items:center;height:32px;min-width:0;padding:0;color:#1D5FBF;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;background:linear-gradient(#1D5FBF,#1D5FBF) center 27px/60% 3px no-repeat}@media(hover:hover){html body #rows .pn-row>a.nm-go:hover{background-size:100% 3px}}
     /* điện thoại: tên và nút trọn hàng đầu, các nút khác ngang hàng với học sinh, lớp */
     @media(max-width:640px){html body #rows tr>td.cell-main:not([colspan]):has(.pn-row){grid-column:1/-1}html body #rows tr:has(.pn-row)>td:is(:nth-child(2),:nth-child(3)){grid-column:1}html body #rows tr:has(.pn-row)>td.cell-actions{grid-column:2;grid-row:2/4}}
     @media(min-width:641px){table.stack thead th:first-child{width:calc(var(--nmw,160px) + 250px)}
