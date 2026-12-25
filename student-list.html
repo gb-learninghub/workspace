@@ -77,9 +77,9 @@ table.by-cls :is(col[data-column=class],thead th:nth-child(2)),table.by-cls #row
 html:root:root:root:root body #rows tr.grp{display:table-row}html:root:root:root:root body #rows tr.grp>td{padding:20px 8px 6px!important;text-align:left;background:#fff}html:root:root:root:root body #rows tr.grp:first-child>td{padding-top:12px!important}
 html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
 html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
-html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add){height:32px!important;padding:0!important;border:0!important;background:none!important;line-height:32px!important;font-size:13px!important;text-align:left;justify-content:flex-start!important;color:#5F6B7A;font-weight:400}html:root:root:root:root body #rows .nm-row>a.pp-tag{padding-left:11px!important;color:#16181D;font-weight:600}html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add):hover{text-decoration:underline;text-underline-offset:3px}
+html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add){display:none!important}html:root:root:root:root body #rows td.cell-actions a.pp-ic{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions button.pp-ic{color:#5F6B7A;opacity:.35}html:root:root:root:root body #rows td.cell-actions button.pp-ic:is(:hover,:focus-visible){opacity:1}
 html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
-table.one thead th:first-child{position:relative}table.one :is(.hd-ma,.hd-vis){display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 150px)}table.one .hd-vis{left:calc(var(--nmw) + var(--cdw) + 162px)}table.no-vis .hd-vis{display:none}
+table.one thead th:first-child{position:relative}table.one :is(.hd-ma,.hd-vis){display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 58px)}table.one .hd-vis{left:calc(var(--nmw) + var(--cdw) + 70px)}table.no-vis .hd-vis{display:none}
 }
 /* Điện thoại: mỗi học viên 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
    Hàng 1: tên, mở trang, lớp, trạng thái, mục tiêu, link. Hàng 2: phụ huynh, mã, lần vào, ngày tạo, học phí */
@@ -91,7 +91,7 @@ html:root:root:root:root body #rows a.nm{grid-area:1/1/2/3;justify-self:start;wi
 html:root:root:root:root body #rows a.nm-go{grid-area:1/1/2/3;justify-self:start;margin-left:min(var(--nmw,90px),134px)!important;width:30px!important}
 html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:1/3;justify-self:start;max-width:100%;font-size:13px!important;line-height:20px}
 html:root:root:root:root body #rows tr>td.cell-note{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/4;justify-self:start;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important}
-html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4/2/6;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:34px!important;height:36px!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
+html:root:root:root:root body #rows .pp-ic{display:none!important}html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4/2/6;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:34px!important;height:36px!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
 html:root:root:root:root body #rows :is(a.pp-tag,button.pp-add){grid-area:2/1;width:78px!important;margin:0!important;padding:0!important;line-height:22px!important;text-align:center;box-sizing:border-box}
 html:root:root:root:root body #rows .code-chip{grid-area:2/2;width:100%;height:28px;margin:0!important;line-height:20px}
 html:root:root:root:root body #rows .vis{grid-area:2/3;min-width:0;margin:0!important;overflow:hidden;font-size:12px;line-height:20px;white-space:nowrap}html:root:root:root:root body #rows .vl-full{display:none}html:root:root:root:root body #rows .vl-short{display:inline}
@@ -367,7 +367,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const headW = t => measure(t, 700, 13);
         const codeW = Math.ceil(maxText(students.map(s => s.student_code), 400, 13, true)) + 6; /* bấm vào mã là chép */
         const visW = Math.max(66, Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4); /* đủ chỗ cho tên cột Vào trang */
-        const PILL = 146; /* icon Mở trang, tag Phụ huynh */
+        const PILL = 54; /* icon Mở trang */
         table.style.setProperty('--cdw', codeW + 'px');
         const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
@@ -379,7 +379,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           Math.min(210, W(fees, headW('Học phí'), 80)),
           W(notes, headW('Ghi chú'), 74),
           W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
-          targets ? 120 : 92,
+          targets ? 134 : 104,
           W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 92)
         ];
         const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), noteMin = 74, rest = sum() - widths[3] + noteMin;
@@ -427,6 +427,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
             <td class="cell-note py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '')}</td>
             <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s).replace(/(\d\d)(\d\d)$/, '<span class="yy">$1</span>$2')}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
+              ${hasParent(s.id) ? `<a class="icon-btn pp-ic" href="${parentHref(s.id)}" aria-label="Mở trang phụ huynh của ${esc(s.student_name)}" title="Mở trang phụ huynh"><i data-lucide="users-round" class="w-4 h-4"></i></a>` : `<button type="button" class="icon-btn pp-ic" data-act="mkparent" data-ask="1" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Chưa có trang phụ huynh, bấm để tạo"><i data-lucide="users-round" class="w-4 h-4"></i></button>`}
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
               ${SCORE.KINDS[SCORE.programOf(cls && cls.class_code)] ? `<button type="button" class="icon-btn" data-act="target" data-id="${s.id}" aria-label="Mục tiêu điểm ${esc(s.student_name)}"><i data-lucide="target" class="w-4 h-4"></i></button>` : ''}
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${s.id}" aria-label="Xóa ${esc(s.student_name)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -571,6 +572,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       /* Nút ở cột Thao tác: tạo trang phụ huynh cho em chưa có */
       async function mkParent(id, btn) {
         const s = find(id); if (!s || hasParent(s.id)) return;
+        if (btn && btn.dataset.ask && !(await LMS.confirm(`Tạo trang phụ huynh cho ${s.student_name}?`, { ok: 'Tạo' }))) return; /* icon mờ dễ bấm nhầm */
         if (btn) btn.disabled = true;
         try {
           await createParentFor(s.id, s.student_name);
