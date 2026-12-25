@@ -571,7 +571,7 @@
   function frameOf(e) { return find(e, 0, bordered) || find(e, 0, filled); }
   function apply() {
     var main = document.querySelector('body>main');
-    if (!main || !document.querySelector('body>header') || document.body.classList.contains('student-dashboard-view')) return;
+    if (!main || !document.querySelector('body>header') || document.body.classList.contains('student-dashboard-view') || document.getElementById('lms-nav')) return; /* trang quản lý: lề đặt sẵn ở cuối lms-polish.css, không dịch khung sau khi mở trang */
     busy = true;
     var kids = [];
     Array.prototype.forEach.call(main.children, function (e) {
@@ -584,13 +584,11 @@
       var work = [];
       kids.forEach(function (e) {
         if (!visible(e)) return;
-        /* Lịch tuần không có khung ở hàng nút: vẫn kéo ra bằng các khung khác */
-        if (e.parentNode.id === 'view-schedule') { work.push([e, 21, 0]); return; }
         var f = frameOf(e); if (!f) return;
         var fc = getComputedStyle(f), ec = getComputedStyle(e);
         var hang = (parseFloat(fc.borderLeftWidth) || 0) + (parseFloat(fc.paddingLeft) || 0);
         if (e !== f) hang += (parseFloat(ec.paddingLeft) || 0) + (parseFloat(ec.borderLeftWidth) || 0);
-        if (hang > 0 && hang < 60) work.push([e, 21, parseFloat(ec.marginLeft) || 0]); /* 21px cho mọi khung: mép trái, mép phải các trang bằng nhau */
+        if (hang > 0 && hang < 60) work.push([e, hang, parseFloat(ec.marginLeft) || 0]);
       });
       work.forEach(function (w) { w[0].setAttribute('data-hang', '1'); w[0].style.setProperty('margin-left', (w[2] - w[1]) + 'px', 'important'); w[0].style.setProperty('margin-right', (-w[1]) + 'px', 'important'); });
     }

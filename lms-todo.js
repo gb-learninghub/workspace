@@ -33,76 +33,60 @@
     '.vhn-p em{min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:#E5C16B;color:#16181D;font-style:normal;font-size:14px;display:grid;place-items:center}' +
     '.vhn-bg{display:none;position:fixed;inset:0;background:rgba(22,24,29,.42)}' +
     '@media(max-width:640px){.vhn-bg{display:block}.vhn-w{left:12px;right:12px;width:auto;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 32px)}.vhn-p{right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}html:root:root body.has-todo:has(#lms-nav) main{padding-bottom:88px!important}body.has-todo .student-table-scroll{padding-bottom:72px!important}}' +
-    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:68px}.vhn-p{right:0;top:var(--vy,50%);bottom:auto;transform:translateY(-50%);width:28px;height:max-content;white-space:nowrap;padding:14px 0;gap:10px;writing-mode:vertical-rl;font-size:13px;line-height:28px;border-radius:8px 0 0 8px;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.vhn-p.drag{cursor:grabbing}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:20px;height:20px;padding:0 3px;font-size:12px;line-height:1}.vhn-p:has(em){padding-top:4px}}@media print{#gb-todo{display:none}}' +
+    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:68px}.vhn-p{right:0;top:calc(88px + (100% - 250px)*var(--vf,.5));bottom:auto;box-sizing:border-box;width:28px;height:134px;justify-content:center;white-space:nowrap;padding:14px 0;gap:10px;writing-mode:vertical-rl;font-size:13px;line-height:28px;border-radius:8px 0 0 8px;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.vhn-p.drag{cursor:grabbing}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:20px;height:20px;padding:0 3px;font-size:12px;line-height:1}.vhn-p:has(em){padding-top:4px;justify-content:flex-start}}@media print{#gb-todo{display:none}}' +
     'html[data-mode="dark"] :is(.vhn-h,.vhn-p){filter:' + EX + '}html[data-mode="dark"] .vhn-bg{background:rgba(255,255,255,.6)}';
 
   function saved() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
   function remember() { try { localStorage.setItem(LS, JSON.stringify({ day: today(), open: open })); } catch (e) { } }
   function mine() { var t = today(); return items.filter(function (x) { return !x.x || x.x === t; }).sort(function (a, b) { return !!a.x - !!b.x; }); }
-  function left() { return auto.length + mine().filter(function (x) { return !x.x; }).length; }
+  /* số việc lần xem trước: hiện ngay lúc mở trang, trong khi chờ tải */
+  var LN = 'gb_todo_n';
+  function known() { try { var x = JSON.parse(localStorage.getItem(LN)); return x && x.day === today() ? x.n : 0; } catch (e) { return 0; } }
+  function left() { return !at && !failed ? known() : auto.length + mine().filter(function (x) { return !x.x; }).length; }
 
   function build() {
+    if (root) return;
     var st = document.createElement('style'); st.id = 'lms-todo-css'; st.textContent = css; document.head.appendChild(st);
     root = document.createElement('div'); root.id = 'gb-todo';
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
-    root.addEventListener('click', click); drags(root.querySelector('.vhn-p'));
+    root.addEventListener('click', click); drags(root.querySelector('.vhn-p')); spot();
     /* bấm ra ngoài thì tự thu; bắt ở pha capture vì vẽ lại danh sách sẽ gỡ nút vừa bấm khỏi trang. Phần đang điểm danh dở, chữ đang gõ vẫn giữ */
     document.addEventListener('click', function (e) { if (open && e.isTrusted && !root.contains(e.target)) { show(false); remember(); } }, true);
     root.querySelector('form').addEventListener('submit', add);
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); show(false, true); } });
   }
-  /* Máy tính: kéo thẻ lên xuống dọc mép phải (bàn phím: Alt + mũi tên), nhớ chỗ trên từng máy theo tỉ lệ chiều cao */
-  var LY = 'gb_todo_y', WIDE = matchMedia('(min-width:1024px)'), dragged = false;
-  /* giới hạn kéo: cạnh trên khung đầu tiên, cạnh dưới khung cuối ở mép phải trang đang mở; khung ngắn chưa tới đáy thì dừng cách đáy 24px */
-  function limits() {
-    var W = document.documentElement.clientWidth, H = window.innerHeight, l = [], far = 0;
-    document.querySelectorAll('main *').forEach(function (e) {
-      var q = e.getBoundingClientRect(); if (q.width < 120 || q.height < 40 || W - q.right < 8 || W - q.right > 60 || q.right < far - 2) return;
-      var s = getComputedStyle(e); if (parseFloat(s.borderTopRightRadius) < 6 || s.backgroundColor === 'rgba(0, 0, 0, 0)' || (e.checkVisibility && !e.checkVisibility())) return;
-      far = Math.max(far, q.right); l.push(q);
-    });
-    l = l.filter(function (q) { return q.right >= far - 2; });
-    var a = l.length ? Math.min.apply(null, l.map(function (q) { return q.top; })) : 88, b = l.length ? Math.max.apply(null, l.map(function (q) { return q.bottom; })) : 0;
-    return [a >= 40 && a < H / 3 ? a : 88, b > H - 72 && b <= H - 8 ? b : H - 24];
-  }
-  function moveTo(y, keep, lim) {
-    var half = root.querySelector('.vhn-p').getBoundingClientRect().height / 2, H = window.innerHeight, l = lim || limits(), a = l[0] + half, b = l[1] - half;
-    y = y === 't' ? a : y === 'b' ? b : Math.max(a, Math.min(b, y));
-    root.style.setProperty('--vy', (y / H * 100).toFixed(3) + '%'); /* theo % vì màn hình nhỏ trang tự thu nhỏ (zoom) */
-    if (keep) try { localStorage.setItem(LY, y <= a + 1 ? 't' : y >= b - 1 ? 'b' : (y / H).toFixed(4)); } catch (e) { } /* t, b: sát cạnh thì trang nào cũng sát cạnh */
-    return y;
-  }
+  /* Máy tính: kéo thẻ lên xuống dọc mép phải (bàn phím: Alt + mũi tên). Chỗ đứng là tỉ lệ 0 đến 1 giữa hai mép khung
+     (trên 88px, dưới 28px, bằng nhau ở mọi trang; thẻ luôn cao 134px), nên trang nào cũng đúng một chỗ, không dò theo khung của trang */
+  var LY = 'gb_todo_f', WIDE = matchMedia('(min-width:1024px)'), dragged = false;
+  function place(f) { f = Math.max(0, Math.min(1, f)); root.style.setProperty('--vf', f.toFixed(4)); return f; }
   function spot() {
-    var v = ''; try { v = localStorage.getItem(LY) || ''; } catch (e) { }
-    if (!v || !WIDE.matches || open || root.querySelector('.vhn-p.drag')) return;
-    if (v === 't' || v === 'b') moveTo(v); else if (v > 0 && v < 1) moveTo(v * window.innerHeight);
+    var v = null, o; try { v = localStorage.getItem(LY); if (v === null && (o = localStorage.getItem('gb_todo_y'))) v = o === 't' ? 0 : o === 'b' ? 1 : (o * window.innerHeight - 155) / (window.innerHeight - 250); } catch (e) { }
+    place(v === null || isNaN(v) ? 0.5 : Number(v));
   }
-  var later = 0;
-  function spotSoon() { clearTimeout(later); later = setTimeout(spot, 100); }
+  function keep(f) { try { localStorage.setItem(LY, f.toFixed(4)); } catch (e) { } }
   function drags(p) {
-    var from = null, off = 0, y = 0, lim = null;
-    p.addEventListener('pointerdown', function (e) { if (!WIDE.matches || e.button) return; var q = p.getBoundingClientRect(); from = e.clientY; y = q.top + q.height / 2; off = y - from; dragged = false; lim = limits(); p.setPointerCapture(e.pointerId); });
-    p.addEventListener('pointermove', function (e) { if (from === null || (!dragged && Math.abs(e.clientY - from) < 5)) return; dragged = true; p.classList.add('drag'); y = moveTo(e.clientY + off, false, lim); });
-    function end() { if (from === null) return; from = null; p.classList.remove('drag'); if (dragged) { moveTo(y, true); setTimeout(function () { dragged = false; }, 0); } }
+    var from = null, top = 0, f = 0;
+    /* màn hình nhỏ trang tự thu nhỏ (zoom), nên đổi px ra tỉ lệ theo chiều cao thật của thẻ */
+    function at(y) { var z = p.getBoundingClientRect().height / 134; return (y - 88 * z) / (window.innerHeight - 250 * z); }
+    p.addEventListener('pointerdown', function (e) { if (!WIDE.matches || e.button) return; from = e.clientY; top = p.getBoundingClientRect().top; dragged = false; p.setPointerCapture(e.pointerId); });
+    p.addEventListener('pointermove', function (e) { if (from === null || (!dragged && Math.abs(e.clientY - from) < 5)) return; dragged = true; p.classList.add('drag'); f = place(at(top + e.clientY - from)); });
+    function end() { if (from === null) return; from = null; p.classList.remove('drag'); if (dragged) { keep(f); setTimeout(function () { dragged = false; }, 0); } }
     p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
-    p.addEventListener('keydown', function (e) { if (!e.altKey || !WIDE.matches || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); var q = p.getBoundingClientRect(); moveTo(q.top + q.height / 2 + (e.key === 'ArrowUp' ? -24 : 24), true); });
-    /* trang tải xong, đổi mục, cuộn thì khung đổi cỡ: canh lại */
-    window.addEventListener('resize', spotSoon); document.addEventListener('scroll', function (e) { if (e.target === document) spotSoon(); }, { passive: true });
-    var m = document.querySelector('main'); if (m) { var ro = new ResizeObserver(spotSoon); ro.observe(m); new MutationObserver(spotSoon).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
-    new MutationObserver(spotSoon).observe(document.body, { attributes: true, attributeFilter: ['data-tab', 'class'] });
+    p.addEventListener('keydown', function (e) { if (!e.altKey || !WIDE.matches || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); keep(place(at(p.getBoundingClientRect().top + (e.key === 'ArrowUp' ? -24 : 24)))); });
   }
   function show(on, byUser) {
     open = on; if (byUser) remember();
     root.querySelector('.vhn-w').hidden = root.querySelector('.vhn-bg').hidden = !on;
-    var p = root.querySelector('.vhn-p'); p.hidden = on; p.setAttribute('aria-expanded', String(on)); if (!on) spot();
+    var p = root.querySelector('.vhn-p'); p.hidden = on; p.setAttribute('aria-expanded', String(on));
     if (byUser) (on ? root.querySelector('.vhn-h button') : p).focus({ preventScroll: true });
   }
   function paint() {
-    var n = left(), t = today(), my = mine(), h = '', b = root.querySelector('.vhn-b');
-    root.querySelector('.vhn-p').innerHTML = 'Việc hôm nay' + (n ? '<em>' + n + '</em>' : '');
+    var n = left(), t = today(), my = mine(), h = '', b = root.querySelector('.vhn-b'), p = root.querySelector('.vhn-p'), tag = 'Việc hôm nay' + (n ? '<em>' + n + '</em>' : '');
+    if (p.innerHTML !== tag) p.innerHTML = tag; /* không đổi thì không vẽ lại */
+    if (at) try { localStorage.setItem(LN, JSON.stringify({ day: t, n: n })); } catch (e) { }
     root.querySelector('.vhn-p').setAttribute('aria-label', 'Việc hôm nay, còn ' + n + ' việc');
-    h = '<p class="vhn-s">' + dayName(t) + ', ' + dm(t) + '. ' + (n ? 'Còn ' + n + ' việc' : 'Hết việc') + (teach && teach.n ? ', ' + teach.n + ' buổi dạy từ ' + teach.at : '') + '</p>';
+    h = '<p class="vhn-s">' + dayName(t) + ', ' + dm(t) + '. ' + (!at && !failed ? 'Đang tải…' : n ? 'Còn ' + n + ' việc' : 'Hết việc') + (teach && teach.n ? ', ' + teach.n + ' buổi dạy từ ' + teach.at : '') + '</p>';
     if (failed) h += '<p class="vhn-s" style="margin-top:8px;color:#BE123C">Chưa tải đủ, thu gọn rồi mở lại để thử.</p>';
     if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return '<div class="vhn-r"><span>' + esc(x.t) + '<small class="' + (x.c || '') + '">' + esc(x.s) + '</small></span><button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc('Xem: ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : 'Xem') + '</button></div>' + (isEd(x) ? editor(x) : ''); }).join('');
     if (my.length) h += '<h3>Việc của Bảo</h3>' + my.map(function (x) {
@@ -243,8 +227,10 @@
     return busy;
   }
   async function start() {
-    if (ready || !(await LMS.isTeacherNow()) || ready) return;
-    ready = true; build(); show(false); paint();
+    if (ready) return;
+    var yes = await LMS.isTeacherNow(); if (ready) return;
+    if (!yes) { if (root) { root.hidden = true; root.style.display = 'none'; } return; }
+    ready = true; if (!root) { build(); show(false); } root.hidden = false; root.style.display = ''; paint();
     await refresh(true);
     var s = saved();
     if (!open) { if (s.day !== today()) { if (left()) { show(true); remember(); } } else if (s.open) show(true); }
@@ -265,6 +251,8 @@
     /* vừa đăng nhập trên trang này; để ngoài callback vì gọi Supabase ngay trong đó dễ bị treo */
     c.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' && !ready) setTimeout(start, 0); });
   }
+  /* Đã xác nhận là giáo viên trong phiên này: dựng thẻ ngay lúc trang đang tải, để chuyển trang không thấy thẻ biến mất rồi hiện lại */
+  try { if (sessionStorage.getItem('lms_teacher_ok') && document.body) { var s0 = saved(); build(); show(s0.day === today() && !!s0.open); paint(); } } catch (e) { }
   window.GBTodo = { refresh: function () { return refresh(true); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

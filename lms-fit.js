@@ -30,6 +30,6 @@
         cur = z;
     };
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 80); });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+    if (document.readyState === 'loading') { run(); document.addEventListener('DOMContentLoaded', run); } else run(); /* chạy ngay ở head để trang không co lại sau khi đã hiện */
     addEventListener('load', run);
 })();

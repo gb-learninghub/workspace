@@ -1587,8 +1587,10 @@ html .text-slate-400,html .text-slate-500{color:#5F6B7A}
 @media(min-width:1024px){html body{padding-right:14px;box-sizing:border-box}}
 
 /* Máy tính: bốn mép khung của mọi trang bằng trang Học viên (mốc: trên 88px, dưới 28px, trái 250px, phải 36px ở màn hình 1440px).
-   Trái, phải: lms.js kéo mọi khung ra 21px. Khung ngắn thì kéo cao tới mép dưới, dài thì cuộn bên trong */
+   Trái, phải: lề của main đặt sẵn ngay đây, không để JS dịch sau khi mở trang. Khung ngắn thì kéo cao tới mép dưới, dài thì cuộn bên trong */
 @media(min-width:1024px){
+html body:not(.student-dashboard-view):has(>#lms-nav)>main{padding-left:calc(clamp(18px,3vw,44px) - 21px)!important;padding-right:calc(clamp(18px,3vw,44px) - 21px)!important}
+html body:has(>#lms-nav)>main>.cw-top{min-height:112px}
 html body.tuition-page:has(>#lms-nav)>main.tuition-main{padding-bottom:16px!important;grid-template-rows:auto minmax(0,1fr)!important}
 body>main>#page-msg:empty,#kho>#msg:empty{display:none}
 }
