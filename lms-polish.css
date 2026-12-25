@@ -1609,6 +1609,10 @@ html[data-lms-view="schedule"] #view-schedule>.sched-split{flex:1 1 0;min-height
 html[data-lms-view="schedule"] .sched-split>:is(.sched-main,.sv):not([hidden]){flex:1 1 0;min-height:0;margin-top:0!important}
 html[data-lms-view="schedule"] .sched-split>.sv:not([hidden]){display:flex;flex-direction:column}
 html[data-lms-view="schedule"] .sv>.sv-cls{flex:1 1 0;height:auto;min-height:0;margin-top:0;grid-template-rows:minmax(0,1fr)}
+/* Rảnh và bận: cao bằng danh sách lớp, các ngày giãn đều; thiếu chỗ thì cuộn trong khung */
+html[data-lms-view="schedule"] .sv-cls>.sv-fb{align-self:stretch;box-sizing:border-box;max-height:none;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+html[data-lms-view="schedule"] .sv-fb>*{flex:none}
+html[data-lms-view="schedule"] .sv-fb>.sv-fb-d{flex:1 0 auto}
 html[data-lms-view="schedule"] .sv>.dv-tabs{flex:none;margin-top:0}
 html[data-lms-view="schedule"] .sv>.dv-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;box-sizing:border-box}
 html[data-lms-view="schedule"] .dv-wrap>*{flex:none}
