@@ -364,6 +364,50 @@
         } catch (_) { st.overviewFinance = null; }
       }
 
+      /* ---------- Lâu chưa vào: học viên từ IDLE_DAYS ngày chưa mở trang học viên ---------- */
+      const IDLE_DAYS = 7;
+      async function loadIdle() {
+        try {
+          const [v, s, p] = await Promise.all([
+            st.c.rpc('teacher_portal_last'),
+            st.c.from('students').select('id,class_id,student_name,student_code,created_at').eq('is_active', true),
+            st.c.from('parent_students').select('student_id')
+          ]);
+          if (v.error || s.error || p.error) throw v.error || s.error || p.error;
+          const last = new Map((v.data || []).map(x => [x.student_id, x.last_at])), par = new Set((p.data || []).map(x => x.student_id));
+          st.idle = (s.data || []).map(x => ({ id: x.id, cls: x.class_id, name: x.student_name || '', code: x.student_code, since: x.created_at, last: last.get(x.id) || null, parent: par.has(x.id) }));
+        } catch (_) { st.idle = null; }
+      }
+      const dayGap = v => { const a = new Date(v), b = new Date(); return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };
+      const dm = v => { const d = new Date(v); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
+      /* Em mới thêm chưa đủ 7 ngày, lớp tạm ngưng, lớp 00. thì không tính. Chưa vào lần nào lên đầu, rồi tới em lâu nhất. */
+      const idleRows = () => (st.idle || []).map(x => ({ ...x, c: st.classes.find(c => c.id === x.cls) }))
+        .filter(x => x.c && classState(x.c) === 'active' && !/^00\./.test(x.c.class_code || '') && dayGap(x.last || x.since) >= IDLE_DAYS)
+        .sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (a.last ? new Date(a.last) - new Date(b.last) : natural(a.c.class_code, b.c.class_code)) || natural(a.name, b.name));
+      function idleMsg(x) {
+        const link = new URL('student.html?s=' + encodeURIComponent(x.code), location.href).href;
+        const when = who => x.last ? `Lần gần nhất ${who || 'bạn '}vào trang học là ngày ${dm(x.last)}.` : `Gần đây ${who || 'bạn '}chưa vào trang học.`;
+        return x.parent ? `Chào anh/chị, Bảo dạy tiếng Anh của em ${x.name} đây ạ. ${when('em ')} Anh/chị nhắc em vào xem bài và làm bài giúp Bảo nhé. Link học của em: ${link}`
+          : `Chào ${x.name}, Bảo dạy tiếng Anh đây. ${when('')} Nhớ vào xem bài và làm bài nhé. Link học: ${link}`;
+      }
+      function renderIdle() {
+        const box = $('overview-idle'); if (!box) return;
+        if (st.idle === undefined) return;
+        if (st.idle === null) { $('overview-idle-sub').textContent = 'Từ 7 ngày trở lên'; box.innerHTML = '<p class="overview-empty">Không tải được, tải lại trang để thử lại.</p>'; return; }
+        const L = idleRows(), LIM = 5;
+        $('overview-idle-sub').textContent = L.length ? L.length + ' học viên, từ 7 ngày' : 'Từ 7 ngày trở lên';
+        box.classList.toggle('is-all', !!st.idleAll);
+        box.innerHTML = L.length ? L.map((x, i) => `<div class="idle-r${i >= LIM ? ' is-more' : ''}"><span class="idle-n"><b>${esc(x.name)}</b><small>${esc(x.c.class_code)} · ${x.last ? dayGap(x.last) + ' ngày, từ ' + dm(x.last) : 'Chưa vào lần nào'}</small></span><button type="button" class="pill pb" data-idle="${x.id}" aria-label="Chép tin nhắn cho ${x.parent ? 'phụ huynh của ' : ''}${esc(x.name)}">Chép tin</button></div>`).join('')
+          + (L.length > LIM ? `<button type="button" class="overview-more idle-more" data-idle-more aria-expanded="${!!st.idleAll}">${st.idleAll ? 'Thu gọn' : 'Xem thêm ' + (L.length - LIM) + ' học viên'}</button>` : '') : '<p class="overview-empty">Em nào cũng vào trang trong 7 ngày qua.</p>';
+        if (box._on) return; box._on = true;
+        box.addEventListener('click', async e => {
+          if (e.target.closest('[data-idle-more]')) { st.idleAll = !st.idleAll; renderIdle(); box.querySelector('[data-idle-more]').focus({ preventScroll: true }); return; }
+          const b = e.target.closest('[data-idle]'); if (!b) return;
+          const x = idleRows().find(r => r.id === Number(b.dataset.idle)); if (!x) return;
+          try { await navigator.clipboard.writeText(idleMsg(x)); LMS.toast('Đã chép tin cho ' + (x.parent ? 'phụ huynh của ' : '') + x.name); } catch (_) { LMS.toast('Không sao chép được, thử lại nhé.'); }
+        });
+      }
+
       function openFinList(key) {
         const f = st.overviewFinance; if (!f) return;
         const money = n => Number(n || 0).toLocaleString('vi-VN') + ' đ', code = id => { const c = st.classes.find(x => x.id === id); return c ? c.class_code : ''; };
@@ -407,6 +451,7 @@
         ].map(x => `<div class="overview-money"${f ? ` data-fin="${x[3]}" role="button" tabindex="0"` : ''}><i data-lucide="${x[2]}"></i><span>${x[0]}</span>${x[1] ? `<b class="money-hidden" role="button" tabindex="0" data-money="${x[1]}" aria-label="Bấm để hiện số tiền"><i data-lucide="eye-off"></i></b>` : '<b>–</b>'}</div>`).join('')}</div>`;
         if (!window.__finOpen) { window.__finOpen = true; const op = e => { const it = e.target.closest('.overview-money[data-fin]'); if (!it || e.target.closest('b[data-money]')) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); openFinList(it.dataset.fin); }; document.addEventListener('click', op); document.addEventListener('keydown', op); }
         if (!window.__moneyToggle) { window.__moneyToggle = true; const tg = e => { const b = e.target.closest('.overview-money > b[data-money]'); if (!b) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); const hide = !b.classList.contains('money-hidden'); b.classList.toggle('money-hidden', hide); b.innerHTML = hide ? '<i data-lucide="eye-off"></i>' : b.dataset.money; b.setAttribute('aria-label', hide ? 'Bấm để hiện số tiền' : 'Bấm để ẩn số tiền'); if (hide) icons(); }; document.addEventListener('click', tg); document.addEventListener('keydown', tg); }
+        renderIdle();
         const dates = weekDates(NOW_WEEK), first = dates[0], last = dates[6];
         $('overview-week-label').textContent = pad(first.getDate()) + '/' + pad(first.getMonth() + 1) + ' – ' + pad(last.getDate()) + '/' + pad(last.getMonth() + 1);
         const today = ymd(new Date()), upcoming = (st.nowSessions || (st.week === NOW_WEEK ? st.sessions : [])).filter(s => s.session_date >= today && sessEnd(s) >= new Date() && !['cancel', 'holiday', 'cancel_free', 'done'].includes(s.status)).sort((a, b) => a.session_date.localeCompare(b.session_date) || a.start_time.localeCompare(b.start_time));
@@ -966,7 +1011,7 @@
         try {
           const { client } = await LMS.requireTeacher();
           st.c = client;
-          const results = await Promise.allSettled([loadClasses(), loadBlocked(), loadMeet(), loadOverviewFinance(), loadWeek(), loadMats()]);
+          const results = await Promise.allSettled([loadClasses(), loadBlocked(), loadMeet(), loadOverviewFinance(), loadWeek(), loadMats(), loadIdle()]);
           const failed = results.find(r => r.status === 'rejected');
           const route = location.hash === '#lib' ? 'lib' : location.hash === '#schedule' ? 'schedule' : 'overview';
           await setView(route, true);
