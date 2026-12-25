@@ -1,5 +1,5 @@
 /* Điểm danh hàng loạt: một cửa sổ duy nhất, xem theo tuần, bấm từng ngày để điểm danh/bỏ điểm danh đồng loạt; buổi có điểm danh tự chuyển Hoàn thành.
-   LMSAtt.open({ c: supabaseClient, classes: [...] }) */
+   LMSAtt.open({ c: supabaseClient, classes: [...], date: 'YYYY-MM-DD' nếu mở thẳng một ngày }) */
 (function () {
   'use strict';
     var DAY = 864e5;
@@ -123,7 +123,7 @@
     box.addEventListener('keydown', function (e) { if (e.target.classList && e.target.classList.contains('att-note') && e.key === 'Enter') e.target.blur(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden && document.activeElement.tagName !== 'INPUT') hide(); });
   }
-  function hide() { if (!box || box.hidden) return; box.classList.add('out'); setTimeout(function () { box.hidden = true; box.classList.remove('out'); }, 150); }
+  function hide() { if (!box || box.hidden) return; box.classList.add('out'); setTimeout(function () { box.hidden = true; box.classList.remove('out'); }, 150); if (window.GBTodo) GBTodo.refresh(); }
   function toast(m) { if (window.LMS && LMS.toast) LMS.toast(m); }
   function err(e) { toast(window.LMS && LMS.friendlyError ? LMS.friendlyError(e) : (e && e.message) || 'Có lỗi xảy ra.'); }
 
@@ -264,6 +264,7 @@
     open: function (o) {
       if (!box) build();
       S = { c: o.c, classes: o.classes || [], week: nowWeek(), day: todayIdx(), cls: 'all', byClass: {}, sess: {}, att: {}, stu: [], cmap: {}, loading: true };
+      if (o.date) { var od = new Date(o.date + 'T00:00:00'); S.day = (od.getDay() + 6) % 7; S.week = 1 + Math.floor(Math.round((od - BASE_MONDAY) / DAY) / 7); }
       box.classList.remove('out'); box.hidden = false; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
       paint(true);
       load(true);

@@ -21,22 +21,28 @@ window.GBDue = (function () {
   function skipped(r, spent, m) { return (r.skip || []).indexOf(m) >= 0 && !(spent || []).some(function (x) { return x.rid === r.id && x.month === m; }); }
   function ky(r, spent, m) { var n = r.before || 0; for (var k = r.from; k <= m; k = next(k)) if (!skipped(r, spent, k)) n++; return n; }
   function inTerm(r, spent, m) { return !r.term || ky(r, spent, m) + (skipped(r, spent, m) ? 1 : 0) <= r.term; }
-  /* đếm khoản quá hạn, sắp tới hạn: chi cố định, thu cố định, vay, cho mượn */
-  function count(ledger) {
-    var out = { late: 0, soon: 0, red: false }, now = today().slice(0, 7);
-    function add(date, red) { var s = status(date); if (!s) return; if (s.late) { out.late++; if (red) out.red = true; } else out.soon++; }
+  /* các khoản chưa trả, chưa nhận có ngày hẹn: chi cố định, thu cố định, vay, cho mượn. out: tiền ra; red: trễ thì tô đỏ */
+  function list(ledger) {
+    var out = [], now = today().slice(0, 7);
+    function add(date, name, isOut, red) { if (date) out.push({ date: date, name: name || '', out: isOut, red: red }); }
     [['recurring', 'expenses', true], ['recIn', 'incomes', false]].forEach(function (k) {
       (ledger[k[0]] || []).forEach(function (r) {
         for (var m = r.from; m <= now && (!r.end || m < r.end); m = next(m)) {
-          if (inTerm(r, ledger[k[1]], m) && (r.skip || []).indexOf(m) < 0 && !(ledger[k[1]] || []).some(function (x) { return x.rid === r.id && x.month === m; })) add(dayIn(m, r.day), k[2]);
+          if (inTerm(r, ledger[k[1]], m) && (r.skip || []).indexOf(m) < 0 && !(ledger[k[1]] || []).some(function (x) { return x.rid === r.id && x.month === m; })) add(dayIn(m, r.day), r.name, k[2], k[2]);
         }
       });
     });
     (ledger.loans || []).forEach(function (l) {
       var left = Number(l.amount) - (l.pays || []).reduce(function (a, p) { return a + Number(p.amount); }, 0);
-      if (l.due && left > 0) add(l.due, true);
+      if (l.due && left > 0) add(l.due, l.name, l.kind !== 'lend', true);
     });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+  /* đếm khoản quá hạn, sắp tới hạn cho dòng nhắc ở Tổng quan */
+  function count(ledger) {
+    var out = { late: 0, soon: 0, red: false };
+    list(ledger).forEach(function (x) { var s = status(x.date); if (!s) return; if (s.late) { out.late++; if (x.red) out.red = true; } else out.soon++; });
     return out;
   }
-  return { status: status, dayIn: dayIn, count: count, next: next, skipped: skipped, ky: ky, inTerm: inTerm };
+  return { status: status, dayIn: dayIn, count: count, list: list, next: next, skipped: skipped, ky: ky, inTerm: inTerm };
 })();

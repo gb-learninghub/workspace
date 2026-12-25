@@ -85,7 +85,7 @@
       if (r.error) throw r.error;
       if (!(r.data || []).length) throw new Error('Không tìm thấy bài viết của học viên.');
     }
-    async function afterWriting() { await Promise.all([loadWait(), T.sub ? loadSubs() : null]).catch(() => {}); if (T.view === 'submissions') drawTeacher(); }
+    async function afterWriting() { if (window.GBTodo) GBTodo.refresh(); await Promise.all([loadWait(), T.sub ? loadSubs() : null]).catch(() => {}); if (T.view === 'submissions') drawTeacher(); }
     function waitHtml() {
       const L = T.wait || []; if (!L.length) return '';
       return `<section class="card t-wait"><h2>Writing chờ chấm<span class="tag bg-slate-100 text-slate-600">${L.length} bài</span></h2>${L.map(w => { const st = w.students, c = st.classes || {}, d = `data-aid="${w.assignment_id}" data-stid="${w.student_id}"`, at = new Date(w.submitted_at);
@@ -574,13 +574,13 @@
         if (!T.authed) { pre = loadTeacherWeek(wk).catch(() => {}); await LMS.requireTeacher(); T.authed = true; }
         await (pre || loadTeacherWeek(wk));
         if (T.monday !== wk) await loadTeacherWeek(wk);
-        if (T.view === 'submissions') await loadSubs();
+        if (T.view === 'submissions') await Promise.all([loadSubs(), loadWait()]);
         T.loading = false; bindTeacher(); drawTeacher(); prefetchWeeks(T.monday);
         /* Thẻ "lớp sắp tới" tải sau, xong thì vẽ lại, không giữ chậm cả trang */
         if (Date.now() - T.nextAt >= 60000) loadNext().then(() => { if (T.on && $('app').querySelector('.t-content')) drawTeacher(); });
       } catch (e) { T.loading = false; showError(errText(e)); }
     }
-    async function tRefresh() { await Promise.all([loadTeacherWeek(T.monday, true), loadNext()]); if (T.view === 'submissions') await loadSubs(); drawTeacher(); }
+    async function tRefresh() { await Promise.all([loadTeacherWeek(T.monday, true), loadNext()]); if (T.view === 'submissions') await Promise.all([loadSubs(), loadWait()]); drawTeacher(); }
     function tToggle(sid) {
       const card = $('app').querySelector('.t-row[data-sid="' + sid + '"]'); if (!card) return;
       const body = card.querySelector('.t-body'), btn = card.querySelector('.t-row-head'), open = body.hidden;
@@ -672,6 +672,10 @@
         await renderTeacher('');
         if (T.authed && aid && stid) { try { await tGrade(aid, stid); } catch (e) { LMS.toast(errText(e)); } }
         return;
+      }
+      if (parts[0] === 'bai-nop') { /* từ cửa sổ Việc hôm nay: mở thẳng mục Bài nộp */
+        history.replaceState(null, '', location.pathname); T.view = 'submissions';
+        return renderTeacher('');
       }
       return renderTeacher(parts[0] === 'teacher' ? parts[1] : parts[0]);
     }
