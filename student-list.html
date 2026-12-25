@@ -254,7 +254,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const d = new Date(v.last_at), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
         const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-        return 'Vào trang: ' + when + ' · ' + Number(v.days7 || 0) + '/7 ngày';
+        return 'Vào trang: ' + when;
       }
       const visitShort = s => { const m = visitLine(s).match(/vl-short">([^<]*)/); return m ? m[1] : ''; };
       function visitLine(s) {
@@ -264,8 +264,8 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const diff = Math.round((day(now) - day(d)) / 86400000), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
         /* Điện thoại: bản ngắn một dòng, bỏ giờ và chữ "Vào trang" */
-        const short = (diff === 0 ? 'hôm nay' : diff === 1 ? 'hôm qua' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')) + ' · ' + Number(v.days7 || 0) + '/7';
-        return `<div class="vis text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="${visitText(s)} (số ngày có vào trang trong 7 ngày qua)"><span class="vl-full">${visitText(s)}</span><span class="vl-short">${short}</span></div>`;
+        const short = (diff === 0 ? 'hôm nay' : diff === 1 ? 'hôm qua' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'));
+        return `<div class="vis text-xs ${diff <= 1 ? 'text-emerald-700' : 'text-slate-500'} mt-0.5" title="${visitText(s)}"><span class="vl-full">${visitText(s)}</span><span class="vl-short">${short}</span></div>`;
       }
       const icons = () => { if (window.lucide) lucide.createIcons(); };
 
@@ -366,7 +366,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const W = (t, w, min, pad = 18) => Math.max(min, Math.ceil(Math.max(t, w)) + pad);
         const headW = t => measure(t, 700, 13);
         const codeW = Math.ceil(maxText(students.map(s => s.student_code), 400, 13, true)) + 6; /* bấm vào mã là chép */
-        const visW = Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4;
+        const visW = Math.max(66, Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4); /* đủ chỗ cho tên cột Vào trang */
         const PILL = 146; /* icon Mở trang, tag Phụ huynh */
         table.style.setProperty('--cdw', codeW + 'px');
         const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
