@@ -46,7 +46,7 @@
     @media(min-width:641px){
       td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){width:86px;padding-left:0!important;padding-right:0!important;text-align:center;box-sizing:border-box}
       td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
-      table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}table.one td.cell-note{overflow:hidden;text-overflow:ellipsis}
+      table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}
       table.one td.cell-main .cell-in{display:flex;align-items:center;gap:12px}
       table.one td.cell-main .cv-row{margin-top:0;gap:12px!important}html body table.one #rows td.cell-main .code-chip{width:var(--cdw);margin:0!important}html body table.one #rows td.cell-main .vis{margin:0}
       html body #rows td.cell-main .nm-row>a.nm{flex:none;width:var(--nmw,auto)}html body table.one #rows td:not([colspan]){padding-top:5px!important;padding-bottom:5px!important}
@@ -78,7 +78,7 @@ html:root:root:root:root body #rows tr.grp{display:table-row}html:root:root:root
 html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
 html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
 html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add){display:none!important}html:root:root:root:root body #rows td.cell-actions .tg-ic.on{color:#C2410C}html:root:root:root:root body #rows td.cell-actions a.pp-ic{color:#0F766E}html:root:root:root:root body #rows td.cell-actions [data-act=copylink]{color:#1D5FBF}html:root:root:root:root body #rows td.cell-actions .danger{color:#B91C1C}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on)){color:#5F6B7A;opacity:.35}html:root:root:root:root body #rows td.cell-actions :is(button.pp-ic,.tg-ic:not(.on,.tg-no)):is(:hover,:focus-visible){opacity:1}
-html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
+html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows .st-day{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}html:root:root:root:root body #rows .st-day.no{width:60px;text-align:left;color:#5F6B7A}html:root:root:root:root body #rows .st-day:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
 table.one thead th:first-child{position:relative}table.one :is(.hd-ma,.hd-vis){display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 58px)}table.one .hd-vis{left:calc(var(--nmw) + var(--cdw) + 70px)}table.no-vis .hd-vis{display:none}
 }
 /* Điện thoại: mỗi học viên 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
@@ -90,7 +90,7 @@ html:root:root:root:root body #rows tr>td:not([colspan]){align-self:center!impor
 html:root:root:root:root body #rows a.nm{grid-area:1/1/2/3;justify-self:start;width:min(var(--nmw,90px),134px)!important;max-width:none!important;font-size:15px;line-height:20px!important}
 html:root:root:root:root body #rows a.nm-go{grid-area:1/1/2/3;justify-self:start;margin-left:min(var(--nmw,90px),134px)!important;width:30px!important}
 html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:1/3;justify-self:start;max-width:100%;font-size:13px!important;line-height:20px}
-html:root:root:root:root body #rows tr>td.cell-note{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/4;justify-self:start;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important}
+html:root:root:root:root body #rows tr>td.cell-start{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/4;justify-self:start;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important}
 html:root:root:root:root body #rows :is(.pp-ic,.tg-no){display:none!important}html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4/2/6;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:34px!important;height:36px!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
 html:root:root:root:root body #rows :is(a.pp-tag,button.pp-add){grid-area:2/1;width:78px!important;margin:0!important;padding:0!important;line-height:22px!important;text-align:center;box-sizing:border-box}
 html:root:root:root:root body #rows .code-chip{grid-area:2/2;width:100%;height:28px;margin:0!important;line-height:20px}
@@ -132,13 +132,13 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       </div>
       <div class="overflow-x-auto student-table-scroll">
         <table class="stack w-full text-left text-sm">
-          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="note"><col data-column="made"><col data-column="actions"><col data-column="status"></colgroup>
+          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="start"><col data-column="made"><col data-column="actions"><col data-column="status"></colgroup>
           <thead>
             <tr class="text-[11px] text-slate-400 font-bold border-b border-slate-100">
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="name">Học viên <span class="sarr"></span></button><span class="hd-ma">Mã</span><span class="hd-vis">Vào trang</span></th>
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="class">Lớp <span class="sarr"></span></button></th>
               <th class="py-2.5 px-2">Học phí</th>
-              <th class="py-2.5 px-2">Ghi chú</th>
+              <th class="py-2.5 px-2">Bắt đầu học</th>
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="made">Ngày tạo <span class="sarr"></span></button></th>
               <th class="py-2.5 px-2 text-right">Thao tác</th>
               <th class="hd-st py-2.5 px-2 text-right">Trạng thái</th>
@@ -184,6 +184,10 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         <div id="student-tuition-session-wrap" class="hidden">
           <label class="field-label" for="student-session-rate">Mỗi buổi</label>
           <input id="student-session-rate" type="text" inputmode="numeric" class="field w-full" placeholder="200,000" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label" for="student-start">Bắt đầu học</label>
+          <input id="student-start" type="date" class="field w-full">
         </div>
         <div class="sm:col-span-2">
           <label class="field-label" for="student-note">Ghi chú</label>
@@ -243,6 +247,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       }
       const classOf = s => state.classes.find(c => c.id === s.class_id);
       /* Ngày tạo trang học viên (students.created_at) */
+      const startOn = s => String(s.start_date || '').split('-').reverse().join('/');
       const madeOn = s => { if (!s.created_at) return '–'; const d = new Date(s.created_at), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
       const isNew = s => { const d = new Date(s.created_at || 0), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
@@ -280,7 +285,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       async function load() {
         const [c, s, tr, g] = await Promise.all([
           state.client.from('classes').select('id,class_code,class_name').order('class_code'),
-          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition,created_at').not('student_code', 'in', '(0000,0001)').order('id'),
+          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition,created_at,start_date').not('student_code', 'in', '(0000,0001)').order('id'),
           state.client.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle(),
           state.client.from('student_targets').select('student_id').not('target', 'is', null)
         ]);
@@ -373,25 +378,23 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         table.style.setProperty('--cdw', codeW + 'px');
         const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
-        const notes = maxText(students.map(s => s.note || '—'), 400, 13);
         const widths = [
           0,
           byClass() ? 0 : Math.min(300, W(classNames, headW('Lớp') + 14, 80)),
           Math.min(210, W(fees, headW('Học phí'), 80)),
-          W(notes, headW('Ghi chú'), 74),
+          W(measure('00/00/0000', 400, 13), headW('Bắt đầu học'), 92),
           W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
           134,
           W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 92)
         ];
-        const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), noteMin = 74, rest = sum() - widths[3] + noteMin;
+        const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), rest = sum();
         /* một học viên một hàng (Bảo chốt 25/12/2026); thiếu chỗ thì bỏ lần vào trang, vẫn thiếu (màn hẹp) mới xuống hai dòng */
         const one = nameW + PILL + 12 + codeW + 16, full = one + 12 + visW, mode = rest + full <= avail ? 'one' : rest + one <= avail ? 'one no-vis' : '';
         table.classList.remove('one', 'no-vis'); table.classList.toggle('by-cls', byClass()); if (mode) table.classList.add(...mode.split(' '));
         widths[0] = mode === 'one' ? full : mode ? one : Math.max(nameW + PILL, codeW + 12 + visW) + 16;
-        widths[3] = Math.max(noteMin, widths[3] - Math.max(0, sum() - avail)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
         const over = Math.min(Math.max(0, sum() - avail), Math.max(0, nameW - 90)); /* vẫn thiếu thì cắt bớt tên */
         widths[0] -= over; table.style.setProperty('--nmw', nameW - over + 'px');
-        widths[3] += Math.max(0, avail - sum());
+        const spare = Math.max(0, avail - sum()), grow = [0, 1, 2, 3, 4].filter(i => widths[i]); grow.forEach(i => { widths[i] += spare / grow.length; }); /* chỗ dư chia đều các cột */
         const tableAvailable = avail;
         cols.forEach((col, i) => col.style.width = `${widths[i]}px`);
         table.style.tableLayout = 'fixed';
@@ -425,7 +428,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
-            <td class="cell-note py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '')}</td>
+            <td class="cell-start py-3 px-2 text-xs text-slate-600"><button type="button" class="st-day${s.start_date ? '' : ' no'}" data-act="start" data-id="${s.id}" title="Bấm để ${s.start_date ? 'sửa' : 'nhập'} ngày bắt đầu học" aria-label="Ngày bắt đầu học của ${esc(s.student_name)}: ${s.start_date ? startOn(s) : 'chưa nhập'}">${s.start_date ? startOn(s) : '–'}</button></td>
             <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s).replace(/(\d\d)(\d\d)$/, '<span class="yy">$1</span>$2')}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               ${hasParent(s.id) ? `<a class="icon-btn pp-ic" href="${parentHref(s.id)}" aria-label="Mở trang phụ huynh của ${esc(s.student_name)}" title="Mở trang phụ huynh"><i data-lucide="users-round" class="w-4 h-4"></i></a>` : `<button type="button" class="icon-btn pp-ic" data-act="mkparent" data-ask="1" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Chưa có trang phụ huynh, bấm để tạo"><i data-lucide="users-round" class="w-4 h-4"></i></button>`}
@@ -589,7 +592,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         $('student-name').value = s.student_name;
         $('student-class').value = s.class_id ? String(s.class_id) : '';
         $('student-status').value = s.is_active ? 'active' : 'inactive';
-        $('student-note').value = s.note || '';
+        $('student-note').value = s.note || ''; $('student-start').value = s.start_date || '';
         $('student-tuition').value = Number(s.monthly_tuition || 0).toLocaleString('en-US');
         const rule = tuitionRuleFor(s, monthKeyNow()); $('student-tuition-mode').value = rule.mode || 'monthly'; $('student-tuition').value = Number(rule.amount ?? s.monthly_tuition ?? 0).toLocaleString('en-US'); $('student-session-rate').value = rule.rate ? Number(rule.rate).toLocaleString('en-US') : ''; updateTuitionFields();
         $('editor-title').textContent = 'Sửa học viên';
@@ -616,7 +619,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           student_name: name,
           class_id: classId ? Number(classId) : null,
           is_active: $('student-status').value === 'active',
-          note: $('student-note').value.trim() || null,
+          note: $('student-note').value.trim() || null, start_date: $('student-start').value || null,
           monthly_tuition: mode === 'monthly' ? Math.max(0, Number(String($('student-tuition').value).replace(/\D/g, '') || 0)) : Number(existing && existing.monthly_tuition || 0)
         };
         state.busy = true; $('btn-save').disabled = true; setMsg('');
@@ -705,8 +708,8 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       }
 
       function exportCsv() {
-        const rows = [['Mã học viên', 'Họ tên', 'Lớp', 'Cách tính học phí', 'Mức phí', 'Trạng thái', 'Ghi chú']]
-          .concat(visible().map(s => { const r = tuitionRuleFor(s, monthKeyNow()); return [s.student_code, s.student_name, (classOf(s) || {}).class_name || '', r.mode === 'session' ? 'Theo buổi' : 'Theo tháng', r.mode === 'session' ? r.rate || 0 : r.amount ?? s.monthly_tuition ?? 0, s.is_active ? 'Đang học' : 'Tạm ngưng', s.note || '']; }));
+        const rows = [['Mã học viên', 'Họ tên', 'Lớp', 'Cách tính học phí', 'Mức phí', 'Trạng thái', 'Bắt đầu học', 'Ghi chú']]
+          .concat(visible().map(s => { const r = tuitionRuleFor(s, monthKeyNow()); return [s.student_code, s.student_name, (classOf(s) || {}).class_name || '', r.mode === 'session' ? 'Theo buổi' : 'Theo tháng', r.mode === 'session' ? r.rate || 0 : r.amount ?? s.monthly_tuition ?? 0, s.is_active ? 'Đang học' : 'Tạm ngưng', startOn(s), s.note || '']; }));
         const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -810,7 +813,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           const b = e.target.closest('[data-act]'); if (!b) return;
           if (b.tagName === 'A') { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); }
           const act = b.dataset.act, id = b.dataset.id;
-          if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b);
+          if (act === 'start') { edit(id); setTimeout(() => $('student-start').focus(), 60); } else if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b);
         });
         // vạch dưới trạng thái chỉ kéo dài khi rê chuột hoặc chọn bằng phím Tab, bấm chuột xong thì thu lại
         document.addEventListener('pointerdown',()=>document.body.classList.remove('by-key'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('by-key')},true);
