@@ -6,7 +6,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <script src="lms-icons.js?v=3"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=12"></script><script src="lms-dlg.js?v=2"></script>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=72">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=73">
   <style>
     .dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}
     .dlg .card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}
@@ -70,6 +70,7 @@
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4">
     <section id="soan" aria-label="Soạn tài liệu" hidden></section>
+    <section class="student-stat-strip hd-strip" aria-label="Tổng quan học liệu"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-item">–</div><div class="stat-l">Bài trong kho</div></div><div class="stat-tile"><div class="stat-n" id="hd-draft">–</div><div class="stat-l">Nháp chưa đăng</div></div><div class="stat-tile"><div class="stat-n" id="hd-prog">–</div><div class="stat-l">Chương trình có bài</div></div></div></section>
     <section id="kho" aria-label="Kho học liệu" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="kho-wrap"><div id="kho-tabs" role="tablist" aria-label="Chương trình" aria-orientation="vertical"></div>
       <div class="kho-main"><div class="kho-phead"><h3 id="kho-prog-name"></h3><button type="button" id="btn-editprog" class="icon-btn" aria-label="Sửa chương trình" title="Sửa chương trình"><i data-lucide="settings-2" class="w-4 h-4"></i></button><button type="button" id="btn-dang" class="btn-soft" hidden>Đăng nháp</button><a id="btn-soan" href="#soan" class="btn-primary"><i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Soạn tài liệu</span></a></div>
@@ -125,6 +126,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=65"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=66"></script>
 </body>
 </html>

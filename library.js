@@ -131,8 +131,10 @@
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
     prog = viewOf(prog); const nw = waitOf().length; $('btn-dang').hidden = !nw; $('btn-dang').textContent = 'Đăng nháp (' + nw + ')';
     const cnt = p => (G[p] || []).reduce((n, g) => n + g.items.length, 0);
+    $('hd-item').textContent = items.length; $('hd-draft').textContent = drafts.filter(d => !d.off).length;
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
+    $('hd-prog').textContent = fams.filter(x => x.codes.some(cnt)).length;
     $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + cnt(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
     /* điện thoại: cuộn dải chương trình tới mục đang chọn */

@@ -124,7 +124,7 @@
     }
   </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=15">
-  <link rel="stylesheet" href="lms-polish.css?v=72">
+  <link rel="stylesheet" href="lms-polish.css?v=73">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -198,6 +198,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     </section>
 
     <div id="view-schedule" class="space-y-4" hidden>
+    <section class="student-stat-strip hd-strip" aria-label="Tổng quan tuần"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-all">–</div><div class="stat-l">Buổi học</div></div><div class="stat-tile"><div class="stat-n" id="hd-done">–</div><div class="stat-l">Đã dạy</div></div><div class="stat-tile"><div class="stat-n" id="hd-left">–</div><div class="stat-l">Còn lại</div></div></div></section>
     <section class="schedule-toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3" aria-label="Công cụ">
       <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
         <input id="search" type="search" class="field m-fold w-full sm:w-56" placeholder="Tìm lớp" aria-label="Tìm lớp">
@@ -534,7 +535,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=4"></script>
-  <script src="index.js?v=58"></script>
+  <script src="index.js?v=59"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

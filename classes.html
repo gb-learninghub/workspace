@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=12"></script><script src="lms-dlg.js?v=2"></script>
   <style>.dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}.dlg label{display:block;font-size:.8125rem;font-weight:700;margin:12px 0 6px}.dlg .field{width:100%}.dlg .acts{display:flex;gap:10px;margin-top:18px}.dlg .err{min-height:20px;color:#be123c;font-size:.875rem;margin-top:10px}
 </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=72">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=73">
   <style>
     #student-dlg[hidden]{display:none!important}
     #student-dlg .roster-card{display:flex;flex-direction:column;gap:14px;width:min(560px,100%);padding:22px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;box-shadow:0 18px 55px rgba(22,24,29,.16)}
@@ -53,6 +53,7 @@
     <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 classes-main">
+    <section class="student-stat-strip hd-strip" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-stu">–</div><div class="stat-l">Học viên</div></div><div class="stat-tile"><div class="stat-n" id="hd-off">–</div><div class="stat-l">Lớp tạm ngưng</div></div></div></section>
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
       <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="inactive">Tạm ngưng</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
       <div id="cls-tabs" class="sv-seg" role="group" aria-label="Nhóm lớp" style="margin:0 0 12px"><button type="button" data-ctab="main" aria-pressed="true">Đang hoạt động <span id="n-tab-main"></span></button><button type="button" data-ctab="archived" aria-pressed="false">Lưu trữ <span id="n-tab-arch"></span></button></div>
@@ -110,7 +111,9 @@
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(ctab==='archived'?state(x)==='archived':state(x)!=='archived'&&(f==='all'||state(x)===f))).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
       $('n-tab-main').textContent='('+main.length+')';$('n-tab-arch').textContent='('+(live.length-main.length)+')';
       document.querySelectorAll('[data-ctab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ctab===ctab)));$('f').style.display=ctab==='archived'?'none':'';
-      $('cls-sum').textContent=live.filter(x=>state(x)==='active').length+' lớp, '+live.reduce((a,x)=>a+(counts[x.id]||0),0)+' học viên';
+      const nOn=live.filter(x=>state(x)==='active').length,nStu=live.reduce((a,x)=>a+(counts[x.id]||0),0);$('hd-on').textContent=nOn;$('hd-stu').textContent=nStu;$('hd-off').textContent=live.filter(x=>state(x)==='inactive').length;
+      /* máy tính đã có số ở hàng ô đầu trang */
+      $('cls-sum').innerHTML='<span class="hd-pc">Danh sách lớp</span><span class="hd-ph">'+nOn+' lớp, '+nStu+' học viên</span>';
       const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('cls-un').hidden=!nun;$('cls-un').style.setProperty('display',nun?'':'none','important');$('cls-un').textContent=nun+' chưa xếp lớp';
       const G=[['','Chưa gắn chương trình'],...Object.entries(PROGRAM)].map(([k,t])=>[t,shown.filter(x=>k?x.program===k:!PROGRAM[x.program])]).filter(g=>g[1].length);
       $('rows').innerHTML=G.map(([t,l])=>`<section class="cls-g"><h3><span>${esc(t)}</span><span>${l.length} lớp</span></h3>${l.map(row).join('')}</section>`).join('')||`<p class="cls-0">${ctab==='archived'?'Chưa có lớp lưu trữ.':'Không có lớp phù hợp.'}</p>`;

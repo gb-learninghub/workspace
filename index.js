@@ -273,7 +273,9 @@
         $('week-label').textContent = 'Tuần ' + pad(st.week);
         $('current-week-number').textContent = pad(st.week);
         $('week-range').textContent = `${pad(dates[0].getDate())}.${pad(dates[0].getMonth() + 1)}.${dates[0].getFullYear()} – ${pad(dates[6].getDate())}.${pad(dates[6].getMonth() + 1)}.${dates[6].getFullYear()}`;
-        headState(); $('grid').dataset.day = String(st.selDay); 
+        headState(); $('grid').dataset.day = String(st.selDay);
+        /* hàng ô đầu trang: đếm như ô Buổi học ở Tổng quan (các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ) */
+        { const live = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), n = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, all = n(live), left = n(live.filter(s => s.status === 'planned')); $('hd-all').textContent = all; $('hd-left').textContent = left; $('hd-done').textContent = all - left; }
 
         { const d = dates[st.selDay]; $('day-nav-dow').textContent = st.selDay === 6 ? 'Chủ nhật' : 'Thứ ' + ['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][st.selDay]; const away = st.week !== NOW_WEEK || st.selDay !== (new Date().getDay() + 6) % 7; $('day-nav-date').textContent = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); $('day-today').classList.toggle('is-away', away); }
         $('day-tabs').innerHTML = DAY.map((n, i) => `<button type="button" data-day="${i}" aria-pressed="${i === st.selDay}">${i === 6 ? 'CN' : 'T' + (i + 2)} ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</button>`).join('');

@@ -1590,7 +1590,6 @@ html .text-slate-400,html .text-slate-500{color:#5F6B7A}
    Trái, phải: lề của main đặt sẵn ngay đây, không để JS dịch sau khi mở trang. Khung ngắn thì kéo cao tới mép dưới, dài thì cuộn bên trong */
 @media(min-width:1024px){
 html body:not(.student-dashboard-view):has(>#lms-nav)>main{padding-left:calc(clamp(18px,3vw,44px) - 21px)!important;padding-right:calc(clamp(18px,3vw,44px) - 21px)!important}
-html body:has(>#lms-nav)>main>.cw-top{min-height:112px}
 html body.tuition-page:has(>#lms-nav)>main.tuition-main{padding-bottom:16px!important;grid-template-rows:auto minmax(0,1fr)!important}
 body>main>#page-msg:empty,#kho>#msg:empty{display:none}
 }
@@ -1633,4 +1632,31 @@ html body:not(:has(#soan:not([hidden]))) #kho #kho-tabs{max-height:100%;box-sizi
 html body:has(>#lms-nav[data-page="class"])>main{padding-bottom:28px!important}
 body:has(>#lms-nav[data-page="class"])>main>[data-t]:not(.cw-top){margin-bottom:0!important}
 body:has(>#lms-nav[data-page="class"])>main>[data-t]:not(.cw-top,.cw-two){flex:1 1 auto}
+}
+/* Hàng đầu trang (Bảo chốt 25/12/2026): mọi trang quản lý có một hàng ô cao 82px như trang Học viên, khung kế bắt đầu cùng một mốc.
+   .hd-strip là hàng ô của Lớp học, Lịch tuần, Học liệu, chỉ hiện trên máy tính */
+.hd-strip,.hd-pc{display:none!important}
+@media(min-width:1024px){
+.hd-strip{display:block!important}.hd-pc{display:inline!important}.hd-ph{display:none!important}
+html .hd-strip.hd-strip{position:static!important;flex:none;margin:0!important;padding:0 0 12px!important}
+.hd-strip>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.classes-page>main.classes-main{grid-template-rows:auto minmax(0,1fr)}
+html body.library-page>main>.hd-strip.hd-strip{padding-bottom:6px!important}
+html body.library-page>main>.hd-strip+#kho{margin-top:0!important}
+body:has(#soan:not([hidden]))>main>.hd-strip{display:none!important}
+html body.tuition-page .tuition-main>section:first-child .stat-tile.stat-tile:not([hidden]){height:82px;min-height:82px;box-sizing:border-box;align-content:center;padding-top:0!important;padding-bottom:0!important}
+html body.tuition-page .tuition-main>section:first-child .stat-tile .stat-n.stat-n{height:32px;min-height:32px}
+/* khung kế bắt đầu ở 194px */
+html[data-lms-view="overview"] #view-overview>.overview-top.overview-top{margin-bottom:4px!important}
+html[data-lms-view="schedule"] #view-schedule>.hd-strip.hd-strip{padding-bottom:8px!important}
+html body:has(>#lms-nav[data-page="class"])>main>.cw-top.cw-top{margin-bottom:24px!important}
+html #view-overview>.overview-top,html body:has(>#lms-nav)>main>.cw-top{height:82px;min-height:0;grid-template-rows:minmax(0,1fr)}
+html #view-overview>.overview-top>*,html body:has(>#lms-nav)>main>.cw-top>*{min-height:0;box-sizing:border-box}
+html .overview-top>.overview-next.overview-next,html .cw-top>.overview-next.overview-next{align-items:center!important;flex-wrap:nowrap;padding:0 20px!important}
+.overview-next.overview-next small{line-height:16px}
+.overview-next.overview-next b{margin:1px 0;font-size:20px;line-height:25px}
+.overview-next.overview-next p{line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overview-next.overview-next time{font-size:32px}
+html body #view-overview .overview-stats>.overview-stat.overview-stat{padding:0 4px!important}
+html body #view-overview .overview-stat.overview-stat>b{font-size:26px!important;line-height:1.15}
 }

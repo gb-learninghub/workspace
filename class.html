@@ -48,7 +48,7 @@
   .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink,#1B1D22);margin:12px 0 6px}
   .dlg .field{width:100%}
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
-  body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"],body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"]{display:none!important}
+  body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"]{display:none!important}
   html body:is([data-tab="bai-tap"],[data-tab="lich-su"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
   .cw-back{display:none}
@@ -175,6 +175,8 @@
   .dlg .row2{display:grid;grid-template-columns:1fr 1fr}
   .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
   .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
+  /* hàng đầu trang: máy tính có ở cả bốn mục, dưới 1024px chỉ ở Tổng quan */
+  @media(max-width:1023px){body:not([data-tab="tong-quan"]) main>.cw-top{display:none!important}}
 </style>
 <style>
 .srow{display:grid;grid-template-columns:84px 56px 140px 96px 130px 1fr 40px;align-items:center;gap:12px;padding:10px 12px}
@@ -197,7 +199,7 @@
 #da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=72">
+  <link rel="stylesheet" href="lms-polish.css?v=73">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
