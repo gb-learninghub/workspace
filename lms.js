@@ -289,7 +289,7 @@
   }
 
   function signOut() {
-    try { sessionStorage.removeItem('lms_teacher_ok'); } catch (e) {}
+    try { sessionStorage.removeItem('lms_teacher_ok'); localStorage.removeItem('gb_kho'); } catch (e) {}
     var c = client();
     var done = function () { location.reload(); };
     if (!c) return done();

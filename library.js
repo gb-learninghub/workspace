@@ -31,8 +31,12 @@
   async function loadKho() {
     const r = await c.from('library_items').select('id,program,group_label,group_order,part,part_order,assignment_id,url,title,assignments(assignment_code,assignment_name,kind,page_path,is_active)').order('group_order').order('part_order').order('id');
     if (r.error) throw r.error;
-    hid = new Set((r.data || []).filter(x => x.assignments && !x.assignments.is_active).map(x => x.assignment_id)); pickDrafts();
-    return (r.data || []).map(x => Object.assign(x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
+    return khoOf(rows = r.data || []);
+  }
+  let rows = [];
+  function khoOf(L) {
+    hid = new Set(L.filter(x => x.assignments && !x.assignments.is_active).map(x => x.assignment_id)); pickDrafts();
+    return L.map(x => Object.assign({}, x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
   }
   /* nháp chưa đăng, và đề đã đăng rồi gỡ (off: học sinh không thấy, mở lại được) */
   const pickDrafts = () => { drafts = docs.filter(x => !x.published_at || hid.has(x.mock_id)).map(x => ({ ...x, off: !!x.published_at })); };
@@ -51,6 +55,16 @@
     Object.keys(out).forEach(p => { out[p] = Object.values(out[p]).sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'vi', { numeric: true })); out[p].forEach(g => g.items.sort((a, b) => a.part_order - b.part_order || a.id - b.id)); });
     return out;
   }
+  /* Mở trang là hiện ngay kho của lần mở trước (chỉ khi máy này đang đăng nhập), dữ liệu mới về thì vẽ lại nếu có khác.
+     Trong lúc chờ thì khung chưa bấm được (inert). Đăng xuất thì lms.js xoá bản nhớ này */
+  const CK = 'gb_kho'; let old = '';
+  function paintOld() {
+    try {
+      const s = localStorage.getItem(CK); if (!s || !Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) return;
+      const v = JSON.parse(s); docs = v.docs; if (v.progs) PROGRAMS = withExtra(v.progs);
+      items = khoOf(v.rows); renderKho(); $('kho').inert = true; old = s;
+    } catch (e) { docs = []; drafts = []; items = []; }
+  }
   async function load() {
     const [k, a, cl, cs, pg] = await Promise.all([
       loadKho(),
@@ -66,7 +80,9 @@
     items = k; asgs = a.data || [];
     const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id));
     classes = (cl.data || []).filter(x => !arch.has(x.id)).sort((x, y) => x.class_code.localeCompare(y.class_code, 'vi', { numeric: true }));
-    renderKho();
+    const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null }), same = now === old;
+    old = ''; $('kho').inert = false; try { localStorage.setItem(CK, now); } catch (e) { /* máy hết chỗ nhớ: lần sau chờ tải như thường */ }
+    if (!same) renderKho();
   }
 
   /* ---------- hiển thị ---------- */
@@ -532,7 +548,7 @@
   }
   async function boot() {
     lucide.createIcons(); wire(); fitList(); addEventListener('resize', () => { if (!$('kho').hidden) fitList(); });
-    if (/^#soan=/.test(location.hash)) $('kho').hidden = true;
+    if (/^#soan=/.test(location.hash)) $('kho').hidden = true; else paintOld();
     try { const a = await LMS.requireTeacher(); c = a.client; await load(); addEventListener('hashchange', route); await route(); }
     catch (e) { $('msg').textContent = LMS.friendlyError(e); }
   }
