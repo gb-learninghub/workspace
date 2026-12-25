@@ -564,7 +564,7 @@
       if (tools) ['btn-home', 'btn-mode', 'btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = T.on; }
       icons(); window.scrollTo(0, y); icDayLoad();
-      { const g = document.querySelector('.t-gnav'), ac = g && g.querySelector('.active'); if (g && ac) g.scrollLeft = ac.offsetLeft - (g.clientWidth - ac.offsetWidth) / 2; }
+      { const g = document.querySelector('.t-gnav'), ac = g && g.querySelector('.active'); if (g && window.LMS_NAV_BIND) LMS_NAV_BIND(g); /* kéo thả đổi vị trí mục */ if (g && ac) g.scrollLeft = ac.offsetLeft - (g.clientWidth - ac.offsetWidth) / 2; }
     }
     async function renderTeacher(dateArg) {
       const redraw = !!$('app').querySelector('.t-content'); T.on = true; if (!redraw) restoreHeaderActions();

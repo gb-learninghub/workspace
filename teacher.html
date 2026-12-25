@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="lms.css?v=9">
   <script>window.LMS_THEME_KEY = 'lms_theme_student_brand_v1'; window.LMS_THEME_DEFAULT = '#16181D'; window.LMS_THEME_BRAND = { primary: '#16181D', primary2: '#23262D', ink: '#1B1D22', pageBg: '#ffffff' };</script>
-  <script src="lms-mode.js?v=2"></script><script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="nav.js?v=5"></script><!-- nạp sớm để menu có chữ ngay -->
+  <script src="lms-mode.js?v=2"></script><script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="nav.js?v=6"></script><!-- nạp sớm để menu có chữ ngay -->
   <link rel="stylesheet" href="shell.css?v=15">
   <link rel="stylesheet" href="teacher.css?v=52">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
@@ -41,7 +41,8 @@
   <script>
     (function () {
       var g = document.querySelector('.t-gnav');
-      g.innerHTML = window.LMS_NAV_ITEMS.map(function (it) { return '<button type="button"' + (it[3] === 'teacher' ? ' class="active" aria-current="page"' : '') + ' onclick="location.href=\'' + it[0] + '\'"><i data-lucide="' + it[2] + '"></i><span>' + it[1] + '</span></button>'; }).join('');
+      g.innerHTML = window.LMS_NAV_ITEMS.map(function (it) { return '<button type="button"' + (it[3] === 'teacher' ? ' class="active" aria-current="page"' : '') + ' data-href="' + it[0] + '" onclick="location.href=\'' + it[0] + '\'"><i data-lucide="' + it[2] + '"></i><span>' + it[1] + '</span></button>'; }).join('');
+      window.LMS_NAV_BIND(g);
       if (location.hash === '#bai-nop') { document.querySelector('.student-welcome-title h1').textContent = 'Bài nộp'; document.querySelectorAll('.t-pill').forEach(function (b) { b.classList.toggle('on', b.dataset.view === 'submissions'); }); }
       if (window.lucide) lucide.createIcons();
       var a = g.querySelector('.active'); g.scrollLeft = a.offsetLeft - (g.clientWidth - a.offsetWidth) / 2;
@@ -51,6 +52,6 @@
   <script src="vocab-core.js?v=26"></script>
   <script src="teacher-dict.js?v=32"></script>
   <script src="mock-track.js?v=2"></script>
-  <script src="library-programs.js?v=4"></script><script src="teacher.js?v=37"></script>
+  <script src="library-programs.js?v=4"></script><script src="teacher.js?v=38"></script>
 </body>
 </html>
