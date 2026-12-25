@@ -64,7 +64,7 @@
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"],.tuition-mode-btn[aria-pressed="true"]:hover{background:#23262D!important;border-color:#23262D!important;color:#fff!important}
     </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=75">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=76">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -83,7 +83,7 @@
     <section class="student-stat-strip" aria-label="Tổng quan học viên">
       <div class="grid grid-cols-3 gap-3">
         <div class="stat-tile"><div class="stat-n" id="total-count">–</div><div class="stat-l">Tổng học viên</div></div>
-        <div class="stat-tile"><div class="stat-n" id="assigned-count">–</div><div class="stat-l">Đã xếp lớp</div></div>
+        <div class="stat-tile"><div class="stat-n" id="new-count">–</div><div class="stat-l">Mới trong tháng</div></div>
         <div class="stat-tile"><div class="stat-n" id="unassigned-count">–</div><div class="stat-l">Chưa xếp lớp</div></div>
       </div>
     </section>
@@ -209,6 +209,7 @@
         return { mode: 'monthly', amount: Number(student.monthly_tuition || 0) };
       }
       const classOf = s => state.classes.find(c => c.id === s.class_id);
+      const isNew = s => { const d = new Date(s.created_at || 0), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
       const find = id => state.students.find(s => s.id === Number(id));
       /* Lần vào trang học viên gần nhất (giờ máy), và số ngày có vào trong 7 ngày */
@@ -243,7 +244,7 @@
       async function load() {
         const [c, s, tr] = await Promise.all([
           state.client.from('classes').select('id,class_code,class_name').order('class_code'),
-          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition').not('student_code', 'in', '(0000,0001)').order('id'),
+          state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition,created_at').not('student_code', 'in', '(0000,0001)').order('id'),
           state.client.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle()
         ]);
         if (c.error) throw c.error;
@@ -348,10 +349,10 @@
         document.querySelectorAll('.sortbtn').forEach(b => { const on = b.dataset.sort === state.sort.key; b.querySelector('.sarr').textContent = on ? (state.sort.dir === 1 ? '↑' : '↓') : '↕'; b.setAttribute('aria-label', 'Sắp xếp theo ' + (b.firstChild.textContent || '').trim().toLowerCase()); });
         const all = state.students.filter(s => !isDemo(s));
         $('total-count').textContent = all.length;
-        $('assigned-count').textContent = all.filter(s => s.class_id).length;
+        $('new-count').textContent = all.filter(isNew).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
         if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html?s=' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { text: 'Sửa', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
-          LMSTile.bind({ 'total-count': () => ({ title: 'Tổng học viên', rows: rowsOf(s => !isDemo(s)), opt: { unit: 'học viên' } }), 'assigned-count': () => ({ title: 'Đã xếp lớp', rows: rowsOf(s => s.class_id && !isDemo(s)), opt: { unit: 'học viên' } }), 'unassigned-count': () => ({ title: 'Chưa xếp lớp', rows: rowsOf(s => !s.class_id), opt: { unit: 'học viên' } }) }); }
+          LMSTile.bind({ 'total-count': () => ({ title: 'Tổng học viên', rows: rowsOf(s => !isDemo(s)), opt: { unit: 'học viên' } }), 'new-count': () => ({ title: 'Mới trong tháng', rows: rowsOf(s => isNew(s) && !isDemo(s)), opt: { unit: 'học viên' } }), 'unassigned-count': () => ({ title: 'Chưa xếp lớp', rows: rowsOf(s => !s.class_id), opt: { unit: 'học viên' } }) }); }
         const list = visible();
         if (!list.length) {
           $('rows').innerHTML = '<tr><td colspan="6" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học viên phù hợp.</td></tr>';

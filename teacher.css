@@ -356,3 +356,8 @@ html body.student-dashboard-view .student-shell .student-main.student-main,html 
 .hd-strip .stat-n{color:#16181D;font-size:26px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
 .hd-strip .stat-l{margin-top:2px;color:#5B626E;font-size:13px;line-height:1.4}
 @media(max-width:640px){.hd-strip{display:block;padding:12px 0 0}}
+/* bốn số, ô Writing chờ chấm bấm được */
+.hd-strip.hd-4>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hd-strip button.stat-tile{min-width:0;padding:0;border:0;border-radius:10px;background:transparent;font:inherit;cursor:pointer}
+.hd-strip button.stat-tile:hover{background:#F7F6F3}
+@media(max-width:640px){.hd-strip.hd-4>div.grid{gap:0;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr)}.hd-strip .stat-l{font-size:12px;white-space:nowrap}}

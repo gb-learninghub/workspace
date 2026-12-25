@@ -1688,3 +1688,5 @@ html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-l
 }
 /* tiền đang che thì bỏ dòng phụ, để chữ nằm giữa dải */
 @media(min-width:1024px){html body.tuition-page.has-loan-flow .tuition-main>section.grid:first-child .stat-n.mh:not(.m-show)~.stat-sub{display:none}}
+/* dải bốn số (Lịch tuần) */
+@media(min-width:1024px),(max-width:640px){.hd-strip.hd-4>div.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}

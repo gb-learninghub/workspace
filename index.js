@@ -8,14 +8,6 @@
       const STATUS_TXT = { planned: 'Chưa dạy', done: 'Hoàn thành', cancel: 'Hủy', makeup: 'Bù', holiday: 'Nghỉ lễ', cancel_free: 'Hủy (không bù)' };
       const DEF_BLOCKED = ['07:00 - 22:30', '08:00 - 17:00', '08:00 - 17:00', '08:00 - 17:00', '08:00 - 19:00', '20:30 - 22:00', '18:00 - 22:30'];
       const st = { c: null, classes: [], counts: {}, activeStudentCount: 0, unassignedCount: 0, programs: {}, sessions: [], blocked: DEF_BLOCKED.slice(), week: 1, selDay: 0, busy: false, view: 'overview', mats: [], lib: [], libAsg: [], libLoaded: false, libProg: '', libWeek: 'all', libCollapsed: {}, scanAll: [], scanAt: 0, overviewFinance: null };
-      const matGroups = () => {
-        const stemOf = m => { const u = String(m.url || '').split('?')[0].split('/').pop().replace(/\.html?$/i, '').toLowerCase().replace(/-(lesson|inclass|in-class|present|homework|practice|mock)$/, ''); return u || String(m.title).toLowerCase(); };
-        const nameOf = (t, g) => { const q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); return q ? q[2][0].toUpperCase() + q[2].slice(1) + ' Test ' + q[1] : String(t).replace(/\s*\((lesson|in[- ]?class|homework)\)\s*$/i, '').replace(/\s+(lesson|practice|mock test)\s*$/i, ''); };
-        const kindOf = m => m.kind === 'slide' ? 'Slide' : m.kind === 'homework' ? 'Bài tập' : 'Bài học';
-        const grp = {}, order = [];
-        st.mats.forEach(m => { const g = stemOf(m); if (!grp[g]) { grp[g] = []; order.push(g); } grp[g].push(m); });
-        return order.map(g => { const L = grp[g], kinds = ['Bài học', 'Bài tập', 'Slide'].filter(k => L.some(m => kindOf(m) === k)); return { name: nameOf(L[0].title, g), sub: kinds.join(' · '), first: L[0], single: L.length === 1 }; });
-      };
       const CLASS_PROGRAM = { gs: 'GS', ac12: 'AC12', ielts: 'IE', toeic: 'TO', comm: 'GT', all: 'Tất cả' };
 
       const pad = n => String(n).padStart(2, '0');
@@ -275,7 +267,7 @@
         $('week-range').textContent = `${pad(dates[0].getDate())}.${pad(dates[0].getMonth() + 1)}.${dates[0].getFullYear()} – ${pad(dates[6].getDate())}.${pad(dates[6].getMonth() + 1)}.${dates[6].getFullYear()}`;
         headState(); $('grid').dataset.day = String(st.selDay);
         /* hàng ô đầu trang: đếm như ô Buổi học ở Tổng quan (các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ) */
-        { const live = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), n = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, all = n(live), left = n(live.filter(s => s.status === 'planned')); $('hd-all').textContent = all; $('hd-left').textContent = left; $('hd-done').textContent = all - left; }
+        { const live = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), n = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, all = n(live), left = n(live.filter(s => s.status === 'planned')); $('hd-all').textContent = all; $('hd-left').textContent = left; $('hd-done').textContent = all - left; $('hd-off').textContent = n(st.sessions.filter(s => ['cancel', 'holiday', 'cancel_free'].includes(s.status))); }
 
         { const d = dates[st.selDay]; $('day-nav-dow').textContent = st.selDay === 6 ? 'Chủ nhật' : 'Thứ ' + ['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][st.selDay]; const away = st.week !== NOW_WEEK || st.selDay !== (new Date().getDay() + 6) % 7; $('day-nav-date').textContent = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); $('day-today').classList.toggle('is-away', away); }
         $('day-tabs').innerHTML = DAY.map((n, i) => `<button type="button" data-day="${i}" aria-pressed="${i === st.selDay}">${i === 6 ? 'CN' : 'T' + (i + 2)} ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</button>`).join('');
@@ -318,6 +310,13 @@
         renderOverview();
       }
 
+      /* số bài đang có trong kho Học liệu, đếm giống ô Bài trong kho ở library.js */
+      async function loadKhoCount() {
+        const r = await st.c.from('library_items').select('id,program,assignments(is_active)');
+        if (r.error) throw r.error;
+        st.kho = (r.data || []).filter(x => x.assignments && x.assignments.is_active);
+      }
+      const khoName = p => { const g = /^GS(\d+)$/.exec(p); return g ? 'AC' + pad(g[1]) + ' Global Success' : { TN: 'AC12 TN THPT', DGNL: 'AC12 V-ACT', IE: 'IELTS', TO: 'TOEIC', GT: 'Giao tiếp' }[p] || p; };
       async function loadOverviewFinance() {
         // Cùng công thức với tuition.html để số liệu khớp nhau.
         try {
@@ -431,7 +430,7 @@
           { label: 'Lớp', full: 'Lớp đang hoạt động', value: activeClasses, note: totalClasses + ' lớp tất cả', href: 'classes.html' },
           { label: 'Học viên', full: 'Học viên đang học', value: st.activeStudentCount, note: st.unassignedCount + ' chưa xếp lớp', href: 'student-list.html' },
           { label: 'Buổi học', full: 'Buổi học trong tuần', value: nSlot(weekSessions), note: doneSessions + ' buổi đã hoàn thành', view: 'schedule' },
-          { label: 'Học liệu', full: 'Học liệu tuần này', value: matGroups().length, note: 'bài học và bài tập', href: 'library.html' }
+          { label: 'Học liệu', full: 'Bài trong kho Học liệu', value: st.kho ? st.kho.length : '–', note: 'bài đang có trong kho', href: 'library.html' }
         ];
         $('overview-stats').innerHTML = stats.map((x, i) => `<a class="overview-stat overview-stat-${i + 1}" ${x.href ? `href="${x.href}"` : `href="#schedule" data-home-view="schedule"`} aria-label="${x.full}: ${x.value}, ${x.note}" title="${x.note}"><b>${x.value}</b><span class="overview-stat-label">${x.label}</span></a>`).join('');
         if (!window.__statList) { window.__statList = true; document.addEventListener('click', e => {
@@ -442,7 +441,7 @@
           if (n === 1) { const rows = () => ({ title: 'Lớp học', rows: st.classes.filter(c => !c.is_archived).sort((a, b) => (classState(b) === 'active') - (classState(a) === 'active') || natural(a.class_code, b.class_code)).map(c => { const on = classState(c) === 'active', names = (st.roster[c.id] || []).map(x => String(x).trim().split(/\s+/).pop()).filter(Boolean), shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ', ...' : ''); return { name: c.class_code, sub: shown || '–', val: on ? (st.counts[c.id] || 0) + ' HV' : 'Tạm ngưng', href: c.page_url || 'class.html?class=' + encodeURIComponent(c.class_code), acts: [{ icon: on ? 'pause' : 'play', title: on ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: async () => { const u = await st.c.from('classes').update({ is_active: !on }).eq('id', c.id); if (u.error) { LMS.toast(LMS.friendlyError(u.error)); return; } await loadClasses(); await refresh(on ? 'Đã chuyển lớp sang Tạm ngưng.' : 'Đã chuyển lớp sang Đang học.'); } }, { icon: 'settings', title: 'Sửa lớp', close: true, fn: () => openClass(c.id) }] }; }), opt: { unit: 'lớp', cols: '84px minmax(0,1fr) 78px var(--c4)' } }); const x = rows(); e.preventDefault(); LMSTile.show(x.title, x.rows, Object.assign({ reload: rows }, x.opt)); return; }
           else if (n === 2) r = ['Học viên đang học', stuRows(() => true), 'học viên'];
           else if (n === 3) r = ['Buổi học trong tuần', st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)).sort((a, b) => a.session_date.localeCompare(b.session_date) || a.start_time.localeCompare(b.start_time)).flatMap((s, i, all) => [...(i && all[i - 1].session_date === s.session_date ? [] : [{ head: ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(s.session_date + 'T00:00:00').getDay()] + ', ' + day(s.session_date), headR: new Set(all.filter(x => x.session_date === s.session_date).map(x => x.start_time)).size + ' buổi' }]), { slot: s.session_date + ' ' + t5(s.start_time), lead: t5(s.start_time), name: code(s.class_id), sub: '', val: s.status === 'done' || s.status === 'makeup' ? 'Đã học' : '', acts: [{ icon: 'settings', title: 'Cài đặt buổi học', close: true, fn: () => { $('dlg-session')._back = () => { const t = document.querySelectorAll('.overview-stat')[n - 1]; if (t) t.click(); }; openSession(s.id, s.class_id, s.session_date); } }] }]), 'buổi'];
-          else if (n === 4) r = ['Học liệu tuần này', matGroups().map(x => ({ name: x.name, sub: x.sub, val: '', href: x.single ? x.first.url : 'library.html', acts: [{ text: 'Sửa', title: 'Sửa học liệu', close: true, fn: () => openMat(x.first.id) }] })), 'mục'];
+          else if (n === 4) { const by = {}; (st.kho || []).forEach(x => { by[x.program] = (by[x.program] || 0) + 1; }); r = ['Bài trong kho Học liệu', Object.keys(by).map(p => ({ name: khoName(p), sub: '', val: by[p] + ' bài', href: 'library.html' })).sort((a, b) => natural(a.name, b.name)), 'chương trình']; }
           if (!r) return; e.preventDefault(); LMSTile.show(r[0], r[1], { unit: r[2], cols: r[3] });
         }); }
         const f = st.overviewFinance;
@@ -889,7 +888,7 @@
         try {
           const { client } = await LMS.requireTeacher();
           st.c = client;
-          const results = await Promise.allSettled([loadClasses(), loadBlocked(), loadMeet(), loadOverviewFinance(), loadWeek(), loadMats(), loadIdle()]);
+          const results = await Promise.allSettled([loadClasses(), loadBlocked(), loadMeet(), loadOverviewFinance(), loadWeek(), loadMats(), loadIdle(), loadKhoCount()]);
           const failed = results.find(r => r.status === 'rejected');
           const route = location.hash === '#lib' ? 'lib' : location.hash === '#schedule' ? 'schedule' : 'overview';
           await setView(route, true);

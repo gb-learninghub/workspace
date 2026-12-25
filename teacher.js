@@ -76,6 +76,7 @@
       const by = new Map();
       (r.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!by.has(k)) by.set(k, { ...w, parts: [] }); by.get(k).parts.push(w.part); });
       T.wait = [...by.values()];
+      const n = document.getElementById('t-wn'); if (n) n.textContent = T.wait.length; /* chỉ đổi số ở dải đầu trang, không vẽ lại trang */
     }
     /* Ghi kết quả vào chính bài viết: trang học viên đọc nhận xét ở đây, không đọc ở bảng grades. v trống là Đã sửa trên lớp */
     async function markWriting(aid, stid, v, on) {
@@ -542,7 +543,7 @@
       const tt = T.loading ? LD : slots.length ?`<div class="t-tt-title">${fmtDay(T.date)}</div>${slots.map(g => `<button type="button" class="t-tt-slot${g.all.every(x => x.status === 'done') ? ' done' : ''}${T.pick === g.key ? ' picked' : ''}" data-t="pick" data-key="${g.key}" aria-pressed="${T.pick === g.key}">${g.key}<span class="t-tt-cls">${g.all.map(x => esc((x.classes && (x.classes.class_name || x.classes.class_code)) || '')).join(' · ')}</span></button>`).join('')}` : `<div class="text-sm text-slate-500">${fmtDay(T.date)}: không có buổi học.</div>`;
       /* đếm như Tổng quan và Lịch tuần: các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ */
       const live = T.sess.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), nSlot = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, total = nSlot(live), left = nSlot(live.filter(s => s.status === 'planned')), done = total - left;
-      const top = `<section class="student-stat-strip hd-strip" aria-label="Tổng kết tuần"><div class="grid gap-3">${[[total, 'Buổi học'], [done, 'Đã dạy'], [left, 'Còn lại']].map(x => `<div class="stat-tile"><div class="stat-n">${T.loading ? '–' : x[0]}</div><div class="stat-l">${x[1]}</div></div>`).join('')}</div></section>`;
+      const top = `<section class="student-stat-strip hd-strip hd-4" aria-label="Tổng kết tuần"><div class="grid gap-3">${[[total, 'Buổi học'], [done, 'Đã dạy'], [left, 'Còn lại']].map(x => `<div class="stat-tile"><div class="stat-n">${T.loading ? '–' : x[0]}</div><div class="stat-l">${x[1]}</div></div>`).join('')}<button type="button" class="stat-tile" data-t="view" data-view="submissions" title="Mở Bài nộp"><span class="stat-n" id="t-wn">${T.wait ? T.wait.length : '–'}</span><span class="stat-l">Writing chờ chấm</span></button></div></section>`;
       const body = T.loading ? `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">…</span></section><section class="card text-center text-sm text-slate-500">Đang tải...</section>`
         : T.view === 'rail' ? '' : T.view === 'inclass' ? tInclassView() : T.view === 'lessons' ? tWeekList('lesson') : T.view === 'submissions' ? tSubView() : T.view === 'dict' ? '<section class="card" id="t-dict"></section>'
         : `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">${list.length} lớp</span></section>${tSlots(list) || '<section class="card text-center text-sm text-slate-500">Không có lớp nào ngày này.</section>'}`;
@@ -577,6 +578,7 @@
         await (pre || loadTeacherWeek(wk));
         if (T.monday !== wk) await loadTeacherWeek(wk);
         if (T.view === 'submissions') await Promise.all([loadSubs(), loadWait()]);
+        else if (!T.wait) loadWait().catch(() => {});
         T.loading = false; bindTeacher(); drawTeacher(); prefetchWeeks(T.monday);
         /* Thẻ "lớp sắp tới" tải sau, xong thì vẽ lại, không giữ chậm cả trang */
         if (Date.now() - T.nextAt >= 60000) loadNext().then(() => { if (T.on && $('app').querySelector('.t-content')) drawTeacher(); });
