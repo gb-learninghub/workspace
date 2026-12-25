@@ -20,7 +20,7 @@
     '.vhn-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 0}.vhn-s{margin:0;font-size:13px;color:#5F6B7A}.vhn-b h3{margin:14px 0 2px;font-size:13px;font-weight:600;color:#5F6B7A}' +
     '.vhn-r{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:4px 0;border:0;border-top:1px solid #ECEBE7;background:none;color:#1B1D22;font-family:inherit;font-size:15px;font-weight:500;line-height:1.35;text-align:left}.vhn-b h3+.vhn-r{border-top:0}' +
     '.vhn-r>span{flex:1;min-width:0;overflow-wrap:anywhere}.vhn-r small{display:block;font-size:13px;font-weight:400;color:#5F6B7A}.vhn-r small.l{color:#B45309}.vhn-r small.r{color:#BE123C}' +
-    '.vhn-go{flex:none;height:32px;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
+    '.vhn-go{flex:none;min-width:62px;height:32px;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
     'button.vhn-r{cursor:pointer}.vhn-r i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1.5px solid #7C8593;border-radius:50%;display:grid;place-items:center}.vhn-r i svg{display:none}' +
     '.vhn-r[aria-checked=true]{color:#5F6B7A}.vhn-r[aria-checked=true] .t{text-decoration:line-through}.vhn-r[aria-checked=true] i{background:#067647;border-color:#067647}.vhn-r[aria-checked=true] i svg{display:block}' +
     '.vhn-e{padding:2px 0 4px}.vhn-sg{display:flex;padding:3px;border-radius:9999px;background:#E9E7E1}.vhn-sg button{flex:1;height:34px;padding:0 6px;border:0;border-radius:9999px;background:none;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}.vhn-sg button[aria-pressed=true]{background:#16181D;color:#fff}' +
@@ -62,7 +62,7 @@
     root.querySelector('.vhn-p').setAttribute('aria-label', 'Việc hôm nay, còn ' + n + ' việc');
     h = '<p class="vhn-s">' + dayName(t) + ', ' + dm(t) + '. ' + (n ? 'Còn ' + n + ' việc' : 'Hết việc') + (teach && teach.n ? ', ' + teach.n + ' buổi dạy từ ' + teach.at : '') + '</p>';
     if (failed) h += '<p class="vhn-s" style="margin-top:8px;color:#BE123C">Chưa tải đủ, thu gọn rồi mở lại để thử.</p>';
-    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return '<div class="vhn-r"><span>' + esc(x.t) + '<small class="' + (x.c || '') + '">' + esc(x.s) + '</small></span><button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc(x.b + ': ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : x.b) + '</button></div>' + (isEd(x) ? editor(x) : ''); }).join('');
+    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return '<div class="vhn-r"><span>' + esc(x.t) + '<small class="' + (x.c || '') + '">' + esc(x.s) + '</small></span><button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc('Xem: ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : 'Xem') + '</button></div>' + (isEd(x) ? editor(x) : ''); }).join('');
     if (my.length) h += '<h3>Việc của Bảo</h3>' + my.map(function (x) {
       var old = Math.round((new Date(t + 'T00:00:00') - new Date(x.d + 'T00:00:00')) / 864e5);
       return '<button type="button" class="vhn-r" role="checkbox" aria-checked="' + !!x.x + '" data-td="tick" data-id="' + esc(x.id) + '"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg></i><span><span class="t">' + esc(x.t) + '</span>' + (old > 0 && !x.x ? '<small>' + (old === 1 ? 'Từ hôm qua' : 'Từ ' + dm(x.d)) + '</small>' : '') + '</span></button>';
@@ -178,17 +178,17 @@
     past.forEach(function (s) {
       var stu = has[s.class_id] || [], a = att[s.id] || {}, name = cls[s.class_id].class_code, on = s.session_date === t && String(s.end_time || s.start_time).slice(0, 5) > now, full = stu.every(function (u) { return a[u.id]; });
       if (on ? full : !(s.status === 'planned' || (stu.length && !att[s.id] && s.session_date >= week))) return;
-      out.push({ ses: s, stu: stu, att: a, live: on, t: (full ? 'Cập nhật ' : 'Điểm danh ') + name, b: full ? 'Cập nhật' : 'Điểm danh',
+      out.push({ ses: s, stu: stu, att: a, live: on, t: (full ? 'Cập nhật ' : 'Điểm danh ') + name,
         s: on ? 'Đang học, từ ' + s.start_time.slice(0, 5) : (s.session_date === t ? 'Hôm nay' : dayName(s.session_date) + ', ' + dm(s.session_date)) + ', ' + s.start_time.slice(0, 5) });
     });
     out.sort(function (a, b) { return b.live - a.live; });
     if (ed && !ed.busy && !out.some(isEd)) ed = null;
     var wr = {}; R[4].forEach(function (w) { if (cls[where[w.student_id]]) wr[w.assignment_id + '|' + w.student_id] = 1; }); var nw = Object.keys(wr).length;
-    if (nw) out.push({ t: 'Chấm Writing', s: nw + ' bài đang chờ', b: 'Xem', go: function () { go('teacher.html', '#bai-nop'); } });
+    if (nw) out.push({ t: 'Chấm Writing', s: nw + ' bài đang chờ', go: function () { go('teacher.html', '#bai-nop'); } });
     /* tiền: chỉ khoản tới hạn hôm nay hoặc đã trễ; từ 3 khoản thì gom một dòng */
     var money = set.tuition_ledger ? GBDue.list(set.tuition_ledger).filter(function (x) { return x.date <= t; }) : [], fin = function () { go('tuition.html', '#thu-chi'); };
-    if (money.length > 2) { var late = money.filter(function (x) { return x.date < t; }).length; out.push({ t: 'Khoản tiền tới hạn', s: money.length + ' khoản' + (late ? ', ' + late + ' khoản đã trễ' : ''), c: late ? 'r' : 'l', b: 'Mở', go: fin }); }
-    else money.forEach(function (x) { out.push({ t: (x.out ? 'Trả ' : 'Thu ') + x.name, s: x.date === t ? 'Tới hạn hôm nay' : 'Trễ từ ' + dm(x.date), c: x.date < t && x.out ? 'r' : 'l', b: 'Mở', go: fin }); });
+    if (money.length > 2) { var late = money.filter(function (x) { return x.date < t; }).length; out.push({ t: 'Khoản tiền tới hạn', s: money.length + ' khoản' + (late ? ', ' + late + ' khoản đã trễ' : ''), c: late ? 'r' : 'l', go: fin }); }
+    else money.forEach(function (x) { out.push({ t: (x.out ? 'Trả ' : 'Thu ') + x.name, s: x.date === t ? 'Tới hạn hôm nay' : 'Trễ từ ' + dm(x.date), c: x.date < t && x.out ? 'r' : 'l', go: fin }); });
     var td = live.filter(function (s) { return s.session_date === t; }).map(function (s) { return s.start_time.slice(0, 5); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     auto = out; teach = { n: td.length, at: td[0] }; items = (set[KEY] && set[KEY].items) || [];
   }
