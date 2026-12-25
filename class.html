@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="lms-icons.js?v=4"></script>
+  <script src="lms-icons.js?v=5"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -370,7 +370,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <h2 id="dc-title">Sửa lớp</h2>
       <label for="dc-name">Tên lớp</label><input id="dc-name" type="text" class="field" autocomplete="off">
       <label for="dc-state">Trạng thái</label>
-      <select id="dc-state" class="field"><option value="active">Đang hoạt động</option><option value="inactive">Tạm ngưng</option><option value="archived">Lưu trữ</option></select>
+      <select id="dc-state" class="field"><option value="active">Đang học</option><option value="archived">Lưu trữ</option></select>
       <label for="dc-drive">Link Drive</label><input id="dc-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
       <div class="err" id="dc-err" role="alert"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
@@ -380,7 +380,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <div id="dlg-state" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dst-title">
     <section class="card" style="max-width:360px;width:100%">
       <h2 id="dst-title">Trạng thái lớp</h2>
-      <div id="dst-opts" class="state-opts"><button type="button" data-st="active" aria-pressed="false">Đang hoạt động</button><button type="button" data-st="inactive" aria-pressed="false">Tạm ngưng</button><button type="button" data-st="archived" aria-pressed="false">Lưu trữ</button></div>
+      <div id="dst-opts" class="state-opts"><button type="button" data-st="active" aria-pressed="false">Đang học</button><button type="button" data-st="archived" aria-pressed="false">Lưu trữ</button></div>
       <div class="acts"><button type="button" class="btn-soft" data-close>Đóng</button></div>
     </section>
   </div>
@@ -503,11 +503,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const n = S.cls.class_name;
       document.title = 'Lớp ' + n + ' | gblearning';
       $('class-title-text').textContent = 'Lớp ' + n;
-      $('class-state').textContent = { active: 'Đang hoạt động', inactive: 'Tạm ngưng', archived: 'Lưu trữ' }[classState()]; $('class-state').dataset.st = classState();
+      $('class-state').textContent = { active: 'Đang học', archived: 'Lưu trữ' }[classState()]; $('class-state').dataset.st = classState();
       $('btn-meet').href = isHttp(S.meet) ? S.meet : 'https://meet.google.com';
       { const dv = S.set.drive_url; $('btn-drive').hidden = !isHttp(dv); if (isHttp(dv)) $('btn-drive').href = dv; }
     }
-    const classState = () => (S.set && S.set.is_archived) ? 'archived' : (S.cls.is_active ? 'active' : 'inactive');
+    const classState = () => S.cls.is_active && !(S.set && S.set.is_archived) ? 'active' : 'archived';
     function openDlg(id) { const d = $(id); d.hidden = false; LMS.modal(d, { onClose: () => { d.hidden = true; } }); }
     function closeDlgs() { document.querySelectorAll('.dlg').forEach(d => { if (d._lmsModal) d._lmsModal.close(); else d.hidden = true; }); }
     function openClassDlg() {

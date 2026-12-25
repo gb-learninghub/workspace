@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="lms-icons.js?v=4"></script>
+  <script src="lms-icons.js?v=5"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -203,8 +203,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
         <input id="search" type="search" class="field m-fold w-full sm:w-56" placeholder="Tìm lớp" aria-label="Tìm lớp">
         <select id="filter-status" class="field m-fold w-full sm:w-44" aria-label="Lọc trạng thái lớp">
-          <option value="active">Đang hoạt động</option>
-          <option value="inactive">Tạm ngưng</option>
+          <option value="active">Đang học</option>
           <option value="archived">Lưu trữ</option>
           <option value="all">Tất cả</option>
         </select>
@@ -404,8 +403,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       </div>
       <label for="dc-state">Trạng thái</label>
       <select id="dc-state" class="field">
-        <option value="active">Đang hoạt động</option>
-        <option value="inactive">Tạm ngưng</option>
+        <option value="active">Đang học</option>
         <option value="archived">Lưu trữ</option>
       </select>
       <div class="err" id="dc-err" role="alert"></div>
@@ -535,7 +533,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=4"></script>
-  <script src="index.js?v=65"></script>
+  <script src="index.js?v=66"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

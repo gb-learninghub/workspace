@@ -67,7 +67,7 @@
         st.programs = p.data && p.data.value && typeof p.data.value === 'object' ? p.data.value : {};
         const set = {}; (cs.data || []).forEach(r => { set[r.class_id] = r; });
         st.classes = (c.data || []).map(r => Object.assign({}, r, {
-          page_url: (set[r.id] || {}).page_url || '', is_archived: !!(set[r.id] || {}).is_archived,
+          page_url: (set[r.id] || {}).page_url || '', is_archived: !r.is_active || !!(set[r.id] || {}).is_archived, /* lớp chỉ còn Đang học, Lưu trữ (Bảo chốt 25/12/2026) */
           program: st.programs[r.id] || (/^00\./.test(r.class_code || '') ? 'all' : LMS.score.programOf(r.class_code))
         }));
         if (st.sessions) { const arch = new Set(st.classes.filter(c => c.is_archived).map(c => c.id)); st.sessions = st.sessions.filter(x => !arch.has(x.class_id)); }
@@ -124,8 +124,8 @@
       }
 
       /* ---------- Hiển thị ---------- */
-      const classState = c => c.is_archived ? 'archived' : (c.is_active ? 'active' : 'inactive');
-      const LOCK_MSG = 'Lớp đang tạm ngưng hoặc lưu trữ nên không cập nhật lịch. Mở lại lớp thì mới cập nhật được.';
+      const classState = c => c.is_archived ? 'archived' : 'active';
+      const LOCK_MSG = 'Lớp đang lưu trữ nên không cập nhật lịch. Mở lại lớp thì mới cập nhật được.';
       const lockedClass = id => { const c = st.classes.find(x => x.id === Number(id)); return !!c && classState(c) !== 'active'; };
       /* Lọc Lịch tuần theo ô số đầu trang: st.tile là '' (tất cả), done, left, off */
       const isOffS = x => ['cancel', 'holiday', 'cancel_free'].includes(x.status);
@@ -193,7 +193,7 @@
       function getSv() { if (!st.sv) { let v = 'w'; try { v = localStorage.getItem('gb.sv') || 'w'; } catch (e) {} st.sv = ['w', 'c', 'd'].includes(v) ? v : 'w'; } return st.sv; }
       function classInfoHtml(c) {
         const s = classState(c), url = c.page_url || ('class.html?class=' + encodeURIComponent(c.class_code)), sub = c.class_name && c.class_name !== c.class_code ? c.class_name : '';
-        return `<div class="sv-info"><a class="cls-link" href="${esc(url)}">${esc(c.class_code)}</a>${sub ? `<div class="text-xs text-slate-500">${esc(sub)}</div>` : ''}<div class="text-xs text-slate-500">${stuCell(c)}${s === 'inactive' ? '<div>Tạm ngưng</div>' : s === 'archived' ? '<div>Lưu trữ</div>' : ''}</div></div>${c.program ? `<span class="prog-chip" data-pc="${c.id}">${esc(CLASS_PROGRAM[c.program] || c.program)}</span>` : '<span class="prog-chip none" data-pc="${c.id}">Chưa gắn</span>'}<button type="button" class="icon-btn sv-gear" data-edit-class="${c.id}" aria-label="Sửa lớp ${esc(c.class_code)}"><i data-lucide="settings" class="w-4 h-4"></i></button>`;
+        return `<div class="sv-info"><a class="cls-link" href="${esc(url)}">${esc(c.class_code)}</a>${sub ? `<div class="text-xs text-slate-500">${esc(sub)}</div>` : ''}<div class="text-xs text-slate-500">${stuCell(c)}${s === 'archived' ? '<div>Lưu trữ</div>' : ''}</div></div>${c.program ? `<span class="prog-chip" data-pc="${c.id}">${esc(CLASS_PROGRAM[c.program] || c.program)}</span>` : '<span class="prog-chip none" data-pc="${c.id}">Chưa gắn</span>'}<button type="button" class="icon-btn sv-gear" data-edit-class="${c.id}" aria-label="Sửa lớp ${esc(c.class_code)}"><i data-lucide="settings" class="w-4 h-4"></i></button>`;
       }
       function drawSv(list, dates, keys, todayKey) {
         st.svArgs = [list, dates, keys, todayKey];
@@ -305,7 +305,7 @@
             <div class="c-line"><a class="cls-link" href="${esc(url)}">${esc(c.class_code)}</a>${c.program ? `<span class="prog-chip" data-pc="${c.id}">${esc(CLASS_PROGRAM[c.program] || c.program)}</span>` : '<span class="prog-chip none">Chưa gắn chương trình</span>'}</div>
             ${sub ? `<div class="text-xs text-slate-500" style="overflow-wrap:anywhere">${esc(sub)}</div>` : ''}
             
-            <div class="text-xs text-slate-500">${stuCell(c)}${s === 'inactive' ? '<div>Tạm ngưng</div>' : s === 'archived' ? '<div>Lưu trữ</div>' : ''}</div></div>
+            <div class="text-xs text-slate-500">${stuCell(c)}${s === 'archived' ? '<div>Lưu trữ</div>' : ''}</div></div>
             <button type="button" class="icon-btn" style="width:36px;height:36px;flex:none" data-edit-class="${c.id}" aria-label="Sửa lớp ${esc(c.class_code)}"><i data-lucide="settings" class="w-4 h-4"></i></button></div></td>` + keys.map((k, i) => {
               const ss = sessionsOf(c.id, k);
               return `<td class="day dcol d${i}${k === todayKey ? ' today' : ''}" data-class="${c.id}" data-date="${k}">` + ss.map(x =>
@@ -394,7 +394,7 @@
       }
       const dayGap = v => { const a = new Date(v), b = new Date(); return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };
       const dm = v => { const d = new Date(v); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
-      /* Em mới thêm chưa đủ 7 ngày, lớp tạm ngưng, lớp 00. thì không tính. Chưa vào lần nào lên đầu, rồi tới em lâu nhất. */
+      /* Em mới thêm chưa đủ 7 ngày, lớp lưu trữ, lớp 00. thì không tính. Chưa vào lần nào lên đầu, rồi tới em lâu nhất. */
       const idleRows = () => (st.idle || []).map(x => ({ ...x, c: st.classes.find(c => c.id === x.cls) }))
         .filter(x => x.c && classState(x.c) === 'active' && !/^00\./.test(x.c.class_code || '') && dayGap(x.last || x.since) >= IDLE_DAYS)
         .sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (a.last ? new Date(a.last) - new Date(b.last) : natural(a.c.class_code, b.c.class_code)) || natural(a.name, b.name));
@@ -440,7 +440,7 @@
         const nSlot = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, weekSessions = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), doneSessions = nSlot(weekSessions.filter(s => ['done', 'makeup'].includes(s.status)));
         const fmtMoney = n => n == null ? '–' : Number(n).toLocaleString('vi-VN') + ' đ';
         const stats = [
-          { label: 'Lớp', full: 'Lớp đang hoạt động', value: activeClasses, note: totalClasses + ' lớp tất cả', href: 'classes.html' },
+          { label: 'Lớp', full: 'Lớp đang học', value: activeClasses, note: totalClasses + ' lớp tất cả', href: 'classes.html' },
           { label: 'Học viên', full: 'Học viên đang học', value: st.activeStudentCount, note: st.unassignedCount + ' chưa xếp lớp', href: 'student-list.html' },
           { label: 'Buổi học', full: 'Buổi học trong tuần', value: nSlot(weekSessions), note: doneSessions + ' buổi đã hoàn thành', view: 'schedule' },
           { label: 'Học liệu', full: 'Bài trong kho Học liệu', value: st.kho ? st.kho.length : '–', note: 'bài đang có trong kho', href: 'library.html' }
@@ -451,7 +451,7 @@
           const day = d => { const x = new Date(d + 'T00:00:00'); return pad(x.getDate()) + '/' + pad(x.getMonth() + 1); };
           const stuRows = fn => { const out = []; st.classes.filter(fn).forEach(c => (st.roster[c.id] || []).forEach(nm => out.push({ name: nm.student_name || nm, sub: c.class_code, val: '' }))); return out; };
           let r;
-          if (n === 1) { const rows = () => ({ title: 'Lớp học', rows: st.classes.filter(c => !c.is_archived).sort((a, b) => (classState(b) === 'active') - (classState(a) === 'active') || natural(a.class_code, b.class_code)).map(c => { const on = classState(c) === 'active', names = (st.roster[c.id] || []).map(x => String(x).trim().split(/\s+/).pop()).filter(Boolean), shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ', ...' : ''); return { name: c.class_code, sub: shown || '–', val: on ? (st.counts[c.id] || 0) + ' HV' : 'Tạm ngưng', href: c.page_url || 'class.html?class=' + encodeURIComponent(c.class_code), acts: [{ icon: on ? 'pause-circle' : 'play-circle', title: on ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: async () => { const u = await st.c.from('classes').update({ is_active: !on }).eq('id', c.id); if (u.error) { LMS.toast(LMS.friendlyError(u.error)); return; } await loadClasses(); await refresh(on ? 'Đã chuyển lớp sang Tạm ngưng.' : 'Đã chuyển lớp sang Đang học.'); } }, { icon: 'settings-2', title: 'Sửa lớp', close: true, fn: () => openClass(c.id) }] }; }), opt: { unit: 'lớp', cols: '84px minmax(0,1fr) 78px var(--c4)' } }); const x = rows(); e.preventDefault(); LMSTile.show(x.title, x.rows, Object.assign({ reload: rows }, x.opt)); return; }
+          if (n === 1) { const rows = () => ({ title: 'Lớp học', rows: st.classes.filter(c => !c.is_archived).sort((a, b) => natural(a.class_code, b.class_code)).map(c => { const names = (st.roster[c.id] || []).map(x => String(x).trim().split(/\s+/).pop()).filter(Boolean), shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ', ...' : ''); return { name: c.class_code, sub: shown || '–', val: (st.counts[c.id] || 0) + ' HV', href: c.page_url || 'class.html?class=' + encodeURIComponent(c.class_code), acts: [{ icon: 'archive', title: 'Lưu trữ lớp', fn: async () => { if (!await LMS.confirm(`Lưu trữ lớp ${c.class_code}? Lớp sẽ ẩn khỏi danh sách và Lịch tuần, mở lại ở trang Lớp học.`, { ok: 'Lưu trữ' })) return; let u = await st.c.from('classes').update({ is_active: false }).eq('id', c.id); if (!u.error) u = await st.c.from('class_settings').upsert({ class_id: c.id, is_archived: true }); if (u.error) { LMS.toast(LMS.friendlyError(u.error)); return; } await loadClasses(); await refresh('Đã lưu trữ lớp ' + c.class_code + '.'); } }, { icon: 'settings-2', title: 'Sửa lớp', close: true, fn: () => openClass(c.id) }] }; }), opt: { unit: 'lớp', cols: '84px minmax(0,1fr) 78px var(--c4)' } }); const x = rows(); e.preventDefault(); LMSTile.show(x.title, x.rows, Object.assign({ reload: rows }, x.opt)); return; }
           else if (n === 2) r = ['Học viên đang học', stuRows(() => true), 'học viên'];
           else if (n === 3) r = ['Buổi học trong tuần', st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)).sort((a, b) => a.session_date.localeCompare(b.session_date) || a.start_time.localeCompare(b.start_time)).flatMap((s, i, all) => [...(i && all[i - 1].session_date === s.session_date ? [] : [{ head: ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(s.session_date + 'T00:00:00').getDay()] + ', ' + day(s.session_date), headR: new Set(all.filter(x => x.session_date === s.session_date).map(x => x.start_time)).size + ' buổi' }]), { slot: s.session_date + ' ' + t5(s.start_time), lead: t5(s.start_time), name: code(s.class_id), sub: '', val: s.status === 'done' || s.status === 'makeup' ? 'Đã học' : '', acts: [{ icon: 'settings', title: 'Cài đặt buổi học', close: true, fn: () => { $('dlg-session')._back = () => { const t = document.querySelectorAll('.overview-stat')[n - 1]; if (t) t.click(); }; openSession(s.id, s.class_id, s.session_date); } }] }]), 'buổi'];
           else if (n === 4) { const by = {}; (st.kho || []).forEach(x => { by[x.program] = (by[x.program] || 0) + 1; }); r = ['Bài trong kho Học liệu', Object.keys(by).map(p => ({ name: khoName(p), sub: '', val: by[p] + ' bài', href: 'library.html' })).sort((a, b) => natural(a.name, b.name)), 'chương trình']; }
