@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=16"></script>
   <style>
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
@@ -40,7 +40,7 @@ table.stack thead{display:none!important}
 #rows td[colspan]{grid-column:1/-1;display:block!important;text-align:center!important}
 }
 </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=76">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=77">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -142,6 +142,7 @@ table.stack thead{display:none!important}
         const q = state.q.trim().toLowerCase(), cls = $('filter-class').value;
         return state.parents.filter(p => {
           const kids = kidsOf(p);
+          if (state.tile === 'linked' && !kids.some(k => k.is_active)) return false;
           if (cls !== 'all' && !kids.some(k => String(k.class_id) === cls)) return false;
           if (!q) return true;
           const hay = [p.label, p.code].concat(kids.map(k => k.student_name), kids.map(k => (classOf(k) || {}).class_code || '')).join(' ').toLowerCase();
@@ -157,8 +158,15 @@ table.stack thead{display:none!important}
         $('total-count').textContent = state.parents.length;
         $('linked-count').textContent = [...linked].filter(id => activeIds.has(id)).length;
         $('unlinked-count').textContent = [...activeIds].filter(id => !linked.has(id)).length;
-        if (!window.__tileBound) { window.__tileBound = true; const kidRows = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => { const l = state.links.find(x => x.student_id === s.id), p = l && state.parents.find(x => x.id === l.parent_id); return { name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: p ? p.label : '–', acts: p ? [{ icon: 'link', title: 'Sao chép link phụ huynh', fn: () => act('copylink', p.id) }] : [{ icon: 'user-plus', title: 'Tạo trang phụ huynh', close: true, fn: () => { openEditor(); ph.sel.add(s.id); $('ph-label').value = 'Phụ huynh ' + s.student_name; renderPick(); } }] }; });
-          LMSTile.bind({ 'total-count': () => ({ title: 'Tổng phụ huynh', rows: state.parents.slice().sort((a, b) => natural(a.label, b.label)).map(p => ({ name: p.label, sub: kidsOf(p).length + ' học sinh', val: p.code, acts: [{ icon: 'copy', title: 'Sao chép mã', fn: () => act('copy', p.id) }, { icon: 'link', title: 'Sao chép link', fn: () => act('copylink', p.id) }, { text: 'Sửa', title: 'Sửa phụ huynh', close: true, fn: () => act('edit', p.id) }] })), opt: { unit: 'phụ huynh' } }), 'linked-count': () => ({ title: 'Học sinh đã nối', rows: kidRows(s => s.is_active && state.links.some(l => l.student_id === s.id)), opt: { unit: 'học sinh' } }), 'unlinked-count': () => ({ title: 'Chưa có phụ huynh', rows: kidRows(s => s.is_active && !state.links.some(l => l.student_id === s.id)), opt: { unit: 'học sinh' } }) }); }
+        if (!window.__tileBound) { window.__tileBound = true; /* đổi ô lọc thì bỏ ô tìm và lọc lớp, để số khớp với ô */
+          LMSTile.filter({ 'total-count': '', 'linked-count': 'linked', 'unlinked-count': 'un' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
+        LMSTile.mark();
+        if (state.tile === 'un') { /* học sinh chưa có phụ huynh: mỗi em một hàng, bấm Tạo là mở cửa sổ đã nối sẵn em đó */
+          const q = state.q.trim().toLowerCase(), cls = $('filter-class').value, code = s => (classOf(s) || {}).class_code || '';
+          const un = state.students.filter(s => s.is_active && !linked.has(s.id) && (cls === 'all' || String(s.class_id) === cls) && (s.student_name + ' ' + code(s)).toLowerCase().includes(q)).sort((a, b) => state.sortDir * natural(a.student_name, b.student_name));
+          $('rows').innerHTML = un.map(s => `<tr class="hover:bg-slate-50/60"><td class="cell-main py-3 px-2"><span class="inline-flex items-center font-semibold text-sm" style="min-height:44px">${esc(s.student_name)}</span></td><td class="py-3 px-2 text-xs text-slate-700">Chưa có phụ huynh</td><td class="py-3 px-2 text-xs text-slate-600">${esc((classOf(s) || {}).class_name || 'Chưa xếp lớp')}</td><td class="cell-actions py-3 px-2"><div class="flex justify-end"><button type="button" class="pill pb" style="width:auto!important;min-width:60px!important;padding:0 14px!important;justify-content:center" data-act="mk" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">Tạo</button></div></td></tr>`).join('') || '<tr><td colspan="4" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học sinh phù hợp.</td></tr>';
+          return icons();
+        }
         const list = visible();
         if (!list.length) {
           $('rows').innerHTML = `<tr><td colspan="4" class="py-6 px-2 text-center text-slate-400 text-sm">${state.parents.length ? 'Không có phụ huynh phù hợp.' : 'Chưa có phụ huynh nào. Bấm “Thêm phụ huynh” để tạo.'}</td></tr>`;
@@ -228,6 +236,7 @@ table.stack thead{display:none!important}
       }
 
       async function act(a, id) {
+        if (a === 'mk') { const s = studentOf(Number(id)); if (!s) return; openEditor(); ph.sel.add(s.id); $('ph-label').value = 'Phụ huynh ' + s.student_name; return renderPick(); }
         const p = state.parents.find(x => x.id === Number(id)); if (!p) return;
         if (a === 'copy') { try { await navigator.clipboard.writeText(p.code); LMS.toast('Đã sao chép mã ' + p.code); } catch (e) { LMS.toast('Không sao chép được. Mã: ' + p.code); } }
         else if (a === 'copylink') { const url = phLink(p); try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link của ' + p.label); } catch (e) { LMS.toast('Không sao chép được. Link: ' + url); } }

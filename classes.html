@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9"><script src="lms.js?v=14"></script><script src="lms-dlg.js?v=2"></script>
   <style>.dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}.dlg label{display:block;font-size:.8125rem;font-weight:700;margin:12px 0 6px}.dlg .field{width:100%}.dlg .acts{display:flex;gap:10px;margin-top:18px}.dlg .err{min-height:20px;color:#be123c;font-size:.875rem;margin-top:10px}
 </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=76">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=77">
   <style>
     #student-dlg[hidden]{display:none!important}
     #student-dlg .roster-card{display:flex;flex-direction:column;gap:14px;width:min(560px,100%);padding:22px;background:#fff;border:1px solid #E6E4DF;border-radius:10px;box-shadow:0 18px 55px rgba(22,24,29,.16)}
@@ -47,7 +47,7 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col classes-page">
   <nav id="lms-nav" data-page="classes" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
-  <script src="nav.js?v=5"></script><script src="lms-todo.js?v=12"></script>
+  <script src="lms-tiles.js?v=16"></script><script src="nav.js?v=5"></script><script src="lms-todo.js?v=12"></script>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 page-title-header"><div class="px-3 sm:px-5 lg:px-7 py-3 flex items-center justify-between gap-3">
     <h1 class="page-header-title">Lớp học<span class="page-header-subtitle">Danh sách lớp và chương trình học</span></h1>
     <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
@@ -111,7 +111,7 @@
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(ctab==='archived'?state(x)==='archived':state(x)!=='archived'&&(f==='all'||state(x)===f))).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
       $('n-tab-main').textContent='('+main.length+')';$('n-tab-arch').textContent='('+(live.length-main.length)+')';
       document.querySelectorAll('[data-ctab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ctab===ctab)));$('f').style.display=ctab==='archived'?'none':'';
-      const nOn=live.filter(x=>state(x)==='active').length,nStu=live.reduce((a,x)=>a+(counts[x.id]||0),0);$('hd-on').textContent=nOn;$('hd-stu').textContent=nStu;$('hd-off').textContent=live.filter(x=>state(x)==='inactive').length;
+      const nOn=live.filter(x=>state(x)==='active').length,nStu=live.reduce((a,x)=>a+(counts[x.id]||0),0);$('hd-on').textContent=nOn;$('hd-stu').textContent=nStu;$('hd-off').textContent=live.filter(x=>state(x)==='inactive').length;LMSTile.mark();
       /* máy tính đã có số ở hàng ô đầu trang */
       $('cls-sum').innerHTML='<span class="hd-pc">Danh sách lớp</span><span class="hd-ph">'+nOn+' lớp, '+nStu+' học viên</span>';
       const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('cls-un').hidden=!nun;$('cls-un').style.setProperty('display',nun?'':'none','important');$('cls-un').textContent=nun+' chưa xếp lớp';
@@ -133,6 +133,9 @@
     async function saveState(id,v,url){let r=await c.from('classes').update({is_active:v==='active'}).eq('id',id);if(r.error)throw r.error;r=await c.from('class_settings').upsert({class_id:id,is_archived:v==='archived',page_url:url||null},{onConflict:'class_id'});if(r.error)throw r.error}
     $('cls-un').addEventListener('click',openUnassigned);
     ['new-fee','new-month','new-week'].forEach(i=>$(i).addEventListener('input',syncCount));
+    /* ô đầu trang: Đang học, Tạm ngưng lọc danh sách (dùng chung ô lọc trạng thái); Học viên mở trang Học viên */
+    LMSTile.filter({'hd-on':'active','hd-off':'inactive'},()=>ctab==='main'&&$('f').value!=='all'?$('f').value:'',k=>{ctab='main';$('f').value=k||'all';$('q').value='';render()});
+    {const t=$('hd-stu').closest('.stat-tile'),go=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();location.href='student-list.html'};t.dataset.tilePick='';t.setAttribute('role','link');t.tabIndex=0;t.title='Mở trang Học viên';t.addEventListener('click',go);t.addEventListener('keydown',go)}
     $('q').addEventListener('input',render);$('f').addEventListener('change',render);$('cls-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-ctab]');if(b&&b.dataset.ctab!==ctab){ctab=b.dataset.ctab;render()}});
     $('rows').addEventListener('click',e=>{const ed=e.target.closest('[data-edit-class]');if(ed)return openEditClass(ed.dataset.editClass);const b=e.target.closest('[data-show-students]');if(b)return openRoster(b.dataset.showStudents);});
     $('student-dlg-close').addEventListener('click',()=>$('student-dlg').hidden=true);

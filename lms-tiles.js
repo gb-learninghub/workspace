@@ -84,6 +84,19 @@
     b.disabled = false; b.classList.remove('lmt-busy');
   }
   window.LMSTile = {
+    /* Bấm ô số ở dải đầu trang để lọc danh sách bên dưới. map: { id của số: khóa lọc }, khóa '' là ô Tổng (bỏ lọc).
+       get() trả khóa đang lọc, set(khóa) đổi khóa rồi vẽ lại; bấm lại ô đang chọn là bỏ lọc. Trang gọi LMSTile.mark() mỗi lần vẽ. */
+    filter(map, get, set) {
+      const tiles = Object.keys(map).map(id => { const n = document.getElementById(id); return [n && n.closest('.stat-tile'), map[id]]; }).filter(x => x[0]);
+      window.LMSTile.mark = () => tiles.forEach(([t, k]) => t.setAttribute('aria-pressed', String(!!k && get() === k)));
+      tiles.forEach(([t, k]) => {
+        t.setAttribute('data-tile-pick', k); t.setAttribute('role', 'button'); t.tabIndex = 0;
+        const go = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); set(get() === k ? '' : k); window.LMSTile.mark(); };
+        t.addEventListener('click', go); t.addEventListener('keydown', go);
+      });
+      window.LMSTile.mark();
+    },
+    mark() {},
     show(title, rows, opt) {
       if (!box) build();
       opt = opt || {};

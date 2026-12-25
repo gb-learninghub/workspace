@@ -25,7 +25,7 @@
   const weekDays = k => { const [y, m, d] = k.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i)); };
   const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false;
+  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = ''; /* tile: ô số đầu trang đang lọc, draft (nháp chưa đăng) hoặc prog (chỉ chỗ đã có bài) */
 
   /* ---------- đọc dữ liệu ---------- */
   async function loadKho() {
@@ -151,14 +151,17 @@
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
     $('hd-prog').textContent = fams.filter(x => x.codes.some(cnt)).length;
-    $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + cnt(k), 0)}</span></button>`).join('')
+    LMSTile.mark();
+    const nDr = k => drafts.filter(d => !d.off && d.program === k).length, num = tile === 'draft' ? nDr : cnt;
+    $('kho-tabs').innerHTML = fams.filter(x => !tile || x.f === fam || x.codes.some(num)).map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + num(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
     /* điện thoại: cuộn dải chương trình tới mục đang chọn */
     const tb = $('kho-tabs'), on = tb.querySelector('[aria-selected="true"]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
-    const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))], cntV = k => k === 'TN' ? cnt('TN') + cnt('DGNL') : cnt(k);
+    const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))], cntV = k => k === 'TN' ? num('TN') + num('DGNL') : num(k);
     $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cntV(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
-    const gs = viewGroups(prog, G), word = GROUP_WORD(prog);
-    const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
+    const all0 = viewGroups(prog, G), word = GROUP_WORD(prog), live = d => !d.off;
+    const gs = !tile ? all0 : all0.filter(g => tile === 'draft' ? draftsOf(g).some(live) : g.items.length);
+    const nums = all0.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     /* một hàng là một bài: bấm tên thì sửa (chọn Mock, Practice ngay trong cửa sổ), bấm nhãn thì xem trước, chưa có thì nhãn thành nút thêm */
@@ -186,10 +189,10 @@
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${[...dr.map(d => [ix(d.program, d.part, -1), `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`]), ...slots.filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
+        ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ix(d.program, d.part, -1), `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
-    }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
+    }).join('') + (tile ? gs.length ? '' : `<p class="text-sm text-slate-500" style="padding:24px 0;text-align:center">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>` : P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
     lucide.createIcons(); if (!$('kho').hidden) fitList();
   }
 
@@ -468,6 +471,14 @@
 
   /* ---------- sự kiện ---------- */
   function wire() {
+    LMSTile.filter({ 'hd-item': '', 'hd-draft': 'draft', 'hd-prog': 'prog' }, () => tile, k => {
+      tile = k;
+      if (k === 'draft') { /* chương trình đang xem không có nháp thì sang chương trình đầu tiên có; mở sẵn các nhóm có nháp */
+        const w = drafts.filter(d => !d.off); if (w.length && !w.some(d => viewOf(d.program) === viewOf(prog))) prog = viewOf(w[0].program);
+        w.forEach(d => open.add(viewOf(d.program) + '|' + d.group_label));
+      }
+      renderKho();
+    });
     $('kho-tabs').addEventListener('click', e => { if (e.target.closest('#btn-addprog')) return openProg(null); const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('btn-editprog').addEventListener('click', () => openProg(prog));
     $('kho-prog-name').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });

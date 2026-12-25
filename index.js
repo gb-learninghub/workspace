@@ -127,7 +127,10 @@
       const classState = c => c.is_archived ? 'archived' : (c.is_active ? 'active' : 'inactive');
       const LOCK_MSG = 'Lớp đang tạm ngưng hoặc lưu trữ nên không cập nhật lịch. Mở lại lớp thì mới cập nhật được.';
       const lockedClass = id => { const c = st.classes.find(x => x.id === Number(id)); return !!c && classState(c) !== 'active'; };
-      const sessionsOf = (cid, date) => st.sessions.filter(s => s.class_id === cid && s.session_date === date);
+      /* Lọc Lịch tuần theo ô số đầu trang: st.tile là '' (tất cả), done, left, off */
+      const isOffS = x => ['cancel', 'holiday', 'cancel_free'].includes(x.status);
+      const tileOk = x => !st.tile || (st.tile === 'off' ? isOffS(x) : !isOffS(x) && (x.status === 'planned') === (st.tile === 'left'));
+      const sessionsOf = (cid, date) => st.sessions.filter(s => s.class_id === cid && s.session_date === date && tileOk(s));
 
       function freeTimes(date, dayIdx, src) {
         const W0 = 7 * 60, W1 = 22 * 60 + 30, busy = [];
@@ -204,9 +207,9 @@
       }
       function drawClassView(list, dates, keys, todayKey) {
         const rows = list.map(c => {
-          const ss = st.sessions.filter(x => x.class_id === c.id).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
-          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
-        }).join('') || '<div class="p-6 text-center text-slate-400 text-sm">Không có lớp phù hợp.</div>';
+          const ss = st.sessions.filter(x => x.class_id === c.id && tileOk(x)).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
+          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' && !st.tile ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
+        }).join('') || `<div class="p-6 text-center text-slate-400 text-sm">${st.tile ? 'Tuần này không có buổi nào thuộc mục đang lọc.' : 'Không có lớp phù hợp.'}</div>`;
         const fb = keys.map((k, i) => {
           const f = freeTimes(k, i), b = parseRanges(st.blocked[i]);
           return `<div class="sv-fb-d${k === todayKey ? ' today' : ''}"><b>${WD[i]} <span>${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span></b><div class="fb-l"><i class="fb free">Rảnh</i><span>${f.length ? f.map(x => `<em>${x}</em>`).join('') : '–'}</span></div><div class="fb-l" data-blocked="${i}" title="Sửa lịch bận"><i class="fb busy">Bận</i><span>${b.length ? b.map(r => `<em>${fmt(r.s)} - ${fmt(r.e)}</em>`).join('') : '–'}</span></div></div>`;
@@ -217,8 +220,8 @@
       function drawDayView(list, dates, keys, todayKey, H0) {
         const i = st.selDay, k = keys[i], H = H0 || 44;
         const inList = x => list.some(c => c.id === x.class_id);
-        const tabs = DAY.map((n, d) => { const cnt = st.sessions.filter(x => x.session_date === keys[d] && x.status !== 'cancel' && inList(x)).length; return `<button type="button" data-svday="${d}" aria-pressed="${d === i}" class="${keys[d] === todayKey ? 'today' : ''}"><b>${DAY[d]}</b><span>${pad(dates[d].getDate())}/${pad(dates[d].getMonth() + 1)}</span>${cnt ? `<em>${cnt}</em>` : ''}</button>`; }).join('');
-        const items = st.sessions.filter(x => x.session_date === k && inList(x)).map(x => ({ x, s: toMin(x.start_time), e: toMin(x.end_time) })).filter(o => o.s != null && o.e != null && o.e > o.s).sort((p, q) => p.s - q.s || p.e - q.e);
+        const tabs = DAY.map((n, d) => { const cnt = st.sessions.filter(x => x.session_date === keys[d] && (st.tile ? tileOk(x) : x.status !== 'cancel') && inList(x)).length; return `<button type="button" data-svday="${d}" aria-pressed="${d === i}" class="${keys[d] === todayKey ? 'today' : ''}"><b>${DAY[d]}</b><span>${pad(dates[d].getDate())}/${pad(dates[d].getMonth() + 1)}</span>${cnt ? `<em>${cnt}</em>` : ''}</button>`; }).join('');
+        const items = st.sessions.filter(x => x.session_date === k && inList(x) && tileOk(x)).map(x => ({ x, s: toMin(x.start_time), e: toMin(x.end_time) })).filter(o => o.s != null && o.e != null && o.e > o.s).sort((p, q) => p.s - q.s || p.e - q.e);
         let a = 7 * 60, b = 22 * 60 + 30; items.forEach(o => { a = Math.min(a, o.s); b = Math.max(b, o.e); }); a = Math.floor(a / 60) * 60; b = Math.ceil(b / 60) * 60;
         const y = m => (m - a) / 60 * H;
         let cur = [], end = -1;
@@ -233,10 +236,19 @@
         const blocks = items.map(o => { const x = o.x, extra = [STATUS_TXT[x.status] || '', lessonOf(x) || '', x.note || ''].filter(Boolean).join(' · ');
           return `<button type="button" class="chip dv-b ${modeCls(x)}${sessCls(x)} ${x.status}" data-sid="${x.id}" title="${esc(classLabel(x.class_id) + ' · ' + extra)}" style="top:${y(o.s)}px;height:${y(o.e) - y(o.s)}px;left:calc(${o.lane} * 100% / ${o.n});width:calc(100% / ${o.n})"><span class="c-t">${modeIc(x)}${t5(x.start_time)} - ${t5(x.end_time)}</span><b style="color:${classClr(x.class_id)}">${esc(classLabel(x.class_id))}</b>${y(o.e) - y(o.s) >= 58 && extra ? `<small>${esc(extra)}</small>` : ''}</button>`; }).join('');
         let now = ''; if (k === todayKey) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= a && m <= b) now = `<div class="dv-now" style="top:${y(m)}px"><span>Bây giờ ${pad(n.getHours())}:${pad(n.getMinutes())}</span></div>`; }
-        $('sv-day').innerHTML = `<div class="dv-tabs">${tabs}</div><div class="dv-wrap"><div class="dv-head"><span></span><span class="dv-ttl">${DAY[i]}, ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span><span class="dv-leg"><button type="button" class="fb free" data-dvt="free" aria-pressed="${sh.free}">Rảnh</button><button type="button" class="fb busy" data-dvt="busy" aria-pressed="${sh.busy}">Bận</button></span></div><div class="dv-scroll"><div class="dv"><div class="dv-hours" style="height:${y(b)}px">${hours}</div><div class="dv-body" style="height:${y(b)}px" data-day-date="${k}" data-a="${a}" data-h="${H}">${lines}${bands}${blocks}${now}</div></div></div>${items.length ? '' : '<p class="dv-empty">Ngày này chưa có buổi học.</p>'}</div>`;
+        $('sv-day').innerHTML = `<div class="dv-tabs">${tabs}</div><div class="dv-wrap"><div class="dv-head"><span></span><span class="dv-ttl">${DAY[i]}, ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span><span class="dv-leg"><button type="button" class="fb free" data-dvt="free" aria-pressed="${sh.free}">Rảnh</button><button type="button" class="fb busy" data-dvt="busy" aria-pressed="${sh.busy}">Bận</button></span></div><div class="dv-scroll"><div class="dv"><div class="dv-hours" style="height:${y(b)}px">${hours}</div><div class="dv-body" style="height:${y(b)}px" data-day-date="${k}" data-a="${a}" data-h="${H}">${lines}${bands}${blocks}${now}</div></div></div>${items.length ? '' : `<p class="dv-empty">${st.tile ? 'Ngày này không có buổi nào thuộc mục đang lọc.' : 'Ngày này chưa có buổi học.'}</p>`}</div>`;
       }
       const CLS_CLR = ['#1d4ed8', '#4d7c0f', '#9f1239', '#92400e', '#15803d', '#0f766e', '#c2410c', '#be185d', '#0369a1', '#334155'];
       function classClr(id) { const t = String(classLabel(id)); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return CLS_CLR[h % CLS_CLR.length]; }
+      function pickTile(k) {
+        const keys = weekDates(st.week).map(ymd), ids = new Set(visibleClasses().map(c => c.id));
+        /* xem theo ngày mà ngày đang chọn không có buổi thuộc mục vừa lọc thì nhảy tới ngày đầu tiên có; bỏ lọc thì về ngày cũ */
+        if (!st.tile) st.tileDay = st.selDay; else if (!k && st.tileDay != null) st.selDay = st.tileDay;
+        st.tile = k;
+        const has = i => st.sessions.some(x => x.session_date === keys[i] && ids.has(x.class_id) && tileOk(x));
+        if (k && !has(st.selDay)) { const i = keys.findIndex((_, d) => has(d)); if (i >= 0) st.selDay = i; }
+        render();
+      }
       function svClick(e) {
         const sg = e.target.closest('[data-sv]'); if (sg && sg.closest('#sv-seg')) { st.sv = sg.dataset.sv; try { localStorage.setItem('gb.sv', st.sv); } catch (x) {} return render(); }
         const vt = e.target.closest('[data-dvt]'); if (vt) { st.dvShow[vt.dataset.dvt] = !st.dvShow[vt.dataset.dvt]; return drawDayView(...st.svArgs); }
@@ -261,6 +273,7 @@
       }
       function render() {
         const dates = weekDates(st.week), keys = dates.map(ymd), todayKey = ymd(new Date());
+        if (!st.tileOn) { st.tileOn = true; LMSTile.filter({ 'hd-all': '', 'hd-done': 'done', 'hd-left': 'left', 'hd-off': 'off' }, () => st.tile || '', pickTile); }
         computeClash(keys);
         $('week-label').textContent = 'Tuần ' + pad(st.week);
         $('current-week-number').textContent = pad(st.week);
@@ -271,7 +284,7 @@
 
         { const d = dates[st.selDay]; $('day-nav-dow').textContent = st.selDay === 6 ? 'Chủ nhật' : 'Thứ ' + ['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][st.selDay]; const away = st.week !== NOW_WEEK || st.selDay !== (new Date().getDay() + 6) % 7; $('day-nav-date').textContent = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); $('day-today').classList.toggle('is-away', away); }
         $('day-tabs').innerHTML = DAY.map((n, i) => `<button type="button" data-day="${i}" aria-pressed="${i === st.selDay}">${i === 6 ? 'CN' : 'T' + (i + 2)} ${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</button>`).join('');
-        const _list = visibleClasses(), maxS = Math.max(3, ..._list.map(c => st.sessions.filter(x => x.class_id === c.id).length));
+        const _list = visibleClasses().filter(c => !st.tile || st.sessions.some(x => x.class_id === c.id && tileOk(x))), maxS = Math.max(3, ..._list.map(c => st.sessions.filter(x => x.class_id === c.id).length));
         $('grid-head').innerHTML = '<th class="c-name">Lớp</th>' + DAY.map((n, i) =>
           `<th class="dcol d${i}${keys[i] === todayKey ? ' today' : ''}">${n}<div style="font-weight:500;opacity:.8">${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</div></th>`).join('');
 
@@ -284,7 +297,7 @@
           `<td class="dcol d${i}${k === todayKey ? ' today' : ''}" data-blocked="${i}" style="padding:6px;cursor:pointer">${parseRanges(st.blocked[i]).map(r => `<span class="free-line">${fmt(r.s)} - ${fmt(r.e)}</span>`).join('') || '–'}</td>`).join('') + '</tr>';
 
         const list = _list;
-        if (!list.length) html += '<tr><td colspan="8" class="p-6 text-center text-slate-400 text-sm">Không có lớp phù hợp.</td></tr>';
+        if (!list.length) html += `<tr><td colspan="8" class="p-6 text-center text-slate-400 text-sm">${st.tile ? 'Tuần này không có buổi nào thuộc mục đang lọc.' : 'Không có lớp phù hợp.'}</td></tr>`;
         list.forEach(c => {
           const s = classState(c), url = c.page_url || ('class.html?class=' + encodeURIComponent(c.class_code));
           const n = st.counts[c.id] || 0, sub = c.class_name && c.class_name !== c.class_code ? c.class_name : '';

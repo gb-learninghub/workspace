@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=15"></script>
+  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=2"></script><script src="lms-tiles.js?v=16"></script>
   <style>
     /* Tên học viên và tag Phụ huynh nằm cùng một hàng; tên dài thì cắt "…", tag giữ nguyên */
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
@@ -64,7 +64,7 @@
         .sortbtn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px;text-transform:inherit;letter-spacing:inherit}
     .tuition-mode-btn[aria-pressed="true"],.tuition-mode-btn[aria-pressed="true"]:hover{background:#23262D!important;border-color:#23262D!important;color:#fff!important}
     </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=76">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=77">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
 </head>
@@ -100,7 +100,7 @@
       </div>
       <div class="overflow-x-auto student-table-scroll">
         <table class="stack w-full text-left text-sm">
-          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="status"><col data-column="note"><col data-column="actions"></colgroup>
+          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="status"><col data-column="note"><col data-column="made"><col data-column="actions"></colgroup>
           <thead>
             <tr class="text-[11px] text-slate-400 font-bold border-b border-slate-100">
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="name">Học viên <span class="sarr"></span></button></th>
@@ -108,6 +108,7 @@
               <th class="py-2.5 px-2">Học phí</th>
               <th class="py-2.5 px-2">Trạng thái</th>
               <th class="py-2.5 px-2">Ghi chú</th>
+              <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="made">Ngày tạo <span class="sarr"></span></button></th>
               <th class="py-2.5 px-2 text-right">Thao tác</th>
             </tr>
           </thead>
@@ -209,6 +210,8 @@
         return { mode: 'monthly', amount: Number(student.monthly_tuition || 0) };
       }
       const classOf = s => state.classes.find(c => c.id === s.class_id);
+      /* Ngày tạo trang học viên (students.created_at) */
+      const madeOn = s => { if (!s.created_at) return '–'; const d = new Date(s.created_at), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
       const isNew = s => { const d = new Date(s.created_at || 0), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
       const find = id => state.students.find(s => s.id === Number(id));
@@ -285,6 +288,8 @@
           const cls = classOf(s);
           const hay = (s.student_name + ' ' + s.student_code + ' ' + (cls ? cls.class_name : '')).toLowerCase();
           if (q && !hay.includes(q)) return false;
+          if (state.tile === 'new' && !isNew(s)) return false;
+          if (state.tile === 'none' && s.class_id) return false;
           if (f === 'all') return true;
           if (f === 'none') return !s.class_id;
           return String(s.class_id) === f;
@@ -293,6 +298,7 @@
           if (state.sort.key === 'name') {
             return natural(a.student_name, b.student_name) * d;
           }
+          if (state.sort.key === 'made') return (new Date(a.created_at || 0) - new Date(b.created_at || 0)) * d || natural(a.student_name, b.student_name);
           const ca = classOf(a), cb = classOf(b);
           if (!ca && cb) return 1; if (ca && !cb) return -1;
           return (ca && cb ? natural(ca.class_code, cb.class_code) * d : 0) || natural(a.student_name, b.student_name);
@@ -334,9 +340,11 @@
           Math.min(210, Math.max(130, Math.ceil(Math.max(fees, measure('Học phí', 700, 13)) + 30))),
           Math.max(122, Math.ceil(measure('Tạm ngưng', 600, 12) + 30)),
           Math.min(360, Math.max(170, Math.ceil(Math.max(notes, measure('Ghi chú', 700, 13)) + 30))),
+          108,
           (targets ? 156 : 108) + (students.some(s => !hasParent(s.id)) ? 48 : 0)
         ];
         const tableAvailable = table.parentElement.clientWidth;
+        widths[4] = Math.max(110, widths[4] - Math.max(0, widths.reduce((a, b) => a + b, 0) - tableAvailable)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
         widths[4] += Math.max(0, tableAvailable - widths.reduce((a, b) => a + b, 0));
         cols.forEach((col, i) => col.style.width = `${widths[i]}px`);
         table.style.tableLayout = 'fixed';
@@ -351,11 +359,12 @@
         $('total-count').textContent = all.length;
         $('new-count').textContent = all.filter(isNew).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
-        if (!window.__tileBound) { window.__tileBound = true; const rowsOf = fn => state.students.filter(fn).slice().sort((a, b) => natural((classOf(a) || { class_code: 'zz' }).class_code, (classOf(b) || { class_code: 'zz' }).class_code) || natural(a.student_name, b.student_name)).map(s => ({ name: s.student_name, sub: classOf(s) ? classOf(s).class_code : 'Chưa xếp lớp', val: s.is_active ? 'Đang học' : 'Tạm ngưng', href: 'student.html?s=' + encodeURIComponent(s.student_code), acts: [{ icon: s.is_active ? 'pause' : 'play', title: s.is_active ? 'Chuyển sang Tạm ngưng' : 'Chuyển sang Đang học', fn: () => toggleStatus(s.id) }, { text: 'Sửa', title: 'Sửa học viên', close: true, fn: () => edit(s.id) }] }));
-          LMSTile.bind({ 'total-count': () => ({ title: 'Tổng học viên', rows: rowsOf(s => !isDemo(s)), opt: { unit: 'học viên' } }), 'new-count': () => ({ title: 'Mới trong tháng', rows: rowsOf(s => isNew(s) && !isDemo(s)), opt: { unit: 'học viên' } }), 'unassigned-count': () => ({ title: 'Chưa xếp lớp', rows: rowsOf(s => !s.class_id), opt: { unit: 'học viên' } }) }); }
+        if (!window.__tileBound) { window.__tileBound = true; /* đổi ô lọc thì bỏ ô tìm và lọc lớp, để số hàng khớp số ở ô */
+          LMSTile.filter({ 'total-count': '', 'new-count': 'new', 'unassigned-count': 'none' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
+        LMSTile.mark();
         const list = visible();
         if (!list.length) {
-          $('rows').innerHTML = '<tr><td colspan="6" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học viên phù hợp.</td></tr>';
+          $('rows').innerHTML = '<tr><td colspan="7" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học viên phù hợp.</td></tr>';
           return icons();
         }
         $('rows').innerHTML = list.map(s => {
@@ -372,6 +381,7 @@
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
             <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="st-pill cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
             <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}">${esc(s.note || '—')}</td>
+            <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s)}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               ${hasParent(s.id) ? '' : `<button type="button" class="icon-btn mk-desk" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Tạo trang phụ huynh"><i data-lucide="user-plus" class="w-4 h-4"></i></button>`}
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
@@ -731,7 +741,7 @@
           const k = b.dataset.sort; state.sort = state.sort.key === k ? { key: k, dir: -state.sort.dir } : { key: k, dir: 1 }; render();
         }));
         $('search').addEventListener('input', e => { state.q = e.target.value; render(); });
-        $('filter-class').addEventListener('change', render);
+        $('filter-class').addEventListener('change', () => { if (state.tile === 'none') state.tile = ''; render(); });
         $('btn-add').addEventListener('click', () => { resetForm(); openEditor(); });
         $('btn-cancel').addEventListener('click', closeEditor);
         $('btn-del').addEventListener('click', removeFromEditor);
@@ -758,7 +768,7 @@
 
       async function boot() {
         icons(); bind();
-        $('rows').innerHTML = '<tr><td colspan="6" class="py-6 px-2 text-center text-slate-400 text-sm">Đang tải danh sách...</td></tr>';
+        $('rows').innerHTML = '<tr><td colspan="7" class="py-6 px-2 text-center text-slate-400 text-sm">Đang tải danh sách...</td></tr>';
         try {
           const { client } = await LMS.requireTeacher();
           state.client = client;
@@ -772,7 +782,7 @@
             if (emb && window.parent !== window) new MutationObserver(() => { if ($('editor').hidden) parent.postMessage({ gbEditStudent: 'closed' }, location.origin); }).observe($('editor'), { attributes: true, attributeFilter: ['hidden'] });
           }
         } catch (e) {
-          $('rows').innerHTML = `<tr><td colspan="6" class="py-6 px-2 text-center text-rose-700 text-sm">${esc(LMS.friendlyError(e))}</td></tr>`;
+          $('rows').innerHTML = `<tr><td colspan="7" class="py-6 px-2 text-center text-rose-700 text-sm">${esc(LMS.friendlyError(e))}</td></tr>`;
         }
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
