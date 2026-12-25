@@ -17,6 +17,12 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
   <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-tiles.js?v=18"></script>
   <style>
+    /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
+    .pn-row{display:flex;align-items:center;gap:6px;min-width:0}
+    .pn-row>a.nm{flex:0 1 var(--nmw,auto);min-width:0;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    html body #rows .pn-row>a.nm-go{flex:none;width:32px;height:32px;min-width:0;min-height:0}
+    @media(max-width:640px){html body #rows .pn-row>a.nm-go{width:40px;height:40px}}
+    html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
     .edlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}
     .edlg[hidden]{display:none}
     #ph-del{display:none!important}
@@ -150,8 +156,16 @@ table.stack thead{display:none!important}
         }).sort((a, b) => state.sortDir * natural(a.label, b.label));
       }
 
+      /* tên dài nhất quyết định cột nút mở trang, để nút thẳng hàng */
+      function syncName() {
+        const t = $('rows'), x = document.createElement('canvas').getContext('2d');
+        x.font = `600 15px ${getComputedStyle(t).fontFamily || 'Arial, sans-serif'}`;
+        t.style.setProperty('--nmw', Math.ceil(state.parents.reduce((m, p) => Math.max(m, x.measureText(p.label || '').width), 0)) + 2 + 'px');
+      }
+      if (document.fonts) document.fonts.addEventListener('loadingdone', syncName);
+
       function render() {
-        fillClassSelect();
+        fillClassSelect(); syncName();
         document.querySelectorAll('.sortbtn').forEach(b => { b.querySelector('.sarr').textContent = state.sortDir === 1 ? '↑' : '↓'; });
         const activeIds = new Set(state.students.filter(s => s.is_active).map(s => s.id));
         const linked = new Set(state.links.map(l => l.student_id));
@@ -178,7 +192,7 @@ table.stack thead{display:none!important}
           const clsCell = [...new Set(kids.map(k => (classOf(k) || {}).class_name).filter(Boolean))].map(esc).join(', ') || '—';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(p.label)}</a>
+              <div class="pn-row"><a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="nm font-semibold text-sky-700 hover:underline">${esc(p.label)}</a><a class="icon-btn nm-go" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a></div>
               <div class="code-chip mt-0.5"><span>${esc(p.code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${p.id}" aria-label="Sao chép mã ${esc(p.label)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -188,7 +202,6 @@ table.stack thead{display:none!important}
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               <button type="button" class="icon-btn" data-act="copylink" data-id="${p.id}" aria-label="Sao chép link ${esc(p.label)}" title="Sao chép link trang phụ huynh"><i data-lucide="link" class="w-4 h-4"></i></button>
               <button type="button" class="icon-btn" data-act="regen" data-id="${p.id}" aria-label="Đổi mã ${esc(p.label)}" title="Đổi mã"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
-              <a class="icon-btn" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a>
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${p.id}" aria-label="Xóa ${esc(p.label)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
           </tr>`;
