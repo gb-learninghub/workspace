@@ -458,7 +458,7 @@
           if (!r) return; e.preventDefault(); LMSTile.show(r[0], r[1], { unit: r[2], cols: r[3] });
         }); }
         const f = st.overviewFinance;
-        /* nhắc hạn thu chi, vay mượn: không có khoản nào thì không hiện. Nằm cuối lưới ô tiền: máy tính đưa lên cạnh chữ Chi tiết, điện thoại nằm cạnh Đã chi (Bảo chốt 25/12/2026) */
+        /* nhắc hạn thu chi, vay mượn: không có khoản nào thì không hiện. Nằm cuối lưới ô tiền: máy tính đưa lên góc phải, ngay trên chữ Chi tiết, điện thoại nằm cạnh Đã chi (Bảo chốt 25/12/2026) */
         const dc = f && f.dueCount, dueLine = dc && dc.late + dc.soon ? `<a class="overview-due${dc.red ? ' is-late' : ''}${dc.late && dc.soon ? ' is-two' : ''}" href="tuition.html#thu-chi"><i data-lucide="bell"></i><span>${[dc.late && dc.late + '<em> khoản</em> quá hạn', dc.soon && dc.soon + '<em> khoản</em> sắp tới hạn'].filter(Boolean).join(', ')}</span><i data-lucide="arrow-right"></i></a>` : '';
         $('overview-finance').innerHTML = `<div class="overview-section-title"><div><h2>Tài chính tháng ${f ? f.month.slice(5) + '/' + f.month.slice(0, 4) : 'này'}</h2><p>Tổng hợp từ mục Tài chính</p></div><a href="tuition.html">Chi tiết <i data-lucide="arrow-right"></i></a></div><div class="overview-money-grid">${[
           ['Học phí', f && fmtMoney(f.due), 'wallet', 'due'], ['Nợ cũ', f && fmtMoney(f.arrears), 'history', 'old'], ['Đã thu', f && fmtMoney(f.paid), 'circle-dollar-sign', 'paid'], ['Chưa đóng', f && fmtMoney(f.debt), 'clock-3', 'debt'], ['Đã chi', f && fmtMoney(f.expenses), 'receipt', 'spend']

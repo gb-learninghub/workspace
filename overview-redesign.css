@@ -126,8 +126,11 @@ main .bg-white.rounded-2xl>div.overflow-auto{max-height:calc(100dvh - 238px)!imp
 .overview-due:hover span{text-decoration:underline}
 .overview-due:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .overview-due em{font-style:normal}
-/* máy tính: cùng hàng tiêu đề, sát bên trái chữ Chi tiết (Bảo chốt 25/12/2026) */
 @media(min-width:641px){#overview-finance{position:relative}.overview-money-grid>.overview-due{position:absolute;top:15px;right:122px;margin:0}}
+/* máy tính: Chi tiết nằm cùng hàng với các ô tiền, nhãn tới hạn ở ngay trên, hai mép phải bằng nhau (Bảo chốt 25/12/2026) */
+@media(min-width:1024px){#overview-finance .overview-section-title{padding-right:0}#overview-finance .overview-money-grid{margin-right:92px}#overview-finance .overview-section-title>a{position:absolute;right:27px;bottom:24px;height:44px;padding:0}#overview-finance .overview-money-grid>.overview-due{right:27px}
+/* đang hiện số: số nằm dưới tên ô, không đè lên chữ, khung không đổi chiều cao */
+#overview-finance .overview-money:has(>b[data-money]:not(.money-hidden)){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:18px 24px;align-content:center;gap:0 8px}#overview-finance .overview-money:has(>b[data-money]:not(.money-hidden))>:first-child{grid-row:1/3;align-self:center}#overview-finance .overview-money:has(>b[data-money]:not(.money-hidden))>span{line-height:18px}#overview-finance .overview-money:has(>b[data-money]:not(.money-hidden))>b{grid-column:2;margin:0;min-height:0;line-height:24px;justify-content:flex-start;text-align:left}}
 /* điện thoại: nằm cạnh Đã chi, cùng một hàng, mép trái thẳng với icon Nợ cũ, Chưa đóng; có cả quá hạn lẫn sắp tới hạn thì bỏ chuông, chữ "khoản" cho vừa nửa hàng */
 @media(max-width:640px){.overview-money-grid>.overview-due{order:0;grid-column:auto;align-self:center;justify-self:start;margin:0 0 0 10px;gap:6px;padding:4px 10px;font-size:.75rem;line-height:1.35}.overview-money-grid>.overview-due svg:last-child,.overview-due.is-two svg,.overview-due.is-two em{display:none}}
 /* Lâu chưa vào (25/12/2026): máy tính ba cột, danh sách cuộn trong khung; điện thoại hiện 5 em rồi Xem thêm */
