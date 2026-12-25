@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
-  var COLORS = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#d8ccff", "#c8eef0", "#ffc9c2", "#e2f0a8", "#f0d8b8"];
+  var COLORS = ["#ffd8a8", "#c3f0c8", "#f8c8e0", "#86dccb", "#c8eef0", "#ffc9c2", "#e2f0a8", "#f0d8b8"];
   var TEACHER = "#b9e3ff";
 
   (function () {

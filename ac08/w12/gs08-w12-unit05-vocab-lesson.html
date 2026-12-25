@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Unit 05 Vocabulary (Lesson)</title>
 <style>
-:root{--ink:#1b1f27;--mut:#6b7280;--line:#d9dde3;--bg:#fff;--ok:#1f9d55;--okbg:#e3f6ea;--bad:#d64545;--badbg:#fdeaea;--sky:#e8f1fd;--mint:#e7f6ee;--lilac:#f1ecfb;--peach:#fff1e6;--lemon:#fff8dc;--blk:#14171c}
+:root{--ink:#1b1f27;--mut:#6b7280;--line:#d9dde3;--bg:#fff;--ok:#1f9d55;--okbg:#e3f6ea;--bad:#d64545;--badbg:#fdeaea;--sky:#e8f1fd;--mint:#e7f6ee;--lilac:#d5eff0;--peach:#fff1e6;--lemon:#fff8dc;--blk:#14171c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Aptos,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.5}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -532,7 +532,7 @@ const shuf=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floo
 const G={score:0,target:100,mute:false,won:false,timer:null};
 let ac;const beep=(f,d,t)=>{if(G.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
 const sOK=()=>{beep(660,.12);setTimeout(()=>beep(880,.18),110)};const sBAD=()=>beep(200,.3,'square');
-function confetti(){const c=['#ff6b6b','#ffd166','#06d6a0','#4dabf7','#b197fc','#ff9f43'];for(let i=0;i<60;i++){const d=h('i','confetti');d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.8+'s';document.body.append(d);setTimeout(()=>d.remove(),3800)}}
+function confetti(){const c=['#ff6b6b','#ffd166','#06d6a0','#4dabf7','#2ec4c9','#ff9f43'];for(let i=0;i<60;i++){const d=h('i','confetti');d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.8+'s';document.body.append(d);setTimeout(()=>d.remove(),3800)}}
 const top=h('div','gtop');
 const back=h('button','gbtn sm','Menu');const ttl=h('div','gt','Game');
 const sc=h('div','gscore');const scT=h('b','','Điểm lớp: 0 / '+G.target);const scB=h('div','gbar','<i></i>');sc.append(scT,scB);

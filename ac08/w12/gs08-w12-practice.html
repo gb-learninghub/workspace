@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>GS8 Unit 4 Grammar Review</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script></head><body>
 <style>:root{--ink:#1d2433;--mut:#5d6679;--line:#cfd6e4;--bg:#fff;
---sky:#d9ebff;--mint:#d3f3e1;--pink:#ffdce8;--yel:#fff1b3;--lil:#e6defe;--peach:#ffe3cc;
+--sky:#d9ebff;--mint:#d3f3e1;--pink:#ffdce8;--yel:#fff1b3;--lil:#bfe9ec;--peach:#ffe3cc;
 --ok:#168a52;--okbg:#d3f3e1;--bad:#cf2f48;--badbg:#ffdce8;--acc:#2f5bd8;
 --font:Aptos,"Segoe UI",-apple-system,"SF Pro Text",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -353,7 +353,7 @@ function sWin(){beep([[523,.12],[659,.12],[784,.12],[1047,.3]])}
 var FX=null;
 function confetti(){
   var cv=$('#fx');cv.width=innerWidth;cv.height=innerHeight;var x=cv.getContext('2d');
-  var cols=['#ffd23f','#ff7aa8','#59c488','#4aa3ff','#9b7bff','#ff9f43'],ps=[];
+  var cols=['#ffd23f','#ff7aa8','#59c488','#4aa3ff','#2ec4c9','#ff9f43'],ps=[];
   for(var i=0;i<140;i++)ps.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:8+Math.random()*10,h:6+Math.random()*8,vy:3+Math.random()*5,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[i%6]});
   var t0=performance.now();cancelAnimationFrame(FX);
   (function f(now){x.clearRect(0,0,cv.width,cv.height);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
