@@ -1,4 +1,4 @@
-/* Việc hôm nay (Bảo chốt mẫu 25/12/2026): cửa sổ nổi góc phải dưới ở trang giáo viên và mọi trang quản lý, thu gọn thành nút đen luôn hiện.
+/* Việc hôm nay (Bảo chốt mẫu 25/12/2026): cửa sổ nổi ở trang giáo viên và mọi trang quản lý; thu gọn thì máy tính là thẻ đen dọc ở mép phải, điện thoại là nút góc phải dưới, luôn hiện.
    Trang tự nhắc: buổi chưa điểm danh hoặc chưa cập nhật (điểm danh ngay trong cửa sổ này), Writing chờ chấm, khoản tiền tới hạn hoặc trễ. Làm xong thì tự mất.
    Việc của Bảo: lưu ở app_settings khoá teacher_todo {items:[{id,t,d: ngày thêm,x: ngày xong}]}; chưa xong thì theo qua ngày sau.
    Mở hay thu gọn nhớ trên từng máy (localStorage.gb_todo), mỗi ngày tự mở một lần. Trang khác gọi GBTodo.refresh() khi vừa làm xong một việc. */
@@ -14,7 +14,7 @@
   /* ed: buổi đang mở để điểm danh {id, st: trạng thái, v: {học viên: điểm danh}, err, sure, busy} */
 
   var css = '#gb-todo{position:relative;z-index:60;font-family:inherit}#gb-todo [hidden]{display:none!important}' +
-    '.vhn-w{position:fixed;right:var(--vr,24px);bottom:var(--vb,24px);width:380px;max-height:calc(100dvh - 24px - var(--vb,24px));display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#fff;color:#1B1D22;box-shadow:0 2px 6px rgba(22,24,29,.08),0 24px 64px rgba(22,24,29,.24)}' +
+    '.vhn-w{position:fixed;right:24px;bottom:24px;width:380px;max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#fff;color:#1B1D22;box-shadow:0 2px 6px rgba(22,24,29,.08),0 24px 64px rgba(22,24,29,.24)}' +
     '.vhn-h{flex:none;display:flex;align-items:center;min-height:50px;padding:0 8px 0 20px;background:#16181D;color:#fff}.vhn-h h2{flex:1;margin:0;color:#fff;font-size:16px;font-weight:600;line-height:1.35}' +
     '.vhn-h button{width:40px;height:38px;padding:0;border:0;border-radius:9999px;background:none;color:#B4B9C3;display:grid;place-items:center;cursor:pointer}.vhn-h button:focus-visible{outline:2px solid #E5C16B;outline-offset:-2px}' +
     '.vhn-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 0}.vhn-s{margin:0;font-size:13px;color:#5F6B7A}.vhn-b h3{margin:14px 0 2px;font-size:13px;font-weight:600;color:#5F6B7A}' +
@@ -29,11 +29,11 @@
     '.vhn-n{margin:10px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:10px 0;background:#fff}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-f .ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-f :disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
     '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:10px 20px 18px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
     '.vhn-a button{flex:none;height:44px;padding:0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}' +
-    '.vhn-p{position:fixed;right:var(--vr,24px);bottom:var(--vb,24px);display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
+    '.vhn-p{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
     '.vhn-p em{min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:#E5C16B;color:#16181D;font-style:normal;font-size:14px;display:grid;place-items:center}' +
     '.vhn-bg{display:none;position:fixed;inset:0;background:rgba(22,24,29,.42)}' +
-    '@media(max-width:640px){.vhn-bg{display:block}.vhn-w{left:12px;right:12px;width:auto;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 32px)}.vhn-p{right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}body.has-todo{padding-bottom:88px!important}body.has-todo main:has(#kho-tabs){padding-bottom:88px!important}body.has-todo .student-table-scroll{padding-bottom:72px!important}}' +
-    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){body.has-todo :is(#kho-list,.student-table-scroll,.classes-table-scroll,.tuition-debt-scroll,.loan-list,#cw-care,#session-history-list,main>[data-t=hoc-sinh]>.overflow-x-auto){padding-bottom:44px!important}body.has-todo .overview-panel:has(#overview-shortcuts-title){padding-bottom:52px!important}body.has-todo .overview-shortcuts>a{padding-top:0!important;padding-bottom:0!important;min-height:0!important;height:60px;box-sizing:border-box}}@media print{#gb-todo{display:none}}' +
+    '@media(max-width:640px){.vhn-bg{display:block}.vhn-w{left:12px;right:12px;width:auto;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 32px)}.vhn-p{right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}html:root:root body.has-todo:has(#lms-nav) main{padding-bottom:88px!important}body.has-todo .student-table-scroll{padding-bottom:72px!important}}' +
+    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:84px;bottom:auto;max-height:calc(100dvh - 108px);border-radius:10px 0 0 10px}.vhn-p{right:0;top:50%;bottom:auto;transform:translateY(-50%);width:32px;height:auto;padding:16px 0 12px;gap:12px;writing-mode:vertical-rl;font-size:14px;line-height:32px;border-radius:10px 0 0 10px;box-shadow:0 4px 16px rgba(22,24,29,.2)}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:24px;height:24px;padding:0 5px;font-size:13px;line-height:1}.vhn-p:has(em){padding-top:8px;padding-bottom:16px}}@media print{#gb-todo{display:none}}' +
     'html[data-mode="dark"] :is(.vhn-h,.vhn-p){filter:' + EX + '}html[data-mode="dark"] .vhn-bg{background:rgba(255,255,255,.6)}';
 
   function saved() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
@@ -47,23 +47,9 @@
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
     root.addEventListener('click', click);
-    place(); window.addEventListener('resize', placeSoon); document.addEventListener('scroll', placeSoon, { passive: true });
-    var m = document.querySelector('main');
-    if (m) { new ResizeObserver(placeSoon).observe(m); new MutationObserver(placeSoon).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); }
     root.querySelector('form').addEventListener('submit', add);
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); show(false, true); } });
   }
-  /* Máy tính: nút thẳng cạnh dưới, cạnh phải của khung trắng nằm sát góc; trang không có khung ở đó thì cách mép 24px */
-  function place() {
-    var b = 24, r = 24, W = document.documentElement.clientWidth, H = window.innerHeight;
-    if (W > 1023) document.elementsFromPoint(W - 60, H - 72).forEach(function (e) {
-      var s = getComputedStyle(e), q; if (root.contains(e) || !e.closest('main') || s.backgroundColor !== 'rgb(255, 255, 255)' || s.borderBottomRightRadius !== '10px') return;
-      q = e.getBoundingClientRect(); if (H - q.bottom >= 8 && W - q.right >= 8 && W - q.right <= 60) { b = Math.round(H - q.bottom); r = Math.round(W - q.right); }
-    });
-    root.style.setProperty('--vb', b + 'px'); root.style.setProperty('--vr', r + 'px');
-  }
-  var soon = 0;
-  function placeSoon() { if (!soon) soon = setTimeout(function () { soon = 0; place(); }, 120); }
   function show(on, byUser) {
     open = on; if (byUser) remember();
     root.querySelector('.vhn-w').hidden = root.querySelector('.vhn-bg').hidden = !on;

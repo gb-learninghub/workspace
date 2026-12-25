@@ -1577,7 +1577,7 @@ html body #view-overview .overview-stat.overview-stat>b{font-size:32px!important
 
 /* Lịch tuần chừa chỗ cho nút Việc hôm nay */
 @media(max-width:640px){html body.has-todo #grid{margin-bottom:64px!important}}
-html[data-lms-view="schedule"] body.has-todo .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}
+@media(max-width:1023px){html[data-lms-view="schedule"] body.has-todo .sched-main>.overflow-auto{max-height:calc(100dvh - 250px)!important}}
 
 /* Chữ phụ: xám đủ đậm để đọc được trên nền trắng lẫn nền #F3F2EF (tỉ lệ từ 4,5 trở lên) */
 html .text-slate-400,html .text-slate-500{color:#5F6B7A}
