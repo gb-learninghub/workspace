@@ -27,7 +27,7 @@
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
   .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
-  .cls-r{display:grid;grid-template-columns:80px 68px minmax(0,5fr) minmax(128px,3.6fr) minmax(206px,4.6fr) 96px 104px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r{display:grid;grid-template-columns:80px 20px minmax(0,5fr) minmax(128px,3.6fr) minmax(206px,4.6fr) 96px 104px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;padding:4px 0;border:0;background:none;color:#16181D;font-family:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.cls-n:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
   .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
@@ -45,16 +45,16 @@
   .cls-f option{color:#16181D;font-weight:400}
   .cls-off .cls-n{color:#5B626E}
   @media(min-width:1280px){.cls-off .cls-t{visibility:hidden}} /* cột trạng thái đã ghi Lưu trữ */
-  .cls-e{justify-self:start;display:inline-flex;align-items:center;height:32px;min-width:0;padding:0;color:#1D5FBF;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;background:linear-gradient(#1D5FBF,#1D5FBF) center 27px/60% 3px no-repeat}@media(min-width:641px){.cls-e{font-size:12px;background-position:center 26px}}@media(hover:hover){.cls-e:hover{background-size:100% 3px}}
+  .cls-e{justify-self:start;margin-left:-8px;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:0;padding:0;border-radius:6px;color:#1D5FBF;text-decoration:none}@media(hover:hover){.cls-e:hover{background:#E8EFFA}}.cls-e:focus-visible{outline:2px solid #1D5FBF;outline-offset:-2px}
   /* Tiến độ chương trình (Bảo chốt mẫu 25/12/2026) */
   .cls-p{min-width:0;padding:4px 0;border:0;background:none;font:inherit;line-height:1.35;text-align:left;cursor:pointer}.cls-p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:#16181D}.cls-p i{font-style:normal;font-weight:400;color:#5F6B7A}
   .cls-p small{display:block;font-size:12px;color:#5F6B7A}.cls-p small.late{color:#B45309;font-weight:600}.cls-p.no{font-size:13px;color:#5F6B7A}.cls-p:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}
   @media(hover:hover){button.cls-p:hover :is(b,small),button.cls-p.no:hover{text-decoration:underline;text-underline-offset:3px}}
-  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 68px minmax(0,1fr) 116px 206px}.cls-f{display:none}}
+  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:80px 20px minmax(0,1fr) 116px 206px}.cls-f{display:none}}
   #pl-hint{min-height:20px;margin:10px 0 0;font-size:13px;color:#5F6B7A}
   .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
   @media(max-width:640px){
-  .cls-r{grid-template-columns:80px 92px minmax(0,1fr);gap:1px 8px;padding:12px 0}
+  .cls-r{grid-template-columns:80px 28px minmax(0,1fr);gap:1px 8px;padding:12px 0}
   .cls-n{grid-column:1}.cls-e{grid-column:2}.cls-t,.cls-s{grid-column:1/4;font-size:13px}.cls-f{display:none}
   .cls-p{grid-column:1/4;display:flex;gap:8px;align-items:baseline;padding:3px 0}span.cls-p{display:none}.cls-p b{font-size:13px}
   }
@@ -146,7 +146,7 @@
       const bs=[...$('plan-form').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
       try{plans=await GBPlan.save(c,plId,p=>del?null:kd.k==='topic'?{...p,t:tx}:GBPlan.plan(p,v.at,v.end,v.by,t));$('plan-dlg').hidden=true;render();document.querySelector('[data-plan="'+plId+'"]')?.focus();LMS.toast(del?'Đã xóa kế hoạch.':'Đã lưu.');if(window.GBTodo)GBTodo.refresh()}catch(er){err(LMS.friendlyError(er))}finally{bs.forEach(b=>b.disabled=false)}}
     function row(x){const n=counts[x.id]||0,off=state(x)==='archived';
-      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}">Mở trang</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button>${planCell(x)}<span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span><select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select><select class="cls-f" data-state="${x.id}" aria-label="Trạng thái lớp ${esc(x.class_code)}"><option value="active">Đang học</option><option value="archived"${off?' selected':''}>Lưu trữ</option></select></div>`}
+      return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}" title="Mở trang">${GBIcon('external-link',14)}</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button>${planCell(x)}<span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span><select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select><select class="cls-f" data-state="${x.id}" aria-label="Trạng thái lớp ${esc(x.class_code)}"><option value="active">Đang học</option><option value="archived"${off?' selected':''}>Lưu trữ</option></select></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
       const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
