@@ -1,6 +1,6 @@
 /* Bấm ô tổng quan -> hiện danh sách, thao tác nhanh ngay trong danh sách.
    LMSTile.show(tiêu đề, rows, opt)
-   row: { name, sub, val, href, acts: [{ icon | text (kèm w: bề rộng, nút chữ), title, state, fn(row), close }] }
+   row: { name, sub, val, href, acts: [{ icon | text, title, state, fn(row), close }] }
    opt: { unit, total, reload: () => ({ title, rows, opt }) }  (reload = vẽ lại sau khi thao tác) */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +28,7 @@
 #lms-tile-dlg .lmt-act{width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E6E4DF;border-radius:6px;background:#fff;color:#1B1D22;font-weight:800;cursor:pointer;transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
 #lms-tile-dlg .lmt-act:hover{background:#F3F2EF}#lms-tile-dlg .lmt-act:active{transform:scale(.88)}#lms-tile-dlg .lmt-act:disabled{opacity:.5;cursor:default}
 #lms-tile-dlg .lmt-act svg{width:16px;height:16px}
-#lms-tile-dlg .lmt-act.lmt-tx{height:var(--pb,36px);padding:0;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+#lms-tile-dlg .lmt-act.lmt-ic{border-color:transparent;border-radius:999px;background:transparent;color:#4A4E57}#lms-tile-dlg .lmt-act.lmt-ic:hover,#lms-tile-dlg .lmt-act.lmt-ic:focus-visible{background:#ECEAE4;color:#16181D}
 #lms-tile-dlg .lmt-sel{height:36px;padding:0 10px;border:1px solid #E6E4DF;border-radius:6px;background:#fff;color:#1B1D22;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer;appearance:none;-webkit-appearance:none}#lms-tile-dlg .lmt-sel:hover{background-color:#F3F2EF}#lms-tile-dlg .lmt-sel:disabled{opacity:.5}
 #lms-tile-dlg .lmt-act[data-st=done]{background:#e7f6ec;border-color:#9bd3ad;color:#1d7a3e}#lms-tile-dlg .lmt-act[data-st=skip]{background:#F3F2EF;color:#6b7686}
 #lms-tile-dlg .lmt-act.lmt-busy{animation:lmtPulse .7s ease infinite}
@@ -57,14 +57,14 @@
     cur = { title, rows, opt };
     const bb = box.querySelector('.lmt-backb'); if (bb) bb.hidden = !opt.back;
     document.getElementById('lmt-title').textContent = title;
-    const list = document.getElementById('lmt-list'), widthOf = r => (r.acts || []).reduce((n, a, i) => n + (a.options ? (a.w || 96) : a.w || 44) + (i ? 6 : 0), 0), maxW = rows.reduce((n, r) => Math.max(n, widthOf(r)), 0), maxActs = maxW ? 1 : 0;
+    const list = document.getElementById('lmt-list'), widthOf = r => (r.acts || []).reduce((n, a, i) => n + (a.options ? (a.w || 96) : 44) + (i ? 6 : 0), 0), maxW = rows.reduce((n, r) => Math.max(n, widthOf(r)), 0), maxActs = maxW ? 1 : 0;
     if (opt.cols) list.style.setProperty('--cols', opt.cols); else list.style.removeProperty('--cols');
     list.style.setProperty('--c4', maxW + 'px');
     const scroll = list.scrollTop;
     const row = (r, i) => {
       if (r.head) return `<div class="lmt-grp"><span>${esc(r.head)}</span>${r.headR ? `<small>${esc(r.headR)}</small>` : ''}</div>`;
       const nm = r.reveal ? `<button type="button" class="lmt-name lmt-tog">${esc(r.name)}</button>` : r.href ? `<a class="lmt-name" href="${esc(r.href)}">${esc(r.name)}</a>` : `<b class="lmt-name">${esc(r.name)}</b>`;
-      const acts = maxActs ? `<span class="lmt-acts-cell">${(r.acts || []).map((a, k) => a.options ? `<select class="lmt-sel" data-r="${i}" data-a="${k}" title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}" style="width:${a.w || 96}px">${a.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(a.value) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<button type="button" class="lmt-act${a.w ? ' lmt-tx' : ''}"${a.w ? ` style="width:${a.w}px"` : ''} data-r="${i}" data-a="${k}"${a.state != null ? ` data-st="${esc(a.state)}"` : ''} title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}">${a.icon ? `<i data-lucide="${esc(a.icon)}"></i>` : esc(a.text || '')}</button>`).join('')}</span>` : '';
+      const acts = maxActs ? `<span class="lmt-acts-cell">${(r.acts || []).map((a, k) => a.options ? `<select class="lmt-sel" data-r="${i}" data-a="${k}" title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}" style="width:${a.w || 96}px">${a.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(a.value) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<button type="button" class="lmt-act${a.icon ? ' lmt-ic' : ''}" data-r="${i}" data-a="${k}"${a.state != null ? ` data-st="${esc(a.state)}"` : ''} title="${esc(a.title || '')}" aria-label="${esc(a.title || '')}">${a.icon ? `<i data-lucide="${esc(a.icon)}"></i>` : esc(a.text || '')}</button>`).join('')}</span>` : '';
       return `<div class="lmt-row${animate ? ' lmt-in' : ''}${r.lead != null ? ' lmt-lead' : ''}${r.reveal ? ' lmt-rev' : ''}" style="--i:${Math.min(i, 14)}" data-i="${i}"${r.go ? ' data-go' : ''}>${r.lead != null ? `<span class="lmt-ld">${esc(r.lead)}</span>` : ''}${nm}<small class="lmt-sub">${esc(r.sub || '')}</small>${r.sub2 != null ? `<small class="lmt-sub">${esc(r.sub2)}</small>` : ''}<span class="lmt-val">${esc(r.val || '')}</span>${acts}</div>`;
     };
     let h = '';
