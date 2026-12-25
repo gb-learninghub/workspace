@@ -27,15 +27,15 @@
   .cls-un{margin-left:10px}.classes-list-panel>.classes-table-scroll{scrollbar-gutter:auto}
   .cls-g{margin:0 0 20px}.cls-g:last-child{margin-bottom:0}
   .cls-g>h3{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0 0 6px;border-bottom:1px solid #E6E4DF;font-size:13px;font-weight:600;color:#5B626E}
-  .cls-r{display:grid;grid-template-columns:110px 282px 128px minmax(0,1fr) 116px 90px 56px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
+  .cls-r{display:grid;grid-template-columns:110px 200px 128px minmax(0,1fr) 116px 90px 56px;align-items:center;gap:0 12px;min-height:56px;border-bottom:1px solid #E6E4DF}
   .cls-r:last-child{border-bottom:0}
   .cls-n{min-width:0;color:#16181D;font-size:16px;font-weight:700;text-decoration:none}.cls-n:hover{text-decoration:underline;text-underline-offset:3px}
   .cls-n small{display:block;font-size:12px;font-weight:400;color:#5B626E}
   .cls-t,.cls-s,.cls-f{min-width:0;font-size:14px;color:#4A4E57}.cls-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cls-f{font-size:13px;text-align:right}
   /* máy tính: mỗi buổi học một cột, dàn ngang, thẳng cột ở mọi lớp (Bảo chốt 25/12/2026); màn hẹp thì thứ nằm trên giờ; điện thoại viết liền một dòng */
-  .cls-t .sm{color:#5F6B7A;font-weight:600}
-  @media(min-width:641px){.cls-t:has(.sl){display:grid;grid-template-columns:repeat(3,86px) auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{display:grid;grid-template-columns:29px auto;justify-content:start}}
-  @media(min-width:641px) and (max-width:1279px){.cls-t:has(.sl){grid-template-columns:repeat(3,44px) auto}.cls-t .sl{grid-template-columns:auto;line-height:18px;font-size:13px}}
+  .cls-t .sm{color:#5F6B7A;font-weight:600}.cls-t .sl>:first-child{color:#16181D;font-weight:600}
+  @media(min-width:641px){.cls-t:has(.sl){display:grid;grid-template-columns:repeat(2,86px) auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{display:grid;grid-template-columns:29px auto;justify-content:start}}
+  @media(min-width:641px) and (max-width:1279px){.cls-t:has(.sl){grid-template-columns:repeat(2,44px) auto}.cls-t .sl{grid-template-columns:auto;line-height:18px;font-size:13px}}
   @media(max-width:640px){.cls-t .sl+.sl::before{content:"· "}}
   .cls-off .cls-n{color:#5B626E}
   .cls-c{justify-self:start}.cls-e{justify-self:end}
@@ -43,7 +43,7 @@
   .cls-p{min-width:0;padding:4px 0;border:0;background:none;font:inherit;line-height:1.35;text-align:left;cursor:pointer}.cls-p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:#16181D}.cls-p i{font-style:normal;font-weight:400;color:#5F6B7A}
   .cls-p small{display:block;font-size:12px;color:#5F6B7A}.cls-p small.late{color:#B45309;font-weight:600}.cls-p.no{font-size:13px;color:#5F6B7A}.cls-p:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}
   @media(hover:hover){button.cls-p:hover :is(b,small),button.cls-p.no:hover{text-decoration:underline;text-underline-offset:3px}}
-  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:96px 156px 116px minmax(0,1fr) 108px 48px}.cls-f{display:none}}
+  @media(min-width:641px) and (max-width:1279px){.cls-r{grid-template-columns:96px 116px 116px minmax(0,1fr) 108px 48px}.cls-f{display:none}}
   #pl-hint{min-height:20px;margin:10px 0 0;font-size:13px;color:#5F6B7A}
   .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
   @media(max-width:640px){
@@ -106,8 +106,8 @@
       /* lịch học: buổi của tuần này (kể cả buổi hủy); tuần này trống thì lấy tuần sau, rồi tuần trước */
       slots={};const wkOf=x=>x.session_date<day(0)?2:x.session_date<day(7)?0:1,byC={};(ss.data||[]).forEach(x=>{const g=byC[x.class_id]=byC[x.class_id]||[[],[],[]];g[wkOf(x)].push(x)});
       Object.keys(byC).forEach(id=>{const all=[];(byC[id].find(w=>w.length)||[]).slice().sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),k=(n?'T'+(n+1):'CN')+' '+String(x.start_time||'').slice(0,5);if(!all.includes(k))all.push(k)});
-        /* mỗi buổi một cột; quá 3 buổi thì ghi +N, rê chuột hiện đủ */
-        const more=all.length-3;slots[id]=all.slice(0,3).map(k=>'<span class="sl">'+k.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
+        /* mỗi buổi một cột; hiện 2 buổi, từ buổi thứ 3 ghi +N, rê chuột hiện đủ */
+        const more=all.length-2;slots[id]=all.slice(0,2).map(k=>'<span class="sl">'+k.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
       render();
     }
     const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà cột lịch ghi Chưa có lịch: không có buổi nào từ tuần trước tới tuần sau */
