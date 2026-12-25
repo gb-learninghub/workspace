@@ -395,7 +395,25 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
     window.addEventListener('resize', function () { if (!pop.hidden) place(); });
   }
-  function initLmsChrome() { initSidebar(); initThemePopover(); }
+  /* Trang quản lý: mở xong thì tải sẵn các trang trong menu, để bấm mục nào cũng nhanh như nhau.
+     GitHub cho trình duyệt giữ file 10 phút, nên mỗi trang tải sẵn lại sau 8 phút. Bật tiết kiệm dữ liệu thì bỏ qua */
+  function warmPages() {
+    var items = window.LMS_NAV_ITEMS, cn = navigator.connection;
+    if (!items || cn && cn.saveData) return;
+    var KEY = 'gb_warm', at = {}; try { at = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+    if (!sessionStorage.getItem('lms_teacher_ok')) return;
+    var here = location.pathname.split('/').pop() || 'index.html', seen = {};
+    document.querySelectorAll('script[src],link[rel=stylesheet][href]').forEach(function (e) { seen[(e.getAttribute('src') || e.getAttribute('href'))] = 1; });
+    var get = function (u) { return fetch(u, { credentials: 'same-origin', priority: 'low' }).then(function (r) { return r.ok ? r.text() : ''; }); };
+    var pages = items.map(function (x) { return x[0].split('#')[0]; }).concat('class.html').filter(function (p, i, a) { return p !== here && a.indexOf(p) === i && Date.now() - (at[p] || 0) > 8 * 60000; });
+    pages.reduce(function (w, p) { return w.then(function () { return get(p); }).then(function (h) {
+      if (!h) return;
+      at[p] = Date.now(); try { sessionStorage.setItem(KEY, JSON.stringify(at)); } catch (e) {}
+      var fs = (h.match(/(?:src|href)="[\w-]+\.(?:js|css)\?v=\d+"/g) || []).map(function (s) { return s.split('"')[1]; }).filter(function (f) { return !seen[f] && (seen[f] = 1); });
+      return Promise.all(fs.map(get));
+    }); }, Promise.resolve()).catch(function () {});
+  }
+  function initLmsChrome() { initSidebar(); initThemePopover(); setTimeout(warmPages, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLmsChrome);
   else initLmsChrome();
 

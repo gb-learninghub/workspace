@@ -1661,7 +1661,7 @@ html body #view-overview .overview-stats>.overview-stat.overview-stat{padding:0 
 html body #view-overview .overview-stat.overview-stat>b{font-size:26px!important;line-height:1.15}
 }
 /* Hàng ô đầu trang gộp thành một dải trắng, chữ ở giữa như bốn số ở Tổng quan (Bảo chốt 25/12/2026) */
-@media(min-width:1024px){
+@media(min-width:1024px),(max-width:640px){
 html body .student-stat-strip.student-stat-strip>div{gap:0!important;border-radius:10px!important;background:#fff!important;box-shadow:var(--card-shadow)!important}
 html body.tuition-page .tuition-main>section.grid:first-child{gap:0!important}
 html body.tuition-page .tuition-main>section.grid:first-child::before{content:"";position:absolute;z-index:-1;inset:12px 0;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
@@ -1672,3 +1672,19 @@ html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.st
 html body .student-stat-strip .stat-tile .stat-n.stat-n{font-size:26px!important;line-height:1.15!important;font-weight:800!important;letter-spacing:normal}
 html body :is(.student-stat-strip,.tuition-main>section.grid:first-child) .stat-tile .stat-l.stat-l{margin-top:2px;font-size:13px!important;line-height:1.4!important}
 }
+/* Điện thoại: cùng một dải trắng cao 82px ở đầu trang (Bảo chốt 25/12/2026) */
+@media(max-width:640px){
+.hd-strip{display:block!important}.hd-pc.hd-pc{display:none!important}
+.hd-strip>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html .hd-strip.hd-strip{flex:none;margin:0 0 12px!important;padding:0!important}
+body:has(#soan:not([hidden]))>main>.hd-strip{display:none!important}
+#cls-sum>.hd-pc.hd-pc{display:inline!important}#cls-sum>.hd-ph{display:none}
+html body.tuition-page .tuition-main>section.grid:first-child{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html body.tuition-page .tuition-main>section.grid:first-child::before{inset:12px 12px auto;height:82px}
+html body.tuition-page.has-loan-flow .tuition-main>section.grid:first-child .stat-tile .stat-sub{display:none}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile:not([hidden]){grid-column:auto;height:82px;min-height:0;box-sizing:border-box;align-content:center;padding:0 2px!important}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-n.stat-n:is(:not(.mh),.m-show){font-size:15px!important}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-l.stat-l{font-size:12px!important;white-space:nowrap}
+}
+/* tiền đang che thì bỏ dòng phụ, để chữ nằm giữa dải */
+@media(min-width:1024px){html body.tuition-page.has-loan-flow .tuition-main>section.grid:first-child .stat-n.mh:not(.m-show)~.stat-sub{display:none}}

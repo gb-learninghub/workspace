@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=12"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=9"></script>
+  <script src="lms.js?v=13"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=9"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -199,7 +199,7 @@
 #da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=74">
+  <link rel="stylesheet" href="lms-polish.css?v=75">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
@@ -467,25 +467,24 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       S.cls = (cl.data || []).find(c => c.class_code.toLowerCase() === low) || (cl.data || []).find(c => c.class_name.toLowerCase() === low);
       if (!S.cls) throw new Error('Lớp "' + code + '" chưa có trong hệ thống.');
       const id = S.cls.id;
-      const [st, se, ss, wm, ac] = await Promise.all([
-        S.c.from('students').select('id,student_name,student_code').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id'),
+      /* bài đã giao và điểm danh cần danh sách lấy trước, nối ngay sau từng lượt để khỏi chờ lẫn nhau */
+      const none = { data: [] };
+      const [[st, at], se, ss, wm, [ac, ar], gm] = await Promise.all([
+        S.c.from('students').select('id,student_name,student_code').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id')
+          .then(async r => [r, !r.error && r.data.length ? await S.c.from('attendance').select('session_id,student_id,status').in('student_id', r.data.map(x => x.id)) : none]),
         S.c.from('class_settings').select('drive_url,meet_url,is_archived').eq('class_id', id).maybeSingle(),
         S.c.from('sessions').select('id,session_no,session_date,start_time,end_time,status,lesson,note,mode').eq('class_id', id).order('session_date').order('start_time'),
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
         S.c.from('assignment_classes').select('assignment_id,week_start,due_at').eq('class_id', id).eq('is_active', true)
+          .then(async r => [r, !r.error && r.data.length ? await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', r.data.map(x => x.assignment_id)) : none]),
+        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules'])
       ]);
-      [st, se, ss, wm, ac].forEach(r => { if (r.error) throw r.error; });
-      const gm = await S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules']);
-      if (gm.error) throw gm.error;
+      [st, at, se, ss, wm, ac, ar, gm].forEach(r => { if (r.error) throw r.error; });
       S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
       S.meet = typeof S.rules.online_meet_url === 'string' ? S.rules.online_meet_url : '';
       S.students = st.data || []; S.set = se.data || {}; S.sessions = ss.data || [];
       S.shared = {}; (wm.data || []).forEach(r => { const w = S.shared[r.week_start] = S.shared[r.week_start] || { lessons: [], homeworks: [], slides: [] }; if (r.kind === 'slide') { (w.slides = w.slides || []).push({ title: r.title, url: r.url }); return; } (r.kind === 'homework' ? w.homeworks : w.lessons).push({ title: r.title, url: r.url }); });
-      const ids = (ac.data || []).map(r => r.assignment_id), am = {};
-      if (ids.length) {
-        const ar = await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', ids);
-        if (ar.error) throw ar.error; (ar.data || []).forEach(a => { am[a.id] = a; });
-      }
+      const am = {}; (ar.data || []).forEach(a => { am[a.id] = a; });
       S.asg = [];
       (ac.data || []).forEach(r => {
         const a = am[r.assignment_id]; if (!a || !a.is_active) return;
@@ -496,11 +495,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         (a.kind === 'lesson' ? w.lessons : w.homeworks).push({ title: a.assignment_name || a.assignment_code, url });
       });
       S.att = {};
-      if (S.students.length && S.sessions.length) {
-        const at = await S.c.from('attendance').select('session_id,student_id,status').in('student_id', S.students.map(x => x.id));
-        if (at.error) throw at.error;
-        (at.data || []).forEach(r => { S.att[r.session_id + '|' + r.student_id] = r.status; });
-      }
+      (at.data || []).forEach(r => { S.att[r.session_id + '|' + r.student_id] = r.status; });
     }
 
     /* ---------- Tiêu đề, liên kết ngoài ---------- */

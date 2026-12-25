@@ -324,10 +324,11 @@
           const now = new Date(), month = now.getFullYear() + '-' + pad(now.getMonth() + 1), DEFAULT_START = '2026-10', DEF_MONTHLY = 500000, DEF_RATE = 200000;
           const nextMonth = key => { const [y, m] = key.split('-').map(Number), d = new Date(y, m, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
           const kv = k => st.c.from('app_settings').select('value').eq('key', k).maybeSingle();
-          const [sr, cr, lr, rr, crr, clr] = await Promise.all([
+          const [sr, cr, lr, rr, crr, clr, sres] = await Promise.all([
             st.c.from('students').select('id,class_id,student_name,is_active,monthly_tuition'),
             st.c.from('classes').select('id,class_code'),
-            kv('tuition_ledger'), kv('student_tuition_rules'), kv('class_tuition_rules'), kv('tuition_closed_months')
+            kv('tuition_ledger'), kv('student_tuition_rules'), kv('class_tuition_rules'), kv('tuition_closed_months'),
+            st.c.from('sessions').select('class_id,session_date,status').gte('session_date', (month < DEFAULT_START ? month : DEFAULT_START) + '-01').lt('session_date', nextMonth(month) + '-01')
           ]);
           if (sr.error || cr.error || lr.error || rr.error) { st.overviewFinance = null; return; }
           const obj = r => r && r.data && r.data.value && typeof r.data.value === 'object' ? r.data.value : {};
@@ -335,7 +336,6 @@
           const students = (sr.data || []).filter(x => okCls.has(x.class_id));
           const ledger = Object.assign({ payments: [], expenses: [], incomes: [], loans: [], start: {}, opening: {}, waived: {} }, obj(lr));
           const rules = obj(rr), classRules = obj(crr), closed = obj(clr);
-          const sres = await st.c.from('sessions').select('class_id,session_date,status').gte('session_date', (month < DEFAULT_START ? month : DEFAULT_START) + '-01').lt('session_date', nextMonth(month) + '-01');
           if (sres.error) { st.overviewFinance = null; return; }
           const counts = {};
           (sres.data || []).forEach(x => { if (x.status !== 'done' || !x.class_id) return; const m = x.session_date.slice(0, 7); counts[m] ||= {}; counts[m][x.class_id] = (counts[m][x.class_id] || 0) + 1; });

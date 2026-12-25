@@ -346,11 +346,13 @@ html body.student-dashboard-view .student-shell .student-rail.student-rail{paddi
 .hd-strip{display:none}
 @media(min-width:1024px){
 .hd-strip{display:block;grid-column:1/-1;padding:20px 12px 0 calc(clamp(18px,3vw,44px) - 21px)}
-.hd-strip>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)}
-.hd-strip .stat-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;height:82px;text-align:center}
-.hd-strip .stat-n{color:#16181D;font-size:26px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
-.hd-strip .stat-l{margin-top:2px;color:#5B626E;font-size:13px;line-height:1.4}
 html body.student-dashboard-view .student-shell .student-workspace{grid-template-rows:auto minmax(0,1fr)}
 html body.student-dashboard-view .student-rail>.t-sum{display:none!important}
 html body.student-dashboard-view .student-shell .student-main.student-main,html body.student-dashboard-view .student-shell .student-rail.student-rail{padding-top:24px!important}
 }
+/* dải trắng: dùng chung cho máy tính và điện thoại */
+.hd-strip>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)}
+.hd-strip .stat-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;height:82px;text-align:center}
+.hd-strip .stat-n{color:#16181D;font-size:26px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.hd-strip .stat-l{margin-top:2px;color:#5B626E;font-size:13px;line-height:1.4}
+@media(max-width:640px){.hd-strip{display:block;padding:12px 0 0}}
