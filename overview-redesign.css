@@ -125,6 +125,10 @@ main .bg-white.rounded-2xl>div.overflow-auto{max-height:calc(100dvh - 238px)!imp
 .overview-due svg{width:16px;height:16px;flex:none}
 .overview-due:hover span{text-decoration:underline}
 .overview-due:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.overview-due em{font-style:normal}
+.overview-money-grid>.overview-due{order:-1;grid-column:1/-1;margin:-5px 0 5px}
+/* điện thoại: nằm cạnh Đã chi, cùng một hàng; có cả quá hạn lẫn sắp tới hạn thì bỏ chuông, chữ "khoản" cho vừa nửa hàng */
+@media(max-width:640px){.overview-money-grid>.overview-due{order:0;grid-column:auto;align-self:center;justify-self:end;margin:0;gap:6px;padding:4px 10px;font-size:.75rem;line-height:1.35}.overview-money-grid>.overview-due svg:last-child,.overview-due.is-two svg,.overview-due.is-two em{display:none}}
 /* Lâu chưa vào (25/12/2026): máy tính ba cột, danh sách cuộn trong khung; điện thoại hiện 5 em rồi Xem thêm */
 .idle-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f0f2f5}
 .idle-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
