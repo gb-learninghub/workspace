@@ -138,6 +138,8 @@ main .bg-white.rounded-2xl>div.overflow-auto{max-height:calc(100dvh - 238px)!imp
 .idle-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .idle-n>b{color:#1B1D22;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .idle-n>small{color:#5B626E;font-size:13px;line-height:1.4}
+/* tên lớp một cột rộng cố định để lần vào thẳng hàng, vẫn sát tên lớp (Bảo chốt 25/12/2026) */
+.idle-n>small>i{display:inline-block;min-width:64px;font-style:normal}
 .idle-r>button{flex:none;cursor:pointer}
 .idle-list{margin-top:13px}
 .idle-list:focus-visible{outline:2px solid #16181D;outline-offset:2px;border-radius:6px}

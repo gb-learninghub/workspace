@@ -411,7 +411,7 @@
         const L = idleRows(), LIM = 5;
         $('overview-idle-sub').textContent = L.length ? L.length + ' học viên, từ 7 ngày' : 'Từ 7 ngày trở lên';
         box.classList.toggle('is-all', !!st.idleAll);
-        box.innerHTML = L.length ? L.map((x, i) => `<div class="idle-r${i >= LIM ? ' is-more' : ''}"><span class="idle-n"><b>${esc(x.name)}</b><small>${esc(x.c.class_code)} · ${x.last ? dayGap(x.last) + ' ngày, từ ' + dm(x.last) : 'Chưa vào lần nào'}</small></span><button type="button" class="pill pb" data-idle="${x.id}" aria-label="Chép tin nhắn cho ${x.parent ? 'phụ huynh của ' : ''}${esc(x.name)}">Chép tin</button></div>`).join('')
+        box.innerHTML = L.length ? L.map((x, i) => `<div class="idle-r${i >= LIM ? ' is-more' : ''}"><span class="idle-n"><b>${esc(x.name)}</b><small><i>${esc(x.c.class_code)}</i> ${x.last ? dayGap(x.last) + ' ngày, từ ' + dm(x.last) : 'Chưa vào lần nào'}</small></span><button type="button" class="pill pb" data-idle="${x.id}" aria-label="Chép tin nhắn cho ${x.parent ? 'phụ huynh của ' : ''}${esc(x.name)}">Chép tin</button></div>`).join('')
           + (L.length > LIM ? `<button type="button" class="overview-more idle-more" data-idle-more aria-expanded="${!!st.idleAll}">${st.idleAll ? 'Thu gọn' : 'Xem thêm ' + (L.length - LIM) + ' học viên'}</button>` : '') : '<p class="overview-empty">Em nào cũng vào trang trong 7 ngày qua.</p>';
         if (box._on) return; box._on = true;
         box.addEventListener('click', async e => {
