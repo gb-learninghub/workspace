@@ -335,3 +335,10 @@ html body.student-dashboard-view .t-row-head .t-chip svg{display:none}
 
 /* Máy tính: lề phải rộng thêm để thẻ Việc hôm nay (28px, lms-todo.js) nằm trọn trong lề, không đè lên khung */
 @media(min-width:1024px){html body.student-dashboard-view .student-shell .student-workspace{padding-right:24px!important}}
+
+/* Máy tính: bốn mép khung bằng trang Học viên (xem khối cùng tên cuối lms-polish.css) */
+@media(min-width:1024px){
+html body.student-dashboard-view .student-shell .student-workspace{padding-right:calc(clamp(18px,3vw,44px) - 19px)!important}
+html body.student-dashboard-view .student-shell .student-main.student-main{padding:20px 44px 28px calc(clamp(18px,3vw,44px) - 21px)!important}
+html body.student-dashboard-view .student-shell .student-rail.student-rail{padding:20px 12px 28px!important}
+}

@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=9">
-  <script src="lms.js?v=10"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=9"></script>
+  <script src="lms.js?v=11"></script><script src="lms-dlg.js?v=2"></script><script src="lms-kinds.js?v=9"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -197,7 +197,7 @@
 #da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 #da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
-  <link rel="stylesheet" href="lms-polish.css?v=67">
+  <link rel="stylesheet" href="lms-polish.css?v=68">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=2"></script>
 <link rel="stylesheet" href="lms-pill.css?v=3">
@@ -947,7 +947,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (document.body.dataset.tab !== t) { document.body.dataset.tab = t; const m = document.querySelector('main'); m.scrollTop = 0; window.scrollTo(0, 0); }
       nav.querySelectorAll('a[href^="#"]').forEach(a => { if (a.getAttribute('href') === '#' + t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       /* khung vừa hiện: đặt lề giống lms.js ngay, để không nhảy khung lúc chờ nó tính lại */
-      if (matchMedia('(min-width:1024px)').matches) document.querySelectorAll('main>[data-t="' + t + '"]:not([data-hang])').forEach(e => { if (!e.offsetWidth) return; e.setAttribute('data-hang', '1'); ['left', 'right'].forEach(k => e.style.setProperty('margin-' + k, e.classList.contains('cw-top') ? '-21px' : '-20px', 'important')); });
+      if (matchMedia('(min-width:1024px)').matches) document.querySelectorAll('main>[data-t="' + t + '"]:not([data-hang])').forEach(e => { if (!e.offsetWidth) return; e.setAttribute('data-hang', '1'); ['left', 'right'].forEach(k => e.style.setProperty('margin-' + k, '-21px', 'important')); });
       [0, 200].forEach(n => setTimeout(() => window.dispatchEvent(new Event('resize')), n));
     }
     function openPick() {

@@ -1585,3 +1585,46 @@ html .text-slate-400,html .text-slate-500{color:#5F6B7A}
 @media(min-width:1024px){.sched-main,.sched-main>div{padding-bottom:0!important;border-radius:10px}.sched-main>div{padding-bottom:1px!important}html[data-lms-view="schedule"] body main{padding-bottom:20px!important}}
 /* Máy tính: lề phải rộng thêm để thẻ Việc hôm nay (28px, lms-todo.js) nằm trọn trong lề, không đè lên khung */
 @media(min-width:1024px){html body{padding-right:14px;box-sizing:border-box}}
+
+/* Máy tính: bốn mép khung của mọi trang bằng trang Học viên (mốc: trên 88px, dưới 28px, trái 250px, phải 36px ở màn hình 1440px).
+   Trái, phải: lms.js kéo mọi khung ra 21px. Khung ngắn thì kéo cao tới mép dưới, dài thì cuộn bên trong */
+@media(min-width:1024px){
+html body.tuition-page:has(>#lms-nav)>main.tuition-main{padding-bottom:16px!important;grid-template-rows:auto minmax(0,1fr)!important}
+body>main>#page-msg:empty,#kho>#msg:empty{display:none}
+}
+@media(min-width:1024px) and (min-height:600px){
+html:is([data-lms-view="overview"],[data-lms-view="schedule"]) body:has(>#lms-nav),html body:has(>#lms-nav):has(>main>#kho):not(:has(#soan:not([hidden]))){height:100dvh!important;min-height:0!important;overflow:hidden!important}
+/* Tổng quan: hàng khung dưới co giãn theo màn hình, màn hình quá thấp thì trang cuộn */
+html[data-lms-view="overview"] body:has(>#lms-nav)>main{min-height:0!important;overflow-y:auto!important;padding-bottom:28px!important}
+html[data-lms-view="overview"] #view-overview{flex:1 0 auto}
+html[data-lms-view="overview"] #view-overview>*{margin-top:0!important;margin-bottom:0!important}
+html[data-lms-view="overview"] #view-overview>:not(.overview-columns){flex:none}
+html[data-lms-view="overview"] #view-overview>.overview-columns{flex:1 1 0;min-height:290px;grid-template-rows:minmax(0,1fr)}
+html[data-lms-view="overview"] .overview-columns>.overview-panel{min-height:0;overflow-y:auto;scrollbar-width:thin}
+/* Lịch tuần: khung lịch cao tới mép dưới, nhiều lớp thì cuộn trong khung */
+html[data-lms-view="schedule"] body:has(>#lms-nav)>main{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden!important;padding-bottom:28px!important}
+html[data-lms-view="schedule"] #view-schedule{display:flex!important;flex-direction:column;flex:1 1 0;min-height:0}
+html[data-lms-view="schedule"] #view-schedule>*{flex:none}
+html[data-lms-view="schedule"] #view-schedule>.sched-split{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html[data-lms-view="schedule"] .sched-split>:is(.sched-main,.sv):not([hidden]){flex:1 1 0;min-height:0;margin-top:0!important}
+html[data-lms-view="schedule"] .sched-split>.sv:not([hidden]){display:flex;flex-direction:column}
+html[data-lms-view="schedule"] .sv>.sv-cls{flex:1 1 0;height:auto;min-height:0;margin-top:0;grid-template-rows:minmax(0,1fr)}
+html[data-lms-view="schedule"] .sv>.dv-tabs{flex:none;margin-top:0}
+html[data-lms-view="schedule"] .sv>.dv-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;box-sizing:border-box}
+html[data-lms-view="schedule"] .dv-wrap>*{flex:none}
+html[data-lms-view="schedule"] .dv-wrap>.dv-scroll{flex:1 1 0;height:auto;min-height:0}
+html[data-lms-view="schedule"] .sched-split>.sched-main:not([hidden]){display:flex;flex-direction:column}
+html[data-lms-view="schedule"] .sched-main>.overflow-auto{flex:1 1 0;min-height:0;max-height:none!important}
+/* Học liệu: chỉ danh sách cuộn. Đang mở màn hình soạn thì không áp dụng */
+html body:has(>#lms-nav):not(:has(#soan:not([hidden])))>main:has(>#kho){display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden!important;padding-bottom:28px!important}
+body:not(:has(#soan:not([hidden])))>main>#kho{flex:1 1 0;min-height:0;display:flex;flex-direction:column;box-sizing:border-box}
+body:not(:has(#soan:not([hidden])))>main>#kho>.kho-wrap{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+body:not(:has(#soan:not([hidden]))) #kho .kho-main{display:flex;flex-direction:column;min-height:0;align-self:stretch}
+body:not(:has(#soan:not([hidden]))) #kho .kho-main>*{flex:none}
+html body:not(:has(#soan:not([hidden]))) #kho #kho-list{flex:1 1 0;height:auto;min-height:0}
+html body:not(:has(#soan:not([hidden]))) #kho #kho-tabs{max-height:100%;box-sizing:border-box}
+/* Trang lớp */
+html body:has(>#lms-nav[data-page="class"])>main{padding-bottom:28px!important}
+body:has(>#lms-nav[data-page="class"])>main>[data-t]:not(.cw-top){margin-bottom:0!important}
+body:has(>#lms-nav[data-page="class"])>main>[data-t]:not(.cw-top,.cw-two){flex:1 1 auto}
+}
