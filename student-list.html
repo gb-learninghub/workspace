@@ -35,6 +35,8 @@
     td.cell-main .cv-row>.code-chip{margin-top:0!important}
     td.cell-main .cv-row>.vis{margin:0}
     td.cell-main .vl-short{display:none}
+    /* Bấm vào mã là chép, không có icon riêng (Bảo chốt 25/12/2026) */
+    html body #rows button.code-chip{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;cursor:pointer;text-align:left}@media(hover:hover){html body #rows button.code-chip:hover{color:#16181D;text-decoration:underline;text-underline-offset:3px}}html body #rows button.code-chip:focus-visible{outline:2px solid #1D5FBF;border-radius:4px}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
     /* Nút tạo trang phụ huynh nằm đúng chỗ tag Phụ huynh */
     td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
@@ -44,7 +46,7 @@
     @media(min-width:641px){
       td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){width:86px;padding-left:0!important;padding-right:0!important;text-align:center;box-sizing:border-box}
       td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
-      table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}table.one td:nth-child(5){overflow:hidden;text-overflow:ellipsis}
+      table.one td{white-space:nowrap}table.one td:nth-child(2){white-space:normal}table.one td.cell-note{overflow:hidden;text-overflow:ellipsis}
       table.one td.cell-main .cell-in{display:flex;align-items:center;gap:12px}
       table.one td.cell-main .cv-row{margin-top:0;gap:12px!important}html body table.one #rows td.cell-main .code-chip{width:var(--cdw);margin:0!important}html body table.one #rows td.cell-main .vis{margin:0}
       html body #rows td.cell-main .nm-row>a.nm{flex:none;width:var(--nmw,auto)}html body table.one #rows td:not([colspan]){padding-top:5px!important;padding-bottom:5px!important}
@@ -76,7 +78,7 @@ html:root:root:root:root body #rows tr.grp{display:table-row}html:root:root:root
 html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
 html:root:root:root:root body #rows tr.grp :is(a,b){min-width:0;min-height:0;padding-right:12px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}html:root:root:root:root body #rows tr.grp a:hover{text-decoration:underline;text-underline-offset:3px}html:root:root:root:root body #rows tr.grp span{font-size:13px;font-weight:600}
 html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add){height:32px!important;padding:0!important;border:0!important;background:none!important;line-height:32px!important;font-size:13px!important;text-align:left;justify-content:flex-start!important;color:#5F6B7A;font-weight:400}html:root:root:root:root body #rows .nm-row>a.pp-tag{padding-left:11px!important;color:#16181D;font-weight:600}html:root:root:root:root body #rows .nm-row>:is(a.pp-tag,button.pp-add):hover{text-decoration:underline;text-underline-offset:3px}
-html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
+html:root:root:root:root body #rows td:nth-child(3) .mh{vertical-align:middle}html:root:root:root:root body table.stack thead th.hd-st{padding-right:8px!important}html:root:root:root:root body #rows td.cell-st{text-align:right}html:root:root:root:root body #rows td.cell-actions>div{gap:0}html:root:root:root:root body #rows td.cell-actions .icon-btn{flex:none;width:29px!important;min-width:0!important;margin:0!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
 table.one thead th:first-child{position:relative}table.one :is(.hd-ma,.hd-vis){display:block;position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--nmw) + 150px)}table.one .hd-vis{left:calc(var(--nmw) + var(--cdw) + 162px)}table.no-vis .hd-vis{display:none}
 }
 /* Điện thoại: mỗi học viên 2 hàng, các ô thẳng hàng ngang và thẳng cột (Bảo chốt 25/12/2026).
@@ -88,10 +90,10 @@ html:root:root:root:root body #rows tr>td:not([colspan]){align-self:center!impor
 html:root:root:root:root body #rows a.nm{grid-area:1/1/2/3;justify-self:start;width:min(var(--nmw,90px),134px)!important;max-width:none!important;font-size:15px;line-height:20px!important}
 html:root:root:root:root body #rows a.nm-go{grid-area:1/1/2/3;justify-self:start;margin-left:min(var(--nmw,90px),134px)!important;width:30px!important}
 html:root:root:root:root body #rows tr>td:nth-child(2){grid-area:1/3;justify-self:start;max-width:100%;font-size:13px!important;line-height:20px}
-html:root:root:root:root body #rows tr>td:nth-child(4){grid-area:1/4;justify-self:start}html:root:root:root:root body #rows .st-sel{height:36px!important}
+html:root:root:root:root body #rows tr>td.cell-note{display:none!important}html:root:root:root:root body #rows tr>td.cell-st{grid-area:1/4;justify-self:start;overflow:visible}html:root:root:root:root body table.stack thead th:nth-child(5){display:block!important}html:root:root:root:root body table.stack thead th:nth-child(6){display:none!important}html:root:root:root:root body #rows .st-sel{height:36px!important}
 html:root:root:root:root body #rows tr>td.cell-actions{grid-area:1/4/2/6;justify-self:end}html:root:root:root:root body #rows td.cell-actions .icon-btn{width:34px!important;height:36px!important}html:root:root:root:root body #rows td.cell-actions [data-act=target]{order:-1}
 html:root:root:root:root body #rows :is(a.pp-tag,button.pp-add){grid-area:2/1;width:78px!important;margin:0!important;padding:0!important;line-height:22px!important;text-align:center;box-sizing:border-box}
-html:root:root:root:root body #rows .code-chip{grid-area:2/2;margin:0!important;line-height:20px}
+html:root:root:root:root body #rows .code-chip{grid-area:2/2;width:100%;height:28px;margin:0!important;line-height:20px}
 html:root:root:root:root body #rows .vis{grid-area:2/3;min-width:0;margin:0!important;overflow:hidden;font-size:12px;line-height:20px;white-space:nowrap}html:root:root:root:root body #rows .vl-full{display:none}html:root:root:root:root body #rows .vl-short{display:inline}
 html:root:root:root:root body #rows tr>td.cell-made{grid-area:2/4;justify-self:start;font-size:12px!important;line-height:20px}html:root:root:root:root body #rows :is(.made-ph,.yy){display:none}html:root:root:root:root body #rows tr:has(.mh.m-show)>td.cell-made{visibility:hidden}
 html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display:flex!important;align-items:center;height:20px;justify-self:end;z-index:1;background:#fff;font-size:12px!important;line-height:20px}
@@ -130,16 +132,16 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       </div>
       <div class="overflow-x-auto student-table-scroll">
         <table class="stack w-full text-left text-sm">
-          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="status"><col data-column="note"><col data-column="made"><col data-column="actions"></colgroup>
+          <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="note"><col data-column="made"><col data-column="actions"><col data-column="status"></colgroup>
           <thead>
             <tr class="text-[11px] text-slate-400 font-bold border-b border-slate-100">
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="name">Học viên <span class="sarr"></span></button><span class="hd-ma">Mã</span><span class="hd-vis">Vào trang</span></th>
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="class">Lớp <span class="sarr"></span></button></th>
               <th class="py-2.5 px-2">Học phí</th>
-              <th class="py-2.5 px-2">Trạng thái</th>
               <th class="py-2.5 px-2">Ghi chú</th>
               <th class="py-2.5 px-2"><button type="button" class="sortbtn" data-sort="made">Ngày tạo <span class="sarr"></span></button></th>
               <th class="py-2.5 px-2 text-right">Thao tác</th>
+              <th class="hd-st py-2.5 px-2 text-right">Trạng thái</th>
             </tr>
           </thead>
           <tbody id="rows" class="divide-y divide-slate-100"></tbody>
@@ -363,7 +365,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const nameW = Math.ceil(maxText(students.map(s => s.student_name), 600, 15)) + 2;
         const W = (t, w, min, pad = 18) => Math.max(min, Math.ceil(Math.max(t, w)) + pad);
         const headW = t => measure(t, 700, 13);
-        const codeW = Math.ceil(maxText(students.map(s => s.student_code), 400, 13, true)) + 38; /* mã và nút chép */
+        const codeW = Math.ceil(maxText(students.map(s => s.student_code), 400, 13, true)) + 6; /* bấm vào mã là chép */
         const visW = Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4;
         const PILL = 146; /* icon Mở trang, tag Phụ huynh */
         table.style.setProperty('--cdw', codeW + 'px');
@@ -375,20 +377,20 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           0,
           byClass() ? 0 : Math.min(300, W(classNames, headW('Lớp') + 14, 80)),
           Math.min(210, W(fees, headW('Học phí'), 80)),
-          W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 84),
           W(notes, headW('Ghi chú'), 74),
           W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
-          targets ? 120 : 84
+          targets ? 120 : 92,
+          W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 92)
         ];
-        const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), noteMin = 74, rest = sum() - widths[4] + noteMin;
+        const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), noteMin = 74, rest = sum() - widths[3] + noteMin;
         /* một học viên một hàng (Bảo chốt 25/12/2026); thiếu chỗ thì bỏ lần vào trang, vẫn thiếu (màn hẹp) mới xuống hai dòng */
         const one = nameW + PILL + 12 + codeW + 16, full = one + 12 + visW, mode = rest + full <= avail ? 'one' : rest + one <= avail ? 'one no-vis' : '';
         table.classList.remove('one', 'no-vis'); table.classList.toggle('by-cls', byClass()); if (mode) table.classList.add(...mode.split(' '));
         widths[0] = mode === 'one' ? full : mode ? one : Math.max(nameW + PILL, codeW + 12 + visW) + 16;
-        widths[4] = Math.max(noteMin, widths[4] - Math.max(0, sum() - avail)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
+        widths[3] = Math.max(noteMin, widths[3] - Math.max(0, sum() - avail)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
         const over = Math.min(Math.max(0, sum() - avail), Math.max(0, nameW - 90)); /* vẫn thiếu thì cắt bớt tên */
         widths[0] -= over; table.style.setProperty('--nmw', nameW - over + 'px');
-        widths[4] += Math.max(0, avail - sum());
+        widths[3] += Math.max(0, avail - sum());
         const tableAvailable = avail;
         cols.forEach((col, i) => col.style.width = `${widths[i]}px`);
         table.style.tableLayout = 'fixed';
@@ -418,20 +420,18 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           return head + `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
               <div class="cell-in"><div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a><a class="nm-go" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}" title="Mở trang">${GBIcon('external-link',14)}</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
-              <div class="cv-row"><div class="code-chip"><span>${esc(s.student_code)}</span>
-                <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-              </div>${visitLine(s)}</div></div>
+              <div class="cv-row"><button type="button" class="code-chip" data-act="copy" data-id="${s.id}" title="Bấm để chép mã" aria-label="Chép mã ${esc(s.student_code)} của ${esc(s.student_name)}">${esc(s.student_code)}</button>${visitLine(s)}</div></div>
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
-            <td class="py-3 px-2"><select class="st-sel${s.is_active ? '' : ' off'}" data-status="${s.id}" aria-label="Trạng thái ${esc(s.student_name)}"><option value="1">Đang học</option><option value="0"${s.is_active ? '' : ' selected'}>Tạm ngưng</option></select></td>
-            <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '')}</td>
+            <td class="cell-note py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '')}</td>
             <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s).replace(/(\d\d)(\d\d)$/, '<span class="yy">$1</span>$2')}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
               ${SCORE.KINDS[SCORE.programOf(cls && cls.class_code)] ? `<button type="button" class="icon-btn" data-act="target" data-id="${s.id}" aria-label="Mục tiêu điểm ${esc(s.student_name)}"><i data-lucide="target" class="w-4 h-4"></i></button>` : ''}
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${s.id}" aria-label="Xóa ${esc(s.student_name)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
+            <td class="cell-st py-3 px-2"><select class="st-sel${s.is_active ? '' : ' off'}" data-status="${s.id}" aria-label="Trạng thái ${esc(s.student_name)}"><option value="1">Đang học</option><option value="0"${s.is_active ? '' : ' selected'}>Tạm ngưng</option></select></td>
           </tr>`;
         }).join('');
         icons();
