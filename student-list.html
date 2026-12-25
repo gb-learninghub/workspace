@@ -31,10 +31,21 @@
     td.cell-main .cv-row>.vis{margin:0}
     td.cell-main .vl-short{display:none}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
-    /* Nút tạo trang phụ huynh: máy tính ở cột Thao tác, điện thoại là nút nhỏ dưới tên (cột Thao tác điện thoại hẹp) */
+    /* Nút tạo trang phụ huynh nằm đúng chỗ tag Phụ huynh */
     td.cell-main .nm-row>button.pp-add{display:none;flex:none;font-size:12px;line-height:1.3;padding:2px 8px;border-radius:9999px;border:1px dashed #94a3b8;background:#fff;color:#475569;white-space:nowrap;min-height:0;min-width:0;cursor:pointer}
     #btn-del{display:none!important}@media(max-width:640px){#editor.is-edit #btn-del{display:inline-flex!important}html body #rows td.cell-actions .icon-btn.danger{display:none!important}}
-    @media(max-width:640px){td.cell-main .nm-row>button.pp-add{display:inline-block}td.cell-actions .mk-desk{display:none!important}}
+    td.cell-main .nm-row>button.pp-add{display:inline-block}
+    /* Máy tính: một học viên một hàng (Bảo chốt 25/12/2026) */
+    @media(min-width:641px){
+      td.cell-main .nm-row>:is(a.pp-tag,button.pp-add){width:86px;padding-left:0!important;padding-right:0!important;text-align:center;box-sizing:border-box}
+      td.cell-main .vl-full{display:none}td.cell-main .vl-short{display:inline}
+      table.one td{white-space:nowrap}table.one td:nth-child(5){overflow:hidden;text-overflow:ellipsis}
+      table.one td.cell-main .cell-in{display:flex;align-items:center;gap:12px}
+      table.one td.cell-main .cv-row{margin-top:0;gap:12px!important}html body table.one #rows td.cell-main .code-chip{width:var(--cdw);margin:0!important}html body table.one #rows td.cell-main .vis{margin:0}
+      html body #rows td.cell-main .nm-row>a.nm{flex:none;width:var(--nmw,auto)}html body table.one #rows td:not([colspan]){padding-top:5px!important;padding-bottom:5px!important}
+      table.no-vis .cv-row>.vis{display:none}
+    }
+    td.cell-main .cell-in{min-width:0}@media(max-width:640px){td.cell-main .cell-in{display:contents}}
     /* Điện thoại: thẻ 2 hàng, vị trí cố định. Hàng 1: tên, tag phụ huynh, lớp, học phí (cuối hàng).
        Hàng 2: mã, lần vào, trạng thái, nút (cột nút rộng cố định 4 nút, canh phải, có hay không có nút Mục tiêu đều không xê dịch) */
     @media(max-width:640px){
@@ -232,6 +243,7 @@
         const when = diff === 0 ? 'hôm nay ' + hm : diff === 1 ? 'hôm qua ' + hm : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
         return 'Vào trang: ' + when + ' · ' + Number(v.days7 || 0) + '/7 ngày';
       }
+      const visitShort = s => { const m = visitLine(s).match(/vl-short">([^<]*)/); return m ? m[1] : ''; };
       function visitLine(s) {
         const v = (state.visits || {})[s.id];
         if (!v || !v.last_at) return '<div class="vis text-xs text-slate-400 mt-0.5"><span class="vl-full">Chưa vào trang học viên</span><span class="vl-short">Chưa vào</span></div>';
@@ -333,29 +345,36 @@
         };
         const maxText = (items, weight, size, mono = false) => items.reduce((max, x) => Math.max(max, measure(x, weight, size, mono)), 0);
         const students = state.students, classes = state.classes;
-        const tagW = measure('Phụ huynh', 400, 12) + 22; /* tag Phụ huynh cùng hàng với tên */
         const nameW = Math.ceil(maxText(students.map(s => s.student_name), 600, 15)) + 2;
-        table.style.setProperty('--nmw', nameW + 'px'); /* tag Phụ huynh thẳng một cột */
-        const names = nameW + 98 + (students.some(s => hasParent(s.id)) ? tagW + 6 : 0);
-        const codes = students.reduce((max, s) => Math.max(max, measure(s.student_code, 400, 13, true) + 48 + 10 + measure(visitText(s), 400, 12)), 0);
-        const classNames = maxText(classes.map(c => c.class_name || c.class_code), 400, 13);
+        const W = (t, w, min, pad = 18) => Math.max(min, Math.ceil(Math.max(t, w)) + pad);
+        const headW = t => measure(t, 700, 13);
+        const codeW = Math.ceil(maxText(students.map(s => s.student_code), 400, 13, true)) + 38; /* mã và nút chép */
+        const visW = Math.ceil(maxText(students.map(visitShort), 400, 12)) + 4;
+        const PILL = 188; /* nút Mở trang, tag Phụ huynh */
+        table.style.setProperty('--cdw', codeW + 'px');
+        const classNames = maxText(classes.map(c => c.class_name || c.class_code).concat(students.some(s => !classOf(s)) ? 'Chưa xếp lớp' : []), 400, 13);
         const fees = maxText(students.map(s => { const rule = tuitionRuleFor(s, monthKeyNow()); return rule.mode === 'session' ? vnd(rule.rate) + ' / buổi' : vnd(rule.amount ?? s.monthly_tuition); }), 600, 13);
         const notes = maxText(students.map(s => s.note || '—'), 400, 13);
         const targets = students.some(s => { const cls = classOf(s); return SCORE.KINDS[SCORE.programOf(cls && cls.class_code)]; });
         const widths = [
-          Math.min(420, Math.max(190, Math.ceil(Math.max(names, codes, measure('Học viên', 700, 13)) + 28))),
-          Math.min(300, Math.max(100, Math.ceil(Math.max(classNames, measure('Lớp', 700, 13)) + 30))),
-          Math.min(210, Math.max(130, Math.ceil(Math.max(fees, measure('Học phí', 700, 13)) + 30))),
-          Math.max(122, Math.ceil(measure('Tạm ngưng', 600, 12) + 30)),
-          Math.min(360, Math.max(170, Math.ceil(Math.max(notes, measure('Ghi chú', 700, 13)) + 30))),
-          108,
-          (targets ? 120 : 84) + (students.some(s => !hasParent(s.id)) ? 48 : 0)
+          0,
+          Math.min(300, W(classNames, headW('Lớp') + 14, 80)),
+          Math.min(210, W(fees, headW('Học phí'), 80)),
+          W(measure('Tạm ngưng', 600, 12) + 20, headW('Trạng thái'), 100),
+          W(notes, headW('Ghi chú'), 74),
+          W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
+          targets ? 120 : 84
         ];
-        const tableAvailable = table.parentElement.clientWidth;
-        widths[4] = Math.max(90, widths[4] - Math.max(0, widths.reduce((a, b) => a + b, 0) - tableAvailable)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
-        const over = Math.min(Math.max(0, widths.reduce((a, b) => a + b, 0) - tableAvailable), Math.max(0, nameW - 120)); /* vẫn thiếu thì tên dài nhất cắt bớt, nút Thao tác luôn thấy đủ */
-        if (over) { widths[0] -= over; table.style.setProperty('--nmw', nameW - over + 'px'); }
-        widths[4] += Math.max(0, tableAvailable - widths.reduce((a, b) => a + b, 0));
+        const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), noteMin = 74, rest = sum() - widths[4] + noteMin;
+        /* một học viên một hàng (Bảo chốt 25/12/2026); thiếu chỗ thì bỏ lần vào trang, vẫn thiếu (màn hẹp) mới xuống hai dòng */
+        const one = nameW + PILL + 12 + codeW + 16, full = one + 12 + visW, mode = rest + full <= avail ? 'one' : rest + one <= avail ? 'one no-vis' : '';
+        table.classList.remove('one', 'no-vis'); if (mode) table.classList.add(...mode.split(' '));
+        widths[0] = mode === 'one' ? full : mode ? one : Math.max(nameW + PILL, codeW + 12 + visW) + 16;
+        widths[4] = Math.max(noteMin, widths[4] - Math.max(0, sum() - avail)); /* thiếu chỗ thì cột Ghi chú hẹp lại trước */
+        const over = Math.min(Math.max(0, sum() - avail), Math.max(0, nameW - 90)); /* vẫn thiếu thì cắt bớt tên */
+        widths[0] -= over; table.style.setProperty('--nmw', nameW - over + 'px');
+        widths[4] += Math.max(0, avail - sum());
+        const tableAvailable = avail;
         cols.forEach((col, i) => col.style.width = `${widths[i]}px`);
         table.style.tableLayout = 'fixed';
         table.style.width = `${Math.max(tableAvailable, widths.reduce((a, b) => a + b, 0))}px`;
@@ -382,18 +401,17 @@
           const clsCell = cls ? `<a href="class.html?class=${encodeURIComponent(cls.class_code)}" class="text-sky-700 underline">${esc(cls.class_name)}</a>` : 'Chưa xếp lớp';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a><a class="pill pb nm-go" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}">Mở trang</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
+              <div class="cell-in"><div class="nm-row"><a href="student.html?s=${encodeURIComponent(s.student_code)}" class="nm font-semibold text-sm text-sky-700 hover:underline" data-act="edit" data-id="${s.id}" title="Sửa ${esc(s.student_name)}">${esc(s.student_name)}</a><a class="pill pb nm-go" href="student.html?s=${encodeURIComponent(s.student_code)}" aria-label="Mở trang ${esc(s.student_name)}">Mở trang</a>${hasParent(s.id) ? `<a href="${parentHref(s.id)}" class="pp-tag" title="Mở trang phụ huynh của ${esc(s.student_name)}">Phụ huynh</a>` : `<button type="button" class="pp-add" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}">+ Phụ huynh</button>`}</div>
               <div class="cv-row"><div class="code-chip"><span>${esc(s.student_code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${s.id}" aria-label="Sao chép mã ${esc(s.student_name)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-              </div>${visitLine(s)}</div>
+              </div>${visitLine(s)}</div></div>
             </td>
             <td class="py-3 px-2 text-xs text-slate-600">${clsCell}</td>
             <td class="py-3 px-2 text-xs font-semibold text-slate-700"><span class="mh">${tuitionRuleFor(s, monthKeyNow()).mode === 'session' ? vnd(tuitionRuleFor(s, monthKeyNow()).rate) + ' / buổi' : vnd(tuitionRuleFor(s, monthKeyNow()).amount ?? s.monthly_tuition)}</span></td>
             <td class="py-3 px-2"><button type="button" data-act="status" data-id="${s.id}" title="Bấm để đổi trạng thái" aria-label="Trạng thái ${esc(s.student_name)}: ${s.is_active ? 'Đang học' : 'Tạm ngưng'}. Bấm để đổi" class="st-pill cursor-pointer ${s.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.is_active ? 'Đang học' : 'Tạm ngưng'}</button></td>
-            <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}">${esc(s.note || '—')}</td>
+            <td class="py-3 px-2 text-xs text-slate-500${s.note ? '' : ' note-empty'}" title="${esc(s.note || '')}">${esc(s.note || '—')}</td>
             <td class="cell-made py-3 px-2 text-xs text-slate-600"><span class="made-ph">Tạo trang </span>${madeOn(s)}</td>
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
-              ${hasParent(s.id) ? '' : `<button type="button" class="icon-btn mk-desk" data-act="mkparent" data-id="${s.id}" aria-label="Tạo trang phụ huynh cho ${esc(s.student_name)}" title="Tạo trang phụ huynh"><i data-lucide="user-plus" class="w-4 h-4"></i></button>`}
               <button type="button" class="icon-btn" data-act="copylink" data-id="${s.id}" aria-label="Sao chép link trang ${esc(s.student_name)}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button>
               ${SCORE.KINDS[SCORE.programOf(cls && cls.class_code)] ? `<button type="button" class="icon-btn" data-act="target" data-id="${s.id}" aria-label="Mục tiêu điểm ${esc(s.student_name)}"><i data-lucide="target" class="w-4 h-4"></i></button>` : ''}
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${s.id}" aria-label="Xóa ${esc(s.student_name)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
