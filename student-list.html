@@ -35,6 +35,8 @@
     td.cell-main .cv-row>.code-chip{margin-top:0!important}
     td.cell-main .cv-row>.vis{margin:0}
     td.cell-main .vl-short{display:none}
+    /* Cửa sổ Sửa: mã cùng hàng với tên, bấm là chép (Bảo chốt 25/12/2026) */
+    .nm-code{display:flex;gap:16px}.nm-code>div{flex:1 1 0;min-width:0}html body #editor .nm-code .fc.fc{margin-top:0!important}#code-view{cursor:pointer}@media(min-width:641px){#editor:not(.is-edit) .st-cell{grid-column:1/-1}}@media(max-width:640px){.nm-code{gap:10px}#code-row{flex:0 0 150px}}
     /* Bấm vào mã là chép, không có icon riêng (Bảo chốt 25/12/2026) */
     html body #rows button.code-chip{min-width:0;min-height:0;height:32px;padding:0;border:0;background:none;cursor:pointer;text-align:left}@media(hover:hover){html body #rows button.code-chip:hover{color:#16181D;text-decoration:underline;text-underline-offset:3px}}html body #rows button.code-chip:focus-visible{outline:2px solid #1D5FBF;border-radius:4px}
     /* Điện thoại: ô tên hẹp, tag xuống dòng dưới tên, dòng vào trang xuống dưới mã */
@@ -154,9 +156,15 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
       <h3 aria-level="2" class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-4"><i data-lucide="user-plus" class="w-4 h-4"></i><span id="editor-title">Thêm học viên</span></h3>
       <form id="student-form" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <input type="hidden" id="student-id">
-        <div class="sm:col-span-2">
-          <label class="field-label" for="student-name">Họ tên</label>
-          <input id="student-name" type="text" class="field w-full" autocomplete="off" required>
+        <div class="sm:col-span-2 nm-code">
+          <div>
+            <label class="field-label" for="student-name">Họ tên</label>
+            <input id="student-name" type="text" class="field w-full" autocomplete="off" required>
+          </div>
+          <div id="code-row" class="hidden">
+            <label class="field-label" for="code-view">Mã</label>
+            <input id="code-view" type="text" class="field w-full" readonly title="Bấm để chép mã">
+          </div>
         </div>
         <div>
           <label class="field-label" for="student-class">Lớp</label>
@@ -185,7 +193,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           <label class="field-label" for="student-session-rate">Mỗi buổi</label>
           <input id="student-session-rate" type="text" inputmode="numeric" class="field w-full" placeholder="200,000" autocomplete="off">
         </div>
-        <div>
+        <div class="st-cell">
           <label class="field-label" for="student-start">Bắt đầu học</label>
           <input id="student-start" type="date" class="field w-full">
         </div>
@@ -193,7 +201,6 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
           <label class="field-label" for="student-note">Ghi chú</label>
           <textarea id="student-note" class="field w-full"></textarea>
         </div>
-        <div id="code-row" class="sm:col-span-2 hidden text-xs text-slate-500">Mã học viên: <span id="code-view" class="code-chip"></span></div>
         <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
           <button type="submit" id="btn-save" class="btn-primary"><i data-lucide="save" class="w-4 h-4"></i><span>Lưu</span></button>
           <button type="button" id="btn-cancel" class="btn-soft">Hủy</button>
@@ -596,7 +603,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         $('student-tuition').value = Number(s.monthly_tuition || 0).toLocaleString('en-US');
         const rule = tuitionRuleFor(s, monthKeyNow()); $('student-tuition-mode').value = rule.mode || 'monthly'; $('student-tuition').value = Number(rule.amount ?? s.monthly_tuition ?? 0).toLocaleString('en-US'); $('student-session-rate').value = rule.rate ? Number(rule.rate).toLocaleString('en-US') : ''; updateTuitionFields();
         $('editor-title').textContent = 'Sửa học viên';
-        $('code-view').textContent = s.student_code; $('code-row').classList.remove('hidden'); renderPhBox(s); setMsg('');
+        $('code-view').value = s.student_code; $('code-row').classList.remove('hidden'); renderPhBox(s); setMsg('');
         $('editor').classList.add('is-edit'); openEditor();
       }
 
@@ -796,6 +803,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         $('btn-add').addEventListener('click', () => { resetForm(); openEditor(); });
         $('btn-cancel').addEventListener('click', closeEditor);
         $('btn-del').addEventListener('click', removeFromEditor);
+        $('code-view').addEventListener('click', () => copyCode(Number($('student-id').value)));
         $('ph-box').addEventListener('click', e => { const b = e.target.closest('button[data-ph]'); if (b) phAction(b); });
         $('editor').addEventListener('mousedown', e => { if (e.target === $('editor')) closeEditor(); });
         $('student-form').addEventListener('submit', onSubmit);
