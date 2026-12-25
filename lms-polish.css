@@ -1702,3 +1702,6 @@ html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-s
 @media(hover:hover){html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile[role=button]:hover{background:#F7F6F3!important}}
 /* Ô đang lọc: gạch vàng ở dưới như mục đang mở trên menu, không viền (Bảo chốt 25/12/2026) */
 html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile.stat-tile.stat-tile[aria-pressed=true],html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile.stat-tile.is-on{border-color:transparent!important;box-shadow:none!important;background:linear-gradient(var(--gl),var(--gl)) center bottom/56px 3px no-repeat #fff!important;background-origin:border-box!important}
+/* Tổng quan: bốn ô số có gạch vàng lúc rê chuột và lúc đang mở cửa sổ của ô đó (25/12/2026) */
+html body:has(#lms-tile-dlg:not([hidden])) #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat.is-on{background:linear-gradient(var(--gl),var(--gl)) center bottom/56px 3px no-repeat #fff!important}
+@media(hover:hover){html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat:hover{background:linear-gradient(var(--gl),var(--gl)) center bottom/56px 3px no-repeat #F7F6F3!important}}

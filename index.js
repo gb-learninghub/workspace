@@ -447,7 +447,7 @@
         ];
         $('overview-stats').innerHTML = stats.map((x, i) => `<a class="overview-stat overview-stat-${i + 1}" ${x.href ? `href="${x.href}"` : `href="#schedule" data-home-view="schedule"`} aria-label="${x.full}: ${x.value}, ${x.note}" title="${x.note}"><b>${x.value}</b><span class="overview-stat-label">${x.label}</span></a>`).join('');
         if (!window.__statList) { window.__statList = true; document.addEventListener('click', e => {
-          const a = e.target.closest('.overview-stat'); if (!a) return; const n = [...document.querySelectorAll('.overview-stat')].indexOf(a) + 1, code = id => (st.classes.find(x => x.id === id) || {}).class_code || '';
+          const a = e.target.closest('.overview-stat'); if (!a) return; document.querySelectorAll('.overview-stat').forEach(x => x.classList.toggle('is-on', x === a)); /* gạch vàng khi cửa sổ đang mở */ const n = [...document.querySelectorAll('.overview-stat')].indexOf(a) + 1, code = id => (st.classes.find(x => x.id === id) || {}).class_code || '';
           const day = d => { const x = new Date(d + 'T00:00:00'); return pad(x.getDate()) + '/' + pad(x.getMonth() + 1); };
           const stuRows = fn => { const out = []; st.classes.filter(fn).forEach(c => (st.roster[c.id] || []).forEach(nm => out.push({ name: nm.student_name || nm, sub: c.class_code, val: '' }))); return out; };
           let r;
