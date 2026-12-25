@@ -622,6 +622,9 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/3/3/6;display
         const sessionRateInput = Math.max(0, Number(String($('student-session-rate').value).replace(/\D/g, '') || 0));
         if (mode === 'session' && sessionRateInput <= 0) { setMsg('Nhập học phí mỗi buổi lớn hơn 0.'); $('student-session-rate').focus(); return; }
         const existing = id ? find(id) : null;
+        /* ngày bắt đầu học không được sau ngày tạo trang (Bảo chốt 25/12/2026); em mới thì tính hôm nay */
+        const st = $('student-start').value, md = madeOn(existing || { created_at: new Date() });
+        if (st && md !== '–' && st > md.split('/').reverse().join('-')) { setMsg('Bắt đầu học phải trước hoặc bằng ngày tạo trang (' + md + ').'); $('student-start').focus(); return; }
         const payload = {
           student_name: name,
           class_id: classId ? Number(classId) : null,
