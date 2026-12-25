@@ -1705,3 +1705,8 @@ html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.st
 /* Tổng quan: bốn ô số có gạch vàng lúc rê chuột và lúc đang mở cửa sổ của ô đó (25/12/2026) */
 html body:has(#lms-tile-dlg:not([hidden])) #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat.is-on{background:linear-gradient(var(--gl),var(--gl)) center bottom/56px 3px no-repeat #fff!important}
 @media(hover:hover){html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat:hover{background:linear-gradient(var(--gl),var(--gl)) center bottom/56px 3px no-repeat #F7F6F3!important}}
+/* Khung Buổi học gần nhất trên máy tính: hai hàng cho thoáng, tên lớp nằm cùng hàng với ngày (25/12/2026) */
+@media(min-width:1024px){html body #overview-next.overview-next>div{flex:1 1 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 14px}
+html body #overview-next.overview-next small{grid-column:1/-1}
+html body #overview-next.overview-next b{margin:0;white-space:nowrap}
+html body #overview-next.overview-next p{font-size:15px;line-height:25px}}
