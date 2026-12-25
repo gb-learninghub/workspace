@@ -332,3 +332,6 @@ html body.student-dashboard-view .t-row-head .t-chip svg{display:none}
 .t-wait-r .t-wait-go.t-wait-go{background:#16181D!important;color:#fff!important;border-color:#16181D!important}
 @media(max-width:640px){.t-wait-r{flex-wrap:wrap}.t-wait-r>div{flex:1 0 100%}}
 .gr-essay b{font-size:14px}.gr-essay>div{margin-top:4px;max-height:240px;overflow:auto;padding:12px 14px;border-radius:6px;background:#F7F6F3;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Máy tính: lề phải rộng thêm để thẻ Việc hôm nay (28px, lms-todo.js) nằm trọn trong lề, không đè lên khung */
+@media(min-width:1024px){html body.student-dashboard-view .student-shell .student-workspace{padding-right:24px!important}}

@@ -33,7 +33,7 @@
     '.vhn-p em{min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:#E5C16B;color:#16181D;font-style:normal;font-size:14px;display:grid;place-items:center}' +
     '.vhn-bg{display:none;position:fixed;inset:0;background:rgba(22,24,29,.42)}' +
     '@media(max-width:640px){.vhn-bg{display:block}.vhn-w{left:12px;right:12px;width:auto;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 32px)}.vhn-p{right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}html:root:root body.has-todo:has(#lms-nav) main{padding-bottom:88px!important}body.has-todo .student-table-scroll{padding-bottom:72px!important}}' +
-    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:68px}.vhn-p{right:0;top:50%;bottom:auto;transform:translateY(-50%);width:32px;height:auto;padding:16px 0 12px;gap:12px;writing-mode:vertical-rl;font-size:14px;line-height:32px;border-radius:10px 0 0 10px;box-shadow:0 4px 16px rgba(22,24,29,.2)}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:24px;height:24px;padding:0 5px;font-size:13px;line-height:1}.vhn-p:has(em){padding-top:8px;padding-bottom:16px}}@media print{#gb-todo{display:none}}' +
+    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:68px}.vhn-p{right:0;top:var(--vy,50%);bottom:auto;transform:translateY(-50%);width:28px;height:auto;padding:14px 0;gap:10px;writing-mode:vertical-rl;font-size:13px;line-height:28px;border-radius:8px 0 0 8px;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.vhn-p.drag{cursor:grabbing}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:20px;height:20px;padding:0 3px;font-size:12px;line-height:1}.vhn-p:has(em){padding-top:4px}}@media print{#gb-todo{display:none}}' +
     'html[data-mode="dark"] :is(.vhn-h,.vhn-p){filter:' + EX + '}html[data-mode="dark"] .vhn-bg{background:rgba(255,255,255,.6)}';
 
   function saved() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
@@ -46,16 +46,34 @@
     root = document.createElement('div'); root.id = 'gb-todo';
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
-    root.addEventListener('click', click);
+    root.addEventListener('click', click); drags(root.querySelector('.vhn-p'));
     /* bấm ra ngoài thì tự thu; bắt ở pha capture vì vẽ lại danh sách sẽ gỡ nút vừa bấm khỏi trang. Phần đang điểm danh dở, chữ đang gõ vẫn giữ */
     document.addEventListener('click', function (e) { if (open && e.isTrusted && !root.contains(e.target)) { show(false); remember(); } }, true);
     root.querySelector('form').addEventListener('submit', add);
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); show(false, true); } });
   }
+  /* Máy tính: kéo thẻ lên xuống dọc mép phải (bàn phím: Alt + mũi tên), nhớ chỗ trên từng máy theo tỉ lệ chiều cao */
+  var LY = 'gb_todo_y', WIDE = matchMedia('(min-width:1024px)'), dragged = false;
+  function moveTo(y, keep) {
+    var p = root.querySelector('.vhn-p'), half = p.getBoundingClientRect().height / 2, H = window.innerHeight;
+    y = Math.max(76 + half, Math.min(H - 8 - half, y)); root.style.setProperty('--vy', (y / H * 100).toFixed(3) + '%'); /* theo % vì màn hình nhỏ trang tự thu nhỏ (zoom) */
+    if (keep) try { localStorage.setItem(LY, (y / H).toFixed(4)); } catch (e) { }
+    return y;
+  }
+  function spot() { var v = 0; try { v = Number(localStorage.getItem(LY)); } catch (e) { } if (v > 0 && v < 1 && WIDE.matches && !open) moveTo(v * window.innerHeight); }
+  function drags(p) {
+    var from = null, off = 0, y = 0;
+    p.addEventListener('pointerdown', function (e) { if (!WIDE.matches || e.button) return; var q = p.getBoundingClientRect(); from = e.clientY; y = q.top + q.height / 2; off = y - from; dragged = false; p.setPointerCapture(e.pointerId); });
+    p.addEventListener('pointermove', function (e) { if (from === null || (!dragged && Math.abs(e.clientY - from) < 5)) return; dragged = true; p.classList.add('drag'); y = moveTo(e.clientY + off); });
+    function end() { if (from === null) return; from = null; p.classList.remove('drag'); if (dragged) { moveTo(y, true); setTimeout(function () { dragged = false; }, 0); } }
+    p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
+    p.addEventListener('keydown', function (e) { if (!e.altKey || !WIDE.matches || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); var q = p.getBoundingClientRect(); moveTo(q.top + q.height / 2 + (e.key === 'ArrowUp' ? -24 : 24), true); });
+    window.addEventListener('resize', spot);
+  }
   function show(on, byUser) {
     open = on; if (byUser) remember();
     root.querySelector('.vhn-w').hidden = root.querySelector('.vhn-bg').hidden = !on;
-    var p = root.querySelector('.vhn-p'); p.hidden = on; p.setAttribute('aria-expanded', String(on));
+    var p = root.querySelector('.vhn-p'); p.hidden = on; p.setAttribute('aria-expanded', String(on)); if (!on) spot();
     if (byUser) (on ? root.querySelector('.vhn-h button') : p).focus({ preventScroll: true });
   }
   function paint() {
@@ -132,6 +150,7 @@
   function click(e) {
     var b = e.target.closest('[data-td]'); if (!b) return;
     var k = b.dataset.td;
+    if (k === 'open' && dragged) return; /* vừa kéo xong, không phải bấm */
     if (k === 'open') { show(true, true); refresh(); }
     else if (k === 'shut') show(false, true);
     else if (k === 'go') { var a = auto[+b.dataset.i]; if (a && a.ses) edit(a); else if (a) { if (PHONE.matches) show(false, true); a.go(); } }

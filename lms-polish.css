@@ -1583,3 +1583,5 @@ html body #view-overview .overview-stat.overview-stat>b{font-size:32px!important
 html .text-slate-400,html .text-slate-500{color:#5F6B7A}
 /* Lịch tuần, máy tính: bảng bo góc gọn, không lòi nền trắng, trang không cuộn thừa */
 @media(min-width:1024px){.sched-main,.sched-main>div{padding-bottom:0!important;border-radius:10px}.sched-main>div{padding-bottom:1px!important}html[data-lms-view="schedule"] body main{padding-bottom:20px!important}}
+/* Máy tính: lề phải rộng thêm để thẻ Việc hôm nay (28px, lms-todo.js) nằm trọn trong lề, không đè lên khung */
+@media(min-width:1024px){html body{padding-right:14px;box-sizing:border-box}}
