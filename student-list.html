@@ -25,7 +25,7 @@
     /* Trạng thái là ô chọn, chọn là lưu ngay, giống trang Lớp học (Bảo chốt 25/12/2026). Điện thoại hẹp nên là chấm màu, bấm vào thì hiện danh sách chọn */
     .st-sel{-webkit-appearance:none;appearance:none;height:36px;padding:0;border:0;background:none;color:#4A4E57;font-family:inherit;font-size:13px;cursor:pointer}.st-sel.off{color:#B45309;font-weight:600}.st-sel option{color:#16181D;font-weight:400}
     .st-sel.st-sel:focus{outline:0;box-shadow:none}
-    @media(min-width:641px){.st-sel.st-sel{color:#047857;font-weight:500;text-align-last:center;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.st-sel.st-sel.off{--b:#B45309;color:#B45309}.st-sel.st-sel:is(:hover,:focus){background-size:100% 3px}}
+    @media(min-width:641px){.st-sel.st-sel{color:#047857;font-weight:500;text-align-last:center;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.st-sel.st-sel.off{--b:#B45309;color:#B45309}.st-sel.st-sel:hover,.by-key .st-sel.st-sel:focus{background-size:100% 3px}}
     @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;margin-left:-5px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#6B7280 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     html body #rows td.cell-main .nm-row>a.nm-go{flex:none;margin:0 6px;display:inline-flex;align-items:center;height:32px;min-width:0;padding:0;color:#1D5FBF;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;background:linear-gradient(#1D5FBF,#1D5FBF) center 27px/60% 3px no-repeat}@media(min-width:641px){html body #rows td.cell-main .nm-row>a.nm-go{font-size:12px;background-position:center 26px}}@media(hover:hover){html body #rows td.cell-main .nm-row>a.nm-go:hover{background-size:100% 3px}}
@@ -797,6 +797,8 @@
           const act = b.dataset.act, id = b.dataset.id;
           if (act === 'target') openTargets(id); else if (act === 'edit') edit(id); else if (act === 'delete') remove(id); else if (act === 'copy') copyCode(id); else if (act === 'copylink') copyLink(id); else if (act === 'mkparent') mkParent(id, b);
         });
+        // vạch dưới trạng thái chỉ kéo dài khi rê chuột hoặc chọn bằng phím Tab, bấm chuột xong thì thu lại
+        document.addEventListener('pointerdown',()=>document.body.classList.remove('by-key'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('by-key')},true);
         $('rows').addEventListener('change', e => { const b = e.target.closest('[data-status]'); if (b) setStatus(b); });
       }
 

@@ -41,7 +41,7 @@
   @media(max-width:640px){.cls-t .sl{margin-right:12px}}
   @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   /* trạng thái có gạch dưới: Đang học xanh lá, Lưu trữ xám (Bảo chốt 25/12/2026) */
-  .cls-r .cls-f.cls-f[data-state]{color:#047857;font-weight:500;text-align-last:center;text-decoration:none;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.cls-r .cls-f.cls-f[data-state]:is(:hover,:focus){text-decoration:none;background-size:100% 3px}.cls-r.cls-off .cls-f.cls-f[data-state]{color:#6B7280;--b:#6B7280}
+  .cls-r .cls-f.cls-f[data-state]{color:#047857;font-weight:500;text-align-last:center;text-decoration:none;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.cls-r .cls-f.cls-f[data-state]:hover,.by-key .cls-r .cls-f.cls-f[data-state]:focus{text-decoration:none;background-size:100% 3px}.cls-r.cls-off .cls-f.cls-f[data-state]{color:#6B7280;--b:#6B7280}
   .cls-f option{color:#16181D;font-weight:400}
   .cls-off .cls-n{color:#5B626E}
   @media(min-width:1280px){.cls-off .cls-t{visibility:hidden}} /* cột trạng thái đã ghi Lưu trữ */
@@ -174,6 +174,8 @@
     $('rows').addEventListener('change',async e=>{const s=e.target.closest('[data-fee]');if(!s)return;const id=Number(s.dataset.fee),x=classes.find(y=>y.id===id),mode=s.value;s.disabled=true;
       try{await saveFee(id,mode);LMS.toast(mode==='session'?x.class_code+' thu theo buổi, '+Number((feeRules[id]||{}).rate||0).toLocaleString('vi-VN')+' đ mỗi buổi.':x.class_code+' thu theo tháng.')}catch(er){s.value=isSes(x)?'session':'monthly';LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}finally{s.disabled=false;s.focus({preventScroll:true})}});
     /* đổi trạng thái lớp ngay ở hàng (Bảo chốt 25/12/2026); lưu trữ thì hỏi trước vì lớp rời khỏi danh sách */
+    // vạch dưới trạng thái chỉ kéo dài khi rê chuột hoặc chọn bằng phím Tab, bấm chuột xong thì thu lại
+    document.addEventListener('pointerdown',()=>document.body.classList.remove('by-key'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('by-key')},true);
     $('rows').addEventListener('change',async e=>{const s=e.target.closest('[data-state]');if(!s)return;const id=Number(s.dataset.state),x=classes.find(y=>y.id===id),v=s.value,back=()=>{s.value=state(x)};
       if(v==='archived'&&!(await LMS.confirm('Lưu trữ lớp '+x.class_code+'? Lớp ẩn khỏi danh sách và Lịch tuần, dữ liệu giữ nguyên.',{ok:'Lưu trữ'})))return back();
       s.disabled=true;try{await saveState(id,v,x.page_url);x.is_active=v==='active';x.is_archived=v==='archived';render();LMS.toast(x.class_code+(v==='archived'?' đã lưu trữ.':' đang học lại.'))}catch(er){back();s.disabled=false;LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}});
