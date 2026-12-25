@@ -216,7 +216,7 @@
           c.from('attendance').select('session_id,sessions!inner(class_id)').eq('sessions.class_id',id).limit(1),
           c.from('sessions').select('id').eq('class_id',id)]);
         for(const r of [st,at,ss])if(r.error)throw r.error;
-        if(st.data.length)return err('Lớp còn '+st.data.length+' học viên (kể cả tạm ngưng). Chuyển các em sang lớp khác, hoặc chọn Lưu trữ.');
+        if(st.data.length)return err('Lớp còn '+st.data.length+' học viên (kể cả lưu trữ). Chuyển các em sang lớp khác, hoặc chọn Lưu trữ.');
         if(at.data.length)return err('Lớp đã có điểm danh, xóa sẽ mất lịch sử của học viên. Chọn Lưu trữ.');
         if(!(await LMS.confirm('Xóa hẳn lớp "'+x.class_code+'"'+(ss.data.length?' và '+ss.data.length+' buổi trên lịch':'')+'? Không khôi phục được.',{ok:'Xóa lớp',danger:true})))return;
         const d=await c.from('classes').delete().eq('id',id);

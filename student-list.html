@@ -22,10 +22,10 @@
     td.cell-main .nm-row{display:flex;align-items:center;gap:6px;min-width:0}
     td.cell-main .nm-row>a.nm{display:block!important;flex:0 1 var(--nmw,auto);min-width:0!important;min-height:0!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     /* Trạng thái là ô chọn, chọn là lưu ngay, giống trang Lớp học (Bảo chốt 25/12/2026). Điện thoại hẹp nên là chấm màu, bấm vào thì hiện danh sách chọn */
-    .st-sel{-webkit-appearance:none;appearance:none;height:36px;padding:0;border:0;background:none;color:#4A4E57;font-family:inherit;font-size:13px;cursor:pointer}.st-sel.off{color:#B45309;font-weight:600}.st-sel option{color:#16181D;font-weight:400}
+    .st-sel{-webkit-appearance:none;appearance:none;height:36px;padding:0;border:0;background:none;color:#4A4E57;font-family:inherit;font-size:13px;cursor:pointer}.st-sel.off{color:#6B7280;font-weight:600}.st-sel option{color:#16181D;font-weight:400}
     .st-sel.st-sel:focus{outline:0;box-shadow:none}
-    @media(min-width:641px){.st-sel.st-sel{color:#047857;font-weight:500;text-align-last:center;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.st-sel.st-sel.off{--b:#B45309;color:#B45309}.st-sel.st-sel:hover,.by-key .st-sel.st-sel:focus{background-size:100% 3px}}
-    @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#B45309 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
+    @media(min-width:641px){.st-sel.st-sel{color:#047857;font-weight:500;text-align-last:center;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.st-sel.st-sel.off{--b:#6B7280;color:#6B7280}.st-sel.st-sel:hover,.by-key .st-sel.st-sel:focus{background-size:100% 3px}}
+    @media(max-width:640px){.st-sel.st-sel{display:block;width:24px;height:44px;font-size:16px;color:transparent;background:radial-gradient(circle,#047857 5.5px,transparent 6px)}.st-sel.st-sel.off{background:radial-gradient(circle,#6B7280 5.5px,transparent 6px)}.st-sel.st-sel:focus-visible{outline:2px solid #16181D}}
     /* Nút mở trang sát tên, thẳng một cột (Bảo chốt 25/12/2026, giống trang Lớp học) */
     html body #rows td.cell-main .nm-row>a.nm-go{flex:none;margin:0;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:0;padding:0;border-radius:6px;color:#1D5FBF;text-decoration:none}@media(hover:hover){html body #rows td.cell-main .nm-row>a.nm-go:hover{background:#E8EFFA}}html body #rows td.cell-main .nm-row>a.nm-go:focus-visible{outline:2px solid #1D5FBF;outline-offset:-2px}
     html body #filter-class:focus{outline:0;box-shadow:none;border-color:#7C8593!important}
@@ -53,6 +53,8 @@
     /* Hộp Sửa học viên: tên trang phụ huynh dạng pill, bấm để mở trang */
     #ph-box .ph-pill{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 14px;border-radius:9999px;background:#F7F6F3;color:#0369a1;font-weight:600;font-size:14px;line-height:1.4;text-decoration:none}
     #ph-box .ph-pill:hover{background:#e0f2fe;text-decoration:underline}
+    html body .student-stat-strip>.st-4.st-4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    @media(max-width:640px){html body .student-stat-strip.student-stat-strip>.st-4.st-4 .stat-l{font-size:12px!important}}
     html.embed,html.embed body{background:transparent!important}
     html.embed body>*{visibility:hidden}
     html.embed #editor,html.embed #editor *{visibility:visible}
@@ -115,10 +117,11 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
 
   <main class="flex-1 w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-6 student-list-main">
     <section class="student-stat-strip" aria-label="Tổng quan học viên">
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid gap-3 st-4">
         <div class="stat-tile"><div class="stat-n" id="total-count">–</div><div class="stat-l">Tổng học viên</div></div>
         <div class="stat-tile"><div class="stat-n" id="new-count">–</div><div class="stat-l">Mới trong tháng</div></div>
         <div class="stat-tile"><div class="stat-n" id="unassigned-count">–</div><div class="stat-l">Chưa xếp lớp</div></div>
+        <div class="stat-tile"><div class="stat-n" id="arch-count">–</div><div class="stat-l">Lưu trữ</div></div>
       </div>
     </section>
 
@@ -174,7 +177,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           <label class="field-label" for="student-status">Trạng thái</label>
           <select id="student-status" class="field w-full">
             <option value="active">Đang học</option>
-            <option value="inactive">Tạm ngưng</option>
+            <option value="inactive">Lưu trữ</option>
           </select>
         </div>
         <div id="ph-row" class="hidden">
@@ -335,6 +338,8 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           const cls = classOf(s);
           const hay = (s.student_name + ' ' + s.student_code + ' ' + (cls ? cls.class_name : '')).toLowerCase();
           if (q && !hay.includes(q)) return false;
+          /* mặc định ẩn em lưu trữ, giống trang Lớp học (Bảo chốt 25/12/2026); đang tìm tên, mã thì vẫn hiện để khỏi tưởng mất */
+          if (state.tile === 'arch' ? s.is_active : !s.is_active && (state.tile || !q)) return false;
           if (state.tile === 'new' && !isNew(s)) return false;
           if (state.tile === 'none' && s.class_id) return false;
           if (f === 'all') return true;
@@ -393,7 +398,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           W(measure('00/00/0000', 400, 13), headW('Bắt đầu học'), 92),
           W(measure('00/00/0000', 400, 13), headW('Ngày tạo') + 14, 92),
           134,
-          W(measure('Tạm ngưng', 600, 13), headW('Trạng thái'), 92)
+          W(measure('Đang học', 600, 13), headW('Trạng thái'), 92)
         ];
         const avail = table.parentElement.clientWidth, sum = () => widths.reduce((a, b) => a + b, 0), rest = sum();
         /* một học viên một hàng (Bảo chốt 25/12/2026); thiếu chỗ thì bỏ lần vào trang, vẫn thiếu (màn hẹp) mới xuống hai dòng */
@@ -413,16 +418,17 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         fillClassSelects();
         syncStudentColumns();
         document.querySelectorAll('.sortbtn').forEach(b => { const on = b.dataset.sort === state.sort.key; b.querySelector('.sarr').textContent = on ? (state.sort.dir === 1 ? '↑' : '↓') : '↕'; b.setAttribute('aria-label', 'Sắp xếp theo ' + (b.firstChild.textContent || '').trim().toLowerCase()); });
-        const all = state.students.filter(s => !isDemo(s));
+        const every = state.students.filter(s => !isDemo(s)), all = every.filter(s => s.is_active); /* các ô chỉ đếm em đang học, em lưu trữ đếm riêng */
+        $('arch-count').textContent = every.length - all.length;
         $('total-count').textContent = all.length;
         $('new-count').textContent = all.filter(isNew).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
         if (!window.__tileBound) { window.__tileBound = true; /* đổi ô lọc thì bỏ ô tìm và lọc lớp, để số hàng khớp số ở ô */
-          LMSTile.filter({ 'total-count': '', 'new-count': 'new', 'unassigned-count': 'none' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
+          LMSTile.filter({ 'total-count': '', 'new-count': 'new', 'unassigned-count': 'none', 'arch-count': 'arch' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
         LMSTile.mark();
         const list = visible();
         if (!list.length) {
-          $('rows').innerHTML = '<tr><td colspan="7" class="py-6 px-2 text-center text-slate-400 text-sm">Không có học viên phù hợp.</td></tr>';
+          $('rows').innerHTML = '<tr><td colspan="7" class="py-6 px-2 text-center text-slate-400 text-sm">' + (state.tile === 'arch' && !state.q ? 'Không có học viên lưu trữ.' : 'Không có học viên phù hợp.') + '</td></tr>';
           return icons();
         }
         const cnt = {}; list.forEach(s => { const k = s.class_id || 0; cnt[k] = (cnt[k] || 0) + 1; }); let last = null;
@@ -444,7 +450,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
               ${(ok => { const on = ok && state.goals.has(s.id), t = !ok ? 'Lớp này chưa có mục tiêu điểm' : on ? 'Mục tiêu điểm' : 'Chưa đặt mục tiêu điểm, bấm để đặt'; return `<button type="button" class="icon-btn tg-ic${on ? ' on' : ''}${ok ? '' : ' tg-no'}" data-act="target" data-id="${s.id}" aria-label="${t}: ${esc(s.student_name)}" title="${t}"><i data-lucide="target" class="w-4 h-4"></i></button>`; })(!!SCORE.KINDS[SCORE.programOf(cls && cls.class_code)])}
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${s.id}" aria-label="Xóa ${esc(s.student_name)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
-            <td class="cell-st py-3 px-2"><select class="st-sel${s.is_active ? '' : ' off'}" data-status="${s.id}" aria-label="Trạng thái ${esc(s.student_name)}"><option value="1">Đang học</option><option value="0"${s.is_active ? '' : ' selected'}>Tạm ngưng</option></select></td>
+            <td class="cell-st py-3 px-2"><select class="st-sel${s.is_active ? '' : ' off'}" data-status="${s.id}" aria-label="Trạng thái ${esc(s.student_name)}"><option value="1">Đang học</option><option value="0"${s.is_active ? '' : ' selected'}>Lưu trữ</option></select></td>
           </tr>`;
         }).join('');
         icons();
@@ -633,6 +639,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           note: $('student-note').value.trim() || null, start_date: $('student-start').value || null,
           monthly_tuition: mode === 'monthly' ? Math.max(0, Number(String($('student-tuition').value).replace(/\D/g, '') || 0)) : Number(existing && existing.monthly_tuition || 0)
         };
+        if (existing && existing.is_active && !payload.is_active && !(await askArch(existing.student_name))) return;
         state.busy = true; $('btn-save').disabled = true; setMsg('');
         const res = id
           ? await state.client.from('students').update(payload).eq('id', Number(id))
@@ -667,12 +674,16 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         await reload(id ? 'Đã cập nhật học viên.' : parentFail ? 'Đã thêm học viên. Chưa tạo được trang phụ huynh, bấm Sửa để tạo lại.' : 'Đã thêm học viên và trang phụ huynh.');
       }
 
+      /* lưu trữ là khóa luôn trang của em (server chỉ nhận mã của em đang học) nên phải hỏi trước */
+      const askArch = n => LMS.confirm('Lưu trữ ' + n + '? Trang của em sẽ khóa, em ẩn khỏi danh sách. Dữ liệu giữ nguyên.', { ok: 'Lưu trữ' });
       async function setStatus(b) {
         const s = find(b.dataset.status); if (!s) return;
-        const on = b.value === '1'; b.disabled = true;
+        const on = b.value === '1';
+        if (!on && !(await askArch(s.student_name))) { b.value = '1'; return; }
+        b.disabled = true;
         const u = await state.client.from('students').update({ is_active: on }).eq('id', s.id);
         if (u.error) { b.value = s.is_active ? '1' : '0'; b.disabled = false; await LMS.alert(LMS.friendlyError(u.error)); return; }
-        await reload(s.student_name + (on ? ' đang học lại.' : ' đã tạm ngưng.'));
+        await reload(s.student_name + (on ? ' đang học lại.' : ' đã lưu trữ.'));
       }
 
       /* Điện thoại: nút Xóa nằm trong cửa sổ Sửa (ở hàng dễ bấm nhầm) */
@@ -683,7 +694,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         const res = await state.client.from('students').delete().eq('id', s.id);
         if (res.error) {
           if (res.error.code === '23503') {
-            const pick = await LMS.confirm(`"${s.student_name}" đã có bài nộp. Tạm ngưng hay xóa luôn cả bài nộp?`, { ok: 'Tạm ngưng', alt: 'Vẫn xóa' });
+            const pick = await LMS.confirm(`"${s.student_name}" đã có bài nộp. Lưu trữ hay xóa luôn cả bài nộp?`, { ok: 'Lưu trữ', alt: 'Vẫn xóa' });
             if (pick === 'alt') {
               if (!(await LMS.confirm(`Xóa vĩnh viễn "${s.student_name}" cùng mọi bài nộp, điểm? Không khôi phục được.`, { ok: 'Xóa vĩnh viễn', danger: true }))) return;
               const d1 = await state.client.from('submissions').delete().eq('student_id', s.id);
@@ -696,7 +707,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
             if (pick) {
               const u = await state.client.from('students').update({ is_active: false }).eq('id', s.id);
               if (u.error) { await LMS.alert(LMS.friendlyError(u.error)); return; }
-              await reload('Đã chuyển sang Tạm ngưng.');
+              await reload('Đã lưu trữ học viên.');
             }
             return;
           }
@@ -720,7 +731,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
 
       function exportCsv() {
         const rows = [['Mã học viên', 'Họ tên', 'Lớp', 'Cách tính học phí', 'Mức phí', 'Trạng thái', 'Bắt đầu học', 'Ghi chú']]
-          .concat(visible().map(s => { const r = tuitionRuleFor(s, monthKeyNow()); return [s.student_code, s.student_name, (classOf(s) || {}).class_name || '', r.mode === 'session' ? 'Theo buổi' : 'Theo tháng', r.mode === 'session' ? r.rate || 0 : r.amount ?? s.monthly_tuition ?? 0, s.is_active ? 'Đang học' : 'Tạm ngưng', startOn(s), s.note || '']; }));
+          .concat(visible().map(s => { const r = tuitionRuleFor(s, monthKeyNow()); return [s.student_code, s.student_name, (classOf(s) || {}).class_name || '', r.mode === 'session' ? 'Theo buổi' : 'Theo tháng', r.mode === 'session' ? r.rate || 0 : r.amount ?? s.monthly_tuition ?? 0, s.is_active ? 'Đang học' : 'Lưu trữ', startOn(s), s.note || '']; }));
         const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
