@@ -1,7 +1,8 @@
 /* Dùng chung cho trang bài làm (không còn nút Save progress):
    1. GBSave: khi tự lưu lỗi (mất mạng) thì hiện dòng nhỏ và tự thử lại tới khi lưu xong.
       Trang gọi GBSave.fail(lỗi, hàm lưu lại) khi lưu lỗi và GBSave.ok() khi đã lưu.
-   2. Điện thoại (<=700px): dời nút nộp bài (.sbar, hoặc #ft .fr ở Listening) lên thanh trên cùng, bớt một hàng ở cạnh dưới. */
+   2. Điện thoại (<=700px): dời nút nộp bài (.sbar, hoặc #ft .fr ở Listening) lên thanh trên cùng, bớt một hàng ở cạnh dưới.
+   3. Bấm "Mở trong đề" ở cửa sổ Xem lại (student.js) thì nhảy tới đúng câu đó, số câu nằm ở sessionStorage gb_cau. */
 (function () {
   "use strict";
   var note = null, timer = 0, wait = 0, again = null;
@@ -20,7 +21,7 @@
   window.GBSave = { ok: ok, fail: fail };
 
   var css = document.createElement("style");
-  css.textContent = '#gbsave{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:80;background:#111;color:#fff;font-size:14px;line-height:1.3;padding:8px 16px;border-radius:9999px;white-space:nowrap;pointer-events:none}#gbsave[hidden]{display:none}' +
+  css.textContent = '.gbcau{outline:3px solid #E5A50A!important;outline-offset:3px}#gbsave{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:80;background:#111;color:#fff;font-size:14px;line-height:1.3;padding:8px 16px;border-radius:9999px;white-space:nowrap;pointer-events:none}#gbsave[hidden]{display:none}' +
     '#hd .sbar{position:static!important;display:flex;flex:none;gap:4px;margin:0!important;padding:0!important;border:0!important;background:none!important}' +
     '#hd .sbar .pill,#hd .fr .pill{height:38px;padding:0 14px;font-size:14px;white-space:nowrap}#hd .sbar .pill.gbs{font-size:0}#hd .sbar .pill.gbs:after{content:"Submit";font-size:14px}' +
     '#hd .fr{display:flex;align-items:center;gap:6px;margin-left:auto}#hd .fr #sv{display:none}' +
@@ -41,7 +42,27 @@
     [].forEach.call(bar.querySelectorAll(".pill"), function (p) { if (bar.classList.contains("sbar") && /^Submit/.test(p.textContent)) { p.setAttribute("aria-label", p.textContent); p.classList.add("gbs"); } });
     if (bar.classList.contains("fr")) tools.parentNode.insertBefore(bar, tools.nextSibling); else tools.appendChild(bar);
   }
+  /* chờ tải xong bài và đóng các hộp mở đầu, rồi bấm số câu ở thanh dưới; Listening chỉ có số câu của part đang mở nên thử từng tab */
+  var cau = 0;
+  try { var gc = JSON.parse(sessionStorage.getItem("gb_cau") || "null"); if (gc) { sessionStorage.removeItem("gb_cau"); if (Date.now() - gc.t < 60000) cau = +gc.n || 0; } } catch (e) { }
+  function tile() { return [].filter.call(document.querySelectorAll("#tiles button,#tl button,#ft .tile"), function (b) { return b.textContent.trim() === String(cau); })[0]; }
+  function jump() {
+    var n = 0, t = setInterval(function () {
+      if (++n > 1200) { clearInterval(t); return; }
+      var who = document.getElementById("who"); if (!who || !who.textContent.trim()) return;
+      var ov = document.querySelector(".ov");
+      if (ov) { var h3 = ov.querySelector("h3"), b = [].filter.call(ov.querySelectorAll("button"), function (x) { return /^(Đóng|Review|OK|Close|Xem)/.test(x.textContent.trim()); })[0]; if (b && h3 && /Kết quả|result/i.test(h3.textContent)) b.click(); return; }
+      clearInterval(t);
+      var x = tile(), tabs = document.querySelectorAll(".tab"); for (var i = 0; !x && i < tabs.length; i++) { tabs[i].click(); x = tile(); }
+      if (!x) return; x.click();
+      setTimeout(function () {
+        var q = document.getElementById("q" + cau) || document.querySelector('#pw [data-q="' + cau + '"]') || [].filter.call(document.querySelectorAll("#pw .qn"), function (y) { return y.textContent.trim() === String(cau); })[0];
+        if (!q) return; q.scrollIntoView({ block: "center" }); q.classList.add("gbcau"); setTimeout(function () { q.classList.remove("gbcau"); }, 3000);
+      }, 350);
+    }, 250);
+  }
   function start() {
+    if (cau) jump();
     place(); new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", place);
   }

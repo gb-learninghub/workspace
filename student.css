@@ -1530,3 +1530,19 @@ html:has(#gm-modal,#rev-pop){overflow:hidden}
 #app#app .student-overview-top .g-hero .hero-lab svg,#app#app .student-overview-top .g-hero .hero-next-time svg{display:none!important}
 #app#app .student-overview-top .g-hero .hero-next-time>.text-sm{font-size:20px!important;font-weight:800;color:#E5C16B!important;opacity:1!important;white-space:nowrap}
 }
+
+/* ---------- Cửa sổ Xem lại có câu hỏi, và bài đang làm dở (25/12/2026) ---------- */
+.rs-p{display:flex;justify-content:space-between;gap:12px;margin:18px 0 8px;font-size:16px;font-weight:700}.rs-p span{font-weight:600;color:#5F6B7A;white-space:nowrap}
+.rs-q{border-top:1px solid #E6E4DF;padding:14px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.rs-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.rs-h .lp-btn{margin-left:auto}
+.rs-s{font-size:12px;font-weight:600;line-height:24px;padding:0 10px;border-radius:9999px;white-space:nowrap}.rs-s.ok{background:#DDF5E7;color:#067647}.rs-s.no{background:#FEE4E2;color:#B42318}
+.rs-w{font-size:13px;color:#5F6B7A;margin-bottom:4px}.rs-t small{display:block;font-size:13px;color:#5F6B7A}.rs-t img{display:block;max-width:100%;height:auto;margin:4px 0}.rs-gap{font-weight:700}
+.rs-o{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.rs-o li{display:flex;align-items:baseline;gap:8px;padding:6px 10px;border-radius:6px;background:#F7F6F3}
+.rs-o li>span{flex:1;min-width:0}.rs-o em{flex:none;font-style:normal;font-size:12px;font-weight:600}
+.rs-o li.ok{background:#DDF5E7}.rs-o li.ok em,.rs-a b.ok{color:#067647}.rs-o li.no{background:#FEE4E2}.rs-o li.no em,.rs-a b.no{color:#B42318}
+.rs-a{margin-top:6px}.rs-x{margin-top:8px;padding-left:10px;border-left:2px solid #D9D6CE;font-size:14px;color:#475467}
+.rs-d{border-top:1px solid #E6E4DF}.rs-d summary{padding:12px 0;font-size:15px;font-weight:600;color:#067647;cursor:pointer}
+.lp-sc{display:inline-block;line-height:32px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lp-sc:hover{color:#1B1D22}
+.lp-dft{margin-bottom:8px;padding:10px 12px 2px;border-radius:6px;background:#FBF0D9}.lp-dft h3{margin:0 0 4px;font-size:14px;font-weight:700}.lp-dft .lp-row{border-top-color:#EBDDBB;row-gap:0}.lp-row:has(.lp-sc){row-gap:0}.lp-dft .lp-bits{color:#5B4A1E}
+.rp-h.c-dft{background:#FBF0D9;color:#6B4E00}
+button.mp-opt{width:100%;background:#fff;font:inherit;text-align:left;cursor:pointer}

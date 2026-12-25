@@ -175,41 +175,56 @@
         const showRes = html => {
           closeRes();
           const m = document.createElement('div'); m.id = 'res-modal';
-          m.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(22,24,29,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+          m.style.cssText = 'position:fixed;inset:0;z-index:1001;background:rgba(22,24,29,.5);display:flex;align-items:center;justify-content:center;padding:16px';
           m.innerHTML = `<div class="res-box" role="dialog" aria-modal="true" style="background:#fff;border:1px solid #E6E4DF;border-radius:10px;width:min(560px,100%);max-height:85dvh;overflow:auto;color:#1B1D22">${html}</div>`;
           m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-res-close]')) closeRes(); });
           document.body.appendChild(m);
           if (window.lucide) window.lucide.createIcons();
         };
-        const head = (t, sub) => `<div class="res-head"><b>${esc(t)}</b><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#6b7280;margin-bottom:10px">${sub}</div>` : ''}`;
-        const ans = v => Array.isArray(v) ? v.join(' / ') : (v == null ? '' : String(v));
+        const head = (t, sub) => `<div class="res-head"><b>${esc(t)}</b><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#5F6B7A;margin-bottom:10px">${sub}</div>` : ''}`;
+        /* Một câu trong cửa sổ Xem lại: câu hỏi và các đáp án lấy từ đề (GBPaper), không đọc được đề thì vẫn hiện chữ cái như thường */
+        const resItem = (q, P, href) => {
+          const n = String(q.id || '').replace(/^q/, ''), p = P[n] || {}, list = v => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(String), A = list(q.answer), G = list(q.given), has = o => o && A.length && A.every(v => o.some(y => y[0] === v));
+          const only = q.answer === 'Correct', none = !G.join('').trim(), name = v => p.bank && p.bank[v] ? `${esc(v)}. ${p.bank[v]}` : esc(v); /* bài GS cũ chỉ lưu Correct, Wrong */
+          let body = '';
+          if (has(p.o)) {
+            const mine = G.length === 1 && !p.o.some(y => y[0] === G[0]) ? G[0].split(/[\s,/]+/) : G, long = p.o.length > 5;
+            body = `<ul class="rs-o">${p.o.filter(y => !long || A.includes(y[0]) || mine.includes(y[0])).map(y => { const a = A.includes(y[0]), g = mine.includes(y[0]); return `<li class="${a ? 'ok' : g ? 'no' : ''}"><b>${esc(y[0])}</b><span>${y[1]}</span>${a || g ? `<em>${a && g ? 'Bạn chọn đúng' : a ? 'Đáp án đúng' : 'Bạn chọn'}</em>` : ''}</li>`; }).join('')}</ul>`;
+          } else if (!only) body = `<div class="rs-a">${none ? '' : `<div>Bạn trả lời: <b class="${q.correct ? 'ok' : 'no'}">${G.map(name).join(', ')}</b></div>`}${q.correct ? '' : `<div>Đáp án: <b class="ok">${A.map(name).join(' / ')}</b></div>`}</div>`;
+          const ex = q.explanation ? GBPaper.clean(q.explanation, location.href) : '';
+          return `<div class="rs-q"><div class="rs-h"><b>Câu ${esc(n)}</b><span class="rs-s ${q.correct ? 'ok' : 'no'}">${q.correct ? 'Đúng' : none ? 'Bỏ trống' : 'Sai'}</span>${href && P[n] ? `<a class="lp-btn" href="${esc(href)}" data-cau="${esc(n)}" aria-label="Mở câu ${esc(n)} trong đề">Mở trong đề</a>` : ''}</div>${p.how ? `<div class="rs-w">${p.how}</div>` : ''}${p.q ? `<div class="rs-t">${p.q}</div>` : ''}${body}${ex ? `<div class="rs-x">${ex}</div>` : ''}</div>`;
+        };
         document.addEventListener('click', async ev => {
+          /* Mở trong đề: nhớ số câu, save-submit.js trong trang bài đọc rồi nhảy tới đúng câu */
+          const c = ev.target.closest('[data-cau]'); if (c) { try { sessionStorage.setItem('gb_cau', JSON.stringify({ n: +c.dataset.cau, t: Date.now() })); } catch (_) { } return; }
           const b = ev.target.closest('[data-res]'); if (!b) return;
+          const code = b.getAttribute('data-res');
           showRes(head('Kết quả', 'Đang tải...'));
           try {
-            const r = await S.c.rpc('student_results', { p_student_code: S.code, p_assignment_code: b.getAttribute('data-res') });
+            const path = (((window.__gbAsg || {})[code] || ((S.data || {}).assignments || []).find(y => y.code === code)) || {}).page_path || '', pg = /soan\/de-(mock|practice)\.html\?d=(\d+)/.exec(path);
+            /* chữ câu hỏi: đề soạn lấy từ bản đăng, đề thường đọc trong file bài; quá 5 giây thì hiện kết quả trước */
+            const paper = !path ? Promise.resolve({}) : pg ? S.c.rpc('student_exam', { p_student_code: S.code, p_exam: +pg[2], p_kind: pg[1] }).then(e => { const V = !e.error && e.data && e.data.live; return !V ? {} : GBPaper.of(path, V.frame === 'listening' ? { parts: V.passages } : { passages: V.passages }).then(m => { Object.defineProperty(m, 'mix', { value: !!(V.mix || []).length }); return m; }); }) : GBPaper.of(path);
+            const [r, P] = await Promise.all([S.c.rpc('student_results', { p_student_code: S.code, p_assignment_code: code }), Promise.race([Promise.resolve(paper).catch(() => ({})), new Promise(ok => setTimeout(() => ok({}), 5000))])]);
             if (r.error) throw r.error;
+            if (!document.getElementById('res-modal')) return; /* đã đóng trong lúc tải */
             const x = r.data || {};
             if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
-            /* Mock có xáo đáp án: chữ cái ở đây theo đề gốc nên ghi kèm nội dung đáp án */
-            const pg = /soan\/de-mock\.html\?d=(\d+)/.exec(((window.__gbAsg || {})[b.getAttribute('data-res')] || {}).page_path || ''), op = {};
-            if (pg && !x.locked) { const e = await S.c.rpc('student_exam', { p_student_code: S.code, p_exam: +pg[1], p_kind: 'mock' }), L = !e.error && e.data && e.data.live; if (L && (L.mix || []).length) L.passages.forEach(P => (P.groups || []).forEach(g => g.items.forEach(it => { if (Array.isArray(it[2])) op['q' + it[0]] = Object.fromEntries(it[2].map(o => [o[0], String(o[1]).replace(/<br\s*\/?>/g, ' ').replace(/<\/?[biu]>/g, '')])); }))); }
-            const full = (q, v) => { const t = (op[q.id] || {})[v]; return t ? v + '. ' + t : v; };
+            const href = path ? LMS.withStudent(new URL(path, location.href).href, S.code) : '';
             let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
-            if (Object.keys(op).length) h += '<div style="font-size:13px;color:#5B626E">Chữ A, B, C, D ở đây theo đề gốc, có thể khác lúc bạn làm bài.</div>';
+            if (P.mix) h += '<div class="rs-w">Chữ A, B, C, D ở đây theo đề gốc, có thể khác lúc bạn làm bài.</div>';
             if (x.locked) h += `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
             else (x.parts || []).forEach(pt => {
-              const it = (pt.results && pt.results.items) || [];
-              h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">${esc(pt.name || ('Part ' + pt.part))} · ${pt.results ? pt.results.correct + '/' + pt.results.total : ''}${pt.late ? ' · nộp trễ' : ''}</div>`;
-              h += it.map(q => { const n = String(q.id || '').replace(/^q/, ''); const ok = !!q.correct;
-                return `<div style="border-top:1px solid #E6E4DF;padding:8px 0;font-size:14px;overflow-wrap:anywhere"><b>Câu ${esc(n)}</b> · <span style="color:${ok ? '#15803d' : '#b91c1c'};font-weight:700">${ok ? 'Đúng' : 'Sai'}</span> · Bạn chọn: ${esc(q.given ? full(q, q.given) : '(bỏ trống)')}${ok ? '' : `<div>Đáp án: <b>${esc(full(q, ans(q.answer)))}</b></div>`}${q.explanation ? `<div style="color:#4b5563;margin-top:2px">${esc(q.explanation)}</div>` : ''}</div>`; }).join('');
+              const it = (pt.results && pt.results.items) || [], bad = it.filter(q => !q.correct), good = it.filter(q => q.correct);
+              h += `<h3 class="rs-p">${esc(pt.name || ('Part ' + pt.part))}<span>${pt.results ? `Đúng ${pt.results.correct}/${pt.results.total}` : ''}${pt.late ? ', nộp trễ' : ''}</span></h3>`;
+              h += bad.map(q => resItem(q, P, href)).join('');
+              if (good.length) h += `<details class="rs-d"><summary>${good.length} câu đúng</summary>${good.map(q => resItem(q, P, href)).join('')}</details>`;
             });
             (x.writing || []).forEach(w => {
               h += `<div style="margin:14px 0 6px;font-weight:700;font-size:14px">Writing · Task ${esc(w.part)} · ${esc(w.word_count || 0)} từ${w.late ? ' · nộp trễ' : ''}</div>`;
-              h += w.reviewed ? `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">${w.band != null ? `<div style="margin-bottom:6px"><b>Band ${esc(w.band)}</b></div>` : ''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(w.feedback || '')}</div></div>` : `<div style="font-size:14px;color:#6b7280">Giáo viên chưa chấm bài này.</div>`;
-              h += `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#6b7280">Bài viết của bạn</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:6px">${esc(w.body || '')}</div></details>`;
+              h += w.reviewed ? `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">${w.band != null ? `<div style="margin-bottom:6px"><b>Band ${esc(w.band)}</b></div>` : ''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(w.feedback || '')}</div></div>` : `<div style="font-size:14px;color:#5F6B7A">Giáo viên chưa chấm bài này.</div>`;
+              h += `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#5F6B7A">Bài viết của bạn</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:6px">${esc(w.body || '')}</div></details>`;
             });
-            if (!x.locked && !(x.parts || []).length && !(x.writing || []).length) h += '<div style="font-size:14px;color:#6b7280">Chưa có bài nộp.</div>';
+            if (!x.locked && !(x.parts || []).length && !(x.writing || []).length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
             showRes(h);
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
         });
@@ -219,15 +234,15 @@
         window.__gbAsg[a.code] = a;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
-        const state = isRead(a) ? 'Để đọc' : a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : 'Chưa làm');
+        const state = isRead(a) ? 'Để đọc' : a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : draftOf(a) ? 'Đang làm dở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
-        if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
+        if (draftOf(a)) bits.push(`<span>${draftTx(a)}</span>`); else if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
         if (a.first_score != null) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
         if (due) bits.push(`<span>Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
         const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
         const open = locked
           ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành Mock test hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
-          : `<a class="icon-btn" href="${esc(href)}" aria-label="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : 'Làm bài'}" title="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
+          : `<a class="icon-btn" href="${esc(href)}" aria-label="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : draftOf(a) ? 'Làm tiếp' : 'Làm bài'}" title="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : draftOf(a) ? 'Làm tiếp' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
         return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(cleanName(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name))}</span></div>${dayTag(a.session_dates)}</div>
           <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
@@ -294,16 +309,16 @@
           if (isRead(list[0])) return list.map(x => `<div class="lp-row"><span class="lp-name">${esc(nm)}</span><span class="lp-bits"></span><a class="lp-btn" href="${esc(LMS.withStudent(new URL(x.page_path, location.href).href, S.code))}">Đọc bài</a></div>`).join('');
           const todo = list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
-          const bits = []; list.forEach(x => { if (x.first_score != null) bits.push(`Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`); });
+          const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `Điểm <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : sc); } });
           if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
-          const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : 'Làm bài';
+          const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : draftOf(a) ? 'Làm tiếp' : 'Làm bài';
           window.__gbAsg[a.code] = a;
           const mk = list.find(x => x.kind !== 'lesson'), pr = list.find(x => x.kind === 'lesson');
           if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
-            (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), pDone: !!pr.attempts };
-            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${todo ? 'Làm bài' : 'Làm lại'}</button></div>`;
+            (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr.attempts };
+            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
@@ -314,7 +329,9 @@
         const placed = new Set(items.map(x => x.code)), thisWk = mondayKey(now); let other = asg.filter(a => !placed.has(a.code) && (a.week_start ? mondayKey(dOf(a.week_start)) : thisWk) === thisWk);
         const gn = /^GS(\d+)$/.exec(pc); if (isAll && gn) { const re = new RegExp('(?:gs|ac)0?' + gn[1] + '(?!\\d)'); other = other.filter(a => re.test(String(a.page_path || '').toLowerCase())); } /* Demo: chỉ bài của khối đang xem */
         const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
-        const card = `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${rowsN.map(n => rowHtml(n)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
+        /* Bài đang làm dở của Unit, Đề khác đưa lên đầu; bài của Unit, Đề đang xem thì hàng của nó đã ghi Làm tiếp */
+        const here = new Set(cur.list.map(x => x.code)), dft = draftList(asg).filter(a => !here.has(a.code)).slice(0, 3).map(a => `<div class="lp-row dft"><span class="lp-name">${esc(shortName(a))}</span><span class="lp-bits">${draftTx(a)}</span><a class="lp-btn go" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}">Làm tiếp</a></div>`).join('');
+        const card = `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(cur.label)}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${dft ? `<div class="lp-dft"><h3>Đang làm dở</h3>${dft}</div>` : ''}${rowsN.map(n => rowHtml(n)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
         /* Trang Học liệu: chương trình làm tiêu đề, mỗi Unit/Đề là một gói bấm để mở ra từng phần/kỹ năng; tên bài lấy từ cấu hình chương trình (titles) */
         const titles = P.titles || {}, opened = S.libPack || (S.libPack = {}), isOpen = g => opened[pc + '|' + g.label] != null ? opened[pc + '|' + g.label] : g === cur;
         const packs = gs.map(g => { const st = isDone(g) ? 'done' : g === cur && g.list.length ? 'cur' : g.list.length ? 'has' : 'off', n = work(g).length, d = work(g).filter(x => byCode[x.code].attempts).length, op = isOpen(g);
@@ -613,6 +630,11 @@
         const tag = x.status === 'planned' ? `<span class="rp-t">${x.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : `<span class="tag ${st[1]}">${st[0]}</span>`;
         return `<div class="rp-row rp-srow${off ? ' off' : ''}"><span class="rp-n rp-day">${x.date === today ? '<em>Hôm nay</em>' : `<b>${DAY[dOf(x.date).getDay()]}</b>`}<i>${x.date.slice(8)}/${x.date.slice(5, 7)}</i></span><span class="rp-time"><span>${esc(x.start)}</span><span>–</span><span>${esc(x.end)}</span></span>${tag}</div>`; }).join('');
     }
+    /* Bài tập đang làm dở (RPC student_drafts): có bản nháp, chưa nộp phần nào */
+    function draftOf(a) { return a && a.kind === 'homework' && !a.attempts && !(a.parts_done > 0) && a.is_open !== false && a.page_path && (S.drafts || {})[a.code] || null; }
+    function draftTx(a) { const x = draftOf(a); return !x ? '' : x.n ? `Đã làm ${x.n} câu` : 'Đang viết dở'; }
+    function draftList(l) { return l.filter(a => { const x = draftOf(a); return x && Date.now() - new Date(x.at) < 30 * 864e5; }).sort((p, q) => String(draftOf(q).at).localeCompare(String(draftOf(p).at))); }
+    function shortName(a) { return String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, ''); }
     let todoPopShown = false;
     function revPopup(d) {
       try {
@@ -625,15 +647,15 @@
         const isDone = a => !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total);
         const dueOf = a => a.due_at ? new Date(a.due_at).getTime() : Infinity;
         list.sort((x, y) => dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
-        const nm = a => String(a.name || a.assignment_name || a.code).replace(/^[A-Z0-9]+\s*·\s*/, '').replace(/\s*·\s*(Practice|Mock) test$/i, '');
+        const nm = shortName;
         const row = (a, btn) => {
-          const go = btn ? `<span class="rp-do${isDone(a) ? ' again' : ''}">${isDone(a) ? 'Làm lại' : (a.parts_done || 0) > 0 ? 'Làm tiếp' : isRead(a) ? 'Đọc bài' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài'}</span>` : '<span class="rp-go">›</span>';
+          const go = btn ? `<span class="rp-do${isDone(a) ? ' again' : ''}">${isDone(a) ? 'Làm lại' : (a.parts_done || 0) > 0 || draftOf(a) ? 'Làm tiếp' : isRead(a) ? 'Đọc bài' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài'}</span>` : '<span class="rp-go">›</span>';
           const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now;
-          const tag = isDone(a) ? 'Đã làm' : [a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
+          const tag = isDone(a) ? 'Đã làm' : [draftTx(a), a.parts_total > 1 && (a.parts_done || 0) > 0 ? `${a.parts_done}/${a.parts_total} phần` : '', due && !late ? `Hạn ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : ''].filter(Boolean).join(' · ');
           const key = x => LMS.paperPath(x.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
-          if (pr) {
+          if (pr && !draftOf(a)) { /* đang làm dở thì mở thẳng bài đó */
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
-            (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: mockDone(a), mPart: mockPart(a), pDone: !!pr.attempts };
+            (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: mockDone(a), mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
             return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
           }
           return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
@@ -642,8 +664,9 @@
         const pathKey = a => LMS.paperPath(a.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, '');
         const inWeek = (d.assignments || []).filter(a => a.page_path && a.is_open !== false && a.week_start && mondayKey(dOf(a.week_start)) === wk0 && (S.code !== '0001' || a.prog === (S.demoProg || 'gs')));
         const hwKeys = new Set(inWeek.filter(a => a.kind === 'homework').map(pathKey));
-        const week = inWeek.filter(a => a.kind === 'homework' || !hwKeys.has(pathKey(a))).sort((x, y) => isDone(x) - isDone(y) || dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
-        const shown = new Set(week.map(pathKey)), others = list.filter(a => !shown.has(pathKey(a))); /* bài đã hiện ở tuần này thì không lặp lại */
+        const doing = draftList((d.assignments || []).filter(a => S.code !== '0001' || a.prog === (S.demoProg || 'gs'))).slice(0, 3), dk = new Set(doing.map(pathKey)); /* bài đang làm dở đứng riêng ở trên, không lặp lại bên dưới */
+        const week = inWeek.filter(a => !dk.has(pathKey(a))).filter(a => a.kind === 'homework' || !hwKeys.has(pathKey(a))).sort((x, y) => isDone(x) - isDone(y) || dueOf(x) - dueOf(y) || String(x.page_path).localeCompare(String(y.page_path)));
+        const shown = new Set(week.map(pathKey)), others = list.filter(a => !shown.has(pathKey(a)) && !dk.has(pathKey(a))); /* bài đã hiện ở tuần này thì không lặp lại */
         const dc = others.filter(isDC), bt = others.filter(a => !isDC(a));
         const sec = (t, arr) => arr.length ? (t ? `<div class="rp-h2">${t}</div>` : '') + arr.map(a => row(a)).join('') : '';
         const openPop = () => {
@@ -653,7 +676,8 @@
         const head = (ic, t, c) => `<h4 class="rp-h ${c}"><i data-lucide="${ic}"></i>${t}</h4>`;
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('calendar-days', 'Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
-          <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(a => row(a, true)).join('') : '<p class="rp-none">Tuần này chưa có bài được giao.</p>'}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
+          ${doing.length ? `<section>${head('clock', 'Bài đang làm dở', 'c-dft')}${doing.map(a => row(a, true)).join('')}</section>` : ''}
+          <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(a => row(a, true)).join('') : `<p class="rp-none">${inWeek.length ? 'Không còn bài nào khác.' : 'Tuần này chưa có bài được giao.'}</p>`}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">Tháng ${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); };
         ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
@@ -705,7 +729,9 @@
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
           await new Promise(res => setTimeout(res, 500));
           if (stale()) return;
-          try { const lb = await S.c.rpc('student_library', { p_student_code: myCode }); S.lib = lb.error ? null : lb.data; } catch (_) { S.lib = null; }
+          const [lb, df] = await Promise.all(['student_library', 'student_drafts'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))));
+          if (stale()) return;
+          S.lib = lb.error ? null : lb.data; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
           S.data = data;
           S.kd = null; renderHome(); logVisit(myCode); revPopup(data); loadKinds(myCode);
         }
@@ -800,11 +826,12 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   if (!m) return; document.querySelector('.mp-wrap')?.remove();
   const w = document.createElement('div'); w.className = 'mp-wrap';
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const prac = `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
+  const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Câu sai và đáp án. Chỉ được thi một lần</span></button>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
-<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>
-${m.mDone ? `<span class="mp-opt off" aria-disabled="true"><b><i data-lucide="lock"></i>Thi thử</b><span>Đã làm, chỉ được làm một lần</span></span>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`}
+${m.mDraft ? mock + prac : prac + mock}
 <button type="button" class="mp-x">Đóng</button></div>`;
-  w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x')) w.remove(); });
+  w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x,[data-res]')) w.remove(); });
   document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
   document.body.appendChild(w); window.lucide?.createIcons?.(); w.querySelector('.mp-opt').focus();
 }
