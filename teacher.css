@@ -358,7 +358,8 @@ html body.student-dashboard-view .student-shell .student-main.student-main,html 
 @media(max-width:640px){.hd-strip{display:block;padding:12px 0 0}}
 /* bốn số, ô Writing chờ chấm bấm được */
 .hd-strip.hd-4>div{grid-template-columns:repeat(4,minmax(0,1fr))}
-.hd-strip button.stat-tile{min-width:0;padding:0;border:0;border-radius:10px;background:transparent;font:inherit;cursor:pointer}
+.hd-strip button.stat-tile{min-width:0;padding:0;border:0;border-radius:0;background:transparent;font:inherit;cursor:pointer}
+.hd-strip button.stat-tile:first-child{border-radius:10px 0 0 10px}.hd-strip button.stat-tile:last-child{border-radius:0 10px 10px 0}
 .hd-strip button.stat-tile:hover{background:#F7F6F3}
 .hd-strip button.stat-tile[aria-pressed=true][data-t]{outline:2px solid #1B1D22;outline-offset:-2px}
 .t-wkday{margin:14px 4px 6px;font-size:14px;font-weight:700;color:#1B1D22}

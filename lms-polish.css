@@ -1667,7 +1667,7 @@ html body.tuition-page .tuition-main>section.grid:first-child{gap:0!important}
 html body.tuition-page .tuition-main>section.grid:first-child::before{content:"";position:absolute;z-index:-1;inset:12px 0;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
 html body .student-stat-strip.student-stat-strip .stat-tile.stat-tile,html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile{align-items:center;padding-left:6px!important;padding-right:6px!important;border-color:transparent!important;background:transparent!important;box-shadow:none!important;text-align:center}
 html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-n.stat-n{justify-content:center}
-html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.is-on{border-radius:10px!important;box-shadow:inset 0 0 0 2px #1B1D22!important}
+html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.is-on{box-shadow:inset 0 0 0 2px #1B1D22!important}
 html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile{height:82px;min-height:0;padding-top:0!important;padding-bottom:0!important;box-shadow:none!important}
 html body .student-stat-strip .stat-tile .stat-n.stat-n{font-size:26px!important;line-height:1.15!important;font-weight:800!important;letter-spacing:normal}
 html body :is(.student-stat-strip,.tuition-main>section.grid:first-child) .stat-tile .stat-l.stat-l{margin-top:2px;font-size:13px!important;line-height:1.4!important}
@@ -1692,8 +1692,13 @@ html body.tuition-page .tuition-main>section.grid:first-child .stat-tile .stat-l
 @media(min-width:1024px),(max-width:640px){.hd-strip.hd-4>div.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 /* Ô số ở dải đầu trang bấm được để lọc danh sách bên dưới (LMSTile.filter), ô đang lọc có viền đen */
 .stat-tile[data-tile-pick]{cursor:pointer}
-html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile[aria-pressed=true]{border-radius:10px!important;box-shadow:inset 0 0 0 2px #1B1D22!important}
-@media(hover:hover){html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile[data-tile-pick]:hover{border-radius:10px!important;background:#F7F6F3!important}}
+html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px #1B1D22!important}
+@media(hover:hover){html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile[data-tile-pick]:hover{background:#F7F6F3!important}}
 /* Học viên: ngày tạo trang là một cột ở máy tính, một dòng nhỏ dưới mã ở điện thoại */
 @media(min-width:641px){.made-ph{display:none}}
 @media(max-width:640px){html body.student-list-page table.stack tbody tr>td.cell-made{display:block!important;grid-column:1/-1;grid-row:4;justify-self:start;padding:0!important;font-size:12px;color:#5F6B7A;max-width:none}html body.student-list-page table.stack tbody tr{grid-template-rows:auto auto auto auto}html body.student-list-page table.stack.stack thead th:nth-child(6){display:block!important}}
+/* Ô trong dải số cạnh thẳng (rê chuột, đang lọc), chỉ hai đầu dải bo theo khung (Bảo chốt 25/12/2026) */
+html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat,html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile,html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile{--l:0px;--r:0px;border-radius:var(--l) var(--r) var(--r) var(--l)!important}
+html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat:first-child,html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile:first-child,html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile:has(#due-total,#income-total){--l:10px}
+html body #view-overview .overview-stats>.overview-stat.overview-stat.overview-stat:last-child,html body .student-stat-strip.student-stat-strip.student-stat-strip>div.grid>.stat-tile.stat-tile:last-child,html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile:has(#waived-total,#net-total){--r:10px}
+@media(hover:hover){html body.tuition-page .tuition-main>section.grid:first-child .stat-tile.stat-tile.stat-tile[role=button]:hover{background:#F7F6F3!important}}
