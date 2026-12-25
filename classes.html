@@ -38,7 +38,7 @@
   .cls-t .sl{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;line-height:18px;white-space:nowrap}
   .cls-t .sl+.sl{padding-left:12px;border-left:1px solid #BDB9B0}
   @media(min-width:641px){.cls-t:has(.sl){display:grid;grid-template-columns:80px 90px auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{grid-template-columns:22px auto;justify-content:start}}
-  @media(max-width:640px){.cls-t .sl+.sl{margin-left:6px;padding-left:10px}}
+  @media(max-width:640px){.cls-t .sl+.sl{padding-left:10px}}
   @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   /* trạng thái có gạch dưới: Đang học xanh lá, Lưu trữ xám (Bảo chốt 25/12/2026) */
   .cls-r .cls-f.cls-f[data-state]{color:#047857;font-weight:500;text-align-last:center;text-decoration:none;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.cls-r .cls-f.cls-f[data-state]:hover,.by-key .cls-r .cls-f.cls-f[data-state]:focus{text-decoration:none;background-size:100% 3px}.cls-r.cls-off .cls-f.cls-f[data-state]{color:#6B7280;--b:#6B7280}
@@ -55,11 +55,11 @@
   .cls-0{padding:32px 8px;text-align:center;font-size:14px;color:#5B626E}
   @media(max-width:640px){
   /* mỗi lớp 2 hàng: tên, mở trang, lịch học; học viên, tiến độ (Bảo chốt 25/12/2026) */
-  .cls-r{grid-template-columns:80px minmax(0,1fr) 172px;gap:0 8px;min-height:0;padding:8px 0}
-  .cls-n{grid-area:1/1}.cls-e{grid-area:1/2}.cls-f{display:none}
-  .cls-t{grid-area:1/3;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{grid-template-columns:20px auto}
-  .cls-s{grid-area:2/1/3/3;font-size:13px;padding:7px 0}
-  .cls-p{grid-area:2/3;display:flex;gap:6px;align-items:baseline;padding:7px 0}span.cls-p{display:none}.cls-p b{font-size:13px}.cls-p small{flex:none}
+  .cls-r{grid-template-columns:80px minmax(0,1fr) 172px;grid-template-rows:36px 28px;gap:0 8px;min-height:0;padding:8px 0}
+  .cls-n{grid-area:1/1;padding:0;line-height:20px}.cls-e{grid-area:1/2}.cls-f{display:none}
+  .cls-t{grid-area:1/3;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t:has(.sl){display:grid;grid-template-columns:68px 80px auto;align-items:center}.cls-t .sl{grid-template-columns:20px auto;justify-content:start}
+  .cls-s{grid-area:2/1/3/3;font-size:13px;line-height:20px;padding:4px 0}
+  .cls-p{grid-area:2/3;display:flex;gap:6px;align-items:baseline;line-height:20px;padding:4px 0}span.cls-p{display:none}.cls-p b{font-size:13px}.cls-p small{flex:none}
   }
   </style>
 
