@@ -1590,10 +1590,7 @@ html .text-slate-400,html .text-slate-500{color:#5F6B7A}
    Trái, phải: lề của main đặt sẵn ngay đây, không để JS dịch sau khi mở trang. Khung ngắn thì kéo cao tới mép dưới, dài thì cuộn bên trong */
 @media(min-width:1024px){
 html body:not(.student-dashboard-view):has(>#lms-nav)>main{padding-left:calc(clamp(18px,3vw,44px) - 21px)!important;padding-right:calc(clamp(18px,3vw,44px) - 21px)!important}
-/* Hàng ô đầu trang cao đúng bằng thẻ Việc hôm nay (134px, lms-todo.js): thẻ kéo sát trên thì thẳng cả hai cạnh */
-html body:has(>#lms-nav)>main>.cw-top,html #view-overview>.overview-top{min-height:134px}
-html body.student-list-page .student-stat-strip .stat-tile.stat-tile,html body.tuition-page .tuition-main>section:first-child .stat-tile.stat-tile:not([hidden]){min-height:134px;box-sizing:border-box;align-content:center}
-html body.tuition-page .tuition-main>section:first-child{align-items:stretch}
+html body:has(>#lms-nav)>main>.cw-top{min-height:112px}
 html body.tuition-page:has(>#lms-nav)>main.tuition-main{padding-bottom:16px!important;grid-template-rows:auto minmax(0,1fr)!important}
 body>main>#page-msg:empty,#kho>#msg:empty{display:none}
 }
@@ -1604,7 +1601,7 @@ html[data-lms-view="overview"] body:has(>#lms-nav)>main{min-height:0!important;o
 html[data-lms-view="overview"] #view-overview{flex:1 0 auto}
 html[data-lms-view="overview"] #view-overview>*{margin-top:0!important;margin-bottom:0!important}
 html[data-lms-view="overview"] #view-overview>:not(.overview-columns){flex:none}
-html[data-lms-view="overview"] #view-overview>.overview-columns{flex:1 1 0;min-height:230px;grid-template-rows:minmax(0,1fr)}
+html[data-lms-view="overview"] #view-overview>.overview-columns{flex:1 1 0;min-height:290px;grid-template-rows:minmax(0,1fr)}
 html[data-lms-view="overview"] .overview-columns>.overview-panel{min-height:0;overflow-y:auto;scrollbar-width:thin}
 /* Lịch tuần: khung lịch cao tới mép dưới, nhiều lớp thì cuộn trong khung */
 html[data-lms-view="schedule"] body:has(>#lms-nav)>main{display:flex!important;flex-direction:column;min-height:0!important;overflow:hidden!important;padding-bottom:28px!important}

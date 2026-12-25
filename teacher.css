@@ -341,7 +341,4 @@ html body.student-dashboard-view .t-row-head .t-chip svg{display:none}
 html body.student-dashboard-view .student-shell .student-workspace{padding-right:calc(clamp(18px,3vw,44px) - 19px)!important}
 html body.student-dashboard-view .student-shell .student-main.student-main{padding:20px 44px 28px calc(clamp(18px,3vw,44px) - 21px)!important}
 html body.student-dashboard-view .student-shell .student-rail.student-rail{padding:20px 12px 28px!important}
-/* Ô đầu cột phải và thanh ngày: cạnh dưới thẳng với thẻ Việc hôm nay khi kéo sát trên (88px đến 222px) */
-html body.student-dashboard-view .student-shell .student-rail>.card:first-child{flex:none;box-sizing:border-box;height:134px;padding-top:16px;padding-bottom:16px}
-html body.student-dashboard-view .student-main .card.t-daybar.t-daybar{height:84px;min-height:84px}
 }
