@@ -264,7 +264,7 @@
       const hasParent = sid => state.links.some(x => x.student_id === sid);
       /* Trang phụ huynh của em (phụ huynh đầu tiên nếu có nhiều) */
       const parentOf = sid => { const l = state.links.find(x => x.student_id === sid); return l && (state.parents || []).find(p => p.id === l.parent_id); };
-      const parentHref = sid => { const p = parentOf(sid); return p && p.code ? 'parent.html#' + encodeURIComponent(p.code) : 'parent-list.html'; };
+      const parentHref = sid => { const p = parentOf(sid); return p && p.code ? 'parent.html?s=' + encodeURIComponent(p.code) : 'parent-list.html'; };
 
       function fillClassSelects() {
         const opts = state.classes.map(c => `<option value="${c.id}">${esc(c.class_name)}</option>`).join('');
@@ -409,7 +409,7 @@
              ${ib('merge-ok', 'check', 'Dùng chung trang này')}${ib('cancel', 'x', 'Hủy')}</div>`;
           setTimeout(() => phSuggest(s, list), 0);
         } else if (p) {
-          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html#${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
+          h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><a href="parent.html?s=${encodeURIComponent(p.code)}" target="_blank" rel="noopener" class="ph-pill" title="Mở trang ${esc(p.label)}">${esc(p.label)}</a>
              ${ib('copy', 'link', 'Sao chép link trang phụ huynh')}<button type="button" class="icon-btn is-tx" data-ph="rename" data-id="${sid}" aria-label="Đổi tên gọi" title="Đổi tên gọi">Sửa</button>${ib('merge', 'users-round', 'Dùng chung với anh chị em')}</div>`;
         } else {
           h = `<div class="flex items-center gap-1 w-full" style="min-height:44px"><span class="text-slate-500" style="flex:1;min-width:0">Chưa có</span>
@@ -458,7 +458,7 @@
         const s = find(btn.dataset.id); if (!s) return;
         if (btn.dataset.ph === 'copy') {
           const p = parentOf(s.id); if (!p) return;
-          const url = new URL('parent.html#' + encodeURIComponent(p.code), location.href).href;
+          const url = new URL('parent.html?s=' + encodeURIComponent(p.code), location.href).href;
           try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link phụ huynh của ' + s.student_name); } catch (e) { LMS.toast('Không sao chép được. Link: ' + url); }
           return;
         }

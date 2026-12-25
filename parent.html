@@ -105,14 +105,22 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   var HW = { done: ['Đã nộp', 'c-ok'], partial: ['Đang làm', 'c-warn'], pending: ['Chưa nộp', 'c-mut'], overdue: ['Quá hạn', 'c-bad'] };
   var TUI = { 'Đã đóng': 'c-ok', 'Chưa đóng': 'c-bad' };
 
-  function code() { return decodeURIComponent((location.hash || '').replace(/^#/, '')).replace(/\s+/g, ''); }
+  /* Link dạng ?s=mã (Zalo có thể bỏ phần sau #). Link cũ dạng #mã vẫn mở được, tự đổi địa chỉ sang ?s= để thêm vào màn hình chính cũng giữ mã. */
+  function setCode(v) { try { history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(v)); } catch (e) { location.hash = v; } }
+  function code() {
+    var h = (location.hash || '').replace(/^#/, ''), v;
+    try { h = decodeURIComponent(h); } catch (e) { /* giữ nguyên */ }
+    v = (h.trim() || new URLSearchParams(location.search).get('s') || '').replace(/\s+/g, '');
+    if (v && h) setCode(v);
+    return v;
+  }
 
   function askCode(note) {
     app.innerHTML = '<div class="wrap"><div class="msg"><b>Cổng phụ huynh</b>' + esc(note || 'Nhập mã 8 số giáo viên đã gửi hoặc mở lại link được gửi.') +
       '<form class="code" id="f"><input id="c" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Mã 8 số" aria-label="Mã phụ huynh"><button type="submit">Xem</button></form></div></div>';
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault(); var v = document.getElementById('c').value.replace(/\s+/g, '');
-      if (v) { location.hash = v; load(); }
+      if (v) { setCode(v); load(); }
     });
   }
 

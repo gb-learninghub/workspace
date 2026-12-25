@@ -114,7 +114,7 @@ table.stack thead{display:none!important}
       const classOf = s => state.classes.find(c => c.id === s.class_id);
       const studentOf = id => state.students.find(s => s.id === id);
       const kidsOf = p => state.links.filter(l => l.parent_id === p.id).map(l => studentOf(l.student_id)).filter(Boolean);
-      const phLink = p => new URL('parent.html#' + p.code, location.href).href;
+      const phLink = p => new URL('parent.html?s=' + encodeURIComponent(p.code), location.href).href;
       const setMsg = t => { $('ph-msg').textContent = t || ''; };
 
       async function load() {
@@ -168,7 +168,7 @@ table.stack thead{display:none!important}
           const clsCell = [...new Set(kids.map(k => (classOf(k) || {}).class_name).filter(Boolean))].map(esc).join(', ') || '—';
           return `<tr class="hover:bg-slate-50/60">
             <td class="cell-main py-3 px-2">
-              <a href="parent.html#${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(p.label)}</a>
+              <a href="parent.html?s=${encodeURIComponent(p.code)}" data-act="edit" data-id="${p.id}" title="Sửa ${esc(p.label)}" class="inline-flex items-center font-semibold text-sm text-sky-700 hover:underline" style="min-height:44px">${esc(p.label)}</a>
               <div class="code-chip mt-0.5"><span>${esc(p.code)}</span>
                 <button type="button" class="icon-btn" style="width:32px;height:32px" data-act="copy" data-id="${p.id}" aria-label="Sao chép mã ${esc(p.label)}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -178,7 +178,7 @@ table.stack thead{display:none!important}
             <td class="cell-actions py-3 px-2"><div class="flex justify-end">
               <button type="button" class="icon-btn" data-act="copylink" data-id="${p.id}" aria-label="Sao chép link ${esc(p.label)}" title="Sao chép link trang phụ huynh"><i data-lucide="link" class="w-4 h-4"></i></button>
               <button type="button" class="icon-btn" data-act="regen" data-id="${p.id}" aria-label="Đổi mã ${esc(p.label)}" title="Đổi mã"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
-              <a class="icon-btn" href="parent.html#${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a>
+              <a class="icon-btn" href="parent.html?s=${encodeURIComponent(p.code)}" aria-label="Mở trang ${esc(p.label)}" title="Mở trang phụ huynh"><i data-lucide="external-link" class="w-4 h-4"></i></a>
               <button type="button" class="icon-btn danger" data-act="delete" data-id="${p.id}" aria-label="Xóa ${esc(p.label)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div></td>
           </tr>`;
