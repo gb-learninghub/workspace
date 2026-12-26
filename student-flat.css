@@ -112,10 +112,10 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-two{grid-template-columns:minmax(0,1fr);gap:14px}
 & .fx-low{margin-top:18px;gap:24px}
 & .fx-box{height:160px;padding:8px 18px 18px}
-& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:22px}
+& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important;column-gap:10px}
 & .fx-hs{grid-template-columns:minmax(0,1.3fr) 56px minmax(0,1fr);column-gap:10px;font-size:15px}
-& .fx-n{padding-left:10px}& .fx-n b{font-size:22px}& .fx-n span{font-size:12px}
+& .fx-n{padding-left:10px}& .fx-n b{font-size:20px}& .fx-n span{font-size:12px}
 }
 }
 .gm-rate{margin:0 0 8px;font-size:14px;color:#5F6B7A}
