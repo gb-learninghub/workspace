@@ -224,7 +224,47 @@
 
   /* ---- TN THPT ---- */
   const RANGE = /^\s*Questions?\s+\d+\s*[–-]\s*\d+\s*[.:]?\s*/i, QN = /^\s*Question\s+(\d+)\s*[.:]/, END = /^\W*(the end|hết)\W*$/i;
+  /* Dọn lựa chọn trước khi đọc: A, B, C, D gõ dính ("traditionalC. modern"), chữ c. thường lẫn giữa chữ hoa, xếp cột A C trên B D, nhiều câu chung một dòng.
+     Chỉ sửa khi ghép được đủ dãy A tới D (hoặc nối đúng sang dòng kế), không chắc thì giữ nguyên. Không đổi chữ của đề, chỉ tách đoạn, thêm tab trước chữ cái */
+  const cutP = (p, a, z) => { const q = { ...p, t: p.t.slice(a, z), s: p.s.slice(a, z) }; if (p.m) q.m = p.m.slice(a, z); if (a) delete q.img; return q; };
+  const TIERS = [/(^|\s)([A-D])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-D])\s*[.)]|(\s)([b-d])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-Db-d])\s*[.)]/g, /(^|\s)([A-D])(?:\s*[.)]|(?=\s+\S))/g];
+  const headOf = p => { const m = p && /^\s*([A-Db-d])\s*[.)]/.exec(p.t); return m ? 'ABCD'.indexOf(m[1].toUpperCase()) : -1; };
+  function chain(t, a, from, tier) { const re = new RegExp(TIERS[tier].source, 'g'), out = []; let w = from, m; re.lastIndex = a; while (w < 4 && (m = re.exec(t))) { const l = m[2] || m[4]; if (l.toUpperCase() === 'ABCD'[w] && (w > from || !from || !t.slice(a, m.index + m[0].indexOf(l)).trim())) { out.push(m.index + m[0].lastIndexOf(l)); w++; } else re.lastIndex = m.index + Math.max(1, m[0].length - 1); } return out; }
+  function loose(ps) {
+    const CY = { А: 'A', В: 'B', С: 'C' }, out = [], Q = ps.map(p => /(?:^|\s)[АВС]\s*[.)]/.test(p.t) ? { ...p, t: p.t.replace(/(^|\s)([АВС])(?=\s*[.)])/g, (x, a, c) => a + CY[c]) } : p); let want = 0; /* chữ А, В, С gõ bằng bàn phím Nga */
+    for (let i = 0; i < Q.length; i++) {
+      const p = Q[i], t = p.t; if (!/[A-Da-d]\s*[.)]/.test(t)) { if (t.trim()) want = 0; out.push(p); continue; }
+      /* bốn ô A, C, B, D của bảng xếp theo cột */
+      if ([0, 2, 1, 3].every((k, j) => headOf(Q[i + j]) === k && Q[i + j].t.length < 200 && !/\s[A-D]\s*[.)]/.test(Q[i + j].t.slice(3)))) { [Q[i + 1], Q[i + 2]] = [Q[i + 2], Q[i + 1]]; }
+      /* dòng "A. … C. …" rồi dòng "B. … D. …" */
+      const nx = Q[i + 1], a0 = chain(t, 0, 0, 0)[0], c0 = a0 != null ? /\sC\s*[.)]/.exec(t.slice(a0)) : null, d0 = nx && headOf(nx) === 1 && /\sD\s*[.)]/.exec(nx.t);
+      if (c0 && d0 && !/\sB\s*[.)]/.test(t) && !/\sC\s*[.)]/.test(nx.t) && headOf(Q[i + 2]) < 1) { const c = a0 + c0.index + 1, d = d0.index + 1; Q.splice(i, 2, cutP(p, 0, c), cutP(nx, 0, d), cutP(p, c), cutP(nx, d)); i--; continue; }
+      const h = headOf(p), from = want && h === want ? want : 0, next = headOf(nx); let at = chain(t, 0, from, 0);
+      for (let k = 1; k < 4 && from + at.length < 4; k++) {
+        const z = chain(t, 0, from, k), end = from + z.length; if (z.length <= at.length) continue;
+        if (k === 3 && (from || end < 4 || z.filter(x => !/^.\s*[.)]/.test(t.slice(x))).length > 1 || !/^A\s*[.)]/.test(t.slice(z[0])))) continue; /* thiếu dấu chấm sau đúng một chữ cái */
+        if (end === 4 ? next < 1 : next === end || (end === 3 && !from && next < 1 && k === 1 && !t.slice(0, z[0]).trim())) at = z;
+      }
+      const end = from + at.length; let q = p;
+      if (at.length && (end === 4 || end === 3 || next === end)) {
+        /* thêm tab trước chữ cái nào chưa đứng tách, đổi chữ thường thành hoa */
+        const T = [...q.t], S = [...q.s], M = q.m && [...q.m]; let ch = 0; if (T.length === q.t.length) for (let k = at.length - 1; k >= 0; k--) {
+          const x = at[k]; if (/[a-d]/.test(T[x])) { T[x] = T[x].toUpperCase(); ch = 1; } if (!/^.\s*[.)]/.test(q.t.slice(x))) { T.splice(x + 1, 0, '.'); S.splice(x + 1, 0, ''); if (M) M.splice(x + 1, 0, undefined); at = at.map((y, j) => j > k ? y + 1 : y); ch = 1; }
+          if (x && !/(?:^|\t|\n|\s\s)$/.test(q.t.slice(0, x)) && !(k === 0 && (end < 4 || /^\s*(?:(?:Question|Câu)\s*)?\d{1,3}\s*[.:)]\s*$/i.test(q.t.slice(0, x))))) { if (T[x - 1] === '\\') T[x - 1] = ' '; T.splice(x, 0, '\t'); S.splice(x, 0, ''); if (M) M.splice(x, 0, undefined); at = at.map((y, j) => j >= k ? y + 1 : y); ch = 1; }
+        }
+        if (ch) { q = { ...p, t: T.join(''), s: S }; if (M) q.m = M; }
+      }
+      /* sau lựa chọn D còn một câu nữa trên cùng dòng */
+      if (end === 4) {
+        const d = at[at.length - 1] + 2, no = /^\s*(?:(?:Question|Câu)\s*)?(\d{1,3})\s*[.:)]/i.exec(q.t), re = /(?:Question|Câu)\s*\d{1,3}\s*[.:)]|\d{1,3}\s*[.)]/gi; let m; re.lastIndex = d;
+        while ((m = re.exec(q.t))) { const rest = q.t.slice(m.index + m[0].length), n = +/\d+/.exec(m[0])[0], full = chain(rest, 0, 0, 1).length === 4; if (/^[QC]/i.test(m[0]) ? full || /^\s/.test(q.t[m.index - 1] || ' ') : full && (/^\s*A\s*[.)]/.test(rest) || (no && n === +no[1] + 1))) { Q.splice(i + 1, 0, cutP(q, m.index)); q = cutP(q, 0, m.index); break; } }
+      }
+      want = end < 4 && at.length ? end : 0; out.push(q);
+    }
+    return out;
+  }
   function tnExam(ps) {
+    ps = loose(ps);
     const parts = []; let P = null, Q = null;
     for (const p of ps) {
       const body = p.t.replace(RANGE, '');
@@ -298,6 +338,7 @@
   const mkQ = no => ({ n: 0, no, stem: [], opts: [], key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
   const hasPic = x => [x, ...x.paras].some(h => h.pic || h.img); /* phần chỉ có hình vẫn giữ, đừng bỏ hình mà không báo */
   function gsExam(ps, strict) {
+    ps = loose(ps);
     const parts = []; let P = null, Q = null, here = null, last = 0, sect = '', heads = [], pend = [], carry = [], skipped = 0, go = false;
     const part = () => { P = { at: here && here.at, heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; parts.push(P); Q = null; pend = []; return P; };
     const full = () => Q && Q.opts.length >= 2, toStem = (q, p) => { put(q, p); if (p.t.trim()) { const h = htmlOf(p, 0, undefined, allBold(p, 0)); q.stem.push(h); markStem(q, p, 0, p.t.length, h); } };
@@ -367,6 +408,10 @@
     P.paras = keep;
     /* chỗ trống (n) trong bài mà không có câu hỏi riêng thì thành câu điền */
     const have = new Set(P.qs.map(q => q.no)), seen = []; if (P.paras.some(p => FILL.test(plain(p.h)))) P.paras.forEach(p => { for (const m of plain(p.h).matchAll(BLANK)) if (!have.has(+m[1]) && !seen.includes(+m[1])) seen.push(+m[1]); });
+    /* bài ghi chỗ trống (18) tới (22) mà câu hỏi đánh số 1 tới 5: đổi số trong bài theo câu hỏi, đừng thêm câu trống */
+    const picks = P.qs.filter(q => q.opts.length > 1), GAP = /\(((?:\s|<[^>]*>)*(?:(?:Question|Câu)\s*)?)(\d{1,3})((?:\s|<[^>]*>)*)\)/gi, off = picks.length > 1 && picks.length === P.qs.length && P.qs.every(q => !seen.includes(q.no)) && !P.paras.some(p => [...plain(p.h).matchAll(BLANK)].some(m => have.has(+m[1])));
+    if (off && seen.length === P.qs.length) { const to = new Map(seen.map((n, i) => [n, P.qs[i].no])); P.paras.forEach(p => { p.h = p.h.replace(GAP, (x, a, n, b) => to.has(+n) ? '(' + a + to.get(+n) + b + ')' : x); }); seen.length = 0; }
+    else if (off && seen.length) { P.qs[0].note = P.qs[0].note || 'Bài có ' + seen.length + ' chỗ trống mà có ' + P.qs.length + ' câu, xem lại số'; seen.length = 0; }
     if (seen.length && (!P.qs.length || P.qs.every(q => !q.stem.length))) { seen.forEach(n => P.qs.push(mkQ(n))); P.qs.sort((x, y) => x.no - y.no); }
     P.qs.forEach(q => {
       q.stem = q.stem.filter(x => x.trim()).join('<br>');
@@ -374,8 +419,10 @@
       if (!q.opts.length && (isTF || TF.test(tail))) { q.stem = q.stem.replace(/(?:[\s_.…]{3,}|\s*\(?\s*T(?:rue)?\s*\/\s*F(?:alse)?\s*\)?\s*)$/i, '').trim(); q.opts = /not given|\bNG\b/i.test(all) ? ['True', 'False', 'Not Given'] : ['True', 'False']; }
       /* tìm lỗi sai ghi (A), (B), (C), (D) ngay trong câu: lấy chữ gạch chân đứng trước, không có thì để chữ cái */
       if (!q.opts.length && /\(A\).*\(B\).*\(C\).*\(D\)/.test(plain(q.stem))) q.opts = 'ABCD'.split('').map(l => { const u = new RegExp('<u>([^<]*)</u>\\s*\\(' + l + '\\)').exec(q.stem); return u ? u[1].trim() || l : l; });
+      if (!q.note && q.opts.some(o => /\S\s+[B-D]\s*[.)]\s*\S/.test(plain(o)) && !/[A-D]\.\s?[A-D]\.|\b(?:vitamin|class|group|plan|type|part)\s+[A-D]\b/i.test(plain(o)))) q.note = 'Lựa chọn còn dính nhau, xem lại';
       if (q.opts.length === 1) { q.stem += (q.stem ? '<br>' : '') + 'A. ' + q.opts[0]; q.opts = []; }
     });
+    const four = P.qs.filter(q => q.opts.length === 4).length; if (four > 2 && four >= P.qs.length * 0.7) P.qs.forEach(q => { if (q.opts.length > 1 && q.opts.length < 4 && !q.note) q.note = 'Câu này chỉ có ' + q.opts.length + ' lựa chọn, xem lại'; });
     const m = P.qs.filter(q => q.opts.length), st = P.qs.filter(q => q.stem).length, x = all.toLowerCase(), sc = P.sect.toLowerCase(), chars = P.paras.reduce((n, p) => n + plain(p.h).length, 0), passage = chars > 150 || chars > 60 && /read the (?:following )?(?:passage|text|advert|announce|letter|email)/.test(x);
     const first = P.qs[0] ? plain(P.qs[0].stem).toLowerCase() : '', und = m.filter(q => q.opts.filter(o => /<u>/.test(o) && plain(o).split(' ').length === 1).length > 2).length;
     P.kind = /listen|nghe\b/.test(x) || /listen|nghe\b/.test(sc) && !/read the/.test(x) ? 'Nghe'

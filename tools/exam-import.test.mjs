@@ -151,3 +151,21 @@ test('key một màu cuối file, không có chữ Key: ghép đúng đề mục
 test('key điền ghi cả câu lạ thì bỏ trống', () => { const d = J(X.parse('gs', [FL, ...seq(1, 6, n => `${n}. She ______ (fake) it on day ${n}.`)].map(x => gv(x)), ['KEY', ...seq(1, 6, n => `${n}. People believe that climate zones keep changing ${n}.`)].map(x => gv(x)))); assert.ok(d.parts[0].qs.every(q => !q.ans)); });
 test('key nhiều câu trên một dòng', () => { const d = J(X.parse('gs', [FL, ...seq(1, 6, n => `${n}. She ______ (fake) it on day ${n}.`)].map(x => gv(x)), ['KEY', '1. to go 2. going 3. went', '4 - goes; 5 - gone; 6 - go;'].map(x => gv(x)))); assert.equal(d.parts[0].qs.map(q => q.ans).join(), 'to go,going,went,goes,gone,go'); });
 test('chữ xám, chữ đen, lựa chọn để trống không phải đáp án', () => { const ps = G8(n => GQ(n, 3, 'w', undefined, ['', ''])).map(x => gv(x)); ps.forEach(p => { p.m = [...p.t].map((c, i) => ['', i > p.t.indexOf('D.') && p.t.includes('D.') ? '0d0d0d' : '333333']); }); assert.equal(keys(J(X.parse('gs', ps, null))), ''); });
+
+/* lựa chọn gõ dính, thiếu chấm, chữ thường, xếp cột, nhiều câu một dòng */
+const pad0 = 'Filler words make this long enough. '.repeat(6);
+const gsOf = lines => J(X.parse('gs', mk(['Exercise 1: Choose the best answer A, B, C or D.', ...lines]))).parts.flatMap(p => p.qs), optsOf = lines => gsOf(lines).map(z => z.opts);
+test('lựa chọn dính nhau vẫn tách đủ', () => {
+  const W = ['red', 'blue', 'green', 'pink'], tail = ['2. Fake two ______ here.', 'A. one\tB. two\tC. three\tD. four'], two = ['one', 'two', 'three', 'four'];
+  for (const o of [['A. red\tB. blueC. green\tD. pink'], ['A. redB. blueC. greenD. pink'], ['A.red B.blue c. green D.pink'], ['A. red\tB. blue\tC green\tD. pink'], ['A. red   C. green', 'B. blue   D. pink'], ['A. redB. blue', 'C. greenD. pink'], ['A. red', 'C. green', 'B. blue', 'D. pink'], ['A. red\tB. blue', 'c. green', 'D. pink']]) assert.deepEqual(optsOf(['1. Fake one ______ here.', ...o, ...tail]), [W, two], o.join(' / '));
+  assert.deepEqual(optsOf(['1. Fake one ______ here? A. red B. blue C. green D. pink', ...tail]), [W, two]);
+  assert.deepEqual(optsOf(['1. A. red B. blue C. green D. pink2. A. one B. two C. three D. four']), [W, two]);
+});
+test('chữ có B., C. trong câu không bị cắt nhầm', () => {
+  assert.deepEqual(optsOf(['1. Where is it?', 'A. Alaska\tB. Washington DC.\tC. Michigan\tD. New York']), [['Alaska', 'Washington DC.', 'Michigan', 'New York']]);
+  assert.deepEqual(optsOf(['1. When was it?', 'A. In A.D. 476', 'B. Stuck in traffiC. This is long', 'C. In A.D. 330', 'D. Never']), [['In A.D. 476', 'Stuck in traffiC. This is long', 'In A.D. 330', 'Never']]);
+  const z = gsOf(['1. Put in order.', 'a. Ann: Hello.', 'b. Bob: Hi.', 'c. Ann: Bye.', 'A. a – b – c\tB. b – a – c\tC. c – a – b\tD. a – c – b'])[0]; assert.equal(z.opts.length, 4); assert.match(z.stem, /a\. Ann: Hello\.<br>b\. Bob/);
+});
+test('chỗ trống (18) tới (22) mà câu hỏi đánh số 1 tới 5: không đẻ thêm câu', () => {
+  const d = J(X.parse('gs', mk(['Exercise 7: Read the passage and mark the letter A, B, C or D to fill in each of the numbered blanks.', gaps(18, 22) + pad0, ...seq(1, 5, n => [`Question ${n}:`, ...[...L].map(l => `${l}. fake ${n}${l}`)])]))), p = d.parts[0]; assert.equal(p.qs.length, 5); assert.ok(p.qs.every(z => z.opts.length === 4)); assert.match(p.paras[0].h, /\(1\)/); assert.doesNotMatch(p.paras[0].h, /18/);
+});
