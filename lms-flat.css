@@ -54,7 +54,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .tuition-main>section:first-child>.stat-tile .stat-n.mh:not(.m-show){justify-content:flex-start}
 & :is(.gb,.gb-w,.gb-b,.gb td,.gb th){background-color:transparent!important}
 /* Lịch tuần: lưới nằm thẳng trên nền; ô dính phải có nền để không đè chữ */
-& #view-schedule :is(.sched-main,.sched-main>div,#grid,#grid td.day:not(.today),.sv-list,.sv-fb,.dv-wrap){background-color:transparent!important}
+& #view-schedule :is(.sv-list *:not(button,button *,.pill,.chip,select),.sched-main,.sched-main>div,#grid,#grid td.day:not(.today),.sv-list,.sv-fb,.dv-wrap){background-color:transparent!important}
 & .student-rail :is(.card>h2,.week-calendar-head){padding-bottom:10px;margin-bottom:12px}
 & #view-schedule #grid :is(td.c-name,thead th){background-color:var(--bg)!important}
 /* Lịch dạy: buổi đang học hoặc sắp tới */
@@ -88,6 +88,8 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 & :is(.student-stat-strip>div.grid,.overview-stats,.cw-cnt){height:var(--hh)!important;align-content:center!important}
 & :is(.student-stat-strip>div.grid>.stat-tile,.tuition-main>section:first-child>.stat-tile,.overview-stats>.overview-stat){height:66px!important;min-height:0!important;padding:0 8px 0 var(--px)!important}
 & :is(.student-stat-strip>div.grid .stat-n,.overview-stat b){font-size:28px!important;font-weight:500!important;line-height:1.2!important}
+&.tuition-page{--hn:34px}
+&.tuition-page .tuition-main>section>.stat-tile .stat-n{text-align:left!important}
 /* tài chính: số tiền dài nên khung đen và các số nằm chung một lưới */
 &.tuition-page .tuition-main>section.has-bar{grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.42fr))!important;gap:0!important;align-items:center}
 &.tuition-page.tab-ledger .tuition-main>section.has-bar{grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,.36fr))!important}
@@ -102,7 +104,7 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 & :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){padding:0 0 10px!important}
 /* khoảng cách từ hàng đầu tới nội dung */
 & :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,.tuition-ledger-area,#view-overview>.overview-finance,#kho .kho-wrap){margin-top:0}
-& .student-stat-strip.has-bar{margin-bottom:24px!important}
+& .student-stat-strip.has-bar{margin-top:0!important;padding-top:0!important;margin-bottom:24px!important}
 & main:has(>.student-stat-strip.has-bar)>*+*{margin-top:0!important}
 & .cw-top{margin-bottom:24px!important}
 & .tuition-ledger-head{margin-left:0!important;margin-right:0!important}
