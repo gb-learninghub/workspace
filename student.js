@@ -103,6 +103,8 @@
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const tile = (k, n, l) => `<button type="button" class="fx-n" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`;
+      /* Tổng quan: số buổi của tháng này (đã học cộng còn lại), đã hoàn thành, còn nợ; cùng cách đếm với Lịch sử */
+      const monthNums = `<div class="fx-nums fx-mon">${tile('month', monthList.length + curLeft, 'Buổi tháng ' + Number(selMonth.slice(5)))}${tile('month', monthList.length, 'Hoàn thành')}${tile('owed', owedBase, 'Nợ').replace('fx-n"', Number(owedBase) ? 'fx-n neg"' : 'fx-n"')}</div>`;
       const numsHtml = `<div class="fx-nums">${tile('done', doneUp, 'Đã học')}${tile('asg', asgDone + '/' + asgAll.length, 'Bài đã làm')}${tile('month', monthList.length, 'Xong T' + Number(selMonth.slice(5)))}${tile('owed', curLeft, 'Còn lại')}${Number(owedBase) ? tile('owed', owedBase, 'Nợ') : ''}</div>`;
 
       const [calYear, calMonth] = S.calendarMonth.split('-').map(Number), monthKey = S.calendarMonth;
@@ -412,7 +414,7 @@
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       const views = {
-        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div><div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div><div id="fx-fee" hidden></div>`,
+        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div><div id="fx-fee" hidden></div>`,
         library: libBox ? libBox.page.replace('<!--old-->', () => `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
         lessons: matHtml,
         homework: hwHtml,

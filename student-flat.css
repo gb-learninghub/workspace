@@ -89,6 +89,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-n{padding:4px 0 4px 16px;border:0;border-left:1px solid #D5D0C5;background:none;color:#16181D;font:inherit;text-align:left;cursor:pointer}
 & .fx-n:first-child{padding-left:0;border-left:0}
 & .fx-n b{display:block;font-size:28px;font-weight:500;line-height:1.25}& .fx-n span{font-size:13px;color:#5F6B7A}& .fx-n:hover span{color:#8A6100}
+& .fx-mon{margin:22px 0 0}& .fx-mon+.fx-low{margin-top:18px}& .fx-n.neg b{color:#B42318}
 & .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 & .lb-box .lb-head{position:static;min-height:44px;padding:0 0 6px;background:none;border:0}
 & .lb-box .lb-list{height:auto!important;max-height:none;padding:0!important;overflow:visible!important}
