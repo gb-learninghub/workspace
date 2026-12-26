@@ -33,8 +33,6 @@
 .prog-pill{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--t-muted);padding:6px 14px;border-radius:9999px;background:#fff;border:1px solid var(--t-border);white-space:nowrap}
 .prog-pill b{color:var(--t-ink)}
 .prog-body{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:1024px){
-}
 .goal{border-radius:10px;padding:14px 16px;background:#e9f8ee;border:1px solid #c6ecd3}
 .goal .gl{display:flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:700;color:var(--t-ink)}
 .goal .gl svg{width:20px;height:20px;color:#16a34a;flex:none}
@@ -224,39 +222,7 @@
 .student-overview-highlight .g-info .stat svg{width:34px;height:34px}
 .student-overview-highlight .g-tuition{height:auto;min-height:0}
 }
-.student-rail .profile-card{min-height:0;padding:9px 10px;border:0;box-shadow:none;align-items:center;gap:13px}
-.student-rail .profile-avatar{width:62px;height:62px;border-radius:50%;background:#F3F2EF;border:0;color:#1B1D22}
-.student-rail .profile-name{font-size:1rem}
-.student-rail .profile-meta{gap:5px}
-.student-rail .profile-class{background:#F3F2EF;color:#364256}
-.student-rail .g-tuition{padding:14px}
-.student-rail .g-tuition h2{font-size:.8125rem!important;margin-bottom:8px}
-.student-rail .g-sched,.student-rail .g-week-sched{padding:11px}
-.student-rail .g-week-sched{display:flex;flex-direction:column;aspect-ratio:auto;height:auto;min-height:0;box-sizing:border-box}
-.student-rail .month-head{margin-bottom:6px}
-.student-rail .month-calendar{gap:2px}
-.student-rail .month-day{min-height:27px;border-radius:7px;font-size:.75rem}
-.student-rail .month-weekday{font-size:.75rem;padding:2px 0}
-.student-rail .month-detail{min-height:0;margin-top:6px;padding-top:6px}
-.student-rail .g-week-sched .month-detail{flex:0 0 auto;min-height:0;overflow:visible}
-.student-rail .month-detail>.text-xs{margin-bottom:4px}
-.student-rail .month-session{gap:7px;padding:2px 0}
-.student-rail .month-session-meta{gap:4px}
-.student-rail .month-session-meta .tag{padding:2px 7px;font-size:.75rem}
-.student-rail .g-hero .hero-lab{grid-column:1/-1;grid-row:1}
-.student-rail .g-hero .hero-next-time{grid-column:1;grid-row:2;min-width:0}
-.student-rail .g-hero .hero-actions{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:5px;margin:0}
-.student-rail .g-hero .text-xl{font-size:.875rem}
-.student-rail .hero-btn{min-height:34px;padding:0 11px;border-radius:10px}
-.student-rail .g-info{padding:11px}
-.student-rail .g-info h2{margin-bottom:7px!important}
-.student-rail .g-info .stat-grid{gap:6px}
-.student-rail .g-info .stat{padding:6px 7px;border-radius:6px;gap:6px}
-.student-rail .g-info .stat svg{width:26px;height:26px;padding:6px}
-.student-rail .g-info .stat b{font-size:.875rem}
-.student-rail .g-info .stat span{font-size:.75rem}
-.student-rail .g-hist{padding:14px!important}
-.student-rail .g-hist>summary{min-height:36px}
+
 @media(max-width:640px){
 .student-main .student-history-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
 .student-main .student-history-row .c-day{grid-column:1;grid-row:1}
@@ -278,7 +244,7 @@
 .student-overview-view .student-materials,.student-overview-bottom{grid-template-columns:1fr;gap:15px}
 }
 @media(max-width:520px){
-.student-rail .g-sched{grid-row:auto}
+
 .student-main .student-materials{grid-template-columns:1fr}
 }
 .student-main.student-overview-view{padding:20px 44px 26px}
@@ -382,8 +348,6 @@
 .student-overview-highlight{grid-template-columns:minmax(0,1fr);grid-template-areas:"week" "tuition" "progress"}
 .student-overview-highlight .g-week-sched,.student-overview-highlight .g-tuition{height:300px!important;min-height:300px!important;max-height:300px!important}
 }
-@media(max-width:780px){
-}
 .student-overview-top .g-profile .profile-avatar{flex-basis:36%;width:36%}
 .student-overview-highlight{align-items:stretch}
 .student-overview-highlight .g-week-sched,.student-overview-highlight .g-tuition{display:flex;flex-direction:column;justify-content:flex-start;padding:18px;border:1px solid #E6E4DF;border-radius:10px!important;box-shadow:none}
@@ -441,14 +405,6 @@
 .student-library-week{display:flex;flex-direction:column;gap:10px}
 .student-library-week h3{display:flex;align-items:baseline;gap:10px;margin:0;color:#1B1D22;font-size:.875rem;font-weight:800}
 .student-library-week h3 span{color:#5F6B7A;font-size:.75rem;font-weight:500}
-@media(min-width:781px){
-.student-shell-inner-tabs .student-rail .profile-card{padding:12px 10px;gap:16px}
-.student-shell-inner-tabs .student-rail .profile-avatar{width:70px;height:70px}
-.student-shell-inner-tabs .student-rail .g-week-sched{gap:10px}
-.student-shell-inner-tabs .student-rail .month-day{min-height:34px}
-.student-shell-inner-tabs .student-rail .g-info .stat-grid{gap:10px}
-.student-shell-inner-tabs .student-rail .g-info .stat{padding:10px;gap:8px}
-}
 .student-overview-highlight .g-tuition{border-top-color:#23262D}
 .student-overview-highlight .g-week-sched,.student-overview-highlight .g-tuition{background:#fff}
 .student-overview-highlight .g-week-sched .month-detail{background:#F3F2EF}
@@ -503,10 +459,6 @@
 .student-overview-view .student-materials{height:auto}
 .student-overview-view .student-materials>.student-week-only{height:280px;min-height:280px;max-height:280px}
 }
-@media(max-width:780px){
-}
-@media(max-width:780px){
-}
 .g-week-sched .week-calendar-head .overview-week-controls{gap:2px;margin:0}
 .g-week-sched .week-calendar-head .overview-week-controls .icon-btn{width:32px;height:32px;color:#1B1D22;background:transparent}
 .g-week-sched .week-calendar-head .overview-week-controls .icon-btn:disabled{opacity:.3}
@@ -540,7 +492,7 @@
 .g-week-sched .week-calendar-head .overview-week-controls .t-thisweek{padding:0 11px!important}
 }
 .g-week-sched .week-calendar-head .overview-week-controls .t-thisweek.on{background:#F6EBC8!important;color:#7a5a12!important}
-.student-rail .week-calendar-day.week-calendar-day,.student-rail .week-calendar-day.selected,.student-overview-highlight .week-calendar-day.week-calendar-day,.student-overview-highlight .week-calendar-day.selected,.g-week-sched .week-calendar-day.week-calendar-day,.g-week-sched .week-calendar-day.selected{height:64px;min-height:64px;aspect-ratio:auto;border-radius:21px;padding:0;gap:4px;justify-content:center}
+.student-overview-highlight .week-calendar-day.week-calendar-day,.student-overview-highlight .week-calendar-day.selected,.g-week-sched .week-calendar-day.week-calendar-day,.g-week-sched .week-calendar-day.selected{height:64px;min-height:64px;aspect-ratio:auto;border-radius:21px;padding:0;gap:4px;justify-content:center}
 .student-overview-view .student-materials>.card{height:auto;min-height:196px!important}
 @media(min-width:781px) and (max-width:1050px){
 body.student-dashboard-view .student-overview-content{grid-template-rows:auto auto auto!important}
@@ -568,7 +520,7 @@ body.student-dashboard-view .g-tuition .tuition-head h2{font-size:.8125rem!impor
 body.student-dashboard-view .g-tuition .tuition-head .tag{font-size:.75rem!important;padding:2px 8px!important}
 body.student-dashboard-view .student-overview-view .card{padding:14px!important}
 }
-.student-rail .week-calendar-day.week-calendar-day,.student-rail .week-calendar-day.selected,.student-overview-highlight .week-calendar-day.week-calendar-day,.student-overview-highlight .week-calendar-day.selected,.g-week-sched .week-calendar-day.week-calendar-day,.g-week-sched .week-calendar-day.selected{width:min(42px,100%)}
+.student-overview-highlight .week-calendar-day.week-calendar-day,.student-overview-highlight .week-calendar-day.selected,.g-week-sched .week-calendar-day.week-calendar-day,.g-week-sched .week-calendar-day.selected{width:min(42px,100%)}
 body.student-dashboard-view .g-sched .month-day.month-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:min(40px,100%);height:50px;min-height:50px;aspect-ratio:auto;padding:0 0 3px;border:0;border-radius:20px!important;background:transparent;box-shadow:none;color:#1B1D22;justify-self:center}
 body.student-dashboard-view .g-sched .month-day.selected{background:#f8f1df!important;color:#1B1D22}
 body.student-dashboard-view .g-sched .month-day.today b,body.student-dashboard-view .g-sched .month-day.today:not(.selected){color:#8A6100!important;font-weight:850}
@@ -587,14 +539,6 @@ body.student-dashboard-view .m-pi i{font-style:normal}
 body.student-dashboard-view .student-shell .g-profile{display:none}
 body.student-dashboard-view .student-shell .profile-avatar{background:#F3F2EF!important;background-image:none!important}
 body.student-dashboard-view .student-shell .g-profile,body.student-dashboard-view .student-shell .g-profile *{background-image:none}
-}
-@media(min-width:781px){
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-card{display:flex;align-items:stretch;padding:0!important;gap:0;overflow:hidden;min-height:96px;height:auto;border:1px solid var(--t-border)!important;border-radius:10px;background:#fff;box-shadow:none}
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-avatar{flex:0 0 36%;width:36%;height:auto;min-height:0;border:0;border-radius:0;background:linear-gradient(145deg,#F3F2EF 0%,#f8f2e4 100%);color:#1B1D22}
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-avatar svg{width:34px;height:34px}
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-info{flex:1;min-width:0;align-self:center;padding:14px 12px;gap:6px}
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-name{font-size:.9375rem}
-body.student-dashboard-view .student-shell-inner-tabs .student-rail .profile-meta{flex-direction:column;align-items:flex-start;gap:4px}
 }
 @media(max-width:780px){
 body.student-dashboard-view .student-main-content.student-overview-content{display:flex!important;flex-direction:column;gap:12px}
@@ -722,30 +666,13 @@ body .student-overview-highlight .g-week-sched,body .student-overview-highlight 
 .student-overview-top .g-info .stat.s2>svg{background:#FFF1DC!important;color:#9A5B00!important}
 .student-overview-top .g-info .stat.s3>svg{background:#D9F3EE!important;color:#0F766E!important}
 /* ==== rail-compact ==== */
-@media(min-width:781px){
-.student-shell-inner-tabs .student-rail .g-week-sched,.student-shell-inner-tabs .student-rail .g-sched,.student-shell-inner-tabs .student-rail .g-tuition,.student-shell-inner-tabs .student-rail .g-info,.student-shell-inner-tabs .student-rail .g-hero,.student-shell-inner-tabs .student-rail .g-hist{padding:9px 11px!important}
-.student-rail .stat{min-height:0;padding:6px 8px!important}
-.student-rail .stat-grid{gap:5px!important}
-.student-rail .hero-btn{min-height:30px}
-.student-rail .month-detail{margin-top:5px;padding-top:5px}
-}
-@media(min-width:781px) and (max-height:820px){
-.student-rail .profile-card{padding:8px 10px}
-.student-rail .profile-avatar{transform:none}
-.student-rail .stat span{font-size:.75rem}
-.student-rail .month-detail{display:none}
-}
 /* ==== th-tag-align ==== */
 @media(min-width:781px){
 .tuition-history-row>.tag{align-self:end!important;margin-bottom:-3px;justify-self:end}
 }
-.student-rail #student-tuition{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:center}
+
 /* ==== rail-tuition-grid ==== */
-.student-rail #student-tuition .tuition-head,.student-rail #student-tuition #tuition-status-text,.student-rail #student-tuition .tuition-amts.compact{display:contents}
-.student-rail #student-tuition .tuition-head h2{grid-column:1;grid-row:1;margin:0!important}
-.student-rail #student-tuition #tuition-tag{grid-column:1;grid-row:2;justify-self:start;margin-left:42px}
-.student-rail #student-tuition .tuition-amts.compact b{grid-column:2;grid-row:1;justify-self:end;margin:0;font-size:1rem}
-.student-rail #student-tuition .ta-date{grid-column:2;grid-row:2;justify-self:end;font-size:.75rem;color:#818999}
+
 .student-overview-view .student-materials{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:780px){
 .student-overview-view .student-materials{grid-template-columns:1fr}
@@ -1028,8 +955,6 @@ html body .student-overview-top .g-hero .hero-lab{grid-column:1/-1;grid-row:1}
 html body .student-overview-top .g-hero .hero-next-time{grid-column:1;grid-row:2;min-width:0}
 html body .student-overview-top .g-hero .hero-actions{grid-column:2;grid-row:2;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;align-self:end}
 }
-@media(max-width:640px){
-}
 
 /* IELTS: ghi chú dưới tiêu đề khung tuần và 3 hàng kỹ năng cố định */
 .week-note{flex:0 0 auto;margin:0;font-size:13px;line-height:1.5;color:#5F6B7A}
@@ -1124,37 +1049,14 @@ html body .student-overview-content .stat-mo .mo-t{flex:none;width:68px;font-siz
 html body .student-overview-content .stat-mo .mo-r{flex:1;min-height:64px}
 }
 /* Sidebar: ba thẻ một hàng, thẻ tháng hàng riêng */
-html body .student-rail .g-info .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html body .student-rail .g-info .stat-grid>.stat{grid-column:auto!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
-html body .student-rail .g-info .stat>div{display:flex;flex-direction:column;align-items:center;min-width:0}
-html body .student-rail .g-info .stat .l-full{display:none!important}
-html body .student-rail .g-info .stat .l-short{display:inline!important;white-space:nowrap}
-html body .student-rail .g-info .stat-grid>.stat-mo{grid-column:1/-1!important;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
-html body .student-rail .stat-mo .mo-t{flex:none;width:64px}
-html body .student-rail .stat-mo .mo-r{flex:1}
+
 /* Sidebar: thẻ tháng tiêu đề ở trên, hai ô con xếp dọc giống ba thẻ trên */
-html body .student-rail .g-info .stat-grid>.stat-mo{flex-direction:column;align-items:stretch;gap:6px}
-html body .student-rail .stat-mo .mo-t{width:auto;text-align:center}
-html body .student-rail .stat-mo .mo-r>.stat{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px 4px!important}
-html body .student-rail .stat-mo .mo-r>.stat>div{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0!important}
+
 /* Sidebar: các ô cùng chiều cao, khoảng cách đều */
-html body .student-rail .g-info .stat-grid .stat{min-height:0!important;height:auto!important;padding:8px 4px!important}
-html body .student-rail .g-info .stat-grid>.stat-mo{padding:6px 6px 6px!important;gap:4px!important}
-html body .student-rail .stat-mo .mo-t{font-size:.8125rem!important;line-height:1.3}
-html body .student-rail .stat-mo .mo-r{gap:6px!important;min-height:0!important}
+
 /* Sidebar: mỗi ô chia 3 phần, 1 phần icon, 2 phần dữ liệu */
-html body .student-rail .g-info .stat-grid .stat{display:grid!important;grid-template-columns:1fr 2fr;align-items:center;justify-items:stretch;text-align:left;gap:0!important;padding:8px 6px!important}
-html body .student-rail .g-info .stat-grid .stat>svg{justify-self:center;width:26px!important;height:26px!important;padding:5px!important;margin:0!important}
-html body .student-rail .g-info .stat-grid .stat>div{align-items:flex-start!important;padding:0 0 0 4px!important}
-html body .student-rail .g-info .stat .l-short{font-size:.75rem!important;letter-spacing:-.02em}
+
 /* Sidebar: icon cao bằng ô, thẻ tháng không nền màu */
-html body .student-rail .g-info .stat-grid .stat>svg{align-self:stretch;width:auto!important;height:auto!important;min-height:34px;aspect-ratio:1;max-width:100%;padding:8px!important;box-sizing:border-box;border-radius:6px}
-html body .student-rail .g-info .stat-grid>.stat-mo{background:transparent!important}
-html body .student-rail .g-info .stat-grid .stat{grid-template-columns:36px minmax(0,1fr)!important;column-gap:6px!important}
-html body .student-rail .g-info .stat-grid .stat>svg{width:36px!important;aspect-ratio:auto;min-height:40px;padding:0 9px!important}
-html body .student-rail .g-info .stat-grid .stat{column-gap:5px!important;padding:7px 5px!important}
-html body .student-rail .g-info .stat-grid .stat>div{padding:0!important}
-html body .student-rail .stat-mo .mo-r>.stat.s2{background:#fff!important;border-color:#E6E4DF!important}
 
 /* Student Demo (lớp 00.): tab chuyển chương trình trên thanh đen trên cùng */
 .student-welcome-title .demo-prog{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 0;padding:4px;border-radius:9999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
@@ -1217,7 +1119,6 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lb-pack{border-top:1px solid #ECEBE7}.lb-pack:first-child{border-top:0}
 .lb-ph{width:100%;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) auto 20px;align-items:center;gap:12px;padding:14px 0;background:none;border:0;text-align:left;cursor:pointer;color:#1B1D22}
 .lb-pl{font-size:15px;font-weight:700;white-space:nowrap}
-.lb-pt{font-size:14px;color:#475467;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-ps{font-size:13px;color:#5F6B7A;display:inline-flex;align-items:center;gap:4px}.lb-ps svg{width:14px;height:14px}
 .lb-chev{width:18px;height:18px;color:#5F6B7A;transition:transform .15s}
 .lb-pack.open .lb-chev{transform:rotate(180deg)}
@@ -1226,7 +1127,6 @@ body .student-shell>.student-welcome>.student-welcome-title:has(.demo-prog){flex
 .lb-pack.cur .lb-pl::after{content:'Đang học';margin-left:8px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#1B1D22;color:#fff;vertical-align:middle}
 .lb-pb{padding:0 0 10px 16px;border-left:2px solid #E6E4DF;margin:0 0 12px 4px}
 .lb-old{margin-top:14px}.lb-old>summary{cursor:pointer;font-size:14px;font-weight:600;color:#475467;padding:8px 0}
-@media (max-width:640px){.lb-ph{grid-template-columns:minmax(0,1fr) auto 20px}.lb-pt{grid-column:1/2;grid-row:2}}
 .student-lib-page .lb-head h2.lb-title{font-size:20px;display:flex;align-items:center;gap:8px}
 .lb-due{font-size:12px;font-weight:600;padding:2px 8px;border-radius:9999px;background:#FFF4E0;color:#B54708;white-space:nowrap}
 .lb-due.late{background:#FEE4E2;color:#B42318}
@@ -1316,13 +1216,7 @@ html body.student-dashboard-view .student-overview-content .student-overview-top
 html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero{position:relative;padding:16px 18px!important}html body.student-dashboard-view .student-overview-content .student-overview-top .g-hero .hero-actions{position:absolute;right:16px;bottom:16px;margin:0!important}
 }
 /* iPad: khung Tiến độ. TOEIC 2 ô điểm chia đôi; cột hẹp (dọc 781-900, ngang 1051-1199): GS bỏ biểu tượng trong ô chủ điểm, AC12 xếp hai mục tiêu trên dưới */
-@media(min-width:781px) and (max-width:1199px){
-}
-@media(min-width:781px) and (max-width:900px),(min-width:1051px) and (max-width:1199px){
-}
-@media(min-width:781px) and (max-width:900px){}
 /* iPad ngang: khung cao cố định nên bỏ dòng chú thích dưới điểm cho đủ chỗ (bấm vào khung vẫn xem chi tiết) */
-@media(min-width:1051px) and (max-width:1199px){}
 
 /* ===== Menu trang học viên (23/12/2026): màn hình dọc (đến 1023px) dùng tab trắng gạch vàng ở trên, màn hình ngang (từ 1024px) dùng menu trái đen, thanh trên sáng, khớp trang quản lý. Font giữ nguyên. ===== */
 html[data-mode="dark"] body .student-shell>.student-welcome{filter:none!important}
@@ -1348,7 +1242,7 @@ html[data-mode="dark"] body.student-dashboard-view .student-nav button.active{bo
 html body.student-dashboard-view .student-shell>.student-welcome{height:60px;min-height:60px;padding:0 24px}
 html body.student-dashboard-view .student-nav{justify-content:flex-start;gap:30px;padding:0 24px}
 html body.student-dashboard-view .student-nav button{min-height:46px;font-size:16px}
-html body.student-dashboard-view .student-rail[aria-label^="Hồ sơ"]{display:none!important} /* cột phụ lặp lại nội dung Tổng quan, như điện thoại */
+ /* cột phụ lặp lại nội dung Tổng quan, như điện thoại */
 }
 /* iPad ngang, máy tính */
 @media(min-width:1024px){
@@ -1385,13 +1279,10 @@ html body.student-dashboard-view .g-week-sched .week-calendar-head .overview-wee
 html body.student-dashboard-view .g-week-sched .week-calendar-head .overview-week-controls .t-thisweek{min-width:0;padding:0 9px!important;white-space:nowrap}
 }
 /* ===== Khung bo 10px, ô bên trong 6px, bóng nhẹ thay viền (Bảo chốt 23/12/2026), khớp khối cùng tên ở lms-polish.css ===== */
-html body.student-dashboard-view .student-shell.student-shell :is(.student-main,.student-rail,.student-workspace) :is(.card,.m-profile):not(.card .card):not(.g-hero){border-color:transparent!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important}
+
 html body.student-dashboard-view .student-shell.student-shell .g-hero{border-color:transparent!important}
-@media(min-width:1024px){html body.student-dashboard-view .student-shell .student-rail{background:#F3F2EF;border-left:0}}
 
 /* Tiến độ học tập trên máy tính: mục tiêu ở trên, chủ điểm xếp hàng ngang bên dưới, không ngắt giữa chữ (24/12/2026) */
-@media(min-width:1200px){
-}
 
 /* Dạng bài cần luyện (Tổng quan, lớp IELTS và AC12): mỗi dạng một thanh, code ở drawKinds trong student.js */
 html body.student-dashboard-view .student-shell .student-materials>.g-kind.g-kind{grid-column:1/-1;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:18px!important}
@@ -1540,3 +1431,38 @@ html:has(#gm-modal,#rev-pop){overflow:hidden}
 button.mp-opt{width:100%;background:#fff;font:inherit;text-align:left;cursor:pointer}
 .wr-nx{margin:10px 0;padding:12px 14px;border-radius:6px;background:#F7F6F3;font-size:15px;line-height:1.6}.wr-nx>b{display:block;font-size:18px}.wr-nx>div,.wr-b>div{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .wr-no{margin:8px 0;font-size:14px;color:#5F6B7A}.wr-b>div{padding-bottom:12px;font-size:15px;line-height:1.6}.wr-b summary{color:#1B1D22}
+
+/* ---------- Mọi tab một khung (Bảo chốt 26/12/2026): hàng đầu giống Tổng quan, dưới là một khung kéo tới mép dưới, dài thì cuộn trong khung; không còn cột phải ---------- */
+#app#app .student-shell-inner-tabs .student-workspace{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:1023px){#app#app .student-one>.student-overview-top{display:none!important}}
+.month-day .md-t{display:none}
+.lb-box .lb-list{padding:0!important}
+@media(min-width:1024px){
+#app#app .student-one{display:flex!important;flex-direction:column;gap:12px!important;height:100%!important;min-height:0;padding:0!important;overflow:hidden!important}
+#app#app .student-one>.student-overview-top{flex:none}
+#app#app .student-overview-top .g-info .stat .n-pad{display:inline!important}
+html body.student-dashboard-view #app#app .student-main.student-overview-view{padding-top:20px!important}
+html body.student-dashboard-view #app#app .student-main-content.student-overview-content{padding-right:0!important}
+#app#app .student-one>.student-main-section{flex:1 1 0!important;min-height:0!important;display:flex;flex-direction:column}
+#app#app .student-one>.student-main-section>:is(.card,.student-lib-page){flex:1 1 0!important;min-height:0!important;box-sizing:border-box;margin:0!important}
+#app#app .student-one>.student-main-section>.card{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#app#app .lb-box{flex:1 1 0;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 22px 0!important;overflow:hidden}
+#app#app .lb-box .lb-head{position:static;flex:none;min-height:48px;padding-bottom:8px;border-bottom:1px solid #E6E4DF}
+#app#app .lb-box .lb-list{flex:1 1 0;height:auto;min-height:0;padding:0 0 12px!important;overflow-y:auto;scrollbar-width:thin}
+/* Lịch sử: danh sách cuộn, các số đứng yên */
+#app#app .g-hist{overflow:hidden!important}
+#app#app .g-hist .student-history-list{flex:1 1 0;min-height:0;max-height:none}
+/* Lịch học: tháng bên trái có ghi giờ học trong ô, bên phải là buổi của ngày đang chọn */
+#app#app .g-sched.card{display:grid!important;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:0 24px}
+#app#app .g-sched .month-head{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+#app#app .g-sched .month-head h2{margin:0}
+#app#app .g-sched .month-calendar{height:100%;grid-template-rows:auto repeat(6,minmax(0,1fr));gap:0!important}
+#app#app .g-sched .month-day.month-day{justify-content:flex-start;justify-self:stretch;width:auto!important;height:auto!important;min-height:52px!important;aspect-ratio:auto;gap:2px;padding:6px 2px;border-top:1px solid #ECEBE7!important;border-radius:0!important;font-size:14px}
+#app#app .g-sched .month-day.month-day::after{display:none!important}
+#app#app .g-sched .month-day .md-t{display:block;font-size:12px;font-weight:600;line-height:1.35;color:#8A5A00;white-space:nowrap}
+#app#app .g-sched .month-detail{margin:0;padding:6px 0 0 24px;border-top:0;border-left:1px solid #E6E4DF;overflow-y:auto}
+#app#app .g-sched .month-session{flex-wrap:wrap}
+}
+/* tên Unit cạnh số, dài thì rút gọn, chữ Đang học luôn hiện */
+.lb-ph{grid-template-columns:minmax(0,1fr) auto 20px}.lb-pl{display:flex;align-items:center;min-width:0;text-align:left}.lb-pl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.lb-pack.cur .lb-pl::after{flex:none}
+.lb-goto{min-width:0;max-width:100%}.lb-goto b,.lp-head>span b{min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

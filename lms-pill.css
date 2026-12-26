@@ -217,17 +217,6 @@ html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first
 /* 10. Gọn hơn (Bảo chốt 26/12/2026) */
 /* nút Tuần này, Tháng này: đang ở đúng tuần, tháng hiện tại thì ẩn, chừa chỗ để mũi tên đứng yên */
 html:root:root:root:root:root body :is(#_#_#_,.t-thisweek.on,.week-thisweek.on,#thismonth:not(.is-off),#btn-curweek:disabled){visibility:hidden!important}
-/* trang học viên, cột phải: Thông tin học tập là một dải số phẳng như ở Tổng quan */
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat-grid:is(#_#_,.stat-grid){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 0!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat:is(#_#_,.stat){display:flex!important;align-items:center!important;justify-content:center!important;min-height:52px!important;padding:4px 2px!important;border:0!important;border-radius:6px!important;background:none!important;box-shadow:none!important;text-align:center!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat>svg:is(#_#_,svg){display:none!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat>div:is(#_#_,div){display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px;padding:0!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat :is(#_#_,b,b>span){font-size:18px!important;line-height:1.2!important;color:#16181D!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat .l-short:is(#_#_,.l-short){font-size:13px!important;color:#5F6B7A!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat-mo:is(#_#_,.stat-mo){grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:0!important;padding:6px 0!important;border:0!important;border-radius:6px!important;background:#FBF0D9!important}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .mo-t:is(#_#_,.mo-t){justify-self:center;width:min-content!important;min-width:56px;text-align:left!important;font-size:13px!important;line-height:1.5!important;color:#16181D}
-html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .mo-r:is(#_#_,.mo-r){display:contents!important}
-@media(hover:hover){html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat:is(#_#_,.stat):hover{background:rgba(22,24,29,.05)!important}}
 /* Tổng quan học viên: số Bài làm (04/139) đủ chỗ */
 @media(min-width:1024px){html:root:root:root:root:root body.student-dashboard-view .student-overview-top .g-info .stat-grid:is(#_#_#_,.stat-grid){grid-template-columns:repeat(2,minmax(0,1fr)) minmax(max-content,1.4fr) max-content!important}}
 /* Lịch sử: bốn số một dải, mục đang lọc có gạch dưới */
