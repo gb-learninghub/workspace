@@ -5,6 +5,9 @@ z=0000000000000000000000000000000000000000
 while read -r lref lsha rref rsha; do
   [ "$lsha" = "$z" ] && continue
   [ "$rsha" = "$z" ] && rsha=$(git merge-base "$lsha" origin/main 2>/dev/null || git rev-list --max-parents=0 "$lsha" | tail -1)
+  # trang nào nhận mã học viên cũng phải nạp gb-code.js, thiếu thì tải lại trang sẽ rơi về mã của người khác
+  miss=$(git grep -lE 'store\("sc"\)|gb_sc|gs-sc|studentGate\(' "$lsha" -- '*/*.html' ':!*inclass*' | while read -r f; do git grep -q 'gb-code\.js' "$lsha" -- ":(literal)${f#*:}" || echo "${f#*:}"; done)
+  [ -n "$miss" ] && { echo "ĐÃ CHẶN: các trang này thiếu gb-code.js (nạp trước mọi script khác):" >&2; echo "$miss" >&2; exit 1; }
   node tools/check-inclass.mjs --rev "$lsha" --base "$rsha" </dev/null >&2 || {
     echo "ĐÃ CHẶN: chưa đẩy gì lên web. Sửa In-class cho khớp bài học sinh rồi đẩy lại." >&2; exit 1; }
 done

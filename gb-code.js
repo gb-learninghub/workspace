@@ -1,0 +1,42 @@
+/* gb-code.js: giữ đúng mã học viên trong link. Nạp TRƯỚC mọi script khác ở trang học viên, phụ huynh và mọi trang bài học sinh mở (không nạp ở In-class).
+   1. Mã trong ?s= dính ký tự thừa (dấu chấm, khoảng trắng, đuôi do app chat gắn thêm) thì lấy đúng 8 số rồi sửa lại địa chỉ.
+   2. Trang bài xóa phần sau dấu ? khi vào bài: giữ lại ?s=mã, để tải lại trang vẫn đúng em đó, không rơi về mã của người dùng máy trước.
+   3. Ô nhập mã: dán cả link hay gõ có khoảng trắng thì cũng lấy đúng mã.
+   Mã 0000 (giáo viên) không giữ trên địa chỉ. */
+(function () {
+  'use strict';
+  if (window.GBCode) return;
+  function pick(t) { var m = /(?:^|\D)(\d{8})(?!\d)/.exec(t) || /^\D*(000[01])(?!\d)/.exec(t); return m ? m[1] : ''; }
+  /* trả mã sạch, không nhận ra thì trả rỗng */
+  function clean(v) {
+    v = String(v == null ? '' : v); try { v = v.normalize('NFKC'); } catch (e) { /* máy cũ */ }
+    var k = /[?&;]s=([^&#]*)/.exec(v); if (k) v = k[1];
+    try { v = decodeURIComponent(v); } catch (e) { /* giữ nguyên */ }
+    return pick(v.trim()) || pick(v.replace(/[\s\u200B-\u200F\u2060\uFEFF.\-]+/g, ''));
+  }
+  var raw = /[?&;]s=([^&#]*)/.exec(location.search), cur = raw ? clean(raw[1]) : '', old = history.replaceState;
+  function put(u, c) { u.searchParams.delete('amp;s'); u.searchParams.set('s', c); return u.pathname + u.search + u.hash; }
+  history.replaceState = function (a, b, u) {
+    if (u != null && cur && cur !== '0000') try {
+      var x = new URL(u, document.baseURI);
+      if (x.origin === location.origin && x.pathname === location.pathname && !x.searchParams.get('s')) u = put(x, cur);
+    } catch (e) { /* giữ nguyên */ }
+    return old.call(history, a, b, u);
+  };
+  function fix(c) { try { old.call(history, history.state, '', put(new URL(location.href), c)); } catch (e) { /* bị chặn */ } }
+  if (cur && new URLSearchParams(location.search).get('s') !== cur) fix(cur);
+
+  /* ô nhập mã: làm sạch ngay trước khi trang đọc, và nhớ mã vừa nhập lên địa chỉ */
+  var BOX = /mã học (viên|sinh)|mã phụ huynh|mã 8 số|student code/i;
+  function read() {
+    [].forEach.call(document.querySelectorAll('input'), function (i) {
+      if (!BOX.test((i.getAttribute('aria-label') || '') + ' ' + (i.placeholder || '')) || !i.offsetParent) return;
+      var c = clean(i.value); if (!c) return;
+      if (i.value !== c) i.value = c;
+      if (c !== cur) { cur = c; if (c !== '0000') fix(c); }
+    });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) read(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter') read(); }, true);
+  window.GBCode = { clean: clean };
+})();

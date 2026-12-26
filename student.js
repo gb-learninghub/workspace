@@ -722,9 +722,11 @@
 
     /* ---------- Điều hướng bằng # ---------- */
     async function route() {
-      const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+      const parts = location.hash.replace(/^#/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (_) { return x; } });
       /* Link gửi qua Zalo dạng student.html?s=mã (Zalo có thể bỏ qua phần sau #). Không có #mã thì lấy mã từ ?s=. */
-      if (!(parts[0] || '').trim()) parts[0] = (new URLSearchParams(location.search).get('s') || '').trim();
+      const qs = (new URLSearchParams(location.search).get('s') || '').trim(), inHash = (parts[0] || '').trim();
+      if (inHash !== 'teacher' && !GBCode.clean(inHash) && (qs || !inHash)) parts.splice(0, parts.length, qs); /* phần sau # không phải mã (app chat gắn thêm) thì lấy ?s= */
+      parts[0] = GBCode.clean(parts[0]) || parts[0];
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
       if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.historyLimit = 10; S.histF = ''; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }

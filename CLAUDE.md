@@ -49,6 +49,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - Đường dẫn bài học `<lớp>/w<số>/<file>` được lưu trong Supabase (`assignments.page_path`, `week_materials.url`) và `index.html` tự suy thư mục từ mã bài. Đổi tên hoặc dời thư mục tuần là phải sửa cả hai chỗ này.
 - Cache bust thủ công: mọi `<script>` và `<link>` dùng `?v=N`. Sửa file nào thì tăng `v` của file đó ở mọi trang gọi nó.
 - Mobile (<=640px) nav là thanh tab trắng trên cùng, có scroll ngang (trang học viên cũng vậy). Tablet (641-1023px) nav ở dưới. Selector mobile phải là `body>#lms-nav` vì có rule `!important`.
+- (26/12/2026) **Mã học viên trong link** (`gb-code.js`, `GBCode.clean`): nạp trước mọi script khác ở `student.html`, `parent.html`, các trang `soan/` của học sinh và mọi trang bài có hỏi mã (không nạp ở In-class). File này lấy đúng 8 số khi link dính ký tự thừa, và giữ `?s=mã` trên địa chỉ khi trang bài xóa đi, để tải lại trang không rơi về mã của người dùng máy trước (`localStorage.sc`). Mã `0000` không giữ. Ô nhập mã phải có nhãn hoặc placeholder là Mã học viên hay Student code. `.githooks/pre-push` chặn trang thiếu file này. Thử: `node --test tools/gb-code.test.mjs`; sửa thì tăng `?v=` ở mọi trang gọi nó.
 - Safari không có speculation rules; warm-up trang kế dùng fetch ở pointerdown (trong `lms.js`, `initSidebar`).
 - `sessionStorage.lms_teacher_ok` cache kết quả kiểm giáo viên 30 phút; `signOut` xoá nó.
 - Điểm Reading cộng cả 3 part (`sumFirst`), không lấy một part.
