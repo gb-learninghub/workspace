@@ -29,6 +29,7 @@
     if (!m || m.src === ME) return;
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
     if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); sc().forEach(function (x, k) { sendSc(k); }); return; }
+    if (m.t === "tab") { var tb = tabs()[m.i]; if (tb && tb.getAttribute("aria-selected") !== "true") tb.click(); return; }
     if (m.t === "sc") { scMsgs[m.k] = m; applySc(m.k); return; }
     if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; pendAt = Date.now(); tryApply(); }
   }
@@ -72,7 +73,7 @@
   function box(k) { return document.querySelector(sc()[k].el); }
   function anchors(k) { return [].slice.call(document.querySelectorAll(sc()[k].at)); }
   function sendSc(k) {
-    var c = box(k); if (!c) return; var cr = c.getBoundingClientRect(), A = anchors(k), i, r;
+    var c = box(k); if (!c || !c.clientHeight) return; /* khung đang ẩn (remote trên điện thoại) thì không gửi chỗ cuộn */ var cr = c.getBoundingClientRect(), A = anchors(k), i, r;
     /* sát đầu hoặc sát cuối thì gửi "đầu"/"cuối" để máy kia cũng về đúng mép, dù cỡ màn hình khác nhau */
     if (c.scrollTop <= 2) { send({ t: "sc", k: k, p: api.get().p, top: 1 }); return; }
     if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { send({ t: "sc", k: k, p: api.get().p, bot: 1 }); return; }
@@ -102,6 +103,8 @@
       sendSc(k); scT[k] = setTimeout(function tick() { if (scD[k]) { scD[k] = 0; sendSc(k); scT[k] = setTimeout(tick, 50); } else scT[k] = 0; }, 50);
     });
   }, true);
+  /* trang gộp nhiều bài: bấm tab ở máy này thì máy kia đổi tab theo. Trang này là iframe bên trong, nghe thẳng hàng tab của trang gộp; bấm bằng code thì không gửi lại */
+  function tabs() { try { return window.parent === window ? [] : [].slice.call(window.parent.document.querySelectorAll('#bar [role="tab"]')); } catch (e) { return []; } }
   /* api.get() trả trạng thái dùng chung (object thuần); api.apply(s) áp trạng thái đó lên trang */
   /* a.persist = true: nhớ trạng thái trên máy này (localStorage, 24 giờ) để mở lại không bị reset.
      Trang gọi GBRoom.restore() khi đã tải xong dữ liệu ban đầu; chưa gọi thì chờ tối đa 5 giây rồi mới bắt đầu lưu. */
@@ -115,6 +118,7 @@
   }
   function mount(D, a) {
     api = a; DD = D; last = JSON.stringify(api.get()); pill(); connect(D);
+    tabs().forEach(function (b, i) { b.addEventListener("click", function (e) { if (e.isTrusted) send({ t: "tab", i: i }); }); });
     if (api.persist) setTimeout(restore, 5000);
     setInterval(function () {
       if (pend) tryApply();
@@ -124,5 +128,5 @@
     }, 400);
     setInterval(function () { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); }, 6000);
   }
-  window.GBRoom = { mount: mount, restore: restore };
+  window.GBRoom = { mount: mount, restore: restore, ok: function () { return !!ok; } };
 })();

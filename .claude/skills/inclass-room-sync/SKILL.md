@@ -5,7 +5,7 @@ description: Dùng khi làm mới hoặc sửa file In-class (ieltsNN-reading/li
 
 # In-class bản cập nhật: tô đáp án ngay và Room
 
-Áp dụng cho mọi file `...-inclass` có câu hỏi và nút Check. Writing in-class (không câu hỏi) không cần. Không tạo giao diện Remote riêng.
+Áp dụng cho mọi file `...-inclass` có câu hỏi và nút Check. Writing in-class (không câu hỏi) không cần. Trên điện thoại, In-class tự thành remote (mục 4).
 
 ## 1. Chạm đáp án là tô ngay
 - Đúng xanh (`icr`, Listening `ok`), sai đỏ (`icw`, `bad`), chọn lại được, không cần bấm Check.
@@ -32,6 +32,12 @@ Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương 
 - Các dạng khác (True/False/Not Given, nối đoạn, nối tiêu đề, điền từ, bảng): `GBHere.show(root, items, norm)` trong `inclass-here.js`. `items` gồm `{n, ans: [[câu trả lời, tên]], chips, bank}`; `chips` là các nút chọn (số em ở góc, rê vào số hiện tên, câu đó không có nút Students), `bank` là `[[mã, nội dung]]` của dạng kéo thả. Với câu không có `chips`, `show` tự thêm nút "Students" (`.icst`, chữ và số nằm trong CSS để không lệch highlight) và gom với nút Check thành cặp `.icpr` ở vị trí cố định (hàm `layout`: câu một dòng, dòng ghi chú hoặc bước sơ đồ có một ô trống thì mép phải; ô bảng thì dòng cuối ô; đoạn tóm tắt hoặc dòng nhiều ô trống thì ngay sau ô điền); file In-class chỉ cần tạo nút Check như khuôn, không tự đặt vị trí. Bài chỉ có trắc nghiệm (AC12) vẫn phải gọi `GBHere.show(qs, [], icCan)` cuối `icCounts`, trong lượt vẽ của trang; gọi từ ngoài thì hai bên vẽ lại nhau liên tục. Rê chuột hoặc chạm vào nút này (vùng hover duy nhất, không gắn vào số câu) thì hiện khung `.icqp` ghi từng câu trả lời, số em và tên. Không chèn dòng câu trả lời vào đề. Mỗi câu chỉ hiện một số câu: số lặp ở đầu dòng (`.rn`) bị ẩn trong `inclass-here.js`. Mẫu: IELTS 13 Reading và Listening. Sửa file này thì tăng `?v=` ở mọi In-class và hai khuôn.
 - Khung In-class không có bảng bài làm, chỉ có danh sách học sinh được giao bài, bấm tên để đậm/nhạt, không ghi lớp (chốt 22/12/2026). Nạp `inclass-here.js?v=N` ngay sau `class-hl.js`. `GBHere.start(D.sb, mã giáo viên, mã bài, vẽ lại)` lấy danh sách từ RPC `teacher_roster` mỗi 60 giây (Reading, TN, ĐGNL gọi trong `icPoll`; Listening gọi qua `icRoster`). `GBHere.list` vẽ khung (`renderNotes` / `icPanels`, `_n` là số em), `GBHere.on("tên|lớp")` cho biết em có đang đậm không (`isOn` / `icFilter`). Lớp đang trong giờ học tự đậm, ngoài giờ đậm hết. Mọi số đếm chỉ tính em đang đậm. Listening vẫn giữ tab Script.
 - Kiểm trên bản sao có `fetch` giả và `inclass-room.js` rỗng: số đúng ở mọi part, đổi đáp án thì số đổi mà không cần Check, Check câu Choose TWO vẫn tô đúng chữ.
+
+## 4. Remote trên điện thoại (`inclass-remote.js`, 26/12/2026)
+- Nạp `<script src="../../inclass-remote.js?v=N"></script>` ngay sau `inclass-room.js`. Khai báo `window.GBIC` ngay trước `icStart();` (chép từ `ac12/tn15/ac12-tn-15-inclass.html` hoặc `ielts/de13/ielts13-reading-inclass.html`), Listening thì ngay trước `GBRoom.mount` (chép từ `ielts/de13/ielts13-listening-inclass.html`).
+- Key và tên em chỉ vẽ trên điện thoại, không đưa vào `get()` của Room.
+- Dạng câu mới (kind mới) thì thêm vào hàm `item` trong `inclass-remote.js`, class trong remote có tiền tố `r-`.
+- Thử ở 430px với học sinh giả: mọi câu có chữ đề, có đáp án đúng, có tên em; rồi thử hai khung chung Room.
 
 ## Sau khi sửa
 - Chạy `node tools/check-inclass.mjs <tên đề>` trong repo: In-class phải giống hệt Practice và Mock (chữ đề, lời dẫn, bảng giải thích, nút chọn). `git push` cũng tự chạy và chặn nếu lệch; kiểm `git config core.hooksPath` ra `.githooks`, không dùng `--no-verify`, không nới bộ kiểm để cho qua.

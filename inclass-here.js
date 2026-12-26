@@ -174,5 +174,7 @@
     ".icqh{font-size:13px;font-weight:700;color:#666}.icqr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;margin-top:8px}.icqr+.icqr{margin-top:10px;padding-top:10px;border-top:1px solid #e3e5e9}.icqa{overflow-wrap:anywhere;font-size:16px!important;color:#111}.icqn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.icqn span{padding:3px 9px;border-radius:12px;background:#eceef1;color:#4a4f57;font-size:13px!important;font-weight:400;line-height:1.35}.icqc{padding:4px 7px;border-radius:10px;background:#111;color:#fff;font:700 12px/1 Aptos,-apple-system,sans-serif}.icqm{grid-column:1/-1;font-size:14px;color:#555}.icqh+.icqm{margin-top:4px}" +
     "@media(max-width:640px){.icnc{display:none!important}}";
   document.head.appendChild(st);
-  window.GBHere = { on: on, list: list, show: show, start: start };
+  /* danh sách em cho remote trên điện thoại (inclass-remote.js) */
+  function all() { return rows.map(function (r) { return { k: key(r), name: r.name, on: isOn(r), flip: function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); } }; }); }
+  window.GBHere = { on: on, list: list, show: show, start: start, all: all };
 })();
