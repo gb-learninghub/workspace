@@ -148,7 +148,7 @@ html:root:root:root:root body #rows .code-chip{grid-area:2/1;margin:0!important;
       const classOf = s => state.classes.find(c => c.id === s.class_id);
       const studentOf = id => state.students.find(s => s.id === id);
       const kidsOf = p => state.links.filter(l => l.parent_id === p.id).map(l => studentOf(l.student_id)).filter(Boolean);
-      const phLink = p => new URL('parent.html?s=' + encodeURIComponent(p.code), location.href).href;
+      const phLink = p => new URL('ph/' + encodeURIComponent(p.code), location.href).href;
       const setMsg = t => { $('ph-msg').textContent = t || ''; };
 
       async function load() {
