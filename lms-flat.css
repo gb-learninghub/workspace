@@ -301,3 +301,15 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .overview-session>.overview-session-time{font-size:15px!important}
 & .overview-session>.overview-session-mode{display:none}
 }}
+/* Lâu chưa vào: máy tính một hàng, cùng cột với Buổi học sắp tới */
+html body:not(#_):not(#_):not(#_):not(#_){
+& .idle-r{border-top:1px solid var(--ln)!important}
+& .idle-r:first-child{border-top:0!important}
+}
+@media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_){
+& .idle-list{padding-right:0!important}
+& .idle-r{display:grid!important;grid-template-columns:1.15fr 1.15fr 1.3fr 64px;column-gap:16px;align-items:center;min-height:52px;padding:4px 0!important}
+& :is(.idle-n,.idle-n>small){display:contents}
+& .idle-n :is(i,em){min-width:0;font-size:14px;line-height:1.4}
+& .idle-r>button{justify-self:start;min-width:0!important;padding-left:0!important;padding-right:0!important;white-space:nowrap}
+}}
