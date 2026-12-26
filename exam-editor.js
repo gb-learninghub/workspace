@@ -3,6 +3,7 @@
    Mọi chữ có định dạng đều qua cleanHtml trước khi hiện và trước khi lưu. */
 window.GBExamEditor = (() => {
   'use strict';
+  const readFile = async f => { const b = await f.arrayBuffer(); return /\.pdf$/i.test(f.name) ? GBExamPdf.read(b) : X.readDocx(b); };
   const X = window.GBExamImport, clean = X.cleanHtml, plain = X.plain, KEYS = ['A', 'B', 'C', 'D'], PB = window.GBExamPublish, IE = window.GBExamIelts, SP = window.GBExamSplit, TACH = 'Tách theo phần', L8 = [...'ABCDEFGH'], OP = window.GBExamOps, TH = window.GBExamTheory, LY = TH.LY;
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.onclick = f; return b; };
@@ -82,20 +83,22 @@ window.GBExamEditor = (() => {
     const secsOf = p => X.fmtOf(p) === 'gs' ? o.parts(p) : []; /* các phần của cây ở chương trình chia theo Unit: Từ vựng, Ngữ pháp... */
     const noOf = r => { const m = /(\d+)$/.exec(r.part || ''); return m ? +m[1] : r.part === LY || secsOf(r.program).includes(r.part) ? 1 : +(/(\d+)$/.exec(r.group_label || '') || [0, 0])[1]; };
     const partOf = (p, t, n) => t === LY || secsOf(p).includes(t) ? t + (n > 1 ? ' ' + pad(n) : '') : t + ' ' + pad(n);
+    /* init.many: đang thả nhiều đề một lần, không có cách tách; init.used(chỗ): chỗ mà đề khác trong lần thả này đã lấy */
+    let topicN = 0;
     function placer(init, only) {
       const f = el('div', 'sd-f'), sel = el('select'), type = el('select'), grp = el('select'), top = el('input'), no = el('input'), cell = (t, x, c) => { const l = el('label', 'sd-fc' + (c || '')); l.append(el('b', '', t), x); return l; };
       const opt = (s, v, t) => { const z = el('option', '', t); z.value = v; s.append(z); }, ie = () => X.fmtOf(sel.value) === 'ie', hand = {};
       o.programs.filter(p => !only || X.fmtOf(p.code) === only).forEach(p => opt(sel, p.code, p.name));
-      no.inputMode = 'numeric'; no.maxLength = 3; const kc = cell('Loại:', type), gc = cell('Thuộc:', grp, ' is-grp'), tc = cell('Chủ đề:', top, ' is-grp'), nc = cell('Số:', no, ' is-no'), dl = el('datalist'); dl.id = 'sd-topics'; top.setAttribute('list', dl.id); top.maxLength = 60; top.placeholder = 'Travel'; tc.append(dl);
+      no.inputMode = 'numeric'; no.maxLength = 3; const kc = cell('Loại:', type), gc = cell('Thuộc:', grp, ' is-grp'), tc = cell('Chủ đề:', top, ' is-grp'), nc = cell('Số:', no, ' is-no'), dl = el('datalist'), busyAt = x => o.taken(x) || !!(init.used && init.used(x)); dl.id = 'sd-topics' + (++topicN); top.setAttribute('list', dl.id); top.maxLength = 60; top.placeholder = 'Travel'; tc.append(dl);
       const groups = () => {
-        const L = o.groups(sel.value), T = o.topics(sel.value), was = grp.value, k = ie() ? IE.SKILLS : only && init.type === LY ? [LY] : [...TYPES, ...secsOf(sel.value), ...(!only && secsOf(sel.value).length ? [LY] : []), ...(!only && secsOf(sel.value).length ? [TACH] : [])], t0 = type.value; if ([...type.options].map(z => z.value).join() !== k.join()) { type.replaceChildren(); k.forEach(t => opt(type, t, t)); if (k.includes(t0)) type.value = t0; }
+        const L = o.groups(sel.value), T = o.topics(sel.value), was = grp.value, k = ie() ? IE.SKILLS : only && init.type === LY ? [LY] : [...TYPES, ...secsOf(sel.value), ...(!only && secsOf(sel.value).length ? [LY] : []), ...(!only && !init.many && secsOf(sel.value).length ? [TACH] : [])], t0 = type.value; if ([...type.options].map(z => z.value).join() !== k.join()) { type.replaceChildren(); k.forEach(t => opt(type, t, t)); if (k.includes(t0)) type.value = t0; }
         kc.firstChild.textContent = ie() ? 'Kỹ năng:' : 'Loại:'; gc.hidden = !L; tc.hidden = !T; nc.firstChild.textContent = L || T ? 'Số:' : o.word(sel.value) + ':'; grp.replaceChildren(); (L || []).forEach(g => opt(grp, g[0], g[0])); if (L && L.some(g => g[0] === was)) grp.value = was; cut(); dl.replaceChildren(...(T || []).map(g => { const z = el('option'); z.value = g[0]; return z; }));
       };
       const cut = () => { nc.hidden = type.value === TACH; };
-      const place = () => gc.hidden ? tc.hidden ? '' : top.value.trim().replace(/\s+/g, ' ') : grp.value, next = () => { if (!hand.no) no.value = o.nextNo(sel.value, place(), type.value); };
+      const place = () => gc.hidden ? tc.hidden ? '' : top.value.trim().replace(/\s+/g, ' ') : grp.value, next = () => { if (hand.no) return; no.value = o.nextNo(sel.value, place(), type.value); for (let k = 0; init.used && k < 200 && slot() && init.used(slot()); k++) no.value = pad(+no.value + 1); };
       const at = g => {
         if (g.program && !hand.program && [...sel.options].some(z => z.value === g.program)) sel.value = g.program; groups(); const t = ie() ? g.skill : g.type; if (t && !hand.type) type.value = t; if (g.group && !hand.grp) { if ([...grp.options].some(z => z.value === g.group)) grp.value = g.group; else if (!tc.hidden && g.keep) top.value = g.group; }
-        next(); if (g.no && !hand.no) { const was = no.value; no.value = pad(g.no); if (!g.keep && slot() && o.taken(slot())) no.value = was; }
+        next(); if (g.no && !hand.no) { const was = no.value; no.value = pad(g.no); if (!g.keep && slot() && busyAt(slot())) no.value = was; }
       };
       const slot = () => {
         const n = /^\d+$/.test(no.value.trim()) ? parseInt(no.value, 10) : 0, L = o.groups(sel.value), T = o.topics(sel.value), w = place(); if (!n) return null; if (ie()) return { program: sel.value, group_label: 'Đề ' + pad(n), group_order: n * 10, part: type.value };
@@ -133,7 +136,7 @@ window.GBExamEditor = (() => {
         hint.hidden = true; sure = false; if (!pl || J || told || !drops.length || pl.grouped() || !framed(progOf())) return; const p = progOf(), f = await frameOf(p); if (!f || p !== progOf() || told || pl.grouped()) return;
         const u = FR.unitOf(f, drops.flat().flatMap(x => x.ps).map(psText).join('\n')), g = u && 'Unit ' + pad(u); if (!g) return; pl.guess({ group: g }); sure = pl.place() === g; hint.textContent = 'Đoán ' + g + ' theo khung chương trình.'; hint.hidden = !sure;
       }
-      let mineLy = false; const planOf = () => { const t = TH.blocks(F.de.ps), pn = SP.plan(t.rest, F.key && F.key.ps); return { ...pn, ly: t, blocks: [...t.list, ...pn.blocks] }; };
+      let mineLy = false; const planOf = () => { const by = F.key && F.key.ps.marked, t = TH.blocks(by ? F.key.ps : F.de.ps), pn = SP.plan(t.rest, by ? null : F.key && F.key.ps, by && F.key.ps.gv); return { ...pn, ly: t, blocks: [...t.list, ...pn.blocks] }; };
       /* file chỉ có lý thuyết: đổi Loại thành Lý thuyết; thả thêm file bài tập thì trở lại như thường */
       const autoLy = () => {
         if (!pl || J || pl.picked()) return; if (mineLy) { mineLy = false; pl.pick(was0); sort(); } if (F.de || !secsOf(progOf()).length || !drops.some(raw => raw.some(x => TH.read(x.ps).length))) return;
@@ -142,17 +145,19 @@ window.GBExamEditor = (() => {
       const auto = () => { autoLy(); if (mineLy) return; if (!pl || J || !F.de || pl.picked() || !secsOf(progOf()).length || !/^(Bài tập)?$/.test(pl.type() === TACH ? '' : pl.type())) return; const pn = planOf(); if (SP.worth(pn) || (pn.ly.big && pn.blocks.some(b => b.part.qs.length))) { pl.pick(TACH); show(); } };
       const read = btn('btn-primary', 'Đọc file', run); read.disabled = true;
       /* một ô cho cả đề và key: một file chung hoặc hai file, thả cùng lúc hay lần lượt; trang tự nhận file nào là gì */
-      const d = el('label', 'sd-drop'), i = el('input'), info = el('div', 'sd-got'); i.type = 'file'; i.accept = '.docx,.json,.mp3,.m4a'; i.multiple = true; d.append(i, info); dz.append(d);
+      const d = el('label', 'sd-drop'), i = el('input'), info = el('div', 'sd-got'); i.type = 'file'; i.accept = '.docx,.pdf,.json,.mp3,.m4a'; i.multiple = true; d.append(i, info); dz.append(d);
       const show = () => {
         const line = (k, t) => { const r = el('span', F[k] ? '' : 'no'); r.append(el('b', '', t + ': '), F[k] ? F[k].name : k === 'key' ? 'chưa có, thả thêm hoặc tick đáp án khi soạn' : 'chưa có, thả thêm vào đây'); return r; };
         d.classList.toggle('ok', !!F.de || !!J); read.disabled = !F.de && !J; read.textContent = !J && cutting() ? 'Xem cách chia' : 'Đọc file'; if (J) { const z = el('span'); z.append(el('b', '', 'Bản đã lưu: '), J.name); info.replaceChildren(z); return; }
-        info.replaceChildren(...isLy() && F.de ? [line('de', LY)] : !F.de && !F.key ? [el('b', '', isLy() ? 'File lý thuyết' : 'File đề và key'), el('small', '', 'Kéo thả, dán (Cmd V) hoặc bấm để chọn'), el('small', '', isLy() ? 'Trang lấy chữ, bảng và hình trong file' : 'Chung một file, hai file, hay chỉ có đề đều được')] : F.de && F.key && F.de.file === F.key.file ? [line('de', 'Đề và key')] : [line('de', 'Đề'), line('key', 'Key')]);
+        info.replaceChildren(...isLy() && F.de ? [line('de', LY)] : !F.de && !F.key ? [el('b', '', isLy() ? 'File lý thuyết' : 'File đề và key'), el('small', '', 'Kéo thả, dán (Cmd V) hoặc bấm để chọn'), el('small', '', isLy() ? 'Trang lấy chữ, bảng và hình trong file' : 'Một hay nhiều đề cùng lúc, key chung file hoặc riêng')] : F.de && F.key && F.de.file === F.key.file ? [line('de', F.key.ps.marked ? 'Đề, đáp án tô màu' : 'Đề và key')] : [line('de', 'Đề'), line('key', 'Key')]);
         if (snd.length) { const z = el('span'); z.append(el('b', '', 'Audio: '), snd.length > 1 ? snd.length + ' file' : snd[0].name); info.append(z); }
       };
       const set = async list => {
         const raw = [], bad = [], mp = list.filter(isAu); er.textContent = ''; if (mp.length) { snd = mp; list = list.filter(f => !isAu(f)); if (!list.length) { show(); return; } } J = null;
+        if (pl && list.length > 1 && list.some(f => /\.json$/i.test(f.name))) { many(list, snd); return; }
         const js = list.find(f => /\.json$/i.test(f.name)); if (js) { try { const j = JSON.parse(await js.text()); if (j.gbexam !== 1 || !j.doc || !Array.isArray(j.doc.parts)) throw 0; J = { name: js.name, doc: j.doc }; drops.length = 0; F = {}; if (pl) pl.guess({ program: j.program, type: j.doc.type, skill: j.doc.skill, group: j.group_label, no: noOf(j) }); } catch (e) { er.textContent = js.name + ' không phải bản đề lưu từ trang này.'; } show(); return; }
-        for (const file of list) { try { raw.push({ file, ps: await X.readDocx(await file.arrayBuffer()) }); } catch (e) { bad.push(file.name + ' không phải file Word (.docx).'); } }
+        for (const file of list) { try { raw.push({ file, ps: await readFile(file) }); } catch (e) { bad.push(file.name + (GBExamPdf.SAY[e.message] || (/\.pdf$/i.test(file.name) ? GBExamPdf.SAY.not_pdf : ' không phải file Word (.docx) hay PDF.'))); } }
+        const Z = pl && raw.length > 1 && packs(raw, want); if (Z && !(Z.items.length === 1 && Z.keys.length === 1 && !apart(Z.items[0].x, Z.keys[0].x || Z.keys[0])) && (alone(pair(Z.items, Z.keys), Z.items, want), Z.items.length > 1)) { many(list, snd); return; }
         /* đoán chương trình, loại, chỗ từ tên file và mấy dòng đầu; ô nào Bảo đã tự chọn thì giữ */
         if (pl) { const all = raw.map(x => X.guess(x.file.name, x.ps)), g = {}; ['program', 'type', 'group', 'no'].forEach(k => { const hit = all.find(x => x[k]); if (hit) g[k] = hit[k]; }); g.skill = raw.map(x => (/reading|listening|writing|speaking/i.exec(x.file.name) || [''])[0]).filter(Boolean).map(t => t[0].toUpperCase() + t.slice(1).toLowerCase())[0] || raw.map(x => IE.skillOf(x.ps)).find(Boolean); if (raw.length) { pl.guess(g); told = !!g.group || raw.some(x => x.ps.some(p => !p.tb && SP.unitOf(p.t.trim()))); } }
         if (raw.length) drops.push(raw); sort(bad); auto(); await byFrame();
@@ -182,6 +187,72 @@ window.GBExamEditor = (() => {
       }
       card.append(dz, ...(pl ? [pl.node, hint] : []), er);
       win(rep ? 'Đổi file ' + o.nameOf(row) : 'Soạn tài liệu', card, [...(pl && o.programs.some(p => framed(p.code)) ? [btn('btn-soft', 'Khung chương trình', () => { const d = document.getElementById('sd-dlg'), was = intake; frames(framed(progOf()) ? progOf() : '', () => { document.body.append(d); intake = was; byFrame(); }); })] : []), closer('Hủy'), read], rep ? null : () => o.go(null));
+    }
+
+    /* ---- thả, dán nhiều đề một lần: mỗi đề một nháp; key ghép theo tên file ---- */
+    const KEYNAME = /(?:^|[\s_(-])(?:keys?|answers?(?: keys?)?|đáp[ _]án|dap[ _]an|lời[ _]giải|gv|(?:bản[ _])?giáo[ _]viên|teacher(?:'?s)?)(?=[\s_.)-]|$)/i;
+    const stem = n => n.normalize('NFC').replace(/\.(?:docx|pdf)$/i, '').replace(new RegExp(KEYNAME.source, 'gi'), ' ').toLowerCase().replace(/(?<![\p{L}\p{N}])(?:đề|có|co|và|kèm|with|and|chi tiết|copy|hs|bản|học sinh|students?)(?![\p{L}\p{N}])/gu, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/(?<!\d)0+(?=\d)/g, '').trim();
+    /* tên hai file ghi số khác hẳn nhau (Unit 9, GV Unit 10) thì không phải một cặp */
+    const apart = (a, b) => { const n = x => stem(x.file.name).match(/\d+/g) || [], A = n(a), B = n(b); return A.length > 0 && A.length === B.length && A.join() !== B.join() && !!readAs(b, 'gs').de; };
+    const readAs = (x, fmt) => { x.as = x.as || {}; return x.as[fmt] || (x.as[fmt] = X.split(fmt, x.ps, x.file.name)); };
+    /* raw: [{ file, ps }] → đề, key chưa ghép, file không đọc được */
+    function packs(raw, want) {
+      const items = [], keys = [], bad = [];
+      raw.forEach(x => {
+        const g = X.guess(x.file.name, x.ps), p = g.program && o.programs.some(z => z.code === g.program) ? g.program : want, r = readAs(x, X.fmtOf(p)), named = KEYNAME.test(x.file.name.normalize('NFC').replace(/\.(?:docx|pdf)$/i, ''));
+        if (named && (r.key || !r.de) || !r.de && r.key) { keys.push(x); return; }
+        const ly = !r.de && secsOf(p).length && TH.read(x.ps).length; if (r.de || ly) items.push({ x, g: { ...g, program: p, ...(ly ? { type: LY } : {}) }, key: null }); else bad.push(x);
+      });
+      return { items, keys, bad, want };
+    }
+    function pair(items, keys) {
+      return keys.filter(k => {
+        const t = stem(k.file.name), free = items.filter(i => i.x && !i.key), W = t.split(' '), near = free.filter(i => { const V = stem(i.x.file.name).split(' '), [a, b] = V.length < W.length ? [V, W] : [W, V]; return a.length > 1 && a.every(w => b.includes(w)) && [...V, ...W].filter(w => /^\d+$/.test(w)).every(w => V.includes(w) && W.includes(w)); }), same = free.filter(i => stem(i.x.file.name) === t), hit = same.length === 1 ? same[0] : !same.length && near.length === 1 ? near[0] : null;
+        if (hit) hit.key = k; return !hit;
+      });
+    }
+    /* key là nguyên đề có tô đáp án mà không có đề nào đi cùng: tự nó là một đề */
+    const alone = (keys, items, want) => keys.filter(x => { const g = X.guess(x.file.name, x.ps), p = g.program && o.programs.some(z => z.code === g.program) ? g.program : want, r = readAs(x, X.fmtOf(p)); if (!r.de) return true; items.push({ x, g: { ...g, program: p }, key: null, self: true }); return false; });
+    function many(first, sound) {
+      const box = el('div', 'sd-many'), rows = el('div'), say = el('p', 'sd-none'), er = el('p', 'sd-err'), d = el('label', 'sd-drop'), i = el('input'), want = o.defaultProgram(); let A = [], loose = [], snd = sound || [], busy = false, dead = false; er.setAttribute('role', 'alert'); say.setAttribute('aria-live', 'polite');
+      const go = btn('btn-primary', 'Tạo nháp', make), same = (a, b) => a && b && ['program', 'group_label', 'part'].every(k => (a[k] || '') === (b[k] || '')), fmtOf = a => a.J ? a.J.format : a.pl.type() === LY ? 'ly' : X.fmtOf(a.pl.program()), nameOf = a => a.J ? a.name : a.x.file.name;
+      const line = a => { if (a.J) return 'Bản đã lưu'; if (fmtOf(a) === 'ly') return LY; if (a.key) return 'Key: ' + a.key.file.name; const r = readAs(a.x, fmtOf(a)); return r.key ? r.key.marked ? 'Đáp án tô màu trong file' : 'Đề và key chung file' : fmtOf(a) === 'ie' && /Writing|Speaking/.test(a.pl.type()) ? '' : 'Chưa có key'; };
+      function count() { const n = A.length; go.disabled = busy || !n; if (!busy) go.textContent = n ? 'Tạo ' + n + ' nháp' : 'Tạo nháp'; say.textContent = n + ' đề' + (loose.length ? ', ' + loose.length + ' key chưa ghép' : '') + (snd.length ? ', ' + snd.length + ' audio' : '') + '. Xem lại chỗ của từng đề rồi bấm Tạo.'; }
+      function paint() {
+        const top = rows.parentElement ? rows.scrollTop : 0;
+        rows.replaceChildren(...A.map(a => {
+          const r = el('section', 'sd-mi'), h = el('div', 'sd-mh'), k = el('span', line(a) === 'Chưa có key' ? 'no' : '', line(a)); h.append(el('b', '', nameOf(a)), k);
+          if (a.key) h.append(btn('sd-lk', 'Tách key', () => { if (busy) return; loose.push(a.key); a.key = null; paint(); })); h.append(btn('sd-lk', 'Bỏ', () => { if (busy) return; if (a.key) loose.push(a.key); A = A.filter(z => z !== a); paint(); })); a.er.hidden = !a.er.textContent; r.append(h, a.pl.node, a.hint, a.er); return r;
+        }), ...loose.map(k => { const r = el('section', 'sd-mi is-key'), h = el('div', 'sd-mh'), l = el('label', 'sd-fc'), s = el('select'); s.append(new Option('Chọn đề', ''), ...A.map((a, n) => [a, n]).filter(z => !z[0].J && !z[0].key).map(z => new Option(nameOf(z[0]), z[1]))); s.onchange = () => { if (busy || !s.value) return; A[+s.value].key = k; loose = loose.filter(z => z !== k); paint(); }; l.append(el('b', '', 'Ghép với:'), s); h.append(el('b', '', k.file.name), el('span', 'no', 'Key chưa rõ của đề nào'), btn('sd-lk', 'Bỏ', () => { if (busy) return; loose = loose.filter(z => z !== k); paint(); })); r.append(h, l); return r; })); rows.scrollTop = top; count();
+      }
+      const add = async a => {
+        a.er = el('p', 'sd-err'); a.hint = el('p', 'sd-none sd-hint'); a.hint.hidden = true; a.pl = placer({ program: a.g.program || want, many: true, used: s => A.some(z => z !== a && z.pl && same(z.pl.slot(), s)) }); a.pl.guess(a.g); a.pl.onProgram = () => { a.er.textContent = ''; paint(); }; A.push(a);
+        const p = a.pl.program(); if (a.J || a.g.group || !framed(p)) return; if (SP.unitOf && a.x.ps.some(z => !z.tb && SP.unitOf(z.t.trim()))) { a.hint.textContent = 'File có ghi Unit, xem lại ô Thuộc. Muốn tách nhiều phần thì thả riêng file này.'; a.hint.hidden = false; return; }
+        const f = await frameOf(p), u = f && FR.unitOf(f, a.x.ps.map(psText).join('\n')); if (!u || a.pl.grouped() || a.pl.program() !== p) return; const g = 'Unit ' + pad(u); a.pl.guess({ group: g }); if (a.pl.place() === g) { a.hint.textContent = 'Đoán ' + g + ' theo khung chương trình.'; a.hint.hidden = false; }
+      };
+      let line1 = Promise.resolve(); const take = l => (line1 = line1.then(() => eat(l)));
+      async function eat(list) {
+        if (busy || dead) return; er.textContent = ''; const raw = [], bad = [], mp = list.filter(isAu); if (mp.length) snd = mp; list = list.filter(f => !isAu(f)).sort((a, b) => a.name.localeCompare(b.name, 'vi', { numeric: true }));
+        for (const file of list) { if (/\.json$/i.test(file.name)) { try { const j = JSON.parse(await file.text()); if (j.gbexam !== 1 || !j.doc || !Array.isArray(j.doc.parts)) throw 0; await add({ J: j.doc, name: file.name, g: { program: j.program, type: j.doc.type, skill: j.doc.skill, group: j.group_label, no: noOf(j) } }); } catch (e) { bad.push(file.name + ' không phải bản đề lưu từ trang này.'); } continue; } try { raw.push({ file, ps: await readFile(file) }); } catch (e) { bad.push(file.name + (GBExamPdf.SAY[e.message] || (/\.pdf$/i.test(file.name) ? GBExamPdf.SAY.not_pdf : ' không phải file Word (.docx) hay PDF.'))); } }
+        const Z = packs(raw, want); { const mine = [...A]; Z.items.forEach(z => { const t = stem(z.x.file.name), h = mine.find(a => a.self && stem(a.x.file.name) === t); if (h) { A = A.filter(a => a !== h); Z.keys.push(h.x); } }); } loose = pair([...A, ...Z.items], [...loose, ...Z.keys]); loose = alone(loose, Z.items, want); for (const a of Z.items) { if (X.fmtOf(a.g.program) === 'ie') { const t = (/reading|listening|writing|speaking/i.exec(a.x.file.name) || [''])[0]; a.g.skill = t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : IE.skillOf(a.x.ps); } await add(a); }
+        bad.push(...Z.bad.map(x => x.file.name + ' không có câu hỏi hay đáp án nào đọc được.')); er.textContent = bad.join(' '); paint();
+      }
+      async function make() {
+        if (busy) return; er.textContent = ''; const D = []; let stop = false; A.forEach(a => { a.er.textContent = ''; });
+        A.forEach(a => {
+          const s = a.pl.slot(), no = t => { a.er.textContent = t; stop = true; }; if (!s) return no(a.pl.lack()); if (o.taken(s)) return no(o.nameOf(s) + ' đã có, chọn số khác.'); if (D.some(z => same(z.s, s))) return no(o.nameOf(s) + ' trùng với đề ở trên, chọn số khác.');
+          const fmt = fmtOf(a), p = a.pl.program(); let doc; if (a.J) { if (a.J.format === 'ly' ? !secsOf(p).length || a.pl.type() !== LY : a.J.format !== X.fmtOf(p) || a.pl.type() === LY || a.J.format === 'ie' && a.J.skill !== a.pl.type()) return no('Bản này thuộc chương trình hoặc loại khác, chọn lại.'); doc = a.J; }
+          else { const r = readAs(a.x, fmt), k = fmt !== 'ly' && a.key ? readAs(a.key, fmt).key : null; if (!r.de) return no(fmt === 'ly' ? 'File này không có lý thuyết nào đọc được.' : 'Không thấy câu hỏi nào theo chương trình này, chọn lại chương trình.'); if (a.key && fmt !== 'ly' && !k) return no('Không thấy đáp án nào trong ' + a.key.file.name + '.'); try { doc = X.parse(fmt, r.de, k || r.key || null, a.pl.type()); } catch (e) { return no(err(e)); } doc.files = { de: a.x.file.name, key: a.key ? a.key.file.name : r.key ? a.x.file.name : '' }; }
+          doc.type = doc.format === 'ie' ? TYPES[0] : a.pl.type(); const pf = X.holders(doc).flatMap(h => list(h.pic).map(x => x.f)).filter(Boolean); D.push({ a, s, doc: scrub(doc), pf });
+        });
+        paint(); if (stop) { er.textContent = 'Có đề chưa tạo được, xem dòng chữ đỏ ở từng đề.'; const e = A.find(a => a.er.textContent); if (e) e.er.scrollIntoView({ block: 'center' }); return; } if (loose.length && !await LMS.confirm('Còn ' + loose.length + ' key chưa ghép, tạo nháp sẽ bỏ các key này.', { ok: 'Tạo nháp' })) return; if (busy || dead) return;
+        busy = true; rows.inert = d.inert = true; count(); const ears = D.filter(z => z.doc.format === 'ie' ? z.doc.skill === 'Listening' : z.doc.parts.some(P => P.kind === 'Nghe')); let n = 0, firstId = 0, ear = 0, lost = 0;
+        try { for (const z of D) { go.textContent = 'Đang tạo ' + (n + 1) + '/' + D.length; const r = await store.add({ ...z.s, format: z.doc.format, doc: z.doc }); n++; A = A.filter(a => a !== z.a); firstId = firstId || r.id; if (ears.length === 1 && ears[0] === z) ear = r.id; if (z.pf.length) try { lost += await sendAll(r.id, z.doc, z.pf); } catch (e) { lost += z.pf.length; } } }
+        catch (e) { busy = false; rows.inert = d.inert = false; if (n) { o.made(firstId); await o.refresh(); } if (dead) return; paint(); er.textContent = (n ? 'Đã tạo ' + n + ' nháp, còn lại chưa tạo được. ' : '') + (e.message === 'slot_taken' ? 'Có chỗ vừa bị chiếm, đổi số rồi tạo lại.' : err(e)); return; }
+        o.made(firstId); LMS.toast('Đã tạo ' + n + ' nháp.' + (lost ? ' ' + lost + ' hình chưa lấy được, thêm tay.' : '') + (snd.length && !ear ? ' Audio chưa dùng, mở từng nháp rồi thả.' : '')); if (dead) { o.refresh(); return; } if (snd.length && ear) { waiting[ear] = { snd, pf: [] }; o.go(ear); } else o.go(null);
+      }
+      i.type = 'file'; i.accept = '.docx,.pdf,.json,.mp3,.m4a'; i.multiple = true; d.append(i, el('small', '', 'Thả, dán (Cmd V) hoặc bấm để thêm đề, key')); i.onchange = () => { const l = [...i.files]; i.value = ''; take(l); }; d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); take([...e.dataTransfer.files]); };
+      box.append(d, say, rows, er); say.textContent = 'Đang đọc ' + first.length + ' file'; go.disabled = true; win('Soạn nhiều đề', box, [closer('Hủy'), go], () => { dead = true; o.go(null); }); const w = document.querySelector('#sd-dlg .card'); w.style.setProperty('width', 'min(1000px,100%)', 'important'); intake = take; take(first);
     }
 
     /* ---- khung chương trình Global Success (exam-frame.js): thả sách PDF, xem lại từng Unit, lưu; back: việc cần làm khi đóng ---- */
@@ -346,11 +417,11 @@ window.GBExamEditor = (() => {
     }
     /* thả, dán hình trúng câu nào, đoạn nào thì vào chỗ đó */
     const placeOf = t => { const P = S.parts[cur], q = t.closest && t.closest('.sd-q'), p = t.closest && t.closest('.sd-p'); if (S.format === 'ly') { const c = t.closest && t.closest('[data-c]'), x = p && P.paras[+p.dataset.i]; return c && x && x.tb ? x.tb[c.dataset.r][c.dataset.c] : x || P; } if (prose()) return P; if (q) return P.qs[[...qbox.querySelectorAll('.sd-q')].indexOf(q)] || P; if (p) return passage(P).paras[+p.dataset.i] || P; return !pas.hidden && (!S.texts || pas.contains(t)) ? passage(P) : P; };
-    /* file thả hoặc dán vào đề đang mở: audio, hình thì thêm ngay; Word, bản đã lưu thì mở cửa sổ Đổi file */
+    /* file thả hoặc dán vào đề đang mở: audio, hình thì thêm ngay; Word, PDF, bản đã lưu thì mở cửa sổ Đổi file */
     function takeFiles(f, t) {
-      const doc = f.filter(x => /\.(docx|json)$/i.test(x.name));
+      const doc = f.filter(x => /\.(docx|pdf|json)$/i.test(x.name));
       if (doc.length) { if (row.published_at) { LMS.toast('Đề đã đăng, không đổi file được.'); return; } start(true); intake(f.filter(x => doc.includes(x) || isAu(x))); }
-      else if (f.some(isAu)) addAudio(f); else if (!f.some(isPic)) LMS.toast('Chỉ nhận file Word, mp3, m4a và hình.'); else if (S.parts[cur]) addPics(placeOf(t), f);
+      else if (f.some(isAu)) addAudio(f); else if (!f.some(isPic)) LMS.toast('Chỉ nhận file Word, PDF, mp3, m4a và hình.'); else if (S.parts[cur]) addPics(placeOf(t), f);
     }
     /* dán file (Cmd V): chép từ Finder thì kèm chữ là tên file; chép chữ từ Word, Excel cũng kèm một tấm hình, khi đó để dán chữ như thường */
     const fileName = x => x.normalize('NFC').trim().split(/[\\/]/).pop();
@@ -438,7 +509,7 @@ window.GBExamEditor = (() => {
       const was = view && view.state; if (view) view.close(); ask = null;
       view = window.GBExamPreview.create({ shared: sharedUi, init: was, part: () => cur, onEdit: edited, onSwap: (q, a, b) => { const P = S.parts.find(z => z.qs.includes(q)); if (P) swapOpt(P, P.bank ? null : q, a, b); }, onAsk: q => { ask = q; const i = S.parts.findIndex(P => P.qs.includes(q)); if (i !== cur && i >= 0) { cur = i; draw(); } mine(); return i; }, onUi: () => { store.save(row.id, S); hist.note(S); steps(); }, onPanel: v => root.classList.toggle('is-ui', v), doc: () => S, title: () => o.nameOf(row), onPart: i => { cur = i; pick = null; draw(); }, onMode: (d, wide) => { pick = null; root.classList.toggle('is-view', d !== 'edit'); root.classList.toggle('is-wide', wide); root.classList.toggle('is-half', d === 'pad'); if (qbox && qbox.isConnected) draw(1); fit(); } });
       pubEl = btn('btn-primary', '', publish); undoB = btn('btn-soft', 'Hoàn tác', () => step(-1)); undoB.title = 'Cmd Z'; redoB = btn('btn-soft', 'Làm lại', () => step(1)); redoB.title = 'Cmd Shift Z'; steps();
-      top.append(btn('btn-soft', '‹ Học liệu', () => o.go(null)), h, cnt, offEl, stateEl, el('span', 'sp'), rev, undoB, redoB, ...row.published_at ? [btn('btn-soft', 'Cài đặt', settings)] : [btn('btn-soft', 'Đổi file', () => start(true)),
+      top.append(btn('btn-soft', '‹ Học liệu', () => o.go(null)), h, cnt, offEl, stateEl, el('span', 'sp'), rev, undoB, redoB, btn('btn-soft', 'Tải Word', word), ...row.published_at ? [btn('btn-soft', 'Cài đặt', settings)] : [btn('btn-soft', 'Đổi file', () => start(true)),
         btn('btn-soft', 'Xóa nháp', async () => { if (!await LMS.confirm('Xóa nháp ' + name + '? Mọi chỗ đã sửa sẽ mất, không lấy lại được.')) return; try { const id = row.id, A = S.keep ? [] : [...(S.audio || []), ...X.holders(S).flatMap(h => list(h.pic))].map(f => f.src.split('/audio/')[1] || '').filter(p => p.startsWith('soan/' + id + '/')); await store.remove(id); if (A.length) o.client.storage.from('audio').remove(A); o.go(null); } catch (e) { LMS.toast(err(e)); } })], pubEl); pubState();
       tabs = el('div', 'kho-sub'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Các phần'); cols = el('div', 'sd-cols'); pas = el('div', 'sd-card sd-pane'); qbox = el('div', 'sd-card sd-pane'); pas.id = 'sd-pas'; qbox.id = 'sd-qs';
       cols.append(pas, qbox); box.append(tabs, cols); const work = el('div', 'sd-work'); work.append(box, view.panel, view.node); root.replaceChildren(top, view.bar, work); root.classList.add('is-edit'); root.classList.toggle('is-ly', S.format === 'ly'); draw(keep); fit();
@@ -725,6 +796,14 @@ window.GBExamEditor = (() => {
       const id = row.id; if (!await LMS.confirm('Lấy lại bản ' + when(v.saved_at) + '? Phần đang sửa chưa cập nhật sẽ mất.', { ok: 'Lấy lại' })) return;
       const r = await o.client.from('exam_versions').select('content').eq('id', v.id).maybeSingle(); if (r.error || !r.data) { LMS.toast(r.error ? err(r.error) : 'Không tìm thấy bản này.'); return; }
       if (!row || row.id !== id) return; closeWin(); pick = null; S = scrub(r.data.content); cur = 0; edit(); changed(); LMS.toast('Đã lấy lại. Bấm Cập nhật để học sinh thấy.');
+    }
+    /* tải Word để in (exam-word.js): file đề và file Key riêng */
+    async function word() {
+      const WD = window.GBExamWord, id = row.id, solo = WD.one(S), b = el('div', 'sd-pub'), er = el('p', 'sd-err'), n = solo ? 0 : WD.blank(S), all = WD.total(S), m = framed(row.program) && /^Unit (\d+)$/.exec(row.group_label), fr = m ? frameOf(row.program) : Promise.resolve(null); er.setAttribute('role', 'alert');
+      const pic = async src => { const r = await fetch(src); if (!r.ok) return null; const z = await r.blob(), g = await createImageBitmap(z), out = { w: g.width, h: g.height, type: z.type }; if (/png|jpe?g|gif/.test(z.type)) return { ...out, b: new Uint8Array(await z.arrayBuffer()) }; const c = el('canvas'); c.width = g.width; c.height = g.height; c.getContext('2d').drawImage(g, 0, 0); const p = await new Promise(ok => c.toBlob(ok, 'image/png')); return { ...out, type: 'image/png', b: new Uint8Array(await p.arrayBuffer()) }; };
+      const get = (t, cls, key) => { const x = btn(cls, t, async () => { er.textContent = ''; x.disabled = true; try { const f = await fr, u = f && f.units.find(z => z.n === +m[1]), r = await WD.make(S, row, { key, unit: u ? u.title : '', pic }); if (!row || row.id !== id) return; const a = el('a'), h = URL.createObjectURL(new Blob([r.b], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })); a.href = h; a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(h), 5000); if (r.lost) er.textContent = r.lost + ' hình không tải được, file thiếu hình đó.'; } catch (e) { er.textContent = 'Chưa tạo được file Word, thử lại.'; console.error(e); } x.disabled = false; }); return x; };
+      b.append(el('p', '', WD.names(S, row).file), ...(n ? [el('p', '', n === all ? 'Đề chưa có đáp án nên chưa có file Key.' : n + ' câu chưa có đáp án, file Key sẽ ghi rõ.')] : []), er);
+      win('Tải Word', b, [closer('Hủy'), ...(solo ? [get('Tải file', 'btn-primary', false)] : [...(all && n < all ? [get('File Key', 'btn-soft', true)] : []), get('File đề', 'btn-primary', false)])]);
     }
     function download() {
       const a = el('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ gbexam: 1, program: row.program, group_label: row.group_label, part: row.part, doc: S })], { type: 'application/json' }));

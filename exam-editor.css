@@ -108,3 +108,7 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 
 /* Khung chương trình */
 .sd-hint{margin:8px 0 0}.sd-fr .sd-drop{min-height:88px}.sd-fr>.sd-none{margin:10px 0 0;overflow-wrap:anywhere}.sd-fr .sd-fc.is-ten{grid-column:1/-1}.sd-frl{display:block;margin-top:12px;font-size:14px}.sd-frl b{font-weight:600;color:#5B626E}#sd-dlg .sd-frl .sd-ta{margin-top:4px}.sd-fr :disabled{opacity:.6}
+
+/* Thả nhiều đề một lần */
+.sd-many .sd-drop{min-height:56px;padding:10px}.sd-many>.sd-none{margin:10px 0}.sd-mi{border-top:1px solid #ECEAE4;padding:12px 0}.sd-mi:first-child{border-top:0}.sd-mh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px;font-size:14px}.sd-mh b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.sd-mh span{flex:1;min-width:120px;color:#5B626E;overflow-wrap:anywhere}.sd-mh .no{color:#8A4B08}.sd-mi .sd-err{margin:6px 0 0}.sd-many [inert]{opacity:.5}
+@media(min-width:800px){.sd-mi .sd-f{grid-template-columns:repeat(4,minmax(0,1fr))}.sd-mi .sd-f .sd-fc{grid-column:auto!important}}

@@ -21,7 +21,7 @@
   /* chữ Word tự đánh số, tự chấm đầu dòng không nằm trong chữ: thêm lại */
   function whole(p) {
     const add = p.num && !/^\s*(?:\d{1,3}|[A-Za-z]|[IVX]+)\s*[.)]/.test(p.t) ? p.num + (/\s$/.test(p.num) ? '' : ' ') : p.li && !p.num && !/^\s*[^\p{L}\p{N}\s("'“]/u.test(p.t) && p.t.trim() ? '• ' : '';
-    return add ? { ...p, t: add + p.t, s: [...Array(add.length).fill(''), ...p.s], was: p } : p;
+    return add ? { ...p, t: add + p.t, s: [...Array(add.length).fill(''), ...p.s], ...(p.m ? { m: [...Array(add.length).fill(['', '']), ...p.m] } : {}), was: p } : p;
   }
   /* gom các đoạn cùng một bảng thành { rows: [[ô]] }, ô là danh sách đoạn */
   function items(ps) {

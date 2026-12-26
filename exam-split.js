@@ -25,13 +25,13 @@
   function mark(ps) {
     let u = 0, sc = '', form = '', hold = false;
     return ps.map(p => {
-      const q = { ...p }, typed = (/\d/.test(p.num) ? /^\s*\d{1,3}\s*[.)]/ : /^\s*(?:[A-Za-z]|[IVX]+)\s*[.)]/).test(p.t); if (p.num && !typed) { const n = p.num + (/\s$/.test(p.num) ? '' : ' '); q.t = n + p.t; q.s = [...Array(n.length).fill(''), ...p.s]; }
+      const q = { ...p }, typed = (/\d/.test(p.num) ? /^\s*\d{1,3}\s*[.)]/ : /^\s*(?:[A-Za-z]|[IVX]+)\s*[.)]/).test(p.t); if (p.num && !typed) { const n = p.num + (/\s$/.test(p.num) ? '' : ' '); q.t = n + p.t; q.s = [...Array(n.length).fill(''), ...p.s]; if (p.m) q.m = [...Array(n.length).fill(p.m[0] || ['', '']), ...p.m]; }
       const t = q.t.trim(), n = !p.tb && unitOf(t); let cut = false;
       if (n) { if (u && u !== n) { sc = ''; hold = false; } if (u !== n) cut = true; u = n; }
       const h = !p.tb && headOf(n ? t.replace(/(?:unit|bài học)\s*0?\d{1,2}/i, '') : t), f = FORM(t);
       if (h) { if (h.extra) { sc = h.sc; form = f; hold = true; cut = true; } else if (!hold || (form && f === form)) { sc = h.sc; hold = false; cut = true; } else cut = true; }
       q.at = { u, sc };
-      if (cut) { q.top = 1; if (!h || !K.SECT.test(t)) { q.t = h && EN[h.sc] || 'LANGUAGE'; q.s = Array(q.t.length).fill(''); q.cut = 1; } }
+      if (cut) { q.top = 1; if (!h || !K.SECT.test(t)) { q.t = h && EN[h.sc] || 'LANGUAGE'; q.s = Array(q.t.length).fill(''); delete q.m; q.cut = 1; } }
       return q;
     });
   }
@@ -44,7 +44,7 @@
       if (!p.tb && isKey(p.t.trim())) { inKey = true; if (out[out.length - 1].body.length) { out[out.length - 1].key.push(p); return; } }
       else if (inKey && p.top && real(i)) { inKey = false; out.push({ body: [], key: [] }); }
       const m = inKey && /^\s*\d{1,3}\s*[.:)]\s*(?=(?:đáp án|answer)\s*:)/i.exec(p.t), a = m && m[0].length + /^(?:đáp án|answer)\s*:\s*/i.exec(p.t.slice(m[0].length))[0].length; /* "1. Đáp án: B" */
-      out[out.length - 1][inKey ? 'key' : 'body'].push(m ? { ...p, t: m[0] + p.t.slice(a), s: [...p.s.slice(0, m[0].length), ...p.s.slice(a)] } : p);
+      out[out.length - 1][inKey ? 'key' : 'body'].push(m ? { ...p, t: m[0] + p.t.slice(a), s: [...p.s.slice(0, m[0].length), ...p.s.slice(a)], ...(p.m ? { m: [...p.m.slice(0, m[0].length), ...p.m.slice(a)] } : {}) } : p);
     });
     return out;
   }
@@ -54,11 +54,11 @@
   const BY = { 'Nghe': 'Nghe', 'Ngữ âm': 'Từ vựng', 'Từ vựng': 'Từ vựng', 'Dạng của từ': 'Từ vựng', 'Ngữ pháp': 'Ngữ pháp', 'Giao tiếp': 'Nói', 'Biển báo': 'Đọc', 'Đọc điền từ': 'Đọc', 'Đọc hiểu': 'Đọc', 'Sắp xếp': 'Viết', 'Viết câu': 'Viết', 'Viết đoạn': 'Viết' };
   const DEF = { 'Từ vựng': 'Từ vựng', 'Ngữ pháp': 'Ngữ pháp', 'Viết': 'Viết câu', 'Nói': 'Giao tiếp' };
   function hint(P) { const t = plain(P.lead); return /\bsome\b.*\bany\b|how (?:much|many)|\bmuch\b.*\bmany\b|a few|a little|countable|đếm được/i.test(t) ? 'Ngữ pháp' : /(?:make|write|đặt|viết) (?:the )?(?:questions|câu hỏi)|write a question|using the (?:cues|words|given)|underlined (?:part|word)s?\W*$/i.test(t) ? 'Viết câu' : /match .*(?:word|phrase|meaning|definition|picture)|odd one|nối từ/i.test(t) ? 'Từ vựng' : ''; }
-  function plan(ps, key) {
+  function plan(ps, key, gv) { /* gv: file giáo viên, đáp án tô màu ngay trong bài */
     let Z = zones(mark(ps)); if (key) Z = [{ body: Z.flatMap(z => z.body), key: mark(key) }];
     const blocks = [], notes = []; let bare = 0;
     Z.flatMap(byUnit).forEach(z => {
-      if (!z.body.length) return; let d = null; try { d = X.parse('gs', z.body, z.key.length ? z.key : null); } catch (e) { if (z.key.length) try { d = X.parse('gs', z.body, null); } catch (x) { d = null; } }
+      if (!z.body.length) return; let d = null; try { const k = z.key.length ? z.key : gv ? Object.assign([...z.body], { marked: true, gv: true }) : null; d = X.parse('gs', z.body, k); } catch (e) { if (z.key.length || gv) try { d = X.parse('gs', z.body, null); } catch (x) { d = null; } }
       if (!d) return; (d.notes || []).forEach(t => { if (!/lý thuyết/.test(t) && !notes.includes(t)) notes.push(t); }); if (d.nokey) bare++;
       d.parts.forEach(P => {
         const at = P.at || {}, some = P.qs.length > 0 || P.kind === 'Viết đoạn'; delete P.at; if (some && !P.kind) P.kind = hint(P); const k = BY[P.kind] || '';
