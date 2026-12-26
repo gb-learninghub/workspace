@@ -378,19 +378,21 @@ html body.student-dashboard-view .student-shell>.student-welcome{padding-left:cl
 html body.student-dashboard-view .student-shell .student-workspace{padding-left:14px!important;padding-right:14px!important}
 .hd-strip{padding-top:30px}
 }
-/* (26/12/2026) Máy tính: Lịch dạy, In-class, Bài nộp, Từ điển nằm chung dải trắng đầu trang với ba số; khổ nhỏ hơn vẫn ở dưới dải.
+/* (26/12/2026) Máy tính: đầu trang là hai khung như Tổng quan, khung đen bốn mục, khung trắng ba số; khổ nhỏ hơn thanh mục ở dưới dải số.
    Có #app vì quy tắc thanh chuyển mục trong lms-pill.css mang độ ưu tiên của một id */
 html:root:root:root:root:root body #app .hd-strip>.t-pills{display:none!important}
 @media(min-width:1024px){
 html:root:root:root:root:root body #app .t-stick>.t-pills{display:none!important}
-.hd-strip.hd-t>div.grid{position:relative;flex:1;min-width:0}
-.hd-strip.hd-t{display:flex}
-html:root:root:root:root:root body #app .hd-strip>.t-pills{display:flex!important;flex:none;gap:0!important;height:82px;margin:0!important;padding:0 8px!important;border-right:1px solid #E6E4DF!important;border-radius:10px 0 0 10px!important;background:#fff!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important}
-html:root:root:root:root:root body #app .hd-strip>.t-pills>button{height:82px!important;padding:0 14px!important;font-size:14px!important}
-html:root:root:root:root:root body #app .hd-strip>div.grid,html:root:root:root:root:root body #app .hd-strip>div.grid>.stat-tile:last-child{border-radius:0 10px 10px 0}
-html:root:root:root:root:root body #app .hd-strip>div.grid>.stat-tile:first-child{border-radius:0}
+.hd-strip.hd-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hd-strip.hd-t>div.grid{min-width:0}
+html:root:root:root:root:root body #app .hd-strip>.t-pills{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:space-around;gap:0!important;box-sizing:border-box;width:auto!important;min-width:0;height:82px;margin:0!important;padding:0 10px!important;border-radius:10px!important;background:#16181D!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills>button{height:82px!important;padding:0 12px!important;font-size:15px!important;color:#D9D6CF!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills>button.on{color:#E5C16B!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills>button:focus-visible{outline-color:#E5C16B!important}
+html[data-mode="dark"] .hd-strip>.t-pills{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
 }
-@media(min-width:1024px) and (max-width:1279px){html:root:root:root:root:root body #app .hd-strip>.t-pills>button{padding:0 9px!important}html:root:root:root:root:root body #app .hd-strip>.t-pills>button svg{display:none}.hd-strip.hd-t .stat-l{font-size:12px}}
+@media(hover:hover){html:root:root:root:root:root body #app .hd-strip>.t-pills>button:not(.on):hover{color:#fff!important}}
+@media(min-width:1024px) and (max-width:1279px){html:root:root:root:root:root body #app .hd-strip>.t-pills>button{padding:0 6px!important;font-size:14px!important}html:root:root:root:root:root body #app .hd-strip>.t-pills>button svg{display:none}}
 /* số bài Writing chờ chấm, ngay ở mục Bài nộp */
 .t-wn{box-sizing:border-box;flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FBE3B0;color:#16181D;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .t-wn[hidden]{display:none}
