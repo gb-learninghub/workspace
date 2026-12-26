@@ -25,7 +25,7 @@
       if (/assignment_not_found/.test(m)) return 'Bài này hiện không mở.';
       return LMS.friendlyError(e);
     }
-    function restoreHeaderActions() { const tools = document.querySelector('.header-tools'); if (tools) ['btn-home','btn-class','btn-mode','btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); }); document.body.classList.remove('student-dashboard-view'); }
+    function restoreHeaderActions() { const tools = document.querySelector('.header-tools'); if (tools) ['btn-class','btn-mode','btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); }); document.body.classList.remove('student-dashboard-view'); }
     function showError(msg) { restoreHeaderActions(); $('app').innerHTML = `<div class="narrow"><div class="card text-center"><p class="text-sm text-rose-700">${esc(msg)}</p></div></div>`; $('hello').textContent = 'gblearning'; $('hello-sub').textContent = ''; }
 
     /* ---------- Trang chính ---------- */
@@ -423,11 +423,11 @@
       const navItem = (key, label) => `<button type="button" class="${view === key ? 'active' : ''}" data-student-view="${key}" ${view === key ? 'aria-current="page"' : ''}><span>${label}</span></button>`;
       const drive = /^(library|lessons)$/.test(view) && isHttp(cls.drive_url) ? `<a class="fx-link" href="${esc(cls.drive_url)}" target="_blank" rel="noopener">Drive bài giảng</a>` : '';
       /* Vẽ lại #app sẽ xoá các nút đang nằm trong thanh trên: giữ lại để gắn vào thanh mới */
-      const barBtns = S.barBtns || (S.barBtns = {}); ['btn-home','btn-mode','btn-theme'].forEach(id => { barBtns[id] = $(id) || barBtns[id]; });
+      const barBtns = S.barBtns || (S.barBtns = {}); ['btn-mode','btn-theme'].forEach(id => { barBtns[id] = $(id) || barBtns[id]; });
       const demoBar = isAll ? `<div class="demo-prog" role="tablist" aria-label="Xem thử theo chương trình"><span>Xem thử:</span>${window.GBLibPrograms.DEFAULT_PROGRAMS.filter(x => !/^(TN|DGNL)$/.test(x.code)).map(x => { const k = x.code, on = k === libPc || libPc === k + 'X' || (k === 'GS12' && prog === 'ac12'); /* GS12 gồm cả TN THPT và V-ACT: chọn trong khung kho */ return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}" data-lib-prog="${k}">${k.replace(/^GS(\d+)$/, (m, n) => 'AC' + String(n).padStart(2, '0'))}</button>`; }).join('')}</div>` : ''; /* mã 0001: máy tính nằm trên thanh đầu trang, điện thoại là hàng riêng dưới menu (.m-demo) */
       $('app').innerHTML = `<div class="student-shell student-shell-inner-tabs"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${demoBar}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${drive}<span class="fx-who"><b>${esc(titleCaseName(d.student_name))}</b>${esc(cls.name)} · ${esc(S.code)}</span></div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan')}${libBox ? navItem('library','Học liệu') : navItem('lessons','Bài học') + navItem('homework','Bài tập')}${navItem('vocab','<span class="t-desk">Sổ từ vựng</span><span class="t-mob">Từ vựng</span>')}${navItem('calendar','Lịch học')}${navItem('tuition','Học phí')}${navItem('history','Lịch sử')}</nav></aside><div class="student-workspace "><div class="m-stick">${demoBar && `<div class="m-demo">${demoBar}</div>`}${drive}</div><section class="student-main " aria-label="Nội dung học tập"><div class="student-main-content fx fx-${view} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}"><div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section></div></div>`; icons(); drawKinds();
       const tools = document.querySelector('.student-welcome-tools');
-      if (tools) ['btn-home','btn-mode','btn-theme'].forEach(id => { const el = barBtns[id]; if (el) tools.appendChild(el); });
+      if (tools) ['btn-mode','btn-theme'].forEach(id => { const el = barBtns[id]; if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = false; }
       const curMonth = selMonth;
       const firstM = sess.map(x => String(x.date || '').slice(0,7)).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= curMonth).sort()[0] || curMonth, monthsAll = [];
@@ -464,7 +464,7 @@
           const list = $('tuition-history-list'); if (list) list.innerHTML = tuitionHistoryContent();
         });
       }
-      (LMS.isTeacherNow ? LMS.isTeacherNow() : Promise.resolve(false)).then(ok => { const b = $('btn-class'); if (ok && b && S.data === d) { b.href = 'class.html?class=' + encodeURIComponent(cls.code); b.classList.remove('hidden'); const bh = $('btn-home'); if (bh) { bh.classList.remove('hidden'); bh.href = 'index.html#overview'; } document.querySelectorAll('a.logo-home[data-student-home]').forEach(l => { l.href = 'index.html#overview'; l.removeAttribute('data-student-home'); l.setAttribute('aria-label', 'Về trang tổng quan'); }); } });
+      (LMS.isTeacherNow ? LMS.isTeacherNow() : Promise.resolve(false)).then(ok => { const b = $('btn-class'); if (ok && b && S.data === d) { b.href = 'class.html?class=' + encodeURIComponent(cls.code); b.classList.remove('hidden'); document.querySelectorAll('a.logo-home[data-student-home]').forEach(l => { l.href = 'index.html#overview'; l.removeAttribute('data-student-home'); l.setAttribute('aria-label', 'Về trang tổng quan'); }); } });
     }
 
     /* ---------- Dạng bài cần luyện: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó; chỉ bài của chính em ---------- */
@@ -531,7 +531,7 @@
 
     function renderAssignment() {
       restoreHeaderActions();
-      const a = S.a; $('btn-class').classList.add('hidden'); $('btn-home').classList.add('hidden'); $('btn-back').classList.remove('hidden'); $('btn-back').href = '#' + encodeURIComponent(S.code);
+      const a = S.a; $('btn-class').classList.add('hidden'); $('btn-back').classList.remove('hidden'); $('btn-back').href = '#' + encodeURIComponent(S.code);
       $('hello').textContent = a.name; $('hello-sub').textContent = a.student_name; document.title = 'Student Portal - ' + a.student_name;
       const qs = a.questions || [];
       $('app').innerHTML = `<div class="narrow"><section class="card"><div class="text-xs text-slate-500 mb-1">${qs.length} câu${a.due_at ? ' · Hạn ' + new Date(a.due_at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : ''}. Điểm chỉ tính lần làm đầu tiên; nộp muộn vẫn được nhận nhưng có đánh dấu.</div>

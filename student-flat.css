@@ -124,6 +124,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 .gm-rate{margin:0 0 8px;font-size:14px;color:#5F6B7A}
 /* chế độ tối đảo màu cả trang: giữ hai khối nổi và thanh màu đúng màu gốc */
 html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
-/* Cửa sổ thông báo (Hello): khung cạnh vuông, nút bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
-html body #rev-pop:not(#_):not(#_):not(#_):not(#_)>.rp-box{border-radius:0!important}
-html body #rev-pop:not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt){border-radius:4px!important}
+/* Mọi cửa sổ ở trang học viên: khung cạnh vuông, nút và ô chọn bên trong bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
+html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
+html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt,.mp-opt,.gm-pill,.vnb-pn,.dw-f button,.btn-primary,.btn-soft,.vnb-btn){border-radius:4px!important}
