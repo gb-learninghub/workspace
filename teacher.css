@@ -405,6 +405,17 @@ html:root:root:root:root body.student-dashboard-view .t-rail .week-calendar-day.
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head{--w-st:132px;--w-tg:136px}
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-time{flex:none;width:116px;min-width:0;white-space:nowrap}
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-status{flex:none;width:var(--w-st);min-width:0;padding:0!important}
-html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head :is(.t-live,.t-miss,.t-mode-head){flex:none;width:var(--w-tg);padding:0!important;justify-content:center}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head :is(.t-live,.t-miss,.t-mode-head){flex:none;width:var(--w-tg);padding:0!important;justify-content:flex-start!important;font-size:13px!important}
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-save-btn{margin-left:auto}
 @media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head{--w-st:118px;--w-tg:112px;gap:8px}}
+/* hàng lớp trong thẻ buổi (Bảo chốt 26/12/2026): chữ phẳng cùng cỡ, không pill, không icon; bấm được là chữ đen, việc còn thiếu (Điểm danh) chữ cam gạch dưới; máy tính mỗi loại một cột cố định */
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-chip{height:36px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;font-size:13px!important;font-weight:600!important;white-space:nowrap}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-chip svg{display:none}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum .tag{padding:0!important;font-size:13px!important;font-weight:500!important;color:#5F6B7A!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-att{color:#B4470F!important;font-weight:700!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-chip:focus-visible{outline:2px solid #16181D;outline-offset:4px}
+@media(hover:hover){html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-chip:not(.t-att):hover{text-decoration:underline;text-underline-offset:6px}}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum{gap:0 8px!important}}
+@media(min-width:641px){html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum{display:grid!important;grid-template-columns:84px 64px 106px 76px;gap:0 12px!important;justify-content:end!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>*{grid-row:1}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>[data-t=roster]{grid-column:1}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-mode{grid-column:2}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-ic-tag>*{grid-row:1;grid-column:3}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-att{grid-column:4}
+html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>*,html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-ic-tag>*{justify-content:flex-start!important;justify-self:start}}
