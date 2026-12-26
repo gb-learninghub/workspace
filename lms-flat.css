@@ -192,7 +192,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 --cg:44px;
 & :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top,.cw-top,.cw-two,.overview-columns){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:var(--cg)!important}
 & :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){border-left:0!important}
-/* Tổng quan: ba số tài chính ở nửa trái, hai số ở nửa phải */
+/* Tổng quan: năm số tài chính dàn đều; bấm mắt thì số đứng yên dưới nhãn */
 & .overview-money-grid{width:auto!important;max-width:none!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:var(--cg)!important}
 & .overview-money{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;padding-left:0!important;padding-right:0!important}
 & .student-main{padding-right:12px!important}
@@ -312,4 +312,9 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & :is(.idle-n,.idle-n>small){display:contents}
 & .idle-n :is(i,em){min-width:0;font-size:14px;line-height:1.4}
 & .idle-r>button{justify-self:start;min-width:0!important;padding-left:0!important;padding-right:0!important;white-space:nowrap}
+}}
+@media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_){
+& .overview-money{display:flex!important}
+& .overview-money>b{min-height:28px;display:inline-flex!important;align-items:center;line-height:28px!important}
+& .overview-finance .overview-due{top:0!important;right:100px!important;height:44px;margin:0!important}
 }}
