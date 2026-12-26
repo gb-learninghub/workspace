@@ -104,34 +104,114 @@
       q.mk.push({ h: own || (hs.length && hs.length >= at.length * 0.4 ? most(hs) : ''), c: most([l, ...at].map(i => (M[i] || ['', ''])[1] || '-')), u: st.includes('u') ? '1' : '', b: st.includes('b') && at.every(i => p.s[i].includes('b')) ? '1' : '' });
     });
   }
-  function markStem(q, p, a, z, html) { if (p.m && p.m.slice(a, z).some((x, i) => (x[0] || x[1]) && /\S/.test(p.t[a + i]))) (q.sm = q.sm || []).push({ p, a, z, html }); }
-  const odd = (q, f) => { const v = q.mk.map(x => x[f]), on = v.map((x, i) => x ? i : -1).filter(i => i >= 0); if (f === 'h' && on.length === 1) return on[0]; const lone = v.map((x, i) => v.filter(y => y === x).length === 1 ? i : -1).filter(i => i >= 0); if (v.length > 2 && lone.length === 1 && new Set(v).size === 2) return lone[0]; return f === 'h' && on.length > 1 && on.length < v.length ? -2 : -1; };
+  const TIGHT = () => /(?:_{3,}|\.{4,}|…{2,})(?=[^\s_.…])([^_.…\n]{1,80}?)(?<=[^\s_.…])(?:_{3,}|\.{4,}|…{2,})/g; /* đáp án gõ thẳng vào giữa chỗ trống: "___will be___" */
+  function markStem(q, p, a, z, html) { if ((p.m && p.m.slice(a, z).some((x, i) => (x[0] || x[1]) && /\S/.test(p.t[a + i]))) || p.s.slice(a, z).some(x => x && x.includes('b')) || TIGHT().test(p.t.slice(a, z))) (q.sm = q.sm || []).push({ p, a, z, html }); }
+  const inky = c => { if (!/^[0-9a-f]{6}$/i.test(c)) return c; const [r, g, b] = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(r, g, b) - Math.min(r, g, b) < 24 ? '-' : c; }; /* đen, xám các loại đều là chữ thường */
+  const odd = (q, f) => { if (f !== 'h' && q.opts.some(o => !plain(o))) return -1; const v = q.mk.map(x => f === 'c' ? inky(x.c) : x[f]), on = v.map((x, i) => x ? i : -1).filter(i => i >= 0); if (f === 'h' && on.length === 1) return on[0]; const lone = v.map((x, i) => v.filter(y => y === x).length === 1 ? i : -1).filter(i => i >= 0); if (v.length > 2 && lone.length === 1 && new Set(v).size === 2) return lone[0]; return f === 'h' && on.length > 1 && on.length < v.length ? -2 : -1; };
   /* → Map(câu → { k: số thứ tự đáp án, sure: tô nền }) hoặc null khi file không đánh dấu đáp án */
   function marked(parts) {
-    const qs = parts.flatMap(P => P.qs).filter(q => q.mk && q.mk.length > 1 && q.mk.length === q.opts.filter((o, i) => plain(o) || i < q.mk.length).length), out = new Map(); if (!qs.length) return null;
-    ['h', 'c', 'u', 'b'].forEach(f => { const got = qs.map(q => [q, odd(q, f)]), n = got.filter(x => x[1] >= 0).length; if (f === 'h' ? n < Math.min(3, qs.length) || n < qs.length * 0.3 : n < 5 || n < qs.length * 0.6) return; got.forEach(([q, k]) => { if (k !== -1 && !out.has(q)) out.set(q, { k, sure: f === 'h' }); }); });
+    const fit = L => L.filter(q => q.mk && q.mk.length > 1 && q.mk.length === q.opts.filter((o, i) => plain(o) || i < q.mk.length).length), out = new Map(), used = new Set(), all = fit(parts.flatMap(P => P.qs)); if (!all.length) return null;
+    const pass = (qs, min, part) => ['h', 'c', 'u', 'b'].forEach(f => { const got = qs.filter(q => !part || !out.has(q)).map(q => { const k = odd(q, f); return [q, part && f !== 'h' && k >= 0 && !(f === 'c' ? inky(q.mk[k].c) !== '-' : q.mk[k][f]) ? -1 : k]; }), n = got.filter(x => x[1] >= 0).length; if (f === 'h' ? n < Math.min(3, qs.length) || n < got.length * 0.3 : n < min || n < got.length * (part && f !== 'c' ? 0.8 : 0.6)) return; used.add(f); got.forEach(([q, k]) => { if (k !== -1 && !out.has(q)) out.set(q, { k, sure: f === 'h' }); }); });
+    pass(all, 5); parts.forEach(P => { const L = fit(P.qs); if (L.length > 2) pass(L, 3, true); }); /* một file hay trộn nhiều kiểu: phần này tô nền, phần kia chữ đỏ */
+    all.forEach(q => { if (out.has(q)) return; const h = used.has('h') ? odd(q, 'h') : -1, c = used.has('c') ? odd(q, 'c') : -1; if (h >= 0) out.set(q, { k: h, sure: true }); else if (c >= 0 && RED.test(q.mk[c].c)) out.set(q, { k: c }); });
     return out.size ? out : null;
   }
   /* câu điền: chữ tô màu trong câu là đáp án, lấy ra và để lại chỗ trống */
   const RED = /^(?:ff0000|c00000|ee0000|e00000|f00000)$/;
-  const VN = /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđ]/i;
-  function fromStem(q, kind) {
+  const VN = /[ạảãấầẩẫậắằẳẵặăẹẻẽếềểễệịỉĩọỏõốồổỗộớờởỡợơụủũứừửữựưỳỵỷỹđ]/i;
+  function fromStem(q, kind, pick, whole) { /* pick: kiểu đánh dấu khác màu, whole: chỉ lấy khi cả dòng là đáp án */
     if (/\bA\s+B\s+C\s+D\b/.test(plain(q.stem))) return 0; const got = []; let odds = 0; (q.sm || []).forEach(({ p, a, z, html }) => {
-      const on = i => p.m[i][0] || RED.test(p.m[i][1]), seg = []; for (let i = a; i < z; i++) if (on(i)) { const l = seg[seg.length - 1]; if (l && !p.t.slice(l[1], i).trim()) l[1] = i + 1; else seg.push([i, i + 1]); }
+      const M = p.m || [], hot = pick && pick(p, a, z), on = i => pick ? hot(i) : M[i] && (M[i][0] || RED.test(M[i][1])), seg = []; for (let i = a; i < z; i++) if (on(i)) { const l = seg[seg.length - 1]; if (l && !p.t.slice(l[1], i).trim()) l[1] = i + 1; else seg.push([i, i + 1]); }
       const S = seg.map(([x, y]) => { while (x < y && /\s/.test(p.t[x])) x++; while (y > x && /\s/.test(p.t[y - 1])) y--; return [x, y]; }).filter(([x, y]) => /[\p{L}\d]/u.test(p.t.slice(x, y))); if (!S.length) return;
-      const rest = p.t.slice(a, z).length - S.reduce((n, g) => n + g[1] - g[0], 0), all = S.length === 1 && rest < 6; if (all && q.stem.replace(/^<[^>]*>/, '').startsWith(html.replace(/^<[^>]*>/, ''))) return;
+      const rest = p.t.slice(a, z).length - S.reduce((n, g) => n + g[1] - g[0], 0), all = S.length === 1 && rest < 6; if (whole && !all) return; if (all && q.stem.replace(/^<[^>]*>/, '').startsWith(html.replace(/^<[^>]*>/, ''))) return;
       if (S.some(([x, y]) => /^[A-D]\s*[.)]/.test(p.t.slice(x, y)))) { odds = 1; return; } /* lựa chọn mà trang không tách được: để nguyên cho Bảo xem */
-      if (S.some(([x, y]) => VN.test(p.t.slice(x, y)))) return; /* lời giải thích */ if (all && kind !== 'Viết câu' && !p.m.slice(a, z).some(x => x[0]) && !/^\s*(?:=>|→|➔|⇒)/.test(p.t)) return;
+      if (S.some(([x, y]) => VN.test(p.t.slice(x, y)))) return; /* lời giải thích */ if (all && !pick && kind !== 'Viết câu' && !M.slice(a, z).some(x => x[0]) && !/^\s*(?:=>|→|➔|⇒)/.test(p.t)) return;
       let h = '', i = a; S.forEach(([x, y]) => { got.push(p.t.slice(x, y).replace(/^[\s_.…=>→-]+|[\s_…]+$/g, '')); const gap = FILL.test(p.t.slice(Math.max(a, x - 8), x)) || FILL.test(p.t.slice(y, y + 8)); h += (h && i < x ? ' ' : '') + (i < x ? htmlOf(p, i, x) : '') + (all || gap ? '' : ' ______'); i = y; }); if (i < z && p.t.slice(i, z).trim()) h += (/^\s/.test(p.t.slice(i, z)) || !/^[\p{P}]/u.test(p.t.slice(i, z)) ? ' ' : '') + htmlOf(p, i, z);
-      q.stem = q.stem.includes(html) ? q.stem.replace(html, () => h.trim()) : q.stem; if (all) q.stem = q.stem.replace(/(?:<br>)+$/, '');
+      q.stem = q.stem.includes(html) ? q.stem.replace(html, () => h.trim().replace(/(?:_{3,}|\.{4,}|…{2,})(?:\s*(?:_{3,}|\.{4,}|…{2,}))+/g, '______')) : q.stem; if (all) q.stem = q.stem.replace(/(?:<br>)+$/, '');
     });
-    if (odds) q.note = q.note || 'Lựa chọn chưa tách được, xem lại'; const t = got.filter(x => x && !HEAD.test(x) && !/^(?:test|unit)\s+\d/i.test(x)); if (!t.length) return 0; if (q.opts.length) { const g = t.length === 1 && letterOf(q, t[0]); if (g) q.key = 'ABCD'[g.k]; } else q.ans = t.join(', '); return 1;
+    if (odds) q.note = q.note || 'Lựa chọn chưa tách được, xem lại'; const t = got.map(x => x.replace(/^\d{1,3}\s*[.)]\s+/, '')).filter(x => x && !/:$/.test(x) && !HEAD.test(x) && !/^(?:test|unit)\s+\d/i.test(x)); if (!t.length) return 0; if (q.opts.length) { const g = t.length === 1 && letterOf(q, t[0]); if (g) q.key = 'ABCD'[g.k]; } else q.ans = t.join(', '); return 1;
   }
+  /* ---- file GV không tô màu: mỗi kiểu chỉ nhận khi phần lớn câu trong phần cùng đánh dấu như vậy ---- */
+  const inTight = (p, a, z) => { const on = new Set(); for (const m of p.t.slice(a, z).matchAll(TIGHT())) { const i = a + m.index + m[0].indexOf(m[1]); for (let k = i; k < i + m[1].length; k++) on.add(k); } return i => on.has(i); };
+  const inBU = p => i => (p.s[i] || '').includes('b') && p.s[i].includes('u'), inB = p => i => (p.s[i] || '').includes('b');
+  /* dòng kẻ rồi tới câu trả lời viết ngay dưới: "The report ____" / "The report has to be…" */
+  function under(q, loose) {
+    const L = q.stem.split('<br>'), i = L.findIndex((x, k) => k < L.length - 1 && FILL.test(plain(x))); if (i < 0) return 0; const x = plain(L[i]), pre = norm(x.slice(0, x.search(FILL))), y = plain(L[i + 1]).replace(/^\W*(?:=>|→|➔|⇒)?\s*/, ''), v = norm(y);
+    if (!v || FILL.test(y) || VN.test(y) || !(pre ? v.startsWith(pre + ' ') : loose && i > 0 && v.split(' ').length > 1)) return 0; q.ans = y.replace(/^\d{1,3}\s*[.)]\s+/, ''); L.splice(i + 1, 1); q.stem = L.join('<br>'); return 1;
+  }
+  const TFEND = /(?:^|[\s_.…:;(→>-])(T|F|NG|N|True|False|TRUE|FALSE|Not [Gg]iven|NOT GIVEN)\s*\)?\s*\.?\s*$/;
+  function tfEnd(q) { const t = plain(q.stem), m = TFEND.exec(t); if (!m) return 0; const k = /^t/i.test(m[1]) ? 0 : /^f/i.test(m[1]) ? 1 : 2; if (k >= q.opts.length) return 0; q.key = 'ABC'[k]; const cut = m[1].replace(/ /g, '\\s+'); q.stem = q.stem.replace(new RegExp('[\\s_.…:;(→>-]*(?:<[^>]*>|[\\s_.…(])*' + cut + '\\s*\\)?\\s*\\.?\\s*((?:<\\/[^>]*>)*)\\s*$'), '.$1'); return 1; }
+  function byStyle(P) {
+    let sum = 0; const lead = plain(P.lead), about = /underlin|gạch chân|\bbold\b|in đậm|italic/i.test(lead);
+    const go = (L, f, min) => { if (L.length < 3) return; const T = L.map(q => { const c = { ...q }; return [q, c, f(c)]; }), n = T.filter(x => x[2]).length; if (n < 3 || n < L.length * min) return; T.forEach(([q, c, ok]) => { if (ok) { Object.assign(q, c); sum++; } }); };
+    const left = () => P.qs.filter(q => !q.opts.length && !q.ans && !q.key);
+    left().forEach(q => { sum += under(q); }); go(left(), q => fromStem(q, P.kind, inTight), 0.5); go(left(), q => under(q, true), 0.6); go(left(), q => fromStem(q, P.kind, inBU, about), 0.6); go(left(), q => fromStem(q, P.kind, inB, about), 0.7);
+    go(P.qs.filter(q => !q.key && /^True$/.test(plain(q.opts[0]))), tfEnd, 0.6); return sum;
+  }
+  /* đáp án là lựa chọn duy nhất in đậm hay gạch chân cả dòng thì bỏ kiểu chữ đó, đề không lộ */
+  function clean(q) { ['b', 'u'].forEach(g => { const re = new RegExp('^\\s*<' + g + '>((?:(?!<\\/?' + g + '>).)*)<\\/' + g + '>\\s*$'), on = q.opts.filter(o => re.test(o)); if (on.length === 1 && q.opts.length > 2) q.opts = q.opts.map(o => o.replace(re, '$1')); }); }
   /* đưa đáp án tô màu vào các câu của đề; text: đã có key ghi chữ thì chỉ bù câu trống và báo chỗ lệch */
   function useMarks(parts, gv, text) {
     const M = marked(parts); let n = 0; if (M) M.forEach((x, q) => { const k = 'ABCD'[x.k]; if (!q.key) { if (k) { q.key = k; n++; } else if (!q.note) q.note = 'Tô màu nhiều đáp án, chọn lại'; } else if (text && x.sure && k && k !== q.key && !q.clash) q.clash = k; });
-    if (gv || M) parts.forEach(P => P.qs.forEach(q => { if (!q.key && !q.ans && !(q.mk && q.mk.length > 1) && fromStem(q, P.kind)) n++; })); return n;
+    if (gv || M) parts.forEach(P => P.qs.forEach(q => { if (q.key || (q.mk && q.mk.length > 1)) return; const old = q.ans; if (old && !gv) return; if (fromStem(q, P.kind) && !old) n++; if (old) q.ans = old; }));
+    if (gv) parts.forEach(P => { n += byStyle(P); }); if (gv || M) parts.forEach(P => P.qs.forEach(q => { if (q.mk && q.opts.length) clean(q); })); return n;
   }
+  /* file GV có lời giải ngay dưới từng câu ("Đáp án: B", dịch nghĩa, chú thích tiếng Việt): lấy ra khỏi đề, giữ làm đáp án và giải thích của câu đó */
+  const LABEL = /^\W*(?:đáp án|answer|chọn(?: đáp án)?|giải thích|lời giải|hướng dẫn giải|thông tin|dẫn chứng|dịch(?: nghĩa)?|tạm dịch|kiến thức|cấu trúc|lưu ý)(?:\s+(?:đúng|là))?\s*(?::|(?=[A-D]\s*\.?$))/i;
+  const viet = t => { const w = t.split(/[^\p{L}]+/u).filter(Boolean), n = w.filter(x => /[àáâãèéêìíòóôõùúýăđơưạ-ỹ]/i.test(x)).length; return n > 1 && n >= w.length * 0.25; };
+  function tidy(ps) {
+    const say = new Map(), out = []; let o = [], open = false, cur = null;
+    ps.forEach(p => {
+      const t = p.t.trim(); if (!t || p.tb) { out.push(p); return; }
+      const vi = viet(t), opt = /^\s*[A-D]\s*[.)]/.test(p.t);
+      if (open && !/^\d{1,3}\s*[.)]|^(?:Question|Câu)\s*\d/i.test(t) && !asksFor(t) && !SECT.test(t) && (LABEL.test(t) || vi)) {
+        if (!cur) { cur = { k: '', e: [] }; const s = o.map(norm).join('|'); if (o.length > 1) say.set(s, say.has(s) ? null : cur); }
+        const m = /^\W*(?:đáp án|answer|chọn(?: đáp án)?)\s*(?:đúng|là)?\s*:?\s*([A-D])(?![\p{L}\d])\s*\W?\s*/iu.exec(t); if (m && !cur.k) cur.k = m[1]; const e = m ? t.slice(m[0].length) : t; if (e) cur.e.push(e.replace(/^(?:Giải thích|Lời giải)\s*:\s*/i, '').replace(/\s+/g, ' ')); return;
+      }
+      if (opt) { const H = [...p.t.matchAll(/(?:^|\s)([A-D])\s*[.)]\s*/g)]; if (H[0][1] === 'A') o = []; H.forEach((h, k) => o.push(p.t.slice(h.index + h[0].length, k + 1 < H.length ? H[k + 1].index : undefined))); open = true; cur = null; } else { open = false; cur = null; }
+      out.push(p);
+    });
+    return { ps: out, say };
+  }
+  /* lời giải còn sót trong chữ của câu: dòng dưới câu, dòng chú thích dính từ câu trước, chú thích tiếng Việt trong ngoặc */
+  const NOTE = /\s*\([^()]*\)/g;
+  function sweep(parts) {
+    let prev = null; const more = (q, t) => { if (q && t && !String(q.exp || '').includes(t)) q.exp = (q.exp ? q.exp + '\n' : '') + t; };
+    parts.forEach(P => P.qs.forEach(q => {
+      const L = q.stem.split('<br>'), keep = []; L.forEach((h, i) => {
+        const t = plain(h), en = L.some((x, k) => k !== i && plain(x) && !viet(plain(x))); if (!t || !en || !(viet(t) || (i && LABEL.test(t)))) { keep.push(h); return; }
+        const m = /^\W*(?:đáp án|answer)\s*(?:đúng|là)?\s*:\s*([A-D])(?![\p{L}\d])\s*\W?\s*/iu.exec(t), e = m ? t.slice(m[0].length) : t; if (m && i) { if (q.opts.length) { if (!q.key) q.key = m[1]; } else if (!q.ans) q.ans = m[1]; } more(keep.some(x => plain(x)) ? q : prev, e);
+      });
+      if (keep.length < L.length) q.stem = keep.join('<br>');
+      const s = q.stem.replace(NOTE, x => viet(plain(x)) || (VN.test(plain(x)) && /[:=+]/.test(x)) ? '' : x); if (s !== q.stem && plain(s) && !/<[^>]*$/.test(s)) { (q.stem.match(NOTE) || []).forEach(x => { if (!s.includes(x)) more(q, plain(x).replace(/^\(|\)$/g, '')); }); q.stem = s; }
+      prev = q;
+    }));
+  }
+  function told(parts, say) { parts.forEach(P => P.qs.forEach(q => { const v = q.opts.length > 1 && say.get(q.opts.map(norm).join('|')); if (!v) return; if (v.k && !q.key) q.key = v.k; else if (v.k && v.k !== q.key) q.clash = v.k; if (!q.exp && v.e.length) q.exp = v.e.join('\n'); })); }
+  /* key nằm cuối file, cả cụm một màu chữ mà không có chữ "Đáp án": trả về chỗ bắt đầu, không có thì 0 */
+  /* key cuối file thường chỉ của bài kiểm tra cuối: đề mục đầu của key trùng đề mục nào trong đề thì key bắt đầu từ đó. -1: không chắc key của bài nào */
+  function startOf(ps, key) { const h = norm(key[0].t); for (let i = ps.length - 1; i >= 0; i--) if (h && norm(ps[i].t) === h) return i; return keyList(key).filter(e => e.v).length >= gsExam(ps).reduce((n, P) => n + P.qs.length, 0) * 0.7 ? 0 : -1; }
+  /* key có đề mục A, B, C mà quá nửa không có trong đề: key của bài khác, không ghép bừa */
+  function alien(body, key) { const f = ps => ps.filter(p => !p.tb).map(p => (p.raw || p.t).trim()).filter(t => t.length < 60 && /^[A-H]\s*[.)]\s*\p{L}/u.test(t) && SECT.test(t.replace(/\s*&.*$/, ''))).map(norm), k = [...new Set(f(key))], b = new Set(f(body)); return k.length > 2 && b.size > 2 && k.filter(x => b.has(x)).length < k.length / 2; }
+  /* ghép key cuối file theo đúng đề mục (B. rồi III.), không dò theo thứ tự; key chép lại nguyên câu của đề, hoặc lệch số câu, thì bỏ trống → [{ body, key }] */
+  function pairs(body, key) {
+    const has = new Set(body.map(p => norm(p.t))), big = p => !p.tb && /^\s*[A-H]\s*[.)]\s*\p{L}/u.test(p.t) && p.t.length < 60, tops = new Set(key.filter(p => big(p) && has.has(norm(p.t))).map(p => norm(p.t))), rom = p => !p.tb && /^\s*([IVX]{1,5})\s*\.(?:\s|$)/.exec(p.t);
+    const cut = ps => { const out = [{ id: '', ps: [] }]; let top = ''; ps.forEach(p => { const m = rom(p); if (tops.has(norm(p.t))) { top = norm(p.t); out.push({ id: top + '|', ps: [p] }); } else if (m) out.push({ id: top + '|' + m[1], ps: [p] }); else out[out.length - 1].ps.push(p); }); return out.filter(x => x.ps.length); };
+    const K = {}, C = cut(body), twice = new Set(); cut(key).forEach(x => { K[x.id] = x.ps; }); C.forEach((x, i) => { if (C.findIndex(y => y.id === x.id) !== i) twice.add(x.id); });
+    return C.map(x => {
+      const k = !twice.has(x.id) && K[x.id] ? K[x.id].slice(1) : [], L = keyList(k).filter(e => e.v), own = new Set(x.ps.map(p => norm(p.t))), same = k.filter(p => p.t.trim() && own.has(norm(p.t))).length, n = L.length && gsExam(x.ps).reduce((s, P) => s + P.qs.length, 0);
+      return { body: x.ps, key: L.length && same < Math.max(1, L.length / 2) && Math.abs(L.length - n) < 2 ? k : [] };
+    });
+  }
+  function tail(ps) {
+    const good = i => keyList(ps.slice(i)).filter(e => e.v).length >= 8 && asks(gsExam(ps.slice(i))) < 3; let r = -1; /* không tô màu: đề mục "A. Pronunciation" lặp lại ở cuối file */
+    for (let i = ps.length - 1; i > 20; i--) if (!ps[i].tb && ps[i].t.length < 60 && /^\s*A\s*[.)]\s*\p{L}/u.test(ps[i].t) && SECT.test(ps[i].t.trim())) { r = i; break; }
+    if (r > 0 && ps.slice(0, r).some(p => !p.tb && norm(p.t) === norm(ps[r].t)) && good(r)) return r;
+    const col = p => { let c = null; for (let i = 0; i < p.t.length; i++) if (/\S/.test(p.t[i])) { const x = (p.m && p.m[i] || ['', ''])[1]; if (!x || (c && c !== x)) return ''; c = x; } return c; };
+    const C = ps.map(col); let i = C.length - 1; while (i > 0 && C[i] === null) i--; const c = C[i]; if (!c || /^(?:000000|0d0d0d|1c1c1c|222222|333333|363636|404040)$/.test(c)) return 0; let miss = 0, at = i; for (; i > 0 && miss < 3; i--) if (C[i] === c) { at = i; miss = 0; } else if (C[i] !== null) miss++;
+    const n = C.slice(at).filter(x => x === c).length; if (n < 12 || at < 20 || C.slice(0, at).filter(x => x === c).length > at * 0.1) return 0; return good(at) ? at : 0;
+  }
+
   /* file GV riêng: tìm từng câu của đề trong file đó, ghép theo chữ của đáp án nên đổi thứ tự A, B, C, D vẫn đúng */
   function carry(parts, from, quiet) {
     const K = from.flatMap(P => P.qs), sig = q => q.opts.map(norm).sort().join('|'), by = new Map(), no = new Map(); K.forEach(q => { if (q.opts.length) by.set(sig(q), by.has(sig(q)) ? null : q); no.set(q.n, q); }); let n = 0;
@@ -358,6 +438,7 @@
       let m = new RegExp('^((?:' + ROM + ')\\s*[.:)]|' + NAME + '\\s*\\d+\\s*[.:)]?)\\s+(?=\\d)', 'i').exec(t), body = t; if (m && m[1].length > 1) { h = headId(m[1]); body = t.slice(m[0].length); cur = null; }
       const many = [...body.matchAll(MANY)]; if (many.length > 1 && !body.replace(MANY, '').replace(/[\s,;.|]/g, '')) { many.forEach(z => say(+z[1], z[2], 't')); cur = null; continue; }
       if (/^(?:Câu|Questions?)\s*\d+\s*[-–—]\s*\d+/i.test(body)) { cur = null; continue; }
+      const run = [...body.matchAll(/(?:^|[\s;,.])(\d{1,3})\s*(?:[.)]|[-–](?=\s))\s*/g)]; if (run.length > 2 && !run[0].index && run.every((z, k) => !k || +z[1] === +run[k - 1][1] + 1)) { run.forEach((z, k) => { const v = body.slice(z.index + z[0].length, k + 1 < run.length ? run[k + 1].index + 1 : undefined).replace(/[\s;,.]+$/, ''); if (v) say(+z[1], v, 't'); }); cur = null; continue; } /* "1. to show 2. committing 3. travelling" */
       const row = body.split(/\t+|\s{4,}/).map(x => /^(\d{1,3})\s*[.:)]\s*(\S[\s\S]*)$/.exec(x.trim())); if (row.length > 2 && row.every(Boolean)) { row.forEach(z => say(+z[1], z[2], 't')); cur = null; continue; } /* "1. department <tab> 2. branch <tab> 3. promotion" */
       if ((m = /^(?:Câu|Question)\s*(\d{1,3})\s*(?:\([^)]*\))?\s*[.:)–-]?\s*([\s\S]*)$/i.exec(body)) && !/^(?:s\b|\d*\s*[-–])/.test(m[2])) { const a = /^(?:Đáp án|Answer|Chọn|ĐA)?\s*(?:đúng)?\s*:?\s*/i.exec(m[2])[0], r = m[2].slice(a.length), one = new RegExp('^' + ONE + '(?=$|[\\s.,:;|)–—-])').test(r); if (a || one || !/kiến thức|dạng/i.test(r)) say(+m[1], r, 's'); else { say(+m[1], '', 's'); } continue; }
       if ((m = /^(\d{1,3})\s*[.:)]\s*(\S[\s\S]*)$/.exec(body)) || (m = /^(\d{1,3})\s*[-–]?\s*([A-D])$/.exec(body))) { say(+m[1], m[2], 's'); continue; }
@@ -413,6 +494,16 @@
       const used = new Set(); for (let i = 0, j = 0; i < A.length && j < R.length;) { if (S[i][j].s && D[i][j] === S[i][j].s + D[i + 1][j + 1]) { const by = new Map(R[j].r.map(e => [e.no, e])); A[i].qs.forEach(q => { const e = by.get(q.no); if (e) give(q, e); }); if (!turn && !S[i][j].same && R.length !== A.length) A[i].P.forEach(P => { P.chk = true; }); used.add(j); i++; j++; } else if (D[i][j] === D[i + 1][j]) i++; else j++; }
       R = R.filter((b, j) => !used.has(j) && b.r.filter(e => e.e.length).length > b.r.length / 2); if (!used.size) break;
     }
+  }
+
+  /* câu điền mà key ghi cả một câu lạ, hoặc ghi lại một câu hỏi khác: key bị lệch bài, bỏ chứ không đoán. Quá một phần ba câu trong phần như vậy thì bỏ cả phần */
+  function sane(parts) {
+    parts.forEach(P => {
+      const F = P.qs.filter(q => !q.opts.length && q.ans && FILL.test(plain(q.stem))), bad = F.filter(q => {
+        const v = plain(q.ans), w = norm(v).split(' ').filter(x => x.length > 2), t = plain(q.stem), s = new Set(norm(t).split(' ')); if (FILL.test(v) || /\([^()]{2,30}\/[^()]{2,30}\)/.test(v)) return true;
+        return v.split(/\s+/).length > 5 && !/(?:_{3,}|\.{4,}|…{1,})\W*$/.test(t) && w.filter(x => s.has(x)).length < w.length * 0.3;
+      }); if (!bad.length) return; const L = bad.length > 1 && bad.length > F.length / 3 ? F : bad; L.forEach(q => { q.ans = ''; q.exp = ''; q.note = ''; }); P.chk = true;
+    });
   }
 
   /* TOEIC đánh số chuẩn 1–200 (Lesson, đề ETS): xếp theo Part 1 đến 7. Đề thi, bài tập TOEIC kiểu khác thì đọc như Global Success. */
@@ -486,7 +577,7 @@
   function split(format, ps, name) {
     const r = split0(format, ps, name), R = READERS[format] || (format === 'to' ? { exam: x => { const P = toExam(x); return only(x, P) ? P : gsExam(x); } } : null), N = bare(name), gv = GVFILE.test(N); if (!R || !ps.length || !(gv || ps.some(p => p.m))) return r;
     let P; try { P = R.exam(r.de || ps); } catch (e) { return r; } if (asks(P) < 3 && !gv) return r;
-    const w = P.flatMap(x => x.qs).filter(q => !q.opts.length), n = w.filter(q => (q.sm || []).some(m => m.p.m.slice(m.a, m.z).some(c => c[0] || RED.test(c[1])))).length; if (!marked(P) && !(gv && n > 2 && n >= w.length * 0.2)) return r;
+    if (!marked(P)) { if (!gv) return r; const all = P.reduce((n, x) => n + x.qs.length, 0), n = useMarks(P, true); if (n < 3 || n < all * 0.1) return r; }
     const key = (r.de || ps).slice(); key.marked = true; key.gv = gv || KEYFILE.test(N); if (r.de && r.key) { r.key.alt = key; return r; } /* file có cả key chữ: key chữ trước, chỗ tô để bù khi ghép với đề riêng */ return { de: r.de || ps, key };
   }
   function split0(format, ps, name) {
@@ -500,6 +591,7 @@
         const a = ps.slice(0, i), b = ps.slice(i), A = read(a), na = A.reduce((k, P) => k + P.qs.length, 0); if (na < 5) continue;
         const nb = format === 'va' ? 0 : asks(read(b)); if (nb <= Math.max(2, asks(A) * 0.1) && good(b)) return { de: a, key: b };
       }
+      const z = format === 'va' ? 0 : tail(ps); if (z && read(ps.slice(0, z)).reduce((k, P) => k + P.qs.length, 0) > 4) { const a = ps.slice(0, z), key = ps.slice(z); key.from = startOf(a, key); return { de: a, key: key.from < 0 ? null : key }; }
       const shown = asks(total), de = n >= 3 && (shown >= 3 || total.some(P => P.kind && P.qs.length >= 3));
       return { de: de ? ps : null, key: !de && good(ps) ? ps : null };
     }
@@ -512,7 +604,8 @@
   }
   function parse(format, de, key, skill) {
     const by = key && key.marked ? key : null; if (by) key = null; if (MORE[format]) return MORE[format].parse(de, by || key, skill);
-    const parts = READERS[format].exam(de), read = () => { if (!by) { useMarks(parts, false, !!key); const alt = key && key.alt; if (alt && alt[0] !== de[0]) { const z = READERS[format].exam(alt); useMarks(z, alt.gv); carry(parts, z, true); } return; } if (by[0] === de[0]) { if (!useMarks(parts, by.gv)) throw new Error('key_empty'); return; } const from = READERS[format].exam(by); useMarks(from, by.gv); if (!carry(parts, from)) throw new Error('key_empty'); }, qs = parts.flatMap(P => P.qs), out = { v: 1, format, parts, files: { de: '', key: '' }, notes: [] };
+    const de0 = de, own = by ? by.gv && by[0] === de[0] : key && (key.gv || (key.alt && key.alt.gv && key.alt[0] === de[0])), T = own ? tidy(de) : null, back = T && T.say.size && READERS[format].exam(T.ps); /* chỉ tách lời giải khi số câu không hụt đi */ if (back) de = T.ps;
+    const parts = back || READERS[format].exam(de), read = () => { if (!by) { const alt = key && key.alt; useMarks(parts, !!key && (!!key.gv || !!alt && alt.gv && alt[0] === de0[0]), !!key); if (alt && alt[0] !== de0[0]) { const z = READERS[format].exam(alt); useMarks(z, alt.gv); carry(parts, z, true); } return; } if (by[0] === de0[0]) { if (!useMarks(parts, by.gv) && !(back && T.say.size)) throw new Error('key_empty'); return; } const from = READERS[format].exam(by); useMarks(from, by.gv); if (!carry(parts, from)) throw new Error('key_empty'); }, qs = parts.flatMap(P => P.qs), out = { v: 1, format, parts, files: { de: '', key: '' }, notes: [] };
     if (!qs.length) throw new Error('de_empty');
     if (!key) { if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many'); read(); if (qs.every(q => !q.key && !q.ans)) out.nokey = true; if (format === 'tn') qs.forEach(q => { q.exp = q.exp || ''; q.clash = q.clash || ''; }); } /* chưa có key: Bảo tick đáp án lúc soạn */
     else if (format === 'tn') {
@@ -523,9 +616,12 @@
     if (key) {
       if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many');
       const L = keyList(key); if (!L.some(e => e.v)) throw new Error('key_empty');
-      fill(parts, L, format === 'va' || parts.up);
-      read(); const off = qs.filter(q => q.off).length; if (off > 4 && off > qs.length * 0.08) out.notes.push('Key và đề có vẻ lệch số câu (' + off + ' câu không khớp chữ), xem lại đáp án');
+      if (key.from === undefined && alien(de0, key)) out.notes.push('Key trong file là của bài khác, tick đáp án khi soạn');
+      else if (key.from === undefined) fill(parts, L, format === 'va' || parts.up);
+      else { let i = READERS[format].exam(de0.slice(0, key.from)).length; const Z = pairs(de0.slice(key.from), key).map(z => ({ ...z, n: READERS[format].exam(z.body).length })); if (i + Z.reduce((n, z) => n + z.n, 0) === parts.length) Z.forEach(z => { if (z.key.length) fill(parts.slice(i, i + z.n), keyList(z.key)); i += z.n; }); else out.notes.push('Key ở cuối file chưa ghép được với đề, tick đáp án khi soạn'); }
+      if (format !== 'va') sane(parts); read(); const off = qs.filter(q => q.off).length; if (off > 4 && off > qs.length * 0.08) out.notes.push('Key và đề có vẻ lệch số câu (' + off + ' câu không khớp chữ), xem lại đáp án');
     }
+    if (back) told(parts, T.say); if (own) sweep(parts);
     if (parts.skipped > 600) out.notes.push('Phần lý thuyết ở đầu file không đưa vào');
     out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.at ? { at: P.at } : {}), ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}),
       qs: P.qs.map(q => ({ n: q.n, ...(q.no !== q.n ? { no: q.no } : {}), stem: q.stem, opts: q.opts, key: q.key || '', ans: q.ans || '', exp: q.exp || '', ev: '', clash: !q.clash || q.clash === q.key ? '' : q.clash, note: q.clash ? '' : q.note || '', ...(q.img ? { img: q.img } : {}) })) }));
@@ -568,5 +664,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, GVFILE, KEYFILE, parse: (...a) => seal(parse(...a)), seal, holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, GVFILE, KEYFILE, parse: (...a) => seal(parse(...a)), seal, holders, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);

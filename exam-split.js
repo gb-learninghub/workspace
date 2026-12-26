@@ -31,18 +31,21 @@
       const h = !p.tb && headOf(n ? t.replace(/(?:unit|bài học)\s*0?\d{1,2}/i, '') : t), f = FORM(t);
       if (h) { if (h.extra) { sc = h.sc; form = f; hold = true; cut = true; } else if (!hold || (form && f === form)) { sc = h.sc; hold = false; cut = true; } else cut = true; }
       q.at = { u, sc };
-      if (cut) { q.top = 1; if (!h || !K.SECT.test(t)) { q.t = h && EN[h.sc] || 'LANGUAGE'; q.s = Array(q.t.length).fill(''); delete q.m; q.cut = 1; } }
+      if (cut) { q.top = 1; q.raw = t; if (!h || !K.SECT.test(t)) { q.t = h && EN[h.sc] || 'LANGUAGE'; q.s = Array(q.t.length).fill(''); delete q.m; q.cut = 1; } }
       return q;
     });
   }
   const isKey = t => t.length < 90 && K.KEYTOP.test(t) && !/có đáp án|kèm đáp án|không|chọn|choose/i.test(t) && !/^\s*(?:\d+|[A-D])\s*[.)]/.test(t) && !/đáp án\s*(?:đúng)?\s*:?\s*[A-D]\b/i.test(t);
   /* đáp án nằm xen giữa bài: [{ body, key }]; vùng đáp án kéo tới đề mục kế có câu hỏi thật */
-  function zones(ps) {
+  function zones(ps, gv) {
     const out = [{ body: [], key: [] }]; let inKey = false;
     const real = i => { let j = i + 1; while (j < ps.length && !ps[j].top && !isKey(ps[j].t.trim())) j++; const c = ps.slice(i, j); if (c.filter(p => /đáp án\s*:|giải thích\s*:/i.test(p.t)).length > 2) return false; return K.asked(c) > 1 || c.filter(p => K.FILL.test(p.t)).length > 1 || c.some(p => p.t.length > 400); };
+    /* file GV: sau key của một bài là bài kế, câu chưa có trong đề thì là đề chứ không phải key */
+    const line = p => /^\s*A\s*[.)]/.test(p.t) && K.norm(p.t), had = new Set(), fresh = i => { const c = ps.slice(i + 1, i + 13).map(line).filter(Boolean); return c.length > 1 && c.every(x => !had.has(x)); };
     ps.forEach((p, i) => {
+      if (!inKey) { const x = line(p); if (x) had.add(x); }
       if (!p.tb && isKey(p.t.trim())) { inKey = true; if (out[out.length - 1].body.length) { out[out.length - 1].key.push(p); return; } }
-      else if (inKey && p.top && real(i)) { inKey = false; out.push({ body: [], key: [] }); }
+      else if (inKey && ((p.top && real(i)) || (gv && !p.tb && K.asksFor(p.t) && fresh(i)))) { inKey = false; out.push({ body: [], key: [] }); }
       const m = inKey && /^\s*\d{1,3}\s*[.:)]\s*(?=(?:đáp án|answer)\s*:)/i.exec(p.t), a = m && m[0].length + /^(?:đáp án|answer)\s*:\s*/i.exec(p.t.slice(m[0].length))[0].length; /* "1. Đáp án: B" */
       out[out.length - 1][inKey ? 'key' : 'body'].push(m ? { ...p, t: m[0] + p.t.slice(a), s: [...p.s.slice(0, m[0].length), ...p.s.slice(a)], ...(p.m ? { m: [...p.m.slice(0, m[0].length), ...p.m.slice(a)] } : {}) } : p);
     });
@@ -55,10 +58,12 @@
   const DEF = { 'Từ vựng': 'Từ vựng', 'Ngữ pháp': 'Ngữ pháp', 'Viết': 'Viết câu', 'Nói': 'Giao tiếp' };
   function hint(P) { const t = plain(P.lead); return /\bsome\b.*\bany\b|how (?:much|many)|\bmuch\b.*\bmany\b|a few|a little|countable|đếm được/i.test(t) ? 'Ngữ pháp' : /(?:make|write|đặt|viết) (?:the )?(?:questions|câu hỏi)|write a question|using the (?:cues|words|given)|underlined (?:part|word)s?\W*$/i.test(t) ? 'Viết câu' : /match .*(?:word|phrase|meaning|definition|picture)|odd one|nối từ/i.test(t) ? 'Từ vựng' : ''; }
   function plan(ps, key, gv) { /* gv: file giáo viên, đáp án tô màu ngay trong bài */
-    let Z = zones(mark(ps)); if (key) Z = [{ body: Z.flatMap(z => z.body), key: mark(key) }];
+    let end = null, from = 0; if (!key) { const c = K.tail(ps); if (c) { end = ps.slice(c); ps = ps.slice(0, c); } } else if (key.from !== undefined) { end = key; key = null; }
+    const M = mark(ps); if (end) from = K.startOf(ps, end); let at = from; /* key cuối file chỉ của phần cuối */
+    let Z = end && from >= 0 ? [...(from ? zones(M.slice(0, from), gv) : []), ...K.pairs(ps.slice(from), end).map(z => ({ body: M.slice(at, at += z.body.length), key: z.key.map(p => ({ ...p, at: { u: 0, sc: '' } })) }))] : zones(M, gv); if (key) Z = [{ body: Z.flatMap(z => z.body), key: mark(key) }];
     const blocks = [], notes = []; let bare = 0;
     Z.flatMap(byUnit).forEach(z => {
-      if (!z.body.length) return; let d = null; try { const k = z.key.length ? z.key : gv ? Object.assign([...z.body], { marked: true, gv: true }) : null; d = X.parse('gs', z.body, k); } catch (e) { if (z.key.length || gv) try { d = X.parse('gs', z.body, null); } catch (x) { d = null; } }
+      if (!z.body.length) return; let d = null; try { const k = z.key.length ? Object.assign(z.key, { gv }) : gv ? Object.assign([...z.body], { marked: true, gv: true }) : null; d = X.parse('gs', z.body, k); } catch (e) { if (z.key.length || gv) try { d = X.parse('gs', z.body, null); } catch (x) { d = null; } }
       if (!d) return; (d.notes || []).forEach(t => { if (!/lý thuyết/.test(t) && !notes.includes(t)) notes.push(t); }); if (d.nokey) bare++;
       d.parts.forEach(P => {
         const at = P.at || {}, some = P.qs.length > 0 || P.kind === 'Viết đoạn'; delete P.at; if (some && !P.kind) P.kind = hint(P); const k = BY[P.kind] || '';
@@ -66,6 +71,8 @@
         blocks.push({ u: at.u ? 'Unit ' + pad(at.u) : '', sec, k: some ? k : '', part: P });
       });
     });
+    /* file GV chép bài hai lần, lần đầu để trống, lần sau có đáp án: chỉ giữ lần có đáp án */
+    if (gv) for (let i = blocks.length - 2; i >= 0; i--) { const a = blocks[i].part, b = blocks[i + 1].part, n = P => P.qs.filter(q => q.key || q.ans).length, one = P => K.norm(P.qs[0].stem).split(' ')[0]; if (a.qs.length > 2 && Math.abs(a.qs.length - b.qs.length) < 2 && K.norm(a.lead) === K.norm(b.lead) && !n(a) && n(b) > b.qs.length * 0.6 && one(a) === one(b)) blocks.splice(i, 1); }
     /* tên file ghi Homework, Practice test: cả file là một phần thì chia lại theo dạng bài */
     if (blocks.every(b => !b.sec || b.sec === EXTRA)) blocks.forEach(b => { b.sec = b.k; });
     return { blocks, notes, nokey: !!blocks.length && blocks.every(b => b.part.qs.every(q => !q.key && !q.ans)) };
