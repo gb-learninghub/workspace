@@ -173,3 +173,52 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & #m-svrow{padding-left:4px!important;justify-content:flex-start!important}
 & #sv-seg{gap:22px!important;margin-left:0!important}
 }}
+/* hàng đầu trang và nội dung bên dưới chia cột cùng một mép, thẳng từ trên xuống (Bảo chốt 26/12/2026) */
+@media(min-width:1200px){
+html body:not(#_):not(#_):not(#_):not(#_){
+--cg:44px;
+& :is(.student-stat-strip.has-bar,.overview-top,.cw-top,.cw-two,.overview-columns){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:var(--cg)!important}
+& :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){border-left:0!important}
+/* Tổng quan: ba số tài chính ở nửa trái, hai số ở nửa phải */
+& .overview-money-grid{width:auto!important;max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;column-gap:var(--cg)!important}
+& .overview-money{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;padding-left:0!important;padding-right:0!important}
+/* trang lớp */
+& .cw-hero .cw-acts>*{padding-left:11px!important;padding-right:11px!important}
+/* Lịch dạy: khung đen bằng danh sách, ba số bằng cột thời khóa biểu */
+& .hd-strip.hd-t{grid-template-columns:minmax(0,1fr) 348px!important;column-gap:var(--cg)!important}
+& .student-rail{padding-left:0!important;padding-right:12px!important}
+& .student-rail>*{margin-left:0!important;margin-right:0!important}
+/* Tài chính, Học phí: hai nửa */
+&.tuition-page .tuition-main>section.has-bar{grid-template-columns:calc(50% + 22px) repeat(3,minmax(0,1fr))!important}
+&.tuition-page .tuition-main>section.has-bar>.hd-bar{margin-right:var(--cg)!important}
+&.tuition-page:not(.tab-ledger) .tuition-main>section.has-bar>.stat-tile:has(#due-total){border-left:0!important;padding-left:0!important}
+/* Thu chi: ba cột Thu, Chi, Vay; khung đen bằng cột Thu, ba số ở cột Chi, số cuối ở cột Vay */
+&.tuition-page.tab-ledger .tuition-main>section.has-bar{--w:calc((100% - 128px)/5);grid-template-columns:calc((100% - var(--w) - 64px)/2 + 32px) repeat(3,minmax(0,1fr)) calc(var(--w) + 0px)!important}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.hd-bar{margin-right:32px!important}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile:is(:has(#income-total),:has(#pending-total)){border-left:0!important;padding-left:0!important}
+& .student-rail>.card{padding-left:0!important;padding-right:0!important}
+& .cw-hero>div{--hn:42px}
+& #cw-hero.overview-next b{gap:10px;font-size:15px!important;white-space:nowrap}
+& #cw-hero>div:first-child{column-gap:8px!important}
+& #cw-hero.overview-next{column-gap:10px!important}
+& #cw-wrong-tabs>button{padding-left:5px!important;padding-right:5px!important}
+& .tuition-main>section.has-bar>.stat-tile .stat-n{justify-content:flex-start!important}
+&.tuition-page.tab-ledger .hd-bar{--hn:28px;padding-left:20px!important;padding-right:20px!important}
+& .student-stat-strip .hd-bar{gap:8px!important}
+& .student-stat-strip .hd-bar>.stat-tile{margin-right:12px!important}
+& #cw-hero.overview-next p{display:none!important}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile{padding-left:12px!important;padding-right:0!important}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:16px!important}
+}}
+/* màn hình máy tính nhỏ: khung đen hẹp nên thu chữ, bớt khoảng cách */
+@media(min-width:1200px) and (max-width:1399px){
+html body:not(#_):not(#_):not(#_):not(#_){
+& #cw-hero small{display:none!important}
+& #cw-hero.overview-next b{flex-direction:column!important;align-items:flex-start!important;gap:4px}
+&.tuition-page.tab-ledger .hd-bar{--hn:22px}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:14px!important}
+& :is(.tuition-row,.tuition-head){grid-template-columns:2.1fr 1fr 1fr 1fr 1.15fr .8fr!important}
+& .student-stat-strip .hd-bar{padding-left:18px!important;padding-right:12px!important}
+& .student-stat-strip .hd-bar>.stat-tile{margin-right:4px!important}
+& .student-stat-strip .hd-bar>:is(a,button){padding-left:5px!important;padding-right:5px!important}
+}}
