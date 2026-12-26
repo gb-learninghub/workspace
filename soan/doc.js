@@ -4,7 +4,7 @@
    Sửa file này thì tăng ?v= ở soan/run.js và exam-preview.js. */
 window.GBDoc = (function () {
   'use strict';
-  var CSS = '*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:16px/1.6 Arial,Helvetica,sans-serif;color:#1B1D22;background:#F3F2EF}'
+  var CSS = '*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:16px/1.6 Be Vietnam Pro,Arial,Helvetica,sans-serif;color:#1B1D22;background:#F3F2EF}'
     + '#dh{position:sticky;top:0;z-index:5;background:#1B1D22;color:#fff}#dh h1{font-size:18px;line-height:1.35;margin:0;padding:14px 20px}'
     + '#dn{display:flex;gap:4px;background:#fff;border-bottom:1px solid #E6E4DF;overflow-x:auto;padding:0 12px;scrollbar-width:none}#dn::-webkit-scrollbar{display:none}#dn a{flex:none;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 10px 9px;border-bottom:3px solid transparent;color:#55524A;font-size:15px;text-decoration:none}#dn a[aria-current]{color:#1B1D22;font-weight:700;border-color:#E0A526}'
     + 'main{max-width:900px;margin:0 auto;padding:16px 12px 48px}section{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(27,29,34,.08);padding:18px 20px 20px;margin:0 0 14px;scroll-margin-top:var(--dh,110px)}h2{font-size:20px;line-height:1.35;margin:0 0 12px}p{margin:0 0 8px;overflow-wrap:break-word}'

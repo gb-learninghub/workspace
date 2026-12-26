@@ -1,6 +1,6 @@
 :root{--page-bg:#F3F2EF;--t-primary:#16181D;--t-primary-2:#23262D;--t-accent:#a77b2a;--t-tint:#F3F2EF;--t-tint-2:#E6E4DF;--t-soft:#F7F6F3;--t-border:#E6E4DF;--t-line:#E6E4DF;--t-muted:#737e8c;--t-ink:#1B1D22;--lms-bg:#F3F2EF;--lms-ink:#16181D}
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body{font-family:"Helvetica Neue",Arial,sans-serif!important;background:#F3F2EF!important;color:#1B1D22!important;letter-spacing:0!important}
+body{font-family:Be Vietnam Pro,Arial,sans-serif!important;background:#F3F2EF!important;color:#1B1D22!important;letter-spacing:0!important}
 body::before{display:none!important}
 body>header,header.bg-white{background:#fff!important;border-color:#E6E4DF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .page-header-title{color:#1B1D22!important;font-weight:750!important;letter-spacing:-.025em}

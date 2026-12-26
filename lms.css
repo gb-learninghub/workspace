@@ -3,7 +3,7 @@
 
     :root{color-scheme:light;--sky-50:247 246 243;--sky-100:236 234 229;--sky-200:217 214 207;--sky-300:176 180 188;--sky-400:87 92 102;--sky-500:52 56 64;--sky-600:22 24 29;--sky-700:27 29 34;--sky-800:20 22 26;--sky-900:12 13 16;--t-primary:#16181D;--t-primary-2:#23262D;--t-accent:#4A4E57;--t-tint:#ECEBE7;--t-tint-2:#E6E4DF;--t-soft:#F3F2EF;--t-border:#E6E4DF;--t-line:#D9D6CF;--t-muted:#6B7280;--t-ink:#1B1D22;--page-bg:#FFFFFF;--lms-accent:var(--t-primary);--lms-accent-dark:var(--t-primary);--lms-tint:var(--t-tint);--lms-border:var(--t-border);--lms-muted:var(--t-muted);--lms-bg:var(--page-bg);--lms-ink:var(--t-ink);}
     html{-webkit-text-size-adjust:100%}
-    body{font-family:Aptos,'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--lms-ink);letter-spacing:-.005em;box-sizing:border-box}
+    body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--lms-ink);letter-spacing:-.005em;box-sizing:border-box}
     body>header{min-height:80px}
     body>header>div{height:80px;min-height:80px;box-sizing:border-box}
     .page-title-header>div{position:relative}
