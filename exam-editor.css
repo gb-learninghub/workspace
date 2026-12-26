@@ -89,13 +89,13 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 @media(pointer:coarse){.sd-qa .sd-lk,.sd-add,.sd-p>.sd-lk{min-height:36px}}
 #soan .sd-top .btn-soft:disabled{opacity:.4;cursor:default}
 /* chia một file lớn về các phần của cây */
-.sd-cut{overflow-x:hidden}.sd-cut>.sd-cu{margin:0 0 12px;width:fit-content}.sd-cut>.sd-cg~.sd-cu{margin-top:20px}.sd-cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.sd-cut{overflow-x:hidden}.sd-cut>.sd-cu{margin:0 0 12px;width:fit-content}.sd-cut>.sd-cg~.sd-cu{margin-top:20px}.sd-cg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .sd-cs{background:#F7F6F3;border-radius:10px;padding:12px;min-width:0}.sd-cs h3{margin:0 0 8px;font-size:14px;font-weight:700}.sd-cs.is-no{background:#FFF1DE;grid-column:1/-1}.sd-cs.is-no h3{color:#8A4B08}.sd-cs.is-to{box-shadow:0 0 0 2px #C98A1B}
 .sd-cb{position:relative;background:#fff;border-radius:6px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;cursor:grab}.sd-cb+.sd-cb{margin-top:6px}
 #sd-dlg .sd-ct{border:0;background:transparent;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:inherit;text-align:left;cursor:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.sd-ct:hover{text-decoration:underline;text-underline-offset:3px}
 #sd-dlg .sd-cb select{border:0;background-color:#F3F2EF;border-radius:6px;height:32px!important;min-height:0!important;margin:0;padding:0 26px 0 10px;font:inherit;font-size:13px;font-weight:600;width:168px;max-width:168px;cursor:pointer}
 .sd-cn{grid-column:1/-1;font-size:13px;color:#5B626E}.sd-cn.is-bad{color:#8A4B08}.sd-cm{grid-column:1/-1;border-top:1px solid #ECEAE4;margin-top:6px;padding-top:8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;cursor:auto}.sd-cm p{margin:0 0 8px}
-@media(max-width:1023px){.sd-cs.is-nil{display:none}.sd-cg{grid-template-columns:minmax(0,1fr)}#sd-dlg .sd-cb select{height:36px!important;font-size:16px}}
+@media(max-width:1023px){.sd-cs.is-nil{display:none}#sd-dlg .sd-cb select{height:36px!important;font-size:16px}}
 @media(max-width:640px){.sd-cb{grid-template-columns:minmax(0,1fr)}#sd-dlg .sd-cb select{width:100%;max-width:none;order:3}.sd-cn{order:2}.sd-cm{order:4}#sd-dlg .sd-ct{white-space:normal}}
 /* nhập đáp án nhanh, đăng nhiều nháp */
 #sd-dlg .sd-ta{display:block;width:100%;box-sizing:border-box;border:0;background:#F3F2EF;border-radius:6px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;resize:vertical;margin-top:10px}.sd-kp{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;max-height:240px;overflow:auto}.sd-kp:empty{display:none}.sd-kp span{background:#F3F2EF;border-radius:6px;padding:4px 8px;font-size:14px;max-width:100%;overflow-wrap:anywhere}.sd-kp b{color:#5B626E;font-weight:600}.sd-kp .is-new{background:#FBF0D9}.sd-kp .is-bad{background:#FDECEC;color:#be123c}.sd-none.is-bad{color:#8A4B08}.sd-new>.sd-none{margin-top:10px}.sd-new>.sd-none:empty{display:none}
@@ -115,3 +115,9 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 
 /* kết quả nhận diện file trước khi vào soạn */
 .sd-see{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px;font-size:14px;color:#5B626E}.sd-see[hidden]{display:none}.sd-see b{font-size:16px;font-weight:700;color:#1B1D22;overflow-wrap:anywhere}.sd-see small{flex:1 0 100%;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.sd-see .no,.sd-hint.no{color:#8A4B08}
+
+/* chữ nhận từ hình chưa chắc (exam-ocr.js) */
+::highlight(sd-oc){background-color:#FBD7A1;color:#5E3204}::highlight(sd-on){background-color:#F0A53C;color:#1B1D22}
+.sd-ocb{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;background:#FFF1DE;border-radius:10px;padding:8px 14px;font-size:14px;color:#5E3204}.sd-ocb[hidden]{display:none}.sd-ocb b{font-weight:700}.sd-ocb img{height:40px;max-width:min(520px,100%);object-fit:contain;border-radius:6px;background:#fff}.sd-ocb img[hidden],.sd-ocb [hidden]{display:none}.sd-ocb .sp{flex:1}
+@media(max-width:640px){.sd-ocb img{order:9;height:auto;max-height:64px;width:100%;max-width:100%}}
+#sd-pages .sd-none{margin:0 0 12px}#sd-pages .acts{justify-content:flex-end}#sd-pages .sd-err:empty{display:none}

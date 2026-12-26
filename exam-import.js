@@ -196,14 +196,14 @@
   /* ---- Global Success và V-ACT: đề nhiều phần, mỗi phần một dạng. Không nhận ra thì giữ nguyên chữ, không bỏ câu ---- */
   const KINDS = ['Nghe', 'Ngữ âm', 'Từ vựng', 'Ngữ pháp', 'Dạng của từ', 'Giao tiếp', 'Biển báo', 'Đọc điền từ', 'Đọc hiểu', 'Sắp xếp', 'Viết câu', 'Viết đoạn', 'Kiến thức'];
   const VERB = '(?:choose|mark|read|listen|you will (?:hear|listen)|rewrite|re-write|complete|fill|match|arrange|rearrange|re-?order|write|combine|decide|circle|supply|correct|answer|underline|select|finish|look at|(?:use|give|put|find|make|change|turn|pick|join)(?= (?:the|each|these|an?|one|your|what|out|in|complete|sentences|questions|suitable|appropriate|correct|words?)\\b)|indicate|which of the following best|each of the following|blacken|odd one|(?:chọn|đọc|nghe|viết|điền|nối|sắp xếp|hoàn thành|tìm|cho dạng|khoanh)(?=\\s+(?!hiểu|điền|mục|lại câu\\W*$)[a-zà-ỹđ]))';
-  const NAME = '(?:part|section|task|exercise|ex|passage|reading passage|cloze test|phần|bài tập|bài)', ROM = '(?:(?=[ivx])x{0,2}(?:ix|iv|v?i{0,3}))';
+  const NAME = '(?:part|section|task|exercise|ex|e(?=\\s?\\d{1,2}\\s*[.:)–-])|passage|reading passage|cloze test|phần|bài tập|bài)', ROM = '(?:(?=[ivx])x{0,2}(?:ix|iv|v?i{0,3}))';
   const HEAD = new RegExp('^\\W*(?:' + NAME + '\\s*(?:\\d+|' + ROM + '|[a-h])\\b|' + ROM + '\\s*[.:)–-]\\s*(?=\\S|$))', 'i'), INSTR = new RegExp('^\\W*(?:questions?\\s+\\d+\\s*(?:[-–—]|to)\\s*\\d+\\s*[.:]?\\s*)?' + VERB + '\\b', 'i');
   const RANGES = /^\W*questions?\s+\d+\s*(?:[-–—]|to)\s*\d+/i, SECT = /^\W*(?:[A-H]\s*[.:)]\s*)?(listening|language(?: use| focus)?|phonetics|pronunciation|vocabulary|grammar|reading|writing|speaking|communication(?: and writing)?|lexico[- ]grammar)\b[^?]{0,40}$/i;
   const LINEQ = /^\s*(?:(?:Question|Câu|Q)\s*)(\d{1,3})\s*(?:[.:)]|(?=\t)|$)\s*/i, BAREQ = /^\s*(\d{1,3})\s*[.)]\s*/, BLANK = /\(\s*(?:(?:Question|Câu)\s*)?(\d{1,3})\s*\)/gi, FILL = /_{3,}|\.{5,}|…{2,}/;
   const JUNK = /^\W*(?:answers?|your answers?\s*:?[\s_.…]*|\d+\s*\.?\s*[_.…]{4,}|điểm.{0,12}|lời phê.{0,20}|(?:the )?end(?: of the test)?|hết)\W*$/i;
   const PRE = new RegExp('^\\W*(?:(?:' + NAME + '\\s*(?:\\d+|' + ROM + '|[a-h])|' + ROM + '|[A-H])\\s*[.:)–·-]+\\s*)+', 'i'), bodyOf = t => t.replace(PRE, ''), asksFor = t => !/^\W*→|điểm\)?\s*$|^\s*(?:[a-h]|[ivx]+)\s*[.)]\s/.test(t) && (INSTR.test(t) || INSTR.test(bodyOf(t)));
   const headId = t => { let m = new RegExp('^\\W*(' + NAME + ')\\s*(\\d+|' + ROM + '|[a-h])\\b', 'i').exec(t); const num = x => /^\d+$/.test(x) ? +x : { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15 }[x.toLowerCase()] || x.toLowerCase();
-    if (m && m[2] && /^(?:part|section|phần)$/i.test(m[1])) return '#' + num(m[2]); if (m && m[2]) return m[1].toLowerCase().replace('reading ', '').replace(/^ex$/, 'exercise') + num(m[2]); m = new RegExp('^\\W*(' + ROM + ')\\s*[.:)–-]', 'i').exec(t); return m && m[1] ? '#' + num(m[1]) : ''; };
+    if (m && m[2] && /^(?:part|section|phần)$/i.test(m[1])) return '#' + num(m[2]); if (m && m[2]) return m[1].toLowerCase().replace('reading ', '').replace(/^ex?$/, 'exercise') + num(m[2]); m = new RegExp('^\\W*(' + ROM + ')\\s*[.:)–-]', 'i').exec(t); return m && m[1] ? '#' + num(m[1]) : ''; };
   /* lựa chọn A, B, C, D theo thứ tự; dòng mở đầu bằng A. thì B., C. phía sau chỉ cần cách một dấu cách */
   function optsIn(t, a, want) {
     const hit = [], w = want === 0 ? /^\s*A\s*[.)]\s*/.exec(t.slice(a)) : null; let r;
@@ -307,7 +307,7 @@
       : /form of (?:the )?(?:each )?(?:given )?words?|form of the words?|word forms?|dạng đúng của từ|appropriate form of the word|word given|words? in (?:capital|bracket)/.test(x) && !m.length && !/rewrite|(?:similar|same) meaning/.test(x) ? 'Dạng của từ'
       : /dictionary/.test(x) ? 'Từ vựng'
       : /(?:from|in) the box|with the (?:words|phrases)/.test(x) ? 'Từ vựng'
-      : /re-?write|restate|combine|same meaning|closest in meaning to the (?:given|original|following)|means? (?:almost )?the same|without changing|make (?:complete )?sentences|join the|viết lại|sentence that is|similar meaning|finish each|transformation/.test(x) ? 'Viết câu'
+      : /re-?write|restate|combine|same meaning|closest in meaning to the (?:given|original|following)|means? (?:almost )?the same|without changing|make (?:\w+ )?sentences|join the|viết lại|sentence that is|similar meaning|finish each|transformation/.test(x) ? 'Viết câu'
       : passage && P.qs.length && !st ? 'Đọc điền từ' : passage && P.qs.length ? 'Đọc hiểu'
       : /closest|opposite|synonym|antonym|similar in meaning|vocabulary|từ vựng/.test(x) ? 'Từ vựng'
       : /exchange|response|respond|conversation|dialogue|giao tiếp/.test(x) ? 'Giao tiếp'

@@ -35,6 +35,11 @@
     const fonts = {}, face = n => fonts[n] || (fonts[n] = (() => { let f = null; try { f = page.commonObjs.get(n); } catch (e) { f = null; } const s = String(f && f.name || ''); return (/bold|black|heavy|semibold|,b|-bd/i.test(s) || f && f.bold ? 'b' : '') + (/ital|obli/i.test(s) || f && f.italic ? 'i' : ''); })());
     const total = T.items.reduce((n, i) => n + (i.str || '').replace(/\s/g, '').length, 0), inked = total === ink.length;
     T.items.forEach(i => { if (!i.str) return; const [a, b, , , x, y] = i.transform, sz = Math.hypot(i.transform[2], i.transform[3]) || i.height || 10, solid = i.str.replace(/\s/g, '').length, at = seen; seen += solid; if (!i.str.trim() || Math.abs(b) > Math.abs(a) * 0.2) { return; } items.push({ x, y, w: i.width, sz, str: i.str.normalize('NFC'), raw: i.str, f: face(i.fontName), at }); });
+    const snap = async () => { const v = page.getViewport({ scale: 2 }), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise; return [v, cv]; };
+    return lay(items, { fills, pics, ink, inked, total }, [vx, vy, W, H], shots, snap);
+  }
+  /* chữ rời kèm vị trí → dòng, cột, chỗ gạch chân; bản nhận chữ từ hình (exam-ocr.js) cũng xếp dòng ở đây */
+  function lay(items, { fills, pics, ink, inked, total }, [vx, , W, H], shots, snap) {
     /* dòng: cùng đường chân chữ */
     const lines = []; [...items].sort((p, q) => q.y - p.y || p.x - q.x).forEach(i => { const l = lines.find(z => Math.abs(z.y - i.y) < Math.min(z.sz, i.sz) * 0.35 || (i.sz < z.sz * 0.8 && i.y > z.y && i.y - z.y < z.sz * 0.6)); if (l) { l.it.push(i); l.sz = Math.max(l.sz, i.sz); } else lines.push({ y: i.y, sz: i.sz, it: [i] }); });
     const marks = fills.filter(f => !f.st && f.y1 - f.y0 > 5 && f.y1 - f.y0 < 40 && !PALE(f.col) && !BLACKISH(f.col)), under = fills.filter(f => f.y1 - f.y0 < 1.8 && f.x1 - f.x0 > 2);
@@ -56,7 +61,7 @@
     let out; if (cols) { const side = k => lines.map(l => ({ ...l, it: l.it.filter(i => (i.x + i.w / 2 < cols) === !k) })).filter(l => l.it.length); out = [...side(0).map(build).map(l => ({ ...l, side: 0 })), ...side(1).map(build).map(l => ({ ...l, side: 1 }))]; } else out = lines.sort((a, b) => b.y - a.y).map(build);
     /* hình: đủ lớn, không phải nền cả trang */
     const big = pics.filter(b => b.x1 - b.x0 > 36 && b.y1 - b.y0 > 24 && (b.x1 - b.x0) * (b.y1 - b.y0) < W * H * 0.7).filter((b, i, A) => A.findIndex(z => Math.abs(z.x0 - b.x0) < 2 && Math.abs(z.y0 - b.y0) < 2 && Math.abs(z.x1 - b.x1) < 2) === i);
-    if (big.length && big.length < 25) shots.push(async () => { const v = page.getViewport({ scale: 2 }), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise; for (const b of big) { const [a, c] = v.convertToViewportPoint(b.x0, b.y1), [d, e] = v.convertToViewportPoint(b.x1, b.y0), w = Math.round(Math.abs(d - a)), h = Math.round(Math.abs(e - c)), o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cv, Math.min(a, d), Math.min(c, e), w, h, 0, 0, w, h); const z = await new Promise(ok => o.toBlob(ok, 'image/png')); b.p.img = [{ b: new Uint8Array(await z.arrayBuffer()), type: 'image/png', w: Math.round((b.x1 - b.x0) * 96 / 72) }]; } });
+    if (big.length && big.length < 25) shots.push(async () => { const [v, cv] = await snap(); for (const b of big) { const [a, c] = v.convertToViewportPoint(b.x0, b.y1), [d, e] = v.convertToViewportPoint(b.x1, b.y0), w = Math.round(Math.abs(d - a)), h = Math.round(Math.abs(e - c)), o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cv, Math.min(a, d), Math.min(c, e), w, h, 0, 0, w, h); const z = await new Promise(ok => o.toBlob(ok, 'image/png')); b.p.img = [{ b: new Uint8Array(await z.arrayBuffer()), type: 'image/png', w: Math.round((b.x1 - b.x0) * 96 / 72) }]; } });
     big.forEach(b => { b.p = { t: '', s: [], y: b.y1, sz: 0, x0: b.x0, x1: b.x1, pic: 1, side: cols ? +((b.x0 + b.x1) / 2 > cols) : undefined }; const k = out.findIndex(l => (l.side === undefined || l.side === b.p.side) && l.y < b.y1 - 4 && !l.pic || l.side > b.p.side); out.splice(k < 0 ? out.length : k, 0, b.p); });
     return { L: out, W, H, n: total, full: pics.some(b => (b.x1 - b.x0) * (b.y1 - b.y0) >= W * H * 0.7) };
   }
@@ -91,8 +96,10 @@
     return out;
   }
 
+  async function open(buf) { const P = await load(), task = P.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, verbosity: 0, fontExtraProperties: true }); try { return { P, task, d: await task.promise }; } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'pdf_pass' : 'not_pdf'); } }
+  const paras = pages => join(pages).filter(p => p.t.trim() || p.img);
   async function read(buf) {
-    const P = await load(), task = P.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, verbosity: 0, fontExtraProperties: true }); let d; try { d = await task.promise; } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'pdf_pass' : 'not_pdf'); }
+    const { P, task, d } = await open(buf);
     try {
       if (d.numPages > MAXPAGE) throw new Error('pdf_long'); const pages = [], shots = [];
       for (let i = 1; i <= d.numPages; i++) pages.push(await pageOf(P, await d.getPage(i), shots));
@@ -101,5 +108,5 @@
     } finally { task.destroy(); }
   }
   const SAY = { pdf_scan: ' là PDF scan (chỉ có hình), trang không đọc được chữ. Thả file Word hoặc PDF có chữ.', pdf_pass: ' có mật khẩu, mở khóa rồi thả lại.', pdf_long: ' dài hơn ' + MAXPAGE + ' trang, tách nhỏ rồi thả lại.', not_pdf: ' không phải file PDF đọc được.' };
-  root.GBExamPdf = { read, SAY };
+  root.GBExamPdf = { read, SAY, open, lay, paras };
 })(typeof window !== 'undefined' ? window : globalThis);

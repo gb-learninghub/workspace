@@ -307,18 +307,19 @@
   const unitLines = (N, n) => Array.from({ length: Math.max(n, ...Object.keys(N).map(Number)) }, (_, i) => N[i + 1] || '').join('\n').trimEnd();
   function pgLock(on) { $('pg-up').disabled = on; $('pg-form').querySelector('[type=submit]').disabled = on; $('pg-up').textContent = on ? 'Đang đọc' : 'Tải tài liệu'; }
   /* Tải tài liệu: đọc sách, mục lục ra số Unit, tên Unit, các phần; ô Bảo đã điền thì giữ. File không được lưu, chỉ lưu khung */
+  const readProgs = async l => { if (l.length) readProg((await getEditor()).gather(l)[0]); };
   async function readProg(file) {
     if (!file || $('pg-up').disabled) return; const my = pgBusy = Date.now(), say = $('pg-say'), err = $('pg-err'), gone = () => my !== pgBusy || $('dlg-prog').hidden; err.textContent = '';
-    if (!/\.(pdf|docx)$/i.test(file.name)) { err.textContent = 'Chỉ nhận PDF hoặc Word (.docx).'; return; }
+    if (!file.pics && !/\.(pdf|docx)$/i.test(file.name)) { err.textContent = 'Chỉ nhận PDF, Word (.docx) hoặc ảnh.'; return; }
     pgLock(true); say.hidden = false; say.textContent = 'Đang đọc ' + file.name;
     try {
-      const v = await (await getEditor()).outlineOf(file, (k, all) => { if (!gone()) say.textContent = 'Đang đọc trang ' + k + '/' + all; }); if (gone()) return;
+      const v = await (await getEditor()).outlineOf(file, (k, all) => { if (!gone()) say.textContent = 'Đang đọc trang ' + k + '/' + all; }, t => { if (!gone()) say.textContent = t; }, gone); if (gone()) return;
       if (!v) { say.hidden = true; err.textContent = 'Không thấy Unit, Đề nào đánh số từ 1 trong file này.'; return; }
       const had = !!$('pg-form').dataset.code, stem = file.name.normalize('NFC').replace(/\.\w+$/, '').replace(/[_]+/g, ' ').replace(/\b(?:SB|WB|student'?s? book|workbook|pdf)\b/gi, ' ').replace(/\s+/g, ' ').trim();
       if (!had) { if (!$('pg-name').value.trim()) $('pg-name').value = stem.slice(0, 40); if (!$('pg-code').value.trim()) { const w = /(?:^|\s)([A-Z][A-Z0-9]{1,11})(?=\s|$)/.exec(stem), k = (w ? w[1] : stem.normalize('NFD').replace(/đ/gi, 'd').replace(/[^A-Za-z0-9]/g, '')).toUpperCase().slice(0, 12); if (!PROGRAMS.some(p => p.code === k)) $('pg-code').value = k; } $('pg-kind').value = v.kind; $('pg-count').value = v.count; if (!$('pg-parts').value.trim()) $('pg-parts').value = (v.kind === 'de' ? ['Mock', 'Practice'] : v.parts).join('\n'); }
       pgF = v; const n = v.units.filter(u => u.title).length, t = v.units.reduce((k, u) => k + u.vocab.length, 0); $('pg-units').value = unitLines(Object.fromEntries(v.units.filter(u => u.title).map(u => [u.n, u.title])), 0); syncProgForm();
       say.textContent = v.count + (v.kind === 'de' ? ' đề' : ' Unit') + ', ' + n + ' có tên' + (t ? ', ' + t + ' từ vựng' : '') + '. Xem lại rồi bấm Lưu.';
-    } catch (e) { if (!gone()) { say.hidden = true; err.textContent = e.message === 'scan' ? 'File scan (ảnh), trang chưa đọc được chữ.' : e.message === 'pass' ? 'File có mật khẩu, gỡ rồi tải lại.' : /^Không tải được/.test(e.message) ? e.message : 'Không đọc được file này.'; } }
+    } catch (e) { if (!gone()) { say.hidden = true; err.textContent = e.message === 'ocr_off' ? '' : /^ocr_/.test(e.message) ? 'File này' + window.GBExamOcr.SAY[e.message] : e.message === 'pass' ? 'File có mật khẩu, gỡ rồi tải lại.' : /^Không tải được/.test(e.message) ? e.message : 'Không đọc được file này.'; } }
     finally { if (my === pgBusy) pgLock(false); }
   }
   /* tên Unit Bảo sửa trong ô thì theo ô; từ vựng, ngữ pháp trong khung cũ giữ nguyên */
@@ -516,10 +517,10 @@
     $('btn-dang').addEventListener('click', async () => { const b = $('btn-dang'); b.disabled = true; try { const e = await getEditor(); const er = await loadDrafts(); if (er) throw er; renderKho(); const D = waitOf(); if (D.length) e.bulk(D); } catch (e) { LMS.toast(LMS.friendlyError(e)); } finally { b.disabled = false; } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
-    $('pg-up').addEventListener('click', () => $('pg-file').click()); $('pg-file').addEventListener('change', () => { const l = [...$('pg-file').files]; $('pg-file').value = ''; readProg(l[0]); });
+    $('pg-up').addEventListener('click', () => $('pg-file').click()); $('pg-file').addEventListener('change', () => { const l = [...$('pg-file').files]; $('pg-file').value = ''; readProgs(l); });
     /* thả hoặc dán file vào cửa sổ cũng được */
-    $('dlg-prog').addEventListener('dragover', e => e.preventDefault()); $('dlg-prog').addEventListener('drop', e => { e.preventDefault(); readProg(e.dataTransfer.files[0]); });
-    document.addEventListener('paste', e => { const l = e.clipboardData && e.clipboardData.files; if (!$('dlg-prog').hidden && l && l.length) { e.preventDefault(); e.stopImmediatePropagation(); readProg(l[0]); } }, true);
+    $('dlg-prog').addEventListener('dragover', e => e.preventDefault()); $('dlg-prog').addEventListener('drop', e => { e.preventDefault(); readProgs([...e.dataTransfer.files]); });
+    document.addEventListener('paste', e => { const l = e.clipboardData && e.clipboardData.files; if (!$('dlg-prog').hidden && l && l.length) { e.preventDefault(); e.stopImmediatePropagation(); readProgs([...l]); } }, true);
     $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
@@ -557,7 +558,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=20', 'exam-import.js?v=11', 'exam-ielts.js?v=5', 'exam-pdf.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=21'];
+  const SOAN = ['exam-editor.css?v=21', 'exam-import.js?v=12', 'exam-ielts.js?v=5', 'exam-pdf.js?v=2', 'exam-ocr.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=22'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
