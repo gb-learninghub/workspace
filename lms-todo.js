@@ -91,7 +91,7 @@
     root.querySelector('.vhn-p').setAttribute('aria-label', 'Việc hôm nay, còn ' + n + ' việc');
     h = '<p class="vhn-s">' + dayName(t) + ', ' + dm(t) + '. ' + (!at && !failed ? 'Đang tải…' : n ? 'Còn ' + n + ' việc' : 'Hết việc') + (teach && teach.n ? ', ' + teach.n + ' buổi dạy từ ' + teach.at : '') + '</p>';
     if (failed) h += '<p class="vhn-s" style="margin-top:8px;color:#BE123C">Chưa tải đủ, thu gọn rồi mở lại để thử.</p>';
-    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return (isEd(x) ? '<div class="vhn-x">' : '') + '<div class="vhn-r"><span>' + esc(x.t) + (isEd(x) && ed.err ? '<small class="r" role="alert">' + esc(ed.err) : '<small class="' + (x.c || '') + '">' + esc(x.s)) + '</small></span>' + (isEd(x) ? '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy ? ' disabled' : '') + '>Lưu</button>' : '') + '<button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc('Xem: ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : 'Xem') + '</button></div>' + (isEd(x) ? editor(x) + '</div>' : ''); }).join('');
+    if (auto.length) h += '<h3>Trang tự nhắc</h3>' + auto.map(function (x, i) { return (isEd(x) ? '<div class="vhn-x">' : '') + '<div class="vhn-r"><span>' + esc(x.t) + (isEd(x) && ed.err ? '<small class="r" role="alert">' + esc(ed.err) : '<small class="' + (x.c || '') + '">' + esc(x.s)) + '</small></span>' + (isEd(x) ? '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy || (ed.st === 'move' && moveOf(x).off) ? ' disabled' : '') + '>' + (ed.st === 'move' ? moveOf(x).b : 'Lưu') + '</button>' : '') + '<button type="button" class="vhn-go" data-td="go" data-i="' + i + '" aria-label="' + esc('Xem: ' + x.t + ', ' + x.s) + '"' + (x.ses ? ' aria-expanded="' + isEd(x) + '"' : '') + '>' + (isEd(x) ? 'Đóng' : 'Xem') + '</button></div>' + (isEd(x) ? editor(x) + '</div>' : ''); }).join('');
     if (my.length) h += '<h3>Việc của Bảo</h3>' + my.map(function (x) {
       var old = Math.round((new Date(t + 'T00:00:00') - new Date(x.d + 'T00:00:00')) / 864e5);
       return '<button type="button" class="vhn-r" role="checkbox" aria-checked="' + !!x.x + '" data-td="tick" data-id="' + esc(x.id) + '"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg></i><span><span class="t">' + esc(x.t) + '</span>' + (old > 0 && !x.x ? '<small>' + (old === 1 ? 'Từ hôm qua' : 'Từ ' + dm(x.d)) + '</small>' : '') + '</span></button>';
@@ -110,7 +110,7 @@
   function editor(x) {
     var off = ed.st === 'cancel', mov = ed.st === 'move', had = Object.keys(x.att).length, all = x.stu.length && x.stu.every(function (u) { return ed.v[u.id]; });
     var h = '<div class="vhn-e">' + '<div class="vhn-sg" role="group" aria-label="Tình trạng buổi học">' + [['done', 'Hoàn thành'], ['makeup', 'Học bù'], ['cancel', 'Hủy buổi'], ['move', 'Đổi lịch']].map(function (s) { return '<button type="button" data-td="st" data-v="' + s[0] + '" aria-pressed="' + (ed.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
-    if (mov) h += '<div class="vhn-mv">' + [['d', 'Ngày', 'date'], ['a', 'Từ', 'time'], ['b', 'Đến', 'time']].map(function (m) { return '<label class="vhn-pl"><span>' + m[1] + ':</span><input type="' + m[2] + '" data-mv="' + m[0] + '" value="' + esc(ed[m[0]]) + '"></label>' + (m[0] === 'd' ? '<div class="vhn-sl" role="group" aria-label="Giờ trống">' + slotHtml(x) + '</div>' : ''); }).join('') + '</div>' + (had ? '<p class="vhn-n">Điểm danh đã ghi của buổi này sẽ bị xóa.</p>' : '');
+    if (mov) h += '<div class="vhn-mv">' + [['d', 'Ngày', 'date'], ['a', 'Từ', 'time'], ['b', 'Đến', 'time']].map(function (m) { return '<label class="vhn-pl"><span>' + m[1] + ':</span><input type="' + m[2] + '" data-mv="' + m[0] + '" value="' + esc(ed[m[0]]) + '"></label>' + (m[0] === 'd' ? '<div class="vhn-sl" role="group" aria-label="Giờ trống">' + slotHtml(x) + '</div>' : ''); }).join('') + '</div>' + moveNote(x) + (had ? '<p class="vhn-n">Điểm danh đã ghi của buổi này sẽ bị xóa.</p>' : '');
     else if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
     else if (!x.stu.length) h += '<p class="vhn-n">Lớp chưa có học viên.</p>';
     else h += x.stu.map(function (u) { return '<div class="vhn-st"><span>' + esc(u.student_name) + '</span><div class="vhn-c">' + AT.map(function (a) { return '<button type="button" data-td="at" data-u="' + u.id + '" data-v="' + a[0] + '" aria-pressed="' + (ed.v[u.id] === a[0]) + '" title="' + a[1] + '" aria-label="' + a[1] + ': ' + esc(u.student_name) + '">' + (a[2] ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[2] + '</svg>' : 'P') + '</button>'; }).join('') + '</div></div>'; }).join('');
@@ -147,27 +147,43 @@
     var y = ed.day, len = lenOf(x); if (!y || y.d !== ed.d) return '<p>Chọn ngày để xem giờ trống.</p>';
     if (y.err) return '<p>Chưa tải được giờ trống, nhập giờ ở dưới.</p>'; if (!y.v) return '<p>Đang xem giờ trống…</p>';
     var l = freeOf(x, y.v).filter(function (s) { return !(ed.d === x.ses.session_date && clock(s) === hm(x.ses.start_time)); }), w = dayName(ed.d) + ', ' + dm(ed.d);
-    return l.length ? '<p>Giờ trống ' + w + '</p><div>' + l.map(function (s) { return '<button type="button" data-td="slot" data-v="' + clock(s) + '" aria-pressed="' + (ed.a === clock(s) && ed.b === clock(s + len)) + '" aria-label="' + clock(s) + ' đến ' + clock(s + len) + '">' + clock(s) + '</button>'; }).join('') + '</div>' : '<p>' + w + ' không còn giờ trống.</p>';
+    if (!l.length) {
+      var has = y.v.ses.filter(function (o) { return o.id !== x.ses.id; }).sort(function (a, b) { return a.start_time < b.start_time ? -1 : 1; }).map(function (o) { return hm(o.start_time) + ' ' + names[o.class_id]; });
+      return '<p>' + w + (ed.d < today() ? ' đã qua' : ' không còn giờ trống') + (has.length ? '. Đã có lớp: ' + esc(has.join(', ')) : '') + '.</p>';
+    }
+    return l.length ? '<p>Giờ trống ' + w + '</p><div>' + l.map(function (s) { return '<button type="button" data-td="slot" data-v="' + clock(s) + '" aria-pressed="' + (ed.a === clock(s) && ed.b === clock(s + len)) + '" aria-label="' + clock(s) + ' đến ' + clock(s + len) + '">' + clock(s) + '</button>'; }).join('') + '</div>' : '';
   }
+  /* giờ đang chọn trùng lớp nào, lịch bận nào */
+  function hitsOf(day, e) {
+    var hit = day.ses.filter(function (o) { return o.id !== e.id && hm(o.start_time) < e.b && hm(o.end_time) > e.a; }).map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); });
+    day.off.forEach(function (o) { var p = o[0], q = o[1]; if (p < e.b && q > e.a) hit.push(p <= '07:00' && q >= '22:00' ? 'lịch bận cả ngày' : 'lịch bận ' + p + ' đến ' + q); });
+    return hit;
+  }
+  /* chưa đổi gì hoặc giờ sai thì khóa Lưu; trùng thì báo ngay, nút thành Vẫn lưu (có lớp học chung giờ nên không chặn hẳn) */
+  function moveOf(x) {
+    var e = ed, s = x.ses, y = e.day, no = function (t, c) { return { off: true, b: 'Lưu', t: t, c: c || '' }; };
+    if (!e.d) return no('Chọn ngày mới.'); if (!e.a || !e.b) return no('Chọn giờ bắt đầu và kết thúc.'); if (e.b <= e.a) return no('Giờ kết thúc phải sau giờ bắt đầu.', 'r');
+    if (e.d === s.session_date && e.a === hm(s.start_time) && e.b === hm(s.end_time)) return no('Đang là lịch cũ, chọn ngày hoặc giờ khác.');
+    if (!y || y.d !== e.d || (!y.v && !y.err)) return no('');
+    var hit = y.v ? hitsOf(y.v, e) : [];
+    return hit.length ? { b: 'Vẫn lưu', t: 'Trùng ' + hit.join(', ') + '.', c: 'r', k: hit.join() } : { b: 'Lưu', t: '', c: '', k: '' };
+  }
+  function moveNote(x) { var m = moveOf(x); return '<p class="vhn-n vhn-cl ' + m.c + '" role="status"' + (m.t ? '' : ' hidden') + '>' + esc(m.t) + '</p>'; }
   /* chỉ vẽ lại phần giờ trống, không vẽ cả cửa sổ, để không ngắt lúc đang gõ ngày */
   function slots() {
-    var e = ed, x = auto.filter(isEd)[0], put = function () { var b = root.querySelector('.vhn-sl'); if (b && ed === e && x) b.innerHTML = slotHtml(x); };
+    var e = ed, x = auto.filter(isEd)[0], put = function () { var b = root.querySelector('.vhn-sl'); if (b && ed === e && x) { b.innerHTML = slotHtml(x); var n = root.querySelector('.vhn-cl'), m = moveOf(x), sv = root.querySelector('[data-td=save]'); if (n) n.outerHTML = moveNote(x); if (sv) { sv.disabled = !!(e.busy || m.off); sv.textContent = m.b; } } };
     if (!e || e.st !== 'move' || !x) return;
     if (e.d >= '2020' && !(e.day && e.day.d === e.d && !e.day.err)) { var y = e.day = { d: e.d }; dayOf(e.d).then(function (v) { y.v = v; }, function () { y.err = true; }).then(function () { if (e.day === y) put(); }); }
     put();
   }
-  /* Đổi lịch: buổi dời sang ngày giờ mới, về lại Chưa dạy (Học bù vẫn là Học bù), không tính nợ; trùng giờ lớp khác thì hỏi lại một lần */
+  /* Đổi lịch: buổi dời sang ngày giờ mới, về lại Chưa dạy (Học bù vẫn là Học bù), không tính nợ; trùng giờ lớp khác thì báo ngay lúc chọn (moveOf) */
   async function saveMove(x) {
     var e = ed, s = x.ses, r, no = function (t) { e.err = t; e.busy = false; paint(); };
-    if (!e.d) return no('Chọn ngày.'); if (!e.a || !e.b) return no('Nhập giờ bắt đầu và kết thúc.'); if (e.b <= e.a) return no('Giờ kết thúc phải sau giờ bắt đầu.');
-    if (e.d === s.session_date && e.a === hm(s.start_time) && e.b === hm(s.end_time)) return no('Chưa đổi ngày, giờ nào.');
+    var m = moveOf(x); if (m.off) return no('');
     e.busy = true; e.err = ''; paint();
     try {
-      if (!e.sure) {
-        var day = await dayOf(e.d), hit = day.ses.filter(function (o) { return o.id !== e.id && hm(o.start_time) < e.b && hm(o.end_time) > e.a; }).map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); });
-        day.off.forEach(function (o) { var p = o[0], q = o[1]; if (p < e.b && q > e.a) hit.push(p <= '07:00' && q >= '22:00' ? 'lịch bận cả ngày' : 'lịch bận ' + p + ' đến ' + q); });
-        if (hit.length) { e.sure = true; return no('Trùng ' + hit.join(', ') + '. Bấm Lưu lần nữa để vẫn đổi.'); }
-      }
+      /* xem lại lịch lúc lưu: khác với điều vừa báo thì dừng để báo lại */
+      var day = await dayOf(e.d); e.day = { d: e.d, v: day }; if (hitsOf(day, e).join() !== m.k) return no('');
       if (Object.keys(x.att).length) { r = await c.from('attendance').delete().eq('session_id', e.id); if (r.error) throw r.error; }
       r = await c.from('sessions').update({ session_date: e.d, start_time: e.a, end_time: e.b, status: s.status === 'makeup' ? 'makeup' : 'planned', updated_at: new Date().toISOString() }).eq('id', e.id); if (r.error) throw r.error;
       if (ed === e) ed = null;
