@@ -72,11 +72,36 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .t-slot.is-next{background:none!important}
 & .t-slot.is-next .t-time{color:#16181D;text-decoration:underline;text-decoration-color:#E3BD63;text-decoration-thickness:3px;text-underline-offset:6px}
 & .student-main .t-daybar.card,& .student-rail :is(.card>h2,.week-calendar-head){border-bottom:2px solid #16181D!important}
+/* mọi chữ, số canh lề trái, cùng một mép; chỉ nút thao tác cuối hàng ở bên phải (Bảo chốt 26/12/2026) */
+& main :is(td,th,.money,.tuition-complete-head,.tuition-paid-date,.gb-e,.cw-d,.cw-dh,.att-hl,.stat-tile,.cnt-m,.cnt-o){text-align:left!important}
+& .tuition-row :is(.money,.status-cell){align-items:center;justify-content:flex-start!important}
+& .tuition-row .status-check{order:-1}
+& :is(.cw-c table,main>.bg-white table) td>.flex{justify-content:flex-start!important}
+& :is(td,th):first-child:not(.c-name){padding-left:0!important}
+& :is(.tuition-row,.tuition-head){padding-left:0!important}
+& .grp-rows{padding-left:0!important}
+& #expenses>p,& #payments>p{padding-left:0!important;margin-left:0!important}
+& :is(.t-wait,.t-content>.card){padding-left:0!important;padding-right:0!important}
+& #kho-list .kho-ghead,& #kho-list .kho-toggle{padding-left:0!important}
+& .overview-session{grid-template-columns:32px 52px minmax(0,1fr)!important;padding-left:0!important;padding-right:0!important}
+& .overview-session>.overview-session-time{order:1;color:#16181D}
+& .overview-session>.overview-session-info{order:2}
+& .overview-session-date{width:auto!important;align-items:flex-start!important;text-align:left!important}
+& #overview-next :is(b,p){justify-self:start!important;text-align:left}
+& .cnt-m>*{justify-self:start!important;align-items:flex-start!important}
+& .cnt-m{padding-left:16px!important;box-sizing:border-box}
+& .cnt-o{align-items:flex-start!important;padding-left:16px!important;box-sizing:border-box}
+& .overview-money{justify-content:flex-start!important;gap:10px!important}
+& .overview-money>b{margin-left:0!important}
+& .hd-strip>.t-pills>.t-hero{padding-left:0!important;padding-right:0!important}
+& #view-schedule #grid :is(th,td).dcol{padding-left:10px!important}
+& #view-schedule #grid td.dcol .free-line{margin-left:0!important;margin-right:auto!important}
+& :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){--px:0px;padding-left:0!important}
 }}
 @media(min-width:1024px){
 html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 & #lms-nav>a,& .student-nav button{padding-left:24px!important}
-& :is(.page-header-title,.student-welcome-title h1){font-size:20px}
+& :is(.page-header-title,.schedule-page-title,.student-welcome-title){font-size:20px;margin-left:-21px!important}
 /* hàng đầu: khung đen, bên cạnh là các số */
 & :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top,.cw-top){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:24px!important;height:var(--hh)!important}
 & .hd-strip.hd-t{height:calc(var(--hh) + 20px)!important}
@@ -135,4 +160,16 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:40px;--px:12px;
 &.tuition-page .tuition-main>section.has-bar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 0!important}
 &.tuition-page:not(.tab-ledger) .tuition-main>section.has-bar{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 &.tuition-page .tuition-main>section>.hd-bar{grid-column:1/-1}
+}}
+/* điện thoại: thanh chọn cũng bắt đầu từ mép trái */
+@media(max-width:640px){
+html body:not(#_):not(#_):not(#_):not(#_){
+& .t-stick>.t-pills,& .fin-tabs,& .pd-tabs{display:flex!important;justify-content:flex-start!important;gap:22px!important}
+& .fin-tabs{margin-left:14px!important;padding-left:0!important}
+& .t-row-head>.t-cname{flex:0 0 118px!important;width:118px!important}
+& .t-row-head>.t-sum{flex:1!important;margin-left:0!important;justify-content:flex-start!important}
+& .t-row-head .t-att{margin-left:auto!important}
+& :is(.t-stick>.t-pills,.fin-tabs,.pd-tabs,#sv-seg)>button{flex:none!important;width:auto!important;padding-left:0!important;padding-right:0!important}
+& #m-svrow{padding-left:4px!important;justify-content:flex-start!important}
+& #sv-seg{gap:22px!important;margin-left:0!important}
 }}
