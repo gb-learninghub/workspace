@@ -740,15 +740,11 @@
           if (r.error) throw r.error; S.a = r.data; renderAssignment(); logVisit(myCode);
         } else {
           $('app').innerHTML = '<div class="card text-center text-sm text-slate-500">Đang tải...</div>';
-          const r = await S.c.rpc('student_portal', { p_student_code: myCode });
+          const [r, mi] = await Promise.all([S.c.rpc('student_portal', { p_student_code: myCode }), Promise.resolve(S.c.rpc('student_month_info', { p_student_code: myCode })).catch(() => ({ error: 1 }))]);
           if (stale()) return;
           if (r.error) throw r.error;
-          const data = r.data;
-          try { const mi = await S.c.rpc('student_month_info', { p_student_code: myCode }); data.month_info = mi.error ? null : mi.data; } catch (_) { data.month_info = null; }
-          if (stale()) return;
+          const data = r.data; data.month_info = mi.error ? null : mi.data;
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
-          await new Promise(res => setTimeout(res, 500));
-          if (stale()) return;
           const [lb, df, wr] = await Promise.all(['student_library', 'student_drafts'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
           if (stale()) return;
           S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
