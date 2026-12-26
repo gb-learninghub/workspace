@@ -33,7 +33,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 /* danh sách In-class trong buổi dạy: phẳng, thẳng mép trái */
 & .t-ic-pick{background:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 /* tiêu đề khung: chữ, dưới là gạch đen */
-& :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){background:none!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important}
+& :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){background:none!important;border:0!important;border-bottom:1px solid #6B6F78!important;border-radius:0!important}
 & .grp-h:not(.is-drag){background:none!important;border-radius:0!important;border-bottom:1px solid currentColor;padding-left:0!important;padding-right:0!important}
 & .grp-h .exp-group{padding-left:0!important}
 & :is(thead tr,thead th,.tuition-head,tr.grp,tr.grp>td,.kho-side,.kho-tabs,#kho-tabs){background:none!important}
@@ -50,8 +50,8 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .kho-group{margin:0!important;border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 & #kho-tabs{background:none!important}
 /* nhóm trong danh sách: gạch đen dưới tên nhóm, vạch mảnh giữa các hàng */
-& .cls-g>h3{border-bottom:2px solid #16181D!important}
-& tr.grp>td{border-bottom:2px solid #16181D!important}
+& .cls-g>h3{border-bottom:1px solid #6B6F78!important}
+& tr.grp>td{border-bottom:1px solid #6B6F78!important}
 & :is(.student-list-panel tbody tr:not(.grp),.cls-r,.tuition-row,.gb td,.gb th,#grid td,#grid th,.pay-row,.loan-item){border-color:var(--ln)!important}
 & :is(.student-list-panel :is(table,thead,tbody,tr,th,td,td *:not(button,select,svg,path)),.tuition-debt-panel :is(.tuition-row,.tuition-head)){background-color:transparent!important}
 & .loan-list .grp-h{margin-left:0!important;margin-right:0!important}
@@ -72,7 +72,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .t-hero{width:auto!important;height:auto!important;min-height:0!important}
 & .t-slot.is-next{background:none!important}
 & .t-slot.is-next .t-time{color:#16181D;text-decoration:underline;text-decoration-color:#E3BD63;text-decoration-thickness:3px;text-underline-offset:6px}
-& .student-main .t-daybar.card{border-bottom:2px solid #16181D!important}
+& .student-main .t-daybar.card{border-bottom:1px solid #6B6F78!important}
 /* mọi chữ, số canh lề trái, cùng một mép; chỉ nút thao tác cuối hàng ở bên phải (Bảo chốt 26/12/2026) */
 & main :is(td,th,.money,.tuition-complete-head,.tuition-paid-date,.gb-e,.cw-d,.cw-dh,.att-hl,.stat-tile,.cnt-m,.cnt-o){text-align:left!important}
 & .tuition-row :is(.money,.status-cell){align-items:center;justify-content:flex-start!important}
@@ -147,7 +147,7 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 & .tuition-ledger{column-gap:32px!important}
 & .tuition-ledger-list{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:8px!important}
 & .tuition-main>section:first-child>.stat-tile .stat-n.mh:not(.m-show){justify-content:flex-start}
-& #view-schedule>.sched-split{padding:0!important;border-top:2px solid #16181D!important}
+& #view-schedule>.sched-split{padding:0!important;border-top:1px solid #6B6F78!important}
 & .student-main-content.t-content{margin-inline:0!important;padding-inline:0!important}
 & .t-slot{padding:12px 0!important}
 & .t-daybar{padding:0 0 10px!important;min-height:0!important;margin-bottom:0!important}
@@ -246,4 +246,24 @@ html body:not(#_):not(#_):not(#_):not(#_){
 @media(min-width:1200px) and (max-width:1279px){html body:not(#_):not(#_):not(#_):not(#_){
 & .loan-card .tuition-add-btn{width:34px!important;padding:0!important}
 & .loan-card .tuition-add-btn span{display:none!important}
+}}
+/* Nút (Bảo chốt 26/12/2026): nút lặp lại ở hàng và nút thêm ở đầu khung là chữ đậm gạch chân, không khung; nút chính nền đen bo 4px.
+   Vùng bấm giữ nguyên chiều cao --pb. */
+@media(min-width:1024px),(max-width:640px){
+html body:not(#_):not(#_):not(#_):not(#_){
+& :is(.exp-pay,.pay-acts .exp-skip,.pill.pb,.t-btn,.t-ic-files a,.kho-assign,.week-thisweek,.t-thisweek,#btn-curweek,.vhn-go,.btn-soft:not(.dlg *,.dw-f *,[class*=lmsd] *,[id^=soan] *,.hd-bar *)){padding-left:0!important;padding-right:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#A9A498!important;text-decoration-thickness:2px!important;text-underline-offset:6px}
+& :is(.exp-pay,.pay-acts .exp-skip){justify-content:flex-start!important;text-align:left!important;width:66px!important;min-width:66px!important}
+& .icon-btn.is-tx{text-decoration:underline!important;text-decoration-color:#A9A498!important;text-decoration-thickness:2px!important;text-underline-offset:6px}
+& .kho-assign{margin-left:16px!important}
+& .kho-assign>svg{display:none!important}
+& .pay-acts .exp-skip{color:#5F6B7A!important;font-weight:600!important}
+& .exp-pay.is-paid{color:#0B7A4B!important;text-decoration:none!important}
+& .t-ic-files a>svg{display:none!important}
+& :is(.tuition-add-btn,.m-ico)>svg{flex:none}
+& :is(.btn-primary,.t-wait-go,.dw-f button,.vhn-a button,.vhn-go.ok,.cw-acts>*):not(.icon-btn,.m-ico){border-radius:4px!important}
+& .dlg .btn-soft:not(.icon-btn){border-radius:4px!important}
+& .btn-soft.t-wait-go{padding:0 18px!important;background:#16181D!important;color:#fff!important;text-decoration:none!important}
+& .cw-acts>:not(:first-child){background:none!important}
+& .cw-att{padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+@media(hover:hover){& :is(.exp-pay:not(.is-paid),.pay-acts .exp-skip,.pill.pb,.t-btn,.t-ic-files a,.kho-assign,.vhn-go:not(.ok),.btn-soft:not(.dlg *,.dw-f *,[class*=lmsd] *,[id^=soan] *,.t-wait-go,.hd-bar *)):hover{color:#8A6100!important;text-decoration-color:#D9A62E!important}}
 }}
