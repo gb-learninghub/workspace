@@ -57,6 +57,40 @@
   const BY = { 'Nghe': 'Nghe', 'Ngữ âm': 'Từ vựng', 'Từ vựng': 'Từ vựng', 'Dạng của từ': 'Từ vựng', 'Ngữ pháp': 'Ngữ pháp', 'Giao tiếp': 'Nói', 'Biển báo': 'Đọc', 'Đọc điền từ': 'Đọc', 'Đọc hiểu': 'Đọc', 'Sắp xếp': 'Viết', 'Viết câu': 'Viết', 'Viết đoạn': 'Viết' };
   const DEF = { 'Từ vựng': 'Từ vựng', 'Ngữ pháp': 'Ngữ pháp', 'Viết': 'Viết câu', 'Nói': 'Giao tiếp' };
   function hint(P) { const t = plain(P.lead); return /\bsome\b.*\bany\b|how (?:much|many)|\bmuch\b.*\bmany\b|a few|a little|countable|đếm được/i.test(t) ? 'Ngữ pháp' : /(?:make|write|đặt|viết) (?:the )?(?:questions|câu hỏi)|write a question|using the (?:cues|words|given)|underlined (?:part|word)s?\W*$/i.test(t) ? 'Viết câu' : /match .*(?:word|phrase|meaning|definition|picture)|odd one|nối từ/i.test(t) ? 'Từ vựng' : ''; }
+  /* ---- bài trắc nghiệm trộn từ vựng và ngữ pháp: nhìn 4 đáp án của từng câu. 'v' từ vựng, 'g' ngữ pháp, '' không chắc ---- */
+  const set = s => new Set(s.split(' '));
+  const PREP = set('in on at to for of from with by about into onto over under between among during since until till within without through across along around behind beside besides near off out up down after before against towards toward above below beyond than as like away back forward'), AUX = set("am is are was were be been being do does did done have has had having will would shall should can could may might must ought need used dare won't wouldn't shan't shouldn't can't cannot couldn't mightn't mustn't needn't don't doesn't didn't isn't aren't wasn't weren't haven't hasn't hadn't ain't not never better rather");
+  const FN = new Set([...PREP, ...AUX, ...set("a an the this that these those some any no none every each either neither both all much many few little less least more most several enough lot lots plenty deal number amount i you he she it we they me him her us them my your his its our their mine yours hers ours theirs myself yourself himself herself itself ourselves themselves one ones other others another who whom whose which what when where why how whoever whatever whichever whenever wherever however and but or so nor yet if unless because although though even while whereas whether despite spite therefore moreover furthermore nevertheless nonetheless otherwise thus hence instead consequently addition result due owing thanks case order provided providing long soon only just already still ever ago too very quite such same different there here then now let let's not-only also who's whom's it's he's she's that's i'm you're they're we're i've ø x someone somebody something anyone anybody anything everyone everybody everything nobody nothing")]);
+  const IRR = {}; 'go goes went gone going|see saw seen seeing|take took taken taking|make made making|give gave given giving|come came coming|get got gotten getting|write wrote written writing|know knew known|think thought|buy bought|bring brought|teach taught|catch caught|find found|leave left leaving|lose lost losing|meet met|pay paid|say said|sell sold|send sent|spend spent|build built|speak spoke spoken|break broke broken breaking|choose chose chosen choosing|drive drove driven driving|eat ate eaten|fall fell fallen|fly flew flown flies|forget forgot forgotten|grow grew grown|hear heard|hold held|keep kept|feel felt|lead led|learn learnt|lie lay lain lying|mean meant|ride rode ridden riding|ring rang rung|rise rose risen rising|run ran running|sing sang sung|sit sat sitting|sleep slept|stand stood|steal stole stolen|swim swam swum swimming|tell told|throw threw thrown|understand understood|wake woke woken waking|wear wore worn|win won winning|begin began begun beginning|draw drew drawn|drink drank drunk|good better best well|bad worse worst badly|far farther further farthest furthest|hide hid hidden hiding|shake shook shaken|show shown|blow blew blown|bite bit bitten|become became becoming|tear tore torn|cut cutting|put putting|set setting|die died dying'.split('|').forEach(l => { const w = l.split(' '); w.forEach(x => { IRR[x] = w[0]; }); });
+  const DERI = /(?:[ts]ion|ations?|ment|ness|ity|ities|ance|ence|ancy|ency|ship|hood|ism|ist|ists|ful|less|ous|ive|able|ible|ical|ic|al|ial|ally|ly|ize|ise|ized|ify|age|ure|dom|ant|ent|y)s?$/, base = w => IRR[w] || w.replace(/'s?$/, '').replace(/ies$|ied$|ying$/, 'y').replace(/([^aeiou])\1(?:ing|ed|er|est)$/, '$1').replace(/(?:ing|ed|es|s)$/, '').replace(/e$/, '');
+  const kin = (a, b) => { const x = base(a), y = base(b); if (x === y) return true; const n = Math.min(x.length, y.length); let i = 0; while (i < n && x[i] === y[i]) i++; if (n < 3) return i === n && n > 1; return i >= Math.max(3, Math.ceil(n * 0.7)); };
+  function sideOf(q) {
+    const O = q.opts.map(o => (plain(o).toLowerCase().replace(/[‘’`]/g, "'").replace(/\bgoing to\b/g, 'will to').match(/[a-zø]+(?:'[a-z]+)?/g) || [])).filter((o, i) => o.length || /^\W*(?:ø|x|no article)?\W*$/i.test(plain(q.opts[i]))); if (O.length < 3 || O.filter(o => o.length).length < 3) return '';
+    const L = O.filter(o => o.length), C = L.map(o => o.filter(w => !FN.has(w))), bare = C.filter(c => !c.length).length, most = Math.ceil(L.length * 0.75);
+    if (bare === L.length) return 'g'; if (bare) return bare >= most ? 'g' : '';
+    const same = f => L.every(f), one = C[0][0];
+    if (same((o, i) => o.length > 1 && C[i].length === 1 && o[0] === L[0][0] && !FN.has(o[0]) && o.slice(1).every(w => PREP.has(w)))) return 'v'; /* look after, look for: cụm động từ */
+    if (new Set(L.map(o => [...o].sort().join(' '))).size === 1) return 'g'; /* cùng chữ, khác thứ tự */
+    const near = C.filter(c => c.length === C[0].length && c.every((w, j) => kin(w, C[0][j]))).length;
+    if (near === L.length || (near >= most && C[0].length === 1)) {
+      const ws = C.map(c => c[c.length - 1]), cmp = L.some(o => o.some(w => /^(?:more|most|than)$/.test(w))) || ws.some(w => /est$/.test(w) && ws.some(z => z !== w && kin(z, w) && /er$/.test(z))); if (cmp) return near === L.length ? 'g' : '';
+      const der = new Set(ws.filter(w => DERI.test(w) && !IRR[w]).map(w => DERI.exec(w)[0])), all = ws.every(w => base(w) === base(ws[0])); const verb = ws.filter(w => !DERI.test(w) || IRR[w]).length; return all ? 'g' : near < L.length ? (der.size ? 'v' : '') : !der.size ? 'g' : verb >= most && ws.some(w => /ing$/.test(w)) && ws.some(w => /ed$/.test(w)) ? '' : 'v'; /* concentrate, -ed, -ing kèm một danh từ: vừa dạng vừa nghĩa */
+    }
+    if (near > 1) return ''; const long = Math.max(...L.map(o => o.length)); if (long > 3) { const s = new Set(L[0]); return L.length > 2 && L.slice(1).every(o => o.filter(w => s.has(w)).length >= o.length * 0.6) ? 'g' : ''; }
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) if (C[i].length === C[j].length && C[i].every((w, k) => kin(w, C[j][k]) && w.length > 3)) return ''; /* hai cặp cùng gốc: vừa nghĩa vừa dạng */
+    return one ? 'v' : '';
+  }
+  /* bài nào tách được: trắc nghiệm rời, không bài đọc, đề mục không ghi rõ một bên, hai bên đều có từ 2 câu (bài dài thì từ một phần mười) */
+  const ONLY = /closest|opposite|synonym|antonym|similar|pronounc|pronunciation|stress|sound|underlined|odd one|mistake|error|correction|response|reply|exchange|conversation|dialogue|đồng nghĩa|trái nghĩa|phát âm|trọng âm|lỗi sai|gạch chân/i;
+  function mixed(P) {
+    if (P.qs.length < 4 || P.paras.length || P.pic || P.img || !/^(?:|Từ vựng|Ngữ pháp)$/.test(P.kind) || ONLY.test(plain(P.lead)) || P.qs.some(q => q.opts.length < 3)) return null;
+    const s = P.qs.map(sideOf), n = x => s.filter(y => y === x).length, v = n('v'), g = n('g'); return Math.min(v, g) >= Math.max(2, P.qs.length * 0.1) ? s : null;
+  }
+  /* một khối thành hai, câu không chắc theo bên nhiều hơn và có tên trong ask để Bảo chọn; twin là khối bên kia */
+  function halve(b) {
+    const s = mixed(b.part); if (!s) return [b]; const big = s.filter(x => x === 'v').length > s.filter(x => x === 'g').length ? 'v' : 'g', P = b.part, ord = [...P.qs];
+    const L = [['v', 'Từ vựng'], ['g', 'Ngữ pháp']].map(([k, name]) => ({ ...b, sec: name, k: name, ord, ask: ord.filter((q, i) => !s[i] && big === k), part: { ...P, kind: name, qs: ord.filter((q, i) => (s[i] || big) === k) } })); L[0].twin = L[1]; L[1].twin = L[0]; return L;
+  }
   function plan(ps, key, gv) { /* gv: file giáo viên, đáp án tô màu ngay trong bài */
     let end = null, from = 0; if (!key) { const c = K.tail(ps); if (c) { end = ps.slice(c); ps = ps.slice(0, c); } } else if (key.from !== undefined) { end = key; key = null; }
     const M = mark(ps); if (end) from = K.startOf(ps, end); let at = from; /* key cuối file chỉ của phần cuối */
@@ -68,13 +102,14 @@
       d.parts.forEach(P => {
         const at = P.at || {}, some = P.qs.length > 0 || P.kind === 'Viết đoạn'; delete P.at; if (some && !P.kind) P.kind = hint(P); const k = BY[P.kind] || '';
         const sec = !some ? '' : at.sc === EXTRA ? EXTRA : k === 'Nghe' ? k : at.sc || k; if (some && !P.kind && DEF[sec]) P.kind = DEF[sec];
-        blocks.push({ u: at.u ? 'Unit ' + pad(at.u) : '', sec, k: some ? k : '', part: P });
+        blocks.push({ u: at.u ? 'Unit ' + pad(at.u) : '', sec, k: some ? k : '', part: P, own: at.sc });
       });
     });
     /* file GV chép bài hai lần, lần đầu để trống, lần sau có đáp án: chỉ giữ lần có đáp án */
     if (gv) for (let i = blocks.length - 2; i >= 0; i--) { const a = blocks[i].part, b = blocks[i + 1].part, n = P => P.qs.filter(q => q.key || q.ans).length, one = P => K.norm(P.qs[0].stem).split(' ')[0]; if (a.qs.length > 2 && Math.abs(a.qs.length - b.qs.length) < 2 && K.norm(a.lead) === K.norm(b.lead) && !n(a) && n(b) > b.qs.length * 0.6 && one(a) === one(b)) blocks.splice(i, 1); }
     /* tên file ghi Homework, Practice test: cả file là một phần thì chia lại theo dạng bài */
     if (blocks.every(b => !b.sec || b.sec === EXTRA)) blocks.forEach(b => { b.sec = b.k; });
+    for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (!b.own || (b.own === EXTRA && b.sec !== EXTRA)) blocks.splice(i, 1, ...halve(b)); }
     return { blocks, notes, nokey: !!blocks.length && blocks.every(b => b.part.qs.every(q => !q.key && !q.ans)) };
   }
   /* nên mở sẵn cách tách khi file có từ hai Unit, hoặc từ hai phần trở lên có đề mục riêng */
@@ -86,5 +121,5 @@
       const doc = { v: 1, format: 'gs', type: g.sec, parts, files: { ...names }, notes: [] }; if (parts.every(P => P.qs.every(q => !q.key && !q.ans))) doc.nokey = true; return { u: g.u, sec: g.sec, doc };
     });
   }
-  root.GBExamSplit = { SECS, DEF, plan, docs, worth, headOf, unitOf };
+  root.GBExamSplit = { SECS, DEF, sideOf, halve, plan, docs, worth, headOf, unitOf };
 })(typeof window === 'undefined' ? globalThis : window);

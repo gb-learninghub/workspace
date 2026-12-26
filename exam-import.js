@@ -648,7 +648,7 @@
       const add = (n, field, block, text) => L.push(n ? { part, n, field, block, text } : { part, field, block, text });
       if (doc.format === 'gs') {
         if (!P.kind) add(0, 'kind', true, 'Chưa rõ dạng bài, chọn dạng'); if (P.chk) add(0, 'chk', false, 'Key không ghi rõ phần này, xem lại đáp án');
-        const s = P.qs.map(q => q.no || q.n), gap = s.filter((n, i) => i && n > s[i - 1] + 1); if (gap.length) add(0, 'gap', false, 'Số câu trong file bị nhảy trước câu ' + gap.slice(0, 4).join(', '));
+        const s = P.qs.map(q => q.no || q.n), gap = s.filter((n, i) => i && n > s[i - 1] + 1); if (gap.length) L.push({ part, at: P.qs[s.indexOf(gap[0])].n, field: 'gap', block: false, text: 'Số câu trong file bị nhảy trước câu ' + gap.slice(0, 4).join(', ') });
       } else if (P.mode !== 'order' && P.mode !== 'list' && !plain(P.title)) add(0, 'title', false, 'Bài đọc chưa có tiêu đề');
       if (P.img) add(0, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
       P.qs.forEach(q => {

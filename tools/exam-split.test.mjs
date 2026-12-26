@@ -29,3 +29,18 @@ test('gom thành đề: số câu liền, số trong file giữ ở no', () => {
   assert.equal(D.length, 1); assert.deepEqual(D[0].doc.parts.flatMap(P => P.qs.map(q => [q.n, q.no || q.n])), [[1, 1], [2, 2], [3, 1], [4, 2]]); assert.equal(D[0].doc.type, 'Từ vựng'); assert.equal(D[0].doc.nokey, true); assert.ok(!JSON.stringify(D).includes('"at"'));
 });
 test('câu lệnh, câu hỏi không bị coi là đề mục', () => { for (const t of ['Read the passage and answer the questions.', 'Viết lại câu sao cho nghĩa không đổi.', '1. Reading is ______ fun.', 'Do you like reading?', 'A. reading  B. writing', 'Listen and complete.']) assert.equal(S.headOf(t), null, t); for (const [t, k] of [['PRACTICE :VOCABULARY', 'Từ vựng'], ['Part A – Reading', 'Đọc'], ['KỸ NĂNG NGHE (LISTENING SKILLS)', 'Nghe'], ['B. NGỮ PHÁP', 'Ngữ pháp'], ['Vocabulary and Reading', '']]) assert.equal(S.headOf(t).sc, k, t); assert.equal(S.unitOf('Units 1-3'), 0); assert.equal(S.unitOf('UNIT 05: FOOD'), 5); });
+/* ---- bài trộn từ vựng, ngữ pháp ---- */
+const side = (...o) => S.sideOf({ opts: o });
+test('nhận từng câu theo đáp án', () => {
+  for (const o of [['go', 'goes', 'went', 'gone'], ['in', 'on', 'at', 'with'], ['a', 'an', 'the', 'Ø'], ['because', 'although', 'despite', 'so'], ['will rain', 'is going to rain', 'are going to rain', 'is raining'], ['taller', 'tall', 'tallest', 'more tall'], ['to make', 'making', 'make', 'to making'], ['how long it is', 'how long is it', 'it is how long', 'how it is long']]) assert.equal(side(...o), 'g', o.join());
+  for (const o of [['pollution', 'solution', 'tradition', 'invention'], ['look after', 'look for', 'look at', 'look up'], ['apply', 'applicant', 'application', 'applying'], ['solve', 'support', 'invent', 'benefit'], ['price tag', 'checkout', 'wallet', 'shopping list']]) assert.equal(side(...o), 'v', o.join());
+  for (const o of [['make', 'making', 'solve', 'solving'], ['part', 'over', 'on', 'place'], ['A', 'B']]) assert.equal(side(...o), '', o.join());
+});
+const MX = [['pollution', 'solution', 'tradition', 'invention'], ['go', 'goes', 'went', 'gone'], ['solve', 'support', 'invent', 'benefit'], ['in', 'on', 'at', 'with'], ['part', 'over', 'on', 'place'], ['is', 'are', 'was', 'were']], mix = MX.flatMap((o, i) => [`${i + 1}. Fake stem ${i + 1} ______ here.`, o.map((x, j) => 'ABCD'[j] + '. ' + x).join('\t')]);
+test('bài trộn tách đôi, câu không chắc nằm trong ask, số câu và đáp án giữ đúng', () => {
+  const p = S.plan(mk(['UNIT 4', 'Exercise 1. Choose the best answer A, B, C or D.', ...mix, 'KEY', '1A 2B 3C 4D 5A 6B'])); assert.deepEqual(sum(p), [['Unit 04', 'Từ vựng', 2, 'AC'], ['Unit 04', 'Ngữ pháp', 4, 'BDAB']]); assert.deepEqual(J(p.blocks.map(b => b.ask.map(q => q.n))), [[], [5]]); assert.equal(p.blocks[0].twin, p.blocks[1]);
+  const D = J(S.docs(p.blocks, {})); assert.deepEqual(D.map(d => [d.sec, d.doc.parts[0].kind, d.doc.parts[0].qs.length]), [['Từ vựng', 'Từ vựng', 2], ['Ngữ pháp', 'Ngữ pháp', 4]]);
+});
+test('đề mục ghi rõ một bên, bài toàn một loại, bài đồng nghĩa: để nguyên', () => {
+  assert.equal(S.plan(mk(['UNIT 4', 'I. GRAMMAR', 'Exercise 1. Choose the best answer A, B, C or D.', ...mix])).blocks.length, 1); assert.equal(S.plan(mk(['UNIT 4', 'Exercise 1. Choose the best answer A, B, C or D.', ...many(5, 'k')])).blocks.length, 1); assert.equal(S.plan(mk(['UNIT 4', 'Exercise 1. Choose the word closest in meaning to the underlined word.', ...mix])).blocks.length, 1);
+});
