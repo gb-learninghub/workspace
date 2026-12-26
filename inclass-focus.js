@@ -43,6 +43,8 @@
     'body.icf-one #qs .qi.icf.icf-p1,body.icf-one #qs .qi.icf.icf-p1>.qt.qt{position:static!important}body.icf-one #qs .qi.icf.icf-p1>.qt.qt.qt{padding:0!important}body.icf-one #qs .qi.icf.icf-p1 .qn.qn{position:absolute!important;left:0;top:0;width:auto;min-width:0;height:34px;padding:0;margin:0!important;border-radius:0;background:none;color:#16181D;border-bottom:3px solid #E0AE3E;font-size:18px;font-weight:700;display:inline-flex!important;align-items:center}body.icf-one #qs .qi.icf.icf-p1 .qn::before{content:"Question";margin-right:.35em}body.icf-one #qs .qi.icf.icf-p1 .icpr{position:absolute!important;top:4px!important;right:0!important;left:auto!important;margin:0!important}' +
     'body.icf-one #qs .qi.icf>.qt,body.icf-one #qs .qi.icf>.qt>span:not(.qn,.icpr,.gw){font-weight:700;font-size:calc(var(--ic1)*1.08)!important;line-height:1.4}body.icf-one #qs .qi.icf>.qt :is(b,strong){color:#97390A}body.icf-one #qs .qi.icf>.qt .gap{font-weight:600}' +
     'body.icf-one #qs .gh .rng{display:none}body.icf-one #qs .qi.icf.icf-p1 :not(.icpr)>.icc{position:absolute!important;top:0!important;right:0!important;left:auto!important;margin:0!important;transform:none!important}body.icf-one .icpop.icf-p>.icn{display:none}' +
+    /* 1 câu có bài đọc: bài ngắn tự to lên (--icp do fit() tính), câu hỏi đi theo cỡ bài đọc */
+    'body.icf-one:not(.nopass,.icf-bank) #passage{--fs:var(--icp)}' +
     /* chuyển câu */
     '.icf-nav{display:flex;position:fixed;right:0;padding:0 12px;background:#fff;z-index:41;gap:6px;align-items:center}.icf-nav button{width:36px;height:36px;border:0;border-radius:50%;background:#EEF0F3;color:#111;font:600 20px/1 system-ui,sans-serif;cursor:pointer}.icf-nav .icf-m{width:auto;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}.icf-nav button:hover{background:#16181D;color:#fff}.icf-nav button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}#tiles{padding-right:var(--icf-nw,204px)!important;scroll-padding-right:var(--icf-nw,204px)}body:not(.many) #tiles{flex-wrap:nowrap!important}body:not(.many) #tiles .tg{flex:0 1 auto!important}body.icf-1c .qi.icf .opts{grid-template-columns:minmax(0,1fr)!important}body.icf-sm #tiles .tg{gap:2px!important;margin:0 2px!important;padding:4px 3px!important}body #tiles#tiles{justify-content:flex-start!important}body #tiles#tiles::before,body #tiles#tiles::after{display:none}body #tiles#tiles .tg{flex:var(--icn,1) 1 auto!important;justify-content:space-around!important}body.many #tiles#tiles .tg.cur,body.icf-cr #tiles#tiles .tg.cur{flex:1 0 auto!important}body.icf-cr #tiles .tg:not(.cur){display:none!important}body:not(.many) #tiles .tile{flex:0 1 auto!important;width:30px!important;min-width:0!important;padding:0!important}' +
     /* từ bấm được, câu cần chữa, đồng hồ */
@@ -68,17 +70,27 @@
     });
     return r;
   }
-  /* 1 câu: chữ gấp rưỡi bài đọc; câu dài thì nhỏ dần cho vừa khung, không nhỏ hơn chữ bài đọc. Nội dung nằm giữa khung theo chiều dọc, dài quá thì bắt đầu từ trên.
+  /* 1 câu có bài đọc (Bảo chốt 26/12/2026): bài ngắn to lên cho vừa khung, tối đa 1,25 lần; câu hỏi, đáp án to hơn bài đọc 15%, nhỏ lại một chút (không dưới chữ bài đọc) nếu nhờ vậy bớt đáp án rớt hàng.
+     Không có bài đọc: chữ gấp rưỡi cỡ chung; câu dài thì nhỏ dần cho vừa khung, không nhỏ hơn chữ bài đọc. Nội dung nằm giữa khung theo chiều dọc, dài quá thì bắt đầu từ trên.
      Chỉ tính lại khi đổi câu, đổi cỡ: bấm Check hiện giải thích thì câu hỏi đứng yên. */
   var was = '';
   /* chữ đáp án chạm hoặc tràn mép ô */
   function tight(g) {
     return all('.qi.icf .opt').some(function (o) { var r = document.createRange(); r.selectNodeContents(o); return r.getBoundingClientRect().right > o.getBoundingClientRect().right - parseFloat(getComputedStyle(o).paddingRight) + 1; }) || g.scrollWidth > g.clientWidth + 1;
   }
+  /* số đáp án phải xuống hàng */
+  function wraps() {
+    return all('.qi.icf .opt').filter(function (o) { var r = document.createRange(), s = getComputedStyle(o); r.selectNodeContents(o); return r.getBoundingClientRect().height > parseFloat(s.lineHeight) * 1.6; }).length;
+  }
   function fit() {
     var b = $('#qs'), g = b && b.querySelector('.grp:has(.qi.icf)'); if (!g || !document.body.classList.contains('icf-one')) { was = ''; return; }
-    var f = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18, k = [foc, f, b.clientWidth, b.clientHeight].join(), z = Math.round(f * 1.5), H = b.clientHeight - 16, R = 0; if (k === was) return; was = k; document.body.classList.remove('icf-1c');
+    var f = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18, k = [foc, f, b.clientWidth, b.clientHeight].join(), z = Math.round(f * 1.5), S = $('#passage'), C = document.body.classList, ps = S && S.offsetWidth && !C.contains('nopass') && !C.contains('icf-bank'), p = f, n, w, H = b.clientHeight - 16, R = 0; if (k === was) return; was = k; document.body.classList.remove('icf-1c');
     var set = function (n, v) { root.style.setProperty(n, v + 'px'); }, free = function () { return H - g.offsetHeight; }; set('--ich', 0); set('--icb', 0);
+    if (ps) {
+      var c = p = auto(); for (set('--icp', p); p + 1 <= c * 1.25; p++) { set('--icp', p + 1); if (S.scrollHeight > S.clientHeight + 1) break; }
+      p += f - c; set('--icp', p); /* A+, A− luôn đổi đúng số bậc đã bấm, kể cả khi bài đã tự to lên */
+      z = Math.round(p * 1.15); set('--ic1', z); w = wraps(); for (n = z - 1; w && n >= p; n--) { set('--ic1', n); if (wraps() < w) { w = wraps(); z = n; } }
+    }
     /* chỗ cho giải thích: chữ còn to thì chừa 30% khung, chữ đã nhỏ thì ít nhất 150px; câu quá dài mới bỏ phần chừa */
     for (; ; z -= 1) { set('--ic1', z); R = Math.max(150, z > f * 1.2 ? Math.round(H * 0.3) : 0); if (free() >= R && !tight(g) || z <= f) break; }
     if (tight(g)) document.body.classList.add('icf-1c'); /* nhỏ hết cỡ mà chữ vẫn chạm mép ô: đáp án xếp một cột */
