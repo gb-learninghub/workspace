@@ -1,0 +1,24 @@
+/* lms-bar.js - khung đen ở đầu trang quản lý trên máy tính (Bảo chốt 26/12/2026).
+   GBBar(dải số, [bộ chọn các nút], tên khung): dời đúng các nút đang có của trang lên khung đen, không tạo nút mới nên mọi thao tác giữ nguyên.
+   Điện thoại và khổ dưới 1024px thì nút nằm lại chỗ cũ. Gọi ngay sau đoạn HTML có các nút, để không xê dịch lúc mở trang.
+   Màu, cỡ và các ô ẩn trên máy tính nằm ở khối "Khung đen đầu trang" cuối lms-pill.css. */
+(function () {
+  'use strict';
+  /* cửa sổ máy tính hẹp từ 800px vẫn dùng bố cục máy tính, giống lms-fit.js */
+  const Q = ['(min-width:1024px)', '(min-width:800px) and (hover:hover) and (pointer:fine)'].map(q => matchMedia(q));
+  const desk = () => Q.some(m => m.matches);
+  window.GBBar = function (strip, picks, label) {
+    const host = document.querySelector(strip), els = picks.map(p => document.querySelector(p)).filter(Boolean);
+    if (!host || !els.length) return;
+    const bar = document.createElement('section'); bar.className = 'hd-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', label);
+    host.insertBefore(bar, host.firstChild); host.classList.add('has-bar');
+    const marks = els.map(e => { const m = document.createComment('hd-bar'); e.before(m); return m; });
+    const place = () => {
+      if (desk()) els.forEach(e => { if (e.parentNode !== bar) bar.appendChild(e); });
+      else els.forEach((e, i) => { if (e.parentNode === bar) marks[i].after(e); });
+    };
+    place();
+    /* về máy tính thì chờ các đoạn dời nút của điện thoại trả nút về chỗ cũ trước */
+    Q.forEach(m => m.addEventListener('change', () => { if (desk()) setTimeout(place, 0); else place(); }));
+  };
+})();

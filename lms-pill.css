@@ -116,3 +116,37 @@ html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true] spa
 html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true]{background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}}
 /* menu trái trên máy tính: mục đang mở chữ trắng đậm, vạch vàng bên trái, không nền */
 @media(min-width:1024px){html:root:root:root:root:root body :is(#lms-nav>a[aria-current=page],.student-sidebar .student-nav button.active,.student-sidebar .student-nav button.active:hover){background:linear-gradient(#E3BD63,#E3BD63) left center/3px 26px no-repeat!important;border-radius:0!important;color:#fff!important}}
+
+/* ===== Khung đen đầu trang (Bảo chốt 26/12/2026, lms-bar.js) =====
+   Máy tính: hàng đầu trang là khung đen (mục, ô tìm, nút hay dùng) và khung trắng (các số). Các ô thừa bên dưới chỉ ẩn trên máy tính, điện thoại giữ nguyên.
+   :is(#_,…) để thắng quy tắc thanh chuyển mục ở trên, vì quy tắc đó mang độ ưu tiên của một id */
+.hd-bar{display:none}
+@media(min-width:1024px){
+html body .student-stat-strip.student-stat-strip.has-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html:root:root:root:root:root body :is(#_,.hd-bar){display:flex!important;align-items:center;gap:8px;box-sizing:border-box;min-width:0;height:82px;margin:0!important;padding:0 20px!important;border:0!important;border-radius:10px!important;background:#16181D!important}
+html[data-mode="dark"] .hd-bar{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
+html:root:root:root:root:root body :is(#_,.hd-bar)>[hidden]{display:none!important}
+/* mục */
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs){display:flex!important;flex:1;justify-content:space-around;width:auto!important;margin:0!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button{height:82px!important;padding:0 12px!important;font-size:15px!important;color:#D9D6CF!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button[aria-pressed=true]{color:#E5C16B!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button:focus-visible{outline-color:#E5C16B!important}
+/* ô tìm, nút */
+html:root:root:root:root:root body :is(#_,.hd-bar)>input{flex:1 1 0;width:auto!important;min-width:0;height:40px!important;min-height:0!important;margin:0!important;padding:0 14px!important;border:1px solid #3A3E48!important;border-radius:6px!important;background:#2B2E36!important;color:#fff!important;font-size:14px!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>input::placeholder{color:#B4B9C3!important;opacity:1}
+html:root:root:root:root:root body :is(#_,.hd-bar)>input:focus{border-color:#E5C16B!important;outline:0;box-shadow:none!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button):not(.m-fold-toggle){display:inline-flex!important;flex:none;align-items:center;justify-content:center;width:auto!important;height:40px!important;min-height:0!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:999px!important;background:#2B2E36!important;color:#fff!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button).btn-primary:not(.m-fold-toggle){background:#fff!important;color:#16181D!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button):focus-visible{outline:2px solid #E5C16B!important;outline-offset:2px}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(#btn-soan,#btn-dang){flex:1 1 0!important}
+/* các ô thừa */
+html body .classes-list-panel>.classes-head,html body .student-list-panel>.students-head,html body.library-page .stat-tile.stat-tile.stat-tile.stat-tile:has(#hd-prog),html[data-lms-view="schedule"] .schedule-toolbar :is(#filter-status,#sort),html body.tuition-page.tuition-page .tuition-main>section.has-bar .stat-tile:has(#waived-total){display:none!important}
+html body.library-page .student-stat-strip.has-bar>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* Tài chính: dải số là chính hàng này, khung đen hẹp hơn để đủ chỗ cho số tiền */
+html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-child{--bw:300px;grid-template-columns:var(--bw) repeat(4,minmax(0,1fr))!important}
+html:root:root:root body.tuition-page.tab-ledger .tuition-main>section.grid.has-bar:first-child{grid-template-columns:var(--bw) repeat(5,minmax(0,1fr))!important}
+html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-child::before{left:var(--bw)}
+html:root:root:root:root:root body :is(#_,.tuition-main)>section>.hd-bar{margin-right:14px!important;padding:0 12px!important}
+html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-child .stat-tile.stat-tile.stat-tile:has(#debt-total){--r:10px}
+}
+@media(hover:hover){html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button:not([aria-pressed=true]):hover{color:#fff!important}}

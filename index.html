@@ -126,7 +126,7 @@
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=22">
   <link rel="stylesheet" href="lms-polish.css?v=83">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=4">
+<link rel="stylesheet" href="lms-pill.css?v=5">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
   <nav id="lms-nav" data-page="index" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
@@ -198,6 +198,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     </section>
 
     <div id="view-schedule" class="space-y-4" hidden>
+    <script src="lms-bar.js?v=1"></script>
     <section class="student-stat-strip hd-strip hd-4" aria-label="Tổng quan tuần"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-all">–</div><div class="stat-l">Buổi học</div></div><div class="stat-tile"><div class="stat-n" id="hd-done">–</div><div class="stat-l">Đã dạy</div></div><div class="stat-tile"><div class="stat-n" id="hd-left">–</div><div class="stat-l">Còn lại</div></div><div class="stat-tile"><div class="stat-n" id="hd-off">–</div><div class="stat-l">Hủy, nghỉ</div></div></div></section>
     <section class="schedule-toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3" aria-label="Công cụ">
       <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
@@ -225,6 +226,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       </div>
     </section>
 
+    <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Kiểu xem lịch')</script>
     <div id="day-tabs" class="day-tabs" role="group" aria-label="Chọn ngày"></div>
 
     <div class="sched-split">
