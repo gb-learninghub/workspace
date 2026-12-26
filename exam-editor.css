@@ -105,3 +105,6 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 @media(max-width:640px){.sd-kind{flex-wrap:wrap}.sd-kind .sd-fc{flex:1 1 100%}.sd-kind .sd-ka{margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr}}
 /* bài Lý thuyết: khung soạn vẫn hiện bên cạnh lúc xem trên điện thoại, iPad dọc; bảng sửa từng ô */
 .is-view.is-ly #sd-pas{display:block}.sd-lt{display:block}.sd-lt table{border-collapse:collapse;width:100%}.sd-lt td{border:1px solid #E6E4DF;padding:4px 6px;vertical-align:top;min-width:90px}.sd-lt .th td{background:#F7F6F3;font-weight:700}.sd-lt td.k{border:0;background:none;width:1%;min-width:0;white-space:nowrap;font-weight:400}.sd-lt td.k .sd-lk{margin-left:8px}.sd-lt .sd-ka{flex-wrap:wrap}.sd-lt img{max-width:100%}
+
+/* Khung chương trình */
+.sd-hint{margin:8px 0 0}.sd-fr .sd-drop{min-height:88px}.sd-fr>.sd-none{margin:10px 0 0;overflow-wrap:anywhere}.sd-fr .sd-fc.is-ten{grid-column:1/-1}.sd-frl{display:block;margin-top:12px;font-size:14px}.sd-frl b{font-weight:600;color:#5B626E}#sd-dlg .sd-frl .sd-ta{margin-top:4px}.sd-fr :disabled{opacity:.6}

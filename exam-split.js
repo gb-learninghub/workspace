@@ -79,5 +79,5 @@
       const doc = { v: 1, format: 'gs', type: g.sec, parts, files: { ...names }, notes: [] }; if (parts.every(P => P.qs.every(q => !q.key && !q.ans))) doc.nokey = true; return { u: g.u, sec: g.sec, doc };
     });
   }
-  root.GBExamSplit = { SECS, plan, docs, worth, headOf, unitOf };
+  root.GBExamSplit = { SECS, DEF, plan, docs, worth, headOf, unitOf };
 })(typeof window === 'undefined' ? globalThis : window);
