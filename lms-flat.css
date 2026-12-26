@@ -315,6 +315,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 }}
 @media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_){
 & .overview-money{display:flex!important}
+& .overview-money>span{line-height:20px!important;margin:0!important}
 & .overview-money>b{min-height:28px;display:inline-flex!important;align-items:center;line-height:28px!important}
 & .overview-finance .overview-due{top:0!important;right:100px!important;height:44px;margin:0!important}
 }}
