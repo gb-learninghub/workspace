@@ -87,7 +87,14 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .overview-session{grid-template-columns:32px 52px minmax(0,1fr)!important;padding-left:0!important;padding-right:0!important}
 & .overview-session>.overview-session-time{order:1;color:#16181D}
 & .overview-session>.overview-session-info{order:2}
-& .overview-session-date{width:auto!important;align-items:flex-start!important;text-align:left!important}
+& .overview-session-date{width:auto!important;height:auto!important;align-items:flex-start!important;text-align:left!important;background:none!important}
+& .overview-session{align-items:baseline!important;border-top:1px solid var(--ln)!important;border-radius:0!important}
+& .overview-session:first-child{border-top:0!important}
+& .overview-more{padding-left:0!important}
+/* rê chuột không hiện hộp nền: hàng bấm được thì tên đổi màu */
+& :is(.overview-session,.overview-money,.class-student-row,.cw-c tbody tr,.student-list-panel tbody tr):hover{background:none!important}
+& :is(.overview-stat,.stat-tile):hover:not([aria-pressed=true],.is-on){background-color:transparent!important}
+& .overview-session:hover .overview-session-info>b,& .overview-money[data-fin]:hover>span{color:#8A6100!important}
 & #overview-next :is(b,p){justify-self:start!important;text-align:left}
 & .cnt-m>*{justify-self:start!important;align-items:flex-start!important}
 & .cnt-m{padding-left:16px!important;box-sizing:border-box}
