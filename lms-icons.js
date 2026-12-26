@@ -99,7 +99,7 @@
     "more": ["<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h.01M12 12h.01M19 12h.01\"/>", ""]
   };
   var COLOR = {"layout-dashboard":["100 116 139","160 174 196"],"calendar-days":["63 127 217","110 168 245"],"calendar":["63 127 217","110 168 245"],"book-open-check":["31 157 138","72 202 180"],"users":["229 121 58","250 160 100"],"presentation":["214 90 124","242 134 164"],"users-round":["160 104 72","216 160 124"],"library":["47 140 190","96 190 232"],"wallet":["58 148 82","112 204 136"],"history":["194 113 28","232 164 84"],"circle-dollar-sign":["58 148 82","112 204 136"],"clock":["217 83 79","244 134 130"],"clock-3":["217 83 79","244 134 130"],"receipt":["100 116 139","160 174 196"],"clipboard-check":["214 90 124","242 134 164"],"book-open":["31 157 138","72 202 180"],"notebook-pen":["214 90 124","242 134 164"],"pencil-line":["229 121 58","250 160 100"],"bell":["194 113 28","232 164 84"],"inbox":["229 121 58","250 160 100"],"book-a":["47 140 190","96 190 232"],"monitor-play":["214 90 124","242 134 164"],"bar-chart-3":["63 127 217","110 168 245"],"target":["217 83 79","244 134 130"],"list":["100 116 139","160 174 196"],"sparkles":["194 113 28","232 164 84"],"user-round":["229 121 58","250 160 100"],"file-check-2":["229 121 58","250 160 100"]};
-  var TILE = '#lms-nav>a,.student-nav button,.overview-money,.overview-shortcut-icon,h2,h3,.week-calendar-title,.lh-ic';
+  var TILE = '#lms-nav>a,.student-nav button,.overview-money,h2,h3,.week-calendar-title,.lh-ic';
   function svg(name, bold, cls, attrs) {
     var a = ART[MAP[name]]; if (!a) return '';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true" class="lucide lucide-' + name + (cls ? ' ' + cls : '') + '"' + (attrs || '') + '>' + (bold && a[1] ? a[1] : a[0]) + '</svg>';
@@ -120,7 +120,6 @@
   var N = 'html body #lms-nav>a svg.ic-t.ic-t,html body.student-dashboard-view .student-nav button svg.ic-t.ic-t';
   var css = 'svg.lucide{flex:none}' +
     'html body svg.ic-t.ic-t.ic-t{box-sizing:border-box!important;width:28px!important;height:28px!important;padding:5px!important;border-radius:8px!important;background:rgb(var(--ic)/.15)!important;color:rgb(var(--ic))!important;stroke:none!important}' +
-    'html body .overview-shortcut-icon{background:none!important;border-color:transparent!important;width:36px;height:36px}html body .overview-shortcut-icon svg.ic-t.ic-t.ic-t{width:36px!important;height:36px!important;padding:7px!important;border-radius:9px!important}' +
     '@media(max-width:1023px){' + N + '{width:22px!important;height:22px!important;padding:0!important;background:none!important;color:inherit!important;stroke:none!important}}' +
     '@media(min-width:1024px){' + N + '{width:32px!important;height:32px!important;padding:6px!important;background:rgb(var(--icd)/.2)!important;color:rgb(var(--icd))!important;stroke:none!important}}' +
     'html body :is(.icon-btn,.t-ic,.vnb-ib,.lmt-act)>svg.lucide{width:18px!important;height:18px!important}' +

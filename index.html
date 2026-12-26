@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   
-  <script src="lms-icons.js?v=5"></script>
+  <script src="lms-icons.js?v=6"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,10 +123,10 @@
       #grid[data-day="0"] .d0,#grid[data-day="1"] .d1,#grid[data-day="2"] .d2,#grid[data-day="3"] .d3,#grid[data-day="4"] .d4,#grid[data-day="5"] .d5,#grid[data-day="6"] .d6{display:table-cell}
     }
   </style>
-  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=22">
-  <link rel="stylesheet" href="lms-polish.css?v=83">
+  <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=23">
+  <link rel="stylesheet" href="lms-polish.css?v=84">
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=11">
+<link rel="stylesheet" href="lms-pill.css?v=12">
 <style>
 /* Lịch tuần trên máy tính (Bảo yêu cầu 26/12/2026): dải trên và một khung trắng duy nhất như trang Học viên. Hàng đầu khung là ô tìm và nút chép,
    kế đó là hàng thứ ngày, rồi tới lịch; ba kiểu xem dùng chung khung và chung vị trí cột ngày */
@@ -258,19 +258,12 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
       <section id="overview-finance" class="overview-finance" aria-label="Tổng quan học phí"></section>
       <div class="overview-columns">
         <section class="overview-panel" aria-labelledby="overview-upcoming-title">
-          <div class="overview-panel-head"><div><h2 id="overview-upcoming-title">Buổi học sắp tới</h2><p id="overview-week-label">Trong tuần này</p></div><button type="button" class="overview-link" data-home-view="schedule">Xem lịch <i data-lucide="arrow-right"></i></button></div>
+          <div class="overview-panel-head"><div><h2 id="overview-upcoming-title">Buổi học sắp tới</h2><p id="overview-week-label">Trong tuần này</p></div><span class="ov-acts"><button type="button" class="overview-link" data-quick-att>Điểm danh</button><button type="button" class="overview-link" data-home-view="schedule">Xem lịch <i data-lucide="arrow-right"></i></button></span></div>
           <div id="overview-upcoming" class="overview-list"></div>
         </section>
         <section class="overview-panel overview-idle" aria-labelledby="overview-idle-title">
           <div class="overview-panel-head"><div><h2 id="overview-idle-title">Lâu chưa vào</h2><p id="overview-idle-sub">Từ 7 ngày trở lên</p></div></div>
           <div class="idle-wrap"><div id="overview-idle" class="idle-list" tabindex="0" role="region" aria-labelledby="overview-idle-title"><p class="overview-empty">Đang tải...</p></div></div>
-        </section>
-        <section class="overview-panel overview-shortcuts" aria-labelledby="overview-shortcuts-title">
-          <div class="overview-panel-head"><div><h2 id="overview-shortcuts-title">Đi đến nhanh</h2><p>Mở các khu vực quản lý</p></div></div>
-          <a href="classes.html"><span class="overview-shortcut-icon"><i data-lucide="book-open-check"></i></span><span><b>Lớp học</b><small>Danh sách và trạng thái lớp</small></span><i data-lucide="arrow-up-right"></i></a>
-          <a href="student-list.html"><span class="overview-shortcut-icon"><i data-lucide="users"></i></span><span><b>Học viên</b><small>Danh sách và xếp lớp</small></span><i data-lucide="arrow-up-right"></i></a>
-          <a href="tuition.html"><span class="overview-shortcut-icon"><i data-lucide="wallet"></i></span><span><b>Tài chính</b><small>Thu, chi và công nợ</small></span><i data-lucide="arrow-up-right"></i></a>
-          <a href="#" data-quick-att><span class="overview-shortcut-icon"><i data-lucide="clipboard-check"></i></span><span><b>Điểm danh</b><small>Chọn lớp, điểm danh nhanh</small></span><i data-lucide="chevron-right"></i></a>
         </section>
       </div>
     </section>

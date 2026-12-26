@@ -458,6 +458,7 @@
         const paidNow = cur ? Number(cur.row.paid) : 0;
         popTuition({ code: S.code, month: curMonth, status: row.status, date, old, rest });
         el.innerHTML = money.length ? amtLines(old, fee, paidNow, rest, date) : (good && date ? (document.querySelector('.student-rail #student-tuition') ? `<div class="tuition-amts compact"><span class="ta-date" style="grid-row:1">${esc(date)}</span></div>` : `<div class="tuition-bar-cap"><span>Ngày đóng: ${esc(date)}</span></div>`) : '');
+        if (!el.innerHTML && !document.querySelector('.student-rail #student-tuition')) el.textContent = 'Chưa có mức học phí.';
       }).catch(() => { const el = $('tuition-status-text'); if (el) el.textContent = 'Chưa có thông tin học phí tháng này.'; if (S.data === d) popTuition({ code: S.code, none: true }); });
       if (S.view === 'vocab' && window.GBVocabTab) GBVocabTab.mount($('vocab-root'), { c: S.c, code: S.code });
       if (S.view === 'tuition' && S.tuitionHistory === null && !S.tuitionHistoryLoading) {

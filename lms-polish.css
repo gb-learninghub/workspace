@@ -237,8 +237,6 @@ body.tuition-page .page-header-actions input[type=month]{min-width:0;width:auto}
 .overview-stat>b{grid-column:1/-1!important;align-self:end;color:#1B1D22!important;font-size:1.5rem!important;margin:0!important}
 .overview-stat>small{grid-column:1/-1!important;margin:2px 0 0!important;font-size:.75rem!important}
 .overview-finance,.overview-panel{border:1px solid #E6E4DF!important;background:#fff!important;background-image:none!important}
-.overview-shortcuts>a .overview-shortcut-icon{background:#F3F2EF!important;color:#1B1D22!important}
-.overview-shortcuts>a{width:100%;box-sizing:border-box}
 #grid td.dcol,#grid th.dcol{text-align:center!important;vertical-align:middle!important}
 #grid td.dcol>*{margin-left:auto!important;margin-right:auto!important;text-align:center!important;justify-content:center}
 #view-lib>div:first-child>p{display:none}
@@ -497,7 +495,6 @@ html[data-lms-view="overview"] #view-overview .overview-panel{padding:24px 26px}
 }
 #grid thead th.today,#grid td.today{border-radius:0!important}
 @media(max-width:640px){
-.overview-shortcuts{display:none!important}
 #m-weekbar{position:relative}
 #m-weekbar .week-thisweek{margin-left:0}
 #m-weekbar{padding-left:10px!important;padding-right:10px!important}

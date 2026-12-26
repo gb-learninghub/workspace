@@ -213,3 +213,45 @@ html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first
 html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first-child .stat-tile:hover>.stat-n.m-show~.stat-sub:is(#_#_,:not(:empty)){display:block!important;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:280px;min-height:0;margin:0;padding:6px 10px;border-radius:6px;background:#17181C;color:#fff;font-size:12px;line-height:16px;pointer-events:none}}
 /* điện thoại: Thu chi năm số một hàng, số từ chục triệu vẫn đủ chỗ */
 @media(max-width:640px){html:root:root:root:root:root body.tuition-page.tab-ledger .tuition-main>section.grid:first-child .stat-n:is(#_#_,.m-show){font-size:12px!important;letter-spacing:-.6px;white-space:nowrap}}
+
+/* 10. Gọn hơn (Bảo chốt 26/12/2026) */
+/* nút Tuần này, Tháng này: đang ở đúng tuần, tháng hiện tại thì ẩn, chừa chỗ để mũi tên đứng yên */
+html:root:root:root:root:root body :is(#_#_#_,.t-thisweek.on,.week-thisweek.on,#thismonth:not(.is-off),#btn-curweek:disabled){visibility:hidden!important}
+/* trang học viên, cột phải: Thông tin học tập là một dải số phẳng như ở Tổng quan */
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat-grid:is(#_#_,.stat-grid){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 0!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat:is(#_#_,.stat){display:flex!important;align-items:center!important;justify-content:center!important;min-height:52px!important;padding:4px 2px!important;border:0!important;border-radius:6px!important;background:none!important;box-shadow:none!important;text-align:center!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat>svg:is(#_#_,svg){display:none!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat>div:is(#_#_,div){display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px;padding:0!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat :is(#_#_,b,b>span){font-size:18px!important;line-height:1.2!important;color:#16181D!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat .l-short:is(#_#_,.l-short){font-size:13px!important;color:#5F6B7A!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat-mo:is(#_#_,.stat-mo){grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:0!important;padding:6px 0!important;border:0!important;border-radius:6px!important;background:#FBF0D9!important}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .mo-t:is(#_#_,.mo-t){justify-self:center;width:min-content!important;min-width:56px;text-align:left!important;font-size:13px!important;line-height:1.5!important;color:#16181D}
+html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .mo-r:is(#_#_,.mo-r){display:contents!important}
+@media(hover:hover){html:root:root:root:root:root body.student-dashboard-view .student-rail .g-info .stat:is(#_#_,.stat):hover{background:rgba(22,24,29,.05)!important}}
+/* Tổng quan học viên: số Bài làm (04/139) đủ chỗ */
+@media(min-width:1024px){html:root:root:root:root:root body.student-dashboard-view .student-overview-top .g-info .stat-grid:is(#_#_#_,.stat-grid){grid-template-columns:repeat(2,minmax(0,1fr)) minmax(max-content,1.4fr) max-content!important}}
+/* Lịch sử: bốn số một dải, mục đang lọc có gạch dưới */
+html:root:root:root:root:root body.student-dashboard-view .att-strip:is(#_#_,.att-strip){gap:0!important;border-bottom:1px solid #E6E4DF}
+html:root:root:root:root:root body.student-dashboard-view .att-strip>*:is(#_#_,div,button){align-items:center;justify-content:center;min-height:64px;padding:8px 4px 10px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:center}
+html:root:root:root:root:root body.student-dashboard-view .att-strip>*>span:is(#_#_,span){font-size:13px!important;color:#5F6B7A!important}
+html:root:root:root:root:root body.student-dashboard-view .att-strip>button[aria-pressed=true]:is(#_#_,button){box-shadow:inset 0 -3px 0 var(--gl)!important}
+body .att-strip>[data-hist-f=done]{--gl:#1D5FBF}body .att-strip>[data-hist-f=present]{--gl:#2F8548}body .att-strip>[data-hist-f=absent]{--gl:#C5423E}
+@media(hover:hover){html:root:root:root:root:root body.student-dashboard-view .att-strip>button:is(#_#_,button):not([aria-pressed=true]):hover{box-shadow:inset 0 -3px 0 #E6E4DF!important}}
+/* khung Học phí chỉ có một câu chữ thì không vẽ ô xám */
+html:root:root:root:root:root body.student-dashboard-view .student-overview-highlight #tuition-status-text:is(#_#_,:not(:has(*))){background:none!important;padding:0!important}
+/* Tài chính, Học phí: nút, sắp xếp, ô tìm đều phẳng */
+@media(min-width:1024px){body.tuition-page .tuition-head-bar{--fh:40px}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar>div:last-child:is(#_#_,div){gap:22px!important;align-items:center}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,.btn-soft,#sort,#q){height:var(--fh)!important;min-height:0!important;border:0!important;border-radius:0!important;background-color:transparent!important;box-shadow:none!important;font-size:14px!important;color:#16181D!important}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar .btn-soft:is(#_#_,.btn-soft){padding:0!important;font-weight:600!important}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,#sort){width:auto!important;field-sizing:content;padding:0!important;font-weight:600!important;cursor:pointer}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,#q){width:216px!important;padding:0 0 0 26px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7.5'/%3E%3Cpath d='m16.8 16.8 4 4'/%3E%3C/svg%3E") left center/18px no-repeat!important}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,#q):focus{outline:0;box-shadow:inset 0 -2px 0 #C99A2E!important}
+html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,.btn-soft,#sort):focus-visible{outline:2px solid #16181D!important;outline-offset:4px}}
+@media(min-width:1024px) and (hover:hover){html:root:root:root:root:root body.tuition-page .tuition-head-bar :is(#_#_,.btn-soft,#sort):hover{text-decoration:underline;text-underline-offset:6px}}
+/* thẻ Bài nộp: đã nộp, nộp trễ, điểm trung bình là chữ phẳng, máy tính thẳng cột */
+html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum:is(#_#_,.t-sum){gap:0 14px!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum>.tag:is(#_#_,.tag){height:auto!important;padding:0!important;font-size:13px!important;justify-content:flex-start!important}
+@media(min-width:641px){html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum:is(#_#_,.t-sum){display:grid!important;grid-template-columns:92px 84px 104px;justify-content:end!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum>.sb-d:is(#_#_,.tag){grid-area:1/1}html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum>.sb-l:is(#_#_,.tag){grid-area:1/2}html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head .t-sum>.sb-a:is(#_#_,.tag){grid-area:1/3}}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-sub-head:has(.sb-d) .t-cls:is(#_#_,.t-cls){flex:1 1 100%!important}}
