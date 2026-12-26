@@ -330,7 +330,7 @@ window.GBExamEditor = (() => {
       dlg = win('Khung chương trình', box, [closer('Hủy'), ok], gone); intake = read; load(first || cls.options[0].value);
     }
 
-    /* ---- bảng chia một file lớn về các phần của cây: kéo khối sang phần khác hoặc chọn ở ô Phần, rồi tạo mỗi phần một nháp ---- */
+    /* ---- bảng chia một file lớn về các phần của cây: bấm Chuyển ở từng bài để đổi phần, rồi tạo mỗi phần một nháp ---- */
     function board(at, plan, names, snd, fr) {
       const P = secsOf(at.program), L = o.groups(at.program), B = plan.blocks.map(b => ({ ...b, u: L.some(g => g[0] === b.u) ? b.u : at.group })), box = el('div', 'sd-cut'), er = el('p', 'sd-err'), go = btn('btn-primary', '', make); er.setAttribute('role', 'alert'); let busy = false;
       B.forEach(b => { if (!b.ly && !P.includes(b.sec)) b.sec = ''; });
@@ -342,10 +342,13 @@ window.GBExamEditor = (() => {
       const place = (b, u, sec) => { b.u = u; b.sec = sec; paint(); const f = box.querySelector('[data-i="' + B.indexOf(b) + '"] select'); if (f) f.focus({ preventScroll: true }); };
       function card(b) {
         const r = el('div', 'sd-cb'), t = btn('sd-ct', b.ly ? b.part.label : plain(b.part.lead) || plain(b.part.title) || b.part.kind || 'Bài tập', () => { const on = more.hidden; more.hidden = !on; t.setAttribute('aria-expanded', on); }), n = size(b), k = lack(b), s = el('select'), more = el('div', 'sd-cm'); r.dataset.i = B.indexOf(b); t.setAttribute('aria-expanded', 'false'); more.hidden = true;
-        (b.ly ? [LY] : P).forEach(x => s.append(new Option(x, x))); s.append(new Option('Không lấy', '')); s.value = b.sec; s.setAttribute('aria-label', 'Phần'); s.className = 'field'; s.onchange = () => place(b, b.u, s.value);
+        /* nút Chuyển: ô chọn trong suốt nằm trên nút, nên điện thoại hiện danh sách của máy; file có nhiều Unit thì chuyển sang Unit khác được */
+        const U = units(), secs = b.ly ? [LY] : P, fill = (to, u) => secs.forEach(x => to.append(new Option(u === b.u ? x : u + ' · ' + x, u === b.u ? x : u + '|' + x)));
+        if (U.length > 1) [b.u, ...U.filter(u => u !== b.u)].forEach(u => { const g = el('optgroup'); g.label = u; fill(g, u); s.append(g); }); else fill(s, b.u);
+        s.append(new Option('Không lấy', '')); s.value = b.sec; s.setAttribute('aria-label', 'Chuyển bài sang phần'); s.onchange = () => { const [x, y] = s.value.split('|'); place(b, y ? x : b.u, y || x); }; s.className = 'field'; const mv = el('div', 'sd-mv'); mv.append(el('span', '', 'Chuyển'), s);
         const tag = el('span', 'sd-cn', (b.ly ? lySize(b.part) : n ? n + ' câu' : b.part.kind === 'Viết đoạn' ? 'Viết đoạn' : 'Không có câu hỏi') + (k ? ', thiếu ' + (k === n ? '' : k + ' ') + 'đáp án' : '')); if (k || !b.sec) tag.classList.add('is-bad');
         const show = (h, c) => { const p = el('p', c || ''); p.innerHTML = clean(h); more.append(p); }; if (b.part.lead) show(b.part.lead, 'sd-lead'); b.part.paras.slice(0, b.ly ? 6 : 2).forEach(p => p.tb ? p.tb.slice(0, 4).forEach(r => show(r.map(c => c.h).filter(Boolean).join(' · '))) : show(p.h)); b.part.qs.slice(0, 4).forEach(q => show((q.no || q.n) + '. ' + q.stem + (q.opts.length ? '<br>' + q.opts.map((x, i) => L8[i] + '. ' + x).join('  ') : '') + (q.key || q.ans ? '<br><b>→ ' + plain(q.key || q.ans).replace(/</g, '&lt;') + '</b>' : ''))); if (n > 4) show('còn ' + (n - 4) + ' câu', 'sd-lead');
-        r.append(t, s, tag, more); return r;
+        r.append(t, mv, tag, more); return r;
       }
       function paint() {
         const sc = roll(), top = sc.scrollTop, open = new Set([...box.querySelectorAll('[aria-expanded=true]')].map(z => z.closest('.sd-cb').dataset.i)); box.replaceChildren();
@@ -355,11 +358,6 @@ window.GBExamEditor = (() => {
         });
         open.forEach(i => { const t = box.querySelector('[data-i="' + i + '"] .sd-ct'); if (t) t.click(); }); sc.scrollTop = top; const n = new Set(B.filter(b => b.sec).map(b => b.u + b.sec)).size; go.textContent = n ? 'Tạo ' + n + ' nháp' : 'Tạo nháp'; go.disabled = !n || busy;
       }
-      /* kéo bằng chuột; điện thoại dùng ô chọn phần */
-      let d = null; const aim = e => { const z = document.elementFromPoint(e.clientX, e.clientY), c = z && z.closest('.sd-cs'); const b = d && B[+d.r.dataset.i]; return c && box.contains(c) && (!c.dataset.s || !b || (c.dataset.s === LY) === !!b.ly) ? c : null; };
-      const end = ok => { const g = d; d = null; if (!g) return; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('keydown', esc, true); clearInterval(g.roll); if (!g.on) return; box.classList.remove('drag'); g.r.classList.remove('sd-mvo'); g.r.style.transform = ''; if (g.to) g.to.classList.remove('is-to'); const stop = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 60); if (ok && g.to) place(B[+g.r.dataset.i], g.to.dataset.u, g.to.dataset.s); };
-      const move = e => { if (!d) return; d.cy = e.clientY; if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; d.on = true; d.sc = roll(); d.top = d.sc.scrollTop; box.classList.add('drag'); d.r.classList.add('sd-mvo'); getSelection().removeAllRanges(); d.roll = setInterval(() => { const r = d.sc.getBoundingClientRect(); d.sc.scrollTop += d.cy < r.top + 80 ? -10 : d.cy > r.bottom - 90 ? 10 : 0; }, 16); } e.preventDefault(); d.r.style.transform = 'translate(' + (e.clientX - d.x) / zoom() + 'px,' + ((e.clientY - d.y) / zoom() + d.sc.scrollTop - d.top) + 'px)'; const c = aim(e); if (c !== d.to) { if (d.to) d.to.classList.remove('is-to'); if (c) c.classList.add('is-to'); d.to = c; } }, up = () => end(true), esc = e => { if (e.key === 'Escape' && d && d.on) { e.stopPropagation(); e.preventDefault(); end(false); } };
-      box.addEventListener('pointerdown', e => { const r = e.target.closest('.sd-cb'); if (!r || busy || e.button || e.pointerType !== 'mouse' || e.target.closest('select,.sd-cm')) return; end(false); d = { r, x: e.clientX, y: e.clientY, cy: e.clientY, to: null }; addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('keydown', esc, true); });
       async function make() {
         if (busy) return; busy = true; go.disabled = true; box.inert = true; er.textContent = ''; const G = [...TH.docs(B, names), ...SP.docs(B.filter(b => !b.ly), names, P)].sort((a, b) => a.u.localeCompare(b.u)), made = []; let lost = 0, first = 0, ear = 0;
         try {

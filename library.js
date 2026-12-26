@@ -558,7 +558,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=21', 'exam-import.js?v=12', 'exam-ielts.js?v=5', 'exam-pdf.js?v=2', 'exam-ocr.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=22'];
+  const SOAN = ['exam-editor.css?v=22', 'exam-import.js?v=12', 'exam-ielts.js?v=5', 'exam-pdf.js?v=2', 'exam-ocr.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=23'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
