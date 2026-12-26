@@ -1450,8 +1450,9 @@ body.np-open #tiles .tg{padding:3px 2px}
     setupSplit(); if (TEACH) setupVocab(); buildNotes();
     paint();
     icStart();
+    window.GBICStats = function () { var o = {}, L = IC.rows.filter(isOn); if (!L.length) L = IC.rows; Object.keys(QMAP).forEach(function (n) { var g = QMAP[n].g; if (!icK(n) || g.kind === "multi" && +n !== g.firstq) return; var a = 0, b = 0; L.forEach(function (s) { var v = stuAns(s, +n); if (!showVal(v)) return; var k = stuOk(+n, v); if (k === true) a++; else if (k === false) b++; }); o[n] = [a, b, !!IC.chk[chkKey(n)]]; }); return o; }; /* số em đúng, sai, đã Check chưa: inclass-focus.js đọc */
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../inclass-focus.js?v=6"></script><script src="../../back-to-portal.js?v=2"></script>
 </body></html>

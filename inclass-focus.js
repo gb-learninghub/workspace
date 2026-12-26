@@ -36,7 +36,7 @@
     'body.icf-one #qs .qi.icf{background:none;box-shadow:none;margin:18px 0 0!important}body.icf-one #qs .qi.icf :is(.qt,.opt,.gap,.chip){font-size:var(--ic1)!important;line-height:1.45}body.icf-one #qs .qi.icf .qn{font-size:calc(var(--ic1)*.8);min-width:1.9em;height:1.7em}' +
     'body.icf-one #qs .qi.icf .opts:is(.two,.four){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}body.icf-one .icpop.icf-p{box-sizing:border-box}body.icf-one .icpop.icf-p,body.icf-one .icpop.icf-p :is(p,div,span,li,b){font-size:var(--fs)!important;line-height:1.5}body.icf-one #qs .qi.icf:not(.nostem) .opts{margin-left:var(--ic1l)}body.icf-one #qs .qi.icf .opt{padding:.45em .7em}body.icf-one #qs .qi.icf .opt b{width:1.1em}body.icf-one #qs .qi.icf :is(.ex,.icx){font-size:calc(var(--fs) + 2px)!important}' +
     /* chuyển câu */
-    '.icf-nav{display:flex;position:fixed;right:0;padding:0 12px;background:#fff;z-index:41;gap:6px;align-items:center}.icf-nav button{width:36px;height:36px;border:0;border-radius:50%;background:#EEF0F3;color:#111;font:600 20px/1 system-ui,sans-serif;cursor:pointer}.icf-nav .icf-m{width:auto;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}.icf-nav button:hover{background:#16181D;color:#fff}.icf-nav button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}#tiles{padding-right:var(--icf-nw,204px)!important;scroll-padding-right:var(--icf-nw,204px)}body:not(.many) #tiles{flex-wrap:nowrap!important}body:not(.many) #tiles .tg{flex:0 1 auto!important}body.icf-sm #tiles .tg{gap:2px!important;margin:0 2px!important;padding:4px 3px!important}body.icf-sm .icf-nav .icf-h2 span{display:none}body.icf-sm .icf-nav .icf-h2{padding:0 8px}body.icf-cr #tiles .tg:not(.cur){display:none!important}body:not(.many) #tiles .tile{flex:0 1 auto!important;width:30px!important;min-width:0!important;padding:0!important}' +
+    '.icf-nav{display:flex;position:fixed;right:0;padding:0 12px;background:#fff;z-index:41;gap:6px;align-items:center}.icf-nav button{width:36px;height:36px;border:0;border-radius:50%;background:#EEF0F3;color:#111;font:600 20px/1 system-ui,sans-serif;cursor:pointer}.icf-nav .icf-m{width:auto;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}.icf-nav button:hover{background:#16181D;color:#fff}.icf-nav button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}#tiles{padding-right:var(--icf-nw,204px)!important;scroll-padding-right:var(--icf-nw,204px)}body:not(.many) #tiles{flex-wrap:nowrap!important}body:not(.many) #tiles .tg{flex:0 1 auto!important}body.icf-1c .qi.icf .opts{grid-template-columns:minmax(0,1fr)!important}body.icf-sm #tiles .tg{gap:2px!important;margin:0 2px!important;padding:4px 3px!important}body.icf-sm .icf-nav .icf-h2 span{display:none}body.icf-sm .icf-nav .icf-h2{padding:0 8px}body.icf-cr #tiles .tg:not(.cur){display:none!important}body:not(.many) #tiles .tile{flex:0 1 auto!important;width:30px!important;min-width:0!important;padding:0!important}' +
     /* từ bấm được, câu cần chữa, đồng hồ */
     '#passage .icf-k{cursor:pointer;user-select:none}#passage .icf-k:hover{border-color:#16181D;background:#fff}#passage .icf-k:focus-visible{outline:2px solid #C9922B;outline-offset:2px}' +
     '#tiles .tile.icf-q:not(.icf){background:#FBDDC4!important;color:#7A3206!important;font-weight:700}.icf-nav .icf-h2{width:auto;min-width:36px;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap;background:#FBDDC4;color:#7A3206}.icf-nav [hidden]{display:none!important}@media(max-width:1279px){.icf-nav .icf-h2 span{display:none}.icf-nav .icf-h2{padding:0 8px}}' +
@@ -69,15 +69,21 @@
   }
   function fit() {
     var b = $('#qs'), g = b && b.querySelector('.grp:has(.qi.icf)'); if (!g || !document.body.classList.contains('icf-one')) { was = ''; return; }
-    var f = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18, k = [foc, f, b.clientWidth, b.clientHeight].join(), z = Math.round(f * 1.5), low = f, H = b.clientHeight - 48; if (k === was) return; was = k;
+    var f = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18, k = [foc, f, b.clientWidth, b.clientHeight].join(), z = Math.round(f * 1.5), low = f, H = b.clientHeight - 48; if (k === was) return; was = k; document.body.classList.remove('icf-1c');
     for (; ; z -= 1) { root.style.setProperty('--ic1', z + 'px'); if (z <= low || g.offsetHeight <= H && !tight(g)) break; }
+    if (tight(g)) document.body.classList.add('icf-1c'); /* nhỏ hết cỡ mà chữ vẫn chạm mép ô: đáp án xếp một cột */
     root.style.setProperty('--ict', Math.max(24, Math.floor((b.clientHeight - g.offsetHeight) / 2)) + 'px'); b.scrollTop = 0;
   }
-  /* 1 câu: hộp kết quả sau Check nằm ngay dưới đáp án, không che đáp án nào; không đủ chỗ thì để như cũ */
+  /* 1 câu: hộp kết quả sau Check nằm ngay dưới đáp án, không che đáp án nào; thiếu chỗ thì nhích câu lên, vẫn thiếu thì đặt hộp ở cuối cột bài đọc */
   function under(p) {
     var q = item(foc), o = q && (q.querySelector('.opts') || q), f = $('#tiles'); if (!o || !document.body.classList.contains('icf-one')) return;
-    var r = o.getBoundingClientRect(), room = (f ? f.getBoundingClientRect().top : innerHeight) - r.bottom - 20; if (room < 130) return;
-    p.classList.add('icf-p'); p.style.left = r.left + 'px'; p.style.width = r.width + 'px'; p.style.top = r.bottom + 12 + 'px'; p.style.maxHeight = room + 'px';
+    var bot = f ? f.getBoundingClientRect().top : innerHeight, r = o.getBoundingClientRect(), room = bot - r.bottom - 20, ict = parseFloat(root.style.getPropertyValue('--ict')) || 0;
+    if (room < 130 && ict > 12 && (ict - 12 >= 130 - room || document.body.classList.contains('nopass'))) { root.style.setProperty('--ict', Math.max(12, ict - 200 + room) + 'px'); r = o.getBoundingClientRect(); room = bot - r.bottom - 20; }
+    if (room < 130) {
+      var s = $('#passage'), w = s && s.getBoundingClientRect(); if (!w || w.width < 240) { if (room > 70) at(); return; }
+      p.classList.add('icf-p'); p.style.left = w.left + 16 + 'px'; p.style.width = w.width - 32 + 'px'; p.style.maxHeight = w.height / 2 + 'px'; p.style.top = bot - p.offsetHeight - 12 + 'px'; return;
+    }
+    at(); function at() { p.classList.add('icf-p'); p.style.left = r.left + 'px'; p.style.width = r.width + 'px'; p.style.top = r.bottom + 12 + 'px'; p.style.maxHeight = room + 'px'; }
   }
   new MutationObserver(function (L) { L.forEach(function (m) { [].forEach.call(m.addedNodes, function (e) { if (e.classList && e.classList.contains('icpop')) under(e); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
   /* từ gợi ý ngay cạnh chỗ trống: "(protection)"; bỏ qua "(n)", năm, lời dặn "(Use ...)" */
