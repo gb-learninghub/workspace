@@ -65,8 +65,8 @@
       const attTag = x => x.attendance === 'present' ? '<span class="tag att-tag bg-emerald-50 text-emerald-700 inline-flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>Có mặt</span></span>' : x.attendance === 'late' ? '<span class="tag att-tag bg-amber-50 text-amber-700 inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Trễ</span></span>' : x.attendance === 'absent' ? '<span class="tag att-tag bg-rose-50 text-rose-700 inline-flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i><span>Không phép</span></span>' : x.attendance === 'excused' ? '<span class="tag att-tag bg-sky-50 text-sky-700 inline-flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i><span>Có phép</span></span>' : '';
       /* Tổng quan: buổi học tới, bấm ‹ › để xem các buổi sau */
       S.nextI = Math.min(S.nextI, Math.max(0, nexts.length - 1));
-      const nx = nexts[S.nextI], live = nx && nx.date === todayKey && nx.start <= nowHM;
-      const nextHtml = `<section class="fx-box fx-next" aria-label="Buổi học tới"><div class="fx-bh"><span>${live ? 'Đang học' : S.nextI ? 'Buổi sau đó' : 'Buổi học tới'}</span>${pager('nextI', 'Buổi', S.nextI, nexts.length)}</div><div class="fx-bb"><div><b>${nx ? esc(nx.start) : 'Chưa có lịch'}</b>${nx ? `<p>${nx.date === todayKey ? 'Hôm nay, ' + fmtDay(nx.date).split(', ')[1] : fmtDay(nx.date)}</p>` : ''}</div>${!nx ? '' : joinOpen(nx) ? `<a class="fx-btn" href="${esc(d.meet_url)}" target="_blank" rel="noopener">Vào lớp</a>` : `<span class="fx-mode"${nx.mode === 'online' ? ' title="Nút vào lớp hiện trước giờ học 15 phút"' : ''}>${nx.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>`}</div></section>`;
+      const nx = S.nx = nexts[S.nextI], live = nx && nx.date === todayKey && nx.start <= nowHM;
+      const nextHtml = `<section class="fx-box fx-next" aria-label="Buổi học tới"><div class="fx-bh"><span>${live ? 'Đang học' : S.nextI ? 'Buổi sau đó' : 'Buổi học tới'}</span>${pager('nextI', 'Buổi', S.nextI, nexts.length)}</div><div class="fx-bb"><div>${nx ? `<div class="fx-nt"><b>${esc(nx.start)}</b><span data-left>${leftTx(nx)}</span></div>` : '<b>Chưa có lịch</b>'}${nx ? `<p>${nx.date === todayKey ? 'Hôm nay, ' + fmtDay(nx.date).split(', ')[1] : fmtDay(nx.date)}</p>` : ''}</div>${!nx ? '' : joinOpen(nx) ? `<a class="fx-btn" href="${esc(d.meet_url)}" target="_blank" rel="noopener">Vào lớp</a>` : `<span class="fx-mode"${nx.mode === 'online' ? ' title="Nút vào lớp hiện trước giờ học 15 phút"' : ''}>${nx.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>`}</div></section>`;
 
       const selWk = S.materialWeek || mondayKey(now), selWkEnd = (() => { const x = dOf(selWk); x.setDate(x.getDate() + 6); return ymd(x); })(), selMonth = todayKey.slice(0, 7);
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length;
@@ -612,6 +612,12 @@
     const wrNew = a => { const w = wrOf(a); return !!w && wrNote(w) && wrSeen()[a.code] !== wrSig(w); };
     const wrSee = (code, w) => { if (w && w.length && wrNote(w)) try { localStorage.setItem(wrKey(), JSON.stringify({ ...wrSeen(), [code]: wrSig(w) })); } catch (_) { } };
     let todoPopShown = false;
+    /* Đếm ngược ở khối Buổi học tới: 6h23, 45 phút, Ngày mai, 3 ngày; đang học thì là thời gian còn lại của buổi */
+    function leftTx(s) {
+      const now = new Date(), at = t => new Date(s.date + 'T' + t + ':00'), live = at(s.start) <= now, m = Math.max(1, Math.ceil((at(live ? s.end : s.start) - now) / 60000));
+      const dd = Math.round((new Date(s.date + 'T00:00:00') - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+      return dd === 1 ? 'Ngày mai' : dd > 1 ? 'Còn ' + dd + ' ngày' : m >= 60 ? 'Còn ' + Math.floor(m / 60) + 'h' + pad(m % 60) : 'Còn ' + m + ' phút';
+    }
     function revPopup(d) {
       try {
         if (todoPopShown || document.getElementById('rev-pop') || !d.class) return;
@@ -789,9 +795,9 @@
       });
       window.addEventListener('hashchange', route);
       const sig = () => { const d = S.data; if (!d) return ''; const n = new Date(), k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes());
-        return (d.sessions || []).map(s => (s.mode === 'online' && s.date === k && h >= hm(toMin(s.start) - 15) && h < s.end ? 1 : 0) + sessState(s, n)).join(''); };
+        return (d.sessions || []).map(s => (s.mode === 'online' && s.date === k && h >= hm(toMin(s.start) - 15) && h < s.end ? 1 : 0) + (s.date === k && h >= s.start ? 1 : 0) + sessState(s, n)).join(''); };
       let last = null;
-      setInterval(() => { if (!S.data || $('btn-back').classList.contains('hidden') === false) return; const g = sig(); if (last === null) { last = g; return; } if (g !== last) { last = g; renderHome(); } }, 30000);
+      setInterval(() => { if (!S.data || $('btn-back').classList.contains('hidden') === false) return; const g = sig(); if (last === null) { last = g; return; } if (g !== last) { last = g; renderHome(); return; } const e = document.querySelector('[data-left]'); if (e && S.nx) { const t = leftTx(S.nx); if (e.textContent !== t) e.textContent = t; } }, 15000);
       matchMedia('(min-width:1200px)').addEventListener('change', () => { if (S.data && $('btn-back').classList.contains('hidden')) renderHome(); });
     }
 

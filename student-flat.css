@@ -31,6 +31,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#16181D;color:#fff;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}
 & .fx-next .fx-btn{background:#E5C16B;color:#16181D}
 & .fx-mode{flex:none;font-size:16px;font-weight:600;line-height:1.4;color:#B9BDC5}
+& .fx-nt{display:flex;align-items:baseline;gap:18px}& .fx-nt span{font-size:18px;font-weight:700;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* nút qua lại */
 & .fx-pg{display:flex;flex:none;margin-right:-12px}
 & .fx-pg button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
@@ -112,7 +113,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-two{grid-template-columns:minmax(0,1fr);gap:14px}
 & .fx-low{margin-top:18px;gap:24px}
 & .fx-box{height:160px;padding:8px 18px 18px}
-& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
+& .fx-nt{gap:14px}& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important;column-gap:10px}
 & .lp-row .lp-bits{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}& .lp-row .lp-bits>i{display:none}
 & .fx-kb,& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto}& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
@@ -123,3 +124,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 .gm-rate{margin:0 0 8px;font-size:14px;color:#5F6B7A}
 /* chế độ tối đảo màu cả trang: giữ hai khối nổi và thanh màu đúng màu gốc */
 html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
+/* Cửa sổ thông báo (Hello): khung cạnh vuông, nút bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
+html body #rev-pop:not(#_):not(#_):not(#_):not(#_)>.rp-box{border-radius:0!important}
+html body #rev-pop:not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt){border-radius:4px!important}
