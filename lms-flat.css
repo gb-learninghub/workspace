@@ -272,6 +272,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .t-wait-r .btn-soft:not(.t-wait-go){color:#5F6B7A!important;font-weight:600!important}
 & .t-wait-r .btn-soft.t-wait-go{margin-left:20px!important;color:#16181D!important;text-decoration-color:#16181D!important}
 /* ô giờ ở Lịch tuần, tag màu trong cửa sổ: bo nhẹ, giữ màu */
+& :is(.chip.pl,.free-line){border:0!important;box-shadow:none!important}
 & :is(.chip.pl,.free-line,.fb,.rec-check,[id=tag-hues] button,[id=tag-edit] button){border-radius:4px!important}
 & .cw-acts>:not(:first-child){background:none!important}
 & .cw-att{padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
