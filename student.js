@@ -389,8 +389,8 @@
       const tuitionHistoryContent = () => {
         const l = S.tuitionHistory; if (l === null) return '<p class="fx-none">Đang tải học phí…</p>'; if (!l.length) return '<p class="fx-none">Chưa có thông tin học phí.</p>';
         S.feeMs = l.map(x => x.month); if (!S.feeMs.includes(S.feeM)) S.feeM = S.feeMs[S.feeMs.length - 1];
-        const row = l.find(x => x.month === S.feeM), kv = (n, v, c) => `<div class="fx-row"><b>${n}</b><span class="${c || ''}">${v}</span></div>`;
-        return `<div class="fx-hd"><h2>${mName(S.feeM)}</h2>${pager('fee', 'Tháng', S.feeMs.indexOf(S.feeM), l.length)}</div><div class="fx-rows">${kv('Tình trạng', `<span class="tag ${tuiTone(row.status)}">${esc(row.status)}</span>`)}${row.fee ? kv('Học phí', vnd(row.fee)) + kv('Đã đóng', vnd(row.paid)) + (row.fee > row.paid ? kv('Còn lại', vnd(row.fee - row.paid), 'neg') : '') : ''}${row.paid_on ? kv('Ngày đóng', new Date(row.paid_on + 'T00:00:00').toLocaleDateString('vi-VN')) : ''}</div>`;
+        const row = l.find(x => x.month === S.feeM), owe = l.filter(x => x.month < S.feeM && x.fee > x.paid), old = owe.reduce((a, x) => a + x.fee - x.paid, 0), kv = (n, v, c) => `<div class="fx-row"><b>${n}</b><span class="${c || ''}">${v}</span></div>`;
+        return `<div class="fx-hd"><h2>${mName(S.feeM)}</h2>${pager('fee', 'Tháng', S.feeMs.indexOf(S.feeM), l.length)}</div><div class="fx-rows">${kv('Tình trạng', `<span class="tag ${tuiTone(row.status)}">${esc(row.status)}</span>`)}${row.fee ? kv('Học phí', vnd(row.fee)) + kv('Đã đóng', vnd(row.paid)) + (row.fee > row.paid ? kv('Còn lại', vnd(row.fee - row.paid), 'neg') : '') : ''}${kv('Còn thiếu tháng trước', old ? `${vnd(old)} (${owe.map(x => 'T' + Number(x.month.slice(5))).join(', ')})` : vnd(0), old ? 'neg' : '')}${row.paid_on ? kv('Ngày đóng', new Date(row.paid_on + 'T00:00:00').toLocaleDateString('vi-VN')) : ''}</div>`;
       };
       const tuitionHistoryHtml = `<section class="fx-sec" id="tuition-history-list">${tuitionHistoryContent()}</section>`;
       /* Cần làm: bài còn hạn (gần nhất trước), bài giao tuần này, bài đang làm dở, bài của Đề đang học, rồi mới tới bài quá hạn trong 30 ngày */
