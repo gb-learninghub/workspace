@@ -491,7 +491,7 @@
       const e = $('app').querySelector('.t-hero'), n = T.next && T.next.s; if (!e) return; e.disabled = !n;
       const [l, t, c, k] = e.children, live = n && tAt(n) <= now, same = n ? T.sess.filter(s => s.session_date === n.session_date && hhmm(s.start_time) === hhmm(n.start_time) && !OFF.includes(s.status)) : [];
       const nm = s => (s.classes || {}).class_name || (s.classes || {}).class_code || '';
-      l.textContent = live ? 'Đang học' : 'Buổi sắp tới'; k.textContent = !n ? '' : live ? 'Còn ' + tShort(tAt(n, true) - now) : n.session_date === today ? 'Còn ' + tShort(tAt(n) - now) : fmtDay(n.session_date);
+      l.textContent = live ? 'Đang học' : 'Buổi sắp tới'; k.textContent = !n ? '' : live ? 'Còn ' + tShort(tAt(n, true) - now) : n.session_date === today ? 'Còn ' + tShort(tAt(n) - now) : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][tAt(n).getDay()] + ', ' + n.session_date.slice(8) + '/' + n.session_date.slice(5, 7);
       t.textContent = n ? hhmm(n.start_time) : T.nextAt ? 'Chưa có' : '–'; c.textContent = n ? (same.length ? same : [n]).map(nm).join(', ') : ''; c.title = c.textContent; if (n) { e.dataset.t = 'day'; e.dataset.date = n.session_date; }
     }
     function tLive() {

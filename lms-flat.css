@@ -325,3 +325,6 @@ html body:not(#_):not(#_):not(#_):not(#_){
 }}
 /* Thu chi: mắt, tổng của nhóm nằm bên phải, lùi vào 14px, thẳng mép phải nút Chi tiền (Bảo chốt 27/12/2026) */
 @media(min-width:1024px),(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_) .grp-h>.grp-sum{margin-left:auto!important;margin-right:14px!important}}
+/* Lịch dạy, máy tính: ba mục dồn sát mép phải, chừa chỗ cho giờ và đếm ngược */
+@media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills{gap:22px!important}
+html body:not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills>.t-pill{padding-left:0!important;padding-right:0!important}}
