@@ -119,7 +119,8 @@ window.GBExamEditor = (() => {
       win('Đổi loại, chỗ', b, [closer('Hủy'), ok]);
     }
 
-    /* ---- cửa sổ thả file; rep = đang đổi file của nháp row ---- */
+    /* ---- cửa sổ thả file; rep = đang đổi file của nháp row; intake: đưa file dán vào cửa sổ đang mở ---- */
+    let intake = null;
     function start(rep) {
       if (!rep) { seq++; pick = null; stateEl = null; S = null; row = null; root.classList.remove('is-edit'); root.replaceChildren(); }
       let F = {}, J = null, snd = []; const drops = [], card = el('div', 'sd-new'), dz = el('div', 'sd-dz'), er = el('p', 'sd-err'); er.setAttribute('role', 'alert');
@@ -139,7 +140,7 @@ window.GBExamEditor = (() => {
       const show = () => {
         const line = (k, t) => { const r = el('span', F[k] ? '' : 'no'); r.append(el('b', '', t + ': '), F[k] ? F[k].name : k === 'key' ? 'chưa có, thả thêm hoặc tick đáp án khi soạn' : 'chưa có, thả thêm vào đây'); return r; };
         d.classList.toggle('ok', !!F.de || !!J); read.disabled = !F.de && !J; read.textContent = !J && cutting() ? 'Xem cách chia' : 'Đọc file'; if (J) { const z = el('span'); z.append(el('b', '', 'Bản đã lưu: '), J.name); info.replaceChildren(z); return; }
-        info.replaceChildren(...isLy() && F.de ? [line('de', LY)] : !F.de && !F.key ? [el('b', '', isLy() ? 'File lý thuyết' : 'File đề và key'), el('small', '', 'Kéo thả hoặc bấm để chọn'), el('small', '', isLy() ? 'Trang lấy chữ, bảng và hình trong file' : 'Chung một file, hai file, hay chỉ có đề đều được')] : F.de && F.key && F.de.file === F.key.file ? [line('de', 'Đề và key')] : [line('de', 'Đề'), line('key', 'Key')]);
+        info.replaceChildren(...isLy() && F.de ? [line('de', LY)] : !F.de && !F.key ? [el('b', '', isLy() ? 'File lý thuyết' : 'File đề và key'), el('small', '', 'Kéo thả, dán (Cmd V) hoặc bấm để chọn'), el('small', '', isLy() ? 'Trang lấy chữ, bảng và hình trong file' : 'Chung một file, hai file, hay chỉ có đề đều được')] : F.de && F.key && F.de.file === F.key.file ? [line('de', 'Đề và key')] : [line('de', 'Đề'), line('key', 'Key')]);
         if (snd.length) { const z = el('span'); z.append(el('b', '', 'Audio: '), snd.length > 1 ? snd.length + ' file' : snd[0].name); info.append(z); }
       };
       const set = async list => {
@@ -160,7 +161,7 @@ window.GBExamEditor = (() => {
         else got.sort((a, b) => !!(b.r.de && b.r.key) - !!(a.r.de && a.r.key)).forEach(g => ['de', 'key'].forEach(k => { if (g.r[k]) F[k] = { ps: g.r[k], name: g.file.name, file: g.file }; })); });
         er.textContent = bad.join(' '); show();
       };
-      i.onchange = async () => { const l = [...i.files]; i.value = ''; await set(l); }; d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); set([...e.dataTransfer.files]); }; show();
+      i.onchange = async () => { const l = [...i.files]; i.value = ''; await set(l); }; d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); set([...e.dataTransfer.files]); }; intake = set; show();
       async function run() {
         er.textContent = ''; if (cutting() && !J) { const s = { program: pl.program(), group: pl.place() }, plan = planOf(); if (!plan.blocks.length) { er.textContent = 'Không đọc được bài nào trong file.'; return; } board(s, plan, { de: F.de.name, key: F.key ? F.key.name : '' }, snd); return; }
         const p = progOf(), s = rep ? null : pl.slot(); if (!rep && !s) { er.textContent = pl.lack(); return; }
@@ -259,7 +260,7 @@ window.GBExamEditor = (() => {
     function audioBox(P) {
       if (!hear(P) && !P.au) return null; const w = el('div', 'sd-au'), F = S.audio || [], u = unit(P), a = P.au, redo = () => { draw(1); changed(); if (view) view.touch(true); };
       const add = el('label', 'btn-soft sd-mini sd-file', sending ? 'Đang tải lên…' : F.length ? 'Thêm file' : 'Thêm audio'), i = el('input'); i.type = 'file'; i.accept = '.mp3,.m4a,audio/mpeg,audio/mp4'; i.multiple = true; i.disabled = !!sending; i.onchange = () => addAudio([...i.files]); add.append(i);
-      if (!F.length) { w.append(el('span', '', 'Thả file mp3, m4a vào đây'), add); w.classList.add('no'); return w; }
+      if (!F.length) { w.append(el('span', '', 'Thả hoặc dán file mp3, m4a'), add); w.classList.add('no'); return w; }
       const l = el('label', 'sd-fc'), s = el('select'); s.append(new Option('Chưa chọn', '')); F.forEach((f, k) => s.append(new Option(f.name, k))); s.value = a ? a[0] : ''; s.onchange = () => { setAu(u, s.value === '' ? null : [+s.value, S.parts.some(z => !u.includes(z) && z.au && z.au[0] === +s.value) ? null : 0]); redo(); }; l.append(el('b', '', 'Audio:'), s); w.append(l, add);
       if (!a) return w; const p = el('audio'), t = el('input'), c = el('label', 'sd-fc is-at'); p.controls = true; p.preload = 'metadata'; p.src = F[a[0]].src + (a[1] ? '#t=' + a[1] : ''); t.inputMode = 'numeric'; t.placeholder = '0:00'; t.value = a[1] == null ? '' : AU.clk(a[1]); c.append(el('b', '', 'Bắt đầu:'), t); c.classList.toggle('is-bad', S.format === 'ie' && a[1] == null);
       const put = v => { setAu(u, [a[0], v]); redo(); }; t.onchange = () => { const v = secs(t.value); if (v == null || v >= F[a[0]].dur) { t.value = a[1] == null ? '' : AU.clk(a[1]); LMS.toast('Gõ phút:giây, ví dụ 5:20.'); return; } put(v); };
@@ -308,9 +309,21 @@ window.GBExamEditor = (() => {
     }
     /* thả, dán hình trúng câu nào, đoạn nào thì vào chỗ đó */
     const placeOf = t => { const P = S.parts[cur], q = t.closest && t.closest('.sd-q'), p = t.closest && t.closest('.sd-p'); if (S.format === 'ly') { const c = t.closest && t.closest('[data-c]'), x = p && P.paras[+p.dataset.i]; return c && x && x.tb ? x.tb[c.dataset.r][c.dataset.c] : x || P; } if (prose()) return P; if (q) return P.qs[[...qbox.querySelectorAll('.sd-q')].indexOf(q)] || P; if (p) return passage(P).paras[+p.dataset.i] || P; return !pas.hidden && (!S.texts || pas.contains(t)) ? passage(P) : P; };
-    root.addEventListener('paste', e => { if (!S || !row || !e.clipboardData) return; const f = [...e.clipboardData.files].filter(isPic); if (!f.length || e.clipboardData.getData('text/plain').trim()) return; e.preventDefault(); e.stopPropagation(); addPics(placeOf(e.target), f); }, true);
+    /* file thả hoặc dán vào đề đang mở: audio, hình thì thêm ngay; Word, bản đã lưu thì mở cửa sổ Đổi file */
+    function takeFiles(f, t) {
+      const doc = f.filter(x => /\.(docx|json)$/i.test(x.name));
+      if (doc.length) { if (row.published_at) { LMS.toast('Đề đã đăng, không đổi file được.'); return; } start(true); intake(f.filter(x => doc.includes(x) || isAu(x))); }
+      else if (f.some(isAu)) addAudio(f); else if (!f.some(isPic)) LMS.toast('Chỉ nhận file Word, mp3, m4a và hình.'); else if (S.parts[cur]) addPics(placeOf(t), f);
+    }
+    /* dán file (Cmd V): chép từ Finder thì kèm chữ là tên file; chép chữ từ Word, Excel cũng kèm một tấm hình, khi đó để dán chữ như thường */
+    const fileName = x => x.normalize('NFC').trim().split(/[\\/]/).pop();
+    document.addEventListener('paste', e => {
+      const D = e.clipboardData, f = D ? [...D.files] : []; if (!f.length) return; const names = f.map(x => fileName(x.name)), words = D.getData('text/plain').split(/[\r\n]+/).filter(x => x.trim()); if (!words.every(x => names.includes(fileName(x)))) return;
+      const dlg = document.querySelector('.dlg:not([hidden]),#lms-cf'), box = intake && document.querySelector('#sd-dlg .sd-drop'); if (dlg ? !(box && dlg.id === 'sd-dlg') : !S || !row || root.hidden) return;
+      e.preventDefault(); e.stopPropagation(); if (dlg) intake(f); else takeFiles(f, e.target);
+    }, true);
     root.addEventListener('dragover', e => { if (S && row && [...(e.dataTransfer ? e.dataTransfer.types : [])].includes('Files')) e.preventDefault(); });
-    root.addEventListener('drop', e => { const f = S && row && e.dataTransfer ? [...e.dataTransfer.files] : []; if (!f.length) return; e.preventDefault(); if (f.some(isAu)) addAudio(f); else if (f.some(isPic) && S.parts[cur]) addPics(placeOf(e.target), f); });
+    root.addEventListener('drop', e => { const f = S && row && e.dataTransfer ? [...e.dataTransfer.files] : []; if (!f.length) return; e.preventDefault(); takeFiles(f, e.target); });
 
     /* ---- màn hình soạn ---- */
     async function open(id) {
