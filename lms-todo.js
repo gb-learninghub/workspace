@@ -15,21 +15,21 @@
 
   var css = '#gb-todo{position:relative;z-index:60;font-family:inherit}#gb-todo [hidden]{display:none!important}' +
     '.vhn-w{position:fixed;right:24px;bottom:24px;width:380px;max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#fff;color:#1B1D22;box-shadow:0 2px 6px rgba(22,24,29,.08),0 24px 64px rgba(22,24,29,.24)}' +
-    '.vhn-h{flex:none;display:flex;align-items:center;min-height:50px;padding:0 8px 0 20px;background:#16181D;color:#fff}.vhn-h h2{flex:1;margin:0;color:#fff;font-size:16px;font-weight:600;line-height:1.35}' +
+    '.vhn-h{flex:none;display:flex;align-items:center;min-height:50px;padding:0 12px 0 24px;background:#16181D;color:#fff}.vhn-h h2{flex:1;margin:0;color:#fff;font-size:16px;font-weight:600;line-height:1.35}' +
     '.vhn-h button{width:40px;height:38px;padding:0;border:0;border-radius:9999px;background:none;color:#B4B9C3;display:grid;place-items:center;cursor:pointer}.vhn-h button:focus-visible{outline:2px solid #E5C16B;outline-offset:-2px}' +
-    '.vhn-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 0}.vhn-s{margin:0;font-size:13px;color:#5F6B7A}.vhn-b h3{margin:14px 0 2px;font-size:13px;font-weight:600;color:#5F6B7A}' +
-    '.vhn-r{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:4px 0;border:0;border-top:1px solid #ECEBE7;background:none;color:#1B1D22;font-family:inherit;font-size:15px;font-weight:500;line-height:1.35;text-align:left}.vhn-b h3+.vhn-r{border-top:0}' +
-    '.vhn-r>span{flex:1;min-width:0;overflow-wrap:anywhere}.vhn-r small{display:block;font-size:13px;font-weight:400;color:#5F6B7A}.vhn-r small.l{color:#B45309}.vhn-r small.r{color:#BE123C}' +
-    '.vhn-go{flex:none;min-width:62px;height:32px;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
+    '.vhn-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 8px}.vhn-s{margin:0;font-size:14px;line-height:1.45;color:#5F6B7A}.vhn-b h3{margin:28px 0 6px;font-size:14px;font-weight:600;color:#5F6B7A}' +
+    '.vhn-r{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:76px;padding:14px 0;border:0;border-top:1px solid #ECEBE7;background:none;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500;line-height:1.35;text-align:left}.vhn-b h3+.vhn-r{border-top:0}' +
+    '.vhn-r>span{flex:1;min-width:0;overflow-wrap:anywhere}.vhn-r small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#5F6B7A}.vhn-r small.l{color:#B45309}.vhn-r small.r{color:#BE123C}' +
+    '.vhn-go{flex:none;min-width:68px;height:36px;padding:0 16px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
     'button.vhn-r{cursor:pointer}.vhn-r i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1.5px solid #7C8593;border-radius:50%;display:grid;place-items:center}.vhn-r i svg{display:none}' +
     '.vhn-r[aria-checked=true]{color:#5F6B7A}.vhn-r[aria-checked=true] .t{text-decoration:line-through}.vhn-r[aria-checked=true] i{background:#067647;border-color:#067647}.vhn-r[aria-checked=true] i svg{display:block}' +
-    '.vhn-e{padding:2px 0 4px}.vhn-sg{display:flex;gap:4px}.vhn-sg button{flex:1 1 auto;height:36px;padding:0 4px;white-space:nowrap;border:0;border-radius:0;background:none;color:var(--c);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}.vhn-sg [data-v=done]{--c:#067647}.vhn-sg [data-v=makeup]{--c:#1E4FA3}.vhn-sg [data-v=cancel]{--c:#BE123C}.vhn-sg [data-v=move]{--c:#B45309}@media(hover:hover){.vhn-sg button:hover{background:linear-gradient(var(--c),var(--c)) center bottom/24px 3px no-repeat content-box}}.vhn-sg button:focus-visible{outline:2px solid #16181D;outline-offset:-2px}.vhn-sg button[aria-pressed=true]{font-weight:700;background:linear-gradient(var(--c),var(--c)) center bottom/100% 3px no-repeat content-box}' +
-    '.vhn-st{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid #ECEBE7;font-size:15px;font-weight:500}.vhn-sg+.vhn-st{border-top:0;margin-top:6px}.vhn-st>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.vhn-c{flex:none;display:flex;gap:8px}' +
+    '.vhn-e{padding:4px 0 8px}.vhn-sg{display:flex;gap:4px}.vhn-sg button{flex:1 1 auto;height:36px;padding:0 4px;white-space:nowrap;border:0;border-radius:0;background:none;color:var(--c);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}.vhn-sg [data-v=done]{--c:#067647}.vhn-sg [data-v=makeup]{--c:#1E4FA3}.vhn-sg [data-v=cancel]{--c:#BE123C}.vhn-sg [data-v=move]{--c:#B45309}@media(hover:hover){.vhn-sg button:hover{background:linear-gradient(var(--c),var(--c)) center bottom/24px 3px no-repeat content-box}}.vhn-sg button:focus-visible{outline:2px solid #16181D;outline-offset:-2px}.vhn-sg button[aria-pressed=true]{font-weight:700;background:linear-gradient(var(--c),var(--c)) center bottom/100% 3px no-repeat content-box}' +
+    '.vhn-st{display:flex;align-items:center;gap:8px;min-height:60px;border-top:1px solid #ECEBE7;font-size:15px;font-weight:500}.vhn-sg+.vhn-st{border-top:0;margin-top:10px}.vhn-st>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.vhn-c{flex:none;display:flex;gap:8px}' +
     '.vhn-c button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#F3F2EF;color:#5F6B7A;font-family:inherit;font-size:15px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}@media(hover:hover){.vhn-c button:hover{background:#E9E7E1;color:#1B1D22}}.vhn-c button[aria-pressed=true]{color:#fff}.vhn-c [data-v=present][aria-pressed=true]{background:#067647}.vhn-c [data-v=late][aria-pressed=true]{background:#B45309}.vhn-c [data-v=excused][aria-pressed=true]{background:#1E4FA3}.vhn-c [data-v=absent][aria-pressed=true]{background:#BE123C}' +
-    '.vhn-n{margin:10px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;padding:10px 0 0}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-x{padding-bottom:10px}.vhn-x>.vhn-r{position:sticky;top:-14px;z-index:1;background:#fff}.vhn-b h3+.vhn-x>.vhn-r{border-top:0}.vhn-go.ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-go:disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
-    '.vhn-pl{display:flex;align-items:center;gap:8px;margin-top:8px;padding:0 14px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#5F6B7A}.vhn-pl:focus-within{box-shadow:inset 0 0 0 1.5px #16181D}.vhn-pl :is(select,input){flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-pl select{-webkit-appearance:none;appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B626E%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right center/16px no-repeat}.vhn-pl input::placeholder{color:#5F6B7A;font-weight:400;opacity:1}' +
-    '.vhn-mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.vhn-mv .vhn-pl:first-child{grid-column:1/-1}.vhn-mv input{-webkit-appearance:none;appearance:none;text-align:left}' +
-    '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:10px 20px 18px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
+    '.vhn-n{margin:14px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;padding:14px 0 0}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-x{padding-bottom:18px}.vhn-x>.vhn-r{position:sticky;top:-22px;z-index:1;background:#fff}.vhn-b h3+.vhn-x>.vhn-r{border-top:0}.vhn-go.ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-go:disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
+    '.vhn-pl{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 14px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#5F6B7A}.vhn-pl:focus-within{box-shadow:inset 0 0 0 1.5px #16181D}.vhn-pl :is(select,input){flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-pl select{-webkit-appearance:none;appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B626E%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right center/16px no-repeat}.vhn-pl input::placeholder{color:#5F6B7A;font-weight:400;opacity:1}' +
+    '.vhn-mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.vhn-mv .vhn-pl:first-child{grid-column:1/-1}.vhn-mv input{-webkit-appearance:none;appearance:none;text-align:left}.vhn-sl{grid-column:1/-1;margin-top:16px}.vhn-sl p{margin:0;font-size:14px;line-height:1.45;color:#5F6B7A}.vhn-sl div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}.vhn-sl button{height:40px;padding:0;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}@media(hover:hover){.vhn-sl button:hover{border-color:#16181D}}.vhn-sl button[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#fff}' +
+    '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:14px 24px 22px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
     '.vhn-a button{flex:none;height:44px;padding:0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}' +
     '.vhn-p{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
     '.vhn-p em{min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:#E5C16B;color:#16181D;font-style:normal;font-size:14px;display:grid;place-items:center}' +
@@ -53,7 +53,7 @@
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
     root.addEventListener('click', click);
-    ['input', 'change'].forEach(function (k) { root.addEventListener(k, function (e) { if (ed && e.target.matches('[data-pl]')) ed.p = e.target.value; else if (ed && e.target.matches('[data-mv]')) { ed[e.target.dataset.mv] = e.target.value; ed.sure = false; } }); }); drags(root.querySelector('.vhn-p')); spot();
+    ['input', 'change'].forEach(function (k) { root.addEventListener(k, function (e) { if (ed && e.target.matches('[data-pl]')) ed.p = e.target.value; else if (ed && e.target.matches('[data-mv]')) { ed[e.target.dataset.mv] = e.target.value; ed.sure = false; slots(); } }); }); drags(root.querySelector('.vhn-p')); spot();
     /* bấm ra ngoài thì tự thu; bắt ở pha capture vì vẽ lại danh sách sẽ gỡ nút vừa bấm khỏi trang. Phần đang điểm danh dở, chữ đang gõ vẫn giữ */
     document.addEventListener('click', function (e) { if (open && e.isTrusted && !root.contains(e.target)) { show(false); remember(); } }, true);
     root.querySelector('form').addEventListener('submit', add);
@@ -110,7 +110,7 @@
   function editor(x) {
     var off = ed.st === 'cancel', mov = ed.st === 'move', had = Object.keys(x.att).length, all = x.stu.length && x.stu.every(function (u) { return ed.v[u.id]; });
     var h = '<div class="vhn-e">' + '<div class="vhn-sg" role="group" aria-label="Tình trạng buổi học">' + [['done', 'Hoàn thành'], ['makeup', 'Học bù'], ['cancel', 'Hủy buổi'], ['move', 'Đổi lịch']].map(function (s) { return '<button type="button" data-td="st" data-v="' + s[0] + '" aria-pressed="' + (ed.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
-    if (mov) h += '<div class="vhn-mv">' + [['d', 'Ngày', 'date'], ['a', 'Từ', 'time'], ['b', 'Đến', 'time']].map(function (m) { return '<label class="vhn-pl"><span>' + m[1] + ':</span><input type="' + m[2] + '" data-mv="' + m[0] + '" value="' + esc(ed[m[0]]) + '"></label>'; }).join('') + '</div>' + (had ? '<p class="vhn-n">Điểm danh đã ghi của buổi này sẽ bị xóa.</p>' : '');
+    if (mov) h += '<div class="vhn-mv">' + [['d', 'Ngày', 'date'], ['a', 'Từ', 'time'], ['b', 'Đến', 'time']].map(function (m) { return '<label class="vhn-pl"><span>' + m[1] + ':</span><input type="' + m[2] + '" data-mv="' + m[0] + '" value="' + esc(ed[m[0]]) + '"></label>' + (m[0] === 'd' ? '<div class="vhn-sl" role="group" aria-label="Giờ trống">' + slotHtml(x) + '</div>' : ''); }).join('') + '</div>' + (had ? '<p class="vhn-n">Điểm danh đã ghi của buổi này sẽ bị xóa.</p>' : '');
     else if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
     else if (!x.stu.length) h += '<p class="vhn-n">Lớp chưa có học viên.</p>';
     else h += x.stu.map(function (u) { return '<div class="vhn-st"><span>' + esc(u.student_name) + '</span><div class="vhn-c">' + AT.map(function (a) { return '<button type="button" data-td="at" data-u="' + u.id + '" data-v="' + a[0] + '" aria-pressed="' + (ed.v[u.id] === a[0]) + '" title="' + a[1] + '" aria-label="' + a[1] + ': ' + esc(u.student_name) + '">' + (a[2] ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[2] + '</svg>' : 'P') + '</button>'; }).join('') + '</div></div>'; }).join('');
@@ -121,6 +121,41 @@
   function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att), p: atOf(x), d: x.ses.session_date, a: hm(x.ses.start_time), b: hm(x.ses.end_time) }; paint(); }
   function hm(t) { return String(t || '').slice(0, 5); }
   function atOf(x) { return String((x.kd.k === 'topic' ? x.pl.t : x.pl.at) || ''); }
+  /* Lịch của một ngày: các buổi còn học và lịch bận mỗi tuần của Bảo (Lịch tuần, thứ 2 đứng đầu, mỗi khoảng một dòng "08:30 - 17:30") */
+  async function dayOf(d) {
+    var two = await Promise.all([c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').eq('session_date', d), c.from('app_settings').select('value').eq('key', 'blocked_weekly').maybeSingle()]), bl = two[1].data && two[1].data.value, out = [];
+    if (two[0].error || two[1].error) throw two[0].error || two[1].error;
+    String((Array.isArray(bl) && bl[(new Date(d + 'T00:00:00').getDay() + 6) % 7]) || '').replace(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/g, function (_, p, q) { out.push([p.padStart(5, '0'), q.padStart(5, '0')]); });
+    return { ses: two[0].data.filter(function (o) { return names[o.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(o.status) < 0; }), off: out };
+  }
+  /* Giờ trống để chọn khi đổi lịch: theo khung giờ dạy quen (từ 07:00, cách nhau 1 tiếng rưỡi), dài bằng buổi đang đổi, xong trước 22:30.
+     Khoảng trống không chứa khung nào thì lấy giờ bắt đầu của khoảng đó */
+  var mins = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); }, clock = function (m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+  function lenOf(x) { return Math.max(mins(hm(x.ses.end_time || x.ses.start_time)) - mins(hm(x.ses.start_time)), 0) || 90; }
+  function freeOf(x, day) {
+    var len = lenOf(x), n = new Date(), cur = ed.d === today() ? Math.max(420, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15) : 420, out = [];
+    var busy = day.off.map(function (r) { return [mins(r[0]), mins(r[1])]; }).concat(day.ses.filter(function (o) { return o.id !== x.ses.id; }).map(function (o) { return [mins(hm(o.start_time)), mins(hm(o.end_time || o.start_time))]; })).sort(function (a, b) { return a[0] - b[0]; });
+    busy.concat([[1350, 1350]]).forEach(function (r) {
+      var end = Math.min(r[0], 1350), had = false, s;
+      for (s = 420; s + len <= end; s += 90) if (s >= cur) { out.push(s); had = true; }
+      if (!had && cur + len <= end) out.push(cur);
+      cur = Math.max(cur, r[1]);
+    });
+    return out;
+  }
+  function slotHtml(x) {
+    var y = ed.day, len = lenOf(x); if (!y || y.d !== ed.d) return '<p>Chọn ngày để xem giờ trống.</p>';
+    if (y.err) return '<p>Chưa tải được giờ trống, nhập giờ ở dưới.</p>'; if (!y.v) return '<p>Đang xem giờ trống…</p>';
+    var l = freeOf(x, y.v).filter(function (s) { return !(ed.d === x.ses.session_date && clock(s) === hm(x.ses.start_time)); }), w = dayName(ed.d) + ', ' + dm(ed.d);
+    return l.length ? '<p>Giờ trống ' + w + '</p><div>' + l.map(function (s) { return '<button type="button" data-td="slot" data-v="' + clock(s) + '" aria-pressed="' + (ed.a === clock(s) && ed.b === clock(s + len)) + '" aria-label="' + clock(s) + ' đến ' + clock(s + len) + '">' + clock(s) + '</button>'; }).join('') + '</div>' : '<p>' + w + ' không còn giờ trống.</p>';
+  }
+  /* chỉ vẽ lại phần giờ trống, không vẽ cả cửa sổ, để không ngắt lúc đang gõ ngày */
+  function slots() {
+    var e = ed, x = auto.filter(isEd)[0], put = function () { var b = root.querySelector('.vhn-sl'); if (b && ed === e && x) b.innerHTML = slotHtml(x); };
+    if (!e || e.st !== 'move' || !x) return;
+    if (e.d >= '2020' && !(e.day && e.day.d === e.d && !e.day.err)) { var y = e.day = { d: e.d }; dayOf(e.d).then(function (v) { y.v = v; }, function () { y.err = true; }).then(function () { if (e.day === y) put(); }); }
+    put();
+  }
   /* Đổi lịch: buổi dời sang ngày giờ mới, về lại Chưa dạy (Học bù vẫn là Học bù), không tính nợ; trùng giờ lớp khác thì hỏi lại một lần */
   async function saveMove(x) {
     var e = ed, s = x.ses, r, no = function (t) { e.err = t; e.busy = false; paint(); };
@@ -129,12 +164,8 @@
     e.busy = true; e.err = ''; paint();
     try {
       if (!e.sure) {
-        var two = await Promise.all([c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').eq('session_date', e.d), c.from('app_settings').select('value').eq('key', 'blocked_weekly').maybeSingle()]), bl = two[1].data && two[1].data.value;
-        r = two[0]; if (r.error || two[1].error) throw r.error || two[1].error;
-        var hit = r.data.filter(function (o) { return o.id !== e.id && names[o.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(o.status) < 0 && hm(o.start_time) < e.b && hm(o.end_time) > e.a; });
-        hit = hit.map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); });
-        /* lịch bận mỗi tuần của Bảo (Lịch tuần, thứ 2 đứng đầu, mỗi khoảng một dòng "08:30 - 17:30") */
-        String((Array.isArray(bl) && bl[(new Date(e.d + 'T00:00:00').getDay() + 6) % 7]) || '').replace(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/g, function (_, p, q) { p = p.padStart(5, '0'); q = q.padStart(5, '0'); if (p < e.b && q > e.a) hit.push(p <= '07:00' && q >= '22:00' ? 'lịch bận cả ngày' : 'lịch bận ' + p + ' đến ' + q); });
+        var day = await dayOf(e.d), hit = day.ses.filter(function (o) { return o.id !== e.id && hm(o.start_time) < e.b && hm(o.end_time) > e.a; }).map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); });
+        day.off.forEach(function (o) { var p = o[0], q = o[1]; if (p < e.b && q > e.a) hit.push(p <= '07:00' && q >= '22:00' ? 'lịch bận cả ngày' : 'lịch bận ' + p + ' đến ' + q); });
         if (hit.length) { e.sure = true; return no('Trùng ' + hit.join(', ') + '. Bấm Lưu lần nữa để vẫn đổi.'); }
       }
       if (Object.keys(x.att).length) { r = await c.from('attendance').delete().eq('session_id', e.id); if (r.error) throw r.error; }
@@ -195,7 +226,8 @@
     if (k === 'open') { show(true, true); refresh(); }
     else if (k === 'shut') show(false, true);
     else if (k === 'go') { var a = auto[+b.dataset.i]; if (a && a.ses) edit(a); else if (a) { if (PHONE.matches) show(false, true); a.go(); } }
-    else if (ed && !ed.busy && k === 'st') { ed.st = b.dataset.v; ed.err = ''; ed.sure = false; paint(); }
+    else if (ed && !ed.busy && k === 'st') { ed.st = b.dataset.v; ed.err = ''; ed.sure = false; paint(); slots(); }
+    else if (ed && !ed.busy && k === 'slot') { var sx = auto.filter(isEd)[0]; if (!sx) return; ed.a = b.dataset.v; ed.b = clock(mins(ed.a) + lenOf(sx)); ed.err = ''; ed.sure = false; paint(); }
     else if (ed && !ed.busy && k === 'at') { var u = b.dataset.u; if (ed.v[u] === b.dataset.v) delete ed.v[u]; else ed.v[u] = b.dataset.v; ed.err = ''; ed.sure = false; paint(); }
     else if (ed && !ed.busy && (k === 'all' || k === 'save')) {
       var s = auto.filter(isEd)[0]; if (!s) return;
