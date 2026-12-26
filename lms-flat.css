@@ -19,6 +19,8 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .hd-bar>.stat-tile .stat-l{order:1;margin:0!important;font-size:14px!important;font-weight:400!important;color:#B9BDC5!important}
 & .hd-bar>.stat-tile:is([aria-pressed=true],.is-on) .stat-l{color:#fff!important}
 &.tab-ledger .hd-bar>.only-fee:not(#_),&.tuition-page:not(.tab-ledger) .hd-bar>.only-ledger:not(#_){display:none!important}
+/* khung đen, khung vàng nhạt: góc vuông; nút vẫn bo tròn (Bảo chốt 26/12/2026) */
+& :is(.hd-bar,.hd-strip>.t-pills,.overview-next,.cw-cnt .cnt-m){border-radius:0!important}
 /* các số còn lại: phẳng, ngăn bằng vạch dọc */
 & :is(.student-stat-strip>div.grid,.overview-stats,.cw-cnt){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;align-items:center}
 & .tuition-main>section.has-bar::before{display:none!important}
@@ -122,7 +124,7 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 @media(max-width:640px){
 html body:not(#_):not(#_):not(#_):not(#_){--hn:40px;--px:12px;
 & :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;height:auto!important}
-& :is(.hd-bar,.hd-strip>.t-pills){display:flex!important;box-sizing:border-box;width:auto!important;height:auto!important;margin:0!important;padding:16px 20px!important;border:0!important;border-radius:10px!important;background:#16181D!important}
+& :is(.hd-bar,.hd-strip>.t-pills){display:flex!important;box-sizing:border-box;width:auto!important;height:auto!important;margin:0!important;padding:16px 20px!important;border:0!important;background:#16181D!important}
 & .hd-strip>.t-pills>.t-pill,& .hd-bar>.hd-find{display:none!important}
 & .student-main .t-slot.card{padding:12px 0!important}
 & .student-main .t-daybar.card{padding:0 0 10px!important}
