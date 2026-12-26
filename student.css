@@ -1439,6 +1439,8 @@ button.mp-opt{width:100%;background:#fff;font:inherit;text-align:left;cursor:poi
 .lb-box .lb-list{padding:0!important}
 @media(min-width:1024px){
 #app#app .student-one{display:flex!important;flex-direction:column;gap:12px!important;height:100%!important;min-height:0;padding:0!important;overflow:hidden!important}
+#app#app .student-shell-inner-tabs .student-workspace{min-height:0;overflow:hidden!important}
+#app#app .student-shell-inner-tabs .student-main{height:100%!important;min-height:0;box-sizing:border-box;padding:20px 44px 24px!important;overflow:hidden!important}
 #app#app .student-one>.student-overview-top{flex:none}
 #app#app .student-overview-top .g-info .stat .n-pad{display:inline!important}
 html body.student-dashboard-view #app#app .student-main.student-overview-view{padding-top:20px!important}
@@ -1466,3 +1468,18 @@ html body.student-dashboard-view #app#app .student-main-content.student-overview
 /* tên Unit cạnh số, dài thì rút gọn, chữ Đang học luôn hiện */
 .lb-ph{grid-template-columns:minmax(0,1fr) auto 20px}.lb-pl{display:flex;align-items:center;min-width:0;text-align:left}.lb-pl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.lb-pack.cur .lb-pl::after{flex:none}
 .lb-goto{min-width:0;max-width:100%}.lb-goto b,.lp-head>span b{min-width:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* iPad ngang: hàng đầu hẹp, bỏ hình đại diện, số nhỏ hơn một nấc, ngày và giờ của buổi tới xếp hai dòng */
+@media(min-width:1024px) and (max-width:1279px){
+html body #app#app#app .student-overview-top{grid-template-columns:148px minmax(330px,1fr) minmax(200px,.62fr)!important}
+#app#app .student-overview-top .profile-avatar{display:none!important}
+#app#app .student-overview-top .profile-card{padding:0 0 0 16px!important}
+#app#app .student-overview-top .profile-name{font-size:16px!important;line-height:1.25!important}
+#app#app#app .student-overview-top .g-info{padding:12px 10px 12px 0!important}
+#app#app#app .student-overview-top .g-info .stat b,#app#app#app .student-overview-top .g-info .stat b .n-pad{font-size:16px!important}
+#app#app#app .student-overview-top .g-info .stat .l-short{font-size:12px!important}
+#app#app#app .student-overview-top .g-info .stat-mo{padding:0 8px!important;gap:6px!important}
+#app#app#app .student-overview-top .g-hero{padding:0 14px!important}
+#app#app#app .student-overview-top .g-hero .hero-next-time{flex-direction:column;gap:0}
+#app#app#app .student-overview-top .g-hero .hero-next-time>:is(.text-xl,.text-sm){font-size:16px!important;line-height:1.35}
+}
+@media(min-width:641px) and (max-width:1023px){.student-lib-page .lb-list{height:max(560px,calc(100dvh - 226px))}}
