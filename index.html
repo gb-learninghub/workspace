@@ -147,7 +147,7 @@ html:root body #view-schedule #btn-copy#btn-copy:hover{color:#8a6516!important}
 html:root body #view-schedule #btn-copy#btn-copy:focus-visible{outline:2px solid #16181D!important;outline-offset:-2px}
 /* lịch nằm phẳng trong khung, không viền riêng */
 html body #view-schedule :is(.sched-main,.sched-main>div,#grid,.sv-list,.sv-fb,.dv-wrap){border:0!important;border-radius:0!important;box-shadow:none!important}
-html body #view-schedule :is(#grid thead th,.sv-head){background:#F7F6F3!important;color:#5F6B7A}
+html body #view-schedule :is(#grid thead th,.sv-head){background:#fff!important;color:#5F6B7A}
 /* hàng thứ ngày: Theo tuần và Theo ngày cùng cỡ, cùng cột */
 html body #view-schedule #grid :is(th,td).c-name{width:200px!important}
 html body #view-schedule #grid :is(th,td):first-child{border-left:0!important}
@@ -159,7 +159,7 @@ html body #view-schedule #grid thead th{box-sizing:border-box;height:56px;paddin
 html body #view-schedule #grid thead th.c-name{padding:0 12px!important}
 html body #view-schedule #grid thead th.dcol{color:#16181D!important}
 html body #view-schedule #grid thead th.dcol>div{color:#5F6B7A;opacity:1!important}
-html body #view-schedule #grid thead th.today{background:linear-gradient(#E3BD63,#E3BD63) center bottom/56px 3px no-repeat #F7F6F3!important}
+html body #view-schedule #grid thead th.today{background:linear-gradient(#E3BD63,#E3BD63) center bottom/56px 3px no-repeat #fff!important}
 html body #view-schedule #grid thead th.today>div{color:#8a6516}
 html body #view-schedule .dv-bar{display:grid;flex:none;grid-template-columns:200px minmax(0,1fr);height:56px;border-bottom:1px solid #E6E4DF}
 html body #view-schedule .dv-bar>.dv-leg{align-self:center;justify-self:start;padding-left:12px}
@@ -182,14 +182,16 @@ html body[data-sv=d] #view-schedule .sched-split>#sv-day{margin-top:-60px!import
 html body[data-sv=d] #view-schedule .dv-bar{grid-template-columns:auto minmax(0,1fr);gap:12px;height:60px;margin:0 186px 0 156px;border:0;background:none!important}
 html body[data-sv=d] #view-schedule .dv-bar>.dv-leg{padding:0}
 html body[data-sv=d] #view-schedule .dv-bar>.dv-tabs>button{height:60px!important}
-/* Theo tuần: ô tìm và nút chép (chỉ còn icon) nằm ở ô đầu cột lớp, cùng hàng với thứ ngày; hàng này đứng yên khi cuộn lịch */
-html body[data-sv=w] #view-schedule .sched-split>.schedule-toolbar{position:relative;z-index:5;width:199px;margin-bottom:-60px!important;padding:0 4px 0 8px!important;gap:4px!important;height:59px}
-html body[data-sv=w] #view-schedule .schedule-toolbar>div:first-child{flex:1 1 0!important;min-width:0}
-html:root body[data-sv=w] #view-schedule #search#search{height:59px!important}
-html:root body[data-sv=w] #view-schedule #btn-copy#btn-copy{width:36px!important;min-width:36px!important;height:59px!important;padding:0!important}
-html body[data-sv=w] #view-schedule #btn-copy>span{display:none}
+/* Theo tuần, Theo lớp: ô tìm và nút chép (chỉ còn icon) nằm ở ô đầu cột lớp, cùng hàng với thứ ngày hoặc tên cột; hàng này đứng yên khi cuộn lịch */
+html body:is([data-sv=w],[data-sv=c]) #view-schedule .sched-split>.schedule-toolbar{position:relative;z-index:5;width:199px;margin-bottom:-60px!important;padding:0 4px 0 8px!important;gap:4px!important;height:59px}
+html body:is([data-sv=w],[data-sv=c]) #view-schedule .schedule-toolbar>div:first-child{flex:1 1 0!important;min-width:0}
+html:root body:is([data-sv=w],[data-sv=c]) #view-schedule #search#search{height:59px!important}
+html:root body:is([data-sv=w],[data-sv=c]) #view-schedule #btn-copy#btn-copy{width:36px!important;min-width:36px!important;height:59px!important;padding:0!important}
+html body:is([data-sv=w],[data-sv=c]) #view-schedule #btn-copy>span{display:none}
 html body[data-sv=w] #view-schedule #grid thead th{height:60px;background-color:#fff!important}
 html body[data-sv=w] #view-schedule #grid thead th.c-name{color:transparent}
+html body[data-sv=c] #view-schedule :is(.sv-head,.sv-fb h3){height:60px;background:#fff!important}
+html body[data-sv=c] #view-schedule .sv-head>span:first-child{color:transparent}
 /* Theo lớp: danh sách và Rảnh, bận cách nhau một vạch */
 html body #view-schedule .sv-cls{gap:0}
 html body #view-schedule .sv-head{box-sizing:border-box;height:56px;font-size:13px}
