@@ -227,12 +227,14 @@
   /* Dọn lựa chọn trước khi đọc: A, B, C, D gõ dính ("traditionalC. modern"), chữ c. thường lẫn giữa chữ hoa, xếp cột A C trên B D, nhiều câu chung một dòng.
      Chỉ sửa khi ghép được đủ dãy A tới D (hoặc nối đúng sang dòng kế), không chắc thì giữ nguyên. Không đổi chữ của đề, chỉ tách đoạn, thêm tab trước chữ cái */
   const cutP = (p, a, z) => { const q = { ...p, t: p.t.slice(a, z), s: p.s.slice(a, z) }; if (p.m) q.m = p.m.slice(a, z); if (a) delete q.img; return q; };
-  const TIERS = [/(^|\s)([A-D])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-D])\s*[.)]|(\s)([b-d])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-Db-d])\s*[.)]/g, /(^|\s)([A-D])(?:\s*[.)]|(?=\s+\S))/g];
+  const TIERS = [/(^|\s)([A-D])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-D])\s*[.)]|(^|\s)([b-d])\s*[.)]/g, /(^|[\s\\]|[^\s(\[/A-Z.]|[^A-Z\s]\.)([A-Dbc])\s*[.)]/g, /(^|\s)([A-D])(?:\s*[.)]|(?=\s+\S))/g];
   const headOf = p => { const m = p && /^\s*([A-Db-d])\s*[.)]/.exec(p.t); return m ? 'ABCD'.indexOf(m[1].toUpperCase()) : -1; };
   function chain(t, a, from, tier) { const re = new RegExp(TIERS[tier].source, 'g'), out = []; let w = from, m; re.lastIndex = a; while (w < 4 && (m = re.exec(t))) { const l = m[2] || m[4]; if (l.toUpperCase() === 'ABCD'[w] && (w > from || !from || !t.slice(a, m.index + m[0].indexOf(l)).trim())) { out.push(m.index + m[0].lastIndexOf(l)); w++; } else re.lastIndex = m.index + Math.max(1, m[0].length - 1); } return out; }
   function loose(ps) {
     const CY = { А: 'A', В: 'B', С: 'C' }, out = [], Q = ps.map(p => /(?:^|\s)[АВС]\s*[.)]/.test(p.t) ? { ...p, t: p.t.replace(/(^|\s)([АВС])(?=\s*[.)])/g, (x, a, c) => a + CY[c]) } : p); let want = 0; /* chữ А, В, С gõ bằng bàn phím Nga */
     for (let i = 0; i < Q.length; i++) {
+      const more = /[A-D]\s*[.)]/.test(Q[i].t) && /[\s\S]\s(?=(?:Question|Câu)\s*\d{1,3}\s*[.:])/g, cut = more && [...Q[i].t.matchAll(more)].find(m => Q[i].t.slice(0, m.index + 1).trim() && (/\n\s*$/.test(Q[i].t.slice(0, m.index + m[0].length)) || /(?:^|\s)A\s*[.)]/.test(Q[i].t.slice(0, m.index))));
+      if (cut) { const k = cut.index + cut[0].length; Q.splice(i, 1, cutP(Q[i], 0, k), cutP(Q[i], k)); } /* nhiều câu chung một đoạn: tách ở chữ Question N */
       const p = Q[i], t = p.t; if (!/[A-Da-d]\s*[.)]/.test(t)) { if (t.trim()) want = 0; out.push(p); continue; }
       /* bốn ô A, C, B, D của bảng xếp theo cột */
       if ([0, 2, 1, 3].every((k, j) => headOf(Q[i + j]) === k && Q[i + j].t.length < 200 && !/\s[A-D]\s*[.)]/.test(Q[i + j].t.slice(3)))) { [Q[i + 1], Q[i + 2]] = [Q[i + 2], Q[i + 1]]; }
@@ -241,7 +243,8 @@
       if (c0 && d0 && !/\sB\s*[.)]/.test(t) && !/\sC\s*[.)]/.test(nx.t) && headOf(Q[i + 2]) < 1) { const c = a0 + c0.index + 1, d = d0.index + 1; Q.splice(i, 2, cutP(p, 0, c), cutP(nx, 0, d), cutP(p, c), cutP(nx, d)); i--; continue; }
       const h = headOf(p), from = want && h === want ? want : 0, next = headOf(nx); let at = chain(t, 0, from, 0);
       for (let k = 1; k < 4 && from + at.length < 4; k++) {
-        const z = chain(t, 0, from, k), end = from + z.length; if (z.length <= at.length) continue;
+        const z = chain(t, 0, from, k), end = from + z.length; if (z.length <= at.length || z.some((x, j) => !/[\p{L}\p{N}\/_…]/u.test(t.slice(x + 1, z[j + 1]).replace(/^\s*[.)]/, '')))) continue; /* có lựa chọn trống là bắt nhầm */
+        if (k === 2 && (from || end < 4)) continue;
         if (k === 3 && (from || end < 4 || z.filter(x => !/^.\s*[.)]/.test(t.slice(x))).length > 1 || !/^A\s*[.)]/.test(t.slice(z[0])))) continue; /* thiếu dấu chấm sau đúng một chữ cái */
         if (end === 4 ? next < 1 : next === end || (end === 3 && !from && next < 1 && k === 1 && !t.slice(0, z[0]).trim())) at = z;
       }
@@ -249,8 +252,8 @@
       if (at.length && (end === 4 || end === 3 || next === end)) {
         /* thêm tab trước chữ cái nào chưa đứng tách, đổi chữ thường thành hoa */
         const T = [...q.t], S = [...q.s], M = q.m && [...q.m]; let ch = 0; if (T.length === q.t.length) for (let k = at.length - 1; k >= 0; k--) {
-          const x = at[k]; if (/[a-d]/.test(T[x])) { T[x] = T[x].toUpperCase(); ch = 1; } if (!/^.\s*[.)]/.test(q.t.slice(x))) { T.splice(x + 1, 0, '.'); S.splice(x + 1, 0, ''); if (M) M.splice(x + 1, 0, undefined); at = at.map((y, j) => j > k ? y + 1 : y); ch = 1; }
-          if (x && !/(?:^|\t|\n|\s\s)$/.test(q.t.slice(0, x)) && !(k === 0 && (end < 4 || /^\s*(?:(?:Question|Câu)\s*)?\d{1,3}\s*[.:)]\s*$/i.test(q.t.slice(0, x))))) { if (T[x - 1] === '\\') T[x - 1] = ' '; T.splice(x, 0, '\t'); S.splice(x, 0, ''); if (M) M.splice(x, 0, undefined); at = at.map((y, j) => j >= k ? y + 1 : y); ch = 1; }
+          const x = at[k]; if (/[a-d]/.test(T[x])) { T[x] = T[x].toUpperCase(); ch = 1; } if (!/^.\s*[.)]/.test(q.t.slice(x))) { T.splice(x + 1, 0, '.'); S.splice(x + 1, 0, ''); if (M) M.splice(x + 1, 0, M[x] || ['', '']); at = at.map((y, j) => j > k ? y + 1 : y); ch = 1; }
+          if (x && !/(?:^|\t|\n|\s\s)$/.test(q.t.slice(0, x)) && !(k === 0 && (end < 4 || /^\s*(?:(?:Question|Câu)\s*)?\d{1,3}\s*[.:)]\s*$/i.test(q.t.slice(0, x))))) { if (T[x - 1] === '\\') T[x - 1] = ' '; T.splice(x, 0, '\t'); S.splice(x, 0, ''); if (M) M.splice(x, 0, ['', '']); at = at.map((y, j) => j >= k ? y + 1 : y); ch = 1; }
         }
         if (ch) { q = { ...p, t: T.join(''), s: S }; if (M) q.m = M; }
       }

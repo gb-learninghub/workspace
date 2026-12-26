@@ -169,3 +169,11 @@ test('chữ có B., C. trong câu không bị cắt nhầm', () => {
 test('chỗ trống (18) tới (22) mà câu hỏi đánh số 1 tới 5: không đẻ thêm câu', () => {
   const d = J(X.parse('gs', mk(['Exercise 7: Read the passage and mark the letter A, B, C or D to fill in each of the numbered blanks.', gaps(18, 22) + pad0, ...seq(1, 5, n => [`Question ${n}:`, ...[...L].map(l => `${l}. fake ${n}${l}`)])]))), p = d.parts[0]; assert.equal(p.qs.length, 5); assert.ok(p.qs.every(z => z.opts.length === 4)); assert.match(p.paras[0].h, /\(1\)/); assert.doesNotMatch(p.paras[0].h, /18/);
 });
+test('không cắt nhầm chữ thường cuối từ, không gom câu này sang câu kia', () => {
+  assert.deepEqual(optsOf(['1. How old is she?', 'A. She is 11.', 'B. She is 15 years old.', 'C. She is 14 years old.', '2. Next?', 'A. x\tB. y\tC. z']), [['She is 11.', 'She is 15 years old.', 'She is 14 years old.'], ['x', 'y', 'z']]);
+  assert.deepEqual(optsOf(['Question 1. Fake?\nA. one\tB. two\nC. three.\nQuestion 2. Fake too?\nA. red\tB. blue\nC. green\tD. pink']), [['one', 'two', 'three.'], ['red', 'blue', 'green', 'pink']]);
+});
+test('file có tô màu: tách lựa chọn dính không làm hỏng dấu tô', () => {
+  const p = t => { const x = para(t); x.m = [...x.t].map(() => ['', '']); return x; }, a = p('1. Fake ______ here. A. redB. blueC. greenD. pink'); for (let i = a.t.indexOf('green'); i < a.t.indexOf('D.'); i++) a.m[i] = ['yellow', ''];
+  const ps = [p('Exercise 1: Choose the best answer A, B, C or D.'), a, p('Fake line ______ 2'), p('2. Fake ______ two.'), p('A. xB. yC. zD. w'), p('x B. m')], P = X.kit.asked(ps); assert.ok(P >= 2);
+});
