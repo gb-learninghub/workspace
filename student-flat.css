@@ -1,0 +1,123 @@
+/* Trang học viên dạng gọn (Bảo chốt 27/12/2026). Nạp sau cùng ở student.html.
+   Tổng quan chỉ bốn khối: Buổi học tới, Cần làm, Đề đang học, Cần luyện; mỗi khối có nút ‹ › để xem thêm.
+   Nội dung nằm phẳng trên nền, ngăn bằng vạch mảnh, không hộp trắng, không icon trang trí.
+   :not(#_) và #app#app chỉ để thắng các quy tắc cũ. */
+html body:not(#_):not(#_):not(#_):not(#_) #app#app{
+/* khung trang */
+& .student-main{padding:20px 36px 28px 22px!important;height:auto!important;overflow:visible!important;background:none!important}
+& .student-main-content{display:block!important;padding:0!important;height:auto!important;overflow:visible!important}
+& .student-main-section{display:block!important;height:auto!important;overflow:visible!important}
+& .student-workspace{display:block!important;overflow-y:auto!important}
+& .student-welcome{padding-left:22px!important;padding-right:36px!important}
+& .student-nav button>span{margin:0}
+& .fx-who{font-size:14px;color:#5F6B7A;white-space:nowrap}
+& .fx-who b{display:none}
+& .student-welcome-actions{display:flex;align-items:center;justify-content:flex-end;gap:20px}
+/* hai khối nổi */
+& .fx-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
+& .fx-two:has(>#kind-box[hidden]),& .fx-low:not(:has(>:nth-child(2))){grid-template-columns:minmax(0,1fr)}
+& .fx-box{height:180px;box-sizing:border-box;padding:16px 26px 22px;display:flex;flex-direction:column;justify-content:space-between}
+& .fx-next{background:#16181D;color:#fff}
+& .fx-todo{background:#F6E7BE;color:#16181D}
+& .fx-bh{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px;font-weight:600}
+& .fx-next .fx-bh>span{color:#B9BDC5}& .fx-todo .fx-bh>span{color:#5B4A1E}
+& .fx-bb{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+& .fx-bb>div{min-width:0}
+& .fx-bb b{display:block;font-size:26px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+& .fx-next .fx-bb b{font-size:46px;font-weight:500;line-height:1.1;color:#E5C16B}
+& .fx-next .fx-bb b:only-child{font-size:26px;font-weight:700}
+& .fx-bb p{margin:6px 0 0;font-size:16px;font-weight:600;line-height:1.4}
+& .fx-todo p{color:#5B4A1E}& .fx-todo p.late{color:#B42318}
+& .fx-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#16181D;color:#fff;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}
+& .fx-next .fx-btn{background:#E5C16B;color:#16181D}
+& .fx-mode{flex:none;font-size:16px;font-weight:600;line-height:1.4;color:#B9BDC5}
+/* nút qua lại */
+& .fx-pg{display:flex;flex:none;margin-right:-12px}
+& .fx-pg button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+& .fx-pg button:disabled{opacity:.28;cursor:default}
+& .fx-pg svg{width:20px;height:20px}
+/* tiêu đề khối, hàng */
+& .fx-low{margin-top:32px}
+& .fx-hd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid #6B6F78}
+& .fx-hd h2{display:block;min-width:0;margin:0;font-size:18px;font-weight:700;line-height:1.4;color:#16181D}
+& .fx-pick{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+& .fx-pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+& .fx-pick svg{flex:none;width:18px;height:18px}
+& .fx-menu{position:absolute;z-index:20;top:100%;left:0;width:min(360px,100%);max-height:320px;overflow-y:auto;padding:6px 0;background:#fff;border:1px solid #DDD9D0;border-radius:6px;box-shadow:0 10px 28px rgba(22,24,29,.16)}
+& .fx-menu button{display:block;width:100%;min-height:44px;padding:8px 16px;border:0;background:none;color:#16181D;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+& .fx-menu button.ok{color:#15803D}& .fx-menu button[aria-current]{font-weight:700;box-shadow:inset 0 -2px #D9A62E}
+& .fx-menu button:hover{background:#F7F6F3}
+& .fx-progs{margin:8px 0 0!important}
+& .fx-rows{margin:0;padding:0}
+& .fx-none{margin:0;padding:18px 0;font-size:15px;color:#5F6B7A}
+& .fx-more,& .fx-link{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}
+& :is(.fx-more,.fx-link):hover{color:#8A6100;text-decoration-color:#D9A62E}
+/* hàng bài: tên, một điều cần biết, nút chữ */
+& .lp-row{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 92px!important;column-gap:16px;align-items:center;min-height:60px;margin:0;padding:6px 0!important;border:0!important;border-top:1px solid #DDD9D0!important;border-radius:0;background:none!important}
+& .fx-rows>:first-child{border-top:0!important}
+& .lp-row .lp-name{grid-area:auto;font-size:16px;font-weight:600;color:#16181D;overflow-wrap:anywhere}
+& .lp-row.done .lp-name{color:#15803D}& .lp-row.done .lp-name::before{content:'✓ '}
+& .lp-row .lp-bits{grid-area:auto;margin:0;font-size:14px;color:#5F6B7A;text-align:left;justify-content:flex-start}
+& .lp-row .lp-btn{grid-area:auto;justify-self:start;display:inline-flex;align-items:center;gap:4px;width:auto;min-width:0;min-height:44px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:#16181D;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .lp-row .lp-btn svg{display:none}
+& .lp-row .lp-btn:is(a,button):hover{color:#8A6100;text-decoration-color:#D9A62E}
+& .lp-row :is(.lp-btn.lock,.lp-off){grid-column:3;justify-self:start;color:#5F6B7A;font-size:14px;font-weight:400;text-decoration:none}
+& .lp-row.off .lp-name{color:#5F6B7A;font-weight:400}
+/* dạng cần luyện */
+& .fx-kd{border-top:1px solid #DDD9D0}
+& .fx-kb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;column-gap:16px;align-items:center;width:100%;min-height:60px;padding:6px 0;border:0;background:none;color:#16181D;font:inherit;text-align:left}
+& .fx-kb:has(.sr){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}& button.fx-kb{cursor:pointer}& button.fx-kb:hover b{color:#8A6100}
+& .fx-kb b{font-size:16px;font-weight:600;line-height:1.35}
+& .fx-kb i{display:block;height:8px;background:#E3E0D8}
+& .fx-kb u{display:block;height:100%;background:#0F766E}& .low .fx-kb u{background:#C2570C}
+& .fx-kb span:not(.sr){min-width:44px;font-size:14px;font-weight:600}
+& .fx-kb small{grid-column:1/-1;padding:4px 0 6px;font-size:13px;color:#5F6B7A}
+& .is-0 b{color:#5F6B7A;font-weight:400}
+& .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+& #fx-fee:not([hidden]){display:flex;align-items:center;gap:20px;margin-top:24px;font-size:15px}
+/* các mục khác */
+& .fx-rows .tag{font-size:14px;font-weight:600}
+& .lb-goto{min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:14px}
+& .lb-pack .lb-pb{border-left:0!important;margin-left:0!important}
+& .g-sched>.fx-hd{grid-column:1/-1;margin-bottom:10px}
+& .g-vocab .vnb-pg{background:none!important}
+& .fx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:16px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:16px}
+& .fx-row b{font-weight:600}& .fx-row .neg{color:#B42318;font-weight:600}
+& .fx-hs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+& .fx-tags{display:flex;flex-wrap:wrap;gap:4px 14px}
+& .fx-nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:24px}
+& .fx-n{padding:4px 0 4px 16px;border:0;border-left:1px solid #D5D0C5;background:none;color:#16181D;font:inherit;text-align:left;cursor:pointer}
+& .fx-n:first-child{padding-left:0;border-left:0}
+& .fx-n b{display:block;font-size:28px;font-weight:500;line-height:1.25}& .fx-n span{font-size:13px;color:#5F6B7A}& .fx-n:hover span{color:#8A6100}
+& .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+& .lb-box .lb-head{position:static;min-height:52px;padding:0;background:none;border-bottom:1px solid #6B6F78}
+& .lb-box .lb-list{height:auto!important;max-height:none;padding:0!important;overflow:visible!important}
+& .lb-pack{margin:0!important;border:0!important;border-top:1px solid #DDD9D0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+& .lb-pack .lb-ph{padding-left:0!important;padding-right:0!important;background:none!important}
+& .lb-pack .lb-pb{padding:0 0 8px 0!important;background:none!important}
+& .lp-progs{padding-left:0!important}& .lp-progs>button{padding-left:0!important;padding-right:0!important;margin-right:22px!important}
+& :is(button,a):focus-visible{outline:2px solid #D9A62E;outline-offset:2px}
+@media(max-width:1023px){
+& .student-main{padding:16px 24px 32px!important}
+& .student-workspace{overflow:visible!important;padding:0!important}
+& .m-stick{padding:0 24px;margin:0}& .m-stick .m-demo{margin:0 -24px}
+& .student-welcome-actions .fx-link{display:none}
+
+& .fx-two{gap:28px}
+}
+@media(max-width:640px){
+& .student-main{padding:14px 14px 32px!important}
+& .fx-who{font-size:12px;line-height:1.45;text-align:right}& .fx-who b{display:block;font-size:14px;color:#16181D}
+& .m-stick{padding:0 14px}& .m-stick .m-demo{margin:0 -14px}
+& .fx-two{grid-template-columns:minmax(0,1fr);gap:14px}
+& .fx-low{margin-top:18px;gap:24px}
+& .fx-box{height:160px;padding:8px 18px 18px}
+& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:22px}
+& .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important;column-gap:10px}
+& .fx-hs{grid-template-columns:minmax(0,1.3fr) 56px minmax(0,1fr);column-gap:10px;font-size:15px}
+& .fx-n{padding-left:10px}& .fx-n b{font-size:22px}& .fx-n span{font-size:12px}
+}
+}
+.gm-rate{margin:0 0 8px;font-size:14px;color:#5F6B7A}
+/* chế độ tối đảo màu cả trang: giữ hai khối nổi và thanh màu đúng màu gốc */
+html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
