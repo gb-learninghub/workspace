@@ -599,7 +599,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     (pg.parts || []).forEach(function (x) {
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1) return;
       state.lock[pi] = true; state.pres[pi] = x.latest;
-      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
     });
     var first = 0; for (var i = 0; i < D.passages.length; i++) { if (!state.lock[i]) { first = i; break; } }
     state.p = first; state.saved = JSON.stringify(draftBody()); state.loading = false;
@@ -640,7 +639,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: D.passages[pi].id, p_answers: partAnswers(pi) })
       .then(function (j) {
         wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = state.open.filter(function (x) { return x !== pi; });
         saveNow(false); paint(); tabMarks(); showResult(pi, j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
@@ -651,7 +649,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       h("p", { cls: "score", text: j.score + " / " + j.total }),
       h("p", { text: j.counts_for_score ? "This is your first attempt at this passage, so this score counts." : "This is a retake. Only your first attempt at each passage counts for your score." }),
       j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
-      h("p", { cls: "muted", text: "Green tiles are correct, red tiles are wrong. Correct answers are not shown." + (left ? " " + left + " passage" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all passages.") }));
+      h("p", { cls: "muted", text: "Only the number of correct answers is shown." + (left ? " " + left + " passage" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all passages.") }));
     var next = -1; for (var i = 0; i < D.passages.length; i++) if (!state.lock[i]) { next = i; break; }
     var btns = [{ t: "Review", ghost: true }, { t: "Try again", ghost: true, f: function () { retry(pi); } }];
     if (next > -1) btns.push({ t: "Next passage", f: function () { state.p = next; paint(); } });
@@ -1341,5 +1339,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../back-to-portal.js?v=3"></script>
 </body></html>

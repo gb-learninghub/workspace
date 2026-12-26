@@ -409,7 +409,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   /* ---------- Đề ôn tập HK1: bài nghe một lần, đoạn văn, mức hiện kết quả theo lần nộp ---------- */
   state.au = { p: 0, d: 0 }; state.n = 0; state.first = null;
   var IDS1 = [], IDS2 = []; for (var _i = 1; _i <= 32; _i++) IDS1.push(_i); for (_i = 33; _i <= 36; _i++) IDS2.push(_i);
-  function lvl() { var n = state.n || 0; return n >= 3 ? 3 : n; }
+  function lvl() { return state.n ? 1 : 0; } /* nộp lần nào cũng chỉ hiện số câu đúng, không hiện câu đúng sai, đáp án */
   function pts(c) { return String(c * 0.25).replace(".", ","); }
   var AU = document.getElementById("au"), lastT = 0, auUI = null;
   function stopAu() { try { AU.pause(); } catch (e) { } }
@@ -704,7 +704,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   function tabMarks() {
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], c = 0, tot = P.range[1] - P.range[0] + 1;
-      if (isSubmitted()) for (var n = P.range[0]; n <= P.range[1]; n++) if (state.byId["q" + n] === true) c++;
+      if (isSubmitted()) (state.res.items || []).forEach(function (x) { var n = +String(x.id).slice(1); if (x.correct === true && n >= P.range[0] && n <= P.range[1]) c++; });
       var sc = isSubmitted() && !MOCK ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
     });
   }
@@ -1131,7 +1131,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     items.push(li(T("Bài thi gồm 7 phần (tab): Nghe (câu 1–10), Trắc nghiệm (11–20), Reading 1 (21–25), Reading 2 (26–30), Sắp xếp (31–32), Viết câu (33–36) và Viết bài (câu 37). Phần Speaking giáo viên kiểm tra riêng. Chuyển qua lại giữa các phần tự do.")));
     items.push(li(T("Bài nghe chỉ phát một lần, không tạm dừng, không tua lại. Bài nghe dài khoảng 7 phút, nên đeo tai nghe và bấm nghe khi đã sẵn sàng.")));
     items.push(li(T("Bài làm được lưu tự động. Bạn có thể làm lại nhiều lần, nhưng chỉ lần nộp đầu tiên được tính điểm.")));
-    items.push(li(T("Lần nộp 1 báo điểm trắc nghiệm và Viết câu (mỗi câu 0,25 điểm). Lần 2 hiện câu đúng, câu sai. Lần 3 hiện đáp án và giải thích. Đoạn văn giáo viên chấm và gửi sau.")));
+    items.push(li(T("Nộp xong chỉ báo số câu đúng và điểm trắc nghiệm, Viết câu (mỗi câu 0,25 điểm). Đoạn văn giáo viên chấm và gửi sau.")));
     items.push(li(T("Khung Student's notes bên phải có một ô cho mỗi câu. Không tra từ vựng."))); items[items.length - 1].classList.add("nomob");
     var ul = h("ul", { cls: "intro" }); items.forEach(function (x) { ul.appendChild(x); });
     var wrap = h("div", null, h("p", { text: "Lưu ý khi làm bài" }), ul);
@@ -1141,7 +1141,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     if (!resume) { var h3 = mo.querySelector("h3"); if (h3) h3.remove(); }
   }
   function showMockResult() {
-    var L = lvl(), c = 0, graded = false; IDS1.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct != null) { graded = true; if (r.correct) c++; } });
+    var c = 0, graded = false; IDS1.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct != null) { graded = true; if (r.correct) c++; } });
     var wc2 = 0; IDS2.forEach(function (n) { var r = state.byId["q" + n]; if (r && r.correct) wc2++; });
     var tot = pts(IDS1.length + IDS2.length), body = h("div", null);
     if (!graded) body.appendChild(h("p", { cls: "err", text: "Bản xem thử này không có đáp án nên không chấm được." }));
@@ -1149,7 +1149,6 @@ body.np-open #tiles .tg{padding:3px 2px}
     var f1 = state.first && state.first.s != null ? (state.first.s + (state.first2 || 0)) : null;
     body.appendChild(h("p", { text: state.n <= 1 ? "Đây là lần nộp đầu tiên, điểm này được tính." : "Đây là lần nộp thứ " + state.n + ". Chỉ lần nộp đầu tiên được tính điểm" + (f1 != null ? " (lần 1: " + pts(f1) + "/" + tot + ")." : ".") }));
     body.appendChild(h("p", { cls: "muted", text: "Mỗi câu 0,25 điểm. Điểm Viết câu máy tính theo đáp án mẫu, giáo viên có thể điều chỉnh nếu câu đúng nghĩa nhưng diễn đạt khác. Đoạn văn giáo viên chấm và gửi kết quả sau." }));
-    body.appendChild(h("p", { cls: "muted", text: L === 1 ? "Lần nộp sau bạn sẽ thấy câu nào đúng, câu nào sai." : L === 2 ? "Câu đúng tô xanh, câu sai tô đỏ. Lần nộp sau bạn sẽ thấy đáp án và giải thích." : "Đã hiện đáp án và giải thích ở từng câu." }));
     modal("Kết quả bài thi thử", body, [{ t: "Xem bài", ghost: true }, { t: "Làm lại", f: retake }]);
   }
 
@@ -1183,5 +1182,5 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=3"></script>
 </body></html>

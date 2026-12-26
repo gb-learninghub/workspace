@@ -299,7 +299,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     return state.byId["q" + n] !== false;
   }
   function shown(n) { var g = state.given["q" + n]; return g === undefined || g === qValue(n); }
-  function hasWrong(pi) { var r = pr(pi); for (var n = r[0]; n <= r[1]; n++) if (state.byId["q" + n] === false) return true; return false; }
   function correctOf(n) {
     var m = QMAP[n]; if (!TEACH) return null;
     if (m.g.kind === "multi") { var v = qValue(n); return v !== "" && m.g.answer.indexOf(v) > -1; }
@@ -518,8 +517,9 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     if (!TEACH) {
       var pi = state.p, bar = h("div", { cls: "sbar" });
       if (state.lock[pi]) {
-        var f1 = state.first[pi];
+        var f1 = state.pres[pi];
         bar.appendChild(h("span", { cls: "sdone", text: "Passage " + P.id + " submitted" + (f1 ? ". Result " + f1.score + "/" + f1.total : "") }));
+        bar.appendChild(h("button", { cls: "pill", text: "Sửa bài", onclick: function () { reopen(pi); } }));
       }
       else {
         bar.appendChild(h("button", { cls: "pill", text: "Submit Passage " + P.id, onclick: submit }));
@@ -642,7 +642,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       li(T("Bấm nút "), I(ibtn("note", "", null, "")), T(" để mở khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(": các bước làm bài đã điền sẵn, bạn có thể ghi chú và tra từ ngay trong đó.")),
       li(T("Số câu "), I(h("span", { cls: "tile on sm", text: "1" })), T(" chuyển màu khi bạn đã trả lời. Bấm vào số để nhảy tới câu đó.")),
       li(T("Bài làm được lưu tự động.")),
-      li(T("Làm xong mỗi passage, bấm nút Submit Passage để nộp. Bài Practice không tính điểm. Sau khi nộp, đáp án đúng tô xanh, đáp án sai tô đỏ. Chọn lại đáp án ở câu sai là bài tự kiểm tra lại câu đó (ô điền chữ thì bấm Enter hoặc chạm ra ngoài).")));
+      li(T("Làm xong mỗi passage, bấm nút Submit Passage để nộp. Bài Practice không tính điểm. Sau khi nộp chỉ hiện số câu đúng. Bấm Sửa bài để sửa rồi nộp lại.")));
     var mo = modal("", ul, [{ t: "Bắt đầu làm bài" }]); var h3 = mo.querySelector("h3"); if (h3) h3.remove();
   }
   function pr(pi) { return D.passages[pi].range; }
@@ -654,7 +654,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1) return;
       state.lock[pi] = true; state.pres[pi] = x.latest;
       state.first[pi] = x.first_score != null ? { score: x.first_score, total: x.first_total } : { score: x.latest.score, total: x.latest.total };
-      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; if (it.given !== undefined) state.given[it.id] = it.given; });
     });
     var first = 0; for (var i = 0; i < D.passages.length; i++) { if (!state.lock[i]) { first = i; break; } }
     state.p = first; state.saved = JSON.stringify(draftBody()); state.loading = false;
@@ -680,7 +679,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function tabMarks() {
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], r = state.pres[i];
-      t.textContent = "Passage " + P.id + (state.lock[i] && r ? "  " + (state.first[i] || r).score + "/" + (state.first[i] || r).total : "");
+      t.textContent = "Passage " + P.id + (state.lock[i] && r ? "  " + r.score + "/" + r.total : "");
     });
   }
   function partAnswers(pi, only) {
@@ -694,7 +693,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   function submit() {
     var pi = state.p; if (state.lock[pi]) return;
     var r = pr(pi), un = 0; for (var n = r[0]; n <= r[1]; n++) if (!isAnswered(n)) un++;
-    modal("Nộp Passage " + D.passages[pi].id + "?", un ? "Còn " + un + " câu chưa trả lời trong passage này. Bài Practice không tính điểm. Sau khi nộp bạn vẫn sửa được câu sai." : "Bài Practice không tính điểm. Sau khi nộp bạn vẫn sửa được câu sai.",
+    modal("Nộp Passage " + D.passages[pi].id + "?", un ? "Còn " + un + " câu chưa trả lời trong passage này. Bài Practice không tính điểm. Nộp xong bạn vẫn sửa bài và nộp lại được." : "Bài Practice không tính điểm. Nộp xong bạn vẫn sửa bài và nộp lại được.",
       [{ t: "Làm tiếp", ghost: true }, { t: "Nộp bài", f: function () { doSubmit(pi); } }]);
   }
   function doSubmit(pi, only) {
@@ -704,9 +703,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       .then(function (j) {
         wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
         if (j.counts_for_score || !state.first[pi]) state.first[pi] = { score: j.score, total: j.total };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; state.given[x.id] = x.given !== undefined ? x.given : state.given[x.id]; });
         state.open = state.open.filter(function (x) { return x !== pi; });
-        saveNow(false); paint(); tabMarks(); if (only !== undefined) { $("#passage").scrollTop = sp; $("#qs").scrollTop = sq; } else if (j.counts_for_score) showResult(pi, j);
+        saveNow(false); paint(); tabMarks(); if (only !== undefined) { $("#passage").scrollTop = sp; $("#qs").scrollTop = sq; } else showResult(pi, j);
         if (only !== undefined) nextCheck();
       }).catch(function (e) { wait.remove(); if (only !== undefined) { ckQ = []; ckRun = false; } modal(only !== undefined ? "Chưa kiểm tra được" : "Chưa nộp được", errText(e), [{ t: "OK" }]); });
   }
@@ -714,14 +712,16 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     var left = 0; D.passages.forEach(function (P, i) { if (!state.lock[i]) left++; });
     var body = h("div", null,
       h("p", { cls: "score", text: j.score + " / " + j.total }),
-      h("p", { text: "Bài Practice không tính điểm. Hãy sửa các câu sai rồi kiểm tra lại." }),
+      h("p", { text: "Bài Practice không tính điểm. Bấm Sửa bài để làm lại phần này rồi nộp lại." }),
       j.is_late ? h("p", { cls: "err", text: "Bài nộp sau hạn (được ghi là nộp trễ)." }) : null,
-      h("p", { cls: "muted", text: "Đáp án đúng tô xanh, đáp án sai tô đỏ. Đổi đáp án ở câu đỏ là được kiểm tra lại ngay; ô điền chữ thì bấm Enter hoặc chạm ra ngoài." + (left ? " Còn " + left + " passage chưa nộp." : " Bạn đã nộp hết các passage.") }));
+      h("p", { cls: "muted", text: "Chỉ hiện số câu đúng." + (left ? " Còn " + left + " passage chưa nộp." : " Bạn đã nộp hết các passage.") }));
     var next = -1; for (var i = 0; i < D.passages.length; i++) if (!state.lock[i]) { next = i; break; }
-    var btns = [{ t: "Xem lại", ghost: true }, { t: "Sửa câu sai", ghost: true }];
+    var btns = [{ t: "Xem lại", ghost: true }, { t: "Sửa bài", ghost: true, f: function () { reopen(pi); } }];
     if (next > -1) btns.push({ t: "Passage tiếp theo", f: function () { state.p = next; paint(); } });
     modal("Kết quả Passage " + D.passages[pi].id, body, btns);
   }
+  /* nộp xong chỉ báo số câu đúng: mở lại phần này để sửa rồi nộp lại, giữ nguyên đáp án đã chọn */
+  function reopen(pi) { state.lock[pi] = false; if (state.open.indexOf(pi) < 0) state.open.push(pi); saveNow(false); paint(); tabMarks(); }
   function retakeAll() {
     var any = false; D.passages.forEach(function (P, i) { if (state.lock[i]) any = true; });
     if (!any) { modal("Chưa có gì để làm lại", "Hãy nộp ít nhất một passage trước.", [{ t: "OK" }]); return; }
@@ -1133,5 +1133,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=3"></script>
 </body></html>

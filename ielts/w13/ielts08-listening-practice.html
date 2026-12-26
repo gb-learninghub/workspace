@@ -602,7 +602,7 @@ table.tb td{background:#faf8f4}
       li(T("Ghi từ khóa khi nghe vào khung "), I(h("span", { cls: "nthi", text: "Student's notes" })), T(".")),
       li(T("Số câu "), I(h("span", { cls: "t on sm", text: "1" })), T(" chuyển sang màu vàng khi bạn đã trả lời. Màu đen "), I(h("span", { cls: "t fq sm", text: "2" })), T(" là câu bạn đang làm.")),
       li(T("Bài làm được lưu tự động "), I(ibtn("save", "", null, ""))),
-      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" để nộp. Bài Practice không tính điểm. Sau khi nộp, câu đúng tô xanh, câu sai tô đỏ. Bạn sửa các câu sai rồi bấm Check changes, và mở biểu tượng quyển sách để xem đáp án và giải thích.")));
+      li(T("Làm xong mỗi part, bấm "), I(h("span", { cls: "pill sm", text: "Submit" })), T(" để nộp. Bài Practice không tính điểm. Sau khi nộp chỉ hiện số câu đúng. Bấm Edit answers để sửa rồi nộp lại.")));
     modal("Trước khi làm bài", ul, [{ t: "Bắt đầu làm bài" }]);
   }
   function paintHeader() {
@@ -649,8 +649,7 @@ table.tb td{background:#faf8f4}
     ft.appendChild(h("div", { cls: "fl" }, prev, seq, next));
     var fr = h("div", { cls: "fr" }, h("span", { id: "sv", text: state.svText || "" })), pi = state.pi, lk = locked(pi);
     if (lk) {
-      fr.appendChild(ibtn("book", state.review ? "Back to questions" : "Show script and answers", function () { state.review = !state.review; state.pg = 0; paintAll(); }, state.review ? "on" : ""));
-      if (hasWrong(pi)) fr.appendChild(h("button", { cls: "pill", text: "Check changes", onclick: function () { recheck(pi); } }));
+      fr.appendChild(h("button", { cls: "pill", text: "Edit answers", onclick: function () { reopen(pi); } }));
     } else {
       fr.appendChild(h("button", { cls: "pill", onclick: submit }, h("span", { text: "Submit" }), h("span", { cls: "hide-m", text: " Part " + D.parts[pi].id })));
     }
@@ -774,7 +773,6 @@ table.tb td{background:#faf8f4}
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1 || !D.parts[pi]) return;
       state.lock[pi] = true; state.pres[pi] = x.latest;
       state.first[pi] = x.first_score != null ? { score: x.first_score, total: x.first_total } : { score: x.latest.score, total: x.latest.total };
-      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; if (it.given !== undefined) state.given[it.id] = it.given; });
     });
     var first = 0; for (var i = 0; i < D.parts.length; i++) { if (!state.lock[i]) { first = i; break; } }
     state.pi = first; state.pg = 0; state.review = false; setAudio(first);
@@ -784,7 +782,7 @@ table.tb td{background:#faf8f4}
   function submit() {
     var pi = state.pi; if (locked(pi)) return;
     var un = nums(pi).filter(function (n) { return val(n) === ""; }).length;
-    modal("Submit Part " + D.parts[pi].id + "?", (un ? un + " question" + (un > 1 ? "s are" : " is") + " still unanswered in this part. " : "") + "This is practice, so it is not scored. You can fix wrong answers afterwards.",
+    modal("Submit Part " + D.parts[pi].id + "?", (un ? un + " question" + (un > 1 ? "s are" : " is") + " still unanswered in this part. " : "") + "This is practice, so it is not scored. You can edit your answers and submit again afterwards.",
       [{ t: "Keep working", ghost: true }, { t: "Submit", f: function () { doSubmit(pi); } }]);
   }
   function doSubmit(pi) {
@@ -793,7 +791,6 @@ table.tb td{background:#faf8f4}
       .then(function (j) {
         wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
         state.first[pi] = { score: j.score, total: j.total };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; state.given[x.id] = x.given !== undefined ? x.given : state.given[x.id]; });
         state.open = state.open.filter(function (x) { return x !== pi; });
         saveNow(false); state.review = false; paintAll(); showResult(pi, j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
@@ -801,19 +798,15 @@ table.tb td{background:#faf8f4}
   function showResult(pi, j) {
     var left = 0; D.parts.forEach(function (P, i) { if (!locked(i)) left++; });
     var body = h("div", null, h("p", { cls: "score", text: j.score + " / " + j.total }),
-      h("p", { cls: "muted", text: "Green is correct, red is wrong. Open the book icon to see the answers and explanations. You can change the wrong answers and press Check changes." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
+      h("p", { cls: "muted", text: "Only the number of correct answers is shown." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
     var next = -1; for (var i = 0; i < D.parts.length; i++) if (!locked(i)) { next = i; break; }
-    var btns = [{ t: "Review", ghost: true, f: function () { state.review = true; state.pg = 0; paintAll(); } }];
-    if (j.score < j.total) btns.unshift({ t: "Fix wrong answers", ghost: true, f: function () { state.review = false; paintAll(); } });
+    var btns = [{ t: "Close", ghost: true }];
+    btns.push({ t: "Edit answers", ghost: true, f: function () { reopen(pi); } });
     if (next > -1) btns.push({ t: "Next part", f: function () { goPart(next); } });
     modal("Part " + D.parts[pi].id + " result", body, btns);
   }
-  function hasWrong(pi) { return nums(pi).some(function (n) { return state.byId["q" + n] === false; }); }
-  function recheck(pi) {
-    var ch = nums(pi).some(function (n) { return state.byId["q" + n] === false && val(n) !== (state.given["q" + n] || ""); });
-    if (!ch) { modal("Nothing to check yet", "Change one of the wrong answers first. Your first score stays the same.", [{ t: "OK" }]); return; }
-    doSubmit(pi);
-  }
+  /* nộp xong chỉ báo số câu đúng: mở lại part để sửa rồi nộp lại, giữ nguyên đáp án đã chọn */
+  function reopen(pi) { state.lock[pi] = false; if (state.open.indexOf(pi) < 0) state.open.push(pi); saveNow(false); paintAll(); }
   function retakeAll() {
     var any = false; D.parts.forEach(function (P, i) { if (locked(i)) any = true; });
     if (!any) { modal("Nothing to retake yet", "Submit at least one part first.", [{ t: "OK" }]); return; }

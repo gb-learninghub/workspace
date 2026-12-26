@@ -359,7 +359,6 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     ft.appendChild(prev); ft.appendChild(h("span", { cls: "pgi", text: (state.pg + 1) + " / " + Math.max(n, 1) })); ft.appendChild(next);
     ft.appendChild(h("span", { cls: "sp" })); ft.appendChild(h("span", { id: "sv", text: state.svText || "" }));
     if (lk) {
-      ft.appendChild(ibtn("book", state.review ? "Back to questions" : "Show script and answers", function () { state.review = !state.review; state.pg = 0; paintAll(); }, state.review ? "on" : ""));
       ft.appendChild(h("button", { cls: "pill ghost", text: "Try again", onclick: function () { retry(pi); } }));
     } else {
       ft.appendChild(h("button", { cls: "pill", onclick: submit }, h("span", { text: "Submit" }), h("span", { cls: "hide-m", text: " Part " + D.parts[pi].id })));
@@ -432,7 +431,6 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     (pg.parts || []).forEach(function (x) {
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1 || !D.parts[pi]) return;
       state.lock[pi] = true; state.pres[pi] = x.latest;
-      (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
     });
     var first = 0; for (var i = 0; i < D.parts.length; i++) { if (!state.lock[i]) { first = i; break; } }
     state.pi = first; state.pg = 0; state.review = false; setAudio(first);
@@ -450,7 +448,6 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: D.parts[pi].id, p_answers: partAnswers(pi) })
       .then(function (j) {
         wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = state.open.filter(function (x) { return x !== pi; });
         saveNow(false); state.review = false; paintAll(); showResult(pi, j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
@@ -460,9 +457,9 @@ table.tb input.gap.ok{background:var(--ok)}table.tb input.gap.bad{background:var
     var body = h("div", null, h("p", { cls: "score", text: j.score + " / " + j.total }),
       h("p", { text: j.counts_for_score ? "This is your first attempt at this part, so this score counts." : "This is a retake. Only your first attempt at each part counts for your score." }),
       j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
-      h("p", { cls: "muted", text: "Green is correct, red is wrong. Open the book icon to see the script and answers." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
+      h("p", { cls: "muted", text: "Only the number of correct answers is shown." + (left ? " " + left + " part" + (left > 1 ? "s" : "") + " left to submit." : " You have submitted all parts.") }));
     var next = -1; for (var i = 0; i < D.parts.length; i++) if (!locked(i)) { next = i; break; }
-    var btns = [{ t: "Review", ghost: true, f: function () { state.review = true; state.pg = 0; paintAll(); } }];
+    var btns = [{ t: "Close", ghost: true }];
     if (next > -1) btns.push({ t: "Next part", f: function () { goPart(next); } });
     modal("Part " + D.parts[pi].id + " result", body, btns);
   }

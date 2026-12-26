@@ -822,7 +822,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   var NOTES_TITLE = "Notes: Non-Pesticide-Management Programme", NOTE_BTN = "Student's notes";
 
   /* ---------- hành vi khoá, tô màu ---------- */
-  /* sau khi nộp passage: câu đúng bị khoá, câu sai vẫn sửa được (multi: khoá khi cả nhóm đúng) */
+  /* nộp xong thì khoá cả passage, chỉ hiện số câu đúng; muốn sửa thì bấm Sửa bài (reopen) */
   function locked(n) {
     var m = QMAP[n]; if (!state.lock[m.pi]) return false;
     if (m.g.kind === "multi") { for (var i = 0; i < m.g.n; i++) if (state.byId["q" + (m.g.firstq + i)] === false) return false; return true; }
@@ -902,7 +902,6 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       var pi = x.part - 1; if (state.open.indexOf(pi) > -1) return;
       state.lock[pi] = true; state.pres[pi] = x.latest;
       state.first[pi] = x.first_score != null ? { score: x.first_score, total: x.first_total } : { score: x.latest.score, total: x.latest.total };
-      if (!MOCK) (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; keepKey(it); if (it.given !== undefined) state.given[it.id] = it.given; });
     });
     var first = 0; for (var i = 0; i < D.passages.length; i++) { if (!state.lock[i]) { first = i; break; } }
     state.p = first; state.saved = sig(); state.loading = false; modeLoaded();
@@ -946,9 +945,8 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
       .then(function (j) {
         wait.remove(); state.lock[pi] = true; state.pres[pi] = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
         if (j.counts_for_score || !state.first[pi]) state.first[pi] = { score: j.score, total: j.total };
-        j.items.forEach(function (x) { state.byId[x.id] = x.correct; keepKey(x); state.given[x.id] = x.given !== undefined ? x.given : state.given[x.id]; });
         state.open = state.open.filter(function (x) { return x !== pi; });
-        saveNow(false); paint(); tabMarks(); if (only !== undefined) { $("#passage").scrollTop = sp; $("#qs").scrollTop = sq; } else if (j.counts_for_score) showResult(pi, j);
+        saveNow(false); paint(); tabMarks(); if (only !== undefined) { $("#passage").scrollTop = sp; $("#qs").scrollTop = sq; } else showResult(pi, j);
         if (only !== undefined) nextCheck();
       }).catch(function (e) { wait.remove(); if (only !== undefined) { ckQ = []; ckRun = false; } modal(only !== undefined ? TXT.failCheck : TXT.failSubmit, errText(e), [{ t: "OK" }]); });
   }
@@ -1314,5 +1312,5 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
     }).catch(function (e) { state.busy = false; wait.remove(); modal("Chưa nộp được", errText(e) + " Bài làm đã được lưu. Hãy thử lại.", [{ t: "OK" }]); });
   }
 })();
-</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=3"></script>
 </body></html>

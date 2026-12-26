@@ -585,7 +585,6 @@ body.np-open #tiles .tg{padding:3px 2px}
     var x = null; (pg.parts || []).forEach(function (y) { if (y.part === 1) x = y; });
     if (x && !state.open.length) {
       state.res = x.latest; lockAll();
-      if (!MOCK) (x.latest.items || []).forEach(function (it) { state.byId[it.id] = it.correct; });
     }
     state.used = d.t || 0; state.started = !!d.s;
     state.p = 0; state.saved = sig(); state.loading = false; if (MOCK) mockLoaded();
@@ -613,7 +612,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   function tabMarks() {
     document.querySelectorAll(".tab").forEach(function (t, i) {
       var P = D.passages[i], c = 0, tot = P.range[1] - P.range[0] + 1;
-      if (isSubmitted()) for (var n = P.range[0]; n <= P.range[1]; n++) if (state.byId["q" + n] === true) c++;
+      if (isSubmitted()) (state.res.items || []).forEach(function (x) { var n = +String(x.id).slice(1); if (x.correct === true && n >= P.range[0] && n <= P.range[1]) c++; });
       var sc = isSubmitted() && !MOCK ? "  " + c + "/" + tot : ""; t.innerHTML = ""; t.appendChild(h("span", { cls: "tl", text: P.label + sc })); t.appendChild(h("span", { cls: "ts", text: (P.short || P.label) + sc }));
     });
   }
@@ -629,7 +628,6 @@ body.np-open #tiles .tg{padding:3px 2px}
     rpc("submit_assignment_part", { p_student_code: state.code, p_assignment_code: D.code, p_part: 1, p_answers: partAnswers() })
       .then(function (j) {
         wait.remove(); lockAll(); state.res = { score: j.score, total: j.total, is_late: j.is_late, counts_for_score: j.counts_for_score, items: j.items };
-        if (!MOCK) j.items.forEach(function (x) { state.byId[x.id] = x.correct; });
         state.open = [];
         saveNow(false); paint(); tabMarks(); if (MOCK) { state.done = true; state.running = false; paintTimer(); showMockResult(); } else showResult(j);
       }).catch(function (e) { wait.remove(); modal("Could not submit", errText(e), [{ t: "OK" }]); });
@@ -639,7 +637,7 @@ body.np-open #tiles .tg{padding:3px 2px}
       h("p", { cls: "score", text: j.score + " / " + j.total }),
       h("p", { text: j.counts_for_score ? "This is your first attempt, so this score counts." : "This is a retake. Only your first attempt counts for your score." }),
       j.is_late ? h("p", { cls: "err", text: "Submitted after the deadline (marked as late)." }) : null,
-      h("p", { cls: "muted", text: "Green tiles are correct, red tiles are wrong. Correct answers are not shown." }));
+      h("p", { cls: "muted", text: "Only the number of correct answers is shown." }));
     modal("Test result", body, [{ t: "Review", ghost: true }, { t: "Try again", ghost: true, f: retakeNow }]);
   }
   function retakeNow() {
@@ -1121,5 +1119,5 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../student-notes.js?v=19"></script><script src="../../back-to-portal.js?v=3"></script>
 </body></html>
