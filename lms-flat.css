@@ -30,6 +30,8 @@ html body:not(#_):not(#_):not(#_):not(#_){
 /* nội dung nằm phẳng trên nền */
 & :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,[id=kho],.overview-panel,.overview-finance,.sched-split,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,.loan-card>div,.student-main .card,main>.bg-white.rounded-2xl){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 & :is(.classes-list-panel,.student-list-panel,[id=kho],.tuition-debt-panel,.overview-panel,.overview-finance,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,main>.bg-white.rounded-2xl){padding:0!important}
+/* danh sách In-class trong buổi dạy: phẳng, thẳng mép trái */
+& .t-ic-pick{background:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 /* tiêu đề khung: chữ, dưới là gạch đen */
 & :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){background:none!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important}
 & .grp-h:not(.is-drag){background:none!important;border-radius:0!important;border-bottom:1px solid currentColor;padding-left:0!important;padding-right:0!important}
