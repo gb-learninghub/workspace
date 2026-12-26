@@ -24,26 +24,9 @@ body.student-dashboard-view .t-sr-cls small{display:none}
 .t-content{scrollbar-width:none;scrollbar-gutter:auto;padding-right:0}
 .t-content::-webkit-scrollbar{display:none}
 }
-.t-rail-m{display:none}
 @media(max-width:780px){
-body.student-dashboard-view .t-rail-m{display:flex!important;flex-direction:column;gap:12px;overflow:visible!important}
-body.student-dashboard-view aside.t-rail{display:none!important}
-body.student-dashboard-view .t-rail-m .t-tt-slot{display:grid!important;grid-template-columns:118px minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 12px}
-body.student-dashboard-view .t-rail-m .t-tt-cls{display:block;margin:0;font-size:.8125rem;font-weight:600;color:#475569;text-align:left;overflow-wrap:anywhere}
 }
 .t-stick{display:contents}
-.t-rail .week-calendar-day.next-day{background:#fff4d6;border-radius:12px}
-body.student-dashboard-view .t-rail>section.card:has(.week-calendar),body.student-dashboard-view .t-rail .card:has(>.week-calendar-head){border:0!important;box-shadow:none;background:transparent}
-body.student-dashboard-view .t-rail .week-calendar-day.has-session{opacity:1}
-body.student-dashboard-view .t-rail .week-calendar-day.has-session::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#b38324}
-body.student-dashboard-view .t-rail .week-calendar-day.next-day{background:transparent}
-body.student-dashboard-view .t-rail .week-calendar-day.selected{background:var(--t-primary);color:#fff;opacity:1}
-body.student-dashboard-view .t-rail .week-calendar-day.selected::after{background:#e5c16b}
-body.student-dashboard-view .t-rail .week-calendar-day{aspect-ratio:auto;height:46px;border-radius:12px}
-body.student-dashboard-view .t-rail .week-calendar-day.selected b,body.student-dashboard-view .t-rail .week-calendar-day.selected span{color:#fff!important}
-body.student-dashboard-view .t-rail .week-calendar-day.today:not(.selected) b,body.student-dashboard-view .t-rail .week-calendar-day.today:not(.selected) span{color:#b38324!important}
-body.student-dashboard-view .t-rail .week-calendar-day.today{opacity:1}
-body.student-dashboard-view .t-rail .week-calendar-day.today:not(.has-session){opacity:.8}
 @media(max-width:780px){
 body.student-dashboard-view .student-main:has(.t-stick){padding-top:0!important}
 body.student-dashboard-view .t-stick{display:block;position:sticky;top:0;z-index:6;background:#F3F2EF;padding-top:12px}
@@ -59,13 +42,9 @@ body.student-dashboard-view .t-class-name{display:flex!important;flex-direction:
 body.student-dashboard-view .t-class-name b,body.student-dashboard-view .t-class-name span{font-size:.9375rem!important;font-weight:700!important;color:var(--t-ink)}
 body.student-dashboard-view .t-class-name span{color:#64748b!important;font-variant-numeric:tabular-nums}
 }
-.t-rail{overflow:hidden;overscroll-behavior:none}
 @media(min-width:1051px){
-.t-rail>.card:nth-child(2){flex:1 1 0!important;min-height:0;display:flex;flex-direction:column}
-.t-rail>.card:nth-child(2) .t-tt{flex:1 1 0;height:auto;min-height:0}
 }
 @media(max-width:1050px){
-.t-rail{overflow:visible}
 }
 .t-daybar .t-ic{width:34px;height:34px;border:0}
 .t-daybar .t-ic{color:#fff;background:rgba(255,255,255,.16)}
@@ -132,8 +111,6 @@ a.t-open:hover span{text-decoration:underline}
 .t-class:first-of-type{border-top:0}
 .t-class-name{display:flex;flex-direction:column}
 .t-class-name span{font-size:.75rem;color:var(--t-muted)}
-.t-rail{justify-content:flex-start;gap:12px}
-.t-rail>*{margin:0}
 .t-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .t-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 4px;border-radius:10px}
 .t-stat b{font-size:1.25rem;line-height:1.1}
@@ -141,22 +118,7 @@ a.t-open:hover span{text-decoration:underline}
 .t-stat.c-all{background:#F8F1DF;color:#7A5714}
 .t-stat.c-done{background:#e7f6ef;color:#047857}
 .t-stat.c-left{background:#e8f0ff;color:#1B1D22}
-.t-tt{display:flex;flex-direction:column;gap:8px;margin-top:12px;height:244px;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;scrollbar-width:thin}
-.t-tt>*{flex:0 0 auto}
-.t-tt-title{font-size:.75rem;font-weight:800;color:var(--t-primary)}
-.t-tt-slot{font-size:.875rem;font-weight:700;color:var(--t-ink);font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:6px;background:var(--t-soft)}
-.t-tt-slot.done{opacity:.5}
-.t-rail .week-calendar-day.has-session span,.t-rail .week-calendar-day.has-session b{color:#1B1D22;font-weight:900!important}
-.t-rail .week-calendar-day:not(.has-session) span,.t-rail .week-calendar-day:not(.has-session) b{color:#94a3b8;font-weight:600}
-.t-rail .week-calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;aspect-ratio:auto;height:60px;padding:6px 0 5px;border-radius:12px}
-.t-rail .week-calendar-day::after,.t-rail .week-calendar-day.selected::after{content:""!important;display:block!important;position:static!important;flex:none;width:6px;height:6px;margin:0!important;border-radius:50%;background:transparent}
-.t-rail .week-calendar-day.has-session::after,.t-rail .week-calendar-day.has-session.selected::after{background:#e0a100!important}
-.t-rail .week-calendar-day.selected{background:#F3F2EF;border-radius:12px}
-.t-rail .week-calendar-day.today span,.t-rail .week-calendar-day.today b{color:#d99a00}
-.t-tt-slot{display:block;width:100%;border:0;text-align:left;cursor:pointer;font-family:inherit}
-.t-tt-slot.picked{background:#f8f1df;box-shadow:inset 0 0 0 2px #e0a100}
 .t-pick+.t-pick{margin-top:12px;padding-top:12px;border-top:1px solid var(--t-border)}
-.t-rail>.card:last-child{height:300px;min-height:300px;max-height:300px;overflow-y:auto;box-sizing:border-box}
 .t-card-head .t-ic{width:32px;height:32px;border:0!important;background:transparent!important;border-radius:6px}
 .t-class.is-empty{opacity:.55}
 .t-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
@@ -175,7 +137,6 @@ a.t-open:hover span{text-decoration:underline}
 .t-sr-cls small{display:block;font-size:.75rem;color:var(--t-muted)}
 .t-sr-code{font-variant-numeric:tabular-nums;color:var(--t-muted)}
 .t-sub-cap{font-size:.75rem;font-weight:700;color:var(--t-muted);border-bottom:1px solid var(--t-border);padding-bottom:6px;margin-top:10px}
-.t-tt-cls{display:block;margin-top:2px;font-size:.75rem;font-weight:500;color:#5F6B7A;font-variant-numeric:normal}
 .t-next{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;color:var(--t-ink)}
 .t-next span{font-size:.8125rem;color:var(--t-muted)}
 .t-next .t-when{font-weight:800;color:var(--t-accent)}
@@ -222,8 +183,6 @@ body.student-dashboard-view .t-sub-row{grid-template-columns:minmax(0,1.2fr) min
 .t-sum .t-chip{position:relative}
 .t-sum .t-chip::after{content:"";position:absolute;inset:-10px -2px}
 /* Sidebar giáo viên: chữ ngày chọn và hôm nay màu đen */
-html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.selected b,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.selected span,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today b,html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today span,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.selected b,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.selected span,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today b,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today span{color:#1B1D22!important}
-html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.today,html body .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.week-calendar-day.today{box-shadow:inset 0 0 0 2px #e5c16b!important}
 
 .gr-trk{margin-top:12px;padding:10px 12px;border-radius:6px;background:#F7F6F3;font-size:13px;color:#334155}
 .gr-trk p{margin:4px 0 0}
@@ -301,8 +260,6 @@ html[data-mode="dark"] body.student-dashboard-view .t-gnav button.active{border-
 }
 /* ===== Khung bo 10px, ô bên trong 6px, bóng nhẹ thay viền (Bảo chốt 23/12/2026), khớp khối cùng tên ở lms-polish.css ===== */
 html body.student-dashboard-view .student-shell.student-shell :is(.student-main,.student-rail,.student-workspace) :is(.card,.m-profile):not(.card .card):not(.g-hero){border-color:transparent!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important}
-@media(min-width:1024px){html body.student-dashboard-view .student-shell .student-rail{background:#F3F2EF;border-left:0}}
-@media(min-width:1024px){html body.student-dashboard-view .student-shell.student-shell .t-rail.t-rail .card:has(.week-calendar){background:#fff!important}}
 
 /* Thanh ngày, thanh Bài nộp nền trắng: màu đen chỉ dành cho buổi học, đầu cửa sổ, nút chính và menu (Bảo chốt 23/12/2026) */
 body.student-dashboard-view .student-main .card.t-daybar{background:#fff!important;border-color:transparent!important}
@@ -334,15 +291,13 @@ html body.student-dashboard-view .t-row-head .t-chip svg{display:none}
 @media(min-width:1024px){
 html body.student-dashboard-view .student-shell .student-workspace{padding-right:calc(clamp(18px,3vw,44px) - 19px)!important}
 html body.student-dashboard-view .student-shell .student-main.student-main{padding:20px 44px 28px calc(clamp(18px,3vw,44px) - 21px)!important}
-html body.student-dashboard-view .student-shell .student-rail.student-rail{padding:20px 12px 28px!important}
 }
 /* Hàng ô đầu trang, giống trang Học viên (82px); máy tính thay cho khung Tổng kết tuần ở cột phải */
 .hd-strip{display:none}
 @media(min-width:1024px){
 .hd-strip{display:block;grid-column:1/-1;padding:20px 12px 0 calc(clamp(18px,3vw,44px) - 21px)}
 html body.student-dashboard-view .student-shell .student-workspace{grid-template-rows:auto minmax(0,1fr)}
-html body.student-dashboard-view .student-rail>.t-sum{display:none!important}
-html body.student-dashboard-view .student-shell .student-main.student-main,html body.student-dashboard-view .student-shell .student-rail.student-rail{padding-top:24px!important}
+html body.student-dashboard-view .student-shell .student-main.student-main{padding-top:24px!important}
 }
 /* dải trắng: dùng chung cho máy tính và điện thoại */
 .hd-strip>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)}
@@ -397,7 +352,6 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-slot.is-next{b
 html:root:root:root:root:root body.student-dashboard-view #app .t-att[hidden]{display:none!important}
 /* điện thoại: có nhãn giờ thật hoặc nhãn cam thì bỏ chữ Trực tiếp ở đầu thẻ để đầu thẻ nằm một hàng */
 @media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head:has(.t-live:not([hidden]),.t-miss:not([hidden])) .t-mode-head{display:none!important}}
-html:root:root:root:root body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.miss::after{background:#D9541E!important}
 /* hàng đầu thẻ (Bảo chốt 26/12/2026): giờ, trạng thái, rồi nhãn thời gian còn lại hoặc Chưa điểm danh; mỗi loại rộng bằng nhau nên thẻ nào cũng thẳng cột */
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head{--w-st:132px;--w-tg:136px}
 html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-time{flex:none;width:116px;min-width:0;white-space:nowrap}
@@ -418,3 +372,18 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-su
 html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>*,html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-ic-tag>*{justify-content:flex-start!important;justify-self:start}}
 /* vùng cuộn rộng hơn thẻ mỗi bên 16px để bóng của thẻ không bị xén ở hai mép, thẻ vẫn đứng yên chỗ cũ (26/12/2026) */
 @media(min-width:1024px){html:root:root:root body.student-dashboard-view #app .student-main-content.t-content{margin-inline:-16px!important;padding-inline:16px!important}}
+/* Dãy ngày nằm ngang trên danh sách ở Lịch dạy, thay cột phải (Bảo chốt 26/12/2026) */
+html body.student-dashboard-view .student-shell.student-shell-inner-tabs>.student-workspace{grid-template-columns:minmax(0,1fr)!important}
+.t-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:none;margin-bottom:14px;border-bottom:2px solid #16181D}
+.t-dd{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;min-width:0;margin:0 0 -2px;padding:6px 0 10px;border:0;border-bottom:4px solid transparent;border-radius:0;background:none;color:#16181D;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
+.t-dd b{font-size:16px;font-weight:700}
+.t-dd span{color:#5F6B7A;font-variant-numeric:tabular-nums}
+.t-dd small{grid-column:1/-1;font-size:13px;color:#5F6B7A;white-space:nowrap}
+.t-dd.off b{font-weight:500;color:#5F6B7A}
+.t-dd.now span{color:#8A6100;font-weight:700}
+.t-dd.on{border-bottom-color:#D9A62E}
+.t-dd.on small{color:#16181D;font-weight:600}
+.t-dd:hover b{color:#8A6100}
+.t-dd:focus-visible{outline:2px solid #16181D;outline-offset:2px}
+.t-dd.miss small::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#D9541E;vertical-align:1px}
+@media(max-width:640px){.t-dd{grid-template-columns:minmax(0,1fr);row-gap:0;padding:4px 0 8px;font-size:13px;line-height:18px}.t-dd b{font-size:15px}.t-dd small{font-size:12px}.t-dd.miss small::after{position:absolute;top:9px;left:24px;margin:0}}

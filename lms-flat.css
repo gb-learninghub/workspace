@@ -28,7 +28,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){border-left-color:transparent!important}
 & :is(.stat-tile,.overview-stat):is([aria-pressed=true],.is-on):not(.hd-bar>*){background:linear-gradient(var(--gl),var(--gl)) var(--px) bottom/36px 3px no-repeat!important}
 /* nội dung nằm phẳng trên nền */
-& :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,[id=kho],.overview-panel,.overview-finance,.sched-split,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,.loan-card>div,.student-main .card,.student-rail .card,main>.bg-white.rounded-2xl){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+& :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,[id=kho],.overview-panel,.overview-finance,.sched-split,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,.loan-card>div,.student-main .card,main>.bg-white.rounded-2xl){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 & :is(.classes-list-panel,.student-list-panel,[id=kho],.tuition-debt-panel,.overview-panel,.overview-finance,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,main>.bg-white.rounded-2xl){padding:0!important}
 /* tiêu đề khung: chữ, dưới là gạch đen */
 & :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){background:none!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important}
@@ -57,7 +57,6 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & :is(.gb,.gb-w,.gb-b,.gb td,.gb th){background-color:transparent!important}
 /* Lịch tuần: lưới nằm thẳng trên nền; ô dính phải có nền để không đè chữ */
 & #view-schedule :is(.sv-list *:not(button,button *,.pill,.chip,select),.sched-main,.sched-main>div,#grid,#grid td.day:not(.today),.sv-list,.sv-fb,.dv-wrap){background-color:transparent!important}
-& .student-rail :is(.card>h2,.week-calendar-head){padding-bottom:10px;margin-bottom:12px}
 & #view-schedule #grid :is(td.c-name,thead th){background-color:var(--bg)!important}
 /* Lịch dạy: buổi đang học hoặc sắp tới */
 & .t-hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;min-width:0;margin:0;padding:0;border:0;background:none;color:#B9BDC5;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
@@ -71,7 +70,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .t-hero{width:auto!important;height:auto!important;min-height:0!important}
 & .t-slot.is-next{background:none!important}
 & .t-slot.is-next .t-time{color:#16181D;text-decoration:underline;text-decoration-color:#E3BD63;text-decoration-thickness:3px;text-underline-offset:6px}
-& .student-main .t-daybar.card,& .student-rail :is(.card>h2,.week-calendar-head){border-bottom:2px solid #16181D!important}
+& .student-main .t-daybar.card{border-bottom:2px solid #16181D!important}
 /* mọi chữ, số canh lề trái, cùng một mép; chỉ nút thao tác cuối hàng ở bên phải (Bảo chốt 26/12/2026) */
 & main :is(td,th,.money,.tuition-complete-head,.tuition-paid-date,.gb-e,.cw-d,.cw-dh,.att-hl,.stat-tile,.cnt-m,.cnt-o){text-align:left!important}
 & .tuition-row :is(.money,.status-cell){align-items:center;justify-content:flex-start!important}
@@ -177,17 +176,17 @@ html body:not(#_):not(#_):not(#_):not(#_){
 @media(min-width:1200px){
 html body:not(#_):not(#_):not(#_):not(#_){
 --cg:44px;
-& :is(.student-stat-strip.has-bar,.overview-top,.cw-top,.cw-two,.overview-columns){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:var(--cg)!important}
+& :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top,.cw-top,.cw-two,.overview-columns){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:var(--cg)!important}
 & :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){border-left:0!important}
 /* Tổng quan: ba số tài chính ở nửa trái, hai số ở nửa phải */
 & .overview-money-grid{width:auto!important;max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;column-gap:var(--cg)!important}
 & .overview-money{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;padding-left:0!important;padding-right:0!important}
+& .student-main{padding-right:12px!important}
+/* hàng lớp: số học viên thẳng cột T4 của dãy ngày */
+& .t-row-head{grid-template-columns:calc(200%/7) minmax(0,1fr)!important;gap:0!important}
+& .t-row-head>.t-sum{margin-left:0!important;justify-content:flex-start!important}
 /* trang lớp */
 & .cw-hero .cw-acts>*{padding-left:11px!important;padding-right:11px!important}
-/* Lịch dạy: khung đen bằng danh sách, ba số bằng cột thời khóa biểu */
-& .hd-strip.hd-t{grid-template-columns:minmax(0,1fr) 348px!important;column-gap:var(--cg)!important}
-& .student-rail{padding-left:0!important;padding-right:12px!important}
-& .student-rail>*{margin-left:0!important;margin-right:0!important}
 /* Tài chính, Học phí: hai nửa */
 &.tuition-page .tuition-main>section.has-bar{grid-template-columns:calc(50% + 22px) repeat(3,minmax(0,1fr))!important}
 &.tuition-page .tuition-main>section.has-bar>.hd-bar{margin-right:var(--cg)!important}
@@ -196,7 +195,6 @@ html body:not(#_):not(#_):not(#_):not(#_){
 &.tuition-page.tab-ledger .tuition-main>section.has-bar{--w:calc((100% - 128px)/5);grid-template-columns:calc((100% - var(--w) - 64px)/2 + 32px) repeat(3,minmax(0,1fr)) calc(var(--w) + 0px)!important}
 &.tuition-page.tab-ledger .tuition-main>section.has-bar>.hd-bar{margin-right:32px!important}
 &.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile:is(:has(#income-total),:has(#pending-total)){border-left:0!important;padding-left:0!important}
-& .student-rail>.card{padding-left:0!important;padding-right:0!important}
 & .cw-hero>div{--hn:42px}
 & #cw-hero.overview-next b{gap:10px;font-size:15px!important;white-space:nowrap}
 & #cw-hero>div:first-child{column-gap:8px!important}

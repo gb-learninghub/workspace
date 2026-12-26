@@ -491,7 +491,7 @@
     function tLive() {
       if (!T.on || T.loading) return; const box = $('app').querySelector('.t-content'); if (!box) return;
       const now = new Date(), today = ymd(now), put = (e, x) => { if (e.textContent !== x) e.textContent = x; if (e.hidden === !!x) e.hidden = !x; };
-      $('app').querySelectorAll('.week-calendar-day[data-date]').forEach(b => b.classList.toggle('miss', T.sess.some(s => s.session_date === b.dataset.date && tMiss(s, now))));
+      $('app').querySelectorAll('.t-dd[data-date]').forEach(b => b.classList.toggle('miss', T.sess.some(s => s.session_date === b.dataset.date && tMiss(s, now))));
       tHero(now, today, put);
       if (T.view !== 'day') return;
       const slots = [...box.querySelectorAll('.t-slot')].map(el => { const l = icSlot(el), a = l[0]; return { el, l, a, off: l.every(s => OFF.includes(s.status)), from: a ? tAt(a) : now, to: a ? tAt(a, true) : now }; }).filter(x => x.a);
@@ -558,34 +558,6 @@
       }).join('');
       return `<section class="card t-daybar"><h2><i data-lucide="${icon}"></i>${title} các lớp trong tuần</h2></section>${cards || '<section class="card text-center text-sm text-slate-500">Tuần này chưa có buổi học nào.</section>'}`;
     }
-    function tPickCard(list) {
-      const one = s => {
-        const cid = s.class_id, cl = s.classes || {};
-        return `<div class="t-pick"><div class="t-next"><b>${esc(cl.class_name || cl.class_code || '')}</b><span>${fmtDay(s.session_date)} · ${hhmm(s.start_time)}</span><span class="t-when">${esc((STATUS[s.status] || [s.status])[0])} · ${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${(T.stu[cid] || []).length} học viên</span></div></div>`;
-      };
-      return `<section class="card"><div class="t-card-head"><h2><i data-lucide="info"></i>Thông tin buổi học</h2><button type="button" class="t-ic" data-t="pick-clear" aria-label="Xem lớp sắp tới" title="Lớp sắp tới"><i data-lucide="bell"></i></button></div>${list.map(one).join('')}<button type="button" class="t-btn" data-t="pick-open" data-key="${T.pick}">Xem buổi học</button></section>`;
-    }
-    function tPickModal(key) {
-      const list = T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === key); if (!list.length) return;
-      const keep = T.pick; T.pick = key; let card = tPickCard(list); T.pick = keep;
-      card = card.replace(/^<section class="card">/, '').replace(/<\/section>$/, '').replace(/<div class="t-card-head">[\s\S]*?<\/button><\/div>/, '');
-      const o = document.createElement('div'); o.className = 't-modal';
-      o.innerHTML = `<div class="t-modal-box" role="dialog" aria-modal="true" aria-label="Thông tin buổi học"><div class="t-modal-head"><h3>Thông tin buổi học · ${esc(key)}</h3><button type="button" class="t-ic" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>${card}</div>`;
-      document.body.appendChild(o); icons();
-      const kd = e => { if (e.key === 'Escape') close(); }, close = () => { document.removeEventListener('keydown', kd); o.remove(); };
-      document.addEventListener('keydown', kd);
-      o.addEventListener('click', e => {
-        if (e.target === o || e.target.closest('[data-x]')) return close();
-        if (e.target.closest('[data-t="pick-open"]')) { close(); T.tile = ''; T.view = 'day'; T.slotOpen.add(key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
-      });
-    }
-    function tNextCard() {
-      const n = T.next; if (!n) return `<section class="card"><h2><i data-lucide="bell"></i>Lớp sắp tới</h2><div class="text-sm text-slate-500">Chưa có buổi học nào sắp tới.</div></section>`;
-      const s = n.s, cl = s.classes || {}, now = new Date(), start = new Date(s.session_date + 'T' + hhmm(s.start_time) + ':00');
-      const mins = Math.round((start - now) / 60000), days = Math.round((dOf(s.session_date) - dOf(ymd(now))) / 864e5);
-      const when = mins <= 0 ? 'Đang diễn ra' : days === 0 ? 'Hôm nay, còn ' + (mins >= 60 ? Math.floor(mins / 60) + ' giờ ' + (mins % 60 ? mins % 60 + ' phút' : '') : mins + ' phút') : days === 1 ? 'Ngày mai' : 'Còn ' + days + ' ngày';
-      return `<section class="card"><h2><i data-lucide="bell"></i>Lớp sắp tới</h2><div class="t-next"><b>${esc(cl.class_name || cl.class_code || '')}</b><span>${fmtDay(s.session_date)} · ${hhmm(s.start_time)}</span><span class="t-when">${esc(when)}</span></div><button type="button" class="t-btn" data-t="day" data-date="${s.session_date}">Xem buổi học</button></section>`;
-    }
     function drawTeacher() {
       const y = window.scrollY, today = ymd(new Date());
       restoreHeaderActions(); document.body.classList.add('student-dashboard-view');
@@ -594,37 +566,32 @@
       const days = Array.from({ length: 7 }, (_, i) => addDays(M, i)), mon = dOf(M), sun = dOf(days[6]);
       const cnt = k => T.sess.filter(s => s.session_date === k).length;
       const list = T.sess.filter(s => s.session_date === T.date);
-      if (T.openFor !== T.date) { T.openFor = T.date; T.open = new Set(); T.slotOpen = new Set(); T.pick = null; }
+      if (T.openFor !== T.date) { T.openFor = T.date; T.open = new Set(); T.slotOpen = new Set(); }
       const wk = Math.floor((mon - BASE_MONDAY) / 6048e5) + 1;
       const range = `${pad(mon.getDate())}.${pad(mon.getMonth() + 1)} – ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.${sun.getFullYear()}`;
       const wkCtl = `<div class="overview-week-controls" role="group" aria-label="Chọn tuần"><button type="button" class="icon-btn" data-t="wk" data-step="-7" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span class="overview-week-label"><b>Tuần ${pad(wk)}</b><span>${range}</span></span><button type="button" class="icon-btn" data-t="wk" data-step="7" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" class="t-thisweek${M === mondayKey(new Date()) ? ' on' : ''}" data-t="today" aria-label="Về tuần hiện tại" title="Tuần hiện tại">Tuần này</button></div>`;
-      const titles = { day: 'Lịch dạy', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển', rail: 'Tổng quan' };
+      const titles = { day: 'Lịch dạy', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển' };
       const nav = (k, label, icon, cls = '') => `<button type="button" class="${T.view === k ? 'active' : ''} ${cls}" data-t="view" data-view="${k}" ${T.view === k ? 'aria-current="page"' : ''}><i data-lucide="${icon}"></i><span>${label}</span></button>`;
       const pill = (k, label, icon, cls = '') => `<button type="button" class="t-pill ${T.view === k ? 'on' : ''} ${cls}" data-t="view" data-view="${k}" aria-pressed="${T.view === k}"><i data-lucide="${icon}"></i><span>${label}</span>${k === 'submissions' ? `<b class="t-wn" title="Writing chờ chấm"${T.wait && T.wait.length ? '' : ' hidden'}>${T.wait ? T.wait.length : ''}</b>` : ''}</button>`;
       /* vẽ hai chỗ: máy tính nằm trong dải đầu trang, điện thoại nằm dưới dải; CSS ẩn một chỗ */
       const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
       const gnav = (window.LMS_NAV_ITEMS || []).map(([h, l, ic, pg]) => { const on = pg === 'teacher'; return `<button type="button" class="${on ? 'active' : ''}" data-t="go" data-href="${h}" ${on ? 'aria-current="page"' : ''}><i data-lucide="${ic}"></i><span>${l}</span></button>`; }).join('');
-      const cal = days.map((k, i) => `<button type="button" class="week-calendar-day${cnt(k) ? ' has-session' : ''}${k === today ? ' today' : ''}${k === T.date ? ' selected' : ''}${T.next && T.next.s && T.next.s.session_date === k ? ' next-day' : ''}" data-t="day" data-date="${k}" aria-label="${fmtDay(k)}, ${cnt(k)} lớp" title="${fmtDay(k)} · ${cnt(k)} lớp"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${pad(dOf(k).getDate())}</b></button>`).join('');
-      const slots = []; list.forEach(x => { const key = hhmm(x.start_time); let g = slots.find(z => z.key === key); if (!g) { g = { key, all: [] }; slots.push(g); } g.all.push(x); });
-      const tt = T.loading ? LD : slots.length ?`<div class="t-tt-title">${fmtDay(T.date)}</div>${slots.map(g => `<button type="button" class="t-tt-slot${g.all.every(x => x.status === 'done') ? ' done' : ''}${T.pick === g.key ? ' picked' : ''}" data-t="pick" data-key="${g.key}" aria-pressed="${T.pick === g.key}">${g.key}<span class="t-tt-cls">${g.all.map(x => esc((x.classes && (x.classes.class_name || x.classes.class_code)) || '')).join(' · ')}</span></button>`).join('')}` : `<div class="text-sm text-slate-500">${fmtDay(T.date)}: không có buổi học.</div>`;
       /* đếm như Tổng quan và Lịch tuần: các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ */
       const live = T.sess.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), nSlot = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, total = nSlot(live), left = nSlot(live.filter(s => s.status === 'planned')), done = total - left;
+      /* dãy ngày nằm ngang trên danh sách, chỉ có ở Lịch dạy (Bảo chốt 26/12/2026); chấm cam (miss) do tLive gắn */
+      const strip = T.view !== 'day' ? '' : `<div class="t-days" role="group" aria-label="Chọn ngày">${days.map((k, i) => { const c = nSlot(live.filter(s => s.session_date === k)), on = !T.tile && k === T.date; return `<button type="button" class="t-dd${on ? ' on' : ''}${k === today ? ' now' : ''}${c ? '' : ' off'}" data-t="day" data-date="${k}" aria-pressed="${on}" aria-label="${fmtDay(k)}, ${c} buổi"><b>${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][i]}</b><span>${k.slice(8)}/${k.slice(5, 7)}</span><small>${T.loading ? '…' : c ? c + ' buổi' : 'Trống'}</small></button>`; }).join('')}</div>`;
       const top = `<section class="student-stat-strip hd-strip hd-t" aria-label="Mục giảng dạy và tổng kết tuần">${pills.replace('>', '><button type="button" class="t-hero" disabled><span>Buổi sắp tới</span><b>–</b><small></small></button>')}<div class="grid gap-3">${[[total, 'Buổi học', 'all'], [done, 'Đã dạy', 'done'], [left, 'Còn lại', 'left']].map(x => `<button type="button" class="stat-tile" data-t="tile" data-k="${x[2]}" aria-pressed="${T.view === 'day' && T.tile === x[2]}" title="Xem các buổi trong tuần"><span class="stat-n">${T.loading ? '–' : x[0]}</span><span class="stat-l">${x[1]}</span></button>`).join('')}</div></section>`;
       /* bấm ô Buổi học, Đã dạy, Còn lại: hiện mọi buổi thuộc mục đó trong tuần, gom theo ngày; chọn ngày hoặc bấm lại ô là về một ngày */
       const pickL = T.tile ? live.filter(s => T.tile === 'all' || (s.status === 'planned') === (T.tile === 'left')) : [];
       const weekPick = () => `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${{ all: 'Buổi học', done: 'Đã dạy', left: 'Còn lại' }[T.tile]} trong tuần</h2><span class="tag bg-slate-100 text-slate-600">${nSlot(pickL)} buổi</span></section>${days.map(k => { const l = pickL.filter(s => s.session_date === k); return l.length ? `<h3 class="t-wkday">${fmtDay(k)}</h3>${tSlots(l)}` : ''; }).join('') || '<section class="card text-center text-sm text-slate-500">Tuần này không có buổi nào.</section>'}`;
-      const body = T.loading ? `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">…</span></section><section class="card text-center text-sm text-slate-500">Đang tải...</section>`
-        : T.view === 'rail' ? '' : T.view === 'lessons' ? tWeekList('lesson') : T.view === 'submissions' ? tSubView() : T.view === 'dict' ? '<section class="card" id="t-dict"></section>'
-        : T.tile ? weekPick() : `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${fmtDay(T.date)}</h2><span class="tag bg-slate-100 text-slate-600">${list.length} lớp</span></section>${tSlots(list) || '<section class="card text-center text-sm text-slate-500">Không có lớp nào ngày này.</section>'}`;
+      const body = T.loading ? `<section class="card text-center text-sm text-slate-500">Đang tải...</section>`
+        : T.view === 'lessons' ? tWeekList('lesson') : T.view === 'submissions' ? tSubView() : T.view === 'dict' ? '<section class="card" id="t-dict"></section>'
+        : T.tile ? weekPick() : tSlots(list) || '<section class="card text-center text-sm text-slate-500">Không có lớp nào ngày này.</section>';
       const hm = body.match(/^<section class="card t-daybar">[\s\S]*?<\/section>/), head = hm ? hm[0] : '', rest = body.slice(head.length);
-      const railBase = `<section class="card t-sum"><h2><i data-lucide="bar-chart-3"></i>Tổng kết tuần</h2><div class="t-stats"><div class="t-stat c-all"><b>${T.loading ? '–' : total}</b><span>Buổi</span></div><div class="t-stat c-done"><b>${T.loading ? '–' : done}</b><span>Đã dạy</span></div><div class="t-stat c-left"><b>${T.loading ? '–' : left}</b><span>Còn lại</span></div></div></section>
-        <section class="card"><div class="week-calendar-head"><span class="week-calendar-title"><i data-lucide="calendar-days"></i>Thời khóa biểu tuần ${wk}</span><span class="week-calendar-range">${range}</span></div><div class="week-calendar" role="grid" aria-label="Chọn ngày">${cal}</div><div class="t-tt">${tt}</div></section>
-        `;
-      const rail = railBase + (T.loading || !T.nextAt && !T.pick ? `<section class="card"><h2><i data-lucide="bell"></i>Lớp sắp tới</h2>${LD}</section>` : T.pick &&slots.find(g => g.key === T.pick) ? tPickCard(slots.find(g => g.key === T.pick).all) : tNextCard());
       const keepDict = T.view === 'dict' ? $('t-dict') : null; /* giữ nguyên khung Từ điển khi vẽ lại, không mất chữ đang gõ */
       $('app').innerHTML = `<div class="student-shell student-shell-inner-tabs"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="index.html#overview"  aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${titles[T.view]}</h1><p>Khu vực giảng dạy</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${wkCtl}</div><div class="student-welcome-tools"></div></div></div>
         <aside class="student-sidebar" aria-label="Điều hướng giáo viên"><div class="student-brand"><a class="logo-home" href="index.html#overview"  aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav t-gnav">${gnav}</nav></aside>
-        <div class="student-workspace">${top}<section class="student-main" aria-label="Nội dung giảng dạy"><div class="t-stick">${pills}${head}<div class="m-week">${wkCtl}</div></div><div class="student-main-content t-content">${T.view === 'rail' ? `<div class="t-rail t-rail-m">${railBase}</div>` : rest}</div></section><aside class="student-rail t-rail" aria-label="Tổng kết và lịch tuần">${rail}</aside></div></div>`;
+        <div class="student-workspace">${top}<section class="student-main" aria-label="Nội dung giảng dạy"><div class="t-stick">${pills}<div class="m-week">${wkCtl}</div>${strip}${head}</div><div class="student-main-content t-content">${rest}</div></section></div></div>`;
       if (T.view === 'dict') { const ph = $('t-dict'); if (keepDict && ph && keepDict !== ph) ph.replaceWith(keepDict); if (window.GBTeacherDict) GBTeacherDict.mount($('t-dict'), S.c); }
       const tools = document.querySelector('.student-welcome-tools');
       if (tools) ['btn-home', 'btn-mode', 'btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); });
@@ -685,9 +652,6 @@
         if (T.loading && k !== 'go') return; /* đang tải lần đầu: chỉ cho bấm menu chuyển trang */
         try {
           if (k === 'toggle') tToggle(b.dataset.sid);
-          else if (k === 'pick') { if (matchMedia('(max-width:780px)').matches) tPickModal(b.dataset.key); else { T.pick = T.pick === b.dataset.key ? null : b.dataset.key; drawTeacher(); } }
-          else if (k === 'pick-clear') { T.pick = null; drawTeacher(); }
-          else if (k === 'pick-open') { T.tile = ''; T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'att') GBTodo.edit(Number(b.dataset.sid));
           else if (k === 'icpick') await icPickSet(b.closest('.t-slot'), b.dataset.u, b.dataset.n);
@@ -699,7 +663,7 @@
           else if (k === 'sub-approve') await approveAll();
           else if (k === 'sub-refresh') { await Promise.all([loadSubs(), loadWait()]); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
           else if (k === 'wr-class') { b.disabled = true; try { await markWriting(Number(b.dataset.aid), Number(b.dataset.stid)); LMS.toast('Đã đánh dấu sửa trên lớp'); await afterWriting(); } finally { b.disabled = false; } }
-          else if (k === 'day') { T.tile = ''; const d = b.dataset.date; if (T.view !== 'rail') T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
+          else if (k === 'day') { T.tile = ''; const d = b.dataset.date; T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
           else if (k === 'wk') { location.hash = '#' + addDays(T.date, Number(b.dataset.step)); }
           else if (k === 'today') { location.hash = '#' + ymd(new Date()); }
           else if (k === 'sess-save') {
