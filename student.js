@@ -276,8 +276,10 @@
         const cur = gs.find(g => g.label === S.libGroup && g.list.length) || latest || gs[0] || (gs[0] = { label: W + ' 01', order: 10, list: [] });
         const work = g => g.list.filter(x => !isRead(byCode[x.code])), isDone = g => work(g).length && work(g).every(x => byCode[x.code].attempts);
         const short = l => l.replace(/^(Unit|Đề|Chủ đề|Bài tập) /, '').replace(/^Review (Giữa|Cuối) kì (\d)$/, (m, a, b) => (a === 'Giữa' ? 'GK' : 'CK') + b);
+        /* Unit 03: Music, giống trang Học liệu; tên lấy từ khung chương trình (student_library trả names), chưa có thì chỉ ghi Unit */
+        const nms = (L && L.names && L.names[pc]) || {}, titled = l => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(l), t = (P.titles && P.titles[l]) || (m && nms[m[1]]); return t ? l + ': ' + t : l; };
         const strip = gs.map(g => { const st = g === cur ? 'cur' : isDone(g) ? 'done' : g.list.length ? 'has' : 'off';
-          return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(g.label)}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
+          return `<button type="button" class="lp-chip ${st}" ${g.list.length ? `data-lib-group="${esc(g.label)}"` : 'disabled'} aria-current="${g === cur}" title="${esc(titled(g.label))}">${st === 'done' ? '<i data-lucide="check"></i>' : ''}${esc(short(g.label))}</button>`; }).join('');
         const rowsOf = g => { const out = g.list.some(x => base(x.part) === 'Lý thuyết') ? ['Lý thuyết'] : [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
         const rowsN = rowsOf(cur);
         /* Hàng mang tên chương trình (TN THPT, V-ACT, TOEIC) thì kèm số đề, giống trang Học liệu: "TN THPT 13" */
@@ -308,8 +310,6 @@
           return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
         const gsN = pcs.filter(c => /^GS\d+$/.test(c)).length > 1 ? c => ' ' + c.slice(2) : () => ''; /* được giao thêm bài của khối khác thì ghi rõ số lớp */
-        /* Unit 03: Music, giống trang Học liệu; tên lấy từ khung chương trình (student_library trả names), chưa có thì chỉ ghi Unit */
-        const nms = (L && L.names && L.names[pc]) || {}, titled = l => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(l), t = (P.titles && P.titles[l]) || (m && nms[m[1]]); return t ? l + ': ' + t : l; };
         const pName = c => /^GS\d+$/.test(c) ? 'Global Success' + gsN(c) : /^GS\d+X$/.test(c) ? 'Extra Exercises' : (ALLP.find(x => x.code === c) || { name: c }).name;
         const head = pcs.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs" role="tablist">${pcs.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${/^GS\d+$/.test(c) ? `<span class="pn-full">Global Success${gsN(c)}</span><span class="pn-short">GS${gsN(c)}</span>` : esc(pName(c))}</button>`).join('')}</div>` : `<h2><i data-lucide="map"></i>${esc(P.name)}</h2>`;
         const placed = new Set(items.map(x => x.code)), thisWk = mondayKey(now); let other = asg.filter(a => !placed.has(a.code) && (a.week_start ? mondayKey(dOf(a.week_start)) : thisWk) === thisWk);
@@ -317,7 +317,7 @@
         const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
         /* Bài đang làm dở của Unit, Đề khác đưa lên đầu; bài của Unit, Đề đang xem thì hàng của nó đã ghi Làm tiếp */
         const here = new Set(cur.list.map(x => x.code)), dft = draftList(asg).filter(a => !here.has(a.code)).slice(0, 3).map(a => `<div class="lp-row dft"><span class="lp-name">${esc(shortName(a))}</span><span class="lp-bits">${draftTx(a)}</span><a class="lp-btn go" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}">Làm tiếp</a></div>`).join('');
-        const card = `<section class="card g-mat student-lib-path"><div class="lp-head">${head}<span>${cur.list.length ? `Đang học: <b>${esc(titled(cur.label))}</b>` : 'Chưa có bài'}</span></div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div><div class="lp-rows">${dft ? `<div class="lp-dft"><h3>Đang làm dở</h3>${dft}</div>` : ''}${rowsN.map(n => rowHtml(n)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
+        const card = `<section class="card g-mat student-lib-path"><div class="lp-head">${head}${cur.list.length ? '' : '<span>Chưa có bài</span>'}</div><div class="lp-strip" role="group" aria-label="Chọn ${W}"><span class="lp-strip-lb">${W}:</span>${strip}</div>${cur.list.length ? `<h3 class="lp-now">${esc(titled(cur.label))}</h3>` : ''}<div class="lp-rows">${dft ? `<div class="lp-dft"><h3>Đang làm dở</h3>${dft}</div>` : ''}${rowsN.map(n => rowHtml(n)).join('') || '<div class="lp-row off"><span class="lp-name">Chưa có bài</span></div>'}</div>${otherHtml}</section>`;
         /* Trang Học liệu: chương trình làm tiêu đề, mỗi Unit/Đề là một gói bấm để mở ra từng phần/kỹ năng; tên bài lấy từ cấu hình chương trình (titles) */
         const opened = S.libPack || (S.libPack = {}), isOpen = g => opened[pc + '|' + g.label] != null ? opened[pc + '|' + g.label] : g === cur;
         const packs = gs.map(g => { const st = isDone(g) ? 'done' : g === cur && g.list.length ? 'cur' : g.list.length ? 'has' : 'off', n = work(g).length, d = work(g).filter(x => byCode[x.code].attempts).length, op = isOpen(g);
