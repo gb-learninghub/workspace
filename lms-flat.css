@@ -200,17 +200,30 @@ html body:not(#_):not(#_):not(#_):not(#_){
 &.tuition-page .tuition-main>section.has-bar{grid-template-columns:calc(50% + 22px) repeat(3,minmax(0,1fr))!important}
 &.tuition-page .tuition-main>section.has-bar>.hd-bar{margin-right:var(--cg)!important}
 &.tuition-page:not(.tab-ledger) .tuition-main>section.has-bar>.stat-tile:has(#due-total){border-left:0!important;padding-left:0!important}
-/* Thu chi: ba cột Thu, Chi, Vay; khung đen bằng cột Thu, ba số ở cột Chi, số cuối ở cột Vay */
-&.tuition-page.tab-ledger .tuition-main>section.has-bar{--w:calc((100% - 128px)/5);grid-template-columns:calc((100% - var(--w) - 64px)/2 + 32px) repeat(3,minmax(0,1fr)) calc(var(--w) + 0px)!important}
-&.tuition-page.tab-ledger .tuition-main>section.has-bar>.hd-bar{margin-right:32px!important}
-&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile:is(:has(#income-total),:has(#pending-total)){border-left:0!important;padding-left:0!important}
+/* Thu chi: bốn mảng chia hai cột bằng nhau; Cho mượn dưới Khoản thu, Vay dưới Khoản chi */
+&.tuition-page.tab-ledger .tuition-main>section.has-bar{grid-template-columns:calc(50% + 22px) repeat(4,minmax(0,1fr))!important}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile:has(#income-total){border-left:0!important;padding-left:0!important}
+& .tuition-ledger-area{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,3fr) minmax(0,2fr)!important;gap:20px var(--cg)!important}
+& :is(.tuition-ledger,.loan-card){display:contents!important}
+& .tuition-ledger-area .tuition-ledger>div,& .tuition-ledger-area .loan-card>div{min-width:0;min-height:0;height:auto!important}
+& .loan-card .tuition-ledger-head>div{flex-direction:row!important;align-items:baseline!important;gap:8px!important}
+& .loan-card .tuition-add-btn{width:auto!important;min-width:0!important;padding:0 14px!important}
+& .loan-card .tuition-add-btn span{display:inline!important}
+/* tên và số tiền của cả bốn mảng thẳng một cột, canh trái */
+& .tuition-ledger .pay-row{grid-template-columns:200px minmax(0,1fr) auto!important}
+& .loan-list .pay-row,& .loan-list .card-top,& .loan-list .loan-sub{display:grid!important;grid-template-columns:200px minmax(0,1fr)!important;column-gap:8px!important;justify-content:start!important}
+& .loan-list .loan-sub{grid-column:1/-1}
+& .loan-list :is(.pay-row>.pay-amt,.card-top>.mh){justify-self:start!important;text-align:left!important}
+& .loan-list .grp-rows{padding-left:0!important}
+& .loan-list .grp-h small{display:inline!important}
+& .loan-card>div:first-child{grid-area:2/2}
+& .loan-card>div:last-child{grid-area:2/1}
 & .cw-hero>div{--hn:42px}
 & #cw-hero.overview-next b{gap:10px;font-size:15px!important;white-space:nowrap}
 & #cw-hero>div:first-child{column-gap:8px!important}
 & #cw-hero.overview-next{column-gap:10px!important}
 & #cw-wrong-tabs>button{padding-left:5px!important;padding-right:5px!important}
 & .tuition-main>section.has-bar>.stat-tile .stat-n{justify-content:flex-start!important}
-&.tuition-page.tab-ledger .hd-bar{--hn:28px;padding-left:20px!important;padding-right:20px!important}
 & .student-stat-strip .hd-bar{gap:8px!important}
 & .student-stat-strip .hd-bar>.stat-tile{margin-right:12px!important}
 & #cw-hero.overview-next p{display:none!important}
@@ -222,10 +235,15 @@ html body:not(#_):not(#_):not(#_):not(#_){
 html body:not(#_):not(#_):not(#_):not(#_){
 & #cw-hero small{display:none!important}
 & #cw-hero.overview-next b{flex-direction:column!important;align-items:flex-start!important;gap:4px}
-&.tuition-page.tab-ledger .hd-bar{--hn:22px}
+&.tuition-page.tab-ledger .hd-bar{--hn:30px}
 &.tuition-page.tab-ledger .tuition-main>section.has-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:14px!important}
 & :is(.tuition-row,.tuition-head){grid-template-columns:2.1fr 1fr 1fr 1fr 1.15fr .8fr!important}
 & .student-stat-strip .hd-bar{padding-left:18px!important;padding-right:12px!important}
 & .student-stat-strip .hd-bar>.stat-tile{margin-right:4px!important}
 & .student-stat-strip .hd-bar>:is(a,button){padding-left:5px!important;padding-right:5px!important}
+}}
+@media(min-width:1600px){html body.tuition-page.tab-ledger:not(#_):not(#_):not(#_):not(#_) .tuition-main>section.has-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:20px!important}}
+@media(min-width:1200px) and (max-width:1279px){html body:not(#_):not(#_):not(#_):not(#_){
+& .loan-card .tuition-add-btn{width:34px!important;padding:0!important}
+& .loan-card .tuition-add-btn span{display:none!important}
 }}
