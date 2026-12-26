@@ -139,7 +139,7 @@ html body #view-schedule .sched-split>.schedule-toolbar{flex:none;box-sizing:bor
 html body #view-schedule .schedule-toolbar>div:first-child{display:flex!important;flex:0 1 360px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
 html body #view-schedule .sch-find{display:inline-flex;flex:none;color:#5F6B7A;cursor:text}
 html body #view-schedule .sch-find svg{width:18px;height:18px}
-html:root body #view-schedule #search#search{flex:1;width:auto!important;height:60px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:15px!important}
+html:root body #view-schedule #search#search{flex:1;min-width:0;width:auto!important;height:60px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:15px!important}
 html:root body #view-schedule #search#search::placeholder{color:#5F6B7A;opacity:1}
 html:root body #view-schedule #search#search:focus{outline:0;background:linear-gradient(#E3BD63,#E3BD63) center bottom/100% 3px no-repeat!important}
 html:root body #view-schedule #btn-copy#btn-copy{width:auto!important;height:60px!important;min-height:0!important;padding:0 4px!important;gap:8px;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;font-size:14px!important;font-weight:600!important}
@@ -147,7 +147,7 @@ html:root body #view-schedule #btn-copy#btn-copy:hover{color:#8a6516!important}
 html:root body #view-schedule #btn-copy#btn-copy:focus-visible{outline:2px solid #16181D!important;outline-offset:-2px}
 /* lịch nằm phẳng trong khung, không viền riêng */
 html body #view-schedule :is(.sched-main,.sched-main>div,#grid,.sv-list,.sv-fb,.dv-wrap){border:0!important;border-radius:0!important;box-shadow:none!important}
-html body #view-schedule :is(#grid thead th,.sv-head,.dv-bar){background:#F7F6F3!important;color:#5F6B7A}
+html body #view-schedule :is(#grid thead th,.sv-head){background:#F7F6F3!important;color:#5F6B7A}
 /* hàng thứ ngày: Theo tuần và Theo ngày cùng cỡ, cùng cột */
 html body #view-schedule #grid :is(th,td).c-name{width:200px!important}
 html body #view-schedule #grid :is(th,td):first-child{border-left:0!important}
@@ -173,6 +173,15 @@ html body #view-schedule .dv-tabs>button[aria-pressed=true]{background:linear-gr
 html body #view-schedule .dv-tabs>button[aria-pressed=true]>b{font-weight:800}
 html body #view-schedule .dv-tabs>button:focus-visible{outline:2px solid #16181D;outline-offset:-2px}
 html body #view-schedule .dv-wrap{margin:0!important;padding:0!important}
+/* Theo ngày: Rảnh, Bận và bảy ngày nằm cùng hàng với ô tìm, nút chép (Bảo yêu cầu 26/12/2026). Hàng này kéo lên chỗ trống giữa ô tìm và nút chép;
+   .schedule-toolbar nằm trên nhưng cho bấm xuyên qua phần trống */
+html body[data-sv=d] #view-schedule .sched-split>.schedule-toolbar{position:relative;z-index:1;border-bottom:1px solid #E6E4DF!important;pointer-events:none}
+html body[data-sv=d] #view-schedule .schedule-toolbar>*{pointer-events:auto}
+html body[data-sv=d] #view-schedule .schedule-toolbar>div:first-child{flex:0 0 140px!important;min-width:0}
+html body[data-sv=d] #view-schedule .sched-split>#sv-day{margin-top:-60px!important}
+html body[data-sv=d] #view-schedule .dv-bar{grid-template-columns:auto minmax(0,1fr);gap:12px;height:60px;margin:0 186px 0 156px;border:0;background:none!important}
+html body[data-sv=d] #view-schedule .dv-bar>.dv-leg{padding:0}
+html body[data-sv=d] #view-schedule .dv-bar>.dv-tabs>button{height:60px!important}
 /* Theo lớp: danh sách và Rảnh, bận cách nhau một vạch */
 html body #view-schedule .sv-cls{gap:0}
 html body #view-schedule .sv-head{box-sizing:border-box;height:56px;font-size:13px}
