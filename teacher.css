@@ -218,7 +218,7 @@ a.t-ic-nm>b{align-self:flex-start;text-decoration:underline;text-decoration-colo
 @media (max-width:640px){.t-ic-bar .t-ic-go{margin-left:0;width:100%;justify-content:center}}
 .t-ic-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}.t-ic-mine>span{font-size:13px;font-weight:600;color:#475467}
 @media (max-width:780px){.t-day-ic .t-ic-pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.t-day-ic .t-ic-opt.multi{grid-template-columns:minmax(0,1fr)}}
-.t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em{font-weight:500}.t-ic-ph em.none,.t-ic-n em.none{color:#5F6B7A}.t-ic-ph em.wk{color:#8A6100;font-weight:600}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
+.t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em{font-weight:500}.t-ic-ph em.none,.t-ic-n em.none{color:#5F6B7A}.t-ic-ph em.wk{order:1;color:#8A6100;font-weight:600}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
 /* ===== Giao diện menu đen (Bảo chốt 23/12/2026), chỉ máy tính từ 1024px, khớp khối cùng tên ở lms-polish.css ===== */
 @media(min-width:1024px){
 html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
