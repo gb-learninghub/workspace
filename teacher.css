@@ -401,4 +401,10 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-att[hidden]{di
 .t-nextbar span{flex:none;color:#5C3F00}.t-nextbar b{font-weight:700}
 @media(hover:hover){.t-nextbar:hover{background:#FBE3B0}}
 html:root:root:root:root body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.miss::after{background:#D9541E!important}
-@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-status{flex:1 1 100px;width:auto;min-width:0;padding:0 2px!important}}
+/* hàng đầu thẻ (Bảo chốt 26/12/2026): giờ, trạng thái, rồi nhãn thời gian còn lại hoặc Chưa điểm danh; mỗi loại rộng bằng nhau nên thẻ nào cũng thẳng cột */
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head{--w-st:132px;--w-tg:136px}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-time{flex:none;width:116px;min-width:0;white-space:nowrap}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-status{flex:none;width:var(--w-st);min-width:0;padding:0!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head :is(.t-live,.t-miss,.t-mode-head){flex:none;width:var(--w-tg);padding:0!important;justify-content:center}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-save-btn{margin-left:auto}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head{--w-st:118px;--w-tg:112px;gap:8px}}
