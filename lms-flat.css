@@ -84,10 +84,15 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & #expenses>p,& #payments>p{padding-left:0!important;margin-left:0!important}
 & :is(.t-wait,.t-content>.card){padding-left:0!important;padding-right:0!important}
 & #kho-list .kho-ghead,& #kho-list .kho-toggle{padding-left:0!important}
-& .overview-session{grid-template-columns:32px 52px minmax(0,1fr)!important;padding-left:0!important;padding-right:0!important}
+& .overview-session{grid-template-columns:1.15fr 1.15fr 1.3fr auto!important;column-gap:16px!important;padding-left:0!important;padding-right:0!important}
 & .overview-session>.overview-session-time{order:1;color:#16181D}
 & .overview-session>.overview-session-info{order:2}
-& .overview-session-date{width:auto!important;height:auto!important;align-items:flex-start!important;text-align:left!important;background:none!important}
+& .overview-session-date{width:auto!important;height:auto!important;flex-direction:row!important;align-items:baseline!important;justify-content:flex-start!important;gap:8px;text-align:left!important;white-space:nowrap;background:none!important}
+& .overview-session-date>small{font-size:14px}
+& .overview-session>.overview-session-time{white-space:nowrap}
+& .overview-session>.overview-session-mode{order:3;width:64px;font-size:13px;color:#5F6B7A;white-space:nowrap}
+& .overview-session-info>b{line-height:1.5}
+& .overview-session{padding-top:15px!important;padding-bottom:15px!important}
 & .overview-session{align-items:baseline!important;border-top:1px solid var(--ln)!important;border-radius:0!important}
 & .overview-session:first-child{border-top:0!important}
 & .overview-more{padding-left:0!important}
@@ -290,4 +295,9 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .cw-acts>:not(:first-child){background:none!important}
 & .cw-att{padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 @media(hover:hover){& :is(.exp-pay:not(.is-paid),.pay-acts .exp-skip,.pill.pb,.t-btn,.t-ic-files a,.kho-assign,.vhn-go:not(.ok),.btn-soft:not(.dlg *,.dw-f *,[class*=lmsd] *,[id^=soan] *,.hd-bar *)):hover{color:#8A6100!important;text-decoration-color:#D9A62E!important}}
+}}
+@media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_){
+& .overview-session{grid-template-columns:112px 110px minmax(0,1fr)!important;column-gap:12px!important}
+& .overview-session>.overview-session-time{font-size:15px!important}
+& .overview-session>.overview-session-mode{display:none}
 }}
