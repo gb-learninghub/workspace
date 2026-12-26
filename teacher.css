@@ -380,3 +380,17 @@ html body.student-dashboard-view .student-shell>.student-welcome{padding-left:cl
 html body.student-dashboard-view .student-shell .student-workspace{padding-left:14px!important;padding-right:14px!important}
 .hd-strip{padding-top:30px}
 }
+/* (26/12/2026) Máy tính: Lịch dạy, In-class, Bài nộp, Từ điển nằm chung dải trắng đầu trang với bốn số; khổ nhỏ hơn vẫn ở dưới dải.
+   Có #app vì quy tắc thanh chuyển mục trong lms-pill.css mang độ ưu tiên của một id */
+html:root:root:root:root:root body #app .hd-strip>.t-pills{display:none!important}
+@media(min-width:1024px){
+html:root:root:root:root:root body #app .t-stick>.t-pills{display:none!important}
+.hd-strip.hd-4>div.grid{position:relative;flex:1;min-width:0}
+.hd-strip.hd-4{display:flex}
+html:root:root:root:root:root body #app .hd-strip>.t-pills{display:flex!important;flex:none;gap:0!important;height:82px;margin:0!important;padding:0 8px!important;border-right:1px solid #E6E4DF!important;border-radius:10px 0 0 10px!important;background:#fff!important;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills>button{height:82px!important;padding:0 14px!important;font-size:14px!important}
+html:root:root:root:root:root body #app .hd-strip>div.grid,html:root:root:root:root:root body #app .hd-strip>div.grid>.stat-tile:last-child{border-radius:0 10px 10px 0}
+html:root:root:root:root:root body #app .hd-strip>div.grid>.stat-tile:first-child{border-radius:0}
+html:root:root:root:root:root body #app .hd-strip>div.grid>.stat-tile[data-view=submissions]:not(:hover){background:none}
+}
+@media(min-width:1024px) and (max-width:1279px){html:root:root:root:root:root body #app .hd-strip>.t-pills>button{padding:0 9px!important}html:root:root:root:root:root body #app .hd-strip>.t-pills>button svg{display:none}.hd-strip.hd-4 .stat-l{font-size:12px}}
