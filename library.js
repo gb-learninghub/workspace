@@ -36,7 +36,17 @@
   let rows = [];
   function khoOf(L) {
     hid = new Set(L.filter(x => x.assignments && !x.assignments.is_active).map(x => x.assignment_id)); pickDrafts();
-    return L.map(x => Object.assign({}, x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) nằm ở trang giáo viên, không hiện trong kho */
+    return L.map(x => Object.assign({}, x, { asg: x.assignments || null })).filter(x => x.asg && x.asg.is_active); /* In-class (dòng có url) không phải một bài riêng: gắn vào đúng hàng của bài, xem icOf */
+  }
+  /* In-class của từng bài (Bảo chốt 26/12/2026): đề soạn khớp theo mã nháp; file riêng khớp theo tên file (…-mock, …-practice, …-inclass);
+     trang gộp cả đề (ielts09-inclass, ac12-11-inclass) thì mở thẳng tab của kỹ năng. Không khớp bài nào thì thành hàng riêng (icRest) */
+  const paper = u => { const p = String(u || '').replace(/^https?:\/\/[^/]+\//, ''), d = /^soan\/.*[?&]d=(\d+)/.exec(p); return d ? 'd' + d[1] : p.replace(/[?#].*$/, '').replace(/(?:-(?:mock|practice|inclass))?\.html$/, ''); };
+  const icRows = () => { const gone = new Set(rows.filter(x => x.assignments && !x.assignments.is_active).map(x => paper(x.assignments.page_path))); return rows.filter(x => x.url && !gone.has(paper(x.url))); };
+  const icHref = (u, tab) => u.replace(/^https?:\/\/gb-learninghub\.com\//, '') + (u.includes('?') ? '&' : '?') + 's=0000' + (tab ? '#' + tab : '');
+  function icOf(L, x) { /* L: các In-class cùng nhóm; x: bài trong kho */
+    if (!x || !x.asg) return null; const k = paper(x.asg.page_path), a = L.find(z => paper(z.url) === k); if (a) return { z: a, href: icHref(a.url) };
+    const tab = x.program === 'IE' ? (/^(Reading|Listening|Writing)/.exec(x.part) || [''])[0].toLowerCase() : { TN: 'tn', DGNL: 'dgnl' }[x.program];
+    const b = tab && L.find(z => (x.program === 'IE' ? /\/ielts\d+-inclass\.html/ : /\/ac12-\d+-inclass\.html/).test(z.url)); return b ? { z: b, href: icHref(b.url, tab) } : null;
   }
   /* nháp chưa đăng, và đề đã đăng rồi gỡ (off: học sinh không thấy, mở lại được) */
   const pickDrafts = () => { drafts = docs.filter(x => !x.published_at || hid.has(x.mock_id)).map(x => ({ ...x, off: !!x.published_at })); };
@@ -147,6 +157,10 @@
   function renderKho() {
     const G = groupKho(items);
     drafts.forEach(d => { const g = (G[d.program] = G[d.program] || []); if (!g.some(x => x.label === d.group_label)) g.push({ label: d.group_label, order: d.group_order, items: [] }); });
+    const IC = icRows(); IC.forEach(z => { const g = (G[z.program] = G[z.program] || []); if (!g.some(x => x.label === z.group_label)) g.push({ label: z.group_label, order: z.group_order, items: [] }); });
+    const icIn = g => IC.filter(z => z.group_label === g.label && g.subs.some(u => u.p === z.program));
+    const icChip = (L, n, ...xs) => { const h = xs.map(x => icOf(L, x)).find(Boolean); return h ? `<a class="kho-mode kho-ic" href="${esc(h.href)}" target="_blank" rel="noopener" aria-label="Mở In-class ${esc(n)}">In-class</a>` : ''; };
+    const icRest = g => { const L = icIn(g), used = new Set(g.items.map(x => (icOf(L, x) || {}).z)); return L.filter(z => !used.has(z)); };
     const draftsOf = g => drafts.filter(d => d.group_label === g.label && g.subs.some(u => u.p === d.program));
     const extra = Object.keys(G).filter(k => !PROGRAMS.some(p => p.code === k)).map(P);
     const all = PROGRAMS.concat(extra);
@@ -186,10 +200,10 @@
         /* tên bài chỉ là tên phần kèm số đề (Reading 09, ĐGNL 13) thì không ghi lại lần hai */
         const key = t => t.replace(/ĐGNL/g, 'V-ACT').replace(/\s*\d+$/, '').trim().toLowerCase();
         const w = wordBtn(docOf(x) || docOf(y), partNo(g, r));
-        return `<li class="is-pair${w ? ' has-word' : ''}"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span>${w}</li>`; }).join(''); };
+        return `<li class="is-pair${w ? ' has-word' : ''}"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}${icChip(icIn(g), partNo(g, r), x, y) || '<span class="kho-noic"></span>'}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span>${w}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
-    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li${docOf(x) ? ' class="has-word"' : ''}><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button></span>
+    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li${docOf(x) ? ' class="has-word"' : ''}><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button>${icChip(icIn(g), nameOf(x), x)}</span>
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}${wordBtn(docOf(x), r.part) || '<span></span>'}</li>`).join('')
       : `<li class="is-empty"><span class="kho-part">${esc(partNo(g, r))}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
@@ -200,6 +214,7 @@
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
         ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ix(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span>${wordBtn(d.id, draftName(d))}</li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
+          ${tile === 'draft' ? '' : icRest(g).map(z => `<li class="is-pair"><span class="kho-part">${esc(String(z.part || '').replace(/ ?·? ?In-class$/, '') || 'In-class')}</span><span class="kho-name">${esc(cleanName(z.title))}<a class="kho-mode kho-ic" href="${esc(icHref(z.url))}" target="_blank" rel="noopener">In-class</a></span></li>`).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
     }).join('') + (tile ? gs.length ? '' : `<p class="text-sm text-slate-500" style="padding:24px 0;text-align:center">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>` : P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);

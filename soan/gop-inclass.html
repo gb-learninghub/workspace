@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-appl
 <div id="wrap"></div>
 <script>
 /* In-class chung của một đề soạn trong Học liệu, teacher.js tự ghép link: IELTS ?n=14&reading=<mã>&listening=<mã>&writing=<mã>&s=0000, AC12 ?n=16&tn=<mã>&dgnl=<mã>&s=0000.
-   Bảo tự gộp (nút Gộp, icJoin trong teacher.js): ?name=<tên>&t=<đường dẫn file>&l=<tên tab>&t=...&l=...&s=0000; chỉ nhận file .html của chính trang mình.
+   Gộp theo buổi (nút Gộp ở Lịch dạy, icPickBar trong teacher.js): ?name=<tên>&t=<đường dẫn file>&l=<tên tab>&t=...&l=...&s=0000; chỉ nhận file .html của chính trang mình.
    Mỗi tab là một iframe mở soan/de-inclass.html, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng tab vẫn riêng). */
 (function () {
   var Q = new URLSearchParams(location.search), bar = document.getElementById('bar'), wrap = document.getElementById('wrap'), frames = {}, tabs = {}, s = Q.get('s');
