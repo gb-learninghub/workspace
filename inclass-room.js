@@ -5,7 +5,7 @@
   var SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
   var ME = Math.random().toString(36).slice(2), SEQ = 0, SEEN = {}, ch = null, ok = 0, bc = null, tries = 0;
   var DD = null, armed = false, KEEP_MS = 24 * 3600 * 1000;
-  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, pendAt = 0, scMsgs = {}, scT = {}, scD = {};
+  var api = null, last = "", ts = 0, pend = null, dot = null, muteUntil = 0, pendAt = 0, scMsgs = {}, scL = {}, scT = {}, scD = {};
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function send(m) {
@@ -30,7 +30,8 @@
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
     if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); sc().forEach(function (x, k) { sendSc(k); }); return; }
     if (m.t === "tab") { var tb = tabs()[m.i]; if (tb && tb.getAttribute("aria-selected") !== "true") tb.click(); return; }
-    if (m.t === "sc") { scMsgs[m.k] = m; applySc(m.k); return; }
+    if (m.t === "say" || m.t === "said") { if (window.GBRoom.on) window.GBRoom.on(m); return; }
+    if (m.t === "sc") { scL[m.k] = scMsgs[m.k] = m; applySc(m.k); return; }
     if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; pendAt = Date.now(); tryApply(); }
   }
   function connect(D) {
@@ -72,17 +73,18 @@
   function sc() { return api && api.scrollers || []; }
   function box(k) { return document.querySelector(sc()[k].el); }
   function anchors(k) { return [].slice.call(document.querySelectorAll(sc()[k].at)); }
+  function putSc(m) { scL[m.k] = m; send(m); }
   function sendSc(k) {
     var c = box(k); if (!c || !c.clientHeight) return; /* khung đang ẩn (remote trên điện thoại) thì không gửi chỗ cuộn */ var cr = c.getBoundingClientRect(), A = anchors(k), i, r;
     /* sát đầu hoặc sát cuối thì gửi "đầu"/"cuối" để máy kia cũng về đúng mép, dù cỡ màn hình khác nhau */
-    if (c.scrollTop <= 2) { send({ t: "sc", k: k, p: api.get().p, top: 1 }); return; }
-    if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { send({ t: "sc", k: k, p: api.get().p, bot: 1 }); return; }
+    if (c.scrollTop <= 2) { putSc({ t: "sc", k: k, p: api.get().p, top: 1 }); return; }
+    if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { putSc({ t: "sc", k: k, p: api.get().p, bot: 1 }); return; }
     for (i = 0; i < A.length; i++) { r = A[i].getBoundingClientRect(); if (r.bottom > cr.top + 2) break; }
     if (i >= A.length) return; r = A[i].getBoundingClientRect();
-    send({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(0, Math.min(1, (cr.top - r.top) / Math.max(1, r.height))) });
+    putSc({ t: "sc", k: k, p: api.get().p, i: i, f: Math.max(0, Math.min(1, (cr.top - r.top) / Math.max(1, r.height))) });
   }
-  function applySc(k) {
-    var m = scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
+  function applySc(k, own) {
+    var m = own ? scL[k] : scMsgs[k]; if (!m || !sc()[k] || m.p !== api.get().p) return;
     var c = box(k), A = anchors(k); if (!c) return;
     if (m.top || m.bot) { muteUntil = Date.now() + 250; c.scrollTop = m.top ? 0 : c.scrollHeight; return; }
     if (!A[m.i]) return;
@@ -128,5 +130,7 @@
     }, 400);
     setInterval(function () { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); }, 6000);
   }
-  window.GBRoom = { mount: mount, restore: restore, ok: function () { return !!ok; } };
+  window.GBRoom = { mount: mount, restore: restore, ok: function () { return !!ok; }, send: send,
+    /* khung vừa hiện lại (remote mở bài đọc): về đúng chỗ cuộn gần nhất, của máy này hay máy kia */
+    resc: function () { for (var k in scL) applySc(+k, true); } };
 })();
