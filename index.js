@@ -399,7 +399,7 @@
         .filter(x => x.c && classState(x.c) === 'active' && !/^00\./.test(x.c.class_code || '') && dayGap(x.last || x.since) >= IDLE_DAYS)
         .sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (a.last ? new Date(a.last) - new Date(b.last) : natural(a.c.class_code, b.c.class_code)) || natural(a.name, b.name));
       function idleMsg(x) {
-        const link = new URL('student.html?s=' + encodeURIComponent(x.code), location.href).href;
+        const link = new URL('hs/' + encodeURIComponent(x.code), location.href).href;
         const when = who => x.last ? `Lần gần nhất ${who || 'bạn '}vào trang học là ngày ${dm(x.last)}.` : `Gần đây ${who || 'bạn '}chưa vào trang học.`;
         return x.parent ? `Chào anh/chị, Bảo dạy tiếng Anh của em ${x.name} đây ạ. ${when('em ')} Anh/chị nhắc em vào xem bài và làm bài giúp Bảo nhé. Link học của em: ${link}`
           : `Chào ${x.name}, Bảo dạy tiếng Anh đây. ${when('')} Nhớ vào xem bài và làm bài nhé. Link học: ${link}`;
