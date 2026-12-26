@@ -20,9 +20,13 @@ html:root:root:root:root body .week-thisweek{height:var(--pb)!important;min-heig
 html:root:root:root:root body :is(.btn-primary,.btn-soft):not(.kho-assign,.tuition-add-btn,.dlg *,[class*=lmsd] *){height:40px!important;min-height:0!important;font-size:14px!important;font-weight:600!important;border-radius:999px!important}
 html:root:root:root:root body .tuition-add-btn{height:var(--pb)!important;min-height:0!important;font-size:13px!important;font-weight:600!important}
 }
-/* chip lọc ở từ điển, sổ từ vựng */
-html:root:root:root:root body :is(.td-chip,.vnb-chip){height:var(--pb)!important;min-height:0!important;padding:0 12px!important;font-size:13px!important;font-weight:600!important}
-html:root:root:root:root body :is(.td-fr,.vnb-chips) .vsel,html:root:root:root:root body .vf .vsel{height:var(--pb)!important}
+/* bộ lọc ở Từ điển, Sổ từ vựng (Bảo chốt 26/12/2026): chữ gạch dưới; ô xổ xuống để phẳng, đang lọc (khác mục đầu) thì cũng có gạch vàng */
+html:root:root:root:root body :is(.td-chip,.vnb-chip,.vf .vsel){box-sizing:border-box;flex:none!important;height:max(36px,var(--pb))!important;min-height:0!important;padding:0 8px!important;border:0!important;border-radius:0!important;background:none!important;color:#5F6B7A!important;font-size:13px!important;font-weight:600!important}
+html:root:root:root:root body .vf .vsel .vsel-b{color:#16181D!important;font-size:13px!important}
+html:root:root:root:root body :is(.td-chip.on,.vnb-chip.on){color:#16181D!important;font-weight:700!important}
+html:root:root:root:root body :is(.td-chip.on,.vnb-chip.on,.vf .vsel:not(:has([data-td-sel=sort])):has(option:checked:not(:first-child))){background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}
+html:root:root:root:root body :is(.td-chip,.vnb-chip,.vf .vsel-b):focus-visible{outline:2px solid #16181D!important;outline-offset:-2px}
+@media(hover:hover){html:root:root:root:root body :is(.td-chip,.vnb-chip):hover{color:#16181D!important}}
 
 /* 2. Nhãn chỉ để đọc */
 html:root:root:root:root body :is(.tag:not(.hr-head .tag),.t-mode-head,.wk-done,.prog-chip,.prog-pill,.pp-tag,.lb-due,.lib-now,.td-b,.st-pill:not(button),.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){box-sizing:border-box!important;height:24px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important}
@@ -120,10 +124,12 @@ html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true]{bac
 @media(min-width:1024px){html:root:root:root:root:root body :is(#lms-nav>a[aria-current=page],.student-sidebar .student-nav button.active,.student-sidebar .student-nav button.active:hover){background:linear-gradient(#E3BD63,#E3BD63) left center/3px 26px no-repeat!important;border-radius:0!important;color:#fff!important}}
 
 /* 5. Nhãn chỉ để đọc: bỏ nền, chỉ còn chữ màu (Bảo chốt 26/12/2026). Nhãn bấm được (a, button) và số đếm việc chờ (.t-wn) giữ nền */
-html:root:root:root:root:root body :is(#_,.tag:not(a,button:enabled),.t-mode-head,.t-live,.t-miss,.wk-done,.prog-chip,.prog-pill,.lb-due,.lib-now,.td-b,.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body :is(#_,.vp,.tag:not(a,button:enabled),.t-mode-head,.t-live,.t-miss,.wk-done,.prog-chip,.prog-pill,.lb-due,.lib-now,.td-b,.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body .vp{box-shadow:none!important}
 html:root:root:root:root:root body :is(#_,.lib-now){color:#8A5A00!important}
 /* trang học viên: tiêu đề khung và nhãn trong cửa sổ Thông báo cũng chỉ còn icon kèm chữ */
-html:root:root:root:root:root body :is(#_,.profile-class,.week-calendar-title,.tuition-head h2,.prog-head h2,.student-main :is(.g-asg,.g-mat,.g-hist,.g-tuition-history,.student-week-only-head,.student-week-preview-head)>h2,.student-main .student-library-week>h3,#rev-pop .rp-h,#rev-pop .rp-t){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body :is(#_,.profile-class,.m-pi em,.week-calendar-title,.tuition-head h2,.prog-head h2,.student-main :is(.g-asg,.g-mat,.g-hist,.g-tuition-history,.student-week-only-head,.student-week-preview-head)>h2,.student-main .student-library-week>h3,#rev-pop .rp-h,#rev-pop .rp-t){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body #app#app .profile-class{padding:0!important}
 html:root:root:root:root body .lb-pack.cur .lb-pl::after{padding:0!important;background:none!important;color:#8A5A00!important}
 @media(min-width:641px){html:root:root:root:root:root body :is(#_,.srow>span:nth-child(3),.srow>.srow-status,.srow>.srow-mode,.hrow:not(.student-history-row)>span:nth-child(3),.hrow>.h-st,.hrow>.h-mode){background:none!important}}
 
