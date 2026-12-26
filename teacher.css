@@ -376,7 +376,7 @@ html:root:root:root:root:root body #app .t-stick>.t-pills{display:none!important
 .hd-strip.hd-t>div.grid{min-width:0}
 html:root:root:root:root:root body #app .hd-strip>.t-pills{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:space-around;gap:0!important;box-sizing:border-box;width:auto!important;min-width:0;height:82px;margin:0!important;padding:0 10px!important;border-radius:10px!important;background:#16181D!important}
 html:root:root:root:root:root body #app .hd-strip>.t-pills>button{height:82px!important;padding:0 12px!important;font-size:15px!important;color:#D9D6CF!important}
-html:root:root:root:root:root body #app .hd-strip>.t-pills>button.on{color:#E5C16B!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills>button.on{color:var(--gd)!important}
 html:root:root:root:root:root body #app .hd-strip>.t-pills>button:focus-visible{outline-color:#E5C16B!important}
 html[data-mode="dark"] .hd-strip>.t-pills{filter:contrast(1.1628) hue-rotate(180deg) invert(1)}
 }

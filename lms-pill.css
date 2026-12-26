@@ -2,7 +2,7 @@
    1. Nút bấm: nền trắng có viền, nút chính đen, chữ 13px, cao --pb (máy tính 32, điện thoại và iPad 36).
    2. Nhãn chỉ để đọc: chữ màu, không nền, không viền (Bảo chốt 26/12/2026; phần bỏ nền ở mục 5).
    3 và 4. Thanh chọn, thanh chuyển mục: chữ, mục đang mở đậm có gạch vàng, không nền, kể cả trong Soạn tài liệu và cửa sổ (Bảo chốt 25 và 26/12/2026). */
-:root{--pb:32px;--gl:#E3BD63}
+:root{--pb:32px;--gl:#E3BD63;--gd:#E5C16B}
 html[data-mode="dark"]{--gl:#8A6414} /* chế độ tối đảo màu cả trang */
 @media(max-width:1023px),(pointer:coarse){:root{--pb:36px}}
 
@@ -121,7 +121,7 @@ html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true] spa
 @media(max-width:640px){html:root:root:root:root:root body #kho #kho-tabs{padding:0!important;border-radius:0!important;background:none!important}
 html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true]{background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}}
 /* menu trái trên máy tính: mục đang mở chữ trắng đậm, vạch vàng bên trái, không nền */
-@media(min-width:1024px){html:root:root:root:root:root body :is(#lms-nav>a[aria-current=page],.student-sidebar .student-nav button.active,.student-sidebar .student-nav button.active:hover){background:linear-gradient(#E3BD63,#E3BD63) left center/3px 26px no-repeat!important;border-radius:0!important;color:#fff!important}}
+@media(min-width:1024px){html:root:root:root:root:root body :is(#lms-nav>a[aria-current=page],.student-sidebar .student-nav button.active,.student-sidebar .student-nav button.active:hover){background:linear-gradient(var(--gd),var(--gd)) left center/3px 26px no-repeat!important;border-radius:0!important;color:#fff!important}}
 
 /* 5. Nhãn chỉ để đọc: bỏ nền, chỉ còn chữ màu (Bảo chốt 26/12/2026). Nhãn bấm được (a, button) và số đếm việc chờ (.t-wn) giữ nền */
 html:root:root:root:root:root body :is(#_,.vp,.tag:not(a,button:enabled),.t-mode-head,.t-live,.t-miss,.wk-done,.prog-chip,.prog-pill,.lb-due,.lib-now,.td-b,.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
@@ -145,7 +145,7 @@ html:root:root:root:root:root body :is(#_,.hd-bar)>[hidden]{display:none!importa
 /* mục */
 html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs){display:flex!important;flex:1;justify-content:space-around;width:auto!important;margin:0!important}
 html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button{height:82px!important;padding:0 12px!important;font-size:15px!important;color:#D9D6CF!important}
-html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button[aria-pressed=true]{color:#E5C16B!important}
+html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button[aria-pressed=true]{color:var(--gd)!important}
 html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button:focus-visible{outline-color:#E5C16B!important}
 /* ô tìm, nút: phẳng, không viền, không pill (Bảo chốt 26/12/2026); đang gõ thì gạch vàng ở dưới như mục đang mở */
 html:root:root:root:root:root body :is(#_,.hd-bar)>input{flex:1 1 0;width:auto!important;min-width:0;height:82px!important;min-height:0!important;margin:0!important;padding:0 8px 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff!important;font-size:15px!important}
@@ -168,3 +168,24 @@ html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-c
 }
 @media(hover:hover){html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button):not(.m-fold-toggle):hover{color:#E5C16B!important}}
 @media(hover:hover){html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button:not([aria-pressed=true]):hover{color:#fff!important}}
+
+/* 8. Màu của vạch, gạch dưới (Bảo chốt 26/12/2026): --gl trên nền sáng, --gd trên nền đen. Menu theo màu icon của mục; thanh chọn theo chương trình, kỹ năng, chế độ.
+   Không ghi ở đây thì giữ vàng (Tổng quan, bộ lọc, ô số). Không dùng tím. */
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog^=GS],[data-lib-prog^=GS],[data-prog="Global Success"],[data-kd-tab="Global Success"],[data-kd-tab=Reading],[data-mode=Practice],[data-k=practice],[data-sv=w],[data-view=day],[data-tab=add]){--gl:#1D5FBF;--gd:#8DB8F5}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=IE],[data-lib-prog=IE],[data-kd-tab=Listening],[data-mode=In-class],[data-k=inclass],[data-sv=c],[data-view=dict]){--gl:#0F766E;--gd:#5FD0BC}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=TO],[data-lib-prog=TO],[data-kd-tab=Writing],[data-mode=Mock],[data-k=mock],[data-sv=d],[data-view=submissions],[data-tab=move],[data-tab=ledger]){--gl:#C2410C;--gd:#FAA878}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=TN],[data-lib-prog=TN],[data-prog="TN THPT"],[data-kd-tab="TN THPT"],[data-kd-tab=Speaking]){--gl:#BE3A6E;--gd:#F598B4}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=DGNL],[data-lib-prog=DGNL],[data-prog="V-ACT"],[data-kd-tab="V-ACT"]){--gl:#0E7490;--gd:#74C8E0}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-tab=fee]){--gl:#2F8548;--gd:#7FD398}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=GT],[data-lib-prog=GT]){--gl:#56700F;--gd:#BBD070}
+body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog^=GS][data-prog$=X],[data-lib-prog^=GS][data-lib-prog$=X]){--gl:#8A5638;--gd:#DDAE90}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=calendar-days],[data-lucide=calendar])){--gl:#1D5FBF;--gd:#8DB8F5}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=book-open-check],[data-lucide=book-open])){--gl:#0F766E;--gd:#5FD0BC}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=users],[data-lucide=user-round],[data-lucide=inbox])){--gl:#C2410C;--gd:#FAA878}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=presentation],[data-lucide=notebook-pen],[data-lucide=clipboard-check])){--gl:#BE3A6E;--gd:#F598B4}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=users-round])){--gl:#8A5638;--gd:#DDAE90}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=library],[data-lucide=book-a])){--gl:#0E7490;--gd:#74C8E0}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=wallet],[data-lucide=circle-dollar-sign])){--gl:#2F8548;--gd:#7FD398}
+body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=history])){--gl:#A65F12;--gd:#ECB566}
+@media(max-width:1023px){html:root:root:root:root:root body :is(#_#_#_,#lms-nav>a[aria-current=page],.student-nav button.active){border-bottom-color:var(--gl)!important}}
+html:root:root:root body :is(#_#_,.hd-bar,.hd-strip>.t-pills) button{--gl:var(--gd)}
