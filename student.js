@@ -457,11 +457,11 @@
         })).then(rows => {
           if (S.code !== codeAtRequest || S.data !== d) return;
           S.tuitionHistory = rows.filter(Boolean); S.tuitionHistoryLoading = false;
-          const list = $('tuition-history-list'); if (list) list.innerHTML = tuitionHistoryContent();
+          const list = $('tuition-history-list'); if (list) { list.innerHTML = tuitionHistoryContent(); if (window.lucide) lucide.createIcons(); }
         }).catch(() => {
           if (S.code !== codeAtRequest || S.data !== d) return;
           S.tuitionHistory = []; S.tuitionHistoryLoading = false;
-          const list = $('tuition-history-list'); if (list) list.innerHTML = tuitionHistoryContent();
+          const list = $('tuition-history-list'); if (list) { list.innerHTML = tuitionHistoryContent(); if (window.lucide) lucide.createIcons(); }
         });
       }
       (LMS.isTeacherNow ? LMS.isTeacherNow() : Promise.resolve(false)).then(ok => { const b = $('btn-class'); if (ok && b && S.data === d) { b.href = 'class.html?class=' + encodeURIComponent(cls.code); b.classList.remove('hidden'); document.querySelectorAll('a.logo-home[data-student-home]').forEach(l => { l.href = 'index.html#overview'; l.removeAttribute('data-student-home'); l.setAttribute('aria-label', 'Về trang tổng quan'); }); } });
