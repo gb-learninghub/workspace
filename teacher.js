@@ -30,15 +30,18 @@
       const sun = addDays(monday, 6);
       const cols = 'id,class_id,session_no,session_date,start_time,end_time,status,lesson,homework,note,mode,classes(class_code,class_name)';
       const qs = c => S.c.from('sessions').select(c).gte('session_date', monday).lte('session_date', sun).order('session_date').order('start_time');
-      const [a0, b, c] = await Promise.all([
+      const [a0, b, c, d] = await Promise.all([
         qs(cols),
         S.c.from('week_materials').select('id,kind,skill,title,url,class_ids,sort_order,session_dates').eq('week_start', monday).order('sort_order').order('id'),
-        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,assignments(assignment_name,assignment_code,kind,page_path,skill)').eq('week_start', monday).eq('is_active', true)
+        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,assignments(assignment_name,assignment_code,kind,page_path,skill)').eq('week_start', monday).eq('is_active', true),
+        S.c.from('attendance').select('session_id,student_id,sessions!inner(session_date)').gte('sessions.session_date', monday).lte('sessions.session_date', sun)
       ]);
       let a = a0;
       if (a.error && /homework/i.test(a.error.message || '')) a = await qs(cols.replace('homework,', ''));
       for (const r of [a, b, c]) if (r.error) throw r.error;
-      return { sess: a.data || [], mats: b.data || [], asg: c.data || [] };
+      /* không tải được điểm danh thì att là null: không gắn nhãn, tránh báo nhầm */
+      let att = null; if (!d.error) { att = {}; (d.data || []).forEach(x => { (att[x.session_id] = att[x.session_id] || {})[x.student_id] = 1; }); }
+      return { sess: a.data || [], mats: b.data || [], asg: c.data || [], att };
     }
     function loadStudents(force) {
       if (!force && T.allStu) return T.allStu;
@@ -52,7 +55,7 @@
       T.cache.set(monday, w);
       T.stu = {}; const cids = new Set(w.sess.map(x => x.class_id));
       stu.forEach(x => { if (cids.has(x.class_id)) (T.stu[x.class_id] = T.stu[x.class_id] || []).push(x); });
-      T.monday = monday; T.sess = w.sess; T.mats = w.mats; T.asg = w.asg;
+      T.monday = monday; T.sess = w.sess; T.mats = w.mats; T.asg = w.asg; T.att = w.att;
     }
     function prefetchWeeks(monday) {
       [addDays(monday, -7), addDays(monday, 7)].forEach(m => { if (!T.cache.has(m)) fetchWeek(m).then(w => { if (!T.cache.has(m)) T.cache.set(m, w); }).catch(() => {}); });
@@ -449,7 +452,7 @@
       return `<div class="t-row" data-sid="${s.id}" data-cid="${cid}">
         <div class="t-row-head" aria-expanded="${open}">
           <b class="t-cname">${esc(cl.class_name || cl.class_code || '')}</b>
-          <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span></div></div>
+          <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span><button type="button" class="t-chip t-att" data-t="att" data-sid="${s.id}" hidden></button></div></div>
         <div class="t-body" ${open ? '' : 'hidden'}>
           ${old ? `<div class="t-grid t-day-ic"><div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div></div>` : ''}
           <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>${LMS.score.programOf(cl.class_code) === 'ielts' ? `<div><button type="button" class="btn-soft" data-t="speak" data-sid="${s.id}">Chấm Speaking</button></div>` : ''}
@@ -463,9 +466,58 @@
         const first = g.s[0], same = g.s.every(x => x.status === first.status);
         const label = hhmm(first.start_time) + (first.end_time ? ' – ' + hhmm(first.end_time) : '');
         const mUp = g.s.every(x => x.mode === first.mode);
-        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}"><div class="t-slot-head"><div class="t-time">${label}</div>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu buổi học"><i data-lucide="save" class="w-4 h-4"></i></button></div><div class="t-day-ic t-ic-slot"><h3><i data-lucide="monitor-play"></i>In-class</h3><div class="t-ic-box">${icDayBox(g.s)}</div></div>${g.s.map(tRow).join('')}</section>`;
+        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}" data-day="${first.session_date}"><div class="t-slot-head"><div class="t-time">${label}</div><span class="t-live" hidden></span><span class="t-miss" hidden></span>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu buổi học"><i data-lucide="save" class="w-4 h-4"></i></button></div><div class="t-day-ic t-ic-slot"><h3><i data-lucide="monitor-play"></i>In-class</h3><div class="t-ic-box">${icDayBox(g.s)}</div></div>${g.s.map(tRow).join('')}</section>`;
       }).join('');
     }
+    /* ---- Lịch dạy theo giờ thật (Bảo yêu cầu 26/12/2026): hôm nay thì buổi đang học hoặc sắp tới nằm trên cùng và tô vàng, buổi đã qua xuống dưới;
+       buổi đã qua mà chưa cập nhật, chưa điểm danh thì gắn nhãn cam. Chạy sau mỗi lần vẽ và mỗi 20 giây, chỉ dời thẻ và đổi chữ nên không mất ghi chú đang gõ ---- */
+    const OFF = ['cancel', 'cancel_free', 'holiday'];
+    const tAt = (s, end) => new Date(s.session_date + 'T' + (hhmm(end ? s.end_time || s.start_time : s.start_time) || '00:00') + ':00');
+    /* cùng quy tắc với cửa sổ Việc hôm nay: chưa cập nhật là còn để Sắp tới; chưa điểm danh thì chỉ tính buổi trong 7 ngày qua */
+    function tMiss(s, now) {
+      if (OFF.includes(s.status) || tAt(s, true) > now) return '';
+      const none = T.att && (T.stu[s.class_id] || []).length && !T.att[s.id];
+      return none && (s.status === 'planned' || s.session_date >= addDays(ymd(now), -7)) ? 'Chưa điểm danh' : s.status === 'planned' ? 'Chưa cập nhật' : '';
+    }
+    function tLeft(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h >= 24 ? Math.round(h / 24) + ' ngày' : h ? h + ' giờ' + (m % 60 ? ' ' + m % 60 + ' phút' : '') : m + ' phút'; }
+    function tLive() {
+      if (!T.on || T.loading) return; const box = $('app').querySelector('.t-content'); if (!box) return;
+      const now = new Date(), today = ymd(now), put = (e, x) => { if (e.textContent !== x) e.textContent = x; if (e.hidden === !!x) e.hidden = !x; };
+      $('app').querySelectorAll('.week-calendar-day[data-date]').forEach(b => b.classList.toggle('miss', T.sess.some(s => s.session_date === b.dataset.date && tMiss(s, now))));
+      if (T.view !== 'day') return;
+      const slots = [...box.querySelectorAll('.t-slot')].map(el => { const l = icSlot(el), a = l[0]; return { el, l, a, off: l.every(s => OFF.includes(s.status)), from: a ? tAt(a) : now, to: a ? tAt(a, true) : now }; }).filter(x => x.a);
+      const byTime = (x, y) => x.from - y.from, go = slots.filter(x => !x.off && x.to > now).sort(byTime), n = T.next && T.next.s;
+      /* buổi được tô: buổi đang học hoặc sắp tới gần nhất, chỉ khi đúng là gần nhất trong mọi ngày */
+      const top = go[0] && (go[0].a.session_date === today || (n && n.session_date === go[0].a.session_date && hhmm(n.start_time) === hhmm(go[0].a.start_time))) ? go[0] : null;
+      slots.forEach(x => {
+        const live = !x.off && x.from <= now && x.to > now, past = x.to <= now, miss = x.l.map(s => tMiss(s, now)).filter(Boolean);
+        x.el.classList.toggle('is-next', x === top); x.el.classList.toggle('is-past', past || x.off); x.el.classList.toggle('is-miss', !!miss.length);
+        put(x.el.querySelector('.t-live'), live ? 'Còn ' + tLeft(x.to - now) : x === top ? 'Còn ' + tLeft(x.from - now) : '');
+        put(x.el.querySelector('.t-miss'), miss.includes('Chưa điểm danh') ? 'Chưa điểm danh' : '');
+        const sel = x.el.querySelector('.t-status'), o = sel.querySelector('option[value="planned"]'), t = past ? 'Chưa cập nhật' : live ? 'Đang học' : STATUS.planned[0]; if (o.textContent !== t) o.textContent = t; sel.classList.toggle('late', past && sel.value === 'planned');
+        x.l.forEach(s => { const b = x.el.querySelector('.t-att[data-sid="' + s.id + '"]'); if (b) put(b, window.GBTodo && GBTodo.has && GBTodo.has(s.id) ? (tMiss(s, now) === 'Chưa cập nhật' ? 'Cập nhật' : 'Điểm danh') : ''); });
+      });
+      if (T.tile) return;
+      const f = document.activeElement; if (f && box.contains(f) && /^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName)) return; /* đang gõ thì khoan dời thẻ */
+      const rest = slots.filter(x => !go.includes(x)).sort(byTime), day = T.date === today && go.length;
+      let h = box.querySelector('.t-past-h'), bar = box.querySelector('.t-nextbar');
+      if (day && rest.length) { if (!h) { h = document.createElement('h3'); h.className = 't-wkday t-past-h'; h.textContent = 'Đã qua hôm nay'; } } else if (h) { h.remove(); h = null; }
+      /* hôm nay hết buổi: một dòng dẫn tới buổi kế tiếp ở ngày khác */
+      if (T.date === today && !go.length && n && n.session_date > today) {
+        const x = fmtDay(n.session_date) + ', ' + hhmm(n.start_time) + ', ' + ((n.classes || {}).class_name || (n.classes || {}).class_code || '');
+        if (!bar) { bar = document.createElement('button'); bar.type = 'button'; bar.className = 't-nextbar'; bar.innerHTML = '<span>Buổi sắp tới</span><b></b>'; } bar.dataset.t = 'day'; bar.dataset.date = n.session_date; put(bar.querySelector('b'), x);
+      } else if (bar) { bar.remove(); bar = null; }
+      const want = [bar, ...(day ? go.map(x => x.el).concat(h || [], rest.map(x => x.el)) : slots.slice().sort(byTime).map(x => x.el))].filter(Boolean);
+      const have = [...box.children].filter(e => want.includes(e)); if (have.length !== want.length || want.some((e, i) => e !== have[i])) { const other = [...box.children].filter(e => !want.includes(e)); want.forEach(e => box.appendChild(e)); if (slots.length) other.forEach(e => box.appendChild(e)); }
+    }
+    let liveDay = ymd(new Date());
+    function tTick() {
+      if (!T.on || T.loading || !T.authed || document.hidden) return; const now = new Date(), today = ymd(now), idle = !document.querySelector('.t-body:not([hidden]), .t-modal');
+      if (today !== liveDay) { const was = liveDay; liveDay = today; if (T.date === was && idle && T.view === 'day') { location.hash = '#' + today; return; } }
+      if (T.next && tAt(T.next.s, true) <= now && Date.now() - T.nextAt > 15000) { loadNext().then(() => { if (idle) drawTeacher(); else tLive(); }); return; }
+      tLive();
+    }
+    setInterval(tTick, 20000); document.addEventListener('visibilitychange', tTick); document.addEventListener('gb-todo', () => tLive());
     async function tRoster(cid, sid) {
       const cl = (T.sess.find(s => s.class_id === cid) || {}).classes || {}, list = T.stu[cid] || [];
       const o = document.createElement('div'); o.className = 't-modal';
@@ -478,6 +530,7 @@
         try {
           const r = c.checked ? await S.c.from('attendance').upsert({ session_id: sid, student_id: stu, status: 'present', updated_at: new Date().toISOString() }) : await S.c.from('attendance').delete().eq('session_id', sid).eq('student_id', stu);
           if (r.error) throw r.error;
+          if (T.att) { const m = T.att[sid] = T.att[sid] || {}; if (c.checked) m[stu] = 1; else delete m[stu]; if (!Object.keys(m).length) delete T.att[sid]; } tLive(); if (window.GBTodo) GBTodo.refresh();
         } catch (err) { c.checked = !c.checked; LMS.toast('Không lưu được điểm danh'); }
         c.disabled = false;
       });
@@ -572,7 +625,7 @@
       const tools = document.querySelector('.student-welcome-tools');
       if (tools) ['btn-home', 'btn-mode', 'btn-theme'].forEach(id => { const el = $(id); if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = T.on; }
-      icons(); window.scrollTo(0, y); icDayLoad();
+      tLive(); icons(); window.scrollTo(0, y); icDayLoad();
       { const g = document.querySelector('.t-gnav'), ac = g && g.querySelector('.active'); if (g && window.LMS_NAV_BIND) LMS_NAV_BIND(g); /* kéo thả đổi vị trí mục */ if (g && ac) g.scrollLeft = ac.offsetLeft - (g.clientWidth - ac.offsetWidth) / 2; }
     }
     async function renderTeacher(dateArg) {
@@ -597,7 +650,13 @@
       } catch (e) { T.loading = false; showError(errText(e)); }
     }
     /* vừa điểm danh ở cửa sổ Việc hôm nay; đang mở một buổi thì không vẽ lại, tránh mất ghi chú đang gõ */
-    document.addEventListener('gb-att', () => { if (T.on && !document.querySelector('.t-body:not([hidden])')) tRefresh().catch(() => {}); });
+    document.addEventListener('gb-att', () => { 
+      if (!T.on) return; if (!document.querySelector('.t-body:not([hidden])')) { tRefresh().catch(() => {}); return; }
+      const m = T.monday; T.cache.delete(m); fetchWeek(m).then(w => {
+        T.cache.set(m, w); if (T.monday !== m) return; T.att = w.att; T.sess.forEach(x => { const y = w.sess.find(z => z.id === x.id); if (y) x.status = y.status; }); w.sess = T.sess;
+        $('app').querySelectorAll('.t-status[data-sids]').forEach(q => { const l = q.dataset.sids.split(',').map(i => T.sess.find(x => x.id === Number(i))).filter(Boolean); if (l.length && l.every(x => x.status === l[0].status)) { q.value = l[0].status; q.dataset.st = l[0].status; } });
+        return loadNext().then(tLive);
+      }).catch(() => {}); });
     async function tRefresh() { await Promise.all([loadTeacherWeek(T.monday, true), loadNext()]); if (T.view === 'submissions') await Promise.all([loadSubs(), loadWait()]); drawTeacher(); }
     function tToggle(sid) {
       const card = $('app').querySelector('.t-row[data-sid="' + sid + '"]'); if (!card) return;
@@ -626,6 +685,7 @@
           else if (k === 'pick-clear') { T.pick = null; drawTeacher(); }
           else if (k === 'pick-open') { T.tile = ''; T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
+          else if (k === 'att') GBTodo.edit(Number(b.dataset.sid));
           else if (k === 'icpick') await icPickSet(b.closest('.t-slot'), b.dataset.u, b.dataset.n);
           else if (k === 'tile') { T.tile = T.view === 'day' && T.tile === b.dataset.k ? '' : b.dataset.k; T.view = 'day'; drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'view') { T.tile = ''; T.view = b.dataset.view; if (T.view === 'submissions') { drawTeacher(); await Promise.all([loadSubs(), loadWait()]); } drawTeacher(); window.scrollTo(0, 0); }
@@ -666,7 +726,7 @@
           if (!sel.value) return;
           const ids = sel.dataset.sids.split(',').map(Number), r = await S.c.from('sessions').update({ status: sel.value }).in('id', ids); if (r.error) throw r.error;
           T.sess.forEach(x => { if (ids.includes(x.id)) x.status = sel.value; });
-          LMS.toast('Đã cập nhật trạng thái'); await loadNext(); drawTeacher();
+          LMS.toast('Đã cập nhật trạng thái'); if (window.GBTodo) GBTodo.refresh(); await loadNext(); drawTeacher();
         } catch (err) { LMS.alert(errText(err)); }
       });
       app.addEventListener('submit', async e => {

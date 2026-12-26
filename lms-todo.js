@@ -260,7 +260,7 @@
     if (!ready) return Promise.resolve();
     if (busy) return force ? busy.then(function () { return refresh(true); }) : busy;
     if (!force && Date.now() - at < 15000) return Promise.resolve();
-    busy = queue.catch(function () { }).then(load).then(function () { failed = false; at = Date.now(); }, function () { failed = true; }).then(function () { busy = null; paint(); });
+    busy = queue.catch(function () { }).then(load).then(function () { failed = false; at = Date.now(); }, function () { failed = true; }).then(function () { busy = null; paint(); document.dispatchEvent(new CustomEvent('gb-todo')); });
     return busy;
   }
   async function start() {
@@ -290,6 +290,8 @@
   }
   /* Đã xác nhận là giáo viên trong phiên này: dựng thẻ ngay lúc trang đang tải, để chuyển trang không thấy thẻ biến mất rồi hiện lại */
   try { if (sessionStorage.getItem('lms_teacher_ok') && document.body) { var s0 = saved(); build(); show(s0.day === today() && !!s0.open); paint(); } } catch (e) { }
-  window.GBTodo = { refresh: function () { return refresh(true); } };
+  /* has, edit: Lịch dạy ở trang giáo viên mở thẳng phần điểm danh của một buổi */
+  function find(id) { return auto.filter(function (x) { return x.ses && x.ses.id === id; })[0]; }
+  window.GBTodo = { refresh: function () { return refresh(true); }, has: function (id) { return !!find(id); }, edit: function (id) { var x = find(id); if (!x) return; if (!open) show(true); if (!isEd(x)) edit(x); var e = root.querySelector('.vhn-x'); if (e) e.scrollIntoView({ block: 'nearest' }); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -387,3 +387,18 @@ html[data-mode="dark"] .hd-strip>.t-pills{filter:contrast(1.1628) hue-rotate(180
 .t-wn[hidden]{display:none}
 @media(min-width:1024px){.hd-strip .t-pill{position:relative}.hd-strip .t-wn{position:absolute;top:15px;right:-1px;min-width:18px;height:18px;padding:0 5px;line-height:18px}} /* nằm trên góc nên số hiện ra không đẩy các mục khác */
 @media(max-width:640px){html body .t-pill:has(.t-wn:not([hidden])) svg{display:none}} /* đủ chỗ cho số có hai chữ số */
+
+/* (26/12/2026) Lịch dạy theo giờ thật: buổi đang học hoặc sắp tới tô vàng ở trên cùng, buổi đã qua chưa điểm danh hoặc chưa cập nhật có nhãn cam (tLive trong teacher.js) */
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot.is-next{background:#FDF3D7!important;box-shadow:inset 5px 0 0 #E0AE3E,var(--card-shadow,0 1px 3px rgba(0,0,0,.08))!important}
+.t-live,.t-miss{box-sizing:border-box;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t-live{background:#FBE3B0;color:#5C3F00}.t-miss{background:#FBE3D3;color:#97390A}
+.t-live[hidden],.t-miss[hidden],.t-att[hidden]{display:none!important}
+.t-slot select.field.t-status.late{color:#B4470F}
+html:root:root:root:root:root body.student-dashboard-view #app .t-att[hidden]{display:none!important}
+/* điện thoại: có nhãn giờ thật hoặc nhãn cam thì bỏ chữ Trực tiếp ở đầu thẻ để đầu thẻ nằm một hàng */
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head:has(.t-live:not([hidden]),.t-miss:not([hidden])) .t-mode-head{display:none!important}}
+.t-nextbar{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0 0 12px;padding:10px 18px;border:0;border-radius:10px;background:#FBF0D9;color:#1B1D22;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.t-nextbar span{flex:none;color:#5C3F00}.t-nextbar b{font-weight:700}
+@media(hover:hover){.t-nextbar:hover{background:#FBE3B0}}
+html:root:root:root:root body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.week-calendar-day.miss::after{background:#D9541E!important}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head .t-status{flex:1 1 100px;width:auto;min-width:0;padding:0 2px!important}}
