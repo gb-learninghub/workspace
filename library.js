@@ -57,30 +57,36 @@
   }
   /* Mở trang là hiện ngay kho của lần mở trước (chỉ khi máy này đang đăng nhập), dữ liệu mới về thì vẽ lại nếu có khác.
      Trong lúc chờ thì khung chưa bấm được (inert). Đăng xuất thì lms.js xoá bản nhớ này */
+  /* tên Unit lấy từ khung chương trình đã lưu (exam-frame.js); chưa có khung thì chỉ ghi Unit */
+  let names = {}; const titled = (p, l) => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(l), t = m && names[p] && names[p][m[1]]; return t ? l + ': ' + t : l; };
+  async function loadNames() {
+    try { const r = await c.from('app_settings').select('key,' + Array.from({ length: 30 }, (_, i) => `n${i}:value->units->${i}->>n,t${i}:value->units->${i}->>title`).join()).like('key', 'gs_frame_%'); if (r.error) return names;
+      return Object.fromEntries((r.data || []).map(x => [x.key.slice(9), Object.fromEntries(Array.from({ length: 30 }, (_, i) => [x['n' + i], x['t' + i]]).filter(z => z[0] && z[1]))])); } catch (e) { return names; }
+  }
   const CK = 'gb_kho'; let old = '';
   function paintOld() {
     try {
       const s = localStorage.getItem(CK); if (!s || !Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) return;
-      const v = JSON.parse(s); docs = v.docs; if (v.progs) PROGRAMS = withExtra(v.progs);
+      const v = JSON.parse(s); docs = v.docs; names = v.names || {}; if (v.progs) PROGRAMS = withExtra(v.progs);
       items = khoOf(v.rows); renderKho(); $('kho').inert = true; old = s;
     } catch (e) { docs = []; drafts = []; items = []; }
   }
   async function load() {
-    const [k, a, cl, cs, pg] = await Promise.all([
+    const [k, a, cl, cs, pg, , nm] = await Promise.all([
       loadKho(),
       c.from('assignments').select('id,assignment_code,assignment_name,kind,page_path').eq('is_active', true).order('id', { ascending: false }),
       c.from('classes').select('id,class_code,class_name,is_active').eq('is_active', true),
       c.from('class_settings').select('class_id,is_archived'),
       c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle(),
-      loadDrafts()
+      loadDrafts(), loadNames()
     ]);
     for (const r of [a, cl, cs, pg]) if (r.error) throw r.error;
     if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = withExtra(pg.data.value);
     progOptions();
-    items = k; asgs = a.data || [];
+    items = k; asgs = a.data || []; names = nm;
     const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id));
     classes = (cl.data || []).filter(x => !arch.has(x.id)).sort((x, y) => x.class_code.localeCompare(y.class_code, 'vi', { numeric: true }));
-    const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null }), same = now === old;
+    const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null, names }), same = now === old;
     old = ''; $('kho').inert = false; try { localStorage.setItem(CK, now); } catch (e) { /* máy hết chỗ nhớ: lần sau chờ tải như thường */ }
     if (!same) renderKho();
   }
@@ -186,7 +192,7 @@
     $('kho-list').innerHTML = gs.map(g => {
       const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length, dr = draftsOf(g);
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
-        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(g.label)}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
+        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(titled(prog, g.label))}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
         ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ix(d.program, d.part, -1), `<li class="is-pair kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span></li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
@@ -283,10 +289,12 @@
 
   /* ---------- chương trình (thêm, sửa) ---------- */
   function progOptions() { $('ad-prog').innerHTML = PROGRAMS.map(p => `<option value="${esc(p.code)}">${esc(p.name)}</option>`).join(''); }
-  function syncProgForm() { $('pg-rev-wrap').hidden = $('pg-kind').value !== 'unit'; $('pg-count-wrap').hidden = /^(topic|ex)$/.test($('pg-kind').value); }
+  let pgF = null, pgBusy = 0; /* pgF: khung vừa đọc từ tài liệu; pgBusy: lượt đang đọc */
+  function syncProgForm() { $('pg-units-wrap').hidden = !/^(unit|de)$/.test($('pg-kind').value) || !(pgF || $('pg-units').value); $('pg-rev-wrap').hidden = $('pg-kind').value !== 'unit'; $('pg-count-wrap').hidden = /^(topic|ex)$/.test($('pg-kind').value); }
   function openProg(code) {
     const f = $('pg-form'), x = code ? PROGRAMS.find(p => p.code === code) : null;
-    f.reset(); f.dataset.code = x ? x.code : ''; $('pg-err').textContent = '';
+    f.reset(); f.dataset.code = x ? x.code : ''; $('pg-err').textContent = ''; pgF = null; pgBusy = 0; pgLock(false); $('pg-say').hidden = true;
+    $('pg-units').value = x && names[x.code] ? unitLines(names[x.code], x.count) : '';
     $('pg-title').textContent = x ? 'Sửa chương trình' : 'Thêm chương trình';
     $('pg-code').value = x ? x.code : ''; $('pg-code').disabled = !!x;
     $('pg-name').value = x ? x.name : ''; $('pg-kind').value = x ? x.kind : 'unit'; $('pg-count').value = x ? x.count : 10;
@@ -295,6 +303,29 @@
     const sib = x && DUO.includes(x.code) ? DUO.filter(k => PROGRAMS.some(p => p.code === k)) : []; $('pg-sib-wrap').hidden = sib.length < 2;
     $('pg-sib').innerHTML = sib.map(k => `<option value="${esc(k)}"${k === x.code ? ' selected' : ''}>${esc(P(k).name)}</option>`).join('');
     syncProgForm(); $('dlg-prog').hidden = false; (x ? $('pg-name') : $('pg-code')).focus();
+  }
+  const unitLines = (N, n) => Array.from({ length: Math.max(n, ...Object.keys(N).map(Number)) }, (_, i) => N[i + 1] || '').join('\n').trimEnd();
+  function pgLock(on) { $('pg-up').disabled = on; $('pg-form').querySelector('[type=submit]').disabled = on; $('pg-up').textContent = on ? 'Đang đọc' : 'Tải tài liệu'; }
+  /* Tải tài liệu: đọc sách, mục lục ra số Unit, tên Unit, các phần; ô Bảo đã điền thì giữ. File không được lưu, chỉ lưu khung */
+  async function readProg(file) {
+    if (!file || $('pg-up').disabled) return; const my = pgBusy = Date.now(), say = $('pg-say'), err = $('pg-err'), gone = () => my !== pgBusy || $('dlg-prog').hidden; err.textContent = '';
+    if (!/\.(pdf|docx)$/i.test(file.name)) { err.textContent = 'Chỉ nhận PDF hoặc Word (.docx).'; return; }
+    pgLock(true); say.hidden = false; say.textContent = 'Đang đọc ' + file.name;
+    try {
+      const v = await (await getEditor()).outlineOf(file, (k, all) => { if (!gone()) say.textContent = 'Đang đọc trang ' + k + '/' + all; }); if (gone()) return;
+      if (!v) { say.hidden = true; err.textContent = 'Không thấy Unit, Đề nào đánh số từ 1 trong file này.'; return; }
+      const had = !!$('pg-form').dataset.code, stem = file.name.normalize('NFC').replace(/\.\w+$/, '').replace(/[_]+/g, ' ').replace(/\b(?:SB|WB|student'?s? book|workbook|pdf)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      if (!had) { if (!$('pg-name').value.trim()) $('pg-name').value = stem.slice(0, 40); if (!$('pg-code').value.trim()) { const w = /(?:^|\s)([A-Z][A-Z0-9]{1,11})(?=\s|$)/.exec(stem), k = (w ? w[1] : stem.normalize('NFD').replace(/đ/gi, 'd').replace(/[^A-Za-z0-9]/g, '')).toUpperCase().slice(0, 12); if (!PROGRAMS.some(p => p.code === k)) $('pg-code').value = k; } $('pg-kind').value = v.kind; $('pg-count').value = v.count; if (!$('pg-parts').value.trim()) $('pg-parts').value = (v.kind === 'de' ? ['Mock', 'Practice'] : v.parts).join('\n'); }
+      pgF = v; const n = v.units.filter(u => u.title).length, t = v.units.reduce((k, u) => k + u.vocab.length, 0); $('pg-units').value = unitLines(Object.fromEntries(v.units.filter(u => u.title).map(u => [u.n, u.title])), 0); syncProgForm();
+      say.textContent = v.count + (v.kind === 'de' ? ' đề' : ' Unit') + ', ' + n + ' có tên' + (t ? ', ' + t + ' từ vựng' : '') + '. Xem lại rồi bấm Lưu.';
+    } catch (e) { if (!gone()) { say.hidden = true; err.textContent = e.message === 'scan' ? 'File scan (ảnh), trang chưa đọc được chữ.' : e.message === 'pass' ? 'File có mật khẩu, gỡ rồi tải lại.' : /^Không tải được/.test(e.message) ? e.message : 'Không đọc được file này.'; } }
+    finally { if (my === pgBusy) pgLock(false); }
+  }
+  /* tên Unit Bảo sửa trong ô thì theo ô; từ vựng, ngữ pháp trong khung cũ giữ nguyên */
+  async function saveUnits(x) {
+    if (!/^(unit|de)$/.test(x.kind)) return; const L = $('pg-units').value.split('\n').map(t => t.trim().slice(0, 80)); if (!pgF && L.join('\n').trimEnd() === (names[x.code] ? unitLines(names[x.code], x.count) : '')) return;
+    const ed = await getEditor(), was = pgF || await ed.frameNow(x.code) || { units: [] }, n = Math.min(30, Math.max(L.length, ...was.units.map(u => u.n)));
+    await ed.saveFrame(x.code, { ...was, units: Array.from({ length: n }, (_, i) => ({ ...(was.units.find(u => u.n === i + 1) || { n: i + 1 }), title: L[i] || '' })) });
   }
   async function saveProgList(list) {
     const r = await c.from('app_settings').upsert({ key: 'library_programs', value: list });
@@ -311,7 +342,7 @@
     if (!x.name) { err.textContent = 'Điền tên chương trình.'; return; }
     const list = old ? PROGRAMS.map(p => p.code === old ? x : p) : PROGRAMS.concat([x]);
     busy = true; err.textContent = '';
-    try { const r = await saveProgList(list); if (r.error) { err.textContent = LMS.friendlyError(r.error); return; } } finally { busy = false; }
+    try { const r = await saveProgList(list); if (r.error) { err.textContent = LMS.friendlyError(r.error); return; } try { await saveUnits(x); } catch (e) { $('pg-form').dataset.code = x.code; $('pg-code').disabled = true; err.textContent = 'Đã lưu chương trình, chưa lưu được tên Unit. Bấm Lưu lại.'; return; } } finally { busy = false; }
     prog = x.code; $('dlg-prog').hidden = true; renderKho(); LMS.toast(old ? 'Đã sửa chương trình.' : 'Đã thêm chương trình ' + x.name + '.');
   }
   async function delProg() {
@@ -347,7 +378,7 @@
   function openAssign(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
-    $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + g.label;
+    $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + titled(p, g.label);
     $('as-items').innerHTML = skillRows(g.items);
     $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
     $('as-week').innerHTML = weekList().map(([k, t, on]) => `<option value="${k}"${on ? ' selected' : ''}>Tuần ${t}</option>`).join('');
@@ -402,7 +433,7 @@
   async function openSeen(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
-    $('sn-title').textContent = 'Đã giao ' + viewName(p) + ' · ' + g.label; box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
+    $('sn-title').textContent = 'Đã giao ' + viewName(p) + ' · ' + titled(p, g.label); box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
     const [ac, ex, st] = await Promise.all([
       c.from('assignment_classes').select('class_id,week_start,due_at').in('assignment_id', aids).eq('is_active', true),
       c.from('assignment_excluded').select('student_id').in('assignment_id', aids),
@@ -485,6 +516,10 @@
     $('btn-dang').addEventListener('click', async () => { const b = $('btn-dang'); b.disabled = true; try { const e = await getEditor(); const er = await loadDrafts(); if (er) throw er; renderKho(); const D = waitOf(); if (D.length) e.bulk(D); } catch (e) { LMS.toast(LMS.friendlyError(e)); } finally { b.disabled = false; } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
+    $('pg-up').addEventListener('click', () => $('pg-file').click()); $('pg-file').addEventListener('change', () => { const l = [...$('pg-file').files]; $('pg-file').value = ''; readProg(l[0]); });
+    /* thả hoặc dán file vào cửa sổ cũng được */
+    $('dlg-prog').addEventListener('dragover', e => e.preventDefault()); $('dlg-prog').addEventListener('drop', e => { e.preventDefault(); readProg(e.dataTransfer.files[0]); });
+    document.addEventListener('paste', e => { const l = e.clipboardData && e.clipboardData.files; if (!$('dlg-prog').hidden && l && l.length) { e.preventDefault(); e.stopImmediatePropagation(); readProg(l[0]); } }, true);
     $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
@@ -522,7 +557,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=19', 'exam-import.js?v=10', 'exam-ielts.js?v=5', 'exam-pdf.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=1', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=20'];
+  const SOAN = ['exam-editor.css?v=20', 'exam-import.js?v=11', 'exam-ielts.js?v=5', 'exam-pdf.js?v=1', 'exam-split.js?v=4', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=5', 'exam-store.js?v=3', 'exam-audio.js?v=1', 'exam-pic.js?v=1', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=9', 'lms-kinds.js?v=9', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=21'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -533,7 +568,7 @@
     /* IELTS xếp theo Đề NN rồi kỹ năng; Giao tiếp xếp theo tên chủ đề rồi tới loại và số */
     const unit = p => P(p).kind === 'unit', topic = p => P(p).kind === 'topic', nest = p => unit(p) || topic(p), skill = (x, t) => x.part === t || String(x.part).startsWith(t + ' · '), tail = s => { s = String(s || '').replace(/ · (?:Mock|Practice|In-class)$/, ''); const m = /^(.*?) 0*(\d+)$/.exec(s); return m ? [m[1], +m[2]] : [s, 1]; }, all = () => items.concat(drafts);
     return editor = window.GBExamEditor.mount($('soan'), {
-      client: c, programs: PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })), defaultProgram: () => prog, nameOf: draftName,
+      client: c, get programs() { return PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })); }, defaultProgram: () => prog, nameOf: draftName, titled, retitle: (p, f) => { names = { ...names, [p]: Object.fromEntries(f.units.filter(u => u.title).map(u => [u.n, u.title])) }; },
       groups: p => unit(p) ? defGroups(p) : null, parts: p => unit(p) ? partsOf(p).filter(x => !/Mock|Practice|In-class/.test(x)) : [], made: id => { lastId = id; }, drafts: async () => { const e = await loadDrafts(); if (e) throw e; return drafts; }, refresh: () => load().catch(e => LMS.toast(LMS.friendlyError(e))),
       classes: () => classes.filter(x => x.class_code !== '00.Teacher').map(x => ({ id: x.id, code: x.class_code })), weeks: weekList,
       give: async (L, a) => { await load(); const ids = new Set(L.flatMap(x => x.ids)), list = items.filter(x => ids.has(x.assignment_id)); if (list.length < ids.size) return { error: new Error('Kho chưa thấy đủ bài vừa đăng, bấm Giao ở Unit.') }; return assignGroup({ list, dates: [], ...a }); }, word: GROUP_WORD,

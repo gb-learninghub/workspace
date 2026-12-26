@@ -10,8 +10,8 @@
   var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }, today = function () { return ymd(new Date()); };
   var dm = function (k) { return k.slice(8, 10) + '/' + k.slice(5, 7); };
   var DAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'], dayName = function (k) { return DAY[new Date(k + 'T00:00:00').getDay()]; };
-  var c, root, open = false, ready = false, auto = [], items = [], teach = null, failed = false, at = 0, busy = null, ed = null, asked = {};
-  /* ed: buổi đang mở để điểm danh {id, st: trạng thái, v: {học viên: điểm danh}, err, sure, busy} */
+  var c, root, open = false, ready = false, auto = [], items = [], teach = null, failed = false, at = 0, busy = null, ed = null, asked = {}, names = {};
+  /* ed: buổi đang mở để điểm danh {id, st: trạng thái (move là Đổi lịch, ngày giờ mới ở d, a, b), v: {học viên: điểm danh}, err, sure, busy} */
 
   var css = '#gb-todo{position:relative;z-index:60;font-family:inherit}#gb-todo [hidden]{display:none!important}' +
     '.vhn-w{position:fixed;right:24px;bottom:24px;width:380px;max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#fff;color:#1B1D22;box-shadow:0 2px 6px rgba(22,24,29,.08),0 24px 64px rgba(22,24,29,.24)}' +
@@ -23,18 +23,19 @@
     '.vhn-go{flex:none;min-width:62px;height:32px;padding:0 14px;border:1px solid #E6E4DF;border-radius:9999px;background:#fff;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
     'button.vhn-r{cursor:pointer}.vhn-r i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1.5px solid #7C8593;border-radius:50%;display:grid;place-items:center}.vhn-r i svg{display:none}' +
     '.vhn-r[aria-checked=true]{color:#5F6B7A}.vhn-r[aria-checked=true] .t{text-decoration:line-through}.vhn-r[aria-checked=true] i{background:#067647;border-color:#067647}.vhn-r[aria-checked=true] i svg{display:block}' +
-    '.vhn-e{padding:2px 0 4px}.vhn-sg{display:flex;padding:3px;border-radius:9999px;background:#E9E7E1}.vhn-sg button{flex:1;height:34px;padding:0 6px;border:0;border-radius:9999px;background:none;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}.vhn-sg button[aria-pressed=true]{background:#16181D;color:#fff}' +
+    '.vhn-e{padding:2px 0 4px}.vhn-sg{display:flex;padding:3px;border-radius:9999px;background:#E9E7E1}.vhn-sg button{flex:1 1 auto;height:34px;padding:0 4px;white-space:nowrap;border:0;border-radius:9999px;background:none;color:#1B1D22;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}.vhn-sg button[aria-pressed=true]{background:#16181D;color:#fff}' +
     '.vhn-st{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid #ECEBE7;font-size:15px;font-weight:500}.vhn-sg+.vhn-st{border-top:0;margin-top:6px}.vhn-st>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.vhn-c{flex:none;display:flex;gap:8px}' +
     '.vhn-c button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#F3F2EF;color:#5F6B7A;font-family:inherit;font-size:15px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s}@media(hover:hover){.vhn-c button:hover{background:#E9E7E1;color:#1B1D22}}.vhn-c button[aria-pressed=true]{color:#fff}.vhn-c [data-v=present][aria-pressed=true]{background:#067647}.vhn-c [data-v=late][aria-pressed=true]{background:#B45309}.vhn-c [data-v=excused][aria-pressed=true]{background:#1E4FA3}.vhn-c [data-v=absent][aria-pressed=true]{background:#BE123C}' +
     '.vhn-n{margin:10px 0 0;font-size:13px;color:#5F6B7A}.vhn-n.r{color:#BE123C}.vhn-f{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:10px 0;background:#fff}.vhn-f .vhn-go{height:36px;padding:0 16px}.vhn-f .ok{background:#16181D;border-color:#16181D;color:#fff}.vhn-f :disabled{opacity:.5}.vhn-w :is(.vhn-b,.vhn-e) button:focus-visible{outline:2px solid #16181D;outline-offset:2px}' +
     '.vhn-pl{display:flex;align-items:center;gap:8px;margin-top:8px;padding:0 14px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#5F6B7A}.vhn-pl:focus-within{box-shadow:inset 0 0 0 1.5px #16181D}.vhn-pl :is(select,input){flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-pl select{-webkit-appearance:none;appearance:none;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B626E%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") right center/16px no-repeat}.vhn-pl input::placeholder{color:#5F6B7A;font-weight:400;opacity:1}' +
+    '.vhn-mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.vhn-mv .vhn-pl:first-child{grid-column:1/-1}.vhn-mv input{-webkit-appearance:none;appearance:none;text-align:left}' +
     '.vhn-a{flex:none;display:flex;gap:8px;margin:0;padding:10px 20px 18px}.vhn-a input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:6px;background:#F3F2EF;color:#1B1D22;font-family:inherit;font-size:16px;font-weight:500}.vhn-a input::placeholder{color:#5F6B7A;opacity:1}.vhn-a input:focus{outline:0;box-shadow:inset 0 0 0 1.5px #16181D}' +
     '.vhn-a button{flex:none;height:44px;padding:0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}' +
     '.vhn-p{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 20px;border:0;border-radius:9999px;background:#16181D;color:#fff;font-family:inherit;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(22,24,29,.28);cursor:pointer}.vhn-p:focus-visible{outline:2px solid #E5C16B;outline-offset:2px}' +
     '.vhn-p em{min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:9999px;background:#E5C16B;color:#16181D;font-style:normal;font-size:14px;display:grid;place-items:center}' +
     '.vhn-bg{display:none;position:fixed;inset:0;background:rgba(22,24,29,.42)}' +
     '@media(max-width:640px){.vhn-bg{display:block}.vhn-w{left:12px;right:12px;width:auto;top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 32px)}.vhn-p{right:16px;bottom:calc(20px + env(safe-area-inset-bottom))}html:root:root body.has-todo:has(#lms-nav) main{padding-bottom:88px!important}body.has-todo .student-table-scroll{padding-bottom:72px!important}}' +
-    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:68px}.vhn-p{right:0;top:calc(88px + (100% - 250px)*var(--vf,.5));bottom:auto;box-sizing:border-box;width:28px;height:134px;justify-content:center;white-space:nowrap;padding:14px 0;gap:10px;writing-mode:vertical-rl;font-size:13px;line-height:28px;border-radius:8px 0 0 8px;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.vhn-p.drag{cursor:grabbing}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:20px;height:20px;padding:0 3px;font-size:12px;line-height:1}.vhn-p:has(em){padding-top:4px;justify-content:flex-start}}@media print{#gb-todo{display:none}}' +
+    '@media(min-width:641px) and (max-width:1023px){.vhn-w,.vhn-p{bottom:96px}}@media(min-width:1024px){.vhn-w{right:0;top:0;bottom:0;max-height:none;border-radius:0}.vhn-h{min-height:88px}.vhn-p{right:0;top:calc(88px + (100% - 250px)*var(--vf,.5));bottom:auto;box-sizing:border-box;width:28px;height:134px;justify-content:center;white-space:nowrap;padding:14px 0;gap:10px;writing-mode:vertical-rl;font-size:13px;line-height:28px;border-radius:8px 0 0 8px;box-shadow:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.vhn-p.drag{cursor:grabbing}.vhn-p em{writing-mode:horizontal-tb;order:-1;min-width:20px;height:20px;padding:0 3px;font-size:12px;line-height:1}.vhn-p:has(em){padding-top:4px;justify-content:flex-start}}@media print{#gb-todo{display:none}}' +
     'html[data-mode="dark"] :is(.vhn-h,.vhn-p){filter:' + EX + '}html[data-mode="dark"] .vhn-bg{background:rgba(255,255,255,.6)}';
 
   function saved() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
@@ -52,7 +53,7 @@
     root.innerHTML = '<div class="vhn-bg" data-td="shut" hidden></div><section class="vhn-w" role="dialog" aria-labelledby="vhn-t" hidden><div class="vhn-h"><h2 id="vhn-t">Việc hôm nay</h2><button type="button" data-td="shut" aria-label="Thu gọn" title="Thu gọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button></div><div class="vhn-b"></div><form class="vhn-a"><input type="text" maxlength="200" autocomplete="off" placeholder="Thêm việc" aria-label="Thêm việc"><button type="submit">Thêm</button></form></section><button type="button" class="vhn-p" data-td="open" aria-expanded="false"></button>';
     document.body.appendChild(root); document.body.classList.add('has-todo');
     root.addEventListener('click', click);
-    ['input', 'change'].forEach(function (k) { root.addEventListener(k, function (e) { if (ed && e.target.matches('[data-pl]')) ed.p = e.target.value; }); }); drags(root.querySelector('.vhn-p')); spot();
+    ['input', 'change'].forEach(function (k) { root.addEventListener(k, function (e) { if (ed && e.target.matches('[data-pl]')) ed.p = e.target.value; else if (ed && e.target.matches('[data-mv]')) { ed[e.target.dataset.mv] = e.target.value; ed.sure = false; } }); }); drags(root.querySelector('.vhn-p')); spot();
     /* bấm ra ngoài thì tự thu; bắt ở pha capture vì vẽ lại danh sách sẽ gỡ nút vừa bấm khỏi trang. Phần đang điểm danh dở, chữ đang gõ vẫn giữ */
     document.addEventListener('click', function (e) { if (open && e.isTrusted && !root.contains(e.target)) { show(false); remember(); } }, true);
     root.querySelector('form').addEventListener('submit', add);
@@ -95,7 +96,8 @@
       var old = Math.round((new Date(t + 'T00:00:00') - new Date(x.d + 'T00:00:00')) / 864e5);
       return '<button type="button" class="vhn-r" role="checkbox" aria-checked="' + !!x.x + '" data-td="tick" data-id="' + esc(x.id) + '"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg></i><span><span class="t">' + esc(x.t) + '</span>' + (old > 0 && !x.x ? '<small>' + (old === 1 ? 'Từ hôm qua' : 'Từ ' + dm(x.d)) + '</small>' : '') + '</span></button>';
     }).join('');
-    var f = document.activeElement, key = f && b.contains(f) ? keyOf(f) : '', y = b.scrollTop, inPl = f && b.contains(f) && f.matches('[data-pl]'), ca = inPl && f.tagName === 'INPUT' ? f.selectionStart : null; b.innerHTML = h; b.scrollTop = y;
+    var f = document.activeElement, key = f && b.contains(f) ? keyOf(f) : '', y = b.scrollTop, inPl = f && b.contains(f) && f.matches('[data-pl]'), mv = f && b.contains(f) && f.dataset.mv, ca = inPl && f.tagName === 'INPUT' ? f.selectionStart : null; b.innerHTML = h; b.scrollTop = y;
+    if (mv) { var mi = b.querySelector('[data-mv=' + mv + ']'); if (mi) mi.focus({ preventScroll: true }); return; }
     if (inPl) { var pl = b.querySelector('[data-pl]'); if (pl) { pl.focus({ preventScroll: true }); if (ca !== null) pl.setSelectionRange(ca, ca); } return; }
     if (key) { var again = [].filter.call(b.querySelectorAll('button'), function (x) { return keyOf(x) === key; })[0]; if (again) again.focus({ preventScroll: true }); }
   }
@@ -106,18 +108,40 @@
   var AT = [['present', 'Có mặt', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], ['late', 'Trễ', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>'], ['excused', 'Vắng có phép', ''], ['absent', 'Vắng không phép', '<path d="M6 6l12 12M18 6L6 18"/>']];
   function isEd(x) { return !!(ed && x.ses && x.ses.id === ed.id); }
   function editor(x) {
-    var off = ed.st === 'cancel', had = Object.keys(x.att).length, all = x.stu.length && x.stu.every(function (u) { return ed.v[u.id]; });
-    var h = '<div class="vhn-e"><div class="vhn-sg" role="group" aria-label="Tình trạng buổi học">' + [['done', 'Hoàn thành'], ['makeup', 'Học bù'], ['cancel', 'Hủy buổi']].map(function (s) { return '<button type="button" data-td="st" data-v="' + s[0] + '" aria-pressed="' + (ed.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
-    if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
+    var off = ed.st === 'cancel', mov = ed.st === 'move', had = Object.keys(x.att).length, all = x.stu.length && x.stu.every(function (u) { return ed.v[u.id]; });
+    var h = '<div class="vhn-e"><div class="vhn-sg" role="group" aria-label="Tình trạng buổi học">' + [['done', 'Hoàn thành'], ['makeup', 'Học bù'], ['cancel', 'Hủy buổi'], ['move', 'Đổi lịch']].map(function (s) { return '<button type="button" data-td="st" data-v="' + s[0] + '" aria-pressed="' + (ed.st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    if (mov) h += '<div class="vhn-mv">' + [['d', 'Ngày', 'date'], ['a', 'Từ', 'time'], ['b', 'Đến', 'time']].map(function (m) { return '<label class="vhn-pl"><span>' + m[1] + ':</span><input type="' + m[2] + '" data-mv="' + m[0] + '" value="' + esc(ed[m[0]]) + '"></label>'; }).join('') + '</div>' + (had ? '<p class="vhn-n">Điểm danh đã ghi của buổi này sẽ bị xóa.</p>' : '');
+    else if (off) h += '<p class="vhn-n">Buổi này tính là còn nợ' + (had ? ', điểm danh đã ghi sẽ bị xóa' : '') + '.</p>';
     else if (!x.stu.length) h += '<p class="vhn-n">Lớp chưa có học viên.</p>';
     else h += x.stu.map(function (u) { return '<div class="vhn-st"><span>' + esc(u.student_name) + '</span><div class="vhn-c">' + AT.map(function (a) { return '<button type="button" data-td="at" data-u="' + u.id + '" data-v="' + a[0] + '" aria-pressed="' + (ed.v[u.id] === a[0]) + '" title="' + a[1] + '" aria-label="' + a[1] + ': ' + esc(u.student_name) + '">' + (a[2] ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + a[2] + '</svg>' : 'P') + '</button>'; }).join('') + '</div></div>'; }).join('');
     /* lớp đang học tới đâu, lưu cùng lúc với điểm danh (lms-plan.js) */
-    if (!off) h += '<label class="vhn-pl"><span>Đang học:</span>' + (x.kd.k === 'topic' ? '<input type="text" data-pl maxlength="60" autocomplete="off" placeholder="Chủ đề" value="' + esc(ed.p) + '">' : '<select data-pl>' + GBPlan.opts(x.kd, ed.p, 'Chưa chọn') + '</select>') + '</label>';
+    if (!off && !mov) h += '<label class="vhn-pl"><span>Đang học:</span>' + (x.kd.k === 'topic' ? '<input type="text" data-pl maxlength="60" autocomplete="off" placeholder="Chủ đề" value="' + esc(ed.p) + '">' : '<select data-pl>' + GBPlan.opts(x.kd, ed.p, 'Chưa chọn') + '</select>') + '</label>';
     if (ed.err) h += '<p class="vhn-n r" role="alert">' + esc(ed.err) + '</p>';
-    return h + '<div class="vhn-f">' + (!off && x.stu.length && !all ? '<button type="button" class="vhn-go" data-td="all">Có mặt hết</button>' : '') + '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy ? ' disabled' : '') + '>Lưu</button></div></div>';
+    return h + '<div class="vhn-f">' + (!off && !mov && x.stu.length && !all ? '<button type="button" class="vhn-go" data-td="all">Có mặt hết</button>' : '') + '<button type="button" class="vhn-go ok" data-td="save"' + (ed.busy ? ' disabled' : '') + '>Lưu</button></div></div>';
   }
-  function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att), p: atOf(x) }; paint(); }
+  function edit(x) { ed = isEd(x) ? null : { id: x.ses.id, st: x.ses.status === 'makeup' ? 'makeup' : 'done', v: Object.assign({}, x.att), p: atOf(x), d: x.ses.session_date, a: hm(x.ses.start_time), b: hm(x.ses.end_time) }; paint(); }
+  function hm(t) { return String(t || '').slice(0, 5); }
   function atOf(x) { return String((x.kd.k === 'topic' ? x.pl.t : x.pl.at) || ''); }
+  /* Đổi lịch: buổi dời sang ngày giờ mới, về lại Chưa dạy (Học bù vẫn là Học bù), không tính nợ; trùng giờ lớp khác thì hỏi lại một lần */
+  async function saveMove(x) {
+    var e = ed, s = x.ses, r, no = function (t) { e.err = t; e.busy = false; paint(); };
+    if (!e.d) return no('Chọn ngày.'); if (!e.a || !e.b) return no('Nhập giờ bắt đầu và kết thúc.'); if (e.b <= e.a) return no('Giờ kết thúc phải sau giờ bắt đầu.');
+    if (e.d === s.session_date && e.a === hm(s.start_time) && e.b === hm(s.end_time)) return no('Chưa đổi ngày, giờ nào.');
+    e.busy = true; e.err = ''; paint();
+    try {
+      if (!e.sure) {
+        r = await c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').eq('session_date', e.d); if (r.error) throw r.error;
+        var hit = r.data.filter(function (o) { return o.id !== e.id && names[o.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(o.status) < 0 && hm(o.start_time) < e.b && hm(o.end_time) > e.a; });
+        if (hit.length) { e.sure = true; return no('Trùng ' + hit.map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); }).join(', ') + '. Bấm Lưu lần nữa để vẫn đổi.'); }
+      }
+      if (Object.keys(x.att).length) { r = await c.from('attendance').delete().eq('session_id', e.id); if (r.error) throw r.error; }
+      r = await c.from('sessions').update({ session_date: e.d, start_time: e.a, end_time: e.b, status: s.status === 'makeup' ? 'makeup' : 'planned', updated_at: new Date().toISOString() }).eq('id', e.id); if (r.error) throw r.error;
+      if (ed === e) ed = null;
+      LMS.toast('Đã đổi ' + names[s.class_id] + ' sang ' + dayName(e.d) + ', ' + dm(e.d) + ', ' + e.a + '.');
+      await refresh(true);
+      document.dispatchEvent(new CustomEvent('gb-att'));
+    } catch (err) { no(LMS.friendlyError(err)); }
+  }
   /* chỉ ghi chỗ có đổi, để không đè phần máy khác vừa điểm danh */
   async function saveAtt(x) {
     var e = ed, ts = new Date().toISOString(), off = e.st === 'cancel', none = x.stu.filter(function (u) { return !e.v[u.id]; });
@@ -172,7 +196,7 @@
     else if (ed && !ed.busy && k === 'at') { var u = b.dataset.u; if (ed.v[u] === b.dataset.v) delete ed.v[u]; else ed.v[u] = b.dataset.v; ed.err = ''; ed.sure = false; paint(); }
     else if (ed && !ed.busy && (k === 'all' || k === 'save')) {
       var s = auto.filter(isEd)[0]; if (!s) return;
-      if (k === 'save') saveAtt(s); else { s.stu.forEach(function (y) { if (!ed.v[y.id]) ed.v[y.id] = 'present'; }); ed.err = ''; paint(); root.querySelector('[data-td=save]').focus({ preventScroll: true }); }
+      if (k === 'save') (ed.st === 'move' ? saveMove : saveAtt)(s); else { s.stu.forEach(function (y) { if (!ed.v[y.id]) ed.v[y.id] = 'present'; }); ed.err = ''; paint(); root.querySelector('[data-td=save]').focus({ preventScroll: true }); }
     }
     else if (k === 'tick') {
       var id = b.dataset.id, on = b.getAttribute('aria-checked') !== 'true';
@@ -204,6 +228,7 @@
     var arch = {}, cls = {}, has = {}, where = {}, set = {};
     R[2].forEach(function (x) { if (x.is_archived) arch[x.class_id] = 1; });
     R[1].forEach(function (x) { if (x.is_active && !arch[x.id] && !/^00\./.test(x.class_code)) cls[x.id] = x; });
+    names = {}; Object.keys(cls).forEach(function (k) { names[k] = cls[k].class_code; });
     R[3].forEach(function (x) { (has[x.class_id] = has[x.class_id] || []).push(x); where[x.id] = x.class_id; });
     R[5].forEach(function (x) { set[x.key] = x.value; });
     var live = R[0].filter(function (s) { return cls[s.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(s.status) < 0; });

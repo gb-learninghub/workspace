@@ -75,9 +75,30 @@
     });
     return norm({ from: name || '', units, leads: at.length ? leadsOf(pages, at.map(o => o.i)) : {} });
   }
+  /* ---- sách, tài liệu không theo khuôn Global Success: lấy đề mục "Unit 3: Food", "Test 2", "Chủ đề 4"... làm khung cho chương trình tự thêm ----
+     outline(dòng chữ, tên file) → khung như read(), thêm kind (unit, de) và parts (các phần thấy trong tài liệu), hoặc null */
+  const HEAD = /^\W{0,3}(unit|module|chapter|lesson|topic|bài|chủ đề|chuyên đề|chương|(?:practice )?test|đề(?: số)?)\s*0?(\d{1,2})(?![\d/])\s*[\s.:)|–—-]*(.*)$/iu, SEEN = [['Từ vựng', /^(?:vocabulary|từ vựng|word ?list)$/i], ['Ngữ pháp', /^(?:grammar|ngữ pháp|use of english)$/i], ['Nghe', /^(?:listening|nghe)$/i], ['Nói', /^(?:speaking|nói)$/i], ['Đọc', /^(?:reading|đọc)$/i], ['Viết', /^(?:writing|viết)$/i]];
+  function outline(lines, name) {
+    const L = lines.map(tidy), fam = {}, hit = L.map((t, i) => { const m = t.length < 110 && HEAD.exec(t); if (!m || +m[2] < 1) return null; const k = m[1].toLowerCase().replace(/^practice /, '').replace(/ số$/, ''), z = { i, k, n: +m[2], rest: m[3].replace(/[\s.…·_]*(?:\b(?:page|trang|p\.)\s*)?\d{0,3}$/i, '').trim() }; (fam[k] = fam[k] || new Set()).add(z.n); return z; });
+    /* họ đề mục nào đánh số liền từ 1 được dài nhất thì là khung */
+    const run = k => { let n = 0; while (fam[k].has(n + 1)) n++; return n; }, best = Object.keys(fam).map(k => [k, run(k)]).sort((a, b) => b[1] - a[1])[0]; if (!best || best[1] < 2) return null; const [k, max] = best, H = hit.filter(h => h && h.k === k && h.n <= max), okName = t => t.length > 1 && t.length < 70 && /\p{L}{2}/u.test(t) && !/[?!;]$|[a-z]\.$/.test(t) && !HEAD.test(t) && !/^(?:of|and|to|in|on|or|with|from)\b|www\.|https?:|@|\.(?:com|vn|net|org)\b/.test(t);
+    /* chữ đầu trang, chân trang lặp ở nhiều Unit thì không phải tên Unit */
+    const bones = t => t.toLowerCase().replace(/[\d\s.…]+/g, ' ').trim(), where1 = new Map(); { let v = 0; L.forEach((t, i) => { const h = hit[i]; if (h && h.k === k && h.n <= max) v = h.n; const b = bones(h ? h.rest : t); if (b) (where1.get(b) || where1.set(b, new Set()).get(b)).add(v); }); } const alone = t => [...(where1.get(bones(t)) || [])].filter(Boolean).length < 3;
+    const seg = {}; let u = 0; L.forEach((t, i) => { const h = hit[i]; if (h && h.k === k && h.n <= max) u = h.n; if (u) (seg[u] = seg[u] || []).push(t); });
+    const words = n => { const m = new Map(); (seg[n] || []).forEach(t => bare(t).split(/[\s-]+/).forEach(w => { if (/^[a-z']{4,}$/.test(w) && !STOP.has(w)) m.set(w, (m.get(w) || 0) + 1); })); return m; }, count = Array.from({ length: max }, (_, i) => words(i + 1));
+    const units = count.map((m, i) => {
+      const n = i + 1, C = {}; H.filter(h => h.n === n).forEach(h => { let t = h.rest; for (let j = 1; !t && j < 4; j++) { const z = L[h.i + j] || ''; if (hit[h.i + j] || SEEN.some(x => x[1].test(z))) break; const y = z.replace(/[\s.…]*\d{0,3}$/, ''); if (y && alone(y) && !/www\.|https?:|@/.test(y)) t = y; } if (okName(t) && alone(t)) { const key = t.toLowerCase(); (C[key] = C[key] || { t, c: 0 }).c++; } }); const top = Object.values(C).sort((a, b) => b.c - a.c)[0], T = top ? top.t : '';
+      const vocab = (seg[n] || []).map(t => /^\W{0,3}(?:\d{1,3}\s*[.)]\s*)?([A-Za-z][A-Za-z' -]{1,40}?)\s*\(\s*(?:n|v|adj|adv|np|phr|prep|conj)\b[^)]*\)/i.exec(t)).filter(Boolean).map(x => tidy(x[1]));
+      return { n, title: T === T.toUpperCase() ? cap(T) : T, vocab: uniq(vocab), keys: [...m].filter(([, c]) => c > 2).map(([w, c]) => [w, c * Math.log((max + 1) / (count.filter(z => (z.get(w) || 0) > 1).length + .5))]).filter(x => x[1] > 2.5).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]) };
+    });
+    const parts = SEEN.filter(([, re]) => L.filter(t => re.test(t.replace(/^(?:[IVX]+|[A-H]|\d+)\s*[.):]\s*/, '').replace(/[\s.:]+$/, ''))).length > 1).map(x => x[0]);
+    return { ...norm({ from: name || '', units }), kind: /^(?:test|đề)$/.test(k) ? 'de' : 'unit', parts, count: max };
+  }
+  /* chữ rời của một trang PDF ghép lại thành từng dòng */
+  const rowsOf = pages => pages.flatMap(P => { const R = []; [...P.l].sort((a, b) => a[2] - b[2] || a[1] - b[1]).forEach(z => { const r = R[R.length - 1]; if (r && Math.abs(r.y - z[2]) < 6) r.z.push(z); else R.push({ y: z[2], z: [z] }); }); return R.map(r => r.z.sort((a, b) => a[1] - b[1]).map(z => z[0]).join(' ')); });
   const strs = (L, n, len) => uniq((Array.isArray(L) ? L : []).map(x => tidy(typeof x === 'string' ? x : '').slice(0, len)).filter(Boolean)).slice(0, n);
   function norm(f) {
-    const units = (Array.isArray(f && f.units) ? f.units : []).filter(u => u && +u.n > 0 && +u.n <= 20).map(u => ({ n: +u.n, title: tidy(u.title).slice(0, 80), vocab: strs(u.vocab, 150, 60), keys: strs(u.keys, 60, 30), grammar: strs(u.grammar, 20, 120), sound: strs(u.sound, 10, 120), topic: strs(u.topic, 10, 120) })).sort((a, b) => a.n - b.n);
+    const units = (Array.isArray(f && f.units) ? f.units : []).filter(u => u && +u.n > 0 && +u.n <= 30).map(u => ({ n: +u.n, title: tidy(u.title).slice(0, 80), vocab: strs(u.vocab, 150, 60), keys: strs(u.keys, 60, 30), grammar: strs(u.grammar, 20, 120), sound: strs(u.sound, 10, 120), topic: strs(u.topic, 10, 120) })).sort((a, b) => a.n - b.n);
     const leads = {}; Object.values(SEC).forEach(k => { const L = strs(f && f.leads && f.leads[k], 60, 160); if (L.length) leads[k] = L; }); return { v: 1, from: tidy(f && f.from).slice(0, 120), units, leads };
   }
 
@@ -107,6 +128,58 @@
     if (!f) return ''; const s = secOf(f, lead); if (s) return s; const all = new Set(f.units.flatMap(u => u.vocab).map(v => stems(v.replace(/\([^)]*\)/g, ' ')).join(' '))), A = answers.map(a => stems(a).join(' ')).filter(Boolean);
     return A.length > 2 && A.filter(a => all.has(a)).length >= A.length * .7 ? 'Từ vựng' : '';
   }
+  /* ---- file này thuộc chương trình nào, Unit nào ----
+     Xem lần lượt: tên Unit trong tên file và trong đề ("Unit 3: Music"), chữ ghi lớp, dạng đề (TN THPT, V-ACT, IELTS, TOEIC), rồi đối chiếu từ trong bài với khung mọi lớp.
+     where({ frames: { GS7: khung }, name, lines: [chữ từng đoạn], inName, inHead, group, nameAt }) → { p, u, sure, by: [vì sao], doubt: 'điều cần Bảo xem', words: [từ trùng] }
+     inName, inHead: chương trình ghi ở tên file, ở mấy dòng đầu; group, nameAt: chỗ ghi trong file, trong tên file (GBExamImport.guess); u = 0 là không rõ Unit */
+  const word = t => bare(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/\bviet nam\b/g, 'vietnam').split(/[\s-]+/).filter(w => w && !/^(?:a|an|the|and|of|to|in|for|our|on)$/.test(w)).map(stem);
+  function titled(frames, lines) {
+    const out = {}; lines.forEach(([t, w]) => {
+      if (t.length > 160) return; for (const m of t.matchAll(/(?:^|[^\p{L}])unit\s*0?(\d{1,2})(?!\d)\s*[\s.:)(–_-]*([^\d\n]*)/giu)) {
+        const got = word(m[2]).slice(0, 12); if (!got.length) continue;
+        Object.entries(frames).forEach(([p, f]) => { const u = f.units.find(x => x.n === +m[1]), T = u && word(u.title); if (!T || !T.length) return; const hit = T.filter(x => got.includes(x)).length; if (hit >= Math.max(1, T.length * .6)) { const k = p + '|' + u.n; out[k] = Math.max(out[k] || 0, w); } });
+      }
+      /* dòng chỉ có tên Unit, không ghi số; tên một chữ (Music, Films) thì chưa đủ tin */
+      if (t.length < 70) { const L = word(t.replace(/^\W*(?:chủ đề|topic|unit)\W*/i, '')); if (L.length > 1 && L.length < 9) Object.entries(frames).forEach(([p, f]) => f.units.forEach(u => { const T = word(u.title); if (T.length > 1 && T.length >= L.length - 1 && T.every(x => L.includes(x))) { const k = p + '|' + u.n; out[k] = Math.max(out[k] || 0, w * .8); } })); }
+    });
+    return Object.entries(out).map(([k, w]) => ({ p: k.split('|')[0], u: +k.split('|')[1], w })).sort((a, b) => b.w - a.w);
+  }
+  /* dạng đề không theo Unit, nhận theo lời dẫn và cách đánh số câu */
+  function shape(lines) {
+    const T = lines.join('\n'), n = re => (T.match(re) || []).length, no = lines.map(t => +(/^\W*(?:Question|Câu)\s*(\d{1,3})\b/i.exec(t) || [])[1]).filter(Boolean), max = Math.max(0, ...no), min = Math.min(999, ...no);
+    if (/reading\s+passage\s+[123]\b/i.test(T) || n(/^\W*questions?\s+\d{1,2}\s*[-–—]\s*\d{1,2}/gim) > 2 && /(?:NOT GIVEN|(?:no more than|one|two|three) words?(?: and\/or a number| only)?|list of headings|answer sheet)/i.test(T) || /writing task [12]\b/i.test(T) && /at least \d+ words/i.test(T) || /individual long turn|^\W*you should say/im.test(T)) return 'IE';
+    if (/\bPart [5-7]\b/.test(T) && max > 100 && max <= 200 || /in the reading test, you will read|TOEIC/i.test(T)) return 'TO';
+    if (/đánh giá năng lực|V-?ACT\b/i.test(T) || min >= 31 && max <= 60 && no.length > 15 && /best restates|one error|sentences? (?:has|contains?)/i.test(T)) return 'DGNL';
+    if (max === 40 && min < 3 && /(?:advertisement|leaflet|announcement|notice)/i.test(T) && /arrangement|rearrange/i.test(T)) return 'TN';
+    return '';
+  }
+  function where({ frames, name, lines, inName, inHead, group, nameAt, label }) {
+    const F = frames || {}, G = Object.keys(F), file = String(name || '').normalize('NFC').replace(/\.(?:docx|pdf|json)$/i, '').replace(/_/g, ' '), gs = p => /^GS\d+$/.test(p || '') || !!F[p], by = [], N = p => label && !/^GS\d/.test(p) ? label(p) : 'AC' + String(p).slice(2).padStart(2, '0'), U = u => 'Unit ' + String(u).padStart(2, '0'), out = (p, u, sure, doubt, words) => ({ p, u: u || 0, sure: !!sure, by, doubt: doubt || '', words: words || [] });
+    if (/^(?:IE|TO)$/.test(inName || '')) { by.push('tên file'); return out(inName, 0, true); }
+    const text = lines.join('\n'), told = +(/^Unit (\d+)$/.exec(group || '') || [0, 0])[1], at = (L, u) => (L.find(z => z[0] === u) || [0, 0])[1];
+    /* điểm trùng từ của từng lớp; file đã ghi Unit mấy thì so đúng Unit đó giữa các lớp */
+    const S = G.map(p => { const L = score(F[p], text); return { p, L, u: L[0] ? L[0][0] : 0, s: L[0] ? L[0][1] : 0, next: L[1] ? L[1][1] : 0 }; }).sort((a, b) => b.s - a.s), strong = (a, b, k) => a >= k && a >= b * 1.5 + .5, V = told ? S.map(z => ({ p: z.p, u: told, s: at(z.L, told) })).sort((a, b) => b.s - a.s) : [];
+    const top = V[0] && strong(V[0].s, V[1] ? V[1].s : 0, 3.5) ? V[0] : S[0] && strong(S[0].s, S[1] ? S[1].s : 0, 6) && (!told || S[0].u === told) ? S[0] : null;
+    /* tên Unit không kèm số chỉ tính khi hợp với Unit ghi ở tên file hoặc với từ trong bài */
+    const T = titled(F, [[file, 3], ...lines.slice(0, 40).map(t => [t, 2]), ...lines.slice(40).filter(t => t.length < 90).map(t => [t, 1])]).filter(t => t.w % 1 === 0 || (told ? t.u === told : top && top.p === t.p)), count = {}; T.filter(t => t.w >= Math.min(2, T[0].w)).forEach(t => { count[t.p] = (count[t.p] || 0) + t.w; });
+    const names = Object.entries(count).sort((a, b) => b[1] - a[1]), tp = names.length && (names.length === 1 || names[0][1] > names[1][1]) ? names[0][0] : '', kind = shape(lines);
+    /* đề TN THPT, V-ACT, IELTS, TOEIC; bài theo Unit mà làm theo dạng TN THPT thì vẫn thuộc Global Success */
+    if (!tp && !gs(inName) && !nameAt) { const k = inName || (inHead && !gs(inHead) ? inHead : '') || kind; if (k) { by.push(inName ? 'tên file' : k === inHead ? 'đầu đề' : 'dạng đề'); return out(k, 0, true); } }
+    const said = gs(inName) ? inName : gs(inHead) ? inHead : '', p = tp || (gs(inName) ? inName : '') || (top && said && top.p !== said ? '' : said) || (top ? top.p : ''); let sure = !!p, doubt = '';
+    if (!p) return out('', 0, false, S[0] && S[0].s >= 3 ? 'Chưa chắc lớp nào, gần nhất là ' + N(S[0].p) + ' ' + U(S[0].u) + '.' : 'File không ghi lớp, trang chưa nhận ra.');
+    if (tp) by.push('tên Unit'); if (gs(inName) && inName === p) by.push('tên file'); else if (inHead === p) by.push('đầu đề'); if (top && top.p === p) by.push('từ trong bài');
+    if (!tp && !said) { sure = false; doubt = 'File không ghi lớp, đoán ' + N(p) + ' theo từ trong bài.'; }
+    else if (tp && gs(inName) && inName !== tp) { sure = false; doubt = 'Tên file ghi ' + N(inName) + ' nhưng tên Unit là của ' + N(tp) + '.'; }
+    else if (!tp && top && top.p !== p) { sure = false; doubt = 'Tên file ghi ' + N(p) + ' nhưng từ trong bài giống ' + N(top.p) + ' ' + U(top.u) + ' hơn.'; }
+    else if (!tp && !gs(inName) && gs(inHead) && inHead !== p) { sure = false; doubt = 'Đầu đề ghi ' + N(inHead) + ' nhưng từ trong bài giống ' + N(p) + ' hơn.'; }
+    if (!F[p] || /^Review/.test(group || '')) return out(p, F[p] ? 0 : told, sure, doubt);
+    const own = S.find(s => s.p === p), hi = Math.max(0, ...T.filter(t => t.p === p).map(t => t.w)), mine = [...new Set(T.filter(t => t.p === p && t.w === hi).map(t => t.u))], clear = own.s >= 5 && own.s >= own.next * 1.8 + .5 ? own.u : 0, u = mine.length === 1 ? mine[0] : mine.length ? 0 : told || clear;
+    if (!doubt && u && !mine.length && clear && clear !== u && at(own.L, u) * 2.5 < own.s) { sure = false; doubt = 'File ghi ' + U(u) + ' nhưng từ trong bài giống ' + U(clear) + ' hơn.'; }
+    return out(p, u, sure, doubt, u ? hits(F[p], u, text) : []);
+  }
+  /* vài từ của Unit có trong bài, để Bảo nhìn là biết đúng hay sai */
+  function hits(f, n, text) { const u = f.units.find(x => x.n === n); if (!u) return []; const W = ' ' + stems(text).join(' ') + ' '; return u.vocab.filter(v => { const k = stems(v.replace(/\([^)]*\)/g, ' ')).join(' '); return k.length > 2 && W.includes(' ' + k + ' '); }); }
+
   /* sách lớp mấy: theo tên file, không có thì theo mấy trang đầu; 0 là không rõ */
   function gradeOf(name, pages) { const re = /(?:global\s*success|tiếng\s*anh|english|\be|lớp|gs|sgk)[\s_.-]*0?(6|7|8|9|10|11|12)(?!\d)/i, m = re.exec(tidy(name).replace(/_/g, ' ')) || (pages || []).slice(0, 6).map(P => re.exec(P.l.map(z => z[0]).join(' ').normalize('NFC'))).find(Boolean); return m ? +m[1] : 0; }
 
@@ -128,8 +201,9 @@
   function store(client) {
     const got = {}; return {
       async get(p) { if (!(p in got)) { const r = await client.from('app_settings').select('value').eq('key', KEY + p).maybeSingle(); if (r.error) throw r.error; const f = r.data && norm(r.data.value); got[p] = f && f.units.length ? f : null; } return got[p]; },
+      async all() { const r = await client.from('app_settings').select('key,value').like('key', KEY + '%'); if (r.error) throw r.error; const F = {}; (r.data || []).forEach(z => { const f = norm(z.value); if (f.units.length) F[z.key.slice(KEY.length)] = got[z.key.slice(KEY.length)] = f; }); return F; },
       async save(p, f) { const v = norm(f), r = await client.from('app_settings').upsert({ key: KEY + p, value: v }); if (r.error) throw r.error; got[p] = v.units.length ? v : null; return got[p]; }
     };
   }
-  root.GBExamFrame = { read, norm, score, unitOf, secOf, partOf, gradeOf, fromPdf, store };
+  root.GBExamFrame = { read, norm, score, unitOf, secOf, partOf, gradeOf, where, outline, rowsOf, fromPdf, store };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -112,3 +112,6 @@ html:root:root:root:root:root body :is(.sd-vbar,.sd-ui) .kho-sub>[aria-pressed=t
 /* Thả nhiều đề một lần */
 .sd-many .sd-drop{min-height:56px;padding:10px}.sd-many>.sd-none{margin:10px 0}.sd-mi{border-top:1px solid #ECEAE4;padding:12px 0}.sd-mi:first-child{border-top:0}.sd-mh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px;font-size:14px}.sd-mh b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.sd-mh span{flex:1;min-width:120px;color:#5B626E;overflow-wrap:anywhere}.sd-mh .no{color:#8A4B08}.sd-mi .sd-err{margin:6px 0 0}.sd-many [inert]{opacity:.5}
 @media(min-width:800px){.sd-mi .sd-f{grid-template-columns:repeat(4,minmax(0,1fr))}.sd-mi .sd-f .sd-fc{grid-column:auto!important}}
+
+/* kết quả nhận diện file trước khi vào soạn */
+.sd-see{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px;font-size:14px;color:#5B626E}.sd-see[hidden]{display:none}.sd-see b{font-size:16px;font-weight:700;color:#1B1D22;overflow-wrap:anywhere}.sd-see small{flex:1 0 100%;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.sd-see .no,.sd-hint.no{color:#8A4B08}

@@ -536,11 +536,11 @@
   function guess(name, ps) {
     const N = String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, '').replace(/_/g, ' '), H = (ps || []).slice(0, 25).map(p => p.t).join('\n').slice(0, 1500).normalize('NFC'), g = {}; let m;
     const prog = s => /\bIELTS\b/i.test(s) ? 'IE' : /\bTOEIC\b/i.test(s) ? 'TO' : /V-?\s?ACT\b|ĐGNL|đánh giá năng lực/i.test(s) ? 'DGNL' : /TN\s*THPT|THPT\s*(?:QG|quốc gia)|tốt nghiệp/i.test(s) ? 'TN'
-      : (m = /(?:\bGS|\bAC|Global Success|Tiếng Anh|English|\bAnh|lớp|grade|\bG)\s*0?(1[0-2]|[6-9])(?!\d)/i.exec(s)) ? 'GS' + m[1] : '';
+      : (m = /(?:\bGS|\bAC|Global Success|Tiếng Anh|English|Anh văn|\bAnh|\bTA|\bK|lớp|grade|\bG)\s*0?(1[0-2]|[6-9])(?!\d)/i.exec(s)) ? 'GS' + m[1] : '';
     g.program = prog(N) || (/\btest\s*\d+\W+(?:reading|listening|writing|speaking)\b/i.test(N) && !/TOEIC/i.test(H) ? 'IE' : '') || prog(H); const kind = s => /đề cương|de cuong|revision|review/i.test(s) ? 'Đề cương' : /đề thi|đề kiểm tra|kiểm tra|đề (?:số )?\d|\btest\b|form hcm|cuối (?:học )?k[ìỳ]|giữa (?:học )?k[ìỳ]|\bCK\s?\d|đề ôn/i.test(s) ? 'Đề thi' : /bài tập|exercise|bai tap|chuyên đề/i.test(s) ? 'Bài tập' : '';
     g.type = /^(TN|DGNL)$/.test(g.program) ? (/đề cương/i.test(N) ? 'Đề cương' : 'Đề thi') : kind(N) || kind(H) || (g.program ? 'Bài tập' : '');
     const place = s => { const term = /(?:cuối|giữa)?\s*(?:học )?(?:k[ìỳ]|HK|CK|GK|term)\s*(?:0?(\d)|(II|I)\b)/i.exec(s), two = term && (term[1] === '2' || (term[2] || '').toUpperCase() === 'II'); if (/cuối (?:học )?k[ìỳ]|\bHK\s*\d|\bCK\s?\d|học k[ìỳ]|first-term/i.test(s)) return 'Review Cuối kì ' + (two ? 2 : 1); if (/giữa (?:học )?k[ìỳ]|\bGK\s?\d/i.test(s)) return 'Review Giữa kì ' + (two ? 2 : 1); const u = [...new Set([...s.matchAll(/\bUnit\s*0?(\d+)/gi)].map(x => +x[1]))]; return u.length === 1 && !/Unit\s*\d+\s*[-–]\s*(?:Unit\s*)?\d/i.test(s) ? 'Unit ' + String(u[0]).padStart(2, '0') : ''; };
-    g.group = place(N) || place(H); m = g.program === 'IE' && /IELTS\s*0?(\d{1,2})(?!\d)/i.exec(N) || /(?:VACT|V-ACT|THPT|đề(?: số)?|tuần|bộ|test)\s*0?(\d{1,3})(?!\d)/i.exec(N) || / - 0?(\d{1,2})(?:$|\s-)/.exec(N) || /\s0?(\d{1,2})$/.exec(N.replace(/k[ìỳ]\s*0?\d$/i, '')); g.no = m ? +m[1] : 0;
+    g.group = place(N) || place(H); g.inName = prog(N); g.inHead = prog(H); g.nameAt = place(N); g.sort = kind(N) || kind(H) || 'Bài tập'; m = g.program === 'IE' && /IELTS\s*0?(\d{1,2})(?!\d)/i.exec(N) || /(?:VACT|V-ACT|THPT|đề(?: số)?|tuần|bộ|test)\s*0?(\d{1,3})(?!\d)/i.exec(N) || / - 0?(\d{1,2})(?:$|\s-)/.exec(N) || /\s0?(\d{1,2})$/.exec(N.replace(/k[ìỳ]\s*0?\d$/i, '')); g.no = m ? +m[1] : 0;
     return g;
   }
   function issues(doc) {
