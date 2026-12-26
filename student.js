@@ -182,43 +182,22 @@
           if (window.lucide) window.lucide.createIcons();
         };
         const head = (t, sub) => `<div class="res-head"><b>${esc(t)}</b><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#5F6B7A;margin-bottom:10px">${sub}</div>` : ''}`;
-        /* Một câu trong cửa sổ Xem lại: câu hỏi và các đáp án lấy từ đề (GBPaper), không đọc được đề thì vẫn hiện chữ cái như thường */
-        const resItem = (q, P, href) => {
-          const n = String(q.id || '').replace(/^q/, ''), p = P[n] || {}, list = v => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(String), A = list(q.answer), G = list(q.given), has = o => o && A.length && A.every(v => o.some(y => y[0] === v));
-          const only = q.answer === 'Correct', none = !G.join('').trim(), name = v => p.bank && p.bank[v] ? `${esc(v)}. ${p.bank[v]}` : esc(v); /* bài GS cũ chỉ lưu Correct, Wrong */
-          let body = '';
-          if (has(p.o)) {
-            const mine = G.length === 1 && !p.o.some(y => y[0] === G[0]) ? G[0].split(/[\s,/]+/) : G, long = p.o.length > 5;
-            body = `<ul class="rs-o">${p.o.filter(y => !long || A.includes(y[0]) || mine.includes(y[0])).map(y => { const a = A.includes(y[0]), g = mine.includes(y[0]); return `<li class="${a ? 'ok' : g ? 'no' : ''}"><b>${esc(y[0])}</b><span>${y[1]}</span>${a || g ? `<em>${a && g ? 'Bạn chọn đúng' : a ? 'Đáp án đúng' : 'Bạn chọn'}</em>` : ''}</li>`; }).join('')}</ul>`;
-          } else if (!only) body = `<div class="rs-a">${none ? '' : `<div>Bạn trả lời: <b class="${q.correct ? 'ok' : 'no'}">${G.map(name).join(', ')}</b></div>`}${q.correct ? '' : `<div>Đáp án: <b class="ok">${A.map(name).join(' / ')}</b></div>`}</div>`;
-          const ex = q.explanation ? GBPaper.clean(q.explanation, location.href) : '';
-          return `<div class="rs-q"><div class="rs-h"><b>Câu ${esc(n)}</b><span class="rs-s ${q.correct ? 'ok' : 'no'}">${q.correct ? 'Đúng' : none ? 'Bỏ trống' : 'Sai'}</span>${href && P[n] ? `<a class="lp-btn" href="${esc(href)}" data-cau="${esc(n)}" aria-label="Mở câu ${esc(n)} trong đề">Mở trong đề</a>` : ''}</div>${p.how ? `<div class="rs-w">${p.how}</div>` : ''}${p.q ? `<div class="rs-t">${p.q}</div>` : ''}${body}${ex ? `<div class="rs-x">${ex}</div>` : ''}</div>`;
-        };
+        /* Cửa sổ Xem lại chỉ ghi số câu đúng của từng phần (Bảo chốt 26/12/2026): không ghi câu nào đúng, câu nào sai, không đáp án, giải thích */
         document.addEventListener('click', async ev => {
-          /* Mở trong đề: nhớ số câu, save-submit.js trong trang bài đọc rồi nhảy tới đúng câu */
-          const c = ev.target.closest('[data-cau]'); if (c) { try { sessionStorage.setItem('gb_cau', JSON.stringify({ n: +c.dataset.cau, t: Date.now() })); } catch (_) { } return; }
           const b = ev.target.closest('[data-res]'); if (!b) return;
           const code = b.getAttribute('data-res');
           showRes(head('Kết quả', 'Đang tải...'));
           try {
-            const path = (((window.__gbAsg || {})[code] || ((S.data || {}).assignments || []).find(y => y.code === code)) || {}).page_path || '', pg = /soan\/de-(mock|practice)\.html\?d=(\d+)/.exec(path);
-            /* chữ câu hỏi: đề soạn lấy từ bản đăng, đề thường đọc trong file bài; quá 5 giây thì hiện kết quả trước */
-            const paper = !path ? Promise.resolve({}) : pg ? S.c.rpc('student_exam', { p_student_code: S.code, p_exam: +pg[2], p_kind: pg[1] }).then(e => { const V = !e.error && e.data && e.data.live; return !V ? {} : GBPaper.of(path, V.frame === 'listening' ? { parts: V.passages } : { passages: V.passages }).then(m => { Object.defineProperty(m, 'mix', { value: !!(V.mix || []).length }); return m; }); }) : GBPaper.of(path);
-            const [r, P] = await Promise.all([S.c.rpc('student_results', { p_student_code: S.code, p_assignment_code: code }), Promise.race([Promise.resolve(paper).catch(() => ({})), new Promise(ok => setTimeout(() => ok({}), 5000))])]);
+            const as = (window.__gbAsg || {})[code] || ((S.data || {}).assignments || []).find(y => y.code === code) || {}, r = await S.c.rpc('student_results', { p_student_code: S.code, p_assignment_code: code });
             if (r.error) throw r.error;
             if (!document.getElementById('res-modal')) return; /* đã đóng trong lúc tải */
             const x = r.data || {};
             if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
-            const href = path ? LMS.withStudent(new URL(path, location.href).href, S.code) : '';
             let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
-            if (P.mix) h += '<div class="rs-w">Chữ A, B, C, D ở đây theo đề gốc, có thể khác lúc bạn làm bài.</div>';
-            if (x.locked) h += `<div style="background:#F3F2EF;border-radius:6px;padding:12px 14px;font-size:14px">Đáp án và giải thích sẽ hiện sau hạn nộp (${gm(x.due_at)}).</div>`;
-            else (x.parts || []).forEach(pt => {
-              const it = (pt.results && pt.results.items) || [], bad = it.filter(q => !q.correct), good = it.filter(q => q.correct);
-              h += `<h3 class="rs-p">${esc(pt.name || ('Part ' + pt.part))}<span>${pt.results ? `Đúng ${pt.results.correct}/${pt.results.total}` : ''}${pt.late ? ', nộp trễ' : ''}</span></h3>`;
-              h += bad.map(q => resItem(q, P, href)).join('');
-              if (good.length) h += `<details class="rs-d"><summary>${good.length} câu đúng</summary>${good.map(q => resItem(q, P, href)).join('')}</details>`;
-            });
+            const row = (n, ok, all, late) => `<h3 class="rs-p">${esc(n)}<span>${all != null ? `Đúng ${esc(ok)}/${esc(all)} câu` : ''}${late ? ', nộp trễ' : ''}</span></h3>`;
+            /* còn hạn thì máy chủ chưa trả từng phần, lấy điểm tổng của bài */
+            if (x.locked) { if (as.first_score != null) h += row('Cả bài', as.first_score, as.first_total || as.question_count); }
+            else (x.parts || []).forEach(pt => { h += row(pt.name || ('Part ' + pt.part), pt.results && pt.results.correct, pt.results && pt.results.total, pt.late); });
             /* Hai Task chấm chung một nhận xét thì chỉ hiện một lần ở trên */
             const WR = x.writing || [], one = WR.length > 1 && WR.every(w => w.reviewed && w.band === WR[0].band && w.feedback === WR[0].feedback);
             const note = w => !w.reviewed ? '<div class="wr-no">Giáo viên chưa chấm bài này.</div>' : w.band == null && !w.feedback ? '<div class="wr-no">Giáo viên đã sửa bài này trên lớp.</div>' : `<div class="wr-nx">${w.band != null ? `<b>Band ${esc(Number(w.band))}</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}</div>`;
@@ -227,7 +206,7 @@
               h += `<h3 class="rs-p">Task ${esc(w.part)}<span>${esc(w.word_count || 0)} từ${w.late ? ', nộp trễ' : ''}</span></h3>${one ? '' : note(w)}<details class="rs-d wr-b"><summary>Bài viết của bạn</summary><div>${esc(w.body || '')}</div></details>`;
             });
             wrSee(code, WR);
-            if (!x.locked && !(x.parts || []).length && !(x.writing || []).length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
+            if (!(x.locked ? as.first_score != null : (x.parts || []).length) && !WR.length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
             showRes(h);
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
         });
@@ -845,7 +824,7 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   const w = document.createElement('div'); w.className = 'mp-wrap';
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const prac = `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
-  const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Câu sai và đáp án. Chỉ được thi một lần</span></button>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
+  const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
 ${m.mDraft ? mock + prac : prac + mock}
 <button type="button" class="mp-x">Đóng</button></div>`;
