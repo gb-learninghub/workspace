@@ -205,15 +205,20 @@ body.student-dashboard-view .t-sub-row{grid-template-columns:minmax(0,1.2fr) min
 .t-ic-tag{display:contents}
 .t-grid.t-day-ic{grid-template-columns:minmax(0,1fr)}
 .t-day-ic .t-ic-file{min-height:36px}.t-day-ic .t-ic-file small{display:none}
-.t-day-ic .t-ic-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px}
-.t-day-ic .t-ic-opt{grid-template-columns:minmax(0,1fr) auto auto}
-.t-day-ic .t-ic-opt.multi{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr)}
+.t-day-ic .t-ic-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:4px 20px}
+.t-day-ic .t-ic-opt{display:block}
+.t-ic-nm{display:flex;flex-direction:column;gap:3px;min-height:44px;color:#16181D;text-decoration:none}.t-ic-nm>b{font-size:15px;line-height:1.4}
+a.t-ic-nm>b{align-self:flex-start;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:5px}a.t-ic-nm:hover>b{color:#8A6100;text-decoration-color:#D9A62E}a.t-ic-nm:focus-visible{outline:2px solid #16181D;outline-offset:4px}
+.t-ic-nm>.t-ic-ph{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin:3px 0 0;font-size:13px}
+.t-ic-pick .t-ic-join{padding:0}.t-slot:not(.is-gop) .t-ic-pick .t-ic-join{display:none}
+.t-ic-gop{margin-left:12px;min-height:32px;padding:0;border:0;background:none;color:#5F6B7A;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.t-ic-gop:hover,.t-ic-gop[aria-pressed=true]{color:#16181D}.t-ic-slot:not(:has(.t-ic-pick .t-ic-join)) .t-ic-gop{display:none}
+.t-day-ic .t-ic-opt.multi{grid-column:1/-1;display:grid;grid-template-columns:132px minmax(0,1fr);gap:6px 20px;align-items:start}.t-day-ic .multi .t-ic-files{gap:4px 20px}
 .t-slot:not(:has(.t-body:not([hidden]))) .t-ic-slot{display:none}
 .t-ic-bar{padding:8px 14px;border-radius:6px;background:#FBF0D9}.t-ic-bar .t-ic-one{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#1B1D22}.t-ic-bar .t-ic-go{margin-left:auto;text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:640px){.t-ic-bar .t-ic-go{margin-left:0;width:100%;justify-content:center}}
 .t-ic-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}.t-ic-mine>span{font-size:13px;font-weight:600;color:#475467}
-@media (max-width:780px){.t-day-ic .t-ic-pick{grid-template-columns:minmax(0,1fr)}.t-day-ic .t-ic-opt .t-ic-files{grid-column:auto}.t-day-ic .t-ic-opt.multi{grid-template-columns:minmax(0,1fr) auto}.t-day-ic .t-ic-opt.multi .t-ic-files{grid-column:1/-1}}
-.t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em.none,.t-ic-n em.none{color:#067647}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
+@media (max-width:780px){.t-day-ic .t-ic-pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.t-day-ic .t-ic-opt.multi{grid-template-columns:minmax(0,1fr)}}
+.t-ic-ph em,.t-ic-n em{font-style:normal;font-weight:600;white-space:nowrap}.t-ic-ph em{font-weight:500}.t-ic-ph em.none,.t-ic-n em.none{color:#5F6B7A}.t-ic-ph em.wk{color:#8A6100;font-weight:600}.t-ic-ph em.has,.t-ic-n em.has{color:#B54708}
 /* ===== Giao diện menu đen (Bảo chốt 23/12/2026), chỉ máy tính từ 1024px, khớp khối cùng tên ở lms-polish.css ===== */
 @media(min-width:1024px){
 html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
