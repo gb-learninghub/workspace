@@ -720,7 +720,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
 
       async function copyLink(id) {
         const s = find(id); if (!s) return;
-        const url = new URL('student.html?s=' + encodeURIComponent(s.student_code), location.href).href;
+        const url = new URL('hs/' + encodeURIComponent(s.student_code), location.href).href; /* cửa vào ở 404.html */
         try { await navigator.clipboard.writeText(url); LMS.toast('Đã sao chép link của ' + s.student_name); }
         catch (e) { LMS.toast('Không sao chép được. Link: ' + url); }
       }
