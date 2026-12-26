@@ -192,6 +192,15 @@ html body[data-sv=w] #view-schedule #grid thead th{height:60px;background-color:
 html body[data-sv=w] #view-schedule #grid thead th.c-name{color:transparent}
 html body[data-sv=c] #view-schedule :is(.sv-head,.sv-fb h3){height:60px;background:#fff!important}
 html body[data-sv=c] #view-schedule .sv-head>span:first-child{color:transparent}
+/* Theo lớp: cột lớp rộng 200px, vạch dọc sau cột này trùng chỗ với vạch của Theo tuần */
+html body[data-sv=c] #view-schedule .sv-info{padding-right:10px}
+html body[data-sv=c] #view-schedule #sv-class :is(.sv-head,.sv-row){grid-template-columns:187px 96px 36px minmax(0,1fr);background:linear-gradient(#E6E4DF,#E6E4DF) 199px 0/1px 100% no-repeat #fff!important}
+html body #view-schedule .sv-head .c{white-space:nowrap}
+html body #view-schedule .sv-row .prog-chip{justify-self:center;width:60px}
+/* tên học viên một hàng, dài quá thì rút gọn bằng dấu ba chấm, số +N luôn hiện */
+html body #view-schedule .stu-btn{display:flex!important;gap:4px;max-width:100%;min-width:0;white-space:nowrap}
+html body #view-schedule .stu-btn>.s-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body #view-schedule .stu-btn>em{flex:none}
 /* Theo lớp: danh sách và Rảnh, bận cách nhau một vạch */
 html body #view-schedule .sv-cls{gap:0}
 html body #view-schedule .sv-head{box-sizing:border-box;height:56px;font-size:13px}
@@ -608,7 +617,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=27"></script>
   <script src="money-due.js?v=4"></script>
-  <script src="index.js?v=72"></script>
+  <script src="index.js?v=73"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

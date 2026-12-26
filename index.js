@@ -185,7 +185,7 @@
       }
       function stuCell(c) {
         const names = shortNames(st.roster[c.id] || []), more = names.length > 3 ? names.length - 3 : 0;
-        const txt = names.length ? esc(names.slice(0, 3).join(', ')) + (more ? ` <em>+${more}</em>` : '') : '–';
+        const txt = names.length ? '<span class="s-n">' + esc(names.slice(0, 3).join(', ')) + '</span>' + (more ? ` <em>+${more}</em>` : '') : '–';
         return names.length ? `<button type="button" class="stu-btn" data-roster="${c.id}" aria-label="Xem danh sách học viên lớp ${esc(c.class_code)}">${txt}</button>` : '<span class="s-none">Chưa có học viên</span>';
       }
       function pillHtml(x, label, tip) { return `<button type="button" class="chip pl ${modeCls(x)}${sessCls(x)} ${x.status}${st.clash && st.clash.has(x.id) ? ' clash' : ''}" data-sid="${x.id}" title="${esc(tip || '')}"><span class="c-t">${modeIc(x)}${label}</span></button>`; }
