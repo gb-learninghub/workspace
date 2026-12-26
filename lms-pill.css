@@ -205,3 +205,11 @@ body :is(.td-chip,.vnb-chip):is([data-f=no],[data-f=empty]){--gl:#C2410C}
 body .vnb-chip[data-f=yes]{--gl:#2F8548}
 body .td-chip[data-f=own],body .vsel:has([data-td-sel=kind],[data-vnb-sel=kind]){--gl:#0F766E}
 body .vnb-chip[data-f=wait],body .vsel:has([data-td-sel=topic],[data-vnb-sel=topic]){--gl:#BE3A6E}
+
+/* 9. Tài chính (26/12/2026): bấm mắt để ẩn, hiện số thì số và nhãn đứng yên. Mắt và số cao bằng nhau; dòng "gồm ... vay mượn" nổi riêng, máy tính rê chuột vào ô đã mở số mới hiện */
+html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first-child .stat-n:is(#_#_,.stat-n){box-sizing:border-box;height:28px!important;min-height:0!important;line-height:28px!important}
+html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first-child .stat-sub:is(#_#_,.stat-sub){display:none!important}
+@media(min-width:1024px) and (hover:hover){html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first-child .stat-tile:is(#_#_,.stat-tile){position:relative;overflow:visible!important}
+html:root:root:root:root:root body.tuition-page .tuition-main>section.grid:first-child .stat-tile:hover>.stat-n.m-show~.stat-sub:is(#_#_,:not(:empty)){display:block!important;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:280px;min-height:0;margin:0;padding:6px 10px;border-radius:6px;background:#17181C;color:#fff;font-size:12px;line-height:16px;pointer-events:none}}
+/* điện thoại: Thu chi năm số một hàng, số từ chục triệu vẫn đủ chỗ */
+@media(max-width:640px){html:root:root:root:root:root body.tuition-page.tab-ledger .tuition-main>section.grid:first-child .stat-n:is(#_#_,.m-show){font-size:12px!important;letter-spacing:-.6px;white-space:nowrap}}
