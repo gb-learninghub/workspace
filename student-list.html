@@ -66,7 +66,7 @@
     </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=85">
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13">
+<link rel="stylesheet" href="lms-pill.css?v=13"><link rel="stylesheet" href="lms-flat.css?v=1">
 <style>
 /* Tên lớp đầu mỗi nhóm, màu icon thao tác: máy tính và điện thoại như nhau (Bảo chốt 25/12/2026) */
 html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
@@ -116,7 +116,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
   </header>
 
   <main class="flex-1 w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-6 student-list-main">
-    <script src="lms-bar.js?v=2"></script>
+    <script src="lms-bar.js?v=3"></script>
     <section class="student-stat-strip" aria-label="Tổng quan học viên">
       <div class="grid gap-3 st-4">
         <div class="stat-tile"><div class="stat-n" id="total-count">–</div><div class="stat-l">Tổng học viên</div></div>
@@ -136,7 +136,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           <button id="btn-add" type="button" class="btn-primary m-ico" aria-label="Thêm học viên" title="Thêm học viên"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm học viên</span></button>
         </div>
       </div>
-      <script>GBBar('.student-stat-strip',['#search', '.students-head a', '#btn-add'],'Tìm và thêm học viên')</script>
+      <script>GBBar('.student-stat-strip',['#search', '.students-head a', '#btn-add'],'Tìm và thêm học viên',['#total-count'])</script>
       <div class="overflow-x-auto student-table-scroll">
         <table class="stack w-full text-left text-sm">
           <colgroup id="student-columns"><col data-column="student"><col data-column="class"><col data-column="tuition"><col data-column="start"><col data-column="made"><col data-column="actions"><col data-column="status"></colgroup>

@@ -480,10 +480,19 @@
       return none && (s.status === 'planned' || s.session_date >= addDays(ymd(now), -7)) ? 'Chưa điểm danh' : s.status === 'planned' ? 'Chưa cập nhật' : '';
     }
     function tLeft(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h >= 24 ? Math.round(h / 24) + ' ngày' : h ? h + ' giờ' + (m % 60 ? ' ' + m % 60 + ' phút' : '') : m + ' phút'; }
+    /* khung đen đầu trang: buổi đang học hoặc sắp tới, bấm vào là tới ngày đó */
+    function tHero(now, today, put) {
+      const e = $('app').querySelector('.t-hero'), n = T.next && T.next.s; if (!e) return; e.disabled = !n;
+      const [l, t, c] = e.children, live = n && tAt(n) <= now, same = n ? T.sess.filter(s => s.session_date === n.session_date && hhmm(s.start_time) === hhmm(n.start_time) && !OFF.includes(s.status)) : [];
+      const nm = s => (s.classes || {}).class_name || (s.classes || {}).class_code || '';
+      l.textContent = !n ? 'Buổi sắp tới' : live ? 'Đang học, còn ' + tLeft(tAt(n, true) - now) : n.session_date === today ? 'Hôm nay, còn ' + tLeft(tAt(n) - now) : fmtDay(n.session_date);
+      t.textContent = n ? hhmm(n.start_time) : T.nextAt ? 'Chưa có' : '–'; c.textContent = n ? (same.length ? same : [n]).map(nm).join(', ') : ''; if (n) { e.dataset.t = 'day'; e.dataset.date = n.session_date; }
+    }
     function tLive() {
       if (!T.on || T.loading) return; const box = $('app').querySelector('.t-content'); if (!box) return;
       const now = new Date(), today = ymd(now), put = (e, x) => { if (e.textContent !== x) e.textContent = x; if (e.hidden === !!x) e.hidden = !x; };
       $('app').querySelectorAll('.week-calendar-day[data-date]').forEach(b => b.classList.toggle('miss', T.sess.some(s => s.session_date === b.dataset.date && tMiss(s, now))));
+      tHero(now, today, put);
       if (T.view !== 'day') return;
       const slots = [...box.querySelectorAll('.t-slot')].map(el => { const l = icSlot(el), a = l[0]; return { el, l, a, off: l.every(s => OFF.includes(s.status)), from: a ? tAt(a) : now, to: a ? tAt(a, true) : now }; }).filter(x => x.a);
       const byTime = (x, y) => x.from - y.from, go = slots.filter(x => !x.off && x.to > now).sort(byTime), n = T.next && T.next.s;
@@ -500,14 +509,9 @@
       if (T.tile) return;
       const f = document.activeElement; if (f && box.contains(f) && /^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName)) return; /* đang gõ thì khoan dời thẻ */
       const rest = slots.filter(x => !go.includes(x)).sort(byTime), day = T.date === today && go.length;
-      let h = box.querySelector('.t-past-h'), bar = box.querySelector('.t-nextbar');
+      let h = box.querySelector('.t-past-h');
       if (day && rest.length) { if (!h) { h = document.createElement('h3'); h.className = 't-wkday t-past-h'; h.textContent = 'Đã qua hôm nay'; } } else if (h) { h.remove(); h = null; }
-      /* hôm nay hết buổi: một dòng dẫn tới buổi kế tiếp ở ngày khác */
-      if (T.date === today && !go.length && n && n.session_date > today) {
-        const x = fmtDay(n.session_date) + ', ' + hhmm(n.start_time) + ', ' + ((n.classes || {}).class_name || (n.classes || {}).class_code || '');
-        if (!bar) { bar = document.createElement('button'); bar.type = 'button'; bar.className = 't-nextbar'; bar.innerHTML = '<span>Buổi sắp tới</span><b></b>'; } bar.dataset.t = 'day'; bar.dataset.date = n.session_date; put(bar.querySelector('b'), x);
-      } else if (bar) { bar.remove(); bar = null; }
-      const want = [bar, ...(day ? go.map(x => x.el).concat(h || [], rest.map(x => x.el)) : slots.slice().sort(byTime).map(x => x.el))].filter(Boolean);
+      const want = [...(day ? go.map(x => x.el).concat(h || [], rest.map(x => x.el)) : slots.slice().sort(byTime).map(x => x.el))].filter(Boolean);
       const have = [...box.children].filter(e => want.includes(e)); if (have.length !== want.length || want.some((e, i) => e !== have[i])) { const other = [...box.children].filter(e => !want.includes(e)); want.forEach(e => box.appendChild(e)); if (slots.length) other.forEach(e => box.appendChild(e)); }
     }
     let liveDay = ymd(new Date());
@@ -605,7 +609,7 @@
       const tt = T.loading ? LD : slots.length ?`<div class="t-tt-title">${fmtDay(T.date)}</div>${slots.map(g => `<button type="button" class="t-tt-slot${g.all.every(x => x.status === 'done') ? ' done' : ''}${T.pick === g.key ? ' picked' : ''}" data-t="pick" data-key="${g.key}" aria-pressed="${T.pick === g.key}">${g.key}<span class="t-tt-cls">${g.all.map(x => esc((x.classes && (x.classes.class_name || x.classes.class_code)) || '')).join(' · ')}</span></button>`).join('')}` : `<div class="text-sm text-slate-500">${fmtDay(T.date)}: không có buổi học.</div>`;
       /* đếm như Tổng quan và Lịch tuần: các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ */
       const live = T.sess.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), nSlot = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, total = nSlot(live), left = nSlot(live.filter(s => s.status === 'planned')), done = total - left;
-      const top = `<section class="student-stat-strip hd-strip hd-t" aria-label="Mục giảng dạy và tổng kết tuần">${pills}<div class="grid gap-3">${[[total, 'Buổi học', 'all'], [done, 'Đã dạy', 'done'], [left, 'Còn lại', 'left']].map(x => `<button type="button" class="stat-tile" data-t="tile" data-k="${x[2]}" aria-pressed="${T.view === 'day' && T.tile === x[2]}" title="Xem các buổi trong tuần"><span class="stat-n">${T.loading ? '–' : x[0]}</span><span class="stat-l">${x[1]}</span></button>`).join('')}</div></section>`;
+      const top = `<section class="student-stat-strip hd-strip hd-t" aria-label="Mục giảng dạy và tổng kết tuần">${pills.replace('>', '><button type="button" class="t-hero" disabled><span>Buổi sắp tới</span><b>–</b><small></small></button>')}<div class="grid gap-3">${[[total, 'Buổi học', 'all'], [done, 'Đã dạy', 'done'], [left, 'Còn lại', 'left']].map(x => `<button type="button" class="stat-tile" data-t="tile" data-k="${x[2]}" aria-pressed="${T.view === 'day' && T.tile === x[2]}" title="Xem các buổi trong tuần"><span class="stat-n">${T.loading ? '–' : x[0]}</span><span class="stat-l">${x[1]}</span></button>`).join('')}</div></section>`;
       /* bấm ô Buổi học, Đã dạy, Còn lại: hiện mọi buổi thuộc mục đó trong tuần, gom theo ngày; chọn ngày hoặc bấm lại ô là về một ngày */
       const pickL = T.tile ? live.filter(s => T.tile === 'all' || (s.status === 'planned') === (T.tile === 'left')) : [];
       const weekPick = () => `<section class="card t-daybar"><h2><i data-lucide="calendar-days"></i>${{ all: 'Buổi học', done: 'Đã dạy', left: 'Còn lại' }[T.tile]} trong tuần</h2><span class="tag bg-slate-100 text-slate-600">${nSlot(pickL)} buổi</span></section>${days.map(k => { const l = pickL.filter(s => s.session_date === k); return l.length ? `<h3 class="t-wkday">${fmtDay(k)}</h3>${tSlots(l)}` : ''; }).join('') || '<section class="card text-center text-sm text-slate-500">Tuần này không có buổi nào.</section>'}`;

@@ -126,7 +126,7 @@
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="overview-redesign.css?v=23">
   <link rel="stylesheet" href="lms-polish.css?v=85">
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13">
+<link rel="stylesheet" href="lms-pill.css?v=13"><link rel="stylesheet" href="lms-flat.css?v=1">
 <style>
 /* Lịch tuần trên máy tính (Bảo yêu cầu 26/12/2026): dải trên và một khung trắng duy nhất như trang Học viên. Hàng đầu khung là ô tìm và nút chép,
    kế đó là hàng thứ ngày, rồi tới lịch; ba kiểu xem dùng chung khung và chung vị trí cột ngày */
@@ -269,7 +269,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     </section>
 
     <div id="view-schedule" class="space-y-4" hidden>
-    <script src="lms-bar.js?v=2"></script>
+    <script src="lms-bar.js?v=3"></script>
     <section class="student-stat-strip hd-strip hd-4" aria-label="Tổng quan tuần"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-all">–</div><div class="stat-l">Buổi học</div></div><div class="stat-tile"><div class="stat-n" id="hd-done">–</div><div class="stat-l">Đã dạy</div></div><div class="stat-tile"><div class="stat-n" id="hd-left">–</div><div class="stat-l">Còn lại</div></div><div class="stat-tile"><div class="stat-n" id="hd-off">–</div><div class="stat-l">Hủy, nghỉ</div></div></div></section>
     <div id="day-tabs" class="day-tabs" role="group" aria-label="Chọn ngày"></div>
 
@@ -300,7 +300,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         <button id="btn-copy" type="button" class="btn-soft m-ico" aria-label="Chép sang tuần sau" title="Chép sang tuần sau"><i data-lucide="copy" class="w-4 h-4"></i><span>Chép sang tuần sau</span></button>
       </div>
     </section>
-    <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Kiểu xem lịch')</script>
+    <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Kiểu xem lịch',['#hd-all'])</script>
     <section class="sched-main" aria-label="Lịch tuần">
       <div class="overflow-auto" style="max-height:calc(100dvh - 210px)">
         <table id="grid" data-day="0">

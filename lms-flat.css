@@ -1,0 +1,133 @@
+/* Dạng "một khung nổi bật" cho trang quản lý và trang giáo viên (Bảo chốt 26/12/2026). Nạp sau cùng, sau mọi thẻ <style> của trang.
+   Mỗi trang một khung đen chứa thứ quan trọng nhất (chữ vàng to), còn lại nằm phẳng trên nền, ngăn bằng vạch mảnh.
+   Không icon, trừ nút lặp lại ở từng hàng. Không nạp ở trang học viên, phụ huynh.
+   :not(#_) chỉ để thắng các quy tắc cũ, không chọn phần tử nào. */
+:root{--hh:118px;--ln:#DDD9D0;--bg:#F3F2EF}
+@media(min-width:1024px),(max-width:640px){
+html body:not(#_):not(#_):not(#_):not(#_){
+/* menu, tiêu đề, nút của khung: chỉ có chữ */
+& :is(#lms-nav>a,.student-nav button,h1,h2,h3,.overview-money,.week-calendar-title,.lh-ic,.hd-bar>:is(a,button),.t-pills)>svg,& .t-pills svg,& svg.ic-t{display:none!important}
+/* số lớn trong khung đen */
+& .hd-bar>.stat-tile{order:-1;flex:none;flex-direction:column;align-items:flex-start!important;justify-content:center;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left!important}
+& .hd-bar>.stat-tile .stat-n{order:2;margin:0!important;font-weight:500!important;letter-spacing:-.02em;color:#E5C16B!important;white-space:nowrap}
+& .hd-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){height:auto!important;font-size:var(--hn)!important;line-height:1.1!important}
+& .hd-bar>.stat-tile .stat-n.mh:not(.m-show){height:calc(var(--hn)*1.1)!important}
+& .hd-bar>.stat-tile .stat-n.mh:not(.m-show){min-width:28px}
+& .hd-bar>.stat-tile .stat-n.mh:not(.m-show)::after{flex:none;width:28px;height:28px;background:#E5C16B}
+& .hd-bar>.stat-tile:not(#_){display:flex!important}
+& :is(.hd-bar>.stat-tile,.t-hero) :is(.stat-l,.stat-n){white-space:nowrap}
+& .hd-bar>.stat-tile .stat-l{order:1;margin:0!important;font-size:14px!important;font-weight:400!important;color:#B9BDC5!important}
+& .hd-bar>.stat-tile:is([aria-pressed=true],.is-on) .stat-l{color:#fff!important}
+&.tab-ledger .hd-bar>.only-fee:not(#_),&.tuition-page:not(.tab-ledger) .hd-bar>.only-ledger:not(#_){display:none!important}
+/* các số còn lại: phẳng, ngăn bằng vạch dọc */
+& :is(.student-stat-strip>div.grid,.overview-stats,.cw-cnt){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;align-items:center}
+& .tuition-main>section.has-bar::before{display:none!important}
+& :is(.student-stat-strip>div.grid>.stat-tile,.tuition-main>section:first-child>.stat-tile,.overview-stats>.overview-stat){align-items:flex-start!important;justify-content:center;text-align:left!important;border:0!important;border-radius:0!important;border-left:1px solid #D5D0C5!important;background:none!important;box-shadow:none!important}
+& :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){border-left-color:transparent!important}
+& :is(.stat-tile,.overview-stat):is([aria-pressed=true],.is-on):not(.hd-bar>*){background:linear-gradient(var(--gl),var(--gl)) var(--px) bottom/36px 3px no-repeat!important}
+/* nội dung nằm phẳng trên nền */
+& :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,[id=kho],.overview-panel,.overview-finance,.sched-split,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,.loan-card>div,.student-main .card,.student-rail .card,main>.bg-white.rounded-2xl){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+& :is(.classes-list-panel,.student-list-panel,[id=kho],.tuition-debt-panel,.overview-panel,.overview-finance,.cw-c:not(.cw-cnt),.tuition-ledger>div,.loan-card,main>.bg-white.rounded-2xl){padding:0!important}
+/* tiêu đề khung: chữ, dưới là gạch đen */
+& :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){background:none!important;border:0!important;border-bottom:2px solid #16181D!important;border-radius:0!important}
+& .grp-h:not(.is-drag){background:none!important;border-radius:0!important;border-bottom:1px solid currentColor;padding-left:0!important;padding-right:0!important}
+& .grp-h .exp-group{padding-left:0!important}
+& :is(thead tr,thead th,.tuition-head,tr.grp,tr.grp>td,.kho-side,.kho-tabs,#kho-tabs){background:none!important}
+/* Tổng quan, trang lớp: giờ học là chữ to */
+& #overview-next{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-content:center!important;align-items:baseline!important;gap:0 24px!important}
+& #overview-next>div{display:contents!important}
+& #overview-next small{grid-area:1/1/2/3;font-size:14px;line-height:20px;color:#B9BDC5}
+& #overview-next time{grid-area:2/1;font-size:var(--hn);font-weight:500;line-height:1.1;letter-spacing:-.02em}
+& #overview-next b{grid-area:2/2;justify-self:end;font-size:18px!important}
+& #overview-next p{grid-area:1/2;justify-self:end}
+& #cw-hero.overview-next b{display:flex;flex-direction:row-reverse;align-items:baseline;justify-content:flex-end;gap:16px;font-size:18px!important;line-height:1.1!important}
+& #cw-hero b i{font-size:var(--hn);font-weight:500;letter-spacing:-.02em}
+/* Học liệu: mỗi Unit một hàng */
+& .kho-group{margin:0!important;border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+& #kho-tabs{background:none!important}
+/* nhóm trong danh sách: gạch đen dưới tên nhóm, vạch mảnh giữa các hàng */
+& .cls-g>h3{border-bottom:2px solid #16181D!important}
+& tr.grp>td{border-bottom:2px solid #16181D!important}
+& :is(.student-list-panel tbody tr:not(.grp),.cls-r,.tuition-row,.gb td,.gb th,#grid td,#grid th,.pay-row,.loan-item){border-color:var(--ln)!important}
+& :is(.student-list-panel :is(table,thead,tbody,tr,th,td,td *:not(button,select,svg,path)),.tuition-debt-panel :is(.tuition-row,.tuition-head)){background-color:transparent!important}
+& .loan-list .grp-h{margin-left:0!important;margin-right:0!important}
+& .tuition-main>section:first-child>.stat-tile .stat-n.mh:not(.m-show){justify-content:flex-start}
+& :is(.gb,.gb-w,.gb-b,.gb td,.gb th){background-color:transparent!important}
+/* Lịch tuần: lưới nằm thẳng trên nền; ô dính phải có nền để không đè chữ */
+& #view-schedule :is(.sched-main,.sched-main>div,#grid,#grid td.day:not(.today),.sv-list,.sv-fb,.dv-wrap){background-color:transparent!important}
+& .student-rail :is(.card>h2,.week-calendar-head){padding-bottom:10px;margin-bottom:12px}
+& #view-schedule #grid :is(td.c-name,thead th){background-color:var(--bg)!important}
+/* Lịch dạy: buổi đang học hoặc sắp tới */
+& .t-hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;min-width:0;margin:0;padding:0;border:0;background:none;color:#B9BDC5;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
+& .t-hero:disabled{cursor:default}
+& .t-hero b{color:#E5C16B;font-size:var(--hn);font-weight:500;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+& .t-hero small{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#fff}
+& .t-hero:focus-visible{outline:2px solid #E5C16B;outline-offset:6px}
+& .student-main .t-slot.card{margin:0!important;border-bottom:1px solid var(--ln)!important}
+& .t-slot .t-row{border-top:0!important;padding-top:0!important}
+& .t-hero{width:auto!important;height:auto!important;min-height:0!important}
+& .t-slot.is-next{background:none!important}
+& .t-slot.is-next .t-time{color:#16181D;text-decoration:underline;text-decoration-color:#E3BD63;text-decoration-thickness:3px;text-underline-offset:6px}
+& .student-main .t-daybar.card,& .student-rail :is(.card>h2,.week-calendar-head){border-bottom:2px solid #16181D!important}
+}}
+@media(min-width:1024px){
+html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
+& #lms-nav>a,& .student-nav button{padding-left:24px!important}
+& :is(.page-header-title,.student-welcome-title h1){font-size:20px}
+/* hàng đầu: khung đen, bên cạnh là các số */
+& :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top,.cw-top){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:24px!important;height:var(--hh)!important}
+& .hd-strip.hd-t{height:calc(var(--hh) + 20px)!important}
+& :is(.hd-bar,.hd-strip>.t-pills,.overview-top>.overview-next,.cw-top>.overview-next){height:var(--hh)!important;padding:0 26px!important;box-shadow:none!important}
+& :is(.hd-bar,.hd-strip>.t-pills){display:flex!important;justify-content:flex-start!important;gap:14px!important;align-items:center!important}
+& .hd-bar>.stat-tile{margin-right:20px!important}
+& .hd-bar>:is(.sv-seg,.fin-tabs){justify-content:flex-end!important;gap:14px}
+& .student-stat-strip>div.grid{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+& .stat-tile .stat-l{white-space:nowrap}
+& .hd-bar>:is(#btn-soan,#btn-dang){flex:none!important}
+& .hd-bar>#btn-soan{margin-left:auto!important}
+& :is(.student-stat-strip>div.grid,.overview-stats,.cw-cnt){height:var(--hh)!important;align-content:center!important}
+& :is(.student-stat-strip>div.grid>.stat-tile,.tuition-main>section:first-child>.stat-tile,.overview-stats>.overview-stat){height:66px!important;min-height:0!important;padding:0 8px 0 var(--px)!important}
+& :is(.student-stat-strip>div.grid .stat-n,.overview-stat b){font-size:28px!important;font-weight:500!important;line-height:1.2!important}
+/* tài chính: số tiền dài nên khung đen và các số nằm chung một lưới */
+&.tuition-page .tuition-main>section.has-bar{grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.42fr))!important;gap:0!important;align-items:center}
+&.tuition-page.tab-ledger .tuition-main>section.has-bar{grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,.36fr))!important}
+&.tuition-page .tuition-main>section>.hd-bar{margin-right:20px!important;padding:0 26px!important}
+&.tuition-page .tuition-main>section>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:18px!important;font-weight:600!important;letter-spacing:-.02em}
+/* khung phẳng: sát mép trái */
+& :is(.overview-columns,.cw-two){gap:44px!important}
+& .cw-two>div{gap:24px!important}
+& .overview-finance{position:relative}
+& .overview-finance>.overview-section-title>a{position:absolute!important;top:0!important;right:0!important}
+& .tuition-ledger-area{column-gap:32px!important}
+& :is(.overview-panel-head,.tuition-ledger-head,.cw-c>.cw-h,.overview-finance>.overview-section-title){padding:0 0 10px!important}
+/* khoảng cách từ hàng đầu tới nội dung */
+& :is(.classes-list-panel,.student-list-panel,.tuition-debt-panel,.tuition-ledger-area,#view-overview>.overview-finance,#kho .kho-wrap){margin-top:0}
+& .student-stat-strip.has-bar{margin-bottom:24px!important}
+& main:has(>.student-stat-strip.has-bar)>*+*{margin-top:0!important}
+& .cw-top{margin-bottom:24px!important}
+& .tuition-ledger-head{margin-left:0!important;margin-right:0!important}
+& .tuition-ledger{column-gap:32px!important}
+& .tuition-ledger-list{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:8px!important}
+& .tuition-main>section:first-child>.stat-tile .stat-n.mh:not(.m-show){justify-content:flex-start}
+& #view-schedule>.sched-split{padding:0!important;border-top:2px solid #16181D!important}
+& .student-main-content.t-content{margin-inline:0!important;padding-inline:0!important}
+& .t-slot{padding:12px 0!important}
+& .t-daybar{padding:0 0 10px!important;min-height:0!important;margin-bottom:0!important}
+& .t-hero{margin-right:auto!important}
+& #cw-hero{gap:16px}
+}}
+@media(max-width:640px){
+html body:not(#_):not(#_):not(#_):not(#_){--hn:40px;--px:12px;
+& :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;height:auto!important}
+& :is(.hd-bar,.hd-strip>.t-pills){display:flex!important;box-sizing:border-box;width:auto!important;height:auto!important;margin:0!important;padding:16px 20px!important;border:0!important;border-radius:10px!important;background:#16181D!important}
+& .hd-strip>.t-pills>.t-pill,& .hd-bar>.hd-find{display:none!important}
+& .student-main .t-slot.card{padding:12px 0!important}
+& .student-main .t-daybar.card{padding:0 0 10px!important}
+& :is(.student-stat-strip>div.grid,.overview-stats){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:auto!important}
+& :is(.student-stat-strip>div.grid>.stat-tile,.tuition-main>section:first-child>.stat-tile,.overview-stats>.overview-stat){height:52px!important;min-height:0!important;padding:0 4px 0 var(--px)!important}
+& :is(.student-stat-strip>div.grid .stat-n,.overview-stat b){font-size:20px!important;font-weight:500!important;line-height:1.3!important}
+& :is(.student-stat-strip>div.grid .stat-l,.overview-stat-label){font-size:12px!important}
+&.tuition-page .tuition-main>section.has-bar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 0!important}
+&.tuition-page:not(.tab-ledger) .tuition-main>section.has-bar{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+&.tuition-page .tuition-main>section>.hd-bar{grid-column:1/-1}
+}}
