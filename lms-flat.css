@@ -60,6 +60,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 /* Lịch dạy: buổi đang học hoặc sắp tới */
 & .t-hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;min-width:0;margin:0;padding:0;border:0;background:none;color:#B9BDC5;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
 & .t-hero:disabled{cursor:default}
+& .t-hero>span{color:#B9BDC5!important;font-size:14px!important}
 & .t-hero b{color:#E5C16B;font-size:var(--hn);font-weight:500;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 & .t-hero small{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#fff}
 & .t-hero:focus-visible{outline:2px solid #E5C16B;outline-offset:6px}
