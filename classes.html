@@ -65,7 +65,7 @@
   </style>
 
 <link rel="stylesheet" href="tailwind.css?v=2"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=5">
+<link rel="stylesheet" href="lms-pill.css?v=6">
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col classes-page">
   <nav id="lms-nav" data-page="classes" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -75,7 +75,7 @@
     <div class="page-header-actions"><a id="btn-teacher" class="icon-btn" href="teacher.html" aria-label="Trang giáo viên" title="Trang giáo viên"><i data-lucide="graduation-cap" class="w-5 h-5"></i></a><button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 classes-main">
-    <script src="lms-bar.js?v=1"></script>
+    <script src="lms-bar.js?v=2"></script>
     <section class="student-stat-strip hd-strip" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-nosl">–</div><div class="stat-l">Chưa có lịch tuần này</div></div><div class="stat-tile"><div class="stat-n" id="hd-arch">–</div><div class="stat-l">Lưu trữ</div></div></div></section>
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
       <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="nosl">Chưa có lịch tuần này</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>

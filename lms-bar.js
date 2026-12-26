@@ -12,6 +12,8 @@
     if (!host || !els.length) return;
     const bar = document.createElement('section'); bar.className = 'hd-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', label);
     host.insertBefore(bar, host.firstChild); host.classList.add('has-bar');
+    const inp = els.find(e => e.matches('input'));
+    if (inp && window.GBIcon) { const l = document.createElement('label'); l.className = 'hd-find'; l.htmlFor = inp.id; l.innerHTML = GBIcon('search', 18); bar.appendChild(l); } /* ô tìm không viền nên có kính lúp để nhận ra */
     const marks = els.map(e => { const m = document.createComment('hd-bar'); e.before(m); return m; });
     const place = () => {
       if (desk()) els.forEach(e => { if (e.parentNode !== bar) bar.appendChild(e); });
