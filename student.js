@@ -103,7 +103,7 @@
         asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const tile = (k, n, l) => `<button type="button" class="fx-n" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`;
-      const numsHtml = `<div class="fx-nums">${tile('done', doneUp, 'Đã học')}${tile('asg', asgDone + '/' + asgAll.length, 'Bài đã làm')}${tile('month', monthList.length, 'Xong tháng ' + Number(selMonth.slice(5)))}${tile('owed', curLeft, 'Còn lại')}${Number(owedBase) ? tile('owed', owedBase, 'Nợ') : ''}</div>`;
+      const numsHtml = `<div class="fx-nums">${tile('done', doneUp, 'Đã học')}${tile('asg', asgDone + '/' + asgAll.length, 'Bài đã làm')}${tile('month', monthList.length, 'Xong T' + Number(selMonth.slice(5)))}${tile('owed', curLeft, 'Còn lại')}${Number(owedBase) ? tile('owed', owedBase, 'Nợ') : ''}</div>`;
 
       const [calYear, calMonth] = S.calendarMonth.split('-').map(Number), monthKey = S.calendarMonth;
       const firstDay = new Date(calYear, calMonth - 1, 1), gridStart = new Date(calYear, calMonth - 1, 1 - ((firstDay.getDay() + 6) % 7));

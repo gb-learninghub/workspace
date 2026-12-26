@@ -114,6 +114,8 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-box{height:160px;padding:8px 18px 18px}
 & .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important;column-gap:10px}
+& .lp-row .lp-bits{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}& .lp-row .lp-bits>i{display:none}
+& .fx-kb,& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto}& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 & .fx-hs{grid-template-columns:minmax(0,1.3fr) 56px minmax(0,1fr);column-gap:10px;font-size:15px}
 & .fx-n{padding-left:10px}& .fx-n b{font-size:20px}& .fx-n span{font-size:12px}
 }
