@@ -79,7 +79,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 /* các mục khác */
 & .fx-rows .tag{font-size:14px;font-weight:600}
 & .lb-goto{min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:14px}
-& .lb-pack .lb-pb{border-left:0!important;margin-left:0!important}
 & .g-sched>.fx-hd{grid-column:1/-1;margin-bottom:10px}
 & .g-vocab .vnb-pg{background:none!important}
 & .fx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:16px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:16px}
@@ -91,11 +90,20 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-n:first-child{padding-left:0;border-left:0}
 & .fx-n b{display:block;font-size:28px;font-weight:500;line-height:1.25}& .fx-n span{font-size:13px;color:#5F6B7A}& .fx-n:hover span{color:#8A6100}
 & .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
-& .lb-box .lb-head{position:static;min-height:52px;padding:0;background:none;border-bottom:1px solid #6B6F78}
+& .lb-box .lb-head{position:static;min-height:44px;padding:0 0 6px;background:none;border:0}
 & .lb-box .lb-list{height:auto!important;max-height:none;padding:0!important;overflow:visible!important}
-& .lb-pack{margin:0!important;border:0!important;border-top:1px solid #DDD9D0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-& .lb-pack .lb-ph{padding-left:0!important;padding-right:0!important;background:none!important}
-& .lb-pack .lb-pb{padding:0 0 8px 0!important;background:none!important}
+& .lb-pack{margin:0!important;border:0!important;border-bottom:1px solid #DDD9D0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+& .lb-pack .lb-ph{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 0!important;background:none!important}
+& .lb-ph .lb-chev{flex:none;width:16px;height:16px;color:#16181D;transform:none}& .lb-pack.open .lb-chev{transform:rotate(90deg)}
+& .lb-nm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+& .lb-nm b{font-size:16px;font-weight:700;line-height:1.4;color:#16181D}& .lb-nm small{font-size:13px;color:#5F6B7A;white-space:nowrap}
+& .lb-ph:enabled:hover b{color:#8A6100}
+& .lb-pack.off .lb-ph{cursor:default}& .lb-pack.off .lb-nm b{color:#64748B}& .lb-pack.off .lb-chev{opacity:.35}
+& .lb-st{flex:none;min-width:78px;text-align:left;font-size:13px;font-weight:700;color:#8A5A00;white-space:nowrap}& .lb-st.ok{color:#15803D}& .lb-st.due{color:#B54708}& .lb-st.late{color:#B42318}
+& .lb-pack .lb-pb{margin:0!important;padding:0 0 10px 24px!important;border:0!important;background:none!important}
+& .lb-pb .lp-row{grid-template-columns:200px minmax(0,1fr) 92px!important;min-height:48px;padding:2px 0!important;border:0!important}
+& .lb-pb .lp-row .lp-name{font-size:14px;font-weight:700}& .lb-pb .lp-row .lp-btn{font-size:14px}
+& .lb-tn{margin-left:7px}
 & .lp-progs{padding-left:0!important}& .lp-progs>button{padding-left:0!important;padding-right:0!important;margin-right:22px!important}
 & :is(button,a):focus-visible{outline:2px solid #D9A62E;outline-offset:2px}
 @media(max-width:1023px){
@@ -116,6 +124,8 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-nt{gap:14px}& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important;column-gap:10px}
 & .lp-row .lp-bits{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}& .lp-row .lp-bits>i{display:none}
+& .lb-pb .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 80px!important}
+& .lb-nm{flex-direction:column;align-items:flex-start}& .lb-st{min-width:66px}
 & .fx-kb,& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto}& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 & #tuition-history-list .fx-row{grid-template-columns:184px minmax(0,1fr);font-size:15px}
 & .fx-hs{grid-template-columns:minmax(0,1.3fr) 56px minmax(0,1fr);column-gap:10px;font-size:15px}
