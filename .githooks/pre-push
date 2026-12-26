@@ -8,6 +8,9 @@ while read -r lref lsha rref rsha; do
   # trang nào nhận mã học viên cũng phải nạp gb-code.js, thiếu thì tải lại trang sẽ rơi về mã của người khác
   miss=$(git grep -lE 'store\("sc"\)|gb_sc|gs-sc|studentGate\(' "$lsha" -- '*/*.html' ':!*inclass*' | while read -r f; do git grep -q 'gb-code\.js' "$lsha" -- ":(literal)${f#*:}" || echo "${f#*:}"; done)
   [ -n "$miss" ] && { echo "ĐÃ CHẶN: các trang này thiếu gb-code.js (nạp trước mọi script khác):" >&2; echo "$miss" >&2; exit 1; }
+  # Mock, Practice chỉ hiện số câu đúng: không được đưa kết quả từng câu vào state.byId (chỗ tô xanh, đỏ)
+  leak=$(git grep -lE 'state\.byId\[(it|x)\.id\] = (it|x)\.correct' "$lsha" -- '*/*.html' ':!*inclass*' ':!*-lesson.html' | sed 's/^[^:]*://')
+  [ -n "$leak" ] && { echo "ĐÃ CHẶN: các trang này còn hiện câu đúng, câu sai (chỉ được hiện số câu đúng):" >&2; echo "$leak" >&2; exit 1; }
   node tools/check-inclass.mjs --rev "$lsha" --base "$rsha" </dev/null >&2 || {
     echo "ĐÃ CHẶN: chưa đẩy gì lên web. Sửa In-class cho khớp bài học sinh rồi đẩy lại." >&2; exit 1; }
 done
