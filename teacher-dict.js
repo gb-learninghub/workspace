@@ -35,7 +35,7 @@
     '.td-pp button.on{background:#16181D;color:#fff;box-shadow:none}' +
     '.td-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #E6E4DF;background:#fff;color:#1B1D22;font-weight:700}.td-btn.pri{background:#16181D;border-color:#16181D;color:#fff}.td-btn.sm{min-height:36px;padding:0 12px;font-size:.8125rem}.td-btn.del{color:#be123c}.td-btn:disabled{opacity:.5;cursor:default}' +
     '.td-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}.td-ck input{width:18px;height:18px}.td-hint{color:#92400E;font-size:.8125rem;min-height:0}.td-hint:empty{display:none}.td-sm{margin-top:4px}.td-sm h3{font-size:.8125rem;font-weight:800;margin:0 0 6px}.td-sr{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#F7F6F3;border-radius:10px;margin-bottom:6px}.td-sr .td-acts{justify-content:flex-start}' +
-    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}.td-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 0 2px}@media (max-width:1100px){.td-tb .td-btn span{display:none}.td-tb .td-btn{width:36px;padding:0!important;justify-content:center}}@media (max-width:640px){.td-top{flex-wrap:wrap}.td-tb{flex:1 0 100%}}.td-pager .td-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:0}.td-pager .td-btn svg{width:20px;height:20px}.td-pager .td-pg{display:inline-flex;align-items:center;gap:6px;min-width:0}.td-pager .td-pg input{width:64px;height:44px;box-sizing:border-box;text-align:center;font-size:16px;font-weight:700;border:1px solid #E6E4DF;border-radius:999px;background:#fff;color:#1B1D22;-moz-appearance:textfield;appearance:textfield}.td-pager .td-pg input::-webkit-outer-spin-button,.td-pager .td-pg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.td-pgn{font-weight:600;color:#64748b}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
+    '.td-sr .q{font-weight:700}.td-sr .who{color:#64748b;font-size:.8125rem;margin-top:2px}.td-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}.td-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 0 2px}@media (max-width:1100px){.td-tb .td-btn span{display:none}.td-tb .td-btn{width:36px;padding:0!important;justify-content:center}}@media (max-width:640px){.td-list{flex:none!important;overflow:visible!important}.td-top{flex-wrap:wrap}.td-tb{flex:1 0 100%}}.td-pager .td-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:0}.td-pager .td-btn svg{width:20px;height:20px}.td-pager .td-pg{display:inline-flex;align-items:center;gap:6px;min-width:0}.td-pager .td-pg input{width:64px;height:44px;box-sizing:border-box;text-align:center;font-size:16px;font-weight:700;border:1px solid #E6E4DF;border-radius:999px;background:#fff;color:#1B1D22;-moz-appearance:textfield;appearance:textfield}.td-pager .td-pg input::-webkit-outer-spin-button,.td-pager .td-pg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.td-pgn{font-weight:600;color:#64748b}.td-pager .td-pg{font-size:.875rem;font-weight:700;color:#475569}.td-pager:empty{display:none}.td-none{color:#64748b;font-size:.875rem;padding:14px 4px}.td-err{color:#be123c;font-size:.875rem;min-height:1em}';
 
   var S = { imp: null, c: null, root: null, loaded: false, loading: false, err: '', bank: [], links: {}, stu: {}, q: '', f: 'all', pos: '', topic: '', open: null, editing: false, adding: false, kind: '', sort: 'az', page: 0, sig: '' };
   var PER = 10; /* số từ mỗi trang */
@@ -141,7 +141,13 @@
     }
     return Math.max(sp, isFinite(clip) ? w.innerHeight - clip : 0);
   }
+  function phone() { return w.matchMedia('(max-width:640px)').matches; }
   function fit() {
+    if (phone()) { /* điện thoại: cả trang cuộn, danh sách dài theo nội dung, 20 từ mỗi trang */
+      var tp = S.root && S.root.querySelector('.td-main'); if (tp) tp.style.height = '';
+      if (PER !== 20) { var fp = S.page * PER; PER = 20; S.page = Math.floor(fp / PER); render(); }
+      return;
+    }
     for (var n = 0; n < 3; n++) {
       var td = S.root && S.root.querySelector('.td-main'); if (!td) return;
       var top = Math.max(td.getBoundingClientRect().top, 0);
@@ -300,7 +306,7 @@
       ed.querySelectorAll('[data-td="pos"]').forEach(function (x) { var o = x.dataset.p === pv.value; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o); });
     }
     else if (a === 'reload') { load(); }
-    else if (a === 'pg') { var dd = b.dataset.d, np = Math.max(1, Math.ceil(view().length / PER)); S.page = dd === 'first' ? 0 : dd === 'last' ? np - 1 : S.page + (Number(dd) || 0); draw(); var lst = S.root.querySelector('[data-td-list]'); if (lst) lst.scrollTop = 0; }
+    else if (a === 'pg') { var dd = b.dataset.d, np = Math.max(1, Math.ceil(view().length / PER)); S.page = dd === 'first' ? 0 : dd === 'last' ? np - 1 : S.page + (Number(dd) || 0); draw(); var lst = S.root.querySelector('[data-td-list]'); if (lst) { lst.scrollTop = 0; if (phone()) lst.scrollIntoView({ block: 'start' }); } }
     else if (a === 'check') { doCheck(b); }
     else if (a === 'approve') {
       busy(b, true, 'Đang duyệt...');
@@ -533,7 +539,7 @@
       css(); S.c = client;
       if (S.root !== root) {
         S.root = root;
-        w.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { draw(); }, 150); });
+        var lw = w.innerWidth; w.addEventListener('resize', function () { if (phone() && w.innerWidth === lw) return; /* thanh địa chỉ co giãn lúc cuộn */ lw = w.innerWidth; clearTimeout(rsT); rsT = setTimeout(function () { draw(); }, 150); });
         root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onChange); root.addEventListener('keydown', onKey);
       }
       draw();

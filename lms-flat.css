@@ -328,3 +328,18 @@ html body:not(#_):not(#_):not(#_):not(#_){
 /* Lịch dạy, máy tính: ba mục dồn sát mép phải, chừa chỗ cho giờ và đếm ngược */
 @media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills{gap:22px!important}
 html body:not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills>.t-pill{padding-left:0!important;padding-right:0!important}}
+/* Điện thoại: cả trang cuộn một mạch, đầu trang, menu và dải số trôi theo, không dính (Bảo yêu cầu 26/12/2026) */
+@media(max-width:640px){
+html body:not(#_):not(#_):not(#_):not(#_):is(:has(>#lms-nav),.student-dashboard-view){height:auto!important;max-height:none!important;min-height:100dvh!important;overflow:visible!important;
+&>main,&>#app.wrap,& .student-shell,& .student-workspace{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+&>main,&>#app.wrap{flex:1 0 auto!important;overflow-x:clip!important}
+&>header,& .student-welcome,& .t-stick,&.tuition-page .tuition-main>section:first-child,& table.stack thead,& .sv-head{position:static!important}
+& :is(.classes-table-scroll,.student-table-scroll,.overview-main,.sched-main,#view-schedule,#view-schedule>section,.sv-cls,.sv-list,.dv-wrap,.dv-scroll){height:auto!important;max-height:none!important;min-height:0!important}
+& :is(.classes-table-scroll,.student-table-scroll,.sv-cls,.sv-list){overflow:visible!important}
+& :is(.sched-main .overflow-auto,.dv-scroll){height:auto!important;max-height:none!important;overscroll-behavior:auto!important}
+& :is(#view-lib,.lib-list-scroll){height:auto!important;max-height:none!important;flex:none!important;overflow:visible!important}
+& #lib-list :is(.lib-week-summary,.mt-th,.mt-mh){position:static!important}
+}
+/* đang mở cửa sổ thì trang phía sau đứng yên */
+html:has(.dw-bg:not([hidden]),.vhn-bg:not([hidden]),dialog[open]){overflow:hidden}
+}

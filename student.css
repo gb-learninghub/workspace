@@ -1393,19 +1393,19 @@ html:root:root:root:root body #app .kd-h.has-tabs .kd-tabs{gap:0!important;paddi
 html:root:root:root:root body #app .kd-h.has-tabs .kd-l{order:3;flex:1 0 100%}
 html:root:root:root:root body #app .kd-h.has-tabs .kd-tabs>button{padding:0 5px!important;font-size:12px!important}
 }
-/* ===== Điện thoại (Bảo chốt 24/12/2026): cả trang cuộn một mạch, không còn vùng cuộn dọc riêng; tab menu dính trên cùng. Số liệu cùng kiểu máy tính ===== */
+/* ===== Điện thoại (Bảo chốt 24/12/2026): cả trang cuộn một mạch, không còn vùng cuộn dọc riêng; tab menu trôi theo trang, không dính (Bảo yêu cầu 26/12/2026). Số liệu cùng kiểu máy tính ===== */
 @media(max-width:640px){
 html body.student-dashboard-view.student-dashboard-view{height:auto!important;min-height:100dvh;overflow:visible!important}
 html body.student-dashboard-view #app#app.wrap{height:auto!important;min-height:100dvh;overflow:visible!important}
 html body.student-dashboard-view #app#app .student-shell{height:auto!important;min-height:100dvh;overflow:visible!important}
-html body.student-dashboard-view #app#app .student-shell>.student-sidebar{position:sticky;top:0;z-index:20}
+html body.student-dashboard-view #app#app .student-shell>.student-sidebar{position:static}
 html body.student-dashboard-view #app#app .student-shell>.student-workspace{display:block;height:auto!important;overflow:visible!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 html body.student-dashboard-view #app#app .student-workspace>.m-stick{position:static}
 html body.student-dashboard-view #app#app :is(.student-main,.student-main-content,.student-main-section,.student-overview-view,.student-library-content){height:auto!important;max-height:none!important;overflow:visible!important}
 html body.student-dashboard-view #app#app .student-materials>.student-lib-path{height:auto!important;overflow:visible!important}
 html body.student-dashboard-view #app#app :is(.lp-rows,.kd-g,.student-lib-page .lb-list,.student-history-list,.month-detail){height:auto!important;max-height:none!important;overflow:visible!important}
 html body.student-dashboard-view #app#app :is(.student-lib-page .lb-head,.student-history-row.hr-head){position:static}
-html body.student-dashboard-view #app#app .student-lib-page .lb-pack{scroll-margin-top:60px}
+html body.student-dashboard-view #app#app .student-lib-page .lb-pack{scroll-margin-top:12px}
 html:has(#gm-modal,#rev-pop){overflow:hidden}
 #app#app .student-overview-top .g-info{padding:8px!important;border-radius:10px!important;background:#fff!important}
 #app#app .student-overview-top .g-info .stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:64px 64px!important;gap:4px 0!important;height:auto!important;min-height:0!important}

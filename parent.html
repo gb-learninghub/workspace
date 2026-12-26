@@ -20,6 +20,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',Aptos,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5}
 .bar{background:var(--dark);padding:14px 16px;position:sticky;top:0;z-index:20}
+@media(max-width:640px){.bar{position:static}} /* điện thoại: đầu trang trôi theo trang (Bảo yêu cầu 26/12/2026) */
 .bar .in{max-width:1008px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .logo{width:44px;height:44px;border-radius:6px;background:#2A2D34;color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:1rem;flex:none}
 h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
