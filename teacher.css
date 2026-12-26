@@ -248,6 +248,11 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-ic-file:hover{border-color:#1B1D22}
 .t-ic-file svg{width:16px;height:16px}
 .t-ic-file small{font-size:12px;font-weight:500;color:#748196;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-ic-join{align-self:center;min-height:36px;padding:0 6px;border:0;background:none;color:#475467;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.t-ic-join:hover{color:#1B1D22}
+.t-jn{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px;align-items:center}.t-jn input.field{visibility:hidden}.t-jn.on input.field{visibility:visible}
+.t-jn-b{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 0;border:0;background:none;text-align:left;font-size:14px;color:#1B1D22;cursor:pointer}.t-jn.on .t-jn-b{font-weight:600}
+.t-jn-b i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:9999px;border:1.5px solid #B8BDC6;font-style:normal;font-size:13px;font-weight:700}.t-jn.on .t-jn-b i{border-color:#1B1D22;background:#1B1D22;color:#fff}
+.t-jn-h{margin:0;font-size:13px;color:#5F6B7A}.t-jn-more summary{min-height:36px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#475467;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .t-ic-head{display:flex;flex-direction:column;gap:12px}
 .t-ic-pick{grid-column:1/-1;padding:4px 14px;border-radius:6px;background:#F8F9FA}
 .t-ic-opt{display:grid;grid-template-columns:minmax(130px,220px) 130px minmax(0,1fr);gap:6px 16px;align-items:center;padding:6px 0}

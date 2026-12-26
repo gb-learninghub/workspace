@@ -273,8 +273,8 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b, cs, cl, as] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active')]);
-      for (const r of [a, b]) if (r.error) throw r.error;
+      const [a, b, cs, cl, as, mg] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active'), S.c.from('app_settings').select('value').eq('key', 'ic_merge').maybeSingle()]);
+      for (const r of [a, b, mg]) if (r.error) throw r.error;
       /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ */
       const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
       T.icDone = {}; T.icTot = null; T.icCode = {}; (cl.data || []).forEach(x => { if (!arch.has(x.id)) T.icCode[x.id] = x.class_code; });
@@ -284,10 +284,53 @@
       T.libPos = {}; (as.data || []).forEach(x => { const p = icPlace(String(x.page_path || ''), {}); if (p.prog !== 'Khác') T.libPos[x.id] = { prog: p.prog, group: p.group }; });
       lib.forEach(x => { if (x.assignment_id) { const p = icPlace('', x); T.libPos[x.assignment_id] = { prog: p.prog, group: p.group }; } });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
+      /* Bảo tự gộp (nút Gộp): thay các bài đã chọn trong Đề/Unit đó bằng một link có tab; bài lấy từ Unit khác vẫn còn ở Unit của nó. Làm trước phần tự gộp bên dưới */
+      T.icRaw = out.slice(); T.icMg = ((mg.data || {}).value || {}).items || [];
+      T.icMg.forEach(g => {
+        const L = g.tabs.map(t => ({ t, x: T.icRaw.find(x => icKey(x.url) === t.u) })).filter(z => z.x); if (!L.length) return;
+        L.forEach(z => { const i = out.indexOf(z.x); if (i >= 0 && z.x.prog === g.prog && z.x.group === g.group) out.splice(i, 1); });
+        out.push({ mid: g.id, prog: g.prog, sub: g.sub, group: g.group, order: g.order, title: g.name, part: '', skill: '', url: 'soan/gop-inclass.html?name=' + encodeURIComponent(g.name) + L.map(z => '&t=' + encodeURIComponent(z.t.u) + '&l=' + encodeURIComponent(z.t.n)).join('') });
+      });
       /* Đề soạn trong Học liệu, cùng Đề NN thì mở chung một trang có tab (soan/gop-inclass.html): IELTS theo kỹ năng, AC12 gồm TN THPT và V-ACT (chỉ Đề thi, đề cương và bài tập để riêng) */
       const by = {}; out.forEach(x => { const d = soanId(x.url), k = !d ? '' : x.prog === 'IE' ? x.skill.toLowerCase() : x.part === 'In-class' ? { TN: 'tn', DGNL: 'dgnl' }[x.program] : ''; if (k) (by[x.prog + x.group] = by[x.prog + x.group] || {})[k] = { d, x }; });
       Object.values(by).forEach(g => { const L = ['reading', 'listening', 'writing', 'tn', 'dgnl'].filter(k => g[k]); if (L.length < 2) return; const f = g[L[0]].x, no = (/(\d+)$/.exec(f.group) || ['', ''])[1]; out.splice(out.indexOf(f), 1, Object.assign({}, f, { url: f.url.replace(/de-inclass\.html.*$/, '') + 'gop-inclass.html?n=' + no + L.map(k => '&' + k + '=' + g[k].d).join(''), title: g.tn ? 'AC12 ' + no + ' - In-class (TN THPT, V-ACT)' : 'Test ' + no + ' - In-class', part: '', skill: '' })); L.slice(1).forEach(k => out.splice(out.indexOf(g[k].x), 1)); });
       T.ic = out;
+    }
+    /* Đường dẫn In-class trong trang mình, không kèm tên miền; link ngoài thì trả rỗng (không gộp được) */
+    function icKey(u) { try { const x = new URL(String(u || ''), new URL('.', location.href)); return (x.host === location.host || x.host === 'gb-learninghub.com') && /\.html$/.test(x.pathname) ? x.pathname.replace(/^\//, '') + x.search : ''; } catch (e) { return ''; } }
+    /* Cửa sổ Gộp In-class: tick bài nào thì bài đó thành một tab, thứ tự tick là thứ tự tab. id có thì là sửa lần gộp cũ. Lưu ở app_settings khoá ic_merge { items: [{ id, prog, sub, group, order, name, tabs: [{ u, n }] }] } */
+    function icJoin(prog, group, id) {
+      const old = T.icMg.find(g => g.id === id), seen = {}, sub = (T.ic.find(x => x.prog === prog && x.group === group && (!id || x.mid === id)) || {}).sub;
+      const raw = T.icRaw.filter(x => { const k = icKey(x.url); return x.prog === prog && x.sub === sub && k && !seen[k] && (seen[k] = 1); }), at = raw.find(x => x.group === group) || old || {};
+      const taken = new Set(T.icMg.filter(g => g !== old && g.prog === prog && g.group === group).flatMap(g => g.tabs.map(t => t.u)));
+      const RANK = ['Lý thuyết', 'Từ vựng', 'Ngữ âm', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Bài tập'], rk = x => { const i = RANK.findIndex(n => String(x.part || '').startsWith(n)); return i < 0 ? 99 : i; };
+      const nameOf = x => String(x.part || '').replace(/ ?·? ?In-class$/, '') || String(x.title || '').replace(/ · In-class$/, '').replace(/^\S+ · /, '') || x.skill || 'Bài';
+      const here = raw.filter(x => x.group === group && !taken.has(icKey(x.url))).sort((a, b) => rk(a) - rk(b)), rest = raw.filter(x => x.group !== group).sort((a, b) => b.order - a.order || rk(a) - rk(b));
+      const names = {}; (old ? old.tabs : []).forEach(t => { names[t.u] = t.n; });
+      const lost = old ? old.tabs.filter(t => !raw.some(x => icKey(x.url) === t.u)) : [];
+      let pick = old ? old.tabs.filter(t => !lost.includes(t)).map(t => t.u) : here.map(x => icKey(x.url));
+      const row = (x, far) => { const u = icKey(x.url), n = names[u] || nameOf(x), t = (far ? x.group + ' · ' : '') + nameOf(x); return `<div class="t-jn" data-u="${esc(u)}"><button type="button" class="t-jn-b" aria-pressed="false" aria-label="${esc('Chọn ' + t)}"><i></i><span>${esc(t)}</span></button><input class="field" maxlength="40" value="${esc(n)}" aria-label="${esc('Tên tab của ' + t)}" placeholder="Tên tab"></div>`; };
+      const was = document.getElementById('gm-modal'); if (was) was.remove();
+      const m = document.createElement('div'); m.id = 'gm-modal';
+      m.innerHTML = `<div class="gm-box" role="dialog" aria-modal="true" aria-label="Gộp In-class"><div class="gm-head"><span class="gm-title">Gộp In-class · ${esc(group)}</span><button type="button" class="icon-btn" data-gm-close aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="gm-body gr-body"><label class="gr-f"><span>Tên</span><input class="field" id="jn-name" maxlength="60" value="${esc(old ? old.name : group)}"></label><p class="t-jn-h">Bấm chọn bài. Số là thứ tự tab.</p>${here.map(x => row(x)).join('')}${rest.length ? `<details class="t-jn-more"${rest.some(x => pick.includes(icKey(x.url))) ? ' open' : ''}><summary>Lấy thêm từ chỗ khác (${rest.length})</summary>${rest.map(x => row(x, 1)).join('')}</details>` : ''}<div class="gr-act">${old ? '<button type="button" class="btn-soft" id="jn-del">Bỏ gộp</button>' : ''}<button type="button" class="btn-soft" data-gm-close>Hủy</button><button type="button" class="btn-primary" id="jn-save">${old ? 'Lưu' : 'Gộp'}</button></div></div></div>`;
+      document.body.appendChild(m); if (window.lucide) lucide.createIcons();
+      const paint = () => { m.querySelectorAll('.t-jn').forEach(r => { const i = pick.indexOf(r.dataset.u); r.classList.toggle('on', i >= 0); r.querySelector('i').textContent = i < 0 ? '' : i + 1; r.querySelector('button').setAttribute('aria-pressed', String(i >= 0)); }); m.querySelector('#jn-save').disabled = pick.length < 2; };
+      paint();
+      const save = async (item, msg) => {
+        const bs = m.querySelectorAll('.gr-act button'); bs.forEach(b => { b.disabled = true; });
+        try {
+          const r = await S.c.from('app_settings').select('value').eq('key', 'ic_merge').maybeSingle(); if (r.error) throw r.error;
+          const L = ((r.data || {}).value || {}).items || [], i = old ? L.findIndex(g => g.id === old.id) : -1; if (i >= 0) { if (item) L[i] = item; else L.splice(i, 1); } else if (item) L.push(item);
+          const w = await S.c.from('app_settings').upsert({ key: 'ic_merge', value: { items: L } }); if (w.error) throw w.error;
+          m.remove(); LMS.toast(msg); await loadInclass(); drawTeacher();
+        } catch (e) { LMS.toast('Không lưu được: ' + errText(e)); bs.forEach(b => { b.disabled = false; }); paint(); }
+      };
+      m.addEventListener('click', e => {
+        if (e.target === m || e.target.closest('[data-gm-close]')) return m.remove();
+        const b = e.target.closest('.t-jn-b'); if (b) { const u = b.parentNode.dataset.u; pick = pick.includes(u) ? pick.filter(x => x !== u) : pick.concat(u); return paint(); }
+        if (e.target.closest('#jn-del')) return save(null, 'Đã bỏ gộp');
+        if (e.target.closest('#jn-save')) { const nm = u => { const q = [...m.querySelectorAll('.t-jn')].find(r => r.dataset.u === u).querySelector('input'); return q.value.trim() || q.defaultValue; }; save({ id: old ? old.id : Date.now().toString(36), prog, sub, group, order: at.order || 0, name: m.querySelector('#jn-name').value.trim() || group, tabs: pick.map(u => ({ u, n: nm(u) })).concat(lost) }, old ? 'Đã lưu' : 'Đã gộp ' + pick.length + ' bài'); }
+      });
     }
     /* Số học sinh của lớp đã làm bài (Mock hoặc Practice) thuộc từng Đề/Unit trong kho: để chọn đề dạy chưa ai làm */
     async function loadIcDone(cid) {
@@ -387,9 +430,10 @@
       const tot = T.icTot, known = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group));
       if (!tot && !T.icErr && !T.icTotP) T.icTotP = loadIcTotal().catch(() => { T.icTot = { n: {}, g: {} }; }).then(() => { T.icTotP = null; if (T.view === 'inclass') drawTeacher(); });
       const count = g => { const k = pc + '|' + g.label, d = tot ? tot.g[k] || 0 : 0; return !known.has(k) ? '' : !tot ? 'Đang đếm...' : tot.n[pc] ? `<em class="${d ? 'has' : 'none'}">${d}/${tot.n[pc]} em đã làm</em>` : ''; };
+      const join = (g, tx, f) => `<button type="button" class="t-ic-join" data-t="icjoin" data-prog="${esc(pc)}" data-group="${esc(g.label)}"${f ? ` data-id="${esc(f.mid)}"` : ''} aria-label="${esc(tx + (f ? ' ' + f.title : ' In-class ' + g.label))}">${tx}</button>`;
       return `<section class="card t-ic-head"><div class="t-ic-progs" role="tablist">${progs.map(c => `<button type="button" role="tab" class="${c === pc ? 'on' : ''}" aria-selected="${c === pc}" data-t="icprog" data-prog="${esc(c)}">${esc(nameOf(c))}</button>`).join('')}</div>${subs.length ? `<div class="t-ic-progs t-ic-subs" role="tablist" aria-label="Phần của AC12">${subs.map(([k, n]) => `<button type="button" role="tab" class="${k === sub ? 'on' : ''}" aria-selected="${k === sub}" data-t="icsub" data-sub="${k}">${esc(n)}</button>`).join('')}</div>` : ''}</section>
         <section class="card t-ic-list">${gs.map(g => { const one = g.list.length === 1, t = one ? String(g.list[0].title || '') : '';
-          return `<div class="t-ic-pack${one ? '' : ' multi'}"><b>${esc(g.label)}</b>${one ? `<span>${/· In-class$/.test(t) ? '' : esc(t)}</span>` : ''}<span class="t-ic-n">${count(g)}</span><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, one ? 'Mở In-class' : f.title)).join('')}</div></div>`; }).join('')}</section>`;
+          return `<div class="t-ic-pack${one ? '' : ' multi'}"><b>${esc(g.label)}</b>${one ? `<span>${/· In-class$/.test(t) ? '' : esc(t)}</span>` : ''}<span class="t-ic-n">${count(g)}</span><div class="t-ic-files">${g.list.sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, one ? 'Mở In-class' : f.title) + (f.mid ? join(g, 'Sửa', f) : '')).join('')}${g.list.filter(f => !f.mid && icKey(f.url)).length > 1 ? join(g, 'Gộp') : ''}</div></div>`; }).join('')}</section>`;
     }
     function tSubView() {
       const D = T.sub || { students: [], subs: [], writing: [], classes: [] };
@@ -618,6 +662,7 @@
           else if (k === 'pick-open') { T.tile = ''; T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'icsub') { T.icSub = b.dataset.sub; drawTeacher(); }
+          else if (k === 'icjoin') icJoin(b.dataset.prog, b.dataset.group, b.dataset.id);
           else if (k === 'icprog') { T.icProg = b.dataset.prog; drawTeacher(); }
           else if (k === 'tile') { T.tile = T.view === 'day' && T.tile === b.dataset.k ? '' : b.dataset.k; T.view = 'day'; drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'view') { T.tile = ''; T.view = b.dataset.view; if (T.view === 'inclass' && (!T.ic || T.icErr)) { drawTeacher(); await ensureIc(); } if (T.view === 'submissions') { drawTeacher(); await Promise.all([loadSubs(), loadWait()]); } drawTeacher(); window.scrollTo(0, 0); }

@@ -6,7 +6,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #bar{height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;background:#111;color:#fff}
 #bar b{font-size:14px;margin-right:12px;white-space:nowrap}
-#bar button{border:0;border-radius:9999px;background:transparent;color:#cfd2d8;font-size:14px;padding:7px 16px;cursor:pointer}
+#bar{overflow-x:auto;scrollbar-width:none}#bar button{flex:none;white-space:nowrap;border:0;border-radius:9999px;background:transparent;color:#cfd2d8;font-size:14px;padding:7px 16px;cursor:pointer}
 #bar button[aria-selected=true]{background:#fff;color:#111;font-weight:600}
 #bar button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}
 #wrap{position:absolute;top:44px;left:0;right:0;bottom:0}
@@ -19,14 +19,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:-appl
 <div id="wrap"></div>
 <script>
 /* In-class chung của một đề soạn trong Học liệu, teacher.js tự ghép link: IELTS ?n=14&reading=<mã>&listening=<mã>&writing=<mã>&s=0000, AC12 ?n=16&tn=<mã>&dgnl=<mã>&s=0000.
+   Bảo tự gộp (nút Gộp, icJoin trong teacher.js): ?name=<tên>&t=<đường dẫn file>&l=<tên tab>&t=...&l=...&s=0000; chỉ nhận file .html của chính trang mình.
    Mỗi tab là một iframe mở soan/de-inclass.html, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng tab vẫn riêng). */
 (function () {
   var Q = new URLSearchParams(location.search), bar = document.getElementById('bar'), wrap = document.getElementById('wrap'), frames = {}, tabs = {}, s = Q.get('s');
   var NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', tn: 'TN THPT', dgnl: 'V-ACT' }, L = Object.keys(NAME).filter(function (k) { return /^\d+$/.test(Q.get(k) || ''); }), name = (Q.get('tn') || Q.get('dgnl') ? 'AC12 ' : 'IELTS Test ') + (/^\d+$/.test(Q.get('n') || '') ? Q.get('n') : '') + ' · In-class';
+  var SRC = {}, T = Q.getAll('t'), LB = Q.getAll('l');
+  if (T.length) { L = []; name = (Q.get('name') || '') + ' · In-class'; T.forEach(function (t, i) { var u; try { u = new URL(t, new URL('../', location.href)); } catch (e) { return; } if (u.origin !== location.origin || !/\.html$/.test(u.pathname)) return; if (s) u.searchParams.set('s', s); var k = 'p' + (i + 1); L.push(k); NAME[k] = LB[i] || 'Phần ' + (i + 1); SRC[k] = u.href; }); }
   bar.querySelector('b').textContent = document.title = name;
   function show(k) {
     if (L.indexOf(k) < 0) k = L[0]; if (!k) return;
-    if (!frames[k]) { var f = document.createElement('iframe'); f.title = NAME[k]; f.src = 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
+    if (!frames[k]) { var f = document.createElement('iframe'); f.title = NAME[k]; f.src = SRC[k] || 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
     L.forEach(function (x) { if (frames[x]) frames[x].classList.toggle('on', x === k); tabs[x].setAttribute('aria-selected', x === k); });
     if (location.hash.slice(1) !== k) history.replaceState(null, '', location.search + '#' + k);
   }
