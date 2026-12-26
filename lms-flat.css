@@ -223,6 +223,8 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .loan-list .grp-h small{display:inline!important}
 & .grp-h{gap:8px!important}
 & .grp-l{min-width:200px}
+/* vạch của nhóm dài bằng vạch tiêu đề khung */
+& :is(.tuition-ledger-list,.loan-list){padding-right:0!important}
 & .grp-h>.grp-sum{margin-left:0!important}
 & .loan-card>div:first-child{grid-area:2/2}
 & .loan-card>div:last-child{grid-area:2/1}
