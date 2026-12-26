@@ -182,6 +182,14 @@ html body[data-sv=d] #view-schedule .sched-split>#sv-day{margin-top:-60px!import
 html body[data-sv=d] #view-schedule .dv-bar{grid-template-columns:auto minmax(0,1fr);gap:12px;height:60px;margin:0 186px 0 156px;border:0;background:none!important}
 html body[data-sv=d] #view-schedule .dv-bar>.dv-leg{padding:0}
 html body[data-sv=d] #view-schedule .dv-bar>.dv-tabs>button{height:60px!important}
+/* Theo tuần: ô tìm và nút chép (chỉ còn icon) nằm ở ô đầu cột lớp, cùng hàng với thứ ngày; hàng này đứng yên khi cuộn lịch */
+html body[data-sv=w] #view-schedule .sched-split>.schedule-toolbar{position:relative;z-index:5;width:199px;margin-bottom:-60px!important;padding:0 4px 0 8px!important;gap:4px!important;height:59px}
+html body[data-sv=w] #view-schedule .schedule-toolbar>div:first-child{flex:1 1 0!important;min-width:0}
+html:root body[data-sv=w] #view-schedule #search#search{height:59px!important}
+html:root body[data-sv=w] #view-schedule #btn-copy#btn-copy{width:36px!important;min-width:36px!important;height:59px!important;padding:0!important}
+html body[data-sv=w] #view-schedule #btn-copy>span{display:none}
+html body[data-sv=w] #view-schedule #grid thead th{height:60px;background-color:#fff!important}
+html body[data-sv=w] #view-schedule #grid thead th.c-name{color:transparent}
 /* Theo lớp: danh sách và Rảnh, bận cách nhau một vạch */
 html body #view-schedule .sv-cls{gap:0}
 html body #view-schedule .sv-head{box-sizing:border-box;height:56px;font-size:13px}
