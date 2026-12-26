@@ -103,7 +103,7 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .overview-money>b{margin-left:0!important}
 & .hd-strip>.t-pills>.t-hero{padding-left:0!important;padding-right:0!important}
 & #view-schedule #grid :is(th,td).dcol{padding-left:10px!important}
-& #view-schedule #grid td.dcol .free-line{margin-left:0!important;margin-right:auto!important}
+& #view-schedule #grid td.dcol .free-line{margin-left:3px!important;margin-right:auto!important}
 & :is(.student-stat-strip>div.grid>.stat-tile:first-child,.overview-stats>.overview-stat:first-child){--px:0px;padding-left:0!important}
 }}
 @media(min-width:1024px){
@@ -273,6 +273,17 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & .t-wait-r .btn-soft.t-wait-go{margin-left:20px!important;color:#16181D!important;text-decoration-color:#16181D!important}
 /* ô giờ ở Lịch tuần, tag màu trong cửa sổ: bo nhẹ, giữ màu */
 & :is(.chip.pl,.free-line){border:0!important;box-shadow:none!important}
+/* giờ ở Theo tuần, Theo lớp: chỉ có chữ màu, không ô nền (Bảo chốt 26/12/2026) */
+& :is(.chip.pl,.free-line,.sv-fb-d .fb):not(#_){background:none!important;opacity:1!important}
+& #grid td.dcol :is(.chip.pl,.free-line){margin-left:3px!important;padding-left:0!important;padding-right:0!important}
+& .chip.pl{justify-content:flex-start!important;color:#16181D!important}
+& .chip.pl .c-t{justify-content:flex-start!important}
+& .chip.pl.done{color:#15803D!important}
+& .chip.pl.makeup{color:#9A3412!important}
+& .chip.pl:is(.cancel,.cancel_free,.holiday){color:#8A6A67!important}
+& .chip.pl.clash:not(.done,.makeup){color:#B91C1C!important}
+& .chip.pl.is-next .c-t{padding-bottom:4px;background:linear-gradient(#D9A62E,#D9A62E) left bottom/100% 2px no-repeat}
+@media(hover:hover){& .chip.pl:hover .c-t{text-decoration:underline;text-underline-offset:5px}}
 & .chip.dv-b{border:solid transparent!important;border-width:0 3px 3px 0!important;border-radius:4px!important;box-shadow:none!important;background-clip:padding-box!important}
 & :is(.chip.pl,.free-line,.fb,.rec-check,[id=tag-hues] button,[id=tag-edit] button){border-radius:4px!important}
 & .cw-acts>:not(:first-child){background:none!important}
