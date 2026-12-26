@@ -339,13 +339,22 @@ window.GBExamEditor = (() => {
       const COL = B.some(b => b.ly) ? [LY, ...P] : P;
       const roll = () => { let z = box; while (z && z !== document.body && !(z.scrollHeight > z.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(z).overflowY))) z = z.parentElement; return z || box; };
       const units = () => [...new Set(B.map(b => b.u))].sort((x, y) => L.findIndex(g => g[0] === x) - L.findIndex(g => g[0] === y)), size = b => b.part.qs.length, lack = b => b.part.qs.filter(q => !q.key && !q.ans).length;
-      const place = (b, u, sec) => { b.u = u; b.sec = sec; paint(); const f = box.querySelector('[data-i="' + B.indexOf(b) + '"] select'); if (f) f.focus({ preventScroll: true }); };
+      const place = (b, u, sec) => { b.u = u; b.sec = sec; paint(); const f = box.querySelector('[data-i="' + B.indexOf(b) + '"] .sd-mv'); if (f) f.focus({ preventScroll: true }); };
+      /* danh sách xổ ngay dưới chữ Chuyển: các phần của Unit đang đứng, rồi tới Unit khác nếu file có nhiều Unit */
+      let shut = null;
+      function menu(at, b) {
+        const same = shut && shut.at === at; if (shut) shut(); if (same) return; const m = el('div', 'sd-mm'), U = units(), secs = b.ly ? [LY] : P; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Chuyển bài sang phần');
+        const it = (t, u, sec) => { const on = b.sec === sec && (!sec || b.u === u), x = btn('', t, () => { shut(); place(b, u, sec); }); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', on); x.dataset.v = u + '|' + sec; m.append(x); };
+        [b.u, ...U.filter(u => u !== b.u)].forEach(u => { if (U.length > 1) m.append(el('p', '', u)); secs.forEach(x => it(x, u, x)); }); m.append(el('hr')); it('Không lấy', b.u, '');
+        const host = box.closest('.dlg') || document.body, sc = roll(), out = e => { if (!m.contains(e.target) && !at.contains(e.target)) shut(); }, hide = () => shut();
+        const key = e => { const L = [...m.querySelectorAll('button')], i = L.indexOf(document.activeElement); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); at.focus(); } else if (e.key === 'Tab') shut(); else if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } };
+        shut = () => { m.remove(); at.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); sc.removeEventListener('scroll', hide); removeEventListener('resize', hide); shut = null; }; shut.at = at;
+        host.append(m); at.setAttribute('aria-expanded', 'true'); const r = at.getBoundingClientRect(), h = m.offsetHeight, below = innerHeight - r.bottom - 12, up = below < h && r.top > below; m.style.maxHeight = Math.max(160, up ? r.top - 12 : below) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = (up ? r.top - 4 - m.offsetHeight : r.bottom + 4) + 'px';
+        document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); sc.addEventListener('scroll', hide); addEventListener('resize', hide); (m.querySelector('[aria-checked=true]') || m.querySelector('button')).focus({ preventScroll: true });
+      }
       function card(b) {
-        const r = el('div', 'sd-cb'), t = btn('sd-ct', b.ly ? b.part.label : plain(b.part.lead) || plain(b.part.title) || b.part.kind || 'Bài tập', () => { const on = more.hidden; more.hidden = !on; pv.hidden = on; t.setAttribute('aria-expanded', on); }), n = size(b), k = lack(b), s = el('select'), more = el('div', 'sd-cm'); r.dataset.i = B.indexOf(b); t.setAttribute('aria-expanded', 'false'); more.hidden = true;
-        /* nút Chuyển: ô chọn trong suốt nằm trên nút, nên điện thoại hiện danh sách của máy; file có nhiều Unit thì chuyển sang Unit khác được */
-        const U = units(), secs = b.ly ? [LY] : P, fill = (to, u) => secs.forEach(x => to.append(new Option(u === b.u ? x : u + ' · ' + x, u === b.u ? x : u + '|' + x)));
-        if (U.length > 1) [b.u, ...U.filter(u => u !== b.u)].forEach(u => { const g = el('optgroup'); g.label = u; fill(g, u); s.append(g); }); else fill(s, b.u);
-        s.append(new Option('Không lấy', '')); s.value = b.sec; s.setAttribute('aria-label', 'Chuyển bài sang phần'); s.onchange = () => { const [x, y] = s.value.split('|'); place(b, y ? x : b.u, y || x); }; s.className = 'field'; const mv = el('div', 'sd-mv'); mv.append(el('span', '', 'Chuyển'), s);
+        const r = el('div', 'sd-cb'), t = btn('sd-ct', b.ly ? b.part.label : plain(b.part.lead) || plain(b.part.title) || b.part.kind || 'Bài tập', () => { const on = more.hidden; more.hidden = !on; pv.hidden = on; t.setAttribute('aria-expanded', on); }), n = size(b), k = lack(b), more = el('div', 'sd-cm'); r.dataset.i = B.indexOf(b); t.setAttribute('aria-expanded', 'false'); more.hidden = true;
+        const mv = btn('sd-mv', 'Chuyển', () => menu(mv, b)); mv.insertAdjacentHTML('beforeend', GBIcon('chevron-down', 14)); mv.setAttribute('aria-haspopup', 'menu'); mv.setAttribute('aria-expanded', 'false');
         const tag = el('span', 'sd-cn', (b.ly ? lySize(b.part) : n ? n + ' câu' : b.part.kind === 'Viết đoạn' ? 'Viết đoạn' : 'Không có câu hỏi') + (k ? ', thiếu ' + (k === n ? '' : k + ' ') + 'đáp án' : '')); if (k || !b.sec) tag.classList.add('is-bad');
         const show = (h, c) => { const p = el('p', c || ''); p.innerHTML = clean(h); more.append(p); }; if (b.part.lead) show(b.part.lead, 'sd-lead'); b.part.paras.slice(0, b.ly ? 6 : 2).forEach(p => p.tb ? p.tb.slice(0, 4).forEach(r => show(r.map(c => c.h).filter(Boolean).join(' · '))) : show(p.h)); b.part.qs.slice(0, 4).forEach(q => show((q.no || q.n) + '. ' + q.stem + (q.opts.length ? '<br>' + q.opts.map((x, i) => L8[i] + '. ' + x).join('  ') : '') + (q.key || q.ans ? '<br><b>→ ' + plain(q.key || q.ans).replace(/</g, '&lt;') + '</b>' : ''))); if (n > 4) show('còn ' + (n - 4) + ' câu', 'sd-lead');
         /* câu mẫu hiện sẵn để nhìn là biết bài gì: 2 câu đầu; bài đọc thì thêm dòng đầu của bài; không có câu thì lấy chữ trong bài */
@@ -354,7 +363,7 @@ window.GBExamEditor = (() => {
         r.append(t, mv, tag, pv, more); return r;
       }
       function paint() {
-        const sc = roll(), top = sc.scrollTop, open = new Set([...box.querySelectorAll('[aria-expanded=true]')].map(z => z.closest('.sd-cb').dataset.i)); box.replaceChildren();
+        if (shut) shut(); const sc = roll(), top = sc.scrollTop, open = new Set([...box.querySelectorAll('[aria-expanded=true]')].map(z => z.closest('.sd-cb').dataset.i)); box.replaceChildren();
         units().forEach(u => {
           const h = el('label', 'sd-fc sd-cu'), s = el('select'), g = el('div', 'sd-cg'); L.forEach(z => s.append(new Option(z[0], z[0]))); s.value = u; s.onchange = () => { B.filter(b => b.u === u).forEach(b => { b.u = s.value; }); paint(); }; h.append(el('b', '', 'Thuộc:'), s); box.append(h, g);
           ['', ...COL].forEach(sec => { const own = B.filter(b => b.u === u && b.sec === sec); if (!sec && !own.length) return; const c = el('section', 'sd-cs' + (sec ? '' : ' is-no') + (own.length ? '' : ' is-nil')); c.dataset.u = u; c.dataset.s = sec; c.append(el('h3', '', sec || 'Chưa xếp, sẽ không lấy'), ...(own.length ? own.map(card) : [el('p', 'sd-none', 'Chưa có')])); g.append(c); });
