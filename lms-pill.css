@@ -1,8 +1,7 @@
 /* Pill chung cho trang quản lý, giáo viên, học viên, phụ huynh (Bảo chốt 23/12/2026). Nạp sau cùng trong <head>.
    1. Nút bấm: nền trắng có viền, nút chính đen, chữ 13px, cao --pb (máy tính 32, điện thoại và iPad 36).
-   2. Nhãn chỉ để đọc: cao 24px, chữ 12px, nền nhạt, không viền.
-   3. Thanh chọn: một dải xám, mục đang chọn đen (chỉ còn trong Soạn tài liệu và cửa sổ).
-   4. Thanh chuyển mục: chữ, mục đang mở đậm có gạch vàng, không nền (Bảo chốt 25/12/2026). */
+   2. Nhãn chỉ để đọc: chữ màu, không nền, không viền (Bảo chốt 26/12/2026; phần bỏ nền ở mục 5).
+   3 và 4. Thanh chọn, thanh chuyển mục: chữ, mục đang mở đậm có gạch vàng, không nền, kể cả trong Soạn tài liệu và cửa sổ (Bảo chốt 25 và 26/12/2026). */
 :root{--pb:32px;--gl:#E3BD63}
 html[data-mode="dark"]{--gl:#8A6414} /* chế độ tối đảo màu cả trang */
 @media(max-width:1023px),(pointer:coarse){:root{--pb:36px}}
@@ -96,15 +95,18 @@ html:root:root:root:root body .tuition-head-bar .btn-soft{height:44px!important}
 
 /* 4. Thanh chuyển mục (25/12/2026): Tài chính, trang giáo viên, Lớp học, Lịch tuần, các phần ở trang lớp và trang học viên, AC12 ở Học liệu.
    :is có #id nên thắng mọi rule cũ của từng trang; thêm thanh mới thì thêm vào :is này. */
-html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub){padding:0!important;gap:4px!important;border-radius:0!important;background:none!important}
-html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub)>button{height:max(36px,var(--pb))!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#5F6B7A!important;font-size:14px!important;font-weight:600!important}
-html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub)>button:is(.on,[aria-pressed=true],[aria-selected=true]){color:#16181D!important;font-weight:700!important;background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}
-html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub)>button span{color:inherit!important}
-html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub)>button:focus-visible{outline:2px solid #16181D!important;outline-offset:-2px}
-@media(hover:hover){html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),#kho-prog-name>.kho-sub)>button:hover{color:#16181D!important}}
+html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids){padding:0!important;gap:4px!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids)>button{height:max(36px,var(--pb))!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#5F6B7A!important;font-size:14px!important;font-weight:600!important}
+html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids)>button:is(.on,[aria-pressed=true],[aria-selected=true]){color:#16181D!important;font-weight:700!important;background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}
+html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids)>button span{color:inherit!important}
+html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids)>button:focus-visible{outline:2px solid #16181D!important;outline-offset:-2px}
+@media(hover:hover){html:root:root:root:root:root body :is(.fin-tabs,.t-pills,.sv-seg,#cls-tabs,.t-ic-progs,.lp-progs:not(.demo-prog),.kho-sub,#loan-mode,#loan-src,#bank-pick,#tuition-mode-options,.kids)>button:hover{color:#16181D!important}}
 /* chữ đầu thẳng lề trái với tiêu đề khung */
 @media(min-width:641px){html:root:root:root:root:root body #cls-tabs{margin-left:-12px!important}}
 html:root:root:root:root:root body :is(#kho-prog-name>.kho-sub,.lp-head>.lp-progs:not(.demo-prog)){margin-left:-12px!important}
+html:root:root:root:root:root body :is(#ad-modes,.sd-edit,.sd-vbar)>.kho-sub:first-child,html:root:root:root:root:root body :is(#loan-mode,#loan-src,#bank-pick,#tuition-mode-options){margin-left:-12px!important}
+/* thanh chế độ ở Soạn tài liệu: gọn để nằm một hàng cùng nút Chỉnh giao diện */
+@media(min-width:1024px){html:root:root:root:root:root body :is(#_,.sd-vbar)>.kho-sub{gap:0!important}html:root:root:root:root:root body :is(#_,.sd-vbar)>.kho-sub>button{padding:0 8px!important;font-size:13px!important}html:root:root:root:root:root body :is(#_,.sd-vbar)>.kho-sub:first-child{margin-left:-8px!important}}
 /* thanh nằm cùng hàng tiêu đề khung: gọn hơn */
 html:root:root:root:root:root body :is(#app .kd-tabs,#cw-wrong-tabs,#cw-prog-tabs)>button{padding:0 8px!important;font-size:13px!important}
 @media(min-width:1024px){html:root:root:root:root:root body :is(#app .kd-tabs,#cw-wrong-tabs,#cw-prog-tabs)>button{height:32px!important}}
@@ -116,6 +118,14 @@ html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true] spa
 html:root:root:root:root:root body #kho #kho-tabs>button[aria-selected=true]{background:linear-gradient(var(--gl),var(--gl)) center bottom/100% 3px no-repeat content-box!important}}
 /* menu trái trên máy tính: mục đang mở chữ trắng đậm, vạch vàng bên trái, không nền */
 @media(min-width:1024px){html:root:root:root:root:root body :is(#lms-nav>a[aria-current=page],.student-sidebar .student-nav button.active,.student-sidebar .student-nav button.active:hover){background:linear-gradient(#E3BD63,#E3BD63) left center/3px 26px no-repeat!important;border-radius:0!important;color:#fff!important}}
+
+/* 5. Nhãn chỉ để đọc: bỏ nền, chỉ còn chữ màu (Bảo chốt 26/12/2026). Nhãn bấm được (a, button) và số đếm việc chờ (.t-wn) giữ nền */
+html:root:root:root:root:root body :is(#_,.tag:not(a,button:enabled),.t-mode-head,.t-live,.t-miss,.wk-done,.prog-chip,.prog-pill,.lb-due,.lib-now,.td-b,.chip:is(.c-ok,.c-bad,.c-warn,.c-mut,.c-on,.c-off)){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root:root body :is(#_,.lib-now){color:#8A5A00!important}
+/* trang học viên: tiêu đề khung và nhãn trong cửa sổ Thông báo cũng chỉ còn icon kèm chữ */
+html:root:root:root:root:root body :is(#_,.profile-class,.week-calendar-title,.tuition-head h2,.prog-head h2,.student-main :is(.g-asg,.g-mat,.g-hist,.g-tuition-history,.student-week-only-head,.student-week-preview-head)>h2,.student-main .student-library-week>h3,#rev-pop .rp-h,#rev-pop .rp-t){padding-left:0!important;padding-right:0!important;border-radius:0!important;background:none!important}
+html:root:root:root:root body .lb-pack.cur .lb-pl::after{padding:0!important;background:none!important;color:#8A5A00!important}
+@media(min-width:641px){html:root:root:root:root:root body :is(#_,.srow>span:nth-child(3),.srow>.srow-status,.srow>.srow-mode,.hrow:not(.student-history-row)>span:nth-child(3),.hrow>.h-st,.hrow>.h-mode){background:none!important}}
 
 /* ===== Khung đen đầu trang (Bảo chốt 26/12/2026, lms-bar.js) =====
    Máy tính: hàng đầu trang là khung đen (mục, ô tìm, nút hay dùng) và khung trắng (các số). Các ô thừa bên dưới chỉ ẩn trên máy tính, điện thoại giữ nguyên.
