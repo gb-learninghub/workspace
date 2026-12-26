@@ -389,7 +389,7 @@ html[data-mode="dark"] .hd-strip>.t-pills{filter:contrast(1.1628) hue-rotate(180
 @media(max-width:640px){html body .t-pill:has(.t-wn:not([hidden])) svg{display:none}} /* đủ chỗ cho số có hai chữ số */
 
 /* (26/12/2026) Lịch dạy theo giờ thật: buổi đang học hoặc sắp tới tô vàng ở trên cùng, buổi đã qua chưa điểm danh hoặc chưa cập nhật có nhãn cam (tLive trong teacher.js) */
-html:root:root:root:root:root body.student-dashboard-view #app .t-slot.is-next{background:#FDF3D7!important;box-shadow:inset 5px 0 0 #E0AE3E,var(--card-shadow,0 1px 3px rgba(0,0,0,.08))!important}
+html:root:root:root:root:root body.student-dashboard-view #app .t-slot.is-next{background:#FDF3D7!important;border-color:transparent!important} /* không kẻ vạch ở cạnh trái khung (Bảo chốt 26/12/2026) */
 .t-live,.t-miss{box-sizing:border-box;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t-live{background:#FBE3B0;color:#5C3F00}.t-miss{background:#FBE3D3;color:#97390A}
 .t-live[hidden],.t-miss[hidden],.t-att[hidden]{display:none!important}
@@ -419,3 +419,5 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-su
 @media(min-width:641px){html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum{display:grid!important;grid-template-columns:84px 64px 106px 76px;gap:0 12px!important;justify-content:end!important}
 html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>*{grid-row:1}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>[data-t=roster]{grid-column:1}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-mode{grid-column:2}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-ic-tag>*{grid-row:1;grid-column:3}html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-att{grid-column:4}
 html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>*,html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-sum>.t-ic-tag>*{justify-content:flex-start!important;justify-self:start}}
+/* vùng cuộn rộng hơn thẻ mỗi bên 16px để bóng của thẻ không bị xén ở hai mép, thẻ vẫn đứng yên chỗ cũ (26/12/2026) */
+@media(min-width:1024px){html:root:root:root body.student-dashboard-view #app .student-main-content.t-content{margin-inline:-16px!important;padding-inline:16px!important}}
