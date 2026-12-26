@@ -170,7 +170,7 @@ html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-c
 @media(hover:hover){html:root:root:root:root:root body :is(#_,.hd-bar)>:is(.sv-seg,.fin-tabs)>button:not([aria-pressed=true]):hover{color:#fff!important}}
 
 /* 8. Màu của vạch, gạch dưới (Bảo chốt 26/12/2026): --gl trên nền sáng, --gd trên nền đen. Menu theo màu icon của mục; thanh chọn theo chương trình, kỹ năng, chế độ.
-   Không ghi ở đây thì giữ vàng (Tổng quan, bộ lọc, ô số). Không dùng tím. */
+   Không ghi ở đây thì giữ vàng (Tổng quan ở menu). Không dùng tím. */
 body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog^=GS],[data-lib-prog^=GS],[data-prog="Global Success"],[data-kd-tab="Global Success"],[data-kd-tab=Reading],[data-mode=Practice],[data-k=practice],[data-sv=w],[data-view=day],[data-tab=add]){--gl:#1D5FBF;--gd:#8DB8F5}
 body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=IE],[data-lib-prog=IE],[data-kd-tab=Listening],[data-mode=In-class],[data-k=inclass],[data-sv=c],[data-view=dict]){--gl:#0F766E;--gd:#5FD0BC}
 body :is(.fin-tabs,.t-pills,.sv-seg,.lp-progs,.kho-sub,#kho-tabs)>button:is([data-prog=TO],[data-lib-prog=TO],[data-kd-tab=Writing],[data-mode=Mock],[data-k=mock],[data-sv=d],[data-view=submissions],[data-tab=move],[data-tab=ledger]){--gl:#C2410C;--gd:#FAA878}
@@ -189,3 +189,19 @@ body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=wallet],[data-luc
 body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=history])){--gl:#A65F12;--gd:#ECB566}
 @media(max-width:1023px){html:root:root:root:root:root body :is(#_#_#_,#lms-nav>a[aria-current=page],.student-nav button.active){border-bottom-color:var(--gl)!important}}
 html:root:root:root body :is(#_#_,.hd-bar,.hd-strip>.t-pills) button{--gl:var(--gd)}
+/* ô số bấm để lọc, bộ lọc: tổng xanh dương, đã xong hay đã thu xanh lá, còn lại hay cần chú ý cam, hủy, nợ cũ, đã chi đỏ, lưu trữ xám */
+body .stat-tile:is(:has(#hd-on,#hd-all,#hd-item,#total-count,#due-total),[data-k=all]){--gl:#1D5FBF;--gd:#8DB8F5}
+body .stat-tile:is(:has(#hd-done,#linked-count,#new-count,#paid-total,#income-total),[data-k=done]){--gl:#2F8548;--gd:#7FD398}
+body .stat-tile:is(:has(#hd-nosl,#hd-left,#hd-draft,#unassigned-count,#unlinked-count,#debt-total,#owed-total,#pending-total),[data-k=left]){--gl:#C2410C;--gd:#FAA878}
+body .stat-tile:is(:has(#hd-off,#arrears-total,#expense-total)){--gl:#C5423E;--gd:#F59A97}
+body .stat-tile:is(:has(#net-total,#hd-prog)){--gl:#0F766E;--gd:#5FD0BC}
+body .stat-tile:is(:has(#hd-arch,#arch-count,#waived-total)){--gl:#6B7280;--gd:#B4B9C3}
+body .overview-stat-1{--gl:#0F766E;--gd:#5FD0BC}
+body .overview-stat-2{--gl:#C2410C;--gd:#FAA878}
+body .overview-stat-3{--gl:#1D5FBF;--gd:#8DB8F5}
+body .overview-stat-4{--gl:#0E7490;--gd:#74C8E0}
+body :is(.td-chip,.vnb-chip)[data-f=all],body .vsel:has([data-td-sel=pos],[data-vnb-sel=pos]){--gl:#1D5FBF}
+body :is(.td-chip,.vnb-chip):is([data-f=no],[data-f=empty]){--gl:#C2410C}
+body .vnb-chip[data-f=yes]{--gl:#2F8548}
+body .td-chip[data-f=own],body .vsel:has([data-td-sel=kind],[data-vnb-sel=kind]){--gl:#0F766E}
+body .vnb-chip[data-f=wait],body .vsel:has([data-td-sel=topic],[data-vnb-sel=topic]){--gl:#BE3A6E}
