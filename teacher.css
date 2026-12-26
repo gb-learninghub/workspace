@@ -253,6 +253,7 @@ html body.student-dashboard-view .t-rail .week-calendar-day.week-calendar-day.we
 .t-jn-b{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 0;border:0;background:none;text-align:left;font-size:14px;color:#1B1D22;cursor:pointer}.t-jn.on .t-jn-b{font-weight:600}
 .t-jn-b i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:9999px;border:1.5px solid #B8BDC6;font-style:normal;font-size:13px;font-weight:700}.t-jn.on .t-jn-b i{border-color:#1B1D22;background:#1B1D22;color:#fff}
 .t-jn-h{margin:0;font-size:13px;color:#5F6B7A}.t-jn-more summary{min-height:36px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#475467;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.t-daybar .t-ic-all{flex:none;white-space:nowrap}
 .t-ic-head{display:flex;flex-direction:column;gap:12px}
 .t-ic-pick{grid-column:1/-1;padding:4px 14px;border-radius:6px;background:#F8F9FA}
 .t-ic-opt{display:grid;grid-template-columns:minmax(130px,220px) 130px minmax(0,1fr);gap:6px 16px;align-items:center;padding:6px 0}
@@ -296,7 +297,7 @@ html[data-mode="dark"] .student-sidebar{filter:contrast(1.1628) hue-rotate(180de
 @media(max-width:640px){
 html body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif}
 html body.student-dashboard-view,html body .student-shell,html body .student-workspace,html body .student-main,html body.student-dashboard-view .t-stick{background:#F3F2EF}
-.t-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.t-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .t-pill{justify-content:center;gap:5px;padding:0 4px;font-size:13px;white-space:nowrap}
 .t-pill svg{width:16px;height:16px}
 /* Menu trên cùng kiểu tab gạch vàng, khớp khối cùng tên ở lms-polish.css */
@@ -388,7 +389,7 @@ html:root:root:root:root:root body #app .hd-strip>.t-pills{display:none!importan
 html:root:root:root:root:root body #app .t-stick>.t-pills{display:none!important}
 .hd-strip.hd-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .hd-strip.hd-t>div.grid{min-width:0}
-html:root:root:root:root:root body #app .hd-strip>.t-pills{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:space-around;gap:0!important;box-sizing:border-box;width:auto!important;min-width:0;height:82px;margin:0!important;padding:0 10px!important;border-radius:10px!important;background:#16181D!important}
+html:root:root:root:root:root body #app .hd-strip>.t-pills{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:space-around;gap:0!important;box-sizing:border-box;width:auto!important;min-width:0;height:82px;margin:0!important;padding:0 10px!important;border-radius:10px!important;background:#16181D!important}
 html:root:root:root:root:root body #app .hd-strip>.t-pills>button{height:82px!important;padding:0 12px!important;font-size:15px!important;color:#D9D6CF!important}
 html:root:root:root:root:root body #app .hd-strip>.t-pills>button.on{color:#E5C16B!important}
 html:root:root:root:root:root body #app .hd-strip>.t-pills>button:focus-visible{outline-color:#E5C16B!important}
