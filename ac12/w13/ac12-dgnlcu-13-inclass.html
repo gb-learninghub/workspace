@@ -1472,7 +1472,6 @@ body.np-open #tiles .tg{padding:3px 2px}
         if (QMAP[n].g.kind !== "multi" && !state.ans[n] && a !== undefined && a !== "") { state.ans[n] = String(a); renderQuestions(); updateTiles(); } icRefresh(true);
       } };
     icStart();
-    window.GBICStats = function () { var o = {}, L = IC.rows.filter(isOn); if (!L.length) L = IC.rows; Object.keys(QMAP).forEach(function (n) { var g = QMAP[n].g; if (!icK(n) || g.kind === "multi" && +n !== g.firstq) return; var a = 0, b = 0; L.forEach(function (s) { var v = stuAns(s, +n); if (!showVal(v)) return; var k = stuOk(+n, v); if (k === true) a++; else if (k === false) b++; }); o[n] = [a, b, !!IC.chk[chkKey(n)]]; }); return o; }; /* số em đúng, sai, đã Check chưa: inclass-focus.js đọc */
     if (window.GBRoom) GBRoom.mount(D, {
       scrollers: [{ el: "#qs", at: "#qs .qn" }, { el: "#passage", at: "#passage .para" }],
       get: function () { return { p: state.p, ans: state.ans, chk: IC.chk, ev: IC.ev, pop: IC.pop || 0, hl: state.hl, fc: (state.fc && state.fc.w) || "", sel: (function () { var x = selHl; return x ? (x.q ? { q: 1, s: x.s, e: x.e } : { i: x.i, s: x.s, e: x.e }) : null; })(), fa: (state.fc && state.fa) || null }; },
@@ -1492,5 +1491,5 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../inclass-focus.js?v=7"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../inclass-focus.js?v=8"></script><script src="../../back-to-portal.js?v=2"></script>
 </body></html>

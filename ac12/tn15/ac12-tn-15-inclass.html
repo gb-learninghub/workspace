@@ -1517,7 +1517,6 @@ body.np-open #tiles .tg{padding:3px 2px}
     $("#hd").appendChild(mv); $("#main").setAttribute("data-v", "p");
     setupSplit(); if (TEACH) setupVocab(); buildNotes();
     paint();
-    window.GBICStats = function () { var o = {}, L = IC.rows.filter(isOn); Object.keys(QMAP).forEach(function (n) { var g = QMAP[n].g; if (!icK(n) || g.kind === "multi" && +n !== g.firstq) return; var a = 0, b = 0; L.forEach(function (s) { var v = stuAns(s, +n); if (!showVal(v)) return; var k = stuOk(+n, v); if (k === true) a++; else if (k === false) b++; }); o[n] = [a, b, !!IC.chk[chkKey(n)]]; }); return o; }; /* số em đúng, sai, đã Check chưa: inclass-focus.js đọc */
     /* dữ liệu cho remote trên điện thoại (inclass-remote.js) */
     window.GBIC = { D: D, q: QMAP, ans: function () { return state.ans; }, redo: function () { var ps = $("#passage").scrollTop, qs0 = $("#qs").scrollTop; renderQuestions(); updateTiles(); icRefresh(true); $("#passage").scrollTop = ps; $("#qs").scrollTop = qs0; }, p: function () { return state.p; }, name: function (s) { return s.student_name; }, rows: function () { return IC.rows.filter(isOn); }, all: function () { return IC.rows; }, ready: function () { return !!IC.code; }, err: function () { return IC.err; },
       key: function (n) { return icK(QMAP[n].g.kind === "multi" ? QMAP[n].g.firstq : n); }, val: stuAns, ok: stuOk, can: icCan, chk: function (n) { return !!IC.chk[chkKey(n)]; }, hasEv: function (n) { return !!ELOC[n]; }, ev: function (n) { return !!IC.ev[chkKey(n)]; },
@@ -1548,5 +1547,5 @@ body.np-open #tiles .tg{padding:3px 2px}
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
-</script><script src="../../inclass-focus.js?v=7"></script><script src="../../back-to-portal.js?v=2"></script>
+</script><script src="../../inclass-focus.js?v=8"></script><script src="../../back-to-portal.js?v=2"></script>
 </body></html>

@@ -2,7 +2,7 @@
    nút Danh sách để nhìn cả phần: câu đang chữa nổi lên, các câu khác mờ, chỗ trống của câu đó trong bài đọc tô vàng,
    nút ‹ › và phím mũi tên để chuyển câu, chữ to theo màn hình, khung In-class mở ra thì phủ lên cột bài đọc chứ không ép cột câu hỏi.
    Từ gợi ý trong ngoặc, chữ mở đầu câu viết lại nằm ngay trong ô viết; khung từ cho sẵn nằm ngang trên câu hỏi, chỉ bài đọc thật mới chia đôi màn hình (26/12/2026).
-   Bấm từ trong khung từ là điền vào ô đang chữa; số câu tô cam là câu từ nửa lớp trở lên làm sai mà chưa Check, nút Cần chữa nhảy qua từng câu đó; đồng hồ đếm ngược 30 giây, 1 phút.
+   Bấm từ trong khung từ là điền vào ô đang chữa; không báo câu nào nhiều em sai trước khi Check vì màn hình này cả lớp thấy (chỉ remote trên điện thoại có); đồng hồ đếm ngược 30 giây, 1 phút.
    Chỉ thêm class và CSS, không thêm chữ nào vào đề (highlight đã lưu tính theo vị trí ký tự). Câu đang chữa (foc) đi theo Room.
    Nạp sau inclass-room.js, trước lúc trang chạy boot(). Đề soạn trong Học liệu: soan/run.js tự nạp khi mã bài là GS. Sửa thì tăng ?v= ở các trang gọi nó. */
 (function () {
@@ -35,19 +35,19 @@
     'body.icf-one #qs :is(.qi:not(.icf),.grp:not(:has(.qi.icf)),.ptag){display:none!important}body.icf-one #qs .grp{display:flow-root;margin:0!important}body.icf-one:is(.nopass,.icf-bank) #qs .grp{margin:0 min(28px,2vw)!important}' +
     'body.icf-one #qs .qi.icf{background:none;box-shadow:none;margin:18px 0 0!important}body.icf-one #qs .qi.icf :is(.qt,.opt,.gap,.chip){font-size:var(--ic1)!important;line-height:1.45}body.icf-one #qs .qi.icf .qn{font-size:calc(var(--ic1)*.8);min-width:1.9em;height:1.7em}' +
     'body.icf-one #qs .qi.icf .opts:is(.two,.four){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}body.icf-one .icpop.icf-p{box-sizing:border-box}body.icf-one .icpop.icf-p,body.icf-one .icpop.icf-p :is(p,div,span,li,b){font-size:var(--fs)!important;line-height:1.5}body.icf-one #qs .qi.icf:not(.nostem) .opts{margin-left:var(--ic1l)}body.icf-one #qs .qi.icf .opt{padding:.45em .7em}body.icf-one #qs .qi.icf .opt b{width:1.1em}body.icf-one #qs .qi.icf :is(.ex,.icx){font-size:calc(var(--fs) + 2px)!important}' +
-    /* 1 câu (Bảo chốt 26/12/2026): số câu là pill ở góc trên, dưới là lời dẫn nhỏ xám, đề đậm; đáp án nằm giữa phần còn lại; lề dưới (--icb) chừa cho giải thích.
-       icf-p1: câu chỉ có một số câu; nút Check, Students lên cùng hàng với pill */
+    /* 1 câu (Bảo chốt 26/12/2026): số câu gạch dưới vàng ở góc trên, dưới là lời dẫn nhỏ xám, đề đậm, đáp án ngay dưới đề; lề dưới (--icb) chừa cho giải thích.
+       icf-p1: câu chỉ có một số câu; nút Check, Students lên cùng hàng với số câu */
     'body.icf-one #main #qs{padding-top:16px!important;padding-bottom:0!important}body.icf-one #qs .grp{position:relative;display:flex!important;flex-direction:column;box-sizing:border-box;min-height:var(--ich,0);padding-bottom:var(--icb,0px)!important}body.icf-one #qs .grp>:not(.items){flex:none}body.icf-one #qs .grp:has(.icf-p1){padding-top:48px!important}' +
     'body.icf-one #qs .grp>.gh{margin:0 0 8px!important;padding:0!important;border:0!important}body.icf-one #qs .grp>:is(.gh,.gl),body.icf-one #qs .grp>:is(.gh,.gl) *{font-size:max(14px,calc(var(--fs)*.72))!important;line-height:1.45;color:#6B7280!important}body.icf-one #qs .grp>.gl{margin:0 0 8px!important}' +
-    'body.icf-one #qs .items{flex:1;display:flex;flex-direction:column}body.icf-one #qs .items>.qi.icf{flex:1;display:flex;flex-direction:column;margin:0!important}body.icf-one #qs .qi.icf>.qt{flex:none}body.icf-one #qs .qi.icf.icf>.opts{flex:none;margin:auto 0!important}body.icf-one #qs .qi.icf.icf>.qt+.opts{border-top:16px solid transparent}' +
-    'body.icf-one #qs .qi.icf.icf-p1,body.icf-one #qs .qi.icf.icf-p1>.qt.qt{position:static!important}body.icf-one #qs .qi.icf.icf-p1>.qt.qt.qt{padding:0!important}body.icf-one #qs .qi.icf.icf-p1 .qn.qn{position:absolute!important;left:0;top:0;width:auto;min-width:0;height:36px;padding:0 16px;margin:0!important;border-radius:999px;font-size:16px;font-weight:700;display:inline-flex!important;align-items:center}body.icf-one #qs .qi.icf.icf-p1 .qn::before{content:"Question";margin-right:.35em}body.icf-one #qs .qi.icf.icf-p1 .icpr{position:absolute!important;top:4px!important;right:0!important;left:auto!important;margin:0!important}' +
+    'body.icf-one #qs .items{flex:1;display:flex;flex-direction:column}body.icf-one #qs .items>.qi.icf{flex:1;display:flex;flex-direction:column;margin:0!important}body.icf-one #qs .qi.icf>.qt{flex:none}body.icf-one #qs .qi.icf.icf>.opts{flex:none;margin:0!important}body.icf-one #qs .qi.icf.icf>.qt+.opts{border-top:16px solid transparent}' +
+    'body.icf-one #qs .qi.icf.icf-p1,body.icf-one #qs .qi.icf.icf-p1>.qt.qt{position:static!important}body.icf-one #qs .qi.icf.icf-p1>.qt.qt.qt{padding:0!important}body.icf-one #qs .qi.icf.icf-p1 .qn.qn{position:absolute!important;left:0;top:0;width:auto;min-width:0;height:34px;padding:0;margin:0!important;border-radius:0;background:none;color:#16181D;border-bottom:3px solid #E0AE3E;font-size:18px;font-weight:700;display:inline-flex!important;align-items:center}body.icf-one #qs .qi.icf.icf-p1 .qn::before{content:"Question";margin-right:.35em}body.icf-one #qs .qi.icf.icf-p1 .icpr{position:absolute!important;top:4px!important;right:0!important;left:auto!important;margin:0!important}' +
     'body.icf-one #qs .qi.icf>.qt,body.icf-one #qs .qi.icf>.qt>span:not(.qn,.icpr,.gw){font-weight:700;font-size:calc(var(--ic1)*1.08)!important;line-height:1.4}body.icf-one #qs .qi.icf>.qt :is(b,strong){color:#97390A}body.icf-one #qs .qi.icf>.qt .gap{font-weight:600}' +
     'body.icf-one #qs .gh .rng{display:none}body.icf-one #qs .qi.icf.icf-p1 :not(.icpr)>.icc{position:absolute!important;top:0!important;right:0!important;left:auto!important;margin:0!important;transform:none!important}body.icf-one .icpop.icf-p>.icn{display:none}' +
     /* chuyển câu */
-    '.icf-nav{display:flex;position:fixed;right:0;padding:0 12px;background:#fff;z-index:41;gap:6px;align-items:center}.icf-nav button{width:36px;height:36px;border:0;border-radius:50%;background:#EEF0F3;color:#111;font:600 20px/1 system-ui,sans-serif;cursor:pointer}.icf-nav .icf-m{width:auto;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}.icf-nav button:hover{background:#16181D;color:#fff}.icf-nav button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}#tiles{padding-right:var(--icf-nw,204px)!important;scroll-padding-right:var(--icf-nw,204px)}body:not(.many) #tiles{flex-wrap:nowrap!important}body:not(.many) #tiles .tg{flex:0 1 auto!important}body.icf-1c .qi.icf .opts{grid-template-columns:minmax(0,1fr)!important}body.icf-sm #tiles .tg{gap:2px!important;margin:0 2px!important;padding:4px 3px!important}body.icf-sm .icf-nav .icf-h2 span{display:none}body.icf-sm .icf-nav .icf-h2{padding:0 8px}body.icf-cr #tiles .tg:not(.cur){display:none!important}body:not(.many) #tiles .tile{flex:0 1 auto!important;width:30px!important;min-width:0!important;padding:0!important}' +
+    '.icf-nav{display:flex;position:fixed;right:0;padding:0 12px;background:#fff;z-index:41;gap:6px;align-items:center}.icf-nav button{width:36px;height:36px;border:0;border-radius:50%;background:#EEF0F3;color:#111;font:600 20px/1 system-ui,sans-serif;cursor:pointer}.icf-nav .icf-m{width:auto;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}.icf-nav button:hover{background:#16181D;color:#fff}.icf-nav button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}#tiles{padding-right:var(--icf-nw,204px)!important;scroll-padding-right:var(--icf-nw,204px)}body:not(.many) #tiles{flex-wrap:nowrap!important}body:not(.many) #tiles .tg{flex:0 1 auto!important}body.icf-1c .qi.icf .opts{grid-template-columns:minmax(0,1fr)!important}body.icf-sm #tiles .tg{gap:2px!important;margin:0 2px!important;padding:4px 3px!important}body #tiles#tiles{justify-content:flex-start!important}body #tiles#tiles::before,body #tiles#tiles::after{display:none}body #tiles#tiles .tg{flex:var(--icn,1) 1 auto!important;justify-content:space-around!important}body.many #tiles#tiles .tg.cur,body.icf-cr #tiles#tiles .tg.cur{flex:1 0 auto!important}body.icf-cr #tiles .tg:not(.cur){display:none!important}body:not(.many) #tiles .tile{flex:0 1 auto!important;width:30px!important;min-width:0!important;padding:0!important}' +
     /* từ bấm được, câu cần chữa, đồng hồ */
     '#passage .icf-k{cursor:pointer;user-select:none}#passage .icf-k:hover{border-color:#16181D;background:#fff}#passage .icf-k:focus-visible{outline:2px solid #C9922B;outline-offset:2px}' +
-    '#tiles .tile.icf-q:not(.icf){background:#FBDDC4!important;color:#7A3206!important;font-weight:700}.icf-nav .icf-h2{width:auto;min-width:36px;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap;background:#FBDDC4;color:#7A3206}.icf-nav [hidden]{display:none!important}@media(max-width:1279px){.icf-nav .icf-h2 span{display:none}.icf-nav .icf-h2{padding:0 8px}}' +
+    '.icf-nav [hidden]{display:none!important}' +
     '.icf-nav .icf-t{display:grid;place-items:center}.icf-tn{position:absolute;right:12px;bottom:44px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:6px}.icf-nav .icf-tn button{width:auto;height:40px;border-radius:6px;background:none;padding:0 18px;font-size:15px;text-align:left;white-space:nowrap}.icf-nav .icf-tn button:hover{background:#EEF0F3;color:#111}' +
     '.icf-tm{position:fixed;z-index:42;display:flex;align-items:center;gap:14px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px 10px 22px;font-family:system-ui,sans-serif;color:#111;overflow:hidden}.icf-tm b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}.icf-tm.end b{font-size:28px}.icf-tm.low b,.icf-tm.end b{color:#A8430A}.icf-tm button{height:36px;min-width:36px;border:0;border-radius:999px;background:#EEF0F3;color:#111;font:600 16px/1 system-ui,sans-serif;cursor:pointer}.icf-tm .ck{background:#16181D;color:#fff;padding:0 18px}.icf-tm button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}.icf-tm i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#E5C16B;transform-origin:left}' +
     /* khung In-class phủ đúng cột bài đọc; phần không có bài đọc thì vẫn ở bên phải như cũ */
@@ -163,8 +163,9 @@
     document.body.classList.toggle('icf-on', !!q); document.body.classList.toggle('icf-one', !!q && one && MQ.matches); fit(); growAll();
     if (mode) { mode.textContent = one ? 'Danh sách' : '1 câu'; mode.title = one ? 'Hiện cả phần (Esc)' : 'Chỉ hiện câu đang chữa'; }
     tiles().forEach(function (t) { t.classList.toggle('icf', !!q && num(t) === foc); });
+    all('#tiles .tg').forEach(function (g) { g.style.setProperty('--icn', g.querySelectorAll('.tile').length || 1); }); /* dãy số câu trải đều hết bề ngang, phần nhiều câu thì rộng hơn (Bảo chốt 26/12/2026) */
     if (window.CSS && CSS.highlights && window.Highlight) { var r = q && MQ.matches && blank(foc); if (r) CSS.highlights.set('icfoc', new Highlight(r)); else CSS.highlights.delete('icfoc'); }
-    paintHot(); if (tm) clock(); var p = $('.icpop'); if (p && q && MQ.matches) under(p); /* inclass-here.js vừa dời hộp về cạnh nút Check */ return q;
+    if (tm) clock(); var p = $('.icpop'); if (p && q && MQ.matches) under(p); /* inclass-here.js vừa dời hộp về cạnh nút Check */ return q;
   }
   function middle(box, r, far) { /* đưa r vào giữa khung; far: chỉ khi đang khuất */
     if (!box || !r || !r.height) return; var b = box.getBoundingClientRect(); if (far && r.top >= b.top + 8 && r.bottom <= b.bottom - 8) return;
@@ -182,16 +183,6 @@
   }
 
   function go(n) { var t = tiles().filter(function (x) { return num(x) === n; })[0]; if (!t) return; if (!item(n)) t.click(); set(n, true); }
-  /* câu cần chữa: từ nửa số em đã làm trở lên trả lời sai (lớp có từ 3 em làm thì ít nhất 2 em sai), chưa Check. Trang In-class cho số liệu qua window.GBICStats */
-  var hot = {}, hotB = null;
-  function hots() {
-    var S = {}, n = 0; try { S = window.GBICStats && window.GBICStats() || {}; } catch (e) { /* chưa có dữ liệu */ }
-    hot = {}; Object.keys(S).forEach(function (k) { var a = S[k][0], b = S[k][1]; if (!S[k][2] && b && b >= a && (b > 1 || a + b < 3)) { hot[k] = b + '/' + (a + b) + ' em sai'; n++; } });
-    paintHot(); if (!hotB) return; var had = hotB.hidden, tx = hotB.lastChild.data; hotB.hidden = !n; if (tx !== String(n)) hotB.lastChild.data = n; if (had !== hotB.hidden || tx.length !== String(n).length) place();
-  }
-  function paintHot() { tiles().forEach(function (t) { var h = MQ.matches && hot[num(t)]; t.classList.toggle('icf-q', !!h); if (h) t.title = h; else if (/em sai$/.test(t.title)) t.removeAttribute('title'); }); }
-  function nextHot() { var L = Object.keys(hot).map(Number).sort(function (a, b) { return a - b; }), n = L.filter(function (x) { return x > foc; })[0] || L[0]; if (n) go(n); }
-
   /* đồng hồ: tm = {e: lúc hết giờ, d: số giây, q: câu}. Đi theo Room; ở 1 câu thì đổi câu là tắt, bấm Check là tắt */
   var tm = null, tb = null, tt = 0;
   function timer(d) { tm = d ? { e: Date.now() + d * 1000, d: d, q: foc } : null; clock(); }
@@ -200,7 +191,7 @@
     if (!tm) { clearInterval(tt); tt = 0; if (tb) tb.remove(); tb = null; return; }
     if (!tb) {
       tb = document.createElement('div'); tb.className = 'icf-tm'; tb.setAttribute('role', 'timer'); tb.innerHTML = '<b></b><button type="button" class="ck" hidden>Check</button><button type="button" class="x" title="Tắt đồng hồ" aria-label="Tắt đồng hồ">×</button><i></i>';
-      tb.querySelector('.x').onclick = function () { timer(0); }; tb.querySelector('.ck').onclick = function () { var q = item(foc), c = q && q.querySelector('.icc'); timer(0); if (c) c.click(); setTimeout(hots, 60); }; document.body.appendChild(tb);
+      tb.querySelector('.x').onclick = function () { timer(0); }; tb.querySelector('.ck').onclick = function () { var q = item(foc), c = q && q.querySelector('.icc'); timer(0); if (c) c.click(); }; document.body.appendChild(tb);
     }
     if (!tt) tt = setInterval(clock, 200);
     var ms = Math.min(tm.d * 1000, tm.e - Date.now()), s = Math.max(0, Math.ceil(ms / 1000)), t = s ? Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : 'Hết giờ', b = tb.firstChild, q = $('#qs').getBoundingClientRect(), f = $('#tiles').getBoundingClientRect();
@@ -223,7 +214,7 @@
   /* đang bấm chuột thì để click lo: đổi câu ngay lúc nhấn làm chữ xê dịch, nhả chuột trúng chữ khác */
   var down = false; ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () { down = k === 'pointerdown'; }, true); });
   document.addEventListener('focusin', function (e) { if (down) return; var q = e.target.matches && e.target.matches('#qs .gap,#qs textarea') && e.target.closest('.qi'), b = q && q.querySelector('.qn'); if (b && num(b) !== foc && !q.querySelector('.qn ~ .qn')) { foc = num(b); paint(); } });
-  document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('.icc')) { if (tm) timer(0); setTimeout(hots, 60); } var o = $('.icf-tn'); if (o && !(e.target.closest && e.target.closest('.icf-tn,.icf-t'))) o.hidden = true; }, true);
+  document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('.icc')) { if (tm) timer(0); } var o = $('.icf-tn'); if (o && !(e.target.closest && e.target.closest('.icf-tn,.icf-t'))) o.hidden = true; }, true);
   document.addEventListener('keydown', function (e) {
     var k = MQ.matches && e.target.closest && e.target.closest('#passage .icf-k'), o = $('.icf-tn'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(k); return; }
     if (e.key === 'Escape' && o && !o.hidden) { o.hidden = true; $('.icf-t').focus(); return; }
@@ -255,8 +246,8 @@
     mode = document.createElement('button'); mode.type = 'button'; mode.className = 'icf-m'; mode.onclick = function () { setOne(!one); }; nav.insertBefore(mode, nav.firstChild); try { one = localStorage.getItem('gb_ic1') !== '0'; } catch (e) { /* bị chặn */ }
     var tg = document.createElement('button'), tn = document.createElement('div'); tg.type = 'button'; tg.className = 'icf-t'; tg.title = 'Đồng hồ đếm ngược'; tg.setAttribute('aria-label', tg.title); tg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>'; tg.onclick = function () { tn.hidden = !tn.hidden; };
     tn.className = 'icf-tn'; tn.hidden = true; [[30, '30 giây'], [60, '1 phút']].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.onclick = function () { tn.hidden = true; timer(x[0]); }; tn.appendChild(b); });
-    nav.insertBefore(tg, nav.firstChild); nav.appendChild(tn); hotB = document.createElement('button'); hotB.type = 'button'; hotB.className = 'icf-h2'; hotB.hidden = true; hotB.title = 'Tới câu kế tiếp có từ nửa lớp trở lên làm sai, chưa Check'; hotB.innerHTML = '<span>Cần chữa </span>0'; hotB.onclick = nextHot; nav.insertBefore(hotB, nav.firstChild);
-    document.body.appendChild(nav); setInterval(hots, 2000); hots();
+    nav.insertBefore(tg, nav.firstChild); nav.appendChild(tn);
+    document.body.appendChild(nav);
     var j = 0, mo = new MutationObserver(function () { cancelAnimationFrame(j); j = requestAnimationFrame(paint); }); [m, f].forEach(function (e) { mo.observe(e, { childList: true, subtree: true }); });
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(place); }); ro.observe(f); if ($('#passage')) ro.observe($('#passage')); }
     addEventListener('resize', function () { size(); place(); }); MQ.addEventListener('change', paint);
@@ -267,7 +258,7 @@
   /* Room: gửi kèm câu đang chữa; máy đang mở bản cũ không gửi foc thì giữ nguyên */
   var R = window.GBRoom; if (R) { var mount = R.mount; R.mount = function (D, a) {
     var get = a.get, apply = a.apply; a.get = function () { var s = get(); s.foc = foc; s.one = one; s.tm = tm || 0; return s; };
-    a.apply = function (s) { apply(s); var m = s.one !== undefined && s.one !== one; if (m) one = s.one; if (s.tm !== undefined && JSON.stringify(s.tm || 0) !== JSON.stringify(tm || 0)) { tm = s.tm || null; if (!tm) clock(); } if (s.foc !== undefined && s.foc !== foc) { foc = s.foc; show(m); } else if (m) show(true); else paint(); setTimeout(hots, 60); };
+    a.apply = function (s) { apply(s); var m = s.one !== undefined && s.one !== one; if (m) one = s.one; if (s.tm !== undefined && JSON.stringify(s.tm || 0) !== JSON.stringify(tm || 0)) { tm = s.tm || null; if (!tm) clock(); } if (s.foc !== undefined && s.foc !== foc) { foc = s.foc; show(m); } else if (m) show(true); else paint(); };
     return mount(D, a);
   }; }
   window.GBFocus = { get: function () { return foc; }, set: set, step: step, one: setOne, timer: timer };
