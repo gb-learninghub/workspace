@@ -21,7 +21,7 @@
     const S = { c: null };
 
     /* ---------- Giáo viên: lịch dạy theo ngày (teacher.html/YYYY-MM-DD) ---------- */
-    const T = { cache: new Map(), allStu: null, authed: false, nextAt: 0, subOpen: new Set(), dayClosed: new Set(), dayOpenM: new Set(), pick: null, slotOpen: new Set(), on: false, bound: false, view: 'day', monday: '', date: '', openFor: '', open: new Set(), sess: [], mats: [], asg: [], next: null, sub: null, stu: {}, icDone: {}, libPos: {}, icBusy: new Set() };
+    const T = { cache: new Map(), icPick: {}, allStu: null, authed: false, nextAt: 0, subOpen: new Set(), dayClosed: new Set(), dayOpenM: new Set(), pick: null, slotOpen: new Set(), on: false, bound: false, view: 'day', monday: '', date: '', openFor: '', open: new Set(), sess: [], mats: [], asg: [], next: null, sub: null, stu: {}, icDone: {}, libPos: {}, icBusy: new Set() };
     const addDays = (k, n) => { const d = dOf(k); d.setDate(d.getDate() + n); return ymd(d); };
     const hhmm = t => String(t || '').slice(0, 5);
     const safeUrl = u => /^\s*javascript:/i.test(u || '') ? '#' : (u || '#');
@@ -273,7 +273,8 @@
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b, cs, cl, as, mg] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active'), S.c.from('app_settings').select('value').eq('key', 'ic_merge').maybeSingle()]);
+      const [a, b, cs, cl, as, mg, sp] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active'), S.c.from('app_settings').select('value').eq('key', 'ic_merge').maybeSingle(), S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle()]);
+      if (!sp.error) T.icPick = (sp.data || {}).value || {};
       for (const r of [a, b, mg]) if (r.error) throw r.error;
       /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ */
       const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
@@ -380,16 +381,44 @@
       T.mats.filter(m => m.kind === 'slide' && list.some(x => matFor(m, id, x.session_date))).forEach(m => { const u = String(m.url || ''), ds = (m.session_dates || []).filter(d => list.some(x => x.session_date === d)); add(Object.assign({ url: u, title: m.title, days: ds.map(dShort).join(', ') }, icPlace(u, {}))); });
       return out;
     }
-    const icGivenHtml = mine => mine.map(f => link(f, f.prog === 'Khác' || mine.some(z => z !== f && z.group === f.group) ? f.title : f.group)).join('');
     /* Mọi Đề/Unit có In-class thuộc chương trình của lớp, mới nhất ở trên */
     const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p).forEach(f => { (g[f.group] = g[f.group] || { prog: p, sub: f.sub, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
-    function icPanel(cid, packs) {
-      const d = T.icDone[String(cid)], inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group));
-      const one = g => { const k = g.prog + '|' + g.label, n = d ? d.g[k] || 0 : 0;
-        return `<div class="t-ic-opt${g.list.length > 1 ? ' multi' : ''}"><b>${esc(g.label)}</b><span class="t-ic-ph">${!inLib.has(k) ? '' : !d ? 'Đang đếm...' : d.n ? `<em class="${n ? 'has' : 'none'}">${n}/${d.n} em đã làm</em>` : ''}</span><div class="t-ic-files">${[...g.list].sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, g.list.length > 1 ? f.title : 'Mở In-class')).join('')}</div></div>`; };
-      /* AC12: hai nhóm có tiêu đề; lớp khác một danh sách */
-      const subs = IC_SUBS.map(([k, n]) => [n, packs.filter(g => g.sub === k)]).filter(x => x[1].length);
-      return `<div class="t-ic-pick">${subs.length ? subs.map(([n, l]) => `<h4 class="t-ic-sub">${esc(n)}</h4>${l.map(one).join('')}`).join('') : packs.map(one).join('')}</div>`;
+    /* In-class theo buổi (Bảo yêu cầu 26/12/2026): các lớp học cùng giờ chung một khung, bài của mọi chương trình trong buổi.
+       Bấm Thêm để chọn bài cho buổi, từ hai bài thì mở chung một link có tab. Lưu ở app_settings khoá ic_buoi { "<ngày>|<giờ>": [{ u, n }] } */
+    const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2) : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
+    const icSlot = el => [...el.querySelectorAll('.t-row[data-sid]')].map(r => T.sess.find(x => x.id === Number(r.dataset.sid))).filter(Boolean);
+    const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    const icPicked = l => (T.icPick[icSlotKey(l)] || []).filter(t => T.ic.concat(T.icRaw || []).some(x => icKey(x.url) === t.u));
+    function icPanel(l, many) {
+      const inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group)), on = new Set(icPicked(l).map(t => t.u));
+      const html = icProgsIn(l).map(p => {
+        const ss = l.filter(s => icProgsOf((s.classes || {}).class_code).includes(p)), code = (ss[0].classes || {}).class_code, ds = [...new Set(ss.map(s => s.class_id))].map(c => T.icDone[String(c)]), wait = ds.some(d => !d), tot = wait ? 0 : ds.reduce((t, d) => t + d.n, 0);
+        const packs = icPacks(code).filter(g => g.prog === p), who = [...new Set(ss.map(s => (s.classes || {}).class_name || (s.classes || {}).class_code || ''))].join(', ');
+        const one = g => { const k = g.prog + '|' + g.label, n = wait ? 0 : ds.reduce((t, d) => t + (d.g[k] || 0), 0), multi = g.list.length > 1;
+          const add = f => { const u = icKey(f.url), nm = (many ? icShort(p) + ' · ' : '') + g.label + (multi ? ' · ' + (f.skill || String(f.part || '').replace(/ ?·? ?In-class$/, '') || f.title || '') : ''); return u ? `<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(u)}" data-n="${esc(nm)}" aria-pressed="${on.has(u)}" aria-label="${esc((on.has(u) ? 'Bỏ ' : 'Thêm ') + nm)}">${on.has(u) ? 'Bỏ' : 'Thêm'}</button>` : ''; };
+          return `<div class="t-ic-opt${multi ? ' multi' : ''}"><b>${esc(g.label)}</b><span class="t-ic-ph">${!inLib.has(k) ? '' : wait ? 'Đang đếm...' : tot ? `<em class="${n ? 'has' : 'none'}">${n}/${tot} em đã làm</em>` : ''}</span><div class="t-ic-files">${[...g.list].sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, multi ? f.title : 'Mở In-class') + add(f)).join('')}</div></div>`; };
+        /* AC12: hai nhóm có tiêu đề; buổi có nhiều chương trình thì mỗi chương trình một tiêu đề kèm tên lớp */
+        const subs = IC_SUBS.map(([k, n]) => [n, packs.filter(g => g.sub === k)]).filter(x => x[1].length), h = t => `<h4 class="t-ic-sub">${esc(t)}</h4>`;
+        return subs.length ? subs.map(([n, L]) => h((many ? who + ' · ' : '') + n) + L.map(one).join('')).join('') : (many ? h(icShort(p) + ' · ' + who) + (packs.length ? '' : '<p class="t-none">Chưa có file In-class.</p>') : '') + packs.map(one).join('');
+      }).join('');
+      return `<div class="t-ic-pick">${html}</div>`;
+    }
+    function icPickBar(l) {
+      const L = icPicked(l); if (!L.length) return '';
+      const name = hhmm(l[0].start_time), url = L.length < 2 ? L[0].u : 'soan/gop-inclass.html?name=' + encodeURIComponent('Buổi ' + name) + L.map(t => '&t=' + encodeURIComponent(t.u) + '&l=' + encodeURIComponent(t.n)).join('');
+      return `<div class="t-ic-mine t-ic-bar"><span>Buổi này</span>${L.map(t => `<span class="t-ic-one">${esc(t.n)}<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></span>`).join('')}<a class="btn-primary t-ic-go" href="${esc(url + (url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener">${L.length < 2 ? 'Mở In-class' : 'Mở chung ' + L.length + ' bài'}</a></div>`;
+    }
+    async function icPickSet(el, u, n) {
+      const l = icSlot(el), k = icSlotKey(l), was = T.icPick[k] || [], now = was.some(t => t.u === u) ? was.filter(t => t.u !== u) : icPicked(l).concat({ u, n });
+      T.icPick = Object.assign({}, T.icPick, { [k]: now }); icDayPaint(l[0].class_id);
+      const bt = [...el.querySelectorAll('.t-ic-pick [data-t="icpick"]')].find(b => b.dataset.u === u); if (bt) bt.focus({ preventScroll: true });
+      /* Lưu lần lượt; đọc bản mới nhất trước khi ghi để không đè buổi khác, bỏ buổi cũ hơn 60 ngày */
+      T.icPickP = (T.icPickP || Promise.resolve()).then(async () => {
+        const r = await S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle(); if (r.error) throw r.error;
+        const v = Object.assign({}, (r.data || {}).value, { [k]: now }), old = ymd(new Date(Date.now() - 60 * 864e5)); Object.keys(v).forEach(x => { if (x < old || !v[x].length) delete v[x]; });
+        const w = await S.c.from('app_settings').upsert({ key: 'ic_buoi', value: v }); if (w.error) throw w.error;
+      }).catch(e => { T.icPick = Object.assign({}, T.icPick, { [k]: was }); icDayPaint(l[0].class_id); LMS.toast('Không lưu được: ' + errText(e)); });
+      await T.icPickP;
     }
     /* Tải danh sách In-class một lần, dùng chung; lỗi thì lần gọi sau tải lại */
     function ensureIc() {
@@ -399,21 +428,22 @@
     }
     /* Lịch dạy: ô In-class và nhãn đếm trên từng hàng lớp. Chỉ thay đúng ô này, không vẽ lại trang để không mất ghi chú đang gõ */
     function icDayTag(s) { if (!T.ic || T.icErr) return ''; const n = icPacks((s.classes || {}).class_code).reduce((t, g) => t + g.list.length, 0); return `<span class="tag ${n ? 'bg-slate-100 text-slate-600' : 'bg-amber-50 text-amber-700'}">${n ? n + ' In-class' : 'Chưa có In-class'}</span>`; }
-    function icDayBox(s) {
+    function icDayBox(l) {
       if (!T.ic) return '<p class="t-none">Đang tải In-class...</p>';
       if (T.icErr) return '<p class="t-none">Không tải được In-class. Tải lại trang để thử lại.</p>';
-      const mine = icGiven(s.class_id, [s]), packs = icPacks((s.classes || {}).class_code);
-      return (mine.length ? `<div class="t-ic-mine"><span>Giao tuần này</span><div class="t-ic-files">${icGivenHtml(mine)}</div></div>` : '') + (packs.length ? icPanel(s.class_id, packs) : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
+      const seen = {}, mine = l.flatMap(s => icGiven(s.class_id, [s])).filter(f => !seen[f.url] && (seen[f.url] = 1)), many = icProgsIn(l).length > 1, packs = l.some(s => icPacks((s.classes || {}).class_code).length);
+      const lb = f => f.prog === 'Khác' || mine.some(z => z !== f && z.prog === f.prog && z.group === f.group) ? f.title : (many ? icShort(f.prog) + ' · ' : '') + f.group;
+      return icPickBar(l) + (mine.length ? `<div class="t-ic-mine"><span>Giao tuần này</span><div class="t-ic-files">${mine.map(f => link(f, lb(f))).join('')}</div></div>` : '') + (packs ? icPanel(l, many) : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
     }
     function icDayPaint(cid) {
-      $('app').querySelectorAll('.t-row[data-sid]').forEach(r => { if (cid != null && Number(r.dataset.cid) !== cid) return; const s = T.sess.find(x => x.id === Number(r.dataset.sid)); if (!s) return; r.querySelector('.t-ic-tag').innerHTML = icDayTag(s); r.querySelector('.t-ic-box').innerHTML = icDayBox(s); });
+      $('app').querySelectorAll('.t-slot').forEach(c => { const l = icSlot(c); if (!l.length || (cid != null && !l.some(s => s.class_id === cid))) return; c.querySelectorAll('.t-row[data-sid]').forEach(r => { const s = l.find(x => x.id === Number(r.dataset.sid)); if (s) r.querySelector('.t-ic-tag').innerHTML = icDayTag(s); }); c.querySelector('.t-ic-box').innerHTML = icDayBox(l); });
       icons();
     }
     function icDayLoad() {
       if (T.view !== 'day' || T.loading || !T.authed) return;
       if (!T.ic) { ensureIc().then(() => { if (T.view === 'day') { icDayPaint(); icDayLoad(); } }); return; }
       if (T.icErr) return;
-      new Set([...$('app').querySelectorAll('.t-row[data-sid]')].filter(r => !r.querySelector('.t-body').hidden).map(r => Number(r.dataset.cid))).forEach(cid => {
+      new Set([...$('app').querySelectorAll('.t-slot')].filter(c => c.querySelector('.t-body:not([hidden])')).flatMap(c => icSlot(c).map(s => s.class_id))).forEach(cid => {
         if (T.icDone[String(cid)] || T.icBusy.has(cid)) return; T.icBusy.add(cid);
         loadIcDone(cid).catch(() => { T.icDone[String(cid)] = { n: 0, g: {} }; }).then(() => { T.icBusy.delete(cid); if (T.view === 'day') icDayPaint(cid); });
       });
@@ -487,7 +517,7 @@
           <b class="t-cname">${esc(cl.class_name || cl.class_code || '')}</b>
           <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span></div></div>
         <div class="t-body" ${open ? '' : 'hidden'}>
-          <div class="t-grid t-day-ic"><div><h3><i data-lucide="monitor-play"></i>In-class</h3><div class="t-ic-box">${icDayBox(s)}</div></div>${old ? `<div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div>` : ''}</div>
+          ${old ? `<div class="t-grid t-day-ic"><div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div></div>` : ''}
           <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>${LMS.score.programOf(cl.class_code) === 'ielts' ? `<div><button type="button" class="btn-soft" data-t="speak" data-sid="${s.id}">Chấm Speaking</button></div>` : ''}
         </div></div>`;
     }
@@ -499,7 +529,7 @@
         const first = g.s[0], same = g.s.every(x => x.status === first.status);
         const label = hhmm(first.start_time) + (first.end_time ? ' – ' + hhmm(first.end_time) : '');
         const mUp = g.s.every(x => x.mode === first.mode);
-        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}"><div class="t-slot-head"><div class="t-time">${label}</div>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu buổi học"><i data-lucide="save" class="w-4 h-4"></i></button></div>${g.s.map(tRow).join('')}</section>`;
+        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}"><div class="t-slot-head"><div class="t-time">${label}</div>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu buổi học"><i data-lucide="save" class="w-4 h-4"></i></button></div><div class="t-day-ic t-ic-slot"><h3><i data-lucide="monitor-play"></i>In-class</h3><div class="t-ic-box">${icDayBox(g.s)}</div></div>${g.s.map(tRow).join('')}</section>`;
       }).join('');
     }
     async function tRoster(cid, sid) {
@@ -663,6 +693,7 @@
           else if (k === 'pick-open') { T.tile = ''; T.view = 'day'; T.slotOpen.add(b.dataset.key); T.sess.filter(x => x.session_date === T.date && hhmm(x.start_time) === b.dataset.key).forEach(x => T.open.add(x.id)); drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'icsub') { T.icSub = b.dataset.sub; drawTeacher(); }
+          else if (k === 'icpick') await icPickSet(b.closest('.t-slot'), b.dataset.u, b.dataset.n);
           else if (k === 'icjoin') icJoin(b.dataset.prog, b.dataset.group, b.dataset.id);
           else if (k === 'icprog') { T.icProg = b.dataset.prog; drawTeacher(); }
           else if (k === 'tile') { T.tile = T.view === 'day' && T.tile === b.dataset.k ? '' : b.dataset.k; T.view = 'day'; drawTeacher(); window.scrollTo(0, 0); }
