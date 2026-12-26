@@ -130,9 +130,13 @@
     e.busy = true; e.err = ''; paint();
     try {
       if (!e.sure) {
-        r = await c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').eq('session_date', e.d); if (r.error) throw r.error;
+        var two = await Promise.all([c.from('sessions').select('id,class_id,session_date,start_time,end_time,status').eq('session_date', e.d), c.from('app_settings').select('value').eq('key', 'blocked_weekly').maybeSingle()]), bl = two[1].data && two[1].data.value;
+        r = two[0]; if (r.error || two[1].error) throw r.error || two[1].error;
         var hit = r.data.filter(function (o) { return o.id !== e.id && names[o.class_id] && ['cancel', 'cancel_free', 'holiday'].indexOf(o.status) < 0 && hm(o.start_time) < e.b && hm(o.end_time) > e.a; });
-        if (hit.length) { e.sure = true; return no('Trùng ' + hit.map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); }).join(', ') + '. Bấm Lưu lần nữa để vẫn đổi.'); }
+        hit = hit.map(function (o) { return names[o.class_id] + ' ' + hm(o.start_time) + ' đến ' + hm(o.end_time); });
+        /* lịch bận mỗi tuần của Bảo (Lịch tuần, thứ 2 đứng đầu, mỗi khoảng một dòng "08:30 - 17:30") */
+        String((Array.isArray(bl) && bl[(new Date(e.d + 'T00:00:00').getDay() + 6) % 7]) || '').replace(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/g, function (_, p, q) { p = p.padStart(5, '0'); q = q.padStart(5, '0'); if (p < e.b && q > e.a) hit.push(p <= '07:00' && q >= '22:00' ? 'lịch bận cả ngày' : 'lịch bận ' + p + ' đến ' + q); });
+        if (hit.length) { e.sure = true; return no('Trùng ' + hit.join(', ') + '. Bấm Lưu lần nữa để vẫn đổi.'); }
       }
       if (Object.keys(x.att).length) { r = await c.from('attendance').delete().eq('session_id', e.id); if (r.error) throw r.error; }
       r = await c.from('sessions').update({ session_date: e.d, start_time: e.a, end_time: e.b, status: s.status === 'makeup' ? 'makeup' : 'planned', updated_at: new Date().toISOString() }).eq('id', e.id); if (r.error) throw r.error;
