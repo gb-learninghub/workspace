@@ -251,10 +251,15 @@ html body:not(#_):not(#_):not(#_):not(#_){
    Vùng bấm giữ nguyên chiều cao --pb. */
 @media(min-width:1024px),(max-width:640px){
 html body:not(#_):not(#_):not(#_):not(#_){
-& :is(.exp-pay,.pay-acts .exp-skip,.pill.pb,.t-btn,.t-ic-files a,.kho-assign,.week-thisweek,.t-thisweek,#btn-curweek,.vhn-go,.btn-soft:not(.dlg *,.dw-f *,[class*=lmsd] *,[id^=soan] *,.hd-bar *)){padding-left:0!important;padding-right:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#A9A498!important;text-decoration-thickness:2px!important;text-underline-offset:6px}
+& :is(.exp-pay,.pay-acts .exp-skip,.pill.pb,.t-btn,.t-ic-files a,.kho-assign,.kho-mode,.week-thisweek,.t-thisweek,#btn-curweek,.vhn-go,.btn-soft:not(.dlg *,.dw-f *,[class*=lmsd] *,[id^=soan] *,.hd-bar *)){padding-left:0!important;padding-right:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#A9A498!important;text-decoration-thickness:2px!important;text-underline-offset:6px}
 & :is(.exp-pay,.pay-acts .exp-skip){justify-content:flex-start!important;text-align:left!important;width:66px!important;min-width:66px!important}
 & .icon-btn.is-tx{text-decoration:underline!important;text-decoration-color:#A9A498!important;text-decoration-thickness:2px!important;text-underline-offset:6px}
 & .kho-assign{margin-left:16px!important}
+& .kho-mode{justify-content:flex-start!important}
+& a.kho-mode[title$=Mock]{text-decoration-color:#D9541E!important}
+& a.kho-mode[title$=Practice]{text-decoration-color:#1D5FBF!important}
+& .kho-mode.kho-ic{text-decoration-color:#0F8A80!important}
+& .kho-mode.is-add{color:#5F6B7A!important;font-weight:600!important}
 & .kho-assign>svg{display:none!important}
 & .pay-acts .exp-skip{color:#5F6B7A!important;font-weight:600!important}
 & .exp-pay.is-paid{color:#0B7A4B!important;text-decoration:none!important}
