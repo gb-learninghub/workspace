@@ -37,6 +37,7 @@ Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương 
 - Nạp `<script src="../../inclass-remote.js?v=N"></script>` ngay sau `inclass-room.js`. Khai báo `window.GBIC` ngay trước `icStart();` (chép từ `ac12/tn15/ac12-tn-15-inclass.html` hoặc `ielts/de13/ielts13-reading-inclass.html`), Listening thì ngay trước `GBRoom.mount` (chép từ `ielts/de13/ielts13-listening-inclass.html`).
 - Key và tên em chỉ vẽ trên điện thoại, không đưa vào `get()` của Room.
 - `GBIC` phải có `ans()` (trả đúng object đáp án của trang) và `redo()` (vẽ lại trang) để chọn, nhập đáp án từ remote; cách ghi từng dạng nằm ở `put`, phải khớp với lúc bấm thẳng trên trang. Bài đọc trong remote là chính `#app #main #passage` và `#qs` của trang, giữ nguyên các id này.
+- Tô chữ từ remote cần `GBIC` có `qw: qWalk, hls: function () { return state.hl; }, tint: setHl` (Listening không cần); bộ lọc của `qWalk` phải bỏ qua `.icnb,.shleg`. Từ đã điền tự vào chỗ trống trong bài đọc (`fill`), bằng CSS, không đổi chữ.
 - Dạng câu mới (kind mới) thì thêm vào hàm `item` trong `inclass-remote.js`, class trong remote có tiền tố `r-`.
 - Thử ở 430px với học sinh giả: mọi câu có chữ đề, có đáp án đúng, có tên em; rồi thử hai khung chung Room.
 

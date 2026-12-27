@@ -177,3 +177,13 @@ test('file có tô màu: tách lựa chọn dính không làm hỏng dấu tô',
   const p = t => { const x = para(t); x.m = [...x.t].map(() => ['', '']); return x; }, a = p('1. Fake ______ here. A. redB. blueC. greenD. pink'); for (let i = a.t.indexOf('green'); i < a.t.indexOf('D.'); i++) a.m[i] = ['yellow', ''];
   const ps = [p('Exercise 1: Choose the best answer A, B, C or D.'), a, p('Fake line ______ 2'), p('2. Fake ______ two.'), p('A. xB. yC. zD. w'), p('x B. m')], P = X.kit.asked(ps); assert.ok(P >= 2);
 });
+
+/* dòng bị ngắt giữa câu */
+test('nối dòng bị ngắt giữa câu, giữ chỗ xuống dòng có chủ ý', () => {
+  const a = 'The fake poet wrote many old poems in a style of writing that people', b = 'still like today. She used it to offer sympathy and (2) ______ for others.', c = 'Women in the fake land had many strict rules to follow at that time in';
+  assert.equal(X.flow([a, b, c, 'Vietnam and the rest of the area.'].join('<br>')), [a, b, c, 'Vietnam and the rest of the area.'].join(' '));
+  assert.equal(X.flow(a + '<br>(3) ______ in society.'), a + ' (3) ______ in society.');
+  for (const h of ['– Do not bring any food or drinks into the fake exhibit areas<br>– put your phones on silent.', '<b>a.</b> This is a long fake sentence that goes on and on for a while<br><b>b.</b> and another one', 'Dear Ann,<br>thank you for the letter.', 'Combine these two long fake sentences with the right word in brackets<br>______', 'Please call the fake office within five working days of the event<br>Tickets are free for all students', 'Which place in paragraph 1 is the best for this long fake sentence:<br>"it is so"'])
+    assert.equal(X.flow(h), h);
+  const d = J(X.parse('gs', mk(['Exercise 1: Read the passage and choose the best answer A, B, C or D.', a, 'still like today. ' + pad0, 'A new part starts here. ' + pad0, ...seq(1, 3, n => q(n, `Stem ${n}?`))]))), P = d.parts[0]; assert.equal(P.paras.length, 2); assert.ok(P.paras[0].h.startsWith(a + ' still like'));
+});

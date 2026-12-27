@@ -71,8 +71,8 @@
   }
   /* chỗ trống của phần điền chưa có trong bài đọc */
   const lost = P => P.mode !== 'cloze' ? [] : P.qs.filter(q => !P.paras.some(p => new RegExp('\\(' + lab(q) + '\\)').test(plain(p.h)))).map(lab);
-  /* chữ dán nhiều dòng thành nhiều đoạn */
-  const paste = (T, i, t) => { const L = t.replace(/\r/g, '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (L.length < 2) return false; T.paras.splice(i, 1, ...L.map((x, k) => k ? { h: esc(x), src: false } : { ...T.paras[i], h: esc(x) })); return true; };
+  /* chữ dán nhiều dòng thành nhiều đoạn; dòng bị ngắt giữa câu (chép từ PDF) thì nối lại trước */
+  const paste = (T, i, t) => { const N = t.replace(/\r/g, '').split('\n').filter(x => x.trim()), L = t.replace(/\r/g, '').split(/\n\s*\n/).flatMap(b => X.rejoin(b.split('\n').map(x => esc(x.trim())).filter(Boolean), false, true)); if (N.length < 2) return false; T.paras.splice(i, 1, ...L.map((h, k) => k ? { h, src: false } : { ...T.paras[i], h })); return true; };
 
   /* ---- đổi chỗ hai đáp án a, b của một câu, đáp án đúng đi theo; q trống: hai mục trong danh sách nối của phần. Trả về '' là không đổi được, 'said' là lời giải thích có nhắc tới chữ cái vừa đổi ---- */
   const canSwap = (P, q) => q ? q.opts.length > 1 && !P.bank && !/lỗi/i.test(P.label) && !q.opts.some(o => FIX.test(plain(o).trim())) : !!P.bank && P.bank.filter(b => plain(b[1]).trim()).length > 1;

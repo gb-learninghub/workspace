@@ -73,3 +73,5 @@ test('xáo đáp án: câu nào phải giữ nguyên', () => {
   for (const o of [['True', 'False'], ['x', 'y', 'z', 'All of the above'], ['x', 'y', 'Both A and B', 'z'], ['x', 'y', 'z', 'A & C'], ['[I]', '[II]', '[III]', '[IV]'], ['Paragraph 1', 'Paragraph 2', 'Paragraph 3', 'Paragraph 4'], ['A', 'B', 'C', 'D'], ['x', 'y', 'z', 'Cả A và B'], ['x', 'y', 'z', 'Tất cả đều đúng'], ['1', '2', '3', '4'], ['x']]) assert.ok(!O.canMix('Đọc hiểu', o), o.join());
   assert.ok(!O.canMix('Tìm lỗi sai', ['a', 'b', 'c', 'd']));
 });
+
+test('dán chữ chép từ PDF: nối dòng ngắt giữa câu, dòng trống mới tách đoạn', () => { const N = { paras: [{ h: '', src: false }] }, a = 'This is a long fake line copied from a file and it stops right', b = 'here in the middle of it.'; O.paste(N, 0, a + '\n' + b + '\n\nNext one.'); assert.deepEqual(J(N.paras.map(p => p.h)), [a + ' ' + b, 'Next one.']); });

@@ -403,7 +403,7 @@
     const ph = P.paras.filter(p => p.t.trim()); let paras = ph;
     const body = ph.map(p => p.t).join(' ');
     if (ph.length && body.length < 60 && !/\(\d+\)/.test(body) && P.qs.length) { P.lead += (P.lead ? '<br>' : '') + ph.map(p => htmlOf(p, 0, undefined, true)).join('<br>'); paras = []; }
-    else if (ph.length > 1 && ph[0].t.trim().length < 90 && !/\(\d+\)|[.:]\s*$/.test(ph[0].t) && ph[1].t.length > ph[0].t.length) { P.title = esc(ph[0].t.trim()); paras = ph.slice(1); }
+    else if (ph.length > 1 && ph[0].t.trim().length < 90 && !/\(\d+\)|[.:]\s*$/.test(ph[0].t) && ph[1].t.length > ph[0].t.length && !wrap(ph[0].t, ph[1].t, true)) { P.title = esc(ph[0].t.trim()); paras = ph.slice(1); }
     /* hình nằm giữa bài đọc thì theo đoạn đứng trước nó; bài không có chữ, hình đầu bài thì theo cả phần */
     P.heads.forEach(p => put(P, p)); let host = P; const keep = []; P.paras.forEach(p => { if (paras.includes(p)) keep.push(host = paraOf(p)); else put(host, p); });
     /* bảng nối từ và nghĩa: cột phải "A. …" không phải nội dung câu, đưa lên lời dẫn thành danh sách */
@@ -678,6 +678,30 @@
     return out;
   }
 
+  /* ---- nối dòng bị ngắt giữa câu (Bảo yêu cầu 27/12/2026): chữ chép từ PDF mang theo chỗ xuống dòng của trang cũ. Dòng trước dài mà chưa hết câu, dòng sau viết tiếp thì nối.
+     Giữ nguyên gạch đầu dòng, a. b. c., A:, dòng chỉ có chỗ trống, hai dòng trống, thơ và thư dòng ngắn ---- */
+  const ITEM = /^\s*(?:[-–—•●▪■◦*→➔✓=+]|(?:[A-Za-z]|\d{1,3}|[ivx]{1,4})\s*[.):/]|\[|\((?!\d)|[_.…\s]*$|[\p{L}][\p{L}. ]{0,24}:)/u, DONE = /[.?!:;…][”"’')\]]*\s*$/;
+  const wrap = (a, b, low) => a.length >= 45 && !ITEM.test(b) && !DONE.test(a) && a !== a.toUpperCase() && (/^\s*(?:\p{Ll}|\(\d+\)\s*_)/u.test(b) || !low);
+  const glue = (a, b) => a.replace(/\s+$/, '') + (/\p{L}[-‐]\s*$/u.test(plain(a)) ? '' : ' ') + b.replace(/^\s+/, '');
+  /* L: các dòng; low: chỉ nối khi dòng sau mở đầu bằng chữ thường hoặc chỗ trống (dòng sau viết hoa thì phải có chỗ khác trong đoạn đã bị ngắt mới nối, kẻo dính các dòng của thông báo). Đã có chỗ ngắt giữa câu thì dòng dài gần kín mà tình cờ hết câu cũng là ngắt dòng của trang cũ */
+  function rejoin(L, low, full) {
+    const T = L.map(plain), at = lo => T.map((t, i) => i + 1 < T.length && wrap(t, T[i + 1], lo)), W0 = at(true), W = low || !W0.some(Boolean) ? W0 : at(false), most = Math.max(0, ...T.filter((t, i) => W[i]).map(t => t.length)), out = [];
+    L.forEach((x, i) => { const on = i && (W[i - 1] || full && most && T[i - 1].length >= most * 0.85 && !ITEM.test(T[i]) && DONE.test(T[i - 1])); if (on) out[out.length - 1] = glue(out[out.length - 1], x); else out.push(x); });
+    return out;
+  }
+  const flow = (h, low) => /<br/i.test(h || '') ? rejoin(h.split(/<br\s*\/?>/i), low, !low).join('<br>') : h;
+  /* chữ dính sau chỗ trống "(1) ______serious", "18 th century", hai khoảng trắng liền nhau */
+  const neat = h => h.replace(/(\(\d+\) _{6})(?=\p{L}{2})/gu, '$1 ').replace(/\b(\d*(?:1 st|2 nd|3 rd|\d th))\b(?= (?:century|centuries|birthday|anniversary|floor|grade|place)\b)/g, x => x.replace(' ', '')).replace(/(\S) {2,}(?=\S)/g, '$1 ');
+  function polish(doc) {
+    if (doc.format === 'ly') return doc;
+    const run = o => { const out = []; o.paras.forEach(p => {
+      if (p.tb) { out.push(p); return; } p.h = neat(flow(p.h)); const o1 = out[out.length - 1];
+      /* mỗi dòng gõ thành một đoạn riêng */
+      if (o1 && !o1.tb && !o1.src && !p.src && !o1.img && !p.img && wrap(plain(o1.h).slice(-400), plain(p.h), true)) o1.h = glue(o1.h, p.h); else out.push(p);
+    }); o.paras = out; };
+    (doc.texts || []).forEach(run); doc.parts.forEach(P => { if (P.paras) run(P); P.qs.forEach(q => { q.stem = flow(q.stem, true); }); }); return doc;
+  }
+
   /* ---- đoán chương trình, loại, chỗ trong kho từ tên file và mấy dòng đầu ---- */
   function guess(name, ps) {
     const N = String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, '').replace(/_/g, ' '), H = (ps || []).slice(0, 25).map(p => p.t).join('\n').slice(0, 1500).normalize('NFC'), g = {}; let m;
@@ -714,5 +738,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, GVFILE, KEYFILE, parse: (...a) => seal(parse(...a)), seal, holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);
