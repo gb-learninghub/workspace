@@ -67,7 +67,7 @@
 </style>
 
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13"><link rel="stylesheet" href="lms-flat.css?v=30">
+<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=31">
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col classes-page">
   <nav id="lms-nav" data-page="classes" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -78,9 +78,9 @@
   </div></header>
   <main class="flex-1 px-3 sm:px-5 lg:px-7 py-5 space-y-4 classes-main">
     <script src="lms-bar.js?v=3"></script>
-    <section class="student-stat-strip hd-strip" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-nosl">–</div><div class="stat-l">Chưa có lịch tuần này</div></div><div class="stat-tile"><div class="stat-n" id="hd-arch">–</div><div class="stat-l">Lưu trữ</div></div></div></section>
+    <section class="student-stat-strip hd-strip hd-4" aria-label="Tổng quan lớp học"><div class="grid gap-3"><div class="stat-tile"><div class="stat-n" id="hd-on">–</div><div class="stat-l">Lớp đang học</div></div><div class="stat-tile"><div class="stat-n" id="hd-sl">–</div><div class="stat-l">Có lịch tuần này</div></div><div class="stat-tile"><div class="stat-n" id="hd-nosl">–</div><div class="stat-l">Chưa có lịch</div></div><div class="stat-tile"><div class="stat-n" id="hd-late">–</div><div class="stat-l">Chậm bài</div></div><div class="stat-tile"><div class="stat-n" id="hd-arch">–</div><div class="stat-l">Lưu trữ</div></div></div></section>
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 classes-list-panel">
-      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="nosl">Chưa có lịch tuần này</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
+      <div class="classes-head flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4"><div><h2 class="font-bold"><span id="cls-sum">Danh sách lớp</span><button type="button" id="cls-un" class="pill pb cls-un" hidden></button></h2></div><div class="flex flex-col sm:flex-row gap-2"><input id="q" class="field m-fold" type="search" placeholder="Tìm mã hoặc tên lớp" aria-label="Tìm mã hoặc tên lớp"><select id="f" class="field m-fold" aria-label="Lọc theo trạng thái"><option value="all">Mọi trạng thái</option><option value="active">Đang học</option><option value="nosl">Chưa có lịch tuần này</option><option value="sl">Có lịch tuần này</option><option value="late">Chậm kế hoạch</option><option value="archived">Lưu trữ</option></select><button id="btn-new-class" class="btn-primary m-ico" aria-label="Thêm lớp" title="Thêm lớp"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm lớp</span></button></div></div>
       <script>GBBar('.hd-strip',['#q', '#cls-un', '#btn-new-class'],'Tìm và thêm lớp',['#hd-on'])</script>
       <div class="classes-table-scroll" id="rows"><p class="cls-0">Đang tải…</p></div><p id="msg" role="alert" class="text-sm text-rose-700 mt-3"></p>
     </section>
@@ -130,6 +130,7 @@
         const more=all.length-2;slots[id]=all.slice(0,2).map(k=>'<span class="sl">'+k.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
       render();
     }
+    const late=x=>{if(state(x)!=='active')return false;const v=GBPlan.view(kindOf(x),plans[x.id],todayKey());return !!(v&&v.late)};
     const noSlot=x=>state(x)==='active'&&!slots[x.id]; /* lớp đang học mà tuần này không có buổi nào (Bảo chốt 25/12/2026) */
     const isDemoCls=x=>/^00\./.test((x&&x.class_code)||'');
     const isSes=x=>(feeRules[x.id]||{}).mode==='session';
@@ -171,8 +172,8 @@
       return `<div class="cls-r${off?' cls-off':''}"><button type="button" class="cls-n" data-edit-class="${x.id}" title="Sửa lớp" aria-label="Sửa lớp ${esc(x.class_code)}">${esc(x.class_code)}${x.class_name&&x.class_name!==x.class_code?`<small>${esc(x.class_name)}</small>`:''}</button><a class="cls-e" href="${esc(classHref(x))}" aria-label="Mở trang lớp ${esc(x.class_code)}" title="Mở trang">${GBIcon('external-link',14)}</a><button type="button" class="cls-s" data-show-students="${x.id}" title="Xem học viên" aria-label="Xem ${n} học viên lớp ${esc(x.class_code)}">${esc(stuNames(x.id))}</button>${planCell(x)}<span class="cls-t">${off?'Lưu trữ':slots[x.id]||'Chưa có lịch tuần này'}</span><select class="cls-f" data-fee="${x.id}" aria-label="Cách thu học phí lớp ${esc(x.class_code)}"><option value="monthly">Theo tháng</option><option value="session"${isSes(x)?' selected':''}>Theo buổi</option></select><select class="cls-f" data-state="${x.id}" aria-label="Trạng thái lớp ${esc(x.class_code)}"><option value="active">Đang học</option><option value="archived"${off?' selected':''}>Lưu trữ</option></select></div>`}
     function render(){
       const q=$('q').value.trim().toLowerCase(),f=$('f').value,live=classes.filter(x=>!isDemoCls(x));
-      const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
-      const nOn=live.filter(x=>state(x)==='active').length,nStu=live.reduce((a,x)=>a+(counts[x.id]||0),0);$('hd-on').textContent=nOn;$('hd-nosl').textContent=live.filter(noSlot).length;$('hd-arch').textContent=live.filter(x=>state(x)==='archived').length;LMSTile.mark();
+      const shown=live.filter(x=>(!q||(x.class_code+' '+(x.class_name||'')).toLowerCase().includes(q))&&(f==='all'?state(x)!=='archived':f==='nosl'?noSlot(x):f==='sl'?state(x)==='active'&&!noSlot(x):f==='late'?late(x):state(x)===f)).sort((a,b)=>a.class_code.localeCompare(b.class_code,'vi',{numeric:true}));
+      const nOn=live.filter(x=>state(x)==='active').length,nStu=live.reduce((a,x)=>a+(counts[x.id]||0),0);$('hd-on').textContent=nOn;$('hd-sl').textContent=live.filter(x=>state(x)==='active'&&!noSlot(x)).length;$('hd-late').textContent=live.filter(late).length;$('hd-nosl').textContent=live.filter(noSlot).length;$('hd-arch').textContent=live.filter(x=>state(x)==='archived').length;LMSTile.mark();
       /* máy tính đã có số ở hàng ô đầu trang */
       $('cls-sum').innerHTML='<span class="hd-pc">Danh sách lớp</span><span class="hd-ph">'+nOn+' lớp, '+nStu+' học viên</span>';
       const nun=students.filter(x=>x.is_active&&!x.class_id).length;$('cls-un').hidden=!nun;$('cls-un').style.setProperty('display',nun?'':'none','important');$('cls-un').textContent=nun+' chưa xếp lớp';
@@ -205,7 +206,7 @@
     $('new-fund').addEventListener('change',e=>{$('fund-box').hidden=!e.target.checked;});$('fund-rates').addEventListener('input',e=>{if(e.target.matches('.fr-a'))e.target.value=dots(e.target.value)});$('fund-add').addEventListener('click',()=>{fundRow({amount:0,from:todayKey()});[...document.querySelectorAll('.fr-a')].pop().focus()});
     ['new-fee','new-month','new-week'].forEach(i=>$(i).addEventListener('input',syncCount));
     /* ô đầu trang: Đang học, Chưa có lịch, Lưu trữ lọc danh sách; mặc định ẩn lớp lưu trữ (dùng chung ô lọc trạng thái) */
-    LMSTile.filter({'hd-on':'active','hd-nosl':'nosl','hd-arch':'archived'},()=>$('f').value!=='all'?$('f').value:'',k=>{$('f').value=k||'all';$('q').value='';render()});
+    LMSTile.filter({'hd-on':'active','hd-sl':'sl','hd-nosl':'nosl','hd-late':'late','hd-arch':'archived'},()=>$('f').value!=='all'?$('f').value:'',k=>{$('f').value=k||'all';$('q').value='';render()});
     $('q').addEventListener('input',render);$('f').addEventListener('change',render);
     $('rows').addEventListener('click',e=>{const ed=e.target.closest('[data-edit-class]');if(ed)return openEditClass(ed.dataset.editClass);const pn=e.target.closest('[data-plan]');if(pn)return openPlan(pn.dataset.plan);const b=e.target.closest('[data-show-students]');if(b)return openRoster(b.dataset.showStudents);});
     $('student-dlg-close').addEventListener('click',()=>$('student-dlg').hidden=true);

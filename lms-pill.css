@@ -157,8 +157,7 @@ html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button).btn-primary:not
 html:root:root:root:root:root body :is(#_,.hd-bar)>:is(a,button):focus-visible{outline:2px solid #E5C16B!important;outline-offset:-2px}
 html:root:root:root:root:root body :is(#_,.hd-bar)>:is(#btn-soan,#btn-dang){flex:1 1 0!important}
 /* các ô thừa */
-html body .classes-list-panel>.classes-head,html body .student-list-panel>.students-head,html body.library-page .stat-tile.stat-tile.stat-tile.stat-tile:has(#hd-prog),html[data-lms-view="schedule"] .schedule-toolbar :is(#filter-status,#sort),html body.tuition-page.tuition-page .tuition-main>section.has-bar .stat-tile:has(#waived-total){display:none!important}
-html body.library-page .student-stat-strip.has-bar>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body .classes-list-panel>.classes-head,html body .student-list-panel>.students-head,html[data-lms-view="schedule"] .schedule-toolbar :is(#filter-status,#sort){display:none!important}
 /* Tài chính: dải số là chính hàng này, khung đen hẹp hơn để đủ chỗ cho số tiền */
 html:root:root:root body.tuition-page .tuition-main>section.grid.has-bar:first-child{--bw:300px;grid-template-columns:var(--bw) repeat(4,minmax(0,1fr))!important}
 html:root:root:root body.tuition-page.tab-ledger .tuition-main>section.grid.has-bar:first-child{grid-template-columns:var(--bw) repeat(5,minmax(0,1fr))!important}
@@ -190,11 +189,11 @@ body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=history])){--gl:#
 @media(max-width:1023px){html:root:root:root:root:root body :is(#_#_#_,#lms-nav>a[aria-current=page],.student-nav button.active){border-bottom-color:var(--gl)!important}}
 html:root:root:root body :is(#_#_,.hd-bar,.hd-strip>.t-pills) button{--gl:var(--gd)}
 /* ô số bấm để lọc, bộ lọc: tổng xanh dương, đã xong hay đã thu xanh lá, còn lại hay cần chú ý cam, hủy, nợ cũ, đã chi đỏ, lưu trữ xám */
-body .stat-tile:is(:has(#hd-on,#hd-all,#hd-item,#total-count,#due-total),[data-k=all]){--gl:#1D5FBF;--gd:#8DB8F5}
-body .stat-tile:is(:has(#hd-done,#linked-count,#new-count,#paid-total,#income-total),[data-k=done]){--gl:#2F8548;--gd:#7FD398}
-body .stat-tile:is(:has(#hd-nosl,#hd-left,#hd-draft,#unassigned-count,#unlinked-count,#debt-total,#owed-total,#pending-total),[data-k=left]){--gl:#C2410C;--gd:#FAA878}
-body .stat-tile:is(:has(#hd-off,#arrears-total,#expense-total)){--gl:#C5423E;--gd:#F59A97}
-body .stat-tile:is(:has(#net-total,#hd-prog)){--gl:#0F766E;--gd:#5FD0BC}
+body .stat-tile:is(:has(#hd-on,#hd-prac,#hd-all,#hd-item,#total-count,#due-total),[data-k=all]){--gl:#1D5FBF;--gd:#8DB8F5}
+body .stat-tile:is(:has(#hd-done,#hd-sl,#linked-count,#new-count,#paid-total,#income-total),[data-k=done]){--gl:#2F8548;--gd:#7FD398}
+body .stat-tile:is(:has(#hd-nosl,#hd-late,#hd-mock,#idle-count,#hd-left,#hd-draft,#unassigned-count,#unlinked-count,#debt-total,#owed-total,#pending-total),[data-k=left]){--gl:#C2410C;--gd:#FAA878}
+body .stat-tile:is(:has(#hd-off,#arrears-total,#expense-total),[data-k=off]){--gl:#C5423E;--gd:#F59A97}
+body .stat-tile:is(:has(#net-total,#hd-ic,#many-count)){--gl:#0F766E;--gd:#5FD0BC}
 body .stat-tile:is(:has(#hd-arch,#arch-count,#waived-total)){--gl:#6B7280;--gd:#B4B9C3}
 body .overview-stat-1{--gl:#0F766E;--gd:#5FD0BC}
 body .overview-stat-2{--gl:#C2410C;--gd:#FAA878}

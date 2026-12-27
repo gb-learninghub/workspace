@@ -74,12 +74,6 @@
   .cw-c>div>.cw-r:first-child{border-top:0}
   .cw-hero b i{font-style:normal;color:#E5C16B}
   .cw-top{display:grid;gap:16px}.cw-top>[hidden]{display:none}
-  .cw-c.cw-cnt{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:stretch;gap:8px;padding:8px}
-  .cnt-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;min-height:64px;border-radius:6px;background:#FBF0D9}
-  .cnt-t{justify-self:center;width:min-content;min-width:58px;font-size:13px;font-weight:700;line-height:1.7;color:#16181D}
-  .cw-cnt div:has(>b){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-  .cw-cnt b{font-size:20px;font-weight:800;line-height:1.2;color:#16181D}.cw-cnt div>b+span{font-size:13px;color:#5B626E;white-space:nowrap}
-  .cw-cnt .bad b{color:#B42318}
   @media(min-width:1024px){.cw-top{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
   .cw-acts{display:flex;flex-wrap:wrap;gap:8px}
   .cw-acts>*{display:inline-flex;align-items:center;height:36px!important;min-height:0!important;padding:0 14px;border:0;border-radius:999px;background:#2B2E36;color:#fff!important;font-size:13px;font-weight:600;text-decoration:none!important;cursor:pointer}
@@ -214,7 +208,7 @@
   .fd-h{display:flex;align-items:center;margin:20px 0 0;min-height:44px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}.fd-h h4{margin:0;font:inherit}.fd-o{min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-weight:700;line-height:24px;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
   @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}#fund-out .fd-r{grid-template-columns:calc(33.33% + 11px) minmax(0,1fr)}#fund-out .fd-o{padding-right:10px!important}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g thead th:nth-child(1){width:25%}.fd-g thead th:nth-child(2){width:19%}.fd-g .w{padding-right:0}.fd-g td.w label{flex-wrap:wrap;align-content:center}.fd-g td.w small{margin:0;line-height:1}.fd-g .w .wk{min-width:0!important}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}html body .hx:not(#_):not(#_) b{font-size:40px!important}html body #fund-n.hn:not(#_):not(#_)>div{flex:1 1 50%!important}html body .hn:not(#_):not(#_):not(#fund-n){flex-wrap:nowrap}html body .hn:not(#_):not(#_):not(#fund-n)>div{flex:1 1 25%!important;padding:0 0 0 10px!important;border-left:1px solid #D5D0C5}html body .hn:not(#_):not(#_):not(#fund-n)>div:first-child{padding-left:0!important;border-left:0}html body #fund-n.hn:not(#_):not(#_)>div:nth-child(odd){padding:0;border-left:0}html body #fund-n.hn:not(#_):not(#_)>div:nth-child(even){padding:0 0 0 12px;border-left:1px solid #D5D0C5}}
   /* Điểm game (mẫu Bảo duyệt 27/12/2026) */
-  @media(min-width:641px){html body #gm-n.hn:not(#_):not(#_){grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:641px){html body #gm-n.hn:not(#_):not(#_){grid-template-columns:repeat(4,minmax(0,1fr))}}
   .gg{overflow-x:auto;scrollbar-width:thin}.gg table{table-layout:fixed;width:100%;max-width:none;border-collapse:separate;border-spacing:0;font-size:15px;color:#16181D;font-variant-numeric:tabular-nums}
   .gg :is(th,td){height:50px;padding:0 12px 0 0;border-bottom:1px solid #DDD9D0;text-align:left;font-weight:400;white-space:nowrap}.gg thead th{height:58px;font-size:13px;color:#5F6B7A}
   .gg .c-r{width:44px}.gg .c-n{width:23%}.gg .c-t{width:calc(27% - 22px)}.gg tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere}.gg .tot{font-size:18px;font-weight:700}.gg .lead :is(.c-r,.tot){color:#8A6100}.gg .no{color:#5F6B7A}
@@ -252,7 +246,7 @@
   <link rel="stylesheet" href="lms-polish.css?v=85">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13"><link rel="stylesheet" href="lms-flat.css?v=30">
+<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=31">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
 
@@ -294,7 +288,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <main class="flex-1 w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-4 sm:py-6 space-y-6">
     <div class="cw-top" data-t="tong-quan">
       <div class="overview-next cw-hero" id="cw-hero" hidden></div>
-      <section class="cw-c cw-cnt" id="cw-cnt" aria-label="Số buổi học" hidden></section>
+      <div class="fd-n hn" id="cw-cnt" role="group" aria-label="Số buổi học" hidden></div>
     </div>
     <div class="cw-top" data-t="bai-tap" role="group" aria-label="Bài tập">
       <div class="overview-next cw-hero hx"><div><small id="hx-bai-tap-t">Bài nộp tuần này</small><b id="hx-bai-tap"></b></div></div>
@@ -790,7 +784,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderCount() {
       const c = countOf(), n = (v, t, x) => `<div class="${x || ''}"><b>${v ? pad(v) : 0}</b><span>${t}</span></div>`;
       $('cw-cnt').hidden = false;
-      $('cw-cnt').innerHTML = `<div class="cnt-m"><span class="cnt-t">Số buổi tháng ${c.month}</span>${n(c.done, 'Hoàn thành')}${n(c.left, 'Còn lại')}</div>${n(c.owe, 'Nợ', 'cnt-o' + (c.owe ? ' bad' : ''))}`;
+      $('cw-cnt').innerHTML = n(c.done + c.left, 'Buổi tháng ' + c.month) + n(c.done, 'Hoàn thành') + n(c.left, 'Còn lại') + n(c.owe, 'Nợ', c.owe ? 'bad' : '');
       const cur = ymd(new Date()).slice(0, 7);
       $('hx-lich-su-t').textContent = 'Đã dạy tháng ' + c.month;
       setTop('lich-su', c.done, 'buổi', [[c.left, 'Còn lại'], [S.sessions.filter(x => x.session_date.slice(0, 7) === cur && isOff(x)).length, 'Hủy, nghỉ', 0, 'Trong tháng này'], [c.owe, 'Nợ', c.owe], [S.sessions.filter(x => x.status === 'done' || x.status === 'makeup').length, 'Từ đầu tới nay', 0, 'Tổng số buổi đã dạy']]);
@@ -1250,7 +1244,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const now = ymd(new Date()).slice(0, 7), ms = GBGame.months(g, now), at = Math.max(0, ms.indexOf(ms.includes(S.gameM) ? S.gameM : now)), mo = ms[at], mn = Number(mo.slice(5));
       const l = GBGame.of(g, mo), r = GBGame.rank(g, S.students, mo), top = r.filter(x => x.rank === 1 && x.total), pt = (x, st) => x.pts[st.id];
       $('gm-hero').innerHTML = `<div><small>Dẫn đầu tháng ${mn}</small><b title="${esc(top.map(x => x.st.student_name).join(', '))}">${top.length ? top[0].total : 0}<small>${top.length ? esc(top[0].st.student_name) + (top.length > 1 ? ' +' + (top.length - 1) : '') : 'Chưa có điểm'}</small></b></div><div class="cw-acts"><button type="button" data-gp="">Ghi điểm</button></div>`;
-      $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [Math.max(0, ...l.flatMap(x => S.students.map(st => Number(pt(x, st)) || 0))), 'Cao nhất một lần']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+      $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [S.students.filter(st => l.some(x => pt(x, st) != null)).length, 'Em đã chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [Math.max(0, ...l.flatMap(x => S.students.map(st => Number(pt(x, st)) || 0))), 'Cao nhất']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
       const old = $('gm-list').querySelector('.gg'), left = old ? old.scrollLeft : 0;
       $('gm-list').innerHTML = `<div class="fd-m"><div class="fd-v"><button type="button" data-gm="${ms[at + 1] || ''}" aria-label="Tháng trước"${ms[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${mn}${mo.slice(0, 4) === now.slice(0, 4) ? '' : '/' + mo.slice(0, 4)}</span><button type="button" data-gm="${ms[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div></div>`
         + (!S.students.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : !l.length ? '<p class="cw-0">Tháng này chưa ghi điểm. Bấm Ghi điểm sau khi chơi.</p>'

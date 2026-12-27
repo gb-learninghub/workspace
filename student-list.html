@@ -66,7 +66,7 @@
     </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=85">
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13"><link rel="stylesheet" href="lms-flat.css?v=30">
+<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=31">
 <style>
 /* Tên lớp đầu mỗi nhóm, màu icon thao tác: máy tính và điện thoại như nhau (Bảo chốt 25/12/2026) */
 html:root:root:root:root body #rows tr.grp div{display:grid;grid-template-columns:minmax(116px,max-content) auto;justify-content:start;align-items:baseline;color:var(--pg,#5B626E)}
@@ -122,6 +122,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         <div class="stat-tile"><div class="stat-n" id="total-count">–</div><div class="stat-l">Tổng học viên</div></div>
         <div class="stat-tile"><div class="stat-n" id="new-count">–</div><div class="stat-l">Mới trong tháng</div></div>
         <div class="stat-tile"><div class="stat-n" id="unassigned-count">–</div><div class="stat-l">Chưa xếp lớp</div></div>
+        <div class="stat-tile"><div class="stat-n" id="idle-count">–</div><div class="stat-l">Lâu chưa vào</div></div>
         <div class="stat-tile"><div class="stat-n" id="arch-count">–</div><div class="stat-l">Lưu trữ</div></div>
       </div>
     </section>
@@ -261,6 +262,8 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
       /* Ngày tạo trang học viên (students.created_at) */
       const startOn = s => String(s.start_date || '').split('-').reverse().join('/');
       const madeOn = s => { if (!s.created_at) return '–'; const d = new Date(s.created_at), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
+      /* từ 7 ngày chưa mở trang, đếm giống khung Lâu chưa vào ở Tổng quan (idleRows trong index.js) */
+      const isIdle = s => { const c = classOf(s), t = ((state.visits || {})[s.id] || {}).last_at || s.created_at; return !!(s.is_active && c && c.is_active !== false && !/^00\./.test(c.class_code || '') && t && Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5) >= 7); };
       const isNew = s => { const d = new Date(s.created_at || 0), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
       const isDemo = s => { const c = classOf(s); return !!c && /^00\./.test(c.class_code || ''); };
       const find = id => state.students.find(s => s.id === Number(id));
@@ -296,7 +299,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
 
       async function load() {
         const [c, s, tr, g] = await Promise.all([
-          state.client.from('classes').select('id,class_code,class_name').order('class_code'),
+          state.client.from('classes').select('id,class_code,class_name,is_active').order('class_code'),
           state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition,created_at,start_date').not('student_code', 'in', '(0000,0001)').order('id'),
           state.client.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle(),
           state.client.from('student_targets').select('student_id').not('target', 'is', null)
@@ -344,6 +347,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           if (state.tile === 'arch' ? s.is_active : !s.is_active && (state.tile || !q)) return false;
           if (state.tile === 'new' && !isNew(s)) return false;
           if (state.tile === 'none' && s.class_id) return false;
+          if (state.tile === 'idle' && !isIdle(s)) return false;
           if (f === 'all') return true;
           if (f === 'none') return !s.class_id;
           return String(s.class_id) === f;
@@ -424,9 +428,10 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         $('arch-count').textContent = every.length - all.length;
         $('total-count').textContent = all.length;
         $('new-count').textContent = all.filter(isNew).length;
+        $('idle-count').textContent = all.filter(isIdle).length;
         $('unassigned-count').textContent = all.filter(s => !s.class_id).length;
         if (!window.__tileBound) { window.__tileBound = true; /* đổi ô lọc thì bỏ ô tìm và lọc lớp, để số hàng khớp số ở ô */
-          LMSTile.filter({ 'total-count': '', 'new-count': 'new', 'unassigned-count': 'none', 'arch-count': 'arch' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
+          LMSTile.filter({ 'total-count': '', 'new-count': 'new', 'unassigned-count': 'none', 'idle-count': 'idle', 'arch-count': 'arch' }, () => state.tile || '', k => { state.tile = k; state.q = $('search').value = ''; $('filter-class').value = 'all'; render(); }); }
         LMSTile.mark();
         const list = visible();
         if (!list.length) {
