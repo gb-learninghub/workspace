@@ -1,6 +1,7 @@
 /* In-class: danh sách học sinh được giao bài (hàm teacher_roster ở Supabase, kể cả em chưa làm).
    Bấm vào tên để đậm (đang trong buổi học) hoặc nhạt. Số đếm và kết quả trên bài chỉ tính em đang đậm.
-   Mặc định: lớp đang trong giờ học thì đậm, lớp khác nhạt; không lớp nào trong giờ học thì đậm hết.
+   Mặc định (Bảo chốt 27/12/2026): em đang mở Practice thì đậm, không mở thì nhạt; đang giờ học của lớp nào thì chỉ tính em lớp đó.
+   Biết em nào đang mở nhờ presence kênh ichl- (GBClassHl.teacher). Mất kết nối dưới 2 phút (máy tắt màn hình) vẫn coi là đang mở.
    Lưu trên máy theo ngày, dùng chung cho mọi file In-class. */
 (function () {
   var KEY = "gbic_on", cb = null, box = null, sig = "", rows = [], roster = null, job = null;
@@ -14,8 +15,20 @@
     if (st.d !== today()) st = load();
     if (roster && !roster.some(function (r) { return key(r) === k; })) return false;
     if (k in st.s) return !!st.s[k];
-    return !rows.some(function (r) { return st.l.indexOf(r.cls) > -1; }) || st.l.indexOf(k.slice(k.lastIndexOf("|") + 1)) > -1;
+    var c = k.slice(k.lastIndexOf("|") + 1); if (live.length && rows.some(function (r) { return live.indexOf(r.cls) > -1; }) && live.indexOf(c) < 0) return false;
+    return !!now[k] || !!seen[k] && Date.now() - seen[k] < KEEP;
   }
+  /* L: các em đang mở Practice [{n: tên, c: lớp}] */
+  var now = {}, seen = {}, live = [], KEEP = 120000, lit = "";
+  function online(L) {
+    var o = {}; (L || []).forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; });
+    Object.keys(now).forEach(function (k) { if (!o[k]) seen[k] = Date.now(); }); now = o; relight();
+  }
+  function relight() { var s = rows.filter(isOn).map(key).join(); if (s === lit) return; lit = s; paint(); if (cb) cb(); }
+  setInterval(relight, 5000);
+  if (window.GBClassHl) (function (T) {
+    window.GBClassHl.teacher = function (D, get, getQ, getCls, opt) { opt = opt || {}; var p = opt.presence; opt.presence = function (L) { if (p) p(L); online(L); }; return T(D, get, getQ, getCls, opt); };
+  })(window.GBClassHl.teacher);
   function isOn(r) { return on(key(r)); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function changed() { save(); paint(); if (cb) cb(); }
@@ -42,7 +55,7 @@
         .then(function (r) { if (!r.ok) throw new Error("roster"); return r.json(); }).then(function (j) {
           var s = JSON.stringify(j); if (s === last) return; last = s;
           roster = (j.students || []).map(function (x) { return { name: x.name, cls: x.cls || "" }; }); rows = order(roster);
-          var lv = j.live || []; if (st.d !== today()) st = load();
+          var lv = live = j.live || []; if (st.d !== today()) st = load();
           /* các lớp học cùng buổi (có thể lệch giờ) thì gộp lại, giữ các tên đã bấm; sang buổi của lớp khác hẳn thì bắt đầu lại */
           var add = lv.filter(function (c) { return st.l.indexOf(c) < 0; });
           if (add.length) { if (add.length === lv.length) { if (st.l.length) st.s = {}; st.l = lv; } else st.l = st.l.concat(add); save(); }
@@ -176,5 +189,5 @@
   document.head.appendChild(st);
   /* danh sách em cho remote trên điện thoại (inclass-remote.js) */
   function all() { return rows.map(function (r) { return { k: key(r), name: r.name, on: isOn(r), flip: function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); } }; }); }
-  window.GBHere = { on: on, list: list, show: show, start: start, all: all };
+  window.GBHere = { on: on, list: list, show: show, start: start, all: all, online: online };
 })();

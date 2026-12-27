@@ -6,7 +6,7 @@
   'use strict';
   var MQ = matchMedia('(max-width:640px),(max-height:480px) and (pointer:coarse)'), box = null, off = false, sheet = false, sig = '', cur = 0, lock = null, part = {}, held = 0, ht = 0, shown = 0, rd = '', card = false, sayT = 0, ta = null, tn = 0, tk = 0, rt = 0;
   var css = document.createElement('style'); css.id = 'icremote';
-  css.textContent = '.gbw[data-w] .gbu{font-size:0}.gbw[data-w]:after{content:attr(data-w);font-weight:700;border-bottom:2px solid #C9922B}#gbr{display:none}body.gbr-on{overflow:hidden!important}body.gbr-on:not(.gbr-rd)>:not(#gbr):not(.ov):not(script):not(style):not(audio){display:none!important}body.gbr-on #gbr{display:flex}' +
+  css.textContent = '.gbw[data-w] .gbu{font-size:0}.gbw[data-w]:after{content:attr(data-w);font-weight:700;color:#1B1D22;background:#FBF0CF;border-bottom:2px solid #C9922B;border-radius:3px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.gbw[data-c=ok]:after{color:#1F6B3F;background:#e3f3e6;border-color:#2e7d4f}.gbw[data-c=no]:after{color:#b42b2b;background:#fbe6e6;border-color:#b42b2b}#gbr{display:none}body.gbr-on{overflow:hidden!important}body.gbr-on:not(.gbr-rd)>:not(#gbr):not(.ov):not(script):not(style):not(audio){display:none!important}body.gbr-on #gbr{display:flex}' +
     '#gbr{position:fixed;inset:0;z-index:900;flex-direction:column;background:#F3F2EF;color:#111;font:400 16px/1.45 Be Vietnam Pro,system-ui,-apple-system,sans-serif;text-align:left;-webkit-text-size-adjust:100%}' +
     '#gbr *{box-sizing:border-box}#gbr button{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;min-height:0;min-width:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#gbr button:focus-visible{outline:3px solid #C9922B;outline-offset:2px}' +
     '#gbr .r-hd{flex:none;display:flex;align-items:center;gap:8px;background:#111;color:#fff;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}#gbr .r-hd b{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gbr .r-hd i{flex:none;width:10px;height:10px;border-radius:50%;background:#8b9099}#gbr .r-hd i.r-ok{background:#5CC489}#gbr .r-hd button{flex:none;height:40px;padding:0 12px;border-radius:999px;background:#2B2D33;color:#fff;font-size:14px;font-weight:600}#gbr .r-hd button[aria-expanded=true]{background:#fff;color:#111}' +
@@ -295,6 +295,13 @@
     var a = A(), m = a.q[n], v = m && m.pi === a.p() && a.ans ? a.ans()[n] : ''; if (!v || typeof v !== 'string') return '';
     var o = item(n).o, h = o.filter(function (x) { return x[0] === v; })[0]; return plain(o.length ? h && h[1] : v).trim();
   }
+  /* màu của từ trong bài đi theo đáp án ở khung câu hỏi: đúng xanh, sai đỏ, câu gõ chữ chưa Check thì vàng (Bảo yêu cầu 27/12/2026) */
+  function hue(n) {
+    var t = document.getElementById('q' + n), h = t && t.closest('.qt,.hrow,.qcell'); if (!h) return '';
+    var g = h.querySelector('input.gap'); if (g) return g.classList.contains('icok') ? 'ok' : g.classList.contains('icbad') ? 'no' : '';
+    if (!h.classList.contains('hrow')) h = h.parentNode;
+    return h.querySelector('.sel.icw,.hslot.icw') ? 'no' : h.querySelector('.sel.icr,.hslot.icr') ? 'ok' : '';
+  }
   function fill() {
     var P = document.getElementById('passage'); if (!P || !A() || A().D.parts) return;
     if (fbox !== P) { if (fmo) fmo.disconnect(); fbox = P; fmo = new MutationObserver(fill); }
@@ -305,7 +312,7 @@
         pre += x; hits.reverse().forEach(function (y) { var g = t.splitText(y[0]), w = el('span', 'gbw'), u = el('span', 'gbu'); g.splitText(y[1]); w.setAttribute('data-n', y[2]); g.replaceWith(w); u.appendChild(g); w.appendChild(u); });
       });
     });
-    [].forEach.call(P.querySelectorAll('.gbw'), function (w) { var v = word1(+w.getAttribute('data-n')); if (v) { if (w.getAttribute('data-w') !== v) w.setAttribute('data-w', v); } else w.removeAttribute('data-w'); });
+    [].forEach.call(P.querySelectorAll('.gbw'), function (w) { var n = +w.getAttribute('data-n'), v = word1(n), c = v && hue(n); if (c) { if (w.getAttribute('data-c') !== c) w.setAttribute('data-c', c); } else w.removeAttribute('data-c'); if (v) { if (w.getAttribute('data-w') !== v) w.setAttribute('data-w', v); } else w.removeAttribute('data-w'); });
     fmo.observe(P, { childList: true, subtree: true });
   }
   ['input', 'click', 'keyup'].forEach(function (k) { document.addEventListener(k, function () { setTimeout(fill, 0); }, true); }); setInterval(fill, 400);
