@@ -48,6 +48,7 @@ h2{margin:0;font-size:18px;font-weight:700}
 /* mọi hàng chung một khuôn cột; khung vàng có lề trong --p nên trừ ra để cột giữa vẫn thẳng; dữ liệu canh theo dòng trên cùng */
 .row{--p:0px;display:grid;grid-template-columns:calc((100% + 2*var(--p))*.42 - var(--p)) minmax(0,1fr) auto;align-items:baseline;align-content:start;padding:13px 0;border-top:1px solid #DDD9D0;font-size:15px}
 .row>:first-child{padding-right:12px;overflow-wrap:anywhere}.row b{font-weight:600}.row small{display:block;font-size:13px;color:#5F6B7A}
+.ls{grid-column:1/-1;margin-top:3px;font-size:14px;color:#5F6B7A;overflow-wrap:anywhere}
 .hd+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
 .st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B54708}
 .wk{padding:14px 0 4px;font-size:13px;font-weight:600;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
@@ -156,7 +157,9 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
     if (x.status === 'planned' || x.status === 'makeup') return st(modeTx(x));
     var s = STAT[x.status]; return s ? st(s[0], s[1]) : '';
   }
-  function sessRow(x) { return row3('<b>' + esc(dayLabel(x.date)) + '</b>', esc(timeRange(x)), sessState(x)); }
+  /* bài học của buổi, giáo viên ghi lúc điểm danh ở Việc hôm nay; buổi chưa tới, nghỉ hoặc chưa ghi thì không hiện */
+  function lessonTx(x) { return x.lesson && x.date <= ymd(new Date()) && !/^(cancel|cancel_free|holiday)$/.test(x.status) ? '<span class="ls">' + esc(x.lesson) + '</span>' : ''; }
+  function sessRow(x) { return row3('<b>' + esc(dayLabel(x.date)) + '</b>', esc(timeRange(x)), sessState(x) + lessonTx(x)); }
   function mondayOf(str) { var d = pd(str.slice(0, 10)), k = (d.getDay() + 6) % 7; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - k)); }
   function weekLabel(mon) { var a = pd(mon), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return 'Tuần ' + pad(a.getDate()) + '/' + pad(a.getMonth() + 1) + ' – ' + pad(b.getDate()) + '/' + pad(b.getMonth() + 1); }
   function byWeek(list, keyOf, rowOf) {
