@@ -561,7 +561,14 @@
     if (code.indexOf('AC12') === 0) return 'ac12'; if (code.indexOf('IE') === 0) return 'ielts'; if (code.indexOf('TO') === 0) return 'toeic'; if (code.indexOf('GT') === 0) return 'comm'; return 'gs';
   }
 
+  /* số tiền viết gọn cho trang quản lý (Bảo yêu cầu 27/12/2026): 350K, 2,5M, 1,2B, tối đa ba số lẻ; ô nhập vẫn là số đầy đủ, trang học viên, phụ huynh vẫn ghi đ */
+  function money(n) {
+    n = Number(n || 0); var a = Math.abs(n), i = a >= 999999500 ? 0 : a >= 999999.5 ? 1 : a >= 1000 ? 2 : 3;
+    return (n / [1e9, 1e6, 1e3, 1][i]).toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + ['B', 'M', 'K', ''][i];
+  }
+
   window.LMS = {
+    money: money,
     pushBack: pushBack, popBack: popBack,
     score: { KINDS: KINDS, KIND_LABEL: KIND_LABEL, KIND_SHORT: KIND_SHORT, convert: convert, fmt: fmtScore, targets: targets, progress: progress, contentProgress: contentProgress, programOf: programOf },
     isTeacherNow: isTeacherNow, siteBase: SITE_BASE, slug: slug, withStudent: withStudent, paperPath: paperPath, studentGate: studentGate,

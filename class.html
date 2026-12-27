@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=7"></script><script src="lms-game.js?v=1"></script>
+  <script src="lms.js?v=15"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=7"></script><script src="lms-game.js?v=1"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -49,21 +49,21 @@
   .dlg .field{width:100%}
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
   body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"],body:not([data-tab="quy"]) main>[data-t="quy"],body:not([data-tab="diem-game"]) main>[data-t="diem-game"]{display:none!important}
-  html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"],[data-tab="diem-game"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
   .cw-back{display:none}
-  /* Đang ở tuần hiện tại: nút Tuần này mờ (máy tính), nhường chỗ cho trạng thái (điện thoại) để đầu trang chỉ một hàng */
-  #btn-curweek:disabled{opacity:.45;cursor:default}
+  .wk-nav{display:flex;margin:-12px 0;align-items:center;font-size:14px;font-weight:600;color:#16181D;font-variant-numeric:tabular-nums;white-space:nowrap}#wk-ov{display:flex;align-items:center;gap:14px}#week-indicator{min-width:104px;text-align:center}
+  html body .wk-nav:not(#_):not(#_)>button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;cursor:pointer}
+  html body .wk-nav:not(#_):not(#_)>#btn-curweek{order:-1;width:auto;margin-right:6px!important;font-size:13px!important;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}html body .wk-nav:not(#_):not(#_)>#btn-curweek:disabled{display:none}
+  @media(max-width:640px){.wk-nav{margin:-2px 0}#wk-ov:has(#btn-curweek:not(:disabled))>.tag{display:none}}
   .cw-n{white-space:nowrap;font-size:14px;color:#1B1D22}.cw-n.bad{color:#B42318;font-weight:600}.cw-n small{display:block;font-size:12px;color:#5B626E}.cw-s{display:none}
   @media(max-width:640px){
     html body #m-weekbar{flex-wrap:nowrap!important}
-    html body #m-weekbar #hdr-actions{flex:0 0 auto!important;margin:0 0 0 8px!important;gap:0!important}
-    html body #m-weekbar #hdr-actions #class-state{margin:0 2px 0 0!important}
+    html body #m-weekbar:not(#_){justify-content:flex-start!important}
+    html body #m-weekbar #hdr-actions{flex:1 1 auto!important;justify-content:flex-start!important;margin:0!important;gap:0!important}
+    html body #m-weekbar #hdr-actions #class-state{margin:0 auto 0 0!important}
     html body #m-weekbar #hdr-actions :is(.hero-btn,.hero-gear){width:40px!important;min-width:40px!important}
     html body:not([data-tab="tong-quan"]) #m-weekbar #hdr-actions{display:none!important}
     html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"],[data-tab="diem-game"]) #m-weekbar{display:none!important}
-    html body #m-weekbar #btn-curweek:disabled{display:none!important}
-    html body #m-weekbar #btn-curweek:not(:disabled)~#hdr-actions #class-state{display:none!important}
     #student-list-body tr>td.cw-d,.cw-dh{display:none!important}
     #student-list-body tr>td.cw-cp{grid-column:2;grid-row:1;justify-self:end}
     .cw-s{display:block;margin-top:2px;font-size:13px;font-weight:400;color:#5B626E}.cw-s b{color:#B42318;font-weight:600}
@@ -196,7 +196,7 @@
   /* mỗi mục có hai khung đầu trang riêng: khung đen là con số chính, cạnh đó là bốn số của mục */
   html body[data-tab="tong-quan"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="tong-quan"]),html body[data-tab="bai-tap"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="bai-tap"]),html body[data-tab="hoc-sinh"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="hoc-sinh"]),html body[data-tab="lich-su"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="lich-su"]),html body[data-tab="quy"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="quy"]),html body[data-tab="diem-game"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="diem-game"]){display:none!important}
   html body .hx:not(#_):not(#_)>div:first-child{display:block;flex:1 1 0;min-width:0}html body .hx:not(#_):not(#_) small{display:block!important;font-size:13px;line-height:16px;color:#B4B9C3}html body .hx:not(#_):not(#_) b{display:block!important;margin:4px 0 0;font-size:46px!important;font-weight:500!important;line-height:1.1!important;letter-spacing:-.02em;color:#E5C16B!important;white-space:nowrap;font-variant-numeric:tabular-nums}html body .hx:not(#_):not(#_) b.neg{color:#F4A79D!important}
-  html body .hn:not(#_):not(#_){margin:0!important}@media(min-width:641px){html body .hn:not(#_):not(#_){grid-template-columns:1.05fr 1.05fr .95fr .95fr;align-content:center}html body .hn:not(#_):not(#_)>div:not(:first-child){margin-left:0;padding-left:14px}html body .hn:not(#_):not(#_) b{font-size:28px}html body #fund-n.hn:not(#_):not(#_) b{font-size:20px}}
+  html body .hn:not(#_):not(#_){margin:0!important}@media(min-width:641px){html body .hn:not(#_):not(#_){grid-template-columns:1.05fr 1.05fr .95fr .95fr;align-content:center}html body .hn:not(#_):not(#_)>div:not(:first-child){margin-left:0;padding-left:14px}html body .hn:not(#_):not(#_) b{font-size:28px}}
   html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button{flex:none!important;width:auto!important}html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button:not(:first-child){background:none!important;border-color:transparent!important;color:#fff!important}html body .hx:not(#_):not(#_) b small{display:inline!important;margin-left:10px;font-size:15px!important;font-weight:700;letter-spacing:0;color:#fff!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_) .cw-h:has(#btn-allcols[hidden]):has(#cw-prog-tabs[hidden]){display:none!important}
   .fd-v{display:flex;align-items:center;gap:4px}.fd-m small{font-size:14px;font-weight:400;color:#5F6B7A;font-variant-numeric:tabular-nums}@media(min-width:641px){.fd-m{gap:0}.fd-v{width:23%;flex:none}}
   .fd-a{margin-left:auto;min-height:36px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}.fd-a:hover{color:#8A6100;text-decoration-color:#D9A62E}
@@ -246,7 +246,7 @@
   <link rel="stylesheet" href="lms-polish.css?v=85">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=31">
+<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=32">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
 
@@ -263,13 +263,6 @@
         <a id="btn-drive" href="#" hidden target="_blank" rel="noopener" class="hero-btn ghost" title="Drive bài giảng" aria-label="Drive bài giảng"><i data-lucide="folder" class="w-4 h-4"></i></a>
         <button type="button" id="edit-links" class="teacher-feature hidden hero-gear" title="Cập nhật link lớp online và Drive" aria-label="Cập nhật link"><i data-lucide="settings" class="w-4 h-4"></i></button>
       </div>
-      <div id="wk-ctl" class="flex items-center gap-1.5 bg-sky-50 p-1 rounded-xl border border-slate-200">
-        <button id="btn-prev-week" class="p-2 hover:bg-white rounded-lg text-slate-600 transition" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-        <div class="text-xs text-slate-700 font-semibold px-2 flex items-center gap-1.5 min-w-[140px] justify-center">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-600"></i><span id="week-indicator">Đang tải...</span>
-        </div>
-        <button id="btn-next-week" class="p-2 hover:bg-white rounded-lg text-slate-600 transition" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-      </div>
       <button id="btn-mode" type="button" class="icon-btn" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><i data-lucide="moon"></i></button><button id="btn-logout" type="button" class="icon-btn" aria-label="Đăng xuất" title="Đăng xuất"><i data-lucide="log-out" class="w-5 h-5"></i></button></div>
     </div>
   </header>
@@ -278,9 +271,9 @@
 
 <script>
 (function(){var h=document.querySelector('body>header');if(!h||document.getElementById('m-weekbar'))return;var bar=document.createElement('div');bar.id='m-weekbar';h.insertAdjacentElement('afterend',bar);
-var mq=matchMedia('(max-width:640px)'),w=document.getElementById('wk-ctl'),acts=document.getElementById('hdr-actions'),home=w&&{p:w.parentNode,n:w.nextSibling};
-function place(){if(!w)return;if(mq.matches){bar.appendChild(w);var cb=document.getElementById('btn-curweek');if(cb)bar.appendChild(cb);if(acts)bar.appendChild(acts);var st=document.getElementById('class-state');if(st&&acts)acts.insertBefore(st,acts.firstChild);bar.hidden=false}else{if(w.parentNode===bar)home.p.insertBefore(w,home.n);var cb2=document.getElementById('btn-curweek');if(cb2)w.insertAdjacentElement('afterend',cb2);if(acts)home.p.insertBefore(acts,w);var st2=document.getElementById('class-state'),h1=document.getElementById('class-title-header');if(st2&&h1)h1.appendChild(st2);bar.hidden=true}}
-var cw=document.createElement('button');cw.id='btn-curweek';cw.type='button';cw.textContent='Tuần này';bar.appendChild(cw);
+var mq=matchMedia('(max-width:640px)'),acts=document.getElementById('hdr-actions'),home=acts&&{p:acts.parentNode,n:acts.nextSibling};
+/* điện thoại: trạng thái lớp và nút lớp online xuống hàng riêng; thanh chọn tuần nằm ngay khung Lịch học, bảng Học sinh (Bảo yêu cầu 27/12/2026) */
+function place(){if(!acts)return;var st=document.getElementById('class-state'),h1=document.getElementById('class-title-header');if(mq.matches){bar.appendChild(acts);if(st)acts.insertBefore(st,acts.firstChild);bar.hidden=false}else{home.p.insertBefore(acts,home.n);if(st&&h1)h1.appendChild(st);bar.hidden=true}}
 place();mq.addEventListener('change',place);
 var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scrollIntoView)setTimeout(function(){try{cur.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},0);
 })();
@@ -314,7 +307,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     <div class="cw-two" data-t="tong-quan">
       <div>
       <section class="cw-c cw-fix">
-        <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
+        <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div id="wk-ov"><div id="wk-nav" class="wk-nav" role="group" aria-label="Chọn tuần"><button type="button" id="btn-prev-week" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span id="week-indicator">–</span><button type="button" id="btn-next-week" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" id="btn-curweek" disabled>Tuần này</button></div><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
       <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><span class="pd-l" id="cw-wrong-l" hidden></span><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div></div><div id="cw-wrong"></div></section>
@@ -329,6 +322,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="cw-h" id="wk-st"><h3 class="font-bold text-slate-900 text-base"><span>Điểm danh tuần</span></h3></div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
@@ -1074,7 +1068,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
 
     /* ---------- Quỹ lớp: chỉ lớp được tick Có quỹ lớp ở trang Lớp học ---------- */
-    const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ', dots = v => { const n = Number(String(v).replace(/\D/g, '')); return n ? n.toLocaleString('vi-VN') : ''; };
+    const vnd = n => LMS.money(n), dots = v => { const n = Number(String(v).replace(/\D/g, '')); return n ? n.toLocaleString('vi-VN') : ''; };
     function fundTab() {
       const nav = $('lms-nav'), a = nav.querySelector('a[href="#quy"]');
       if (S.fund && !a) nav.insertAdjacentHTML('beforeend', '<a href="#quy"><i data-lucide="wallet"></i><span>Quỹ</span></a>');
@@ -1099,7 +1093,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const can = (r, m) => !!r.x.pays[m] || m >= r.x.since && !!GBFund.due(f, m, r.st.id), dm = m => shortDate(dateOf(m));
       /* mỗi lần xem một tháng cho gọn; tuần thuộc tháng của ngày thứ Hai */
       const months = [...new Set(cols.map(m => m.slice(0, 7)))], at = Math.max(0, months.indexOf(months.includes(S.fundM) ? S.fundM : now.slice(0, 7))), mo = months[at] || now.slice(0, 7), show = cols.filter(m => m.slice(0, 7) === mo).reverse();
-      const box = (r, m) => { const v = r.x.pays[m], nm = esc(r.st.student_name); return `<td class="w${m > now ? ' fu' : ''}"><label><input type="checkbox" data-w="${m}" data-sid="${esc(r.st.id)}"${v ? ' checked' : ''} aria-label="${nm}, tuần ${dm(m)}">${v && v !== GBFund.rate(f, m) ? `<small title="${vnd(v)}">${dots(v / 1000)}k</small>` : ''}</label></td>`; };
+      const box = (r, m) => { const v = r.x.pays[m], nm = esc(r.st.student_name); return `<td class="w${m > now ? ' fu' : ''}"><label><input type="checkbox" data-w="${m}" data-sid="${esc(r.st.id)}"${v ? ' checked' : ''} aria-label="${nm}, tuần ${dm(m)}">${v && v !== GBFund.rate(f, m) ? `<small title="${vnd(v)}">${vnd(v)}</small>` : ''}</label></td>`; };
       /* luôn đủ 5 cột tuần, tháng ít tuần thì chừa trống ở cuối, để đổi tháng cột không nhảy chỗ */
       /* mức góp của tháng đang xem nằm cạnh tên tháng, Thêm thành viên cùng hàng, Chi tiền ở hàng Đã chi */
       const cur = show[0] ? GBFund.rate(f, show[0]) : amt, add = '<button type="button" class="fd-a" data-mem="">Thêm thành viên</button>';
@@ -1298,6 +1292,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function showTab() {
       const h = location.hash.slice(1), t = TABS.includes(h) && (h !== 'quy' || S.fund) && (h !== 'diem-game' || S.game) ? h : TABS[0], nav = $('lms-nav');
       if (document.body.dataset.tab !== t) { document.body.dataset.tab = t; const m = document.querySelector('main'); m.scrollTop = 0; window.scrollTo(0, 0); }
+      if (t === 'hoc-sinh') $('wk-st').appendChild($('wk-nav')); else if (t === 'tong-quan') $('wk-ov').prepend($('wk-nav'));
       nav.querySelectorAll('a[href^="#"]').forEach(a => { if (a.getAttribute('href') === '#' + t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       [0, 200].forEach(n => setTimeout(() => window.dispatchEvent(new Event('resize')), n));
     }

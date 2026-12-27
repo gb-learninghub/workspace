@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lớp học | gblearning</title>
   <script src="lms-icons.js?v=6"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10"><script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10"><script src="lms.js?v=15"></script><script src="lms-dlg.js?v=3"></script>
   <style>.dlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.35)}.dlg[hidden]{display:none}.dlg .card{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid var(--t-border);border-radius:10px;padding:22px}.dlg label{display:block;font-size:.8125rem;font-weight:700;margin:12px 0 6px}.dlg .field{width:100%}.dlg .acts{display:flex;gap:10px;margin-top:18px}.dlg .err{min-height:20px;color:#be123c;font-size:.875rem;margin-top:10px}
 </style>
   <script src="lms-mode.js?v=2"></script><link rel="stylesheet" href="lms-polish.css?v=85">
@@ -67,7 +67,7 @@
 </style>
 
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=31">
+<link rel="stylesheet" href="lms-pill.css?v=14"><link rel="stylesheet" href="lms-flat.css?v=32">
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col classes-page">
   <nav id="lms-nav" data-page="classes" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -195,7 +195,7 @@
     async function saveState(id,v,url){let r=await c.from('classes').update({is_active:v==='active'}).eq('id',id);if(r.error)throw r.error;r=await c.from('class_settings').upsert({class_id:id,is_archived:v==='archived',page_url:url||null},{onConflict:'class_id'});if(r.error)throw r.error}
     /* đổi cách thu học phí ngay ở hàng (Bảo chốt 25/12/2026) */
     $('rows').addEventListener('change',async e=>{const s=e.target.closest('[data-fee]');if(!s)return;const id=Number(s.dataset.fee),x=classes.find(y=>y.id===id),mode=s.value;s.disabled=true;
-      try{await saveFee(id,mode);LMS.toast(mode==='session'?x.class_code+' thu theo buổi, '+Number((feeRules[id]||{}).rate||0).toLocaleString('vi-VN')+' đ mỗi buổi.':x.class_code+' thu theo tháng.')}catch(er){s.value=isSes(x)?'session':'monthly';LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}finally{s.disabled=false;s.focus({preventScroll:true})}});
+      try{await saveFee(id,mode);LMS.toast(mode==='session'?x.class_code+' thu theo buổi, '+LMS.money((feeRules[id]||{}).rate)+' mỗi buổi.':x.class_code+' thu theo tháng.')}catch(er){s.value=isSes(x)?'session':'monthly';LMS.toast('Chưa đổi được: '+LMS.friendlyError(er))}finally{s.disabled=false;s.focus({preventScroll:true})}});
     /* đổi trạng thái lớp ngay ở hàng (Bảo chốt 25/12/2026); lưu trữ thì hỏi trước vì lớp rời khỏi danh sách */
     // vạch dưới trạng thái chỉ kéo dài khi rê chuột hoặc chọn bằng phím Tab, bấm chuột xong thì thu lại
     document.addEventListener('pointerdown',()=>document.body.classList.remove('by-key'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('by-key')},true);

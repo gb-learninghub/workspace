@@ -428,7 +428,7 @@
 
       function openFinList(key) {
         const f = st.overviewFinance; if (!f) return;
-        const money = n => Number(n || 0).toLocaleString('vi-VN') + ' đ', code = id => { const c = st.classes.find(x => x.id === id); return c ? c.class_code : ''; };
+        const money = LMS.money, code = id => { const c = st.classes.find(x => x.id === id); return c ? c.class_code : ''; };
         const T = { due: ['Học phí', 'due', f.rows.filter(r => r.due > 0)], old: ['Nợ cũ', 'old', f.oldRows.filter(r => r.old > 0)], paid: ['Đã thu', 'paid', f.paidRows], debt: ['Chưa đóng', 'debt', f.rows.filter(r => r.debt > 0)] };
         let items;
         if (key === 'spend') { $('dfin-title').textContent = 'Đã chi · tháng ' + f.month.slice(5) + '/' + f.month.slice(0, 4); items = f.spend.map(x => [esc(x.note || x.name || x.title || 'Khoản chi'), '', money(x.amount)]); }
@@ -442,7 +442,7 @@
         if (!$('overview-stats')) return;
         const realClasses = st.classes.filter(c => !/^00\./.test(c.class_code || '')), activeClasses = realClasses.filter(c => classState(c) === 'active').length, totalClasses = realClasses.length;
         const nSlot = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, weekSessions = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), doneSessions = nSlot(weekSessions.filter(s => ['done', 'makeup'].includes(s.status)));
-        const fmtMoney = n => n == null ? '–' : Number(n).toLocaleString('vi-VN') + ' đ';
+        const fmtMoney = n => n == null ? '–' : LMS.money(n);
         const stats = [
           { label: 'Lớp', full: 'Lớp đang học', value: activeClasses, note: totalClasses + ' lớp tất cả', href: 'classes.html' },
           { label: 'Học viên', full: 'Học viên đang học', value: st.activeStudentCount, note: st.unassignedCount + ' chưa xếp lớp', href: 'student-list.html' },
