@@ -18,7 +18,7 @@
     '#gbr .r-bd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px}#gbr .r-st{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;color:#4F5A68}#gbr .r-st b{color:#111;font-size:16px}#gbr .r-st span{flex:1}#gbr .r-st button{height:36px;padding:0 14px;border-radius:999px;background:#FBE3D3;color:#97390A;font-weight:700}' +
     '#gbr .r-q{margin:2px 0 0;font-size:18px;overflow-wrap:anywhere}#gbr .r-key{display:flex;gap:10px;align-items:baseline;background:#DDF0E4;border-radius:10px;padding:10px 14px;margin-bottom:10px}#gbr .r-key span{flex:none;font-size:14px;color:#1D6B3F}#gbr .r-key b{font-size:20px;line-height:1.3;color:#14502E;overflow-wrap:anywhere}' +
     '#gbr .r-o{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}#gbr .r-o.r-r{border-color:#2E8B57}#gbr .r-o .r-t{display:flex;gap:10px;align-items:flex-start}#gbr .r-o .r-l{flex:none;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#F1F0EC;font-weight:700;font-size:15px;line-height:28px;text-align:center}#gbr .r-o.r-r .r-l{background:#2E8B57;color:#fff}#gbr .r-o .r-x{flex:1;min-width:0;padding-top:2px;overflow-wrap:anywhere}#gbr .r-o .r-c{flex:none;font-size:18px;font-weight:700;line-height:28px}#gbr .r-o .r-c.r-z{color:#767C86;font-weight:400}' +
-    '#gbr .r-nm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#gbr .r-nm span{font-size:14px;line-height:1.3;padding:4px 10px;border-radius:999px;background:#FBE3D3;color:#7E2F08}#gbr .r-o.r-r .r-nm span{background:#DDF0E4;color:#14502E}#gbr .r-no{margin:12px 2px 0;font-size:14px;color:#4F5A68}#gbr .r-lb{font-size:14px;color:#1D6B3F}#gbr .r-o .r-lb+.r-t .r-x{font-size:18px;font-weight:700}' +
+    '#gbr .r-nm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#gbr .r-nm span{font-size:14px;line-height:1.3;padding:4px 10px;border-radius:999px;background:#FBE3D3;color:#7E2F08}#gbr .r-o.r-r .r-nm span{background:#DDF0E4;color:#14502E}#gbr .r-nm .r-off,#gbr .r-o.r-r .r-nm .r-off{background:none;color:#5F6B7A;box-shadow:inset 0 0 0 1px #CFCBC2}#gbr .r-no{margin:12px 2px 0;font-size:14px;color:#4F5A68}#gbr .r-lb{font-size:14px;color:#1D6B3F}#gbr .r-o .r-lb+.r-t .r-x{font-size:18px;font-weight:700}' +
     '#gbr .r-ex{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff;font-size:15px;overflow-wrap:anywhere}#gbr .r-ex b{display:block;font-size:14px;margin-bottom:2px}#gbr .r-wr{padding:10px 14px;border-radius:10px;background:#FBE3D3;color:#7E2F08;font-size:14px;margin-bottom:10px}' +
     '#gbr .r-ft{flex:none;display:flex;gap:8px;background:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#gbr .r-ft button{height:52px;border-radius:999px;background:#F1F0EC;font-size:16px;font-weight:600}#gbr .r-ft .r-ar{flex:none;width:72px;font-size:28px!important;line-height:1}#gbr .r-ft .r-ar:disabled{color:#A9ADB4;cursor:default}#gbr .r-ft .r-ck{flex:1;background:#111;color:#fff}#gbr .r-ft .r-ck.r-on{background:#DDF0E4;color:#14502E}#gbr .r-ft .r-ev{flex:1}#gbr .r-ft .r-ev[aria-pressed=true]{background:#F6DFA4}' +
     '#gbr .r-pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}#gbr .r-pk button{min-height:48px;padding:6px 12px;border-radius:24px;background:#fff;color:#4F5A68;font-size:15px;overflow-wrap:anywhere}#gbr .r-pk button[aria-pressed=true]{background:#111;color:#fff;font-weight:600}' +
@@ -79,7 +79,12 @@
   /* các em đang tính (đậm tên). File cũ chưa có danh sách em: chưa chọn ai thì tính hết */
   function kids() { var L = A().rows(); return L.length || window.GBHere ? L : A().all(); }
   /* em có trong danh sách lớp mà chưa mở bài lần nào */
-  function never() { var h = {}; if (!window.GBHere || !window.GBHere.all) return []; A().all().forEach(function (s) { h[(s.student_name || s.name) + '|' + (s.class_code || s.cls || '')] = 1; }); return window.GBHere.all().filter(function (x) { return x.on && !h[x.k]; }).map(function (x) { return x.name; }); }
+  function never(off) { var h = {}; if (!window.GBHere || !window.GBHere.all) return []; A().all().forEach(function (s) { h[(s.student_name || s.name) + '|' + (s.class_code || s.cls || '')] = 1; }); return window.GBHere.all().filter(function (x) { return (off ? !x.on && !x.far : x.on) && !h[x.k]; }).map(function (x) { return x.name; }); }
+  /* em đã làm bài nhưng đang mờ tên (không mở máy): vẫn ghi tên, chữ mờ, không tính vào số đếm */
+  function dim() {
+    if (!window.GBHere || !window.GBHere.all) return []; var h = {}; window.GBHere.all().forEach(function (x) { if (!x.on && !x.far) h[x.k] = 1; });
+    return A().all().filter(function (s) { return h[(s.student_name || s.name) + '|' + (s.class_code || s.cls || '')]; });
+  }
   function given(s, n, it) {
     if (it.qs.length === 1) { var v = A().val(s, n); return v === '' || v == null ? [] : Array.isArray(v) ? v : A().q[n].g && A().q[n].g.any ? String(v).split(' ').filter(Boolean) : [String(v)]; }
     var o = []; it.qs.forEach(function (q) { var x = A().val(s, q); (Array.isArray(x) ? x : [x]).forEach(function (y) { if (y && o.indexOf(y) < 0) o.push(y); }); }); return o;
@@ -187,7 +192,7 @@
     txt.forEach(paint); return true;
   }
   function reg(e, n, l, pk) { if (A().tint) txt.push({ e: e, n: n, l: l, pk: pk }); return e; }
-  function names(L) { var w = el('div', 'r-nm'); L.forEach(function (x) { w.appendChild(el('span', '', x)); }); return w; }
+  function names(L, F) { var w = el('div', 'r-nm'); L.forEach(function (x) { w.appendChild(el('span', '', x)); }); (F || []).forEach(function (x) { var e = el('span', 'r-off', x); e.title = 'Không mở máy, không tính'; w.appendChild(e); }); return w; }
   function btn(c, x, f, lb) { var b = el('button', c, x); if (lb) { b.title = lb; b.setAttribute('aria-label', lb); } b.onclick = f; return b; }
 
   function body(n) {
@@ -196,21 +201,26 @@
       var v = given(s, n, it); if (!v.length) { none.push(a.name(s)); return; } done++;
       v.forEach(function (x) { var k = a.can(x); if (!by[k]) { by[k] = { t: x, m: [], r: K.some(function (y) { return same(x, y); }) || it.qs.length === 1 && v.length === 1 && right(s, n, it, v, K) }; order.push(k); } by[k].m.push(a.name(s)); });
     });
+    var off2 = never(true); dim().forEach(function (s) {
+      var v = given(s, n, it); if (!v.length) { off2.push(a.name(s)); return; }
+      v.forEach(function (x) { var k = a.can(x); if (!by[k]) { by[k] = { t: x, m: [], r: K.some(function (y) { return same(x, y); }) || it.qs.length === 1 && v.length === 1 && right(s, n, it, v, K) }; order.push(k); } (by[k].f = by[k].f || []).push(a.name(s)); });
+    });
     var st = el('div', 'r-st'); st.appendChild(el('b', '', 'Câu ' + (it.qs.length > 1 ? it.qs[0] + '–' + it.qs[it.qs.length - 1] : n))); st.appendChild(el('span', '', done + '/' + all + ' em đã làm'));
     if (H.length) st.appendChild(btn('', 'Cần chữa ' + H.length, function () { go(H.filter(function (x) { return x > n; })[0] || H[0]); }, 'Tới câu kế tiếp có từ nửa lớp trở lên làm sai')); h.appendChild(st);
     var e = a.err && a.err(); if (e) w.appendChild(el('div', 'r-wr', e));
     if (it.s) { qe = reg(rich(el('div', 'r-q'), it.s), it.qs[0], '', it.pk); qe.onclick = function (e) { if (a.tint && tint(txt[0], e.clientX, e.clientY)) draw(false, true); }; h.appendChild(qe); }
     if (!K.length) { var kb = el('div', 'r-key'); kb.appendChild(el('span', '', 'Đáp án')); kb.appendChild(el('b', '', 'Chưa có')); w.appendChild(kb); }
-    var rows = it.o.map(function (o) { var k = a.can(o[0]), g = by[k]; delete by[k]; return { l: o[0], t: o[1], m: g ? g.m : [], r: K.some(function (y) { return same(o[0], y); }) }; });
+    var rows = it.o.map(function (o) { var k = a.can(o[0]), g = by[k]; delete by[k]; return { l: o[0], t: o[1], m: g ? g.m : [], f: g && g.f, r: K.some(function (y) { return same(o[0], y); }) }; });
     /* câu điền, viết câu: một ô Đáp án gồm luôn tên các em đúng, dưới là từng câu trả lời sai */
-    if (!it.o.length && K.length) { var R = { l: '', t: K.join(' / '), m: [], r: true, k: 1, v: '' }; order.forEach(function (k) { if (by[k] && by[k].r) { R.v = R.v || by[k].t; R.m = R.m.concat(by[k].m); delete by[k]; } }); R.v = R.v || K[0]; rows.push(R); }
-    order.filter(function (k) { return by[k]; }).sort(function (x, y) { return by[y].r - by[x].r || by[y].m.length - by[x].m.length; }).forEach(function (k) { rows.push({ l: '', t: by[k].t, m: by[k].m, r: by[k].r }); });
+    if (!it.o.length && K.length) { var R = { l: '', t: K.join(' / '), m: [], f: [], r: true, k: 1, v: '' }; order.forEach(function (k) { if (by[k] && by[k].r) { R.v = R.v || by[k].t; R.m = R.m.concat(by[k].m); R.f = R.f.concat(by[k].f || []); delete by[k]; } }); R.v = R.v || K[0]; rows.push(R); }
+    order.filter(function (k) { return by[k]; }).sort(function (x, y) { return by[y].r - by[x].r || by[y].m.length - by[x].m.length; }).forEach(function (k) { rows.push({ l: '', t: by[k].t, m: by[k].m, f: by[k].f, r: by[k].r }); });
     rows.forEach(function (o) {
       var v = o.l || rest(n, String(o.k ? o.v : o.t)), me = M.some(function (x) { return x === v; }), d = el(can && (o.l || !it.o.length) ? 'button' : 'div', 'r-o' + (o.r ? ' r-r' : '')), t = el('div', 'r-t');
       if (d.tagName === 'BUTTON') { d.setAttribute('aria-pressed', me); d.onclick = function () { tk = 0; put(n, it, v); draw(false, true); }; } if (o.k) d.appendChild(el('div', 'r-lb', 'Đáp án')); if (o.l) t.appendChild(el('span', 'r-l', o.l)); var xe = rich(el('span', 'r-x'), o.t); if (o.l && o.t) reg(xe, it.qs[0], o.l); t.appendChild(xe);
-      if (me) t.appendChild(el('span', 'r-me', 'Đang chọn')); var c = el('span', 'r-c' + (o.m.length ? '' : ' r-z'), o.m.length); c.setAttribute('aria-label', o.m.length + ' em' + (o.r ? ', đáp án đúng' : '')); t.appendChild(c); d.appendChild(t); if (o.m.length) d.appendChild(names(o.m)); w.appendChild(d);
+      if (me) t.appendChild(el('span', 'r-me', 'Đang chọn')); var c = el('span', 'r-c' + (o.m.length ? '' : ' r-z'), o.m.length); c.setAttribute('aria-label', o.m.length + ' em' + (o.r ? ', đáp án đúng' : '')); t.appendChild(c); d.appendChild(t); if (o.m.length || o.f && o.f.length) d.appendChild(names(o.m, o.f)); w.appendChild(d);
     });
     if (none.length) w.appendChild(el('div', 'r-no', 'Chưa làm: ' + none.join(', ')));
+    if (off2.length) w.appendChild(el('div', 'r-no r-offl', 'Không mở máy: ' + off2.join(', ')));
     var y = it.qs.map(function (q) { return why(a.key(q)); }).filter(function (x, i, z2) { return x && z2.indexOf(x) === i; }).join('\n'); if (y) { var ex = el('div', 'r-ex'); ex.appendChild(el('b', '', 'Giải thích')); y.split('\n').forEach(function (x) { ex.appendChild(rich(el('div'), x)); }); w.appendChild(ex); }
     return [h, w];
   }
@@ -225,7 +235,7 @@
     var ck = a.chk(n), ev = a.hasEv && a.hasEv(n), eo = ev && a.ev(n), live = !window.GBRoom || !window.GBRoom.ok || window.GBRoom.ok(), ev2 = sheet, PN = panes();
     if (rd && !PN.length) rd = ''; else if (rd && PN.indexOf(rd) < 0) rd = PN[0]; var see = rd && !ev2 ? rd : '';
     var hots = {}, cks = {}; my.forEach(function (x) { hots[x] = hot(x); cks[x] = a.chk(x); });
-    var s = JSON.stringify([n, sheet, rd, rd && word(), a.p(), ck, eo, live, hots, cks, a.err && a.err(), ev2 && window.GBHere && window.GBHere.all && window.GBHere.all(), never(), kids().map(function (k) { return [a.name(k), it.qs.map(function (q) { return a.val(k, q); })]; }), a.key(n), a.ans && mine(n, it), a.hls && [a.hls()['q' + a.p()], a.hls()[a.p()]], nums().filter(hot).length]); if (s === sig || held && !top && !tap) return; sig = s; /* đang chạm thì khoan vẽ lại, kẻo mất cú bấm */
+    var s = JSON.stringify([n, sheet, rd, rd && word(), a.p(), ck, eo, live, hots, cks, a.err && a.err(), ev2 && window.GBHere && window.GBHere.all && window.GBHere.all(), never(), never(true), dim().map(function (k) { return [a.name(k), it.qs.map(function (q) { return a.val(k, q); })]; }), kids().map(function (k) { return [a.name(k), it.qs.map(function (q) { return a.val(k, q); })]; }), a.key(n), a.ans && mine(n, it), a.hls && [a.hls()['q' + a.p()], a.hls()[a.p()]], nums().filter(hot).length]); if (s === sig || held && !top && !tap) return; sig = s; /* đang chạm thì khoan vẽ lại, kẻo mất cú bấm */
     var f = document.activeElement, fk = f && box.contains(f) && f.getAttribute('data-f'), B = part;
     ['hd', 'sg', 'qh', 'in', 'bd', 'pt', 'ns', 'ft'].forEach(function (k) { if (!B[k]) box.appendChild(B[k] = el('div', 'r-' + k)); });
     var hd = document.createDocumentFragment(), dot = el('i', live ? 'r-ok' : ''); dot.title = live ? 'Đã nối với laptop, TV' : 'Đang nối lại'; dot.setAttribute('role', 'img'); dot.setAttribute('aria-label', dot.title); hd.appendChild(dot); hd.appendChild(el('b', '', String(D.title || '').replace(/\s*\(In-class\)\s*$/, '')));
