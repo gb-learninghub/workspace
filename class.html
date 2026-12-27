@@ -177,8 +177,10 @@
   .dlg .err{min-height:20px;margin-top:10px;font-size:.875rem;color:#be123c}
   /* Quỹ lớp (Bảo chốt 27/12/2026): chỉ có ở lớp được tick Có quỹ lớp */
   .fd-n{display:flex;gap:0;margin:14px 0 18px!important}.fd-n>div{padding:0 32px 0 16px;border-left:1px solid #D5D0C5}.fd-n>div:first-child{padding-left:0;border-left:0}
-  @media(min-width:641px){.fd-n>div{flex:1 1 0;min-width:0;padding-right:12px}}
+  /* năm số, bảng tick, Đã chi chung một bộ cột: tên 23%, Thiếu 14.5%, Đã góp 14.4%, mỗi tuần 9.62%; chữ thẳng một mép, vạch dọc nằm trong lề */
+  @media(min-width:641px){.fd-n{display:grid;grid-template-columns:23% 14.5% 14.4% 28.86% minmax(0,1fr)}.fd-n>div{min-width:0;padding-right:0;white-space:nowrap}.fd-n>div:not(:first-child){margin-left:-17px}#fund-out .fd-r{grid-template-columns:23% 14.5% minmax(0,1fr);gap:0}#fund-out .fd-o{padding-right:16px!important}}
   .fd-n b{display:block;font-size:28px;font-weight:500;line-height:1.25;color:#16181D;font-variant-numeric:tabular-nums}.fd-n span{font-size:13px;color:#5F6B7A}.fd-n .bad b{color:#B42318}
+  @media(min-width:641px){.fd-n b{font-size:24px}}@media(min-width:641px) and (max-width:1399px){.fd-n b{font-size:20px}}
   main>.fd-top{flex:none!important;padding-bottom:20px;}.fd-top[hidden]{display:none!important}
   .fd-n :is(a,button){display:block;min-width:0!important;min-height:0!important;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}.fd-n :is(a,button):hover span{color:#8A6100}.fd-n button span{text-decoration:underline;text-underline-offset:4px}
   .fd-b{display:flex;gap:20px}#dss-list .fd-r{grid-template-columns:minmax(0,1fr) auto auto}#dss-list .fd-add,.fd-g :is(.wk,.nm,.ow){min-width:0!important;min-height:36px;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#dss-list .fd-add{min-height:44px;font-size:14px;font-weight:700;color:#16181D}.fd-g .nm{overflow-wrap:anywhere}.fd-g :is(.wk,.nm,.ow):hover{color:#8A6100}
@@ -202,7 +204,7 @@
   .fd-k button{min-width:0!important;min-height:40px;padding:0!important;border:0;background:none;color:#5F6B7A;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fd-k button:hover{color:#8A6100}.fd-k button:disabled{opacity:.35;cursor:default}
   .fd-k button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline;text-decoration-color:#D9A93A;text-decoration-thickness:3px;text-underline-offset:6px}.fd-k small{display:block;font-size:12px;font-weight:400;color:#5F6B7A}
   .fd-h{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}.fd-o{min-height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
-  @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g thead th:nth-child(1){width:25%}.fd-g thead th:nth-child(2){width:19%}.fd-g .w{padding-right:0}.fd-g td.w label{flex-wrap:wrap;align-content:center}.fd-g td.w small{margin:0;line-height:1}.fd-g .w .wk{min-width:0!important}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}}
+  @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}#fund-out .fd-r{grid-template-columns:repeat(3,33.33%);gap:0}#fund-out .fd-r>span{padding-left:11px}.fd-nx{display:none}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g thead th:nth-child(1){width:25%}.fd-g thead th:nth-child(2){width:19%}.fd-g .w{padding-right:0}.fd-g td.w label{flex-wrap:wrap;align-content:center}.fd-g td.w small{margin:0;line-height:1}.fd-g .w .wk{min-width:0!important}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}}
   /* hàng đầu trang: máy tính có ở cả bốn mục, dưới 1024px chỉ ở Tổng quan */
   @media(max-width:1023px){body:not([data-tab="tong-quan"]) main>.cw-top{display:none!important}}
 </style>
@@ -1028,7 +1030,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const now = GBFund.monday(ymd(new Date())), weeks = GBFund.weeksOf(S.sessions), amt = GBFund.rate(f, now) || GBFund.rate(f, '9999-12-31');
       const rows = fundPeople().map(st => ({ st, x: GBFund.of(f, st, weeks, now) }));
       const got = Object.values(f.pays || {}).reduce((a, p) => a + (Number(p[now]) || 0), 0), miss = rows.reduce((a, r) => a + r.x.short, 0);
-      $('fund-t').textContent = 'Quỹ lớp · ' + vnd(amt) + ' mỗi tuần';
       const all = GBFund.total(f), out = GBFund.spent(f), left = all - out, num = (v, l, bad) => `<div${bad ? ' class="bad"' : ''}><b>${vnd(v)}</b><span>${l}</span></div>`,
         nums = num(all, 'Tổng quỹ') + `<div><button type="button" data-spends><b>${vnd(out)}</b><span>Đã chi</span></button></div>` + num(left, 'Còn lại', left < 0) + num(got, 'Tuần này') + num(miss, 'Còn thiếu', miss);
       $('fund-n').innerHTML = nums;
@@ -1040,6 +1041,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const months = [...new Set(cols.map(m => m.slice(0, 7)))], at = Math.max(0, months.indexOf(months.includes(S.fundM) ? S.fundM : now.slice(0, 7))), mo = months[at] || now.slice(0, 7), show = cols.filter(m => m.slice(0, 7) === mo).reverse();
       const box = (r, m) => { const v = r.x.pays[m], nm = esc(r.st.student_name); return `<td class="w${m > now ? ' fu' : ''}"><label><input type="checkbox" data-w="${m}" data-sid="${esc(r.st.id)}"${v ? ' checked' : ''} aria-label="${nm}, tuần ${dm(m)}">${v && v !== GBFund.rate(f, m) ? `<small title="${vnd(v)}">${dots(v / 1000)}k</small>` : ''}</label></td>`; };
       /* luôn đủ 5 cột tuần, tháng ít tuần thì chừa trống ở cuối, để đổi tháng cột không nhảy chỗ */
+      /* mức góp theo tháng đang xem, kèm mức sắp đổi */
+      const cur = show[0] ? GBFund.rate(f, show[0]) : amt, nx = GBFund.sorted(f).find(r => r.from > (show[0] || now) && Number(r.amount) !== cur);
+      $('fund-t').innerHTML = 'Quỹ lớp · ' + vnd(cur) + ' mỗi tuần' + (nx ? `<span class="fd-nx">, từ ${dm(nx.from)} là ${vnd(nx.amount)}</span>` : '');
       const pad = t => `<${t} class="w"></${t}>`.repeat(Math.max(0, 5 - show.length));
       const none = (r, m) => `<td class="w off">${m >= r.x.since && GBFund.isOff(f, m, r.st.id) ? '<span title="Không đóng tuần này">–</span>' : ''}</td>`;
       const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
