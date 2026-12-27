@@ -200,12 +200,14 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
     return row3('<span><b>' + esc(nm[0]) + '</b>' + (nm[1] ? '<small>' + nm[1] + '</small>' : '') + '</span>', '<small>' + esc(d) + '</small>', st(s[0], s[1]));
   }
   function hwNow(ch) { var w = weekRange()[0]; return (ch.homework || []).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; }); }
-  /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, rồi mới tới đã nộp; còn lại xem ở cửa sổ */
-  function hwRank(x) { return x.state === 'overdue' ? 0 : x.state === 'done' ? 4 : x.due_at ? 1 : x.state === 'partial' ? 2 : 3; }
+  /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, đã nộp, bài "(cũ)" sau cùng (Bảo chốt 27/12/2026); còn lại xem ở cửa sổ */
+  function hwRank(x) { return /\(cũ\)/i.test(String(x.name || '').normalize('NFC')) ? 5 : x.state === 'overdue' ? 0 : x.state === 'done' ? 4 : x.due_at ? 1 : x.state === 'partial' ? 2 : 3; }
+  /* cùng tuần, không có hạn: đề số lớn (mới hơn) đứng trước */
+  function hwNo(x) { var m = hwName(x.name)[0].match(/\d+(?=\D*$)/); return m ? +m[0] : 0; }
   function homeworkHtml(ch) {
     var l = hwNow(ch).map(function (x, i) { return [x, i]; }).sort(function (p, q) {
       var a = hwRank(p[0]), b = hwRank(q[0]), wa = hwWeek(p[0]), wb = hwWeek(q[0]);
-      return a - b || (a === 1 ? new Date(p[0].due_at) - new Date(q[0].due_at) : wa === wb ? 0 : wa < wb ? 1 : -1) || p[1] - q[1];
+      return a - b || (a === 1 ? new Date(p[0].due_at) - new Date(q[0].due_at) : wa === wb ? hwNo(q[0]) - hwNo(p[0]) : wa < wb ? 1 : -1) || p[1] - q[1];
     }).map(function (x) { return x[0]; });
     if (!l.length) return none('Chưa có bài về nhà.');
     return l.slice(0, 3).map(hwRow).join('') + (l.length > 3 ? '<button type="button" class="more" data-pop="hwall" aria-haspopup="dialog">... thêm ' + (l.length - 3) + ' bài</button>' : '');
