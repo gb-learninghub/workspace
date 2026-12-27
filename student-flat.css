@@ -158,4 +158,4 @@ html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) inver
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt,.mp-opt,.gm-pill,.vnb-pn,.dw-f button,.btn-primary,.btn-soft,.vnb-btn){border-radius:4px!important}
 /* Cửa sổ Thông báo: Trực tiếp, Online sát lề phải như các nút bên dưới */
-html body:not(#_):not(#_) .rp-srow>.tag{justify-content:flex-end!important;padding:0!important}
+html body:not(#_):not(#_) .rp-srow>:is(.tag,.rp-t){justify-content:flex-end!important;padding:0!important}
