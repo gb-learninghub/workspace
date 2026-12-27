@@ -25,7 +25,7 @@
   const weekDays = k => { const [y, m, d] = k.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i)); };
   const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = ''; /* tile: ô số đầu trang đang lọc, draft (nháp chưa đăng), mock, prac, ic (chỉ chỗ có loại bài đó) */
+  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = ''; /* tile: ô số đầu trang đang lọc, draft (nháp chưa đăng), mock, ic (chỉ chỗ có loại bài đó) */
 
   /* ---------- đọc dữ liệu ---------- */
   async function loadKho() {
@@ -166,15 +166,15 @@
     const all = PROGRAMS.concat(extra);
     if (!prog || !all.some(p => p.code === prog)) prog = (all.find(p => G[p.code]) || all[0]).code;
     prog = viewOf(prog); const nw = waitOf().length; $('btn-dang').hidden = !nw; $('btn-dang').textContent = 'Đăng nháp (' + nw + ')';
-    /* ô Mock, Practice ở đầu trang: theo đuôi tên phần hoặc mã bài (Đề ôn tập có mã ...-Mock) */
-    const isM = x => /(^| · )Mock$/.test(x.part || '') || /mock/i.test((x.asg || {}).assignment_code || ''), isQ = x => !isM(x) && (/(^| · )Practice$/.test(x.part || '') || /practice/i.test((x.asg || {}).assignment_code || '')), tileIs = x => (tile === 'mock' ? isM : isQ)(x);
+    /* ô Mock ở đầu trang: theo đuôi tên phần hoặc mã bài (Đề ôn tập có mã ...-Mock) */
+    const isM = x => /(^| · )Mock$/.test(x.part || '') || /mock/i.test((x.asg || {}).assignment_code || '');
     const cnt = p => (G[p] || []).reduce((n, g) => n + g.items.length, 0);
     $('hd-item').textContent = items.length; $('hd-draft').textContent = drafts.filter(d => !d.off).length;
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
-    $('hd-mock').textContent = items.filter(isM).length; $('hd-prac').textContent = items.filter(isQ).length; $('hd-ic').textContent = IC.length;
+    $('hd-mock').textContent = items.filter(isM).length; $('hd-ic').textContent = IC.length;
     LMSTile.mark();
-    const nDr = k => drafts.filter(d => !d.off && d.program === k).length, num = tile === 'draft' ? nDr : tile === 'ic' ? k => IC.filter(z => z.program === k).length : tile ? k => (G[k] || []).reduce((n, g) => n + g.items.filter(tileIs).length, 0) : cnt;
+    const nDr = k => drafts.filter(d => !d.off && d.program === k).length, num = tile === 'draft' ? nDr : tile === 'ic' ? k => IC.filter(z => z.program === k).length : tile ? k => (G[k] || []).reduce((n, g) => n + g.items.filter(isM).length, 0) : cnt;
     $('kho-tabs').innerHTML = fams.filter(x => !tile || x.f === fam || x.codes.some(num)).map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + num(k), 0)}</span></button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
     /* điện thoại: cuộn dải chương trình tới mục đang chọn */
@@ -182,7 +182,7 @@
     const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))], cntV = k => k === 'TN' ? num('TN') + num('DGNL') : num(k);
     $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cntV(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
     const all0 = viewGroups(prog, G), word = GROUP_WORD(prog), live = d => !d.off;
-    const gs = !tile ? all0 : all0.filter(g => tile === 'draft' ? draftsOf(g).some(live) : tile === 'ic' ? icIn(g).length : g.items.some(tileIs));
+    const gs = !tile ? all0 : all0.filter(g => tile === 'draft' ? draftsOf(g).some(live) : tile === 'ic' ? icIn(g).length : g.items.some(isM));
     const nums = all0.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
@@ -524,7 +524,7 @@
 
   /* ---------- sự kiện ---------- */
   function wire() {
-    LMSTile.filter({ 'hd-item': '', 'hd-mock': 'mock', 'hd-prac': 'prac', 'hd-ic': 'ic', 'hd-draft': 'draft' }, () => tile, k => {
+    LMSTile.filter({ 'hd-item': '', 'hd-mock': 'mock', 'hd-ic': 'ic', 'hd-draft': 'draft' }, () => tile, k => {
       tile = k;
       if (k === 'draft') { /* chương trình đang xem không có nháp thì sang chương trình đầu tiên có; mở sẵn các nhóm có nháp */
         const w = drafts.filter(d => !d.off); if (w.length && !w.some(d => viewOf(d.program) === viewOf(prog))) prog = viewOf(w[0].program);

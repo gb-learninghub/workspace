@@ -189,11 +189,11 @@ body :is(#lms-nav>a,.student-nav button):has(>:is([data-lucide=history])){--gl:#
 @media(max-width:1023px){html:root:root:root:root:root body :is(#_#_#_,#lms-nav>a[aria-current=page],.student-nav button.active){border-bottom-color:var(--gl)!important}}
 html:root:root:root body :is(#_#_,.hd-bar,.hd-strip>.t-pills) button{--gl:var(--gd)}
 /* ô số bấm để lọc, bộ lọc: tổng xanh dương, đã xong hay đã thu xanh lá, còn lại hay cần chú ý cam, hủy, nợ cũ, đã chi đỏ, lưu trữ xám */
-body .stat-tile:is(:has(#hd-on,#hd-prac,#hd-all,#hd-item,#total-count,#due-total),[data-k=all]){--gl:#1D5FBF;--gd:#8DB8F5}
-body .stat-tile:is(:has(#hd-done,#hd-sl,#linked-count,#new-count,#paid-total,#income-total),[data-k=done]){--gl:#2F8548;--gd:#7FD398}
-body .stat-tile:is(:has(#hd-nosl,#hd-late,#hd-mock,#idle-count,#hd-left,#hd-draft,#unassigned-count,#unlinked-count,#debt-total,#owed-total,#pending-total),[data-k=left]){--gl:#C2410C;--gd:#FAA878}
+body .stat-tile:is(:has(#hd-on,#hd-all,#hd-item,#total-count,#due-total),[data-k=all]){--gl:#1D5FBF;--gd:#8DB8F5}
+body .stat-tile:is(:has(#hd-done,#linked-count,#new-count,#paid-total,#income-total),[data-k=done]){--gl:#2F8548;--gd:#7FD398}
+body .stat-tile:is(:has(#hd-nosl,#hd-late,#hd-mock,#hd-left,#hd-draft,#unassigned-count,#unlinked-count,#debt-total,#owed-total,#pending-total),[data-k=left]){--gl:#C2410C;--gd:#FAA878}
 body .stat-tile:is(:has(#hd-off,#arrears-total,#expense-total),[data-k=off]){--gl:#C5423E;--gd:#F59A97}
-body .stat-tile:is(:has(#net-total,#hd-ic,#many-count)){--gl:#0F766E;--gd:#5FD0BC}
+body .stat-tile:is(:has(#net-total,#hd-ic)){--gl:#0F766E;--gd:#5FD0BC}
 body .stat-tile:is(:has(#hd-arch,#arch-count,#waived-total)){--gl:#6B7280;--gd:#B4B9C3}
 body .overview-stat-1{--gl:#0F766E;--gd:#5FD0BC}
 body .overview-stat-2{--gl:#C2410C;--gd:#FAA878}

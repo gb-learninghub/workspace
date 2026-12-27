@@ -124,8 +124,8 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:46px;--px:20px;
 & .student-stat-strip>div.grid{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 & .stat-tile .stat-l{white-space:nowrap}
 & .hd-bar>:is(#btn-soan,#btn-dang){flex:none!important}
+& .hd-bar:not(#_):not(#_):not(#_):not(#_)>:is(#btn-soan,#btn-dang){margin-left:0!important;padding-left:0!important}
 & .hd-bar>button[hidden]:not(#_):not(#_){display:none!important}
-& .hd-bar>#btn-soan{margin-left:auto!important}
 & :is(.student-stat-strip>div.grid,.overview-stats){height:var(--hh)!important;align-content:center!important}
 & :is(.student-stat-strip>div.grid>.stat-tile,.tuition-main>section:first-child>.stat-tile,.overview-stats>.overview-stat){height:66px!important;min-height:0!important;padding:0 8px 0 var(--px)!important}
 & :is(.student-stat-strip>div.grid .stat-n,.overview-stat b){font-size:28px!important;font-weight:500!important;line-height:1.2!important}
@@ -164,6 +164,8 @@ html body:not(#_):not(#_):not(#_):not(#_){--hn:40px;--px:12px;
 & :is(.student-stat-strip.has-bar,.hd-strip.hd-t,.overview-top){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;height:auto!important}
 & :is(.hd-bar,.hd-strip>.t-pills){display:flex!important;box-sizing:border-box;width:auto!important;height:auto!important;margin:0!important;padding:16px 20px!important;border:0!important;background:#16181D!important}
 & .hd-strip>.t-pills>.t-pill,& .hd-bar>.hd-find{display:none!important}
+/* khung đen không có số hay thanh tháng, tuần (Lớp học, Học viên, Phụ huynh, Học liệu) thì điện thoại không hiện khung */
+& .hd-bar:not(#_):not(:has(>.stat-tile,>#sch-week)){display:none!important}
 & .student-main .t-slot.card{padding:12px 0!important}
 & .student-main .t-daybar.card{padding:0 0 10px!important}
 & :is(.student-stat-strip>div.grid,.overview-stats){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:auto!important}
