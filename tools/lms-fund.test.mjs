@@ -81,3 +81,11 @@ test('không đóng riêng từng người: chỉ người đó không tính thi
   F.mark(f, w[1], [{ sid: 5, st: 'paid' }]); assert.equal(f.pays[5][w[1]], 60000);
   F.mark(f, w[0], [{ sid: 6, st: 'paid' }]); assert.deepEqual([f.free, f.pays[6]], [{}, { [w[0]]: 20000 }]);
 });
+test('đóng trước: không báo thiếu tuần chưa tới, không bù vào tuần đang thiếu', () => {
+  const w = ['2026-12-14', '2026-12-21'], f = { from: w[0], rates: [{ from: w[0], amount: 20000 }, { from: '2026-12-28', amount: 10000 }], pays: { 5: { [w[0]]: 20000, '2026-12-28': 10000 } } };
+  assert.equal(F.of(f, { id: 5 }, w, w[1]).short, 20000);
+  assert.equal(F.of(f, { id: 5 }, w.concat('2026-12-28'), '2026-12-28').short, 20000);
+  f.pays[5][w[1]] = 20000; assert.equal(F.of(f, { id: 5 }, w, w[1]).short, 0);
+  f.off = ['2026-12-28']; delete f.pays[5][w[1]]; assert.equal(F.of(f, { id: 5 }, w, w[1]).short, 10000);
+  assert.deepEqual(F.nextWeeks([{ session_date: '2027-01-05', status: 'holiday' }, { session_date: '2027-01-12', status: 'planned' }], w[1]), [w[1], '2026-12-28', '2027-01-11', '2027-01-18', '2027-01-25']);
+});

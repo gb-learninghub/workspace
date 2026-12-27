@@ -30,6 +30,13 @@
     (sessions || []).forEach(function (s) { if (OFF.indexOf(s.status) < 0) o[monday(s.session_date)] = 1; });
     return Object.keys(o).sort();
   }
+  /* tuần này tới hết tháng sau, để nhận tiền đóng trước; tuần mà mọi buổi đều hủy, nghỉ thì bỏ */
+  function nextWeeks(sessions, now) {
+    var d = new Date(now + 'T00:00:00'), e = ymd(new Date(d.getFullYear(), d.getMonth() + 2, 0)), on = weeksOf(sessions), all = {}, r = [];
+    (sessions || []).forEach(function (s) { all[monday(s.session_date)] = 1; });
+    for (var k = now; k <= e; d.setDate(d.getDate() + 7), k = ymd(d)) if (!all[k] || on.indexOf(k) >= 0) r.push(k);
+    return r;
+  }
   /* em vào lớp sau thì tính từ tuần em bắt đầu học; em được nhập lên web đợt đầu (09/11/2026) mà chưa ghi ngày bắt đầu là học từ trước, tính từ đầu quỹ */
   function since(f, st) {
     var c = st.created_at ? ymd(new Date(st.created_at)) : '', d = st.start_date || (c > MOVED ? c : ''), m = d ? monday(d) : '';
@@ -40,7 +47,9 @@
   function of(f, st, weeks, end) {
     var mine = (f.pays || {})[st.id] || {}, a = since(f, st), paid = sum(mine), need = 0;
     weeks.forEach(function (m) { if (m >= a && m <= end) need += due(f, m, st.id); });
-    return { paid: paid, due: need, short: Math.max(0, need - paid), since: a, pays: mine };
+    /* tiền đóng trước cho tuần chưa tới để dành cho tuần đó, không bù vào tuần đang thiếu */
+    var ahead = Object.keys(mine).reduce(function (n, m) { return m > end ? n + Math.min(Number(mine[m]) || 0, due(f, m, st.id)) : n; }, 0);
+    return { paid: paid, due: need, short: Math.max(0, need - paid + ahead), since: a, pays: mine };
   }
   function total(f) { return Object.keys(f.pays || {}).reduce(function (a, id) { return a + sum(f.pays[id]); }, 0); }
   function spent(f) { return (f.spends || []).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); }
@@ -131,6 +140,6 @@
       return f;
     });
   }
-  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, mark: mark, change: change, isOff: isOff, due: due, extras: extras, skip: skip, member: member };
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, nextWeeks: nextWeeks, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, mark: mark, change: change, isOff: isOff, due: due, extras: extras, skip: skip, member: member };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
 })();

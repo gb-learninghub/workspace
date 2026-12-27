@@ -45,7 +45,11 @@ begin
   select coalesce(sum(j.due), 0), coalesce(jsonb_agg(jsonb_build_object('week', j.m, 'due', j.due, 'paid', j.paid, 'off', (coalesce(f -> 'off', '[]'::jsonb) || coalesce(f -> 'free' -> (s.id::text), '[]'::jsonb)) ? j.m::text) order by j.m desc), '[]'::jsonb)
     into due, weeks from j;
   return jsonb_build_object('total', paid, 'week', coalesce((mine ->> (wk::text))::numeric, 0),
-    'short', greatest(0, due - paid), 'weeks', weeks,
+    'short', greatest(0, due - paid
+      -- tiền đóng trước cho tuần chưa tới để dành cho tuần đó, không bù vào tuần đang thiếu
+      + coalesce((select sum(least(e.value::numeric, case when (coalesce(f -> 'off', '[]'::jsonb) || coalesce(f -> 'free' -> (s.id::text), '[]'::jsonb)) ? e.key then 0
+          else coalesce((select (r.value ->> 'amount')::numeric from jsonb_array_elements(f -> 'rates') r where (r.value ->> 'from')::date <= e.key::date order by (r.value ->> 'from')::date desc limit 1), 0) end))
+        from jsonb_each_text(mine) e where e.key::date > wk), 0)), 'weeks', weeks,
     -- quỹ chung của lớp: chỉ trả tổng, không trả số của từng bạn
     'class_total', (select coalesce(sum(v.value::numeric), 0) from jsonb_each(coalesce(f -> 'pays', '{}'::jsonb)) k, jsonb_each_text(k.value) v),
     'spends', (select coalesce(jsonb_agg(jsonb_build_object('date', x.value ->> 'date', 'amount', (x.value ->> 'amount')::numeric, 'note', x.value ->> 'note') order by x.value ->> 'date' desc), '[]'::jsonb)
