@@ -61,9 +61,9 @@ test('thêm, sửa, xóa thành viên ngoài lớp', async () => {
   const [x] = F.extras(f);
   assert.equal(x.student_name, 'Lan Anh');
   assert.equal(F.of(f, x, ['2026-12-07', '2026-12-14', '2026-12-21'], '2026-12-21').due, 40000);
-  await F.skip(c, 5, '2026-12-14', true); await F.skip(c, 5, '2026-12-14', true);
+  for (let i = 0; i < 2; i++) await F.change(c, 5, g => F.skip(g, '2026-12-14', true));
   assert.deepEqual(v[5].off, ['2026-12-14']);
-  await F.skip(c, 5, '2026-12-14', false); await F.member(c, 5, 'ma', null);
+  await F.change(c, 5, g => F.skip(g, '2026-12-14', false)); await F.member(c, 5, 'ma', null);
   assert.deepEqual([v[5].off, v[5].extra, Object.keys(v[5].pays)], [[], [], ['5']]);
 });
 test('số góp gộp: tick tuần trước thì chia ra, tick tuần sau là góp thêm', () => {
@@ -72,4 +72,12 @@ test('số góp gộp: tick tuần trước thì chia ra, tick tuần sau là g�
   assert.deepEqual(f.pays[5], { '2026-12-07': 20000, '2026-12-14': 20000, '2026-12-21': 20000 });
   t('2026-11-30'); assert.equal(F.total(f), 80000);
   f.pays[5]['2026-12-21'] = 60000; t('2026-12-28'); assert.equal(f.pays[5]['2026-12-21'], 60000);
+});
+test('không đóng riêng từng người: chỉ người đó không tính thiếu', () => {
+  const w = ['2026-12-14', '2026-12-21'], f = { from: w[0], rates: [{ from: w[0], amount: 20000 }], pays: { 5: { [w[1]]: 60000 }, 6: { [w[0]]: 20000 } } };
+  F.mark(f, w[0], [{ sid: 6, st: 'free' }]);
+  assert.equal(F.of(f, { id: 6 }, w, w[1]).short, 20000); assert.equal(F.of(f, { id: 7 }, w, w[1]).short, 40000);
+  assert.equal(F.total(f), 60000);
+  F.mark(f, w[1], [{ sid: 5, st: 'paid' }]); assert.equal(f.pays[5][w[1]], 60000);
+  F.mark(f, w[0], [{ sid: 6, st: 'paid' }]); assert.deepEqual([f.free, f.pays[6]], [{}, { [w[0]]: 20000 }]);
 });
