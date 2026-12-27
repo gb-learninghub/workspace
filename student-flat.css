@@ -79,7 +79,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 /* các mục khác */
 & .fx-rows .tag{font-size:14px;font-weight:600}
 & .lb-goto{min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:14px}
-& .g-sched>.fx-hd{grid-column:1/-1;margin-bottom:10px}
 & .g-vocab .vnb-pg{background:none!important}
 & .fx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:16px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:16px}
 & .fx-row b{font-weight:600}& .fx-row .neg{color:#B42318;font-weight:600}
@@ -177,8 +176,24 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.dw-f,.vnb-pa,.cf-
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt{padding:12px 0!important;border:0!important;border-bottom:1px solid #DDD9D0!important;border-radius:0!important;background:none!important}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt b{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#C99A2E;text-underline-offset:6px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt span{margin-top:4px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt.off b{text-decoration:none}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.fx-btn,.rp-do,.gm-go,.gm-pill,.mp-opt,.dw-f button,.btn-primary,.btn-soft,.vnb-btn,.lg-btn):focus-visible{outline:2px solid #C99A2E!important;outline-offset:4px}
-html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fx-info .g-sched.card{padding:14px 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) a.tag[href],html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop [data-rp-tui] .tag{border:0!important;border-radius:0!important;background:none!important;text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:6px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) a.tag[href]{padding:0!important;color:#1D5FBF!important}
 /* iPad dọc: giờ học và dòng tóm tắt luôn nằm một hàng */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-nt b,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-fold>.fx-hd>span,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-nt [data-left]{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 @media(min-width:641px) and (max-width:1023px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-low .fx-fold>.fx-hd{grid-template-columns:minmax(0,1fr) auto auto}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-nt b{font-size:40px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-nt{gap:14px}}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-info{
+/* Tab Lịch và học phí: mỗi phần một màu, cùng màu với cửa sổ Thông báo; mỗi loại buổi một màu (Bảo yêu cầu 27/12/2026) */
+& .fx-hd[data-fold=cal] h2{color:#1D5FBF}& .fx-hd[data-fold=hist] h2{color:#B45309}& .fx-hd[data-fold=fee] h2{color:#067647}
+& .k-done{--k:#15703A;--b:#DCEFE1}& .k-off{--k:#B42318;--b:#FADFDB}& .k-next{--k:#1D5FBF;--b:#DCE8F8}& .k-mk{--k:#B45309;--b:#FBE6CF}& .k-wait{--k:#5F6B7A;--b:#E4E2DC}
+& .fx-calw{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:36px;padding-top:14px}
+& .fx-lg{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:10px;font-size:13px;color:#1B1D22}& .fx-lg span{display:flex;align-items:center;gap:7px}& .fx-lg span::before{content:"";width:14px;height:14px;background:var(--b);border-bottom:3px solid var(--k);box-sizing:border-box}& .fx-lg .t::before{height:0;background:none;border-bottom:3px solid #D9A62E}
+& .fx-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}& .fx-cal>i{padding:4px 0 4px 8px;font-size:13px;font-style:normal;font-weight:600;color:#5F6B7A}
+& .fx-cd{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:60px;padding:6px 8px;border:0;border-radius:0;background:var(--b,transparent);color:#5F6B7A;font:inherit;text-align:left;cursor:pointer}
+& .fx-cd b{font-size:15px;font-weight:500;line-height:1.3}& .fx-cd[class*=k-] b{color:#16181D;font-weight:700}& .fx-cd small{font-size:13px;font-weight:700;line-height:1.35;color:var(--k)}
+& .fx-cd.today b{color:#16181D;font-weight:700;border-bottom:3px solid #D9A62E}& .fx-cd[aria-pressed=true]{outline:2px solid #16181D;outline-offset:-2px}& .fx-cd:hover b{color:#8A6100}& .fx-cd:focus-visible{outline:2px solid #C99A2E;outline-offset:1px}
+& .fx-day h3{margin:0 0 6px;font-size:16px;font-weight:700}& .fx-day .fx-none{margin:0;padding:8px 0}
+& .fx-ds{display:grid;justify-items:start;gap:3px;padding:12px 0;border-top:1px solid #DDD9D0;font-size:15px}& .fx-ds b{font-size:18px;font-weight:700}& .fx-ds em{font-style:normal;font-weight:700;color:var(--k)}& .fx-ds span{color:#5F6B7A}& .fx-ds p{margin:0;overflow-wrap:anywhere}
+@media(max-width:1023px){& .fx-calw{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:640px){& .fx-w{display:none}& .fx-lg{gap:4px 14px}& .fx-cal{gap:3px}& .fx-cd{min-height:52px;padding:5px 6px}& .fx-cal>i{padding-left:6px}}
+}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-n{&.c-ok b{color:#15703A}&.c-nx b{color:#1D5FBF}&.c-mk b{color:#B45309}& b i{font-style:normal;color:#5F6B7A}}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-info .fx-day{& h3{border:0}& .fx-ds:first-of-type{border-top-color:#6B6F78}}
