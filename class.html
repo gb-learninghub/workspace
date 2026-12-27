@@ -247,7 +247,7 @@
   <link rel="stylesheet" href="lms-polish.css?v=85">
   <script src="lms-mode.js?v=2"></script>
 <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=15"><link rel="stylesheet" href="lms-flat.css?v=34">
+<link rel="stylesheet" href="lms-pill.css?v=15"><link rel="stylesheet" href="lms-flat.css?v=35">
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
 
@@ -1349,11 +1349,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       body.innerHTML = S.students.map(st => {
         const att = sess.length ? '<div class="att-row">' + sess.map(s => {
           const v = S.att[s.id + '|' + st.id] || '', cls = v === 'absent' ? 'absent' : v === 'excused' ? 'excused' : v === 'late' ? 'late' : (v ? 'present' : ''), lb = sessionLabel(s);
-          const ic = v === 'excused' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3b82f6"/><path d="M9 17.5V6.5h3.4a2.8 2.8 0 0 1 0 5.6H9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : v === 'absent' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f44858"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#8c1818" stroke-width="2.6" stroke-linecap="round"/></svg>'
-            : v === 'late' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f5b942"/><path d="M12 6.5V12l3.4 2" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : (v ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7dc943"/><path d="M6.8 12.6l3.6 3.6 6.8-7" fill="none" stroke="#3f7a1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/></svg>');
+          const ic = v === 'excused' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#3b82f6"/><path d="M9 17.5V6.5h3.4a2.8 2.8 0 0 1 0 5.6H9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : v === 'absent' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#f44858"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#8c1818" stroke-width="2.6" stroke-linecap="round"/></svg>'
+            : v === 'late' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#f5b942"/><path d="M12 6.5V12l3.4 2" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : (v ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#7dc943"/><path d="M6.8 12.6l3.6 3.6 6.8-7" fill="none" stroke="#3f7a1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : '<svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/></svg>');
           return `<button type="button" data-att="${s.id}|${st.id}" class="att-sq ${cls}" aria-label="${esc(st.student_name)}, ${lb}: ${v === 'absent' ? 'Vắng không phép' : v === 'excused' ? 'Vắng có phép' : v === 'late' ? 'Trễ' : v ? 'Có mặt' : 'Chưa điểm danh'}">${ic}</button>`;
         }).join('') + '</div>' : '<span class="text-slate-300">–</span>';
         return `<tr class="hover:bg-slate-50">

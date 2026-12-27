@@ -368,3 +368,5 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){
 & .tuition-main>section.has-bar>.stat-tile .stat-n{height:36px!important;line-height:36px!important}
 }}
 @media(max-width:640px){html body.tuition-page.tab-ledger:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .tuition-main>section.has-bar>.stat-tile .stat-n:is(:not(.mh),.m-show){font-size:16px!important}}
+/* Giao diện cạnh vuông: mọi icon, nút, số đếm trước đây tròn đổi sang vuông; cửa sổ và ô nhập giữ bo nhẹ (Bảo yêu cầu 27/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(button,[role=button],a,summary,i,em,.icon-btn,.t-wn,.vhn-w,.vhn-p):not(.dw-f *,.dlg .kho-sub *){border-radius:0!important}
