@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=7"></script>
+  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=7"></script><script src="lms-game.js?v=1"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -48,8 +48,8 @@
   .dlg label{display:block;font-size:.8125rem;font-weight:700;color:var(--t-ink,#1B1D22);margin:12px 0 6px}
   .dlg .field{width:100%}
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
-  body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"],body:not([data-tab="quy"]) main>[data-t="quy"]{display:none!important}
-  html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
+  body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"],body:not([data-tab="quy"]) main>[data-t="quy"],body:not([data-tab="diem-game"]) main>[data-t="diem-game"]{display:none!important}
+  html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"],[data-tab="diem-game"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
   .cw-back{display:none}
   /* Đang ở tuần hiện tại: nút Tuần này mờ (máy tính), nhường chỗ cho trạng thái (điện thoại) để đầu trang chỉ một hàng */
@@ -61,7 +61,7 @@
     html body #m-weekbar #hdr-actions #class-state{margin:0 2px 0 0!important}
     html body #m-weekbar #hdr-actions :is(.hero-btn,.hero-gear){width:40px!important;min-width:40px!important}
     html body:not([data-tab="tong-quan"]) #m-weekbar #hdr-actions{display:none!important}
-    html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"]) #m-weekbar{display:none!important}
+    html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"],[data-tab="diem-game"]) #m-weekbar{display:none!important}
     html body #m-weekbar #btn-curweek:disabled{display:none!important}
     html body #m-weekbar #btn-curweek:not(:disabled)~#hdr-actions #class-state{display:none!important}
     #student-list-body tr>td.cw-d,.cw-dh{display:none!important}
@@ -162,10 +162,10 @@
     .cw-two .cw-c[hidden]{display:none}
     .cw-two .cw-h{flex:none;margin-bottom:4px}
     .cw-two .cw-c>:last-child{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 0 0;scrollbar-width:thin}
-    main>:is([data-t="bai-tap"],[data-t="lich-su"],[data-t="hoc-sinh"],[data-t="quy"]){display:flex;flex-direction:column}
+    main>:is([data-t="bai-tap"],[data-t="lich-su"],[data-t="hoc-sinh"],[data-t="quy"],[data-t="diem-game"]){display:flex;flex-direction:column}
     main>[data-t]>:is(.cw-h,.flex){flex:none}
     #cw-prog{display:flex;flex-direction:column;min-height:0}.gb-w{flex:0 1 auto;min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}.gb thead th{position:sticky;top:0;z-index:2}.gb-l{flex:none}
-    #session-history-list,#fund-list,main>[data-t="hoc-sinh"]>.overflow-x-auto{min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
+    #session-history-list,#fund-list,#gm-list,main>[data-t="hoc-sinh"]>.overflow-x-auto{min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
     main>[data-t="hoc-sinh"] thead th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:inset 0 -1px #E6E4DF}
   }
   @media(min-width:1024px){#lms-nav>a.nav-back{color:#B4B9C3!important;margin-bottom:6px!important}#lms-nav>a.nav-back .ic-t,#lms-nav>a.nav-back svg{background:none!important}}
@@ -200,7 +200,7 @@
   .fd-g input:checked{border-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F8548' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 7'/%3E%3C/svg%3E") center/22px no-repeat}
   .fd-m{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:15px;font-weight:700;color:#16181D}.fd-v span{min-width:84px}
   /* mỗi mục có hai khung đầu trang riêng: khung đen là con số chính, cạnh đó là bốn số của mục */
-  html body[data-tab="tong-quan"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="tong-quan"]),html body[data-tab="bai-tap"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="bai-tap"]),html body[data-tab="hoc-sinh"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="hoc-sinh"]),html body[data-tab="lich-su"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="lich-su"]),html body[data-tab="quy"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="quy"]){display:none!important}
+  html body[data-tab="tong-quan"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="tong-quan"]),html body[data-tab="bai-tap"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="bai-tap"]),html body[data-tab="hoc-sinh"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="hoc-sinh"]),html body[data-tab="lich-su"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="lich-su"]),html body[data-tab="quy"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="quy"]),html body[data-tab="diem-game"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="diem-game"]){display:none!important}
   html body .hx:not(#_):not(#_)>div:first-child{display:block;flex:1 1 0;min-width:0}html body .hx:not(#_):not(#_) small{display:block!important;font-size:13px;line-height:16px;color:#B4B9C3}html body .hx:not(#_):not(#_) b{display:block!important;margin:4px 0 0;font-size:46px!important;font-weight:500!important;line-height:1.1!important;letter-spacing:-.02em;color:#E5C16B!important;white-space:nowrap;font-variant-numeric:tabular-nums}html body .hx:not(#_):not(#_) b.neg{color:#F4A79D!important}
   html body .hn:not(#_):not(#_){margin:0!important}@media(min-width:641px){html body .hn:not(#_):not(#_){grid-template-columns:1.05fr 1.05fr .95fr .95fr;align-content:center}html body .hn:not(#_):not(#_)>div:not(:first-child){margin-left:0;padding-left:14px}html body .hn:not(#_):not(#_) b{font-size:28px}html body #fund-n.hn:not(#_):not(#_) b{font-size:20px}}
   html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button{flex:none!important;width:auto!important}html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button:not(:first-child){background:none!important;border-color:transparent!important;color:#fff!important}html body .hx:not(#_):not(#_) b small{display:inline!important;margin-left:10px;font-size:15px!important;font-weight:700;letter-spacing:0;color:#fff!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_) .cw-h:has(#btn-allcols[hidden]):has(#cw-prog-tabs[hidden]){display:none!important}
@@ -213,6 +213,18 @@
   .fd-k button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline;text-decoration-color:#D9A93A;text-decoration-thickness:3px;text-underline-offset:6px}.fd-k small{display:block;font-size:12px;font-weight:400;color:#5F6B7A}
   .fd-h{display:flex;align-items:center;margin:20px 0 0;min-height:44px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}.fd-h h4{margin:0;font:inherit}.fd-o{min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-weight:700;line-height:24px;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
   @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}#fund-out .fd-r{grid-template-columns:calc(33.33% + 11px) minmax(0,1fr)}#fund-out .fd-o{padding-right:10px!important}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g thead th:nth-child(1){width:25%}.fd-g thead th:nth-child(2){width:19%}.fd-g .w{padding-right:0}.fd-g td.w label{flex-wrap:wrap;align-content:center}.fd-g td.w small{margin:0;line-height:1}.fd-g .w .wk{min-width:0!important}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}html body .hx:not(#_):not(#_) b{font-size:40px!important}html body #fund-n.hn:not(#_):not(#_)>div{flex:1 1 50%!important}html body .hn:not(#_):not(#_):not(#fund-n){flex-wrap:nowrap}html body .hn:not(#_):not(#_):not(#fund-n)>div{flex:1 1 25%!important;padding:0 0 0 10px!important;border-left:1px solid #D5D0C5}html body .hn:not(#_):not(#_):not(#fund-n)>div:first-child{padding-left:0!important;border-left:0}html body #fund-n.hn:not(#_):not(#_)>div:nth-child(odd){padding:0;border-left:0}html body #fund-n.hn:not(#_):not(#_)>div:nth-child(even){padding:0 0 0 12px;border-left:1px solid #D5D0C5}}
+  /* Điểm game (mẫu Bảo duyệt 27/12/2026) */
+  @media(min-width:641px){html body #gm-n.hn:not(#_):not(#_){grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .gg{overflow-x:auto;scrollbar-width:thin}.gg table{table-layout:fixed;width:100%;max-width:none;border-collapse:separate;border-spacing:0;font-size:15px;color:#16181D;font-variant-numeric:tabular-nums}
+  .gg :is(th,td){height:50px;padding:0 12px 0 0;border-bottom:1px solid #DDD9D0;text-align:left;font-weight:400;white-space:nowrap}.gg thead th{height:58px;font-size:13px;color:#5F6B7A}
+  .gg .c-r{width:44px}.gg .c-n{width:23%}.gg .c-t{width:calc(27% - 22px)}.gg tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere}.gg .tot{font-size:18px;font-weight:700}.gg .lead :is(.c-r,.tot){color:#8A6100}.gg .no{color:#5F6B7A}
+  .gg .dt{display:block;width:100%;min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#5F6B7A;font:inherit;line-height:1.35;text-align:left;cursor:pointer}.gg .dt b{display:block;font-weight:700;color:#16181D;text-decoration:underline;text-decoration-color:#A9A498;text-underline-offset:4px}.gg .dt:hover b{color:#8A6100}.gg .dt span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  #dgm-seg{display:flex;align-items:center;gap:22px;margin-top:8px;border-bottom:1px solid #6B6F78}#dgm-seg button{min-width:0!important;min-height:44px;padding:0!important;border:0;border-radius:0;background:none;color:#5F6B7A;font:inherit;font-size:15px;cursor:pointer}#dgm-seg button[aria-pressed=true]{color:#16181D;font-weight:700;box-shadow:inset 0 -3px #D9A93A!important}#dgm-seg #dgm-k{margin-left:auto;font-size:13px;font-weight:600;color:#16181D}
+  .gl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.gl>b{min-width:0;font-weight:600;overflow-wrap:anywhere}.gl>span{display:flex;flex:none;align-items:center;gap:4px}
+  .gl button{width:44px;min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-weight:600;text-align:center;cursor:pointer}.gl button:hover{color:#8A6100}.gl button[aria-pressed]{font-weight:400;color:#5F6B7A}.gl button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline;text-decoration-color:#D9A93A;text-decoration-thickness:3px;text-underline-offset:6px}
+  #dlg-game .gl input{width:56px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:6px!important;background:#F3F2EF!important;color:#16181D;font:inherit;font-size:16px!important;font-weight:700!important;text-align:center!important}
+  .gl-h{margin:18px 0 0;padding-bottom:8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}
+  @media(max-width:640px){html body .gg thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.gg table{width:max-content;min-width:100%}.gg .c-r{width:36px}.gg .c-n{width:128px}.gg .c-t{width:64px}.gg .c-d{width:92px}.gg :is(.c-r,.c-n){position:sticky;left:0;z-index:1;background:#F3F2EF}.gg .c-n{left:36px}}
   /* hàng đầu trang: máy tính có ở cả bốn mục, dưới 1024px chỉ ở Tổng quan */
   @media(max-width:1023px){}
 </style>
@@ -300,6 +312,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="overview-next cw-hero hx" id="fd-hero"></div>
       <div class="fd-n hn" id="fund-n"></div>
     </div>
+    <div class="cw-top" data-t="diem-game" role="group" aria-label="Điểm game">
+      <div class="overview-next cw-hero hx" id="gm-hero"></div>
+      <div class="fd-n hn" id="gm-n"></div>
+    </div>
     <div class="fd-n fd-top" id="fund-top" data-t="tong-quan" role="group" aria-label="Quỹ lớp" hidden></div>
     <div class="cw-two" data-t="tong-quan">
       <div>
@@ -342,6 +358,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </section>
     <section class="cw-c" data-t="quy" aria-label="Quỹ lớp">
       <div id="fund-list"><div id="fund-stu"></div><div id="fund-out"></div></div>
+    </section>
+    <section class="cw-c" data-t="diem-game" aria-label="Điểm game">
+      <div id="gm-list"></div>
     </section>
   </main>
 
@@ -440,6 +459,18 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <label for="dmb-from">Góp từ</label><input id="dmb-from" class="field" type="date">
       <div class="err" id="dmb-err" role="alert"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button><button type="button" class="btn-danger" id="dmb-del" hidden>Xóa</button></div>
+    </form>
+  </div>
+
+  <div id="dlg-game" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dgm-title">
+    <form class="card" novalidate>
+      <h2 id="dgm-title">Ghi điểm</h2>
+      <label for="dgm-date">Ngày</label><input id="dgm-date" class="field" type="date">
+      <label for="dgm-name">Game</label><input id="dgm-name" class="field" maxlength="40" autocomplete="off" placeholder="Tên game">
+      <div id="dgm-seg"><button type="button" data-gt="">Từng em</button><button type="button" data-gt="1">Theo đội</button><button type="button" id="dgm-k"></button></div>
+      <div id="dgm-list"></div>
+      <div class="err" id="dgm-err" role="alert"></div>
+      <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button><button type="button" class="btn-danger" id="dgm-del" hidden>Xóa</button></div>
     </form>
   </div>
 
@@ -566,11 +597,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
         S.c.from('assignment_classes').select('assignment_id,week_start,due_at').eq('class_id', id).eq('is_active', true)
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', r.data.map(x => x.assignment_id)) : none]),
-        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY])
+        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
       ]);
       [st, at, se, ss, wm, ac, ar, gm].forEach(r => { if (r.error) throw r.error; });
       S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
-      { const f = (S.rules[GBFund.KEY] || {})[id]; S.fund = f && f.on ? f : null; }
+      { const f = (S.rules[GBFund.KEY] || {})[id]; S.fund = f && f.on ? f : null; const g = (S.rules[GBGame.KEY] || {})[id]; S.game = g && g.on ? g : null; }
       S.meet = typeof S.rules.online_meet_url === 'string' ? S.rules.online_meet_url : '';
       S.students = st.data || []; S.set = se.data || {}; S.sessions = ss.data || [];
       S.shared = {}; (wm.data || []).forEach(r => { const w = S.shared[r.week_start] = S.shared[r.week_start] || { lessons: [], homeworks: [], slides: [] }; if (r.kind === 'slide') { (w.slides = w.slides || []).push({ title: r.title, url: r.url }); return; } (r.kind === 'homework' ? w.homeworks : w.lessons).push({ title: r.title, url: r.url }); });
@@ -1207,10 +1238,71 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       } catch (er) { $('dmb-err').textContent = LMS.friendlyError(er); } finally { bs.forEach(b => { b.disabled = false; }); }
     }
 
+    /* ---------- Điểm game: chỉ lớp được tick Có điểm game ở trang Lớp học ---------- */
+    function gameTab() {
+      const nav = $('lms-nav'), a = nav.querySelector('a[href="#diem-game"]');
+      if (S.game && !a) nav.insertAdjacentHTML('beforeend', '<a href="#diem-game"><i data-lucide="target"></i><span>Điểm game</span></a>');
+      else if (!S.game && a) a.remove();
+      showTab();
+    }
+    function renderGame() {
+      const g = S.game; if (!g) return;
+      const now = ymd(new Date()).slice(0, 7), ms = GBGame.months(g, now), at = Math.max(0, ms.indexOf(ms.includes(S.gameM) ? S.gameM : now)), mo = ms[at], mn = Number(mo.slice(5));
+      const l = GBGame.of(g, mo), r = GBGame.rank(g, S.students, mo), top = r.filter(x => x.rank === 1 && x.total), pt = (x, st) => x.pts[st.id];
+      $('gm-hero').innerHTML = `<div><small>Dẫn đầu tháng ${mn}</small><b title="${esc(top.map(x => x.st.student_name).join(', '))}">${top.length ? top[0].total : 0}<small>${top.length ? esc(top[0].st.student_name) + (top.length > 1 ? ' +' + (top.length - 1) : '') : 'Chưa có điểm'}</small></b></div><div class="cw-acts"><button type="button" data-gp="">Ghi điểm</button></div>`;
+      $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [Math.max(0, ...l.flatMap(x => S.students.map(st => Number(pt(x, st)) || 0))), 'Cao nhất một lần']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+      const old = $('gm-list').querySelector('.gg'), left = old ? old.scrollLeft : 0;
+      $('gm-list').innerHTML = `<div class="fd-m"><div class="fd-v"><button type="button" data-gm="${ms[at + 1] || ''}" aria-label="Tháng trước"${ms[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${mn}${mo.slice(0, 4) === now.slice(0, 4) ? '' : '/' + mo.slice(0, 4)}</span><button type="button" data-gm="${ms[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div></div>`
+        + (!S.students.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : !l.length ? '<p class="cw-0">Tháng này chưa ghi điểm. Bấm Ghi điểm sau khi chơi.</p>'
+          : `<div class="gg"><table${l.length > 5 ? ` style="min-width:${480 + l.length * 92}px"` : ''}><thead><tr><th scope="col" class="c-r">Hạng</th><th scope="col" class="c-n">Tên</th><th scope="col" class="c-t">Tổng</th>${l.map(x => `<th scope="col" class="c-d"><button type="button" class="dt" data-gp="${esc(x.id)}" title="${esc(x.name)}, bấm để sửa"><b>${shortDate(dateOf(x.date))}</b><span>${esc(x.name)}</span></button></th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr${x.rank === 1 && x.total ? ' class="lead"' : ''}><td class="c-r">${x.rank}</td><th scope="row" class="c-n">${esc(x.st.student_name)}</th><td class="tot">${x.total}</td>${l.map(y => pt(y, x.st) == null ? '<td class="no">–</td>' : `<td>${Number(pt(y, x.st)) || 0}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      if (left && $('gm-list').querySelector('.gg')) $('gm-list').querySelector('.gg').scrollLeft = left;
+    }
+    /* cửa sổ Ghi điểm: S.gp là bản nháp; p điểm từng em, tp điểm từng đội, t đội của từng em (-1 là nghỉ), k số đội */
+    function openGame(id) {
+      const x = id && S.game.plays.find(y => y.id === id);
+      S.gp = { id: x ? x.id : '', team: false, k: 2, p: S.students.map(st => x && x.pts[st.id] != null ? Number(x.pts[st.id]) : null), tp: [0, 0, 0, 0], t: S.students.map((_, i) => i % 2) };
+      $('dgm-title').textContent = x ? 'Sửa điểm ' + shortDate(dateOf(x.date)) : 'Ghi điểm'; $('dgm-err').textContent = '';
+      $('dgm-date').value = x ? x.date : ymd(new Date()); $('dgm-name').value = x ? x.name : ''; $('dgm-del').hidden = !x;
+      fillGame(); openDlg('dlg-game');
+    }
+    function fillGame() {
+      const w = S.gp, ks = [...Array(w.k).keys()], step = (a, i, v, n) => `<div class="gl"><b>${n}</b><span><button type="button" data-gs="${a},${i},-1" aria-label="Bớt 1 điểm, ${n}">−1</button><input inputmode="numeric" autocomplete="off" data-gi="${a},${i}" value="${v == null ? '' : v}" placeholder="–" aria-label="Điểm ${n}"><button type="button" data-gs="${a},${i},1" aria-label="Thêm 1 điểm, ${n}">+1</button><button type="button" data-gs="${a},${i},5" aria-label="Thêm 5 điểm, ${n}">+5</button></span></div>`;
+      $('dgm-seg').querySelectorAll('[data-gt]').forEach(b => b.setAttribute('aria-pressed', String(!!b.dataset.gt === w.team)));
+      $('dgm-k').hidden = !w.team; $('dgm-k').textContent = w.k + ' đội, đổi số đội';
+      $('dgm-list').innerHTML = !w.team ? S.students.map((st, i) => step('p', i, w.p[i], esc(st.student_name))).join('')
+        : ks.map(i => step('tp', i, w.tp[i], 'Đội ' + (i + 1))).join('') + '<p class="gl-h">Ai ở đội nào</p>' + S.students.map((st, i) => { const n = esc(st.student_name); return `<div class="gl" role="group" aria-label="${n}"><b>${n}</b><span>${ks.map(k => `<button type="button" data-gk="${i},${k}" aria-pressed="${w.t[i] === k}" aria-label="Đội ${k + 1}">${k + 1}</button>`).join('')}<button type="button" data-gk="${i},-1" aria-pressed="${w.t[i] < 0}">Nghỉ</button></span></div>`; }).join('');
+      gameOk();
+    }
+    const gamePts = () => { const w = S.gp, o = {}; S.students.forEach((st, i) => { const v = w.team ? (w.t[i] < 0 ? null : w.tp[w.t[i]]) : w.p[i]; if (v != null) o[st.id] = v; }); return o; };
+    function gameOk() { $('dlg-game').querySelector('[type=submit]').disabled = !$('dgm-date').value || !Object.values(gamePts()).some(v => v); }
+    function clickGame(e) {
+      const b = e.target.closest('button'), w = S.gp; if (!b) return;
+      if (b.id === 'dgm-k') { w.k = w.k > 3 ? 2 : w.k + 1; w.t = w.t.map((k, i) => k < 0 ? k : i % w.k); fillGame(); }
+      else if (b.dataset.gt != null) { w.team = !!b.dataset.gt; fillGame(); }
+      else if (b.dataset.gk) { const [i, k] = b.dataset.gk.split(',').map(Number); w.t[i] = k; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); gameOk(); }
+      else if (b.dataset.gs) { const [a, i, n] = b.dataset.gs.split(','); w[a][i] = Math.min(999, Math.max(0, (w[a][i] || 0) + Number(n))); $('dgm-list').querySelector(`[data-gi="${a},${i}"]`).value = w[a][i]; gameOk(); }
+    }
+    function typeGame(e) {
+      const i = e.target.closest('[data-gi]');
+      if (i) { const [a, n] = i.dataset.gi.split(','), v = i.value.replace(/\D/g, '').slice(0, 3); i.value = v; S.gp[a][n] = v ? Number(v) : a === 'p' ? null : 0; }
+      gameOk();
+    }
+    async function saveGame(e, del) {
+      if (e) e.preventDefault();
+      if (del && !(await LMS.confirm('Xóa lần chơi này? Mất điểm của cả lớp ở lần này.', { ok: 'Xóa' }))) return;
+      const date = $('dgm-date').value, bs = [...$('dlg-game').querySelectorAll('.acts button')];
+      bs.forEach(b => { b.disabled = true; });
+      try {
+        S.game = await GBGame.play(S.c, S.cls.id, S.gp.id || 'g' + Date.now().toString(36), del ? null : { date, name: $('dgm-name').value.trim() || 'Game', pts: gamePts() }, S.students.map(x => x.id));
+        if (!del) S.gameM = date.slice(0, 7);
+        renderGame(); closeDlgs(); toast(del ? 'Đã xóa.' : 'Đã lưu.');
+      } catch (er) { $('dgm-err').textContent = LMS.friendlyError(er); } finally { bs.forEach(b => { b.disabled = false; }); }
+    }
+
     /* ---------- Bốn mục và đổi lớp ---------- */
-    const TABS = ['tong-quan', 'bai-tap', 'hoc-sinh', 'lich-su', 'quy'];
+    const TABS = ['tong-quan', 'bai-tap', 'hoc-sinh', 'lich-su', 'quy', 'diem-game'];
     function showTab() {
-      const h = location.hash.slice(1), t = TABS.includes(h) && (h !== 'quy' || S.fund) ? h : TABS[0], nav = $('lms-nav');
+      const h = location.hash.slice(1), t = TABS.includes(h) && (h !== 'quy' || S.fund) && (h !== 'diem-game' || S.game) ? h : TABS[0], nav = $('lms-nav');
       if (document.body.dataset.tab !== t) { document.body.dataset.tab = t; const m = document.querySelector('main'); m.scrollTop = 0; window.scrollTo(0, 0); }
       nav.querySelectorAll('a[href^="#"]').forEach(a => { if (a.getAttribute('href') === '#' + t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       [0, 200].forEach(n => setTimeout(() => window.dispatchEvent(new Event('resize')), n));
@@ -1326,8 +1418,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       }).join('') + (more && !S.histAll ? `<button type="button" class="pill pb mt-3" data-more>Xem ${more} buổi trước đó</button>` : '') || '<p class="cw-0">Lớp chưa có buổi học nào đã qua.</p>';
     }
 
-    function refresh() { renderSchedule(); renderStudents(); renderHistory(); renderCare(); renderFund(); if (!$('dlg-atts').hidden) renderAttDlg(); icons(); }
-    function renderAll() { renderTitle(); renderSchedule(); renderStudents(); renderHistory(); renderProg(); renderCare(); fundTab(); renderFund(); icons(); }
+    function refresh() { renderSchedule(); renderStudents(); renderHistory(); renderCare(); renderFund(); renderGame(); if (!$('dlg-atts').hidden) renderAttDlg(); icons(); }
+    function renderAll() { renderTitle(); renderSchedule(); renderStudents(); renderHistory(); renderProg(); renderCare(); fundTab(); gameTab(); renderFund(); renderGame(); icons(); }
 
     function bind() {
       showTab(); window.addEventListener('hashchange', showTab);
@@ -1363,6 +1455,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dss-list').addEventListener('click', foldFund); $('fund-out').addEventListener('click', foldFund);
       $('dss-list').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp, true); });
       $('fund-out').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp); }); $('dlg-spend').querySelector('form').addEventListener('submit', saveSpend); $('dsp-del').addEventListener('click', () => saveSpend(null, true)); $('dsp-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); });
+      ['gm-hero', 'gm-list'].forEach(k => $(k).addEventListener('click', e => { const p = e.target.closest('[data-gp]'), m = e.target.closest('[data-gm]'); if (p) openGame(p.dataset.gp); else if (m) { S.gameM = m.dataset.gm; renderGame(); } }));
+      $('dgm-seg').addEventListener('click', clickGame); $('dgm-list').addEventListener('click', clickGame); $('dlg-game').addEventListener('input', typeGame);
+      $('dlg-game').querySelector('form').addEventListener('submit', saveGame); $('dgm-del').addEventListener('click', () => saveGame(null, true));
       $('edit-class').addEventListener('click', openClassDlg);
       $('edit-meet').addEventListener('click', openMeetDlg);
       $('dlg-class').querySelector('form').addEventListener('submit', saveClassDlg);

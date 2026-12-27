@@ -109,6 +109,9 @@
       const fund = S.fund, fvnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
       const fundOut = ((fund && fund.spends) || []).reduce((a, x) => a + Number(x.amount || 0), 0);
       const fundNums = fund ? `<div class="fx-nums fx-mon">${tile('fund', fvnd(fund.total), 'Em đã góp')}${tile('fund', fvnd(fund.week), 'Góp tuần này')}${tile('fund', fvnd(fund.short), 'Em còn thiếu').replace('fx-n"', Number(fund.short) ? 'fx-n neg"' : 'fx-n"')}</div><div class="fx-nums fx-mon">${tile('spend', fvnd(fund.class_total), 'Tổng quỹ lớp')}${tile('spend', fvnd(fundOut), 'Đã chi')}${tile('spend', fvnd(fund.class_total - fundOut), 'Còn lại')}</div>` : '';
+      /* Điểm game: chỉ lớp được tick Có điểm game và tháng này đã chơi (RPC student_game); chỉ hiện điểm của em và top 3, không ghi hạng của em */
+      const gm = S.game && S.game.class_plays ? S.game : null, gmN = (n, l) => `<div class="fx-n"><b>${n}</b><span>${l}</span></div>`;
+      const gameBox = gm ? `<section class="fx-sec fx-game"><div class="fx-hd"><h2>Điểm game tháng ${Number(gm.month.slice(5))}</h2></div><div class="fx-nums">${gmN(Number(gm.mine), 'Điểm của em')}${gmN(Number(gm.plays), 'Lần chơi')}${gmN(gm.last == null ? '–' : '+' + Number(gm.last), 'Lần gần nhất')}</div>${gm.top.length ? `<div class="fx-hd"><h2>Top 3 của lớp</h2></div>${gm.top.map(x => `<div class="fx-top${x.me ? ' me' : ''}"><span>${Number(x.rank)}</span><span>${esc(x.name)}</span><b>${Number(x.total)}</b></div>`).join('')}` : ''}</section>` : '';
       if (fund) S.statLists.spend = ['Quỹ lớp đã chi', (fund.spends || []).map(x => { const [y, m, dd] = x.date.split('-'); return `<div class="gm-row" style="grid-template-columns:96px minmax(0,1fr) auto"><span class="gm-dt">${dd}/${m}/${y}</span><span class="gm-d" style="overflow-wrap:anywhere">${esc(x.note || 'Chi quỹ')}</span><span class="gm-x" style="text-align:right">${fvnd(x.amount)}</span></div>`; }).join('') || gmEmpty('Chưa chi lần nào.')];
       if (fund) S.statLists.fund = ['Em góp quỹ', (fund.weeks || []).map(w => { const [, m, dd] = w.week.split('-'), p = Number(w.paid); return `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Tuần ${dd}/${m}</span><span class="gm-x" style="text-align:right">${p ? 'Đã góp ' + fvnd(p) : w.off ? 'Không đóng' : Number(fund.short) ? 'Chưa góp' : 'Đã góp đủ'}</span></div>`; }).join('') || gmEmpty('Chưa có tuần nào.')];
       const numsHtml = `<div class="fx-nums">${tile('done', doneUp, 'Đã học')}${tile('asg', asgDone + '/' + asgAll.length, 'Bài đã làm')}${tile('month', monthList.length, 'Xong T' + Number(selMonth.slice(5)))}${tile('owed', curLeft, 'Còn lại')}${Number(owedBase) ? tile('owed', owedBase, 'Nợ') : ''}</div>`;
@@ -420,7 +423,7 @@
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       const views = {
-        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}${fundNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div><div id="fx-fee" hidden></div>`,
+        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}${fundNums}${gameBox}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div><div id="fx-fee" hidden></div>`,
         library: libBox ? libBox.page.replace('<!--old-->', () => `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
         lessons: matHtml,
         homework: hwHtml,
@@ -722,9 +725,9 @@
           if (r.error) throw r.error;
           const data = r.data; data.month_info = mi.error ? null : mi.data;
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
-          const [lb, df, fu, wr] = await Promise.all(['student_library', 'student_drafts', 'student_fund'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
+          const [lb, df, fu, ga, wr] = await Promise.all(['student_library', 'student_drafts', 'student_fund', 'student_game'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
           if (stale()) return;
-          S.fund = fu.error ? null : fu.data; S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
+          S.fund = fu.error ? null : fu.data; S.game = ga.error ? null : ga.data; S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
           S.data = data;
           S.kd = null; renderHome(); logVisit(myCode); revPopup(data); loadKinds(myCode);
         }

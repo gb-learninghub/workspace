@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const G = createRequire(import.meta.url)('../lms-game.js');
+const st = [{ id: 1, student_name: 'An' }, { id: 2, student_name: 'Bình' }, { id: 3, student_name: 'Chi' }];
+const g = () => { const x = G.setup(null, true); G.put(x, 'b', { date: '2026-12-10', name: 'Nối từ', pts: { 1: 5, 2: 5 } }); G.put(x, 'a', { date: '2026-12-03', name: 'Đua đội', pts: { 1: 5, 2: 5, 3: 2 } }); G.put(x, 'c', { date: '2026-11-30', name: 'Lật thẻ', pts: { 3: 99 } }); return x; };
+test('cộng theo tháng, bằng điểm thì cùng hạng', () => assert.deepEqual(G.rank(g(), st, '2026-12').map(x => [x.st.id, x.total, x.rank]), [[1, 10, 1], [2, 10, 1], [3, 2, 3]]));
+test('các lần chơi xếp theo ngày, tháng mới trước', () => { assert.deepEqual(G.of(g(), '2026-12').map(x => x.id), ['a', 'b']); assert.deepEqual(G.months(g(), '2027-01'), ['2027-01', '2026-12', '2026-11']); });
+test('sửa giữ điểm của em đã chuyển lớp, em chọn nghỉ thì mất điểm', () => { const x = G.put(g(), 'a', { date: '2026-12-03', name: 'Đua đội', pts: { 1: 7 } }, [1, 2]); assert.deepEqual(x.plays.find(y => y.id === 'a').pts, { 1: 7, 3: 2 }); });
+test('xóa một lần, tắt vẫn giữ điểm', () => { const x = G.put(g(), 'a', null); assert.equal(x.plays.length, 2); assert.equal(G.setup(x, false).plays.length, 2); assert.equal(G.setup(null, false), null); });
