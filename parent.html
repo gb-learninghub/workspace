@@ -15,79 +15,68 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1B1D22;--mut:#5F6B7A;--line:#E6E4DF;--panel:#F3F2EF;--bg:#F3F2EF;--dark:#1B1D22;--gold:#D4A017;--gold-bg:#F7EBC8;--gold-t:#8A6100;--blue:#DCEBFA;--blue-t:#1D4E89;--orange:#FDE8D3;--orange-t:#9A4A0B;--ok:#157A3C;--ok-bg:#E3F5E9;--bad:#B42318;--bad-bg:#FDE7E5;--warn-bg:#FFF4D6;--warn:#8A6100}
-*{box-sizing:border-box}
+/* Dạng gọn, cùng kiểu trang học viên (Bảo chốt 27/12/2026): khung đen Buổi học tới, học phí nằm cuối và chỉ lên khung vàng khi còn 5 ngày hoặc trễ hạn. */
+*{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',Aptos,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5}
-.bar{background:var(--dark);padding:14px 16px;position:sticky;top:0;z-index:20}
-@media(max-width:640px){.bar{position:static}} /* điện thoại: đầu trang trôi theo trang (Bảo yêu cầu 26/12/2026) */
-.bar .in{max-width:1008px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:6px;background:#2A2D34;color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:1rem;flex:none}
-h1{font-size:1.25rem;margin:0;line-height:1.2;color:var(--gold)}
-.sub{color:var(--mut);font-size:.875rem}
-.wrap{max-width:1040px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
-.kids{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-bottom:4px;margin-bottom:14px}
-.kid{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
-.kid[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
-.kid-one{display:inline-flex;align-items:center;padding:0;border:0;background:none;font-weight:700;cursor:default}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.col{display:contents}.c-hw{order:1}.c-fee{order:2}
-@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col{display:flex;flex-direction:column;gap:14px;min-width:0}.c-hw{flex:1;display:flex;flex-direction:column}.c-hw .hw-list{max-height:none;flex:1 1 360px;height:0;min-height:360px}}
-.card{background:#fff;border:1px solid transparent;border-radius:10px;padding:16px;box-shadow:0 1px 2px rgba(50,45,30,.06),0 6px 18px rgba(50,45,30,.06)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-height:44px}
-.row:last-child{border-bottom:0}
-.l{min-width:0}.l b{display:block;overflow-wrap:anywhere}
-.l span{color:var(--mut);font-size:.875rem}
-.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:600;white-space:nowrap}
-.c-off{background:var(--blue);color:var(--blue-t)}.c-on{background:var(--orange);color:var(--orange-t)}
-.c-ok{background:var(--ok-bg);color:var(--ok)}.c-bad{background:var(--bad-bg);color:var(--bad)}.c-warn{background:var(--warn-bg);color:var(--warn)}.c-mut{background:var(--panel);color:var(--mut)}
-.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;color:var(--gold-t);white-space:nowrap}
-.rt{display:flex;align-items:center;gap:6px;flex:none}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.stat{border-radius:10px;padding:10px 6px;text-align:center}
-.stat.s-p{background:var(--ok-bg);color:var(--ok)}.stat.s-a{background:var(--bad-bg);color:var(--bad)}.stat.s-l{background:var(--warn-bg);color:var(--warn)}.stat.s-e{background:var(--blue);color:var(--blue-t)}
-.stat b{display:block;font-size:1.25rem;line-height:1.2}.stat span{font-size:.8125rem;font-weight:600;opacity:.85}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mut)}
-.tm{padding:11px 0;border-bottom:1px solid var(--line)}.tm:last-child{border-bottom:0}
-.tm .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
-.money{margin-top:2px;color:var(--mut);font-size:.875rem}.money b{color:var(--ink,inherit);font-weight:600;margin-left:4px}
-.neg{color:var(--bad);font-weight:700}.pos{color:var(--ok);font-weight:700}
-.owed{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold-bg);color:var(--gold-t);border-radius:6px;padding:10px 14px;font-size:.875rem}.owed b{font-size:1.125rem}
-.msg{text-align:center;padding:48px 16px;color:var(--mut)}
-.msg b{display:block;color:var(--ink);font-size:1.125rem;margin-bottom:6px}
+body{margin:0;background:#F3F2EF;color:#16181D;font:400 16px/1.45 'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid #D9A62E;outline-offset:2px}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+h2{margin:0;font-size:18px;font-weight:700}
+.w{max-width:1180px;margin:0 auto;padding:0 32px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;min-height:72px}
+.top img{display:block;height:26px;width:auto}
+.kids{display:flex;flex-wrap:wrap;gap:0 24px;margin-left:auto}
+.kids :is(button,b){min-height:44px;font-size:16px;font-weight:600;color:#5F6B7A;border-bottom:3px solid transparent}
+.kids b{display:flex;align-items:center;color:#16181D}
+.kids [aria-pressed=true]{color:#16181D;font-weight:700;border-color:#D9A62E}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}.hi{align-items:stretch}
+.box{min-height:172px;padding:18px 26px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.bt{display:flex;align-items:baseline;justify-content:space-between;gap:14px}.bt span{font-size:14px;font-weight:600}.bt strong{font-size:18px;white-space:nowrap}
+.k{background:#16181D;color:#fff}.k .bt span,.k em{color:#B9BDC5}
+.k .r{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}.k em{font-style:normal;font-size:16px;font-weight:600;white-space:nowrap}
+.k .n{font-size:46px;font-weight:500;line-height:1.1;color:#E5C16B}.k .n.none{font-size:26px;font-weight:700}.k p{margin:4px 0 0;font-size:16px;font-weight:600}
+.y{background:#F6E7BE;padding-top:8px;padding-bottom:8px}.y .bt{align-items:center}.y .bt span,.y .sum>span:not(.st),.y small{color:#5B4A1E}
+.y .lk{text-decoration-color:#B79A4E}.y .row{--p:26px;border-color:#DCC98F}.y .bad{color:#A61B12}.y .ok{color:#116B31}.y .wa{color:#8F3F06}.y .mu{color:#4F5866}
+.y .sum{border:0;padding:2px 0 4px}.sum>b{font-size:24px;font-weight:700}.sum>span:not(.st){font-size:15px;font-weight:600}
+.nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:24px 0 20px}.nofee{margin-bottom:22px}.nofee .nums{margin:0;align-self:center}
+.nums>*{border-left:1px solid #D5D0C5;padding:2px 0 2px 16px}.nums>:first-child{border:0;padding-left:0}
+.nums b{display:block;font-size:28px;font-weight:500;line-height:1.25}.nums span{font-size:13px;color:#5F6B7A}.nums button:hover span{color:#8A6100}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid #6B6F78}
+.lk{min-height:44px;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+.lk:hover{color:#8A6100;text-decoration-color:#D9A62E}
+/* mọi hàng chung một khuôn cột; khung vàng có lề trong --p nên trừ ra để cột giữa vẫn thẳng; dữ liệu canh theo dòng trên cùng */
+.row{--p:0px;display:grid;grid-template-columns:calc((100% + 2*var(--p))*.42 - var(--p)) minmax(0,1fr) auto;align-items:baseline;align-content:start;padding:13px 0;border-top:1px solid #DDD9D0;font-size:15px}
+.row>:first-child{padding-right:12px;overflow-wrap:anywhere}.row b{font-weight:600}.row small{display:block;font-size:13px;color:#5F6B7A}
+.hd+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
+.st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B54708}
+.wk{padding:14px 0 4px;font-size:13px;font-weight:600;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
+.more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:15px;font-weight:600;color:#5F6B7A}.more:hover{color:#8A6100}
+.none{margin:0;padding:16px 0;font-size:15px;color:#5F6B7A}.k .none{padding:0;color:#E5C16B}
+.fee{margin-top:26px}
+.msg{padding:64px 16px;text-align:center;color:#5F6B7A}.msg b{display:block;margin-bottom:6px;font-size:18px;color:#16181D}
 form.code{display:flex;gap:8px;max-width:360px;margin:18px auto 0}
-form.code input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:6px;padding:0 14px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center}
-form.code button{height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--dark);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-/*hw*/.hw{display:grid;grid-template-columns:minmax(0,1fr) 7.6em 86px;gap:10px}.hw b{overflow-wrap:anywhere}.hw .due{color:var(--mut);font-size:.8125rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hw-list{max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;margin-right:-6px}.hw-list>.mh2:first-child{margin-top:4px}.hw .chip{justify-self:end;text-align:center}
-@media(max-width:520px){.hw b{font-size:.9375rem}.hw{grid-template-columns:minmax(0,1fr) 7.6em 76px;gap:8px}.stat b{font-size:1.25rem}}
-.pill{display:inline-block;padding:6px 14px;border-radius:999px;font-family:inherit;font-size:.9375rem;font-weight:700;line-height:1.5;border:0;margin:0}
-.ct{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem;font-weight:700;line-height:1.3;color:var(--ink)}.card>.ct{margin:0 0 12px}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.ph .pill{margin:0;white-space:nowrap}
-.hw .l span{font-size:.8125rem}
-.pl-att{background:var(--ok-bg);color:var(--ok)}.pl-week{background:var(--gold-bg);color:var(--gold-t)}.pl-hw{background:var(--blue);color:var(--blue-t)}.pl-fee{background:var(--orange);color:var(--orange-t)}
-.pb{background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:.8125rem;padding:6px 14px;flex:none}
-button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:hover{background:#E9E7E1}
-.fr{padding:11px 0;border-bottom:1px solid var(--line)}.fr:last-of-type{border-bottom:0}
-.fr .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
-.mh2~.row,.mh2~.fr{border-bottom:0}.row.ses{gap:8px}.row.ses b{flex:none;width:7.4em}.row.ses .stm{flex:1;min-width:0;color:var(--mut);font-size:.8125rem;white-space:nowrap}.mh2{font-weight:700;color:var(--mut);font-size:.8125rem;margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}.mh2:first-child{margin-top:0;padding-top:0;border-top:0}
-.fr.in .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.fr.in .money{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fr.in .due{color:var(--mut);font-size:.8125rem;white-space:nowrap}
-.pl-p{background:var(--ok-bg);color:var(--ok)}.pl-a{background:var(--bad-bg);color:var(--bad)}.pl-l{background:var(--warn-bg);color:var(--warn)}.pl-e{background:var(--blue);color:var(--blue-t)}
-.modal{position:fixed;inset:0;background:rgba(27,29,34,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal[hidden]{display:none}
-.sheet{background:#fff;width:100%;max-width:560px;max-height:70vh;max-height:min(70dvh,560px);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
-.sheet .mhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 8px 16px;flex:none}
-.sheet .mx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--panel);font-size:1.25rem;line-height:1;cursor:pointer;color:var(--ink)}
-.sheet .mbd{overflow-y:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
+form.code input{flex:1;min-width:0;height:48px;border:1px solid #DDD9D0;border-radius:4px;padding:0 14px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center}
+form.code button{height:48px;padding:0 20px;border-radius:4px;background:#16181D;color:#fff;font-weight:700}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.45)}
+.sheet{width:100%;max-width:560px;max-height:min(80dvh,640px);display:flex;flex-direction:column;overflow:hidden;background:#fff}
+html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
+.sheet .mbd{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 14px}
+@media(max-width:640px){
+.w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
+.two{grid-template-columns:minmax(0,1fr);gap:14px}.low{gap:26px}
+.box{padding:14px 18px 18px}.k{min-height:146px}.k .n{font-size:40px}.y{min-height:0;gap:4px;padding-top:8px;padding-bottom:12px}.y .row{--p:18px}.sum>b{font-size:22px}
+.nums{margin:18px 0 10px}.nofee{margin-bottom:10px}.nofee .nums{margin:6px 0 0}.nums>*{padding-left:10px}.nums b{font-size:22px}.nums span{font-size:12px}
+.l,.r2{display:contents}.sec1{order:1}.sec2{order:2}.fee{order:3;margin:0}
+}
 </style>
-<style>p:not([class*="text-center"]),.card p,.text-sm.text-slate-500:not([class*="text-center"]){text-align:justify;text-justify:inter-word;hyphens:auto;overflow-wrap:break-word}</style><script src="lms-fit.js?v=3"></script>
+<script src="lms-fit.js?v=3"></script>
 <script src="lms-icons.js?v=6"></script>
 <script src="lms-dlg.js?v=3"></script>
-<link rel="stylesheet" href="lms-pill.css?v=13">
 </head>
 <body>
-<div id="app"><div class="wrap"><div class="msg">Đang tải...</div></div></div>
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="mhd"><h3 class="pill"></h3><button type="button" class="mx" aria-label="Đóng">×</button></div><div class="mbd"></div></div></div>
+<div id="app"><div class="w"><div class="msg">Đang tải...</div></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="mhd"><h3></h3><button type="button" class="mx" aria-label="Đóng">×</button></div><div class="mbd"></div></div></div>
 <script>
 (function () {
   'use strict';
@@ -103,10 +92,8 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   function vnd(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
   function monthLabel(m) { return 'Tháng ' + Number(m.slice(5, 7)) + '/' + m.slice(0, 4); }
   function timeRange(x) { return x.start ? (x.end ? x.start + ' - ' + x.end : x.start) : ''; }
-  function modeChip(x) { return '<span class="chip ' + (x.mode === 'online' ? 'c-on' : 'c-off') + '" title="' + (x.mode === 'online' ? 'Học online' : 'Học tại lớp') + '" aria-label="' + (x.mode === 'online' ? 'Học online' : 'Học tại lớp') + '">' + (x.mode === 'online' ? 'Online' : 'Tại lớp') + '</span>'; }
-  var STAT = { planned: ['Sắp học', 'c-mut'], done: ['Đã học', 'c-ok'], cancel: ['Nghỉ', 'c-bad'], makeup: ['Học bù', 'c-warn'], holiday: ['Nghỉ lễ', 'c-mut'], cancel_free: ['Nghỉ', 'c-mut'] };
-  var HW = { done: ['Đã nộp', 'c-ok'], partial: ['Đang làm', 'c-warn'], pending: ['Chưa nộp', 'c-mut'], overdue: ['Quá hạn', 'c-bad'] };
-  var TUI = { 'Đã đóng': 'c-ok', 'Chưa đóng': 'c-bad' };
+  var STAT = { planned: ['Sắp học', 'mu'], done: ['Đã học', 'ok'], cancel: ['Nghỉ', 'bad'], makeup: ['Học bù', 'wa'], holiday: ['Nghỉ lễ', 'mu'], cancel_free: ['Nghỉ', 'mu'] };
+  var HW = { done: ['Đã nộp', 'ok'], partial: ['Đang làm', 'wa'], pending: ['Chưa nộp', 'mu'], overdue: ['Quá hạn', 'bad'] };
 
   /* Link dạng ?s=mã (Zalo có thể bỏ phần sau #). Link cũ dạng #mã vẫn mở được, tự đổi địa chỉ sang ?s= để thêm vào màn hình chính cũng giữ mã. */
   function setCode(v) { try { history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(v)); } catch (e) { location.hash = v; } }
@@ -119,7 +106,7 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   }
 
   function askCode(note) {
-    app.innerHTML = '<div class="wrap"><div class="msg"><b>Cổng phụ huynh</b>' + esc(note || 'Nhập mã 8 số giáo viên đã gửi hoặc mở lại link được gửi.') +
+    app.innerHTML = '<div class="w"><div class="msg"><b>Cổng phụ huynh</b>' + esc(note || 'Nhập mã 8 số giáo viên đã gửi hoặc mở lại link được gửi.') +
       '<form class="code" id="f"><input id="c" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Mã 8 số" aria-label="Mã phụ huynh"><button type="submit">Xem</button></form></div></div>';
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault(); var v = document.getElementById('c').value.replace(/\s+/g, '');
@@ -130,70 +117,74 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
   async function load() {
     var k = code();
     if (!k) return askCode();
-    app.innerHTML = '<div class="wrap"><div class="msg">Đang tải...</div></div>';
+    app.innerHTML = '<div class="w"><div class="msg">Đang tải...</div></div>';
     var r;
     try { r = await c.rpc('parent_portal', { p_code: k }); } catch (e) { r = { error: e }; }
-    if (r.error) { app.innerHTML = '<div class="wrap"><div class="msg"><b>Không tải được dữ liệu</b>Vui lòng kiểm tra mạng và thử lại.</div></div>'; return; }
+    if (r.error) { app.innerHTML = '<div class="w"><div class="msg"><b>Không tải được dữ liệu</b>Vui lòng kiểm tra mạng và thử lại.</div></div>'; return; }
     if (r.data && r.data.error === 'parent_not_found') return askCode('Link hoặc mã không đúng, hoặc đã được đổi. Vui lòng liên hệ giáo viên.');
-    if (r.data && r.data.error === 'too_many') { app.innerHTML = '<div class="wrap"><div class="msg"><b>Hệ thống đang bận</b>Vui lòng thử lại sau vài phút.</div></div>'; return; }
+    if (r.data && r.data.error === 'too_many') { app.innerHTML = '<div class="w"><div class="msg"><b>Hệ thống đang bận</b>Vui lòng thử lại sau vài phút.</div></div>'; return; }
     D = r.data; idx = 0; render();
   }
 
-  var LAB = { present: 'Có mặt', absent: 'Vắng', late: 'Trễ', excused: 'Vắng' };
-  var ACLS = { present: ['p', '✓', 'c-ok'], absent: ['a', '×', 'c-bad'], late: ['l', 'T', 'c-warn'], excused: ['a', '×', 'c-bad'] };
+  var LAB = { present: 'Có mặt', absent: 'Vắng', late: 'Trễ', excused: 'Vắng' }, LABC = { present: 'ok', absent: 'bad', late: 'wa', excused: 'bad' };
+  function st(t, c) { return '<span class="st ' + (c || 'mu') + '">' + esc(t) + '</span>'; }
+  function row3(a, b, s) { return '<div class="row">' + a + '<span>' + (b || '') + '</span>' + (s || '<span></span>') + '</div>'; }
+  function none(t) { return '<p class="none">' + t + '</p>'; }
   function weekRange() {
     var t = new Date(), d = (t.getDay() + 6) % 7, mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - d), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
     return [ymd(mon), ymd(sun)];
   }
+  function byTime(p, q) { return (p.date + (p.start || '')) < (q.date + (q.start || '')) ? -1 : 1; }
+  function at(x, t) { return new Date(x.date + 'T' + t + ':00'); }
   function nextSession(ch) {
-    var today = ymd(new Date());
-    return (ch.sessions || []).filter(function (x) { return x.date >= today && (x.status === 'planned' || x.status === 'makeup'); })
-      .sort(function (p, q) { return (p.date + (p.start || '')) < (q.date + (q.start || '')) ? -1 : 1; })[0] || null;
+    var today = ymd(new Date()), now = new Date();
+    return (ch.sessions || []).filter(function (x) { return x.date >= today && (x.status === 'planned' || x.status === 'makeup') && !(x.end && at(x, x.end) <= now); }).sort(byTime)[0] || null;
   }
+  /* Đếm ngược, ghi giống trang học viên: Còn 6h23, Còn 45 phút, Ngày mai, Còn 3 ngày; đang học thì là thời gian còn lại của buổi */
+  function live(x) { return !!(x && x.start && at(x, x.start) <= new Date()); }
+  function leftTx(x) {
+    if (!x || !x.start) return '';
+    var now = new Date(), dd = Math.round((pd(x.date) - pd(ymd(now))) / 864e5);
+    if (dd > 0) return dd === 1 ? 'Ngày mai' : 'Còn ' + dd + ' ngày';
+    if (live(x) && !x.end) return '';
+    var m = Math.max(1, Math.ceil((at(x, live(x) ? x.end : x.start) - now) / 60000));
+    return m >= 60 ? 'Còn ' + Math.floor(m / 60) + 'h' + pad(m % 60) : 'Còn ' + m + ' phút';
+  }
+  function modeTx(x) { return x.mode === 'online' ? 'Online' : 'Tại lớp'; }
   function sessState(x) {
-    if (x.attendance && ACLS[x.attendance]) return '<span class="chip ' + ACLS[x.attendance][2] + '">' + LAB[x.attendance] + '</span>';
-    if (x.status === 'planned' || x.status === 'makeup') return modeChip(x);
-    var st = STAT[x.status]; return st ? '<span class="chip ' + st[1] + '">' + st[0] + '</span>' : '';
+    if (x.attendance && LAB[x.attendance]) return st(LAB[x.attendance], LABC[x.attendance]);
+    if (x.status === 'planned' || x.status === 'makeup') return st(modeTx(x));
+    var s = STAT[x.status]; return s ? st(s[0], s[1]) : '';
   }
-  function sessRow(x, hot) {
-    return '<div class="row' + (hot ? ' hot' : '') + '"><div class="l"><b>' + esc(dayLabel(x.date)) + '</b><span>' + esc(timeRange(x)) + '</span></div><div class="rt">' + (hot ? '<span class="tag">Sắp tới</span>' : '') + sessState(x) + '</div></div>';
-  }
+  function sessRow(x) { return row3('<b>' + esc(dayLabel(x.date)) + '</b>', esc(timeRange(x)), sessState(x)); }
   function mondayOf(str) { var d = pd(str.slice(0, 10)), k = (d.getDay() + 6) % 7; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - k)); }
   function weekLabel(mon) { var a = pd(mon), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return 'Tuần ' + pad(a.getDate()) + '/' + pad(a.getMonth() + 1) + ' – ' + pad(b.getDate()) + '/' + pad(b.getMonth() + 1); }
   function byWeek(list, keyOf, rowOf) {
     var g = {}; list.forEach(function (x) { var k = mondayOf(keyOf(x)); (g[k] = g[k] || []).push(x); });
-    return Object.keys(g).sort().reverse().map(function (k) { return '<div class="mh2">' + weekLabel(k) + '</div>' + g[k].map(rowOf).join(''); }).join('');
+    return Object.keys(g).sort().reverse().map(function (k) { return '<div class="wk">' + weekLabel(k) + '</div>' + g[k].map(rowOf).join(''); }).join('');
   }
-  function sessLine(x) { return '<div class="row ses"><b>' + esc(dayLabel(x.date)) + '</b><span class="stm">' + esc(timeRange(x)) + '</span><div>' + sessState(x) + '</div></div>'; }
+  function sessDay(x) { return x.date; }
   function weekHtml(ch) {
-    var w = weekRange(), nx = nextSession(ch), h = '';
-    var list = (ch.sessions || []).filter(function (x) { return x.date >= w[0] && x.date <= w[1]; })
-      .sort(function (p, q) { return (p.date + (p.start || '')) < (q.date + (q.start || '')) ? -1 : 1; });
-    var inWeek = nx && nx.date >= w[0] && nx.date <= w[1];
-    if (nx && !inWeek) h += sessRow(nx, true);
-    if (!list.length) return h + '<div class="sub">Tuần này không có buổi học.</div>';
-    return h + list.map(function (x) { return sessRow(x, nx && x.date === nx.date && x.start === nx.start); }).join('');
+    var w = weekRange(), list = (ch.sessions || []).filter(function (x) { return x.date >= w[0] && x.date <= w[1]; }).sort(byTime);
+    return list.length ? list.map(sessRow).join('') : none('Tuần này không có buổi học.');
   }
-
   function historyHtml(ch) {
     var today = ymd(new Date()), past = (ch.sessions || []).filter(function (x) { return x.date >= '2026-10-01' && (x.date < today || (x.date === today && x.attendance)); })
       .sort(function (p, q) { return p.date < q.date ? 1 : -1; });
-    if (!past.length) return '<div class="sub">Chưa có buổi học nào.</div>';
-    return byWeek(past, function (x) { return x.date; }, sessLine);
+    return past.length ? byWeek(past, sessDay, sessRow) : none('Chưa có buổi học nào.');
   }
-  var ATT = { present: ['Các buổi có mặt', 'pl-p'], absent: ['Các buổi vắng', 'pl-a'], late: ['Các buổi trễ', 'pl-l'], excused: ['Các buổi có phép', 'pl-e'] };
+  var ATT = { present: 'Các buổi có mặt', absent: 'Các buổi vắng', late: 'Các buổi trễ' };
   function attListHtml(ch, key) {
     var l = (ch.sessions || []).filter(function (x) { return key === 'absent' ? (x.attendance === 'absent' || x.attendance === 'excused') : x.attendance === key; }).sort(function (p, q) { return p.date < q.date ? 1 : -1; });
-    return l.length ? byWeek(l, function (x) { return x.date; }, sessLine) : '<div class="sub">Không có buổi nào.</div>';
+    return l.length ? byWeek(l, sessDay, sessRow) : none('Không có buổi nào.');
   }
-
-  function attendanceHtml(ch) {
+  function numsHtml(ch) {
     var a = ch.attendance || {}, t = ch.tuition || {}, owed = t.mode !== 'session' ? Number(t.owed_sessions) || 0 : null;
-    return '<div class="stats"><button type="button" class="stat s-p" data-att="present" aria-haspopup="dialog"><b>' + (a.present || 0) + '</b><span>Có mặt</span></button><button type="button" class="stat s-a" data-att="absent" aria-haspopup="dialog"><b>' + ((a.absent || 0) + (a.excused || 0)) + '</b><span>Vắng</span></button><button type="button" class="stat s-l" data-att="late" aria-haspopup="dialog"><b>' + (a.late || 0) + '</b><span>Trễ</span></button></div>' +
-      (owed === null ? '' : '<div class="owed"><span>Số buổi nghỉ chưa học bù</span><b>' + owed + '</b></div>');
+    function n(k, v, l) { return '<button type="button" data-att="' + k + '" aria-haspopup="dialog"><b>' + v + '</b><span>' + l + '</span></button>'; }
+    return '<div class="nums">' + n('present', a.present || 0, 'Có mặt') + n('absent', (a.absent || 0) + (a.excused || 0), 'Vắng') + n('late', a.late || 0, 'Trễ') +
+      (owed === null ? '' : '<div title="Số buổi nghỉ chưa học bù"><b class="' + (owed ? 'bad' : '') + '">' + owed + '</b><span>Chưa học bù</span></div>') + '</div>';
   }
 
-  function ct(icon, text) { return '<h3 class="ct"><i data-lucide="' + icon + '"></i>' + esc(text) + '</h3>'; }
   function hwWeek(x) { return x.week_start ? String(x.week_start).slice(0, 10) : (x.due_at ? mondayOf(ymd(new Date(x.due_at))) : weekRange()[0]); }
   /* Tên bài cho phụ huynh: bỏ mã chương trình ở đầu, loại bài ghi tiếng Việt ở hàng dưới */
   var HWT = { 'mock test': 'Thi thử', 'practice test': 'Luyện tập', 'lesson': 'Bài học' };
@@ -204,93 +195,105 @@ button.stat{border:0;font:inherit;cursor:pointer;width:100%;min-height:44px}.pb:
     return [p.join(' · '), t || ''];
   }
   function hwRow(x) {
-    var nm = hwName(x.name);
-    var s = HW[x.state] || HW.pending, due = x.due_at ? new Date(x.due_at) : null;
+    var nm = hwName(x.name), s = HW[x.state] || HW.pending, due = x.due_at ? new Date(x.due_at) : null;
     var d = due ? 'Hạn ' + pad(due.getDate()) + '/' + pad(due.getMonth() + 1) + ' ' + pad(due.getHours()) + ':' + pad(due.getMinutes()) : 'Chưa đặt hạn';
-    return '<div class="row hw"><div class="l"><b>' + esc(nm[0]) + '</b>' + (nm[1] ? '<span>' + nm[1] + '</span>' : '') + '</div><span class="due">' + esc(d) + '</span><span class="chip ' + s[1] + '">' + s[0] + '</span></div>';
+    return row3('<span><b>' + esc(nm[0]) + '</b>' + (nm[1] ? '<small>' + nm[1] + '</small>' : '') + '</span>', '<small>' + esc(d) + '</small>', st(s[0], s[1]));
   }
+  function hwNow(ch) { var w = weekRange()[0]; return (ch.homework || []).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; }); }
+  /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, rồi mới tới đã nộp; còn lại xem ở cửa sổ */
+  function hwRank(x) { return x.state === 'overdue' ? 0 : x.state === 'done' ? 4 : x.due_at ? 1 : x.state === 'partial' ? 2 : 3; }
   function homeworkHtml(ch) {
-    var w = weekRange()[0], l = (ch.homework || []).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; });
-    /* Chia theo tuần học (tuần mới ở trên), danh sách dài thì cuộn trong khung */
-    return l.length ? '<div class="hw-list">' + byWeek(l, hwWeek, hwRow) + '</div>' : '<div class="sub">Chưa có bài về nhà.</div>';
+    var l = hwNow(ch).map(function (x, i) { return [x, i]; }).sort(function (p, q) {
+      var a = hwRank(p[0]), b = hwRank(q[0]), wa = hwWeek(p[0]), wb = hwWeek(q[0]);
+      return a - b || (a === 1 ? new Date(p[0].due_at) - new Date(q[0].due_at) : wa === wb ? 0 : wa < wb ? 1 : -1) || p[1] - q[1];
+    }).map(function (x) { return x[0]; });
+    if (!l.length) return none('Chưa có bài về nhà.');
+    return l.slice(0, 3).map(hwRow).join('') + (l.length > 3 ? '<button type="button" class="more" data-pop="hwall" aria-haspopup="dialog">... thêm ' + (l.length - 3) + ' bài</button>' : '');
   }
   function homeworkHistoryHtml(ch) {
     var l = (ch.homework || []).slice().sort(function (p, q) { return (q.due_at || '') < (p.due_at || '') ? -1 : 1; });
-    return l.length ? byWeek(l, hwWeek, hwRow) : '<div class="sub">Chưa có lịch sử bài tập.</div>';
+    return l.length ? byWeek(l, hwWeek, hwRow) : none('Chưa có lịch sử bài tập.');
   }
 
-  function feeDue(m) {
-    if (!m || !m.month || m.paid_on || !(Number(m.rest) > 0)) return '';
-    var y = +m.month.slice(0, 4), mo = +m.month.slice(5, 7), d = new Date(y, mo, 0).getDate();
-    return 'Hạn ' + pad(d) + '/' + pad(mo);
+  /* Học phí: hạn là ngày cuối tháng */
+  var NEAR = 5;
+  function dm(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+  function dueOf(m) { return new Date(+m.month.slice(0, 4), +m.month.slice(5, 7), 0); }
+  function daysTo(m) { return Math.round((dueOf(m) - pd(ymd(new Date()))) / 864e5); }
+  function restOf(m) { return m && m.fee != null ? Number(m.rest) || 0 : 0; }
+  function feeRow(name, m) {
+    if (!m || m.fee == null || m.status === 'Chưa có thông tin') return row3('<b>' + esc(name) + '</b>', '', st(m ? m.status : 'Chưa có thông tin'));
+    var rest = restOf(m), left = daysTo(m), sub = rest > 0 ? 'Hạn ' + dm(dueOf(m)) : m.paid_on ? 'Đã đóng ' + dm(pd(m.paid_on)) : '';
+    if (rest > 0 && Number(m.paid) > 0) sub = 'Còn thiếu ' + vnd(rest) + '</small><small>' + sub;
+    return row3('<b>' + esc(name) + '</b>', vnd(m.fee) + (sub ? '<small>' + sub + '</small>' : ''),
+      rest <= 0 ? st(m.status, m.status === 'Đã đóng' ? 'ok' : 'mu') : left < 0 ? st('Quá hạn', 'bad') : left <= NEAR ? st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa') : st('Trong hạn'));
   }
-  function feeRow(name, m, inl) {
-    var known = m && m.status !== 'Chưa có thông tin' && m.fee != null, tone = m ? (TUI[m.status] || 'c-mut') : 'c-mut';
-    var money = known ? '<div class="money">Học phí <b>' + vnd(m.fee) + '</b></div>' : '';
-    if (inl) {
-      var dt = m && m.paid_on ? 'Đã đóng ' + pad(pd(m.paid_on).getDate()) + '/' + pad(pd(m.paid_on).getMonth() + 1) : feeDue(m);
-      return '<div class="fr in"><div class="top"><b>' + esc(name) + '</b><span class="chip ' + tone + '">' + esc(m ? m.status : 'Chưa có thông tin') + '</span></div>' + (known ? '<div class="money"><span>Học phí <b>' + vnd(m.fee) + '</b></span><span class="due">' + esc(dt) + '</span></div>' : '') + '</div>';
-    }
-    return '<div class="fr"><div class="top"><div class="l"><b>' + esc(name) + '</b>' + (m && m.paid_on ? '<span>Đã đóng ngày ' + esc(pd(m.paid_on).toLocaleDateString('vi-VN')) + '</span>' : feeDue(m) ? '<span>' + feeDue(m) + '</span>' : '') + '</div><span class="chip ' + tone + '">' + esc(m ? m.status : 'Chưa có thông tin') + '</span></div>' + money + '</div>';
-  }
-  function kidMonths(k) {
-    return ((k.tuition && k.tuition.months) || []).slice().sort(function (p, q) { return p.month < q.month ? 1 : -1; });
-  }
+  function kidMonths(k) { return ((k.tuition && k.tuition.months) || []).slice().sort(function (p, q) { return p.month < q.month ? 1 : -1; }); }
+  /* trả {up, html}: up là còn 5 ngày trở lại hoặc có tháng trễ thì nằm khung vàng ở trên, còn lại nằm cuối trang */
   function feeHtml() {
-    var kids = D.children || [], cur = ymd(new Date()).slice(0, 7), total = 0;
-    var rows = kids.map(function (k) {
-      var ms = kidMonths(k); total += ms.reduce(function (a, m) { return a + (m.fee != null ? Number(m.rest) || 0 : 0); }, 0);
-      var now = ms.filter(function (m) { return m.month === cur; })[0] || null;
-      return feeRow(k.name, now, true);
-    }).join('');
-    var h = '<div class="card c-fee"><div class="ph">' + ct('wallet', 'Học phí tháng ' + Number(cur.slice(5))) + '<button type="button" class="pill pb" data-pop="fee" aria-haspopup="dialog">Lịch sử đóng học phí</button></div>' + rows;
-    if (kids.length > 1) h += '<div class="owed" style="margin-top:10px"><span>Tổng chưa đóng (tất cả các tháng)</span><b>' + vnd(total) + '</b></div>';
-    return h + '</div>';
+    var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), T = 'Tháng ' + Number(cur.slice(5)), total = 0, late = false, nowRest = 0, part = false, allPaid = true, left = 0, rows = '';
+    kids.forEach(function (k) {
+      var ms = kidMonths(k), now = ms.filter(function (m) { return m.month === cur; })[0] || null;
+      rows += feeRow(many ? k.name : T, now);
+      if (!now || now.status !== 'Đã đóng') allPaid = false;
+      if (restOf(now) > 0) { nowRest += restOf(now); left = daysTo(now); if (Number(now.paid) > 0) part = true; }
+      ms.forEach(function (m) {
+        total += restOf(m); if (m.month >= cur || restOf(m) <= 0) return;
+        late = true; rows += feeRow((many ? k.name + ', T' : 'Tháng ') + Number(m.month.slice(5)), m);
+      });
+    });
+    var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử đóng</button>';
+    if (up) return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>' + (late ? 'Học phí chưa đóng' : 'Học phí tháng ' + Number(cur.slice(5))) + '</span>' + btn + '</div>' +
+      '<div class="row sum"><b>' + vnd(total) + '</b><span>' + (late ? '' : 'Hạn ' + dm(dueOf({ month: cur }))) + '</span>' + (late ? st('Có tháng quá hạn', 'bad') : st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa')) + '</div>' +
+      (many || late || part ? '<div>' + rows + '</div>' : '') + '</section>' };
+    return { up: up, html: '<section class="fee"><div class="hd"><h2>Học phí tháng ' + Number(cur.slice(5)) + '</h2>' + btn + '</div>' + rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', vnd(total)) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : '') + '</section>' };
   }
   function feeHistoryHtml() {
     var kids = D.children || [], cur = ymd(new Date()).slice(0, 7), by = {};
-    kids.forEach(function (k) { kidMonths(k).forEach(function (m) { if (m.month < cur) (by[m.month] = by[m.month] || []).push(feeRow(k.name, m, true)); }); });
+    kids.forEach(function (k) { kidMonths(k).forEach(function (m) { if (m.month < cur) (by[m.month] = by[m.month] || []).push(feeRow(k.name, m)); }); });
     var keys = Object.keys(by).sort().reverse();
-    if (!keys.length) return '<div class="sub">Chưa có lịch sử học phí.</div>';
-    return keys.map(function (k) { return '<div class="mh2">' + esc(monthLabel(k)) + '</div>' + by[k].join(''); }).join('');
+    return keys.length ? keys.map(function (k) { return '<div class="wk">' + esc(monthLabel(k)) + '</div>' + by[k].join(''); }).join('') : none('Chưa có lịch sử học phí.');
   }
 
-  var modal = document.getElementById('modal');
-  function closePop() { modal.hidden = true; document.body.style.overflow = ''; }
-  function openPop(title, cls, html) {
-    modal.querySelector('.mhd h3').className = 'pill ' + cls; modal.querySelector('.mhd h3').textContent = title;
-    modal.querySelector('.mbd').innerHTML = html; modal.hidden = false; document.body.style.overflow = 'hidden'; modal.querySelector('.mx').focus();
+  var modal = document.getElementById('modal'), back = null;
+  function closePop() { modal.hidden = true; document.body.style.overflow = ''; if (back && back.isConnected) back.focus(); back = null; }
+  function openPop(title, html) {
+    back = document.activeElement; modal.setAttribute('aria-label', title); modal.querySelector('.mhd h3').textContent = title;
+    modal.querySelector('.mbd').innerHTML = html; modal.querySelector('.mbd').scrollTop = 0; modal.hidden = false; document.body.style.overflow = 'hidden'; modal.querySelector('.mx').focus();
   }
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('.mx')) closePop(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closePop(); });
 
+  function nextKey(x) { return x ? x.date + x.start + live(x) : ''; }
+  var shown = '';
   function render() {
-    var kids = D.children || [], ch = kids[idx];
-    var h = '<div class="bar"><div class="in"><div class="logo">gb</div><h1>Cổng phụ huynh</h1></div></div>';
-    if (!ch) { app.innerHTML = h + '<div class="wrap"><div class="msg"><b>Chưa có thông tin học sinh</b>Vui lòng liên hệ giáo viên.</div></div>'; return; }
-    h += '<div class="wrap">';
+    var kids = D.children || [], ch = kids[idx], logo = '<img src="logo-wordmark.png" alt="gblearninghub">';
+    if (!ch) { app.innerHTML = '<div class="w"><div class="top">' + logo + '</div><div class="msg"><b>Chưa có thông tin học sinh</b>Vui lòng liên hệ giáo viên.</div></div>'; return; }
+    var nx = nextSession(ch), fee = feeHtml(), nums = numsHtml(ch), today = ymd(new Date());
+    shown = nextKey(nx);
     /* Một học sinh: vẫn hiện tên (không phải nút chọn); nhiều học sinh: hàng nút chọn */
-    if (kids.length === 1) h += '<div class="kids"><span class="kid kid-one">' + esc(ch.name) + '</span></div>';
-    else h += '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>';
-    h += '<div class="cols"><div class="col">' +
-      '<div class="card">' + ct('user-round', 'Chuyên cần') + '' + attendanceHtml(ch) + '</div>' +
-      '<div class="card"><div class="ph">' + ct('calendar-days', 'Lịch tuần này') + '<button type="button" class="pill pb" data-pop="hist" aria-haspopup="dialog">Lịch sử buổi học</button></div>' + weekHtml(ch) + '</div>' +
-      feeHtml() +
-      '</div><div class="col">' +
-      '<div class="card c-hw"><div class="ph">' + ct('clipboard-check', 'Bài tập về nhà') + '<button type="button" class="pill pb" data-pop="hw" aria-haspopup="dialog">Lịch sử bài tập</button></div>' + homeworkHtml(ch) + '</div>' +
-      '</div></div></div>';
-    app.innerHTML = h; document.title = 'Parent Portal'; if (window.lucide) lucide.createIcons();
-    Array.prototype.forEach.call(app.querySelectorAll('[data-pop]'), function (b) { b.addEventListener('click', function () {
-      var k = b.getAttribute('data-pop');
-      if (k === 'hist') openPop('Lịch sử buổi học', 'pl-week', historyHtml(ch));
-      else if (k === 'hw') openPop('Lịch sử bài tập', 'pl-hw', homeworkHistoryHtml(ch));
-      else openPop('Lịch sử đóng học phí', 'pl-fee', feeHistoryHtml());
-    }); });
-    Array.prototype.forEach.call(app.querySelectorAll('[data-att]'), function (b) { b.addEventListener('click', function () {
-      var k = b.getAttribute('data-att'); openPop(ATT[k][0], ATT[k][1], attListHtml(ch, k));
-    }); });
-    Array.prototype.forEach.call(app.querySelectorAll('button.kid'), function (b) { b.addEventListener('click', function () { idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }); });
+    app.innerHTML = '<div class="w"><h1>Cổng phụ huynh</h1><div class="top">' + logo + (kids.length === 1 ? '<div class="kids"><b>' + esc(ch.name) + '</b></div>' : '<div class="kids" role="group" aria-label="Chọn học sinh">' + kids.map(function (k, i) { return '<button type="button" class="kid" data-i="' + i + '" aria-pressed="' + (i === idx) + '">' + esc(k.name) + '</button>'; }).join('') + '</div>') + '</div>' +
+      '<div class="two hi' + (fee.up ? '' : ' nofee') + '"><section class="box k" aria-label="Buổi học tới"><div class="bt"><span>' + (live(nx) ? 'Đang học' : 'Buổi học tới') + '</span><strong data-left>' + leftTx(nx) + '</strong></div>' +
+      (nx ? '<div class="r"><div><div class="n">' + esc(nx.start || '') + '</div><p>' + esc(nx.date === today ? 'Hôm nay, ' + dm(pd(nx.date)) : dayLabel(nx.date)) + '</p></div><em>' + modeTx(nx) + '</em></div>' : '<div class="n none">Chưa có lịch</div>') + '</section>' +
+      (fee.up ? fee.html : nums) + '</div>' + (fee.up ? nums : '') +
+      '<div class="two low"><div class="l"><section class="sec1"><div class="hd"><h2>Lịch tuần này</h2><button type="button" class="lk" data-pop="hist" aria-haspopup="dialog">Lịch sử buổi học</button></div>' + weekHtml(ch) + '</section>' + (fee.up ? '' : fee.html) + '</div>' +
+      '<div class="r2"><section class="sec2"><div class="hd"><h2>Bài tập về nhà</h2><button type="button" class="lk" data-pop="hw" aria-haspopup="dialog">Lịch sử bài tập</button></div>' + homeworkHtml(ch) + '</section></div></div></div>';
+    document.title = 'Parent Portal';
   }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'), ch = D && (D.children || [])[idx]; if (!b || !ch) return;
+    var k = b.getAttribute('data-pop'), a = b.getAttribute('data-att');
+    if (k === 'hist') openPop('Lịch sử buổi học', historyHtml(ch));
+    else if (k === 'hw') openPop('Lịch sử bài tập', homeworkHistoryHtml(ch));
+    else if (k === 'hwall') openPop('Bài tập về nhà', byWeek(hwNow(ch), hwWeek, hwRow));
+    else if (k === 'fee') openPop('Lịch sử đóng học phí', feeHistoryHtml());
+    else if (a) openPop(ATT[a], attListHtml(ch, a));
+    else if (b.classList.contains('kid')) { idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
+  });
+  setInterval(function () {
+    var e = app.querySelector('[data-left]'), ch = D && (D.children || [])[idx]; if (!e || !ch) return;
+    var nx = nextSession(ch); if (nextKey(nx) !== shown && modal.hidden) render(); else if (nextKey(nx) === shown) e.textContent = leftTx(nx);
+  }, 15000);
 
   window.addEventListener('hashchange', load);
   load();
