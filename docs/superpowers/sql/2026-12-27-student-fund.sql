@@ -1,4 +1,4 @@
--- Quỹ lớp cho trang học viên: chỉ đọc, trả số của đúng em đó. Lớp không bật quỹ thì trả null.
+-- Quỹ lớp cho trang học viên: chỉ đọc, trả số của đúng em đó và tổng, các lần chi của cả lớp. Lớp không bật quỹ thì trả null.
 -- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}, spends: [{id, date, amount, note}]}}
 -- Cách tính phải giống GBFund.of trong lms-fund.js.
 create or replace function public.student_fund(p_student_code text)
@@ -45,7 +45,11 @@ begin
   select coalesce(sum(j.due), 0), coalesce(jsonb_agg(jsonb_build_object('week', j.m, 'due', j.due, 'paid', j.paid) order by j.m desc), '[]'::jsonb)
     into due, weeks from j;
   return jsonb_build_object('total', paid, 'week', coalesce((mine ->> (wk::text))::numeric, 0),
-    'short', greatest(0, due - paid), 'weeks', weeks);
+    'short', greatest(0, due - paid), 'weeks', weeks,
+    -- quỹ chung của lớp: chỉ trả tổng, không trả số của từng bạn
+    'class_total', (select coalesce(sum(v.value::numeric), 0) from jsonb_each(coalesce(f -> 'pays', '{}'::jsonb)) k, jsonb_each_text(k.value) v),
+    'spends', (select coalesce(jsonb_agg(jsonb_build_object('date', x.value ->> 'date', 'amount', (x.value ->> 'amount')::numeric, 'note', x.value ->> 'note') order by x.value ->> 'date' desc), '[]'::jsonb)
+                 from jsonb_array_elements(coalesce(f -> 'spends', '[]'::jsonb)) x));
 end;
 $function$;
 revoke all on function public.student_fund(text) from public;

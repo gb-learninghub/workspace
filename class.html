@@ -178,6 +178,7 @@
   /* Quỹ lớp (Bảo chốt 27/12/2026): chỉ có ở lớp được tick Có quỹ lớp */
   .fd-n{display:flex;gap:0;margin:14px 0 18px!important}.fd-n>div{padding:0 32px 0 16px;border-left:1px solid #D5D0C5}.fd-n>div:first-child{padding-left:0;border-left:0}
   .fd-n b{display:block;font-size:28px;font-weight:500;line-height:1.25;color:#16181D;font-variant-numeric:tabular-nums}.fd-n span{font-size:13px;color:#5F6B7A}.fd-n .bad b{color:#B42318}
+  main>.fd-top{flex:none!important;padding-bottom:20px;text-decoration:none}.fd-top[hidden]{display:none!important}.fd-top:hover span{color:#8A6100}
   .fd-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);align-items:center;gap:0 16px;min-height:52px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}
   .fd-r.hd{min-height:36px;font-size:13px;color:#5F6B7A}.fd-r>b{font-weight:600;overflow-wrap:anywhere}.fd-r>span{font-variant-numeric:tabular-nums}.fd-r .bad{color:#B42318;font-weight:600}
   .fd-w{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-width:0}.fd-w i{font-style:normal;font-size:13px;color:#5F6B7A}
@@ -256,6 +257,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="overview-next cw-hero" id="cw-hero" hidden></div>
       <section class="cw-c cw-cnt" id="cw-cnt" aria-label="Số buổi học" hidden></section>
     </div>
+    <a class="fd-n fd-top" id="fund-top" data-t="tong-quan" href="#quy" aria-label="Quỹ lớp, bấm để mở mục Quỹ" hidden></a>
     <div class="cw-two" data-t="tong-quan">
       <div>
       <section class="cw-c cw-fix">
@@ -983,13 +985,13 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       showTab();
     }
     function renderFund() {
-      const f = S.fund; if (!f) return;
+      const f = S.fund; $('fund-top').hidden = !f; if (!f) return;
       const w = fundWeek(), now = GBFund.monday(ymd(new Date())), weeks = GBFund.weeksOf(S.sessions), on = weeks.includes(w), amt = GBFund.rate(f, w), end = w > now ? w : now;
       const rows = S.students.map(st => ({ st, x: GBFund.of(f, st, weeks, now), y: GBFund.of(f, st, weeks, end) }));
       const got = Object.values(f.pays || {}).reduce((a, p) => a + (Number(p[w]) || 0), 0), miss = rows.reduce((a, r) => a + r.x.short, 0), wl = w === now ? 'Tuần này' : 'Tuần ' + shortDate(dateOf(w));
       $('fund-t').textContent = 'Quỹ lớp · ' + vnd(amt || GBFund.rate(f, '9999-12-31')) + ' mỗi tuần';
       const all = GBFund.total(f), out = GBFund.spent(f), left = all - out, num = (v, l, bad) => `<div${bad ? ' class="bad"' : ''}><b>${vnd(v)}</b><span>${l}</span></div>`;
-      $('fund-n').innerHTML = num(all, 'Tổng quỹ') + num(out, 'Đã chi') + num(left, 'Còn lại', left < 0) + num(got, wl) + num(miss, 'Còn thiếu', miss);
+      $('fund-top').innerHTML = $('fund-n').innerHTML = num(all, 'Tổng quỹ') + num(out, 'Đã chi') + num(left, 'Còn lại', left < 0) + num(got, wl) + num(miss, 'Còn thiếu', miss);
       const cell = ({ st, x, y }) => {
         const p = Number(x.pays[w]) || 0, who = esc(st.student_name), alt = `<button type="button" class="alt" data-fd-alt="${st.id}" aria-label="${who}: nhập số khác">Số khác</button>`;
         if (p) return `<button type="button" class="ok" data-fd="${st.id}" aria-pressed="true" title="${p === amt ? 'Bấm lại để bỏ' : 'Bấm để sửa'}" aria-label="${who} đã góp ${vnd(p)}">Đã góp ${vnd(p)}</button>`;
