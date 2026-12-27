@@ -108,9 +108,10 @@
       /* Tên số phải tự hiểu được (Bảo yêu cầu 27/12/2026): đã học trên tổng buổi của tháng, còn lại, chưa học bù; cùng màu với lịch */
       const monthNums = `<div class="fx-nums fx-mon">${tile('month', `${monthList.length}<i>/${monthList.length + curLeft}</i>`, 'Đã học tháng ' + mN).replace('fx-n"', 'fx-n c-ok"')}${tile('owed', curLeft, 'Còn lại').replace('fx-n"', 'fx-n c-nx"')}${tile('owed', owN, 'Chưa học bù').replace('fx-n"', owN ? 'fx-n c-mk"' : 'fx-n"')}</div>`;
       /* Quỹ lớp, Điểm game: mỗi mục một phần riêng như phần Đề, tiêu đề kèm một điều cần biết, nút Xem, Thu gọn mở nội dung ngay tại trang (Bảo yêu cầu 27/12/2026); đang mở hay thu nhớ trên máy */
-      const isOpen = k => { if (S.fo && k in S.fo) return S.fo[k]; try { return (localStorage.getItem('gb_st_' + k) || (/^(cal|de)$/.test(k) ? '1' : '0')) === '1'; } catch (e) { return /^(cal|de)$/.test(k); } };
+      const isOpen = k => { if (S.fo && k in S.fo) return S.fo[k]; try { return (localStorage.getItem('gb_st_' + k) || (/^(cal|de|kd|mat|hw)$/.test(k) ? '1' : '0')) === '1'; } catch (e) { return /^(cal|de|kd|mat|hw)$/.test(k); } };
       const fr = (l, v, c) => `<div class="fx-lr${c ? ' ' + c : ''}"><span>${l}</span><b>${v}</b></div>`, dm = x => x.slice(8, 10) + '/' + x.slice(5, 7);
-      const isOpenF = isOpen; /* bên trong khung kho có isOpen khác (gói Unit, Đề) */
+      const foldBtn = S.foldBtn = (k, name) => `<span class="fx-tg" data-fold="${k}"><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></span>`;
+      const isOpenF = S.foldOpen = isOpen; /* bên trong khung kho có isOpen khác (gói Unit, Đề) */
       const fold = (k, name, sum, neg, body) => `<section class="fx-sec fx-fold"><div class="fx-hd" data-fold="${k}"><h2>${name}</h2><span${neg ? ' class="neg"' : ''}>${sum}</span><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></div><div id="fold-${k}"${isOpen(k) ? '' : ' hidden'}>${body}</div></section>`;
       /* Quỹ lớp: chỉ lớp được tick Có quỹ lớp mới có (RPC student_fund trả null thì không hiện) */
       const fund = S.fund, fvnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
@@ -324,7 +325,7 @@
         lite = true;
         const rows = rowsN.flatMap(n => rowHtml(n).split(/(?=<div class="lp-row)/)).filter(Boolean); lite = false;
         if (rows.length > 4) rows.sort((a, b) => /^<div class="lp-row done/.test(a) - /^<div class="lp-row done/.test(b)); /* bài chưa làm lên trước */
-        const card = `<section class="fx-sec fx-de"><div class="fx-hd"><h2>${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}</h2>${pager('lib', W, gi, full.length)}<span class="fx-tg" data-fold="de"><button type="button" class="fx-link" aria-expanded="${isOpenF('de')}" aria-controls="fold-de" aria-label="Bài học: xem hoặc thu gọn">${isOpenF('de') ? 'Thu gọn' : 'Xem'}</button></span>${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}">${isDone(g) ? '✓ ' : ''}${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>
+        const card = `<section class="fx-sec fx-de"><div class="fx-hd"><h2>${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}</h2>${pager('lib', W, gi, full.length)}${foldBtn('de', 'Bài học')}${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}">${isDone(g) ? '✓ ' : ''}${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>
           <div id="fold-de"${isOpenF('de') ? '' : ' hidden'}>${tabsOn.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs fx-progs" role="tablist" aria-label="Chọn chương trình">${tabsOn.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           <div class="fx-rows">${rows.slice(0, 4).join('') || '<p class="fx-none">Chưa có bài.</p>'}</div>${rows.length > 4 ? `<button type="button" class="fx-more" data-fx-lib="${esc(pc + '|' + cur.label)}">Xem thêm ${rows.length - 4} bài</button>` : ''}</div></section>`;
         /* Trang Học liệu: chương trình làm tiêu đề, mỗi Unit/Đề là một gói bấm để mở ra từng phần/kỹ năng; tên bài lấy từ cấu hình chương trình (titles) */
@@ -400,16 +401,16 @@
       };
       const hwHtml = byKind('homework', 'Bài tập', 'pencil-line', 'Kho bài tập', 'g-asg', 'Chưa có bài tập về nhà.', true);
       const matHtml = byKind('lesson', 'Bài học', 'book-open', 'Kho bài học', 'g-mat', 'Chưa có bài học trên lớp.', true);
-      const weekOnlyPreview = (kind, label, icon, ic) => {
+      const weekOnlyPreview = (kind, label) => {
         const isLesson = kind === 'lesson', row = materialMap[currentMaterialWeek] || { lessons: [], homeworks: [], lessonAsg: [], homeworkAsg: [] };
         const links = (row[isLesson ? 'lessons' : 'homeworks'] || []).filter(x => x && (x.url || x.title)), assignments = row[isLesson ? 'lessonAsg' : 'homeworkAsg'] || [];
-        const start = dOf(currentMaterialWeek), end = new Date(start); end.setDate(end.getDate() + 6);
+        const start = dOf(currentMaterialWeek);
         const weekNo = 1 + Math.round((new Date(start.getFullYear(), start.getMonth(), start.getDate()) - BASE_MONDAY) / (7 * 864e5));
         const body = weekBody(isLesson, assignments, links, `<div class="text-sm text-slate-500">Tuần này chưa có ${isLesson ? 'bài học' : 'bài tập'}.</div>`);
-        return `<section class="card ${ic} student-week-only"><div class="student-week-only-head"><h2><i data-lucide="${icon}"></i>${isLesson ? 'Bài học' : 'Bài tập'} tuần này</h2><div class="student-week-only-date"><b>Tuần ${pad(weekNo)}</b><span>${pad(start.getDate())}.${pad(start.getMonth()+1)} – ${pad(end.getDate())}.${pad(end.getMonth()+1)}.${end.getFullYear()}</span></div></div>${weekNote(isLesson)}<div class="student-week-only-body">${body}</div></section>`;
+        return fold(isLesson ? 'mat' : 'hw', label, `Tuần ${pad(weekNo)}`, false, weekNote(isLesson) + body);
       };
-      const matWeekHtml = weekOnlyPreview('lesson', 'Bài học', 'book-open', 'g-mat');
-      const hwWeekHtml = weekOnlyPreview('homework', 'Bài tập', 'pencil-line', 'g-asg');
+      const matWeekHtml = weekOnlyPreview('lesson', 'Bài học');
+      const hwWeekHtml = weekOnlyPreview('homework', 'Bài tập');
 
 
       /* Lịch sử: các con số ở trên, dưới là buổi học của một tháng, bấm ‹ › để đổi tháng */
@@ -553,8 +554,8 @@
           return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), n = l.length + none.length;
-      box.innerHTML = `<div class="fx-hd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}</div>
-        <div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t)}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Thu gọn' : 'Xem tất cả'}</button>` : ''}`;
+      box.innerHTML = `<div class="fx-hd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}${S.foldBtn('kd', 'Cần luyện')}</div>
+        <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}><div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t)}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
       icons();
     }
 
