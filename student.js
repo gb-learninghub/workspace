@@ -110,7 +110,7 @@
       /* Quỹ lớp, Điểm game: mỗi mục một phần riêng như phần Đề, tiêu đề kèm một điều cần biết, nút Xem, Thu gọn mở nội dung ngay tại trang (Bảo yêu cầu 27/12/2026); đang mở hay thu nhớ trên máy */
       const isOpen = k => { if (S.fo && k in S.fo) return S.fo[k]; try { return (localStorage.getItem('gb_st_' + k) || (/^(cal|de|kd|mat|hw)$/.test(k) ? '1' : '0')) === '1'; } catch (e) { return /^(cal|de|kd|mat|hw)$/.test(k); } };
       const fr = (l, v, c) => `<div class="fx-lr${c ? ' ' + c : ''}"><span>${l}</span><b>${v}</b></div>`, dm = x => x.slice(8, 10) + '/' + x.slice(5, 7);
-      const foldBtn = S.foldBtn = (k, name) => `<span class="fx-tg" data-fold="${k}"><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></span>`;
+      const foldBtn = S.foldBtn = (k, name) => `<span class="fx-tg"><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></span>`;
       const isOpenF = S.foldOpen = isOpen; /* bên trong khung kho có isOpen khác (gói Unit, Đề) */
       const fold = (k, name, sum, neg, body) => `<section class="fx-sec fx-fold"><div class="fx-hd" data-fold="${k}"><h2>${name}</h2><span${neg ? ' class="neg"' : ''}>${sum}</span><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></div><div id="fold-${k}"${isOpen(k) ? '' : ' hidden'}>${body}</div></section>`;
       /* Quỹ lớp: chỉ lớp được tick Có quỹ lớp mới có (RPC student_fund trả null thì không hiện) */
@@ -159,8 +159,8 @@
         };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         document.addEventListener('click', e => {
-          const fd = e.target.closest('[data-fold]');
-          if (fd) { const b = fd.querySelector('button'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; (S.fo = S.fo || {})[fd.dataset.fold] = on; try { localStorage.setItem('gb_st_' + fd.dataset.fold, on ? '1' : '0'); } catch (x) { /* máy không cho lưu thì thôi */ } return; }
+          const fd = e.target.closest('[data-fold]'), ob = e.target.closest('button,a,.fx-menu'); /* bấm đâu trên dải tiêu đề cũng thu gọn, xổ ra, trừ nút khác nằm trên dải */
+          if (fd && (!ob || ob.matches('[aria-controls^="fold-"]'))) { const b = fd.querySelector('[aria-controls^="fold-"]'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; (S.fo = S.fo || {})[fd.dataset.fold] = on; try { localStorage.setItem('gb_st_' + fd.dataset.fold, on ? '1' : '0'); } catch (x) { /* máy không cho lưu thì thôi */ } return; }
           const st = e.target.closest('[data-stat]');
           if (st && S.statLists && S.statLists[st.dataset.stat]) { const [t, h] = S.statLists[st.dataset.stat]; window.__gbModal(t, h, 'list'); return; }
           const pv = e.target.closest('[data-prev]'); if (!pv) return;
@@ -325,7 +325,7 @@
         lite = true;
         const rows = rowsN.flatMap(n => rowHtml(n).split(/(?=<div class="lp-row)/)).filter(Boolean); lite = false;
         if (rows.length > 4) rows.sort((a, b) => /^<div class="lp-row done/.test(a) - /^<div class="lp-row done/.test(b)); /* bài chưa làm lên trước */
-        const card = `<section class="fx-sec fx-de"><div class="fx-hd"><h2>${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}</h2>${pager('lib', W, gi, full.length)}${foldBtn('de', 'Bài học')}${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}">${isDone(g) ? '✓ ' : ''}${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>
+        const card = `<section class="fx-sec fx-de"><div class="fx-hd" data-fold="de"><h2>Nội dung học tuần này</h2><div class="fx-nm">${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}${pager('lib', W, gi, full.length)}${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}">${isDone(g) ? '✓ ' : ''}${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>${foldBtn('de', 'Nội dung học tuần này')}</div>
           <div id="fold-de"${isOpenF('de') ? '' : ' hidden'}>${tabsOn.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs fx-progs" role="tablist" aria-label="Chọn chương trình">${tabsOn.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           <div class="fx-rows">${rows.slice(0, 4).join('') || '<p class="fx-none">Chưa có bài.</p>'}</div>${rows.length > 4 ? `<button type="button" class="fx-more" data-fx-lib="${esc(pc + '|' + cur.label)}">Xem thêm ${rows.length - 4} bài</button>` : ''}</div></section>`;
         /* Trang Học liệu: chương trình làm tiêu đề, mỗi Unit/Đề là một gói bấm để mở ra từng phần/kỹ năng; tên bài lấy từ cấu hình chương trình (titles) */
@@ -554,7 +554,7 @@
           return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), n = l.length + none.length;
-      box.innerHTML = `<div class="fx-hd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}${S.foldBtn('kd', 'Cần luyện')}</div>
+      box.innerHTML = `<div class="fx-hd" data-fold="kd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}${S.foldBtn('kd', 'Cần luyện')}</div>
         <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}><div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t)}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
       icons();
     }
