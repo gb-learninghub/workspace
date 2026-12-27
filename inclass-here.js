@@ -1,7 +1,7 @@
 /* In-class: danh sách học sinh được giao bài (hàm teacher_roster ở Supabase, kể cả em chưa làm).
    Bấm vào tên để đậm (đang trong buổi học) hoặc nhạt. Số đếm và kết quả trên bài chỉ tính em đang đậm.
    Mặc định (Bảo chốt 27/12/2026): em đang mở Practice thì đậm, không mở thì nhạt; đang giờ học của lớp nào thì chỉ tính em lớp đó.
-   Biết em nào đang mở nhờ presence kênh ichl- (GBClassHl.teacher). Mất kết nối dưới 2 phút (máy tắt màn hình) vẫn coi là đang mở.
+   Biết em nào đang mở nhờ presence kênh ichl- (GBClassHl.teacher) hoặc nhờ bài của em vừa thay đổi (watch). Mất kết nối dưới 2 phút (máy tắt màn hình) vẫn coi là đang mở.
    Lưu trên máy theo ngày, dùng chung cho mọi file In-class. */
 (function () {
   var KEY = "gbic_on", cb = null, box = null, sig = "", rows = [], roster = null, job = null;
@@ -16,16 +16,26 @@
     if (roster && !roster.some(function (r) { return key(r) === k; })) return false;
     if (k in st.s) return !!st.s[k];
     var c = k.slice(k.lastIndexOf("|") + 1); if (live.length && rows.some(function (r) { return live.indexOf(r.cls) > -1; }) && live.indexOf(c) < 0) return false;
-    return !!now[k] || !!seen[k] && Date.now() - seen[k] < KEEP;
+    if (now[k] || seen[k] && Date.now() - seen[k] < KEEP || act[k] && Date.now() - act[k] < WORK) return true;
+    /* kênh presence chưa báo được em nào (mạng lớp chặn): đang giờ học thì tính mọi em của lớp đó đã có bài làm, đừng để cả lớp mờ oan */
+    return !heard && live.indexOf(c) > -1 && (!work || k in work);
+  }
+  /* cách nhận thứ hai, không cần presence: bài của em thay đổi giữa hai lần tải (In-class tải mỗi 2 giây) thì coi là đang mở trong 15 phút */
+  var act = {}, work = null, heard = false, WORK = 900000;
+  function watch() {
+    var L; try { L = window.GBIC && (!window.GBIC.ready || window.GBIC.ready()) && window.GBIC.all(); } catch (e) { } if (!L) return;
+    var o = {}; L.forEach(function (x) { var k = (x.student_name || x.name) + "|" + (x.class_code || x.cls || ""), j = JSON.stringify(x); if (work && k in work && work[k] !== j || work && L.length && !(k in work) && Object.keys(work).length) act[k] = Date.now(); o[k] = j; });
+    work = o;
   }
   /* L: các em đang mở Practice [{n: tên, c: lớp}] */
   var now = {}, seen = {}, live = [], KEEP = 120000, lit = "";
   function online(L) {
     var o = {}; (L || []).forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; });
+    if (Object.keys(o).length) heard = true;
     Object.keys(now).forEach(function (k) { if (!o[k]) seen[k] = Date.now(); }); now = o; relight();
   }
   function relight() { var s = rows.filter(isOn).map(key).join(); if (s === lit) return; lit = s; paint(); if (cb) cb(); }
-  setInterval(relight, 5000);
+  setInterval(function () { watch(); relight(); }, 2000);
   if (window.GBClassHl) (function (T) {
     window.GBClassHl.teacher = function (D, get, getQ, getCls, opt) { opt = opt || {}; var p = opt.presence; opt.presence = function (L) { if (p) p(L); online(L); }; return T(D, get, getQ, getCls, opt); };
   })(window.GBClassHl.teacher);
