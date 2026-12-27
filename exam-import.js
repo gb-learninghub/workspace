@@ -646,6 +646,8 @@
     if (!marked(P)) { if (!gv) return r; const all = P.reduce((n, x) => n + x.qs.length, 0), n = useMarks(P, true); if (n < 3 || n < all * 0.1) return r; }
     const key = (r.de || ps).slice(); key.marked = true; key.gv = gv || KEYFILE.test(N); if (r.de && r.key) { r.key.alt = key; return r; } /* file có cả key chữ: key chữ trước, chỗ tô để bù khi ghép với đề riêng */ return { de: r.de || ps, key };
   }
+  /* Bảo tự chỉ dòng mở đầu phần đáp án */
+  function cutAt(ps, i) { const de = ps.slice(0, i), key = ps.slice(i), G = grid(key); if (G.n >= 5 && detail(key.slice(G.at)).length >= G.n * 0.5) key.grid = G.at; return { de, key }; }
   function split0(format, ps, name) {
     if (MORE[format]) return MORE[format].split(ps, name);
     if (format !== 'tn') {
@@ -756,5 +758,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, cutAt, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);
