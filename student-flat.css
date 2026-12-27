@@ -30,6 +30,8 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-todo p{color:#5B4A1E}& .fx-todo p.late{color:#B42318}
 & .fx-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#16181D;color:#fff;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}
 & .fx-next .fx-btn{background:#E5C16B;color:#16181D}
+/* buổi online chưa tới giờ: nút Meet vẫn hiện, mờ, ghi giờ mở (Bảo yêu cầu 27/12/2026) */
+& .fx-meet{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}& .fx-meet span{font-size:13px;line-height:1.4;color:#B9BDC5}& .fx-meet .fx-btn:disabled{background:#3A3D45;color:#B9BDC5;cursor:default}
 & .fx-mode{flex:none;font-size:16px;font-weight:600;line-height:1.4;color:#B9BDC5}
 & .fx-nt{display:flex;align-items:baseline;gap:18px}& .fx-nt span{font-size:18px;font-weight:700;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* nút qua lại */
