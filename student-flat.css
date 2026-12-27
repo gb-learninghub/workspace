@@ -90,6 +90,10 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-n:first-child{padding-left:0;border-left:0}
 & .fx-n b{display:block;font-size:28px;font-weight:500;line-height:1.25}& .fx-n span{font-size:13px;color:#5F6B7A}& .fx-n:hover span{color:#8A6100}
 & .fx-game{margin-top:22px}& .fx-game .fx-nums{margin:16px 0 4px}& .fx-game .fx-n{cursor:default}& .fx-game .fx-n:hover span{color:#5F6B7A}& .fx-top{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;min-height:48px;border-bottom:1px solid #DDD9D0;font-size:15px;font-variant-numeric:tabular-nums}& .fx-top b{font-size:18px;font-weight:700}& .fx-top.me{font-weight:700}
+/* Quỹ lớp: một hàng ở Tổng quan, bấm vào mở cửa sổ */
+& .fx-fund{display:flex;align-items:baseline;gap:16px;box-sizing:border-box;width:100%;min-height:52px;margin:20px 0 0;padding:14px 0;border:0;border-top:1px solid #DDD9D0;border-bottom:1px solid #DDD9D0;background:none;color:#16181D;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+& .fx-fund b{font-weight:700}& .fx-fund .neg{color:#B42318;font-weight:600}& .fx-fund u{margin-left:auto;font-size:13px;font-weight:700;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}& .fx-fund:hover :is(b,u){color:#8A6100}& .fx-fund:focus-visible{outline:2px solid #16181D;outline-offset:2px}
+& .fx-fund+.fx-low{margin-top:18px}
 & .fx-mon{margin:22px 0 0}& .fx-mon+.fx-low{margin-top:18px}& .fx-n.neg b{color:#B42318}
 & .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 & .lb-box .lb-head{position:static;min-height:44px;padding:0 0 6px;background:none;border:0}
@@ -140,3 +144,8 @@ html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) inver
 /* Mọi cửa sổ ở trang học viên: khung cạnh vuông, nút và ô chọn bên trong bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt,.mp-opt,.gm-pill,.vnb-pn,.dw-f button,.btn-primary,.btn-soft,.vnb-btn){border-radius:4px!important}
+/* Cửa sổ Quỹ lớp: tên bên trái, số thẳng một cột, canh trái */
+html body:not(#_):not(#_) .gm-row.fx-fr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:baseline;font-size:15px}
+html body:not(#_):not(#_) .gm-row.fx-fr>span{overflow-wrap:anywhere}html body:not(#_):not(#_) .gm-row.fx-fr>b{font-weight:600;font-variant-numeric:tabular-nums}html body:not(#_):not(#_) .gm-row.fx-fr>b.neg{color:#B42318}
+html body:not(#_):not(#_) h3.fx-fh{margin:26px 0 0;padding:0 0 8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}
+html body:not(#_):not(#_) h3.fx-fh:first-child{margin-top:0}
