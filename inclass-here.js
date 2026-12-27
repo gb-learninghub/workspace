@@ -18,11 +18,11 @@
     var c = k.slice(k.lastIndexOf("|") + 1); if (live.length && rows.some(function (r) { return live.indexOf(r.cls) > -1; }) && live.indexOf(c) < 0) return false;
     if (live.indexOf(c) > -1 && st.m[k]) return true; /* đã mở bài trong buổi này thì đậm tới hết buổi, kể cả khi tắt màn hình */
     if (now[k] || seen[k] && Date.now() - seen[k] < KEEP || act[k] && Date.now() - act[k] < WORK) return true;
-    /* kênh presence chưa báo được em nào (mạng lớp chặn): đang giờ học thì tính mọi em của lớp đó đã có bài làm, đừng để cả lớp mờ oan */
-    return !heard && live.indexOf(c) > -1 && (!work || k in work);
+    /* đang giờ học: em của lớp đó đã có bài làm thì luôn đậm, không cần máy đang mở (Bảo chốt 27/12/2026) */
+    return live.indexOf(c) > -1 && (!work || k in work);
   }
   /* cách nhận thứ hai, không cần presence: bài của em thay đổi giữa hai lần tải (In-class tải mỗi 2 giây) thì coi là đang mở trong 15 phút */
-  var act = {}, work = null, heard = false, WORK = 900000;
+  var act = {}, work = null, WORK = 900000;
   function watch() {
     var L; try { L = window.GBIC && (!window.GBIC.ready || window.GBIC.ready()) && window.GBIC.all(); } catch (e) { } if (!L) return;
     var o = {}; L.forEach(function (x) { var k = (x.student_name || x.name) + "|" + (x.class_code || x.cls || ""), j = JSON.stringify(x); if (work && k in work && work[k] !== j || work && L.length && !(k in work) && Object.keys(work).length) act[k] = Date.now(); o[k] = j; });
@@ -32,7 +32,6 @@
   var now = {}, seen = {}, live = [], KEEP = 120000, lit = "";
   function online(L) {
     var o = {}; (L || []).forEach(function (m) { if (m && m.n) o[m.n + "|" + (m.c || "")] = 1; });
-    if (Object.keys(o).length) heard = true;
     Object.keys(now).forEach(function (k) { if (!o[k]) seen[k] = Date.now(); }); now = o; relight();
   }
   function mark() {
