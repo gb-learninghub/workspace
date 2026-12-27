@@ -106,7 +106,7 @@
       /* Tổng quan: số buổi của tháng này (đã học cộng còn lại), đã hoàn thành, còn nợ; cùng cách đếm với Lịch sử */
       const monthNums = `<div class="fx-nums fx-mon">${tile('month', monthList.length + curLeft, 'Buổi tháng ' + Number(selMonth.slice(5)))}${tile('month', monthList.length, 'Hoàn thành')}${tile('owed', owedBase, 'Nợ').replace('fx-n"', Number(owedBase) ? 'fx-n neg"' : 'fx-n"')}</div>`;
       /* Quỹ lớp, Điểm game: mỗi mục một phần riêng như phần Đề, tiêu đề kèm một điều cần biết, nút Xem, Thu gọn mở nội dung ngay tại trang (Bảo yêu cầu 27/12/2026); đang mở hay thu nhớ trên máy */
-      const isOpen = k => { try { return localStorage.getItem('gb_st_' + k) === '1'; } catch (e) { return false; } };
+      const isOpen = k => { if (S.fo && k in S.fo) return S.fo[k]; try { return (localStorage.getItem('gb_st_' + k) || (k === 'cal' ? '1' : '0')) === '1'; } catch (e) { return k === 'cal'; } };
       const fr = (l, v, c) => `<div class="fx-lr${c ? ' ' + c : ''}"><span>${l}</span><b>${v}</b></div>`, dm = x => x.slice(8, 10) + '/' + x.slice(5, 7);
       const fold = (k, name, sum, neg, body) => `<section class="fx-sec fx-fold"><div class="fx-hd" data-fold="${k}"><h2>${name}</h2><span${neg ? ' class="neg"' : ''}>${sum}</span><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></div><div id="fold-${k}"${isOpen(k) ? '' : ' hidden'}>${body}</div></section>`;
       /* Quỹ lớp: chỉ lớp được tick Có quỹ lớp mới có (RPC student_fund trả null thì không hiện) */
@@ -149,7 +149,7 @@
         document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         document.addEventListener('click', e => {
           const fd = e.target.closest('[data-fold]');
-          if (fd) { const b = fd.querySelector('button'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; try { localStorage.setItem('gb_st_' + fd.dataset.fold, on ? '1' : '0'); } catch (x) { /* máy không cho lưu thì thôi */ } return; }
+          if (fd) { const b = fd.querySelector('button'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; (S.fo = S.fo || {})[fd.dataset.fold] = on; try { localStorage.setItem('gb_st_' + fd.dataset.fold, on ? '1' : '0'); } catch (x) { /* máy không cho lưu thì thôi */ } return; }
           const st = e.target.closest('[data-stat]');
           if (st && S.statLists && S.statLists[st.dataset.stat]) { const [t, h] = S.statLists[st.dataset.stat]; window.__gbModal(t, h, 'list'); return; }
           const pv = e.target.closest('[data-prev]'); if (!pv) return;
@@ -438,18 +438,17 @@
         lessons: matHtml,
         homework: hwHtml,
         vocab: '<section class="card g-vocab"><div id="vocab-root"></div></section>',
-        calendar: schedHtml,
-        tuition: tuitionHistoryHtml,
-        history: histHtml
+        /* Lịch và học phí: ba phần thu gọn (Bảo chốt 27/12/2026), trước là ba tab riêng */
+        info: fold('cal', 'Lịch học', nexts[0] ? `${fmtDay(nexts[0].date)} · ${esc(nexts[0].start)}` : 'Chưa có lịch', false, schedHtml) + fold('hist', 'Lịch sử', `Đã học ${doneUp} buổi`, false, histHtml) + fold('fee', 'Học phí', `<i id="fee-sum">${feeSum()}</i>`, false, tuitionHistoryHtml)
       };
       const view = views[S.view] ? S.view : 'overview';
-      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">Tổng quan</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', calendar:'Lịch học', tuition:'Học phí', history:'Lịch sử học tập' }[view] || 'Tổng quan';
+      const viewTitle = { overview:'<span class="t-desk">Hello, ' + esc(titleCaseName(d.student_name)) + '!</span><span class="t-mob">Tổng quan</span>', library:'Học liệu', lessons:'Bài học', homework:'Bài tập về nhà', vocab:'Sổ từ vựng', info:'Lịch và học phí' }[view] || 'Tổng quan';
       const navItem = (key, label) => `<button type="button" class="${view === key ? 'active' : ''}" data-student-view="${key}" ${view === key ? 'aria-current="page"' : ''}><span>${label}</span></button>`;
       const drive = /^(library|lessons)$/.test(view) && isHttp(cls.drive_url) ? `<a class="fx-link" href="${esc(cls.drive_url)}" target="_blank" rel="noopener">Drive bài giảng</a>` : '';
       /* Vẽ lại #app sẽ xoá các nút đang nằm trong thanh trên: giữ lại để gắn vào thanh mới */
       const barBtns = S.barBtns || (S.barBtns = {}); ['btn-mode','btn-theme'].forEach(id => { barBtns[id] = $(id) || barBtns[id]; });
       const demoBar = isAll ? `<div class="demo-prog" role="tablist" aria-label="Xem thử theo chương trình"><span>Xem thử:</span>${window.GBLibPrograms.DEFAULT_PROGRAMS.filter(x => !/^(TN|DGNL)$/.test(x.code)).map(x => { const k = x.code, on = k === libPc || libPc === k + 'X' || (k === 'GS12' && prog === 'ac12'); /* GS12 gồm cả TN THPT và V-ACT: chọn trong khung kho */ return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'on' : ''}" data-lib-prog="${k}">${k.replace(/^GS(\d+)$/, (m, n) => 'AC' + String(n).padStart(2, '0'))}</button>`; }).join('')}</div>` : ''; /* mã 0001: máy tính nằm trên thanh đầu trang, điện thoại là hàng riêng dưới menu (.m-demo) */
-      $('app').innerHTML = `<div class="student-shell student-shell-inner-tabs"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${demoBar}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${drive}<span class="fx-who"><b>${esc(titleCaseName(d.student_name))}</b>${esc(cls.name)} · ${esc(S.code)}</span></div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan')}${libBox ? navItem('library','Học liệu') : navItem('lessons','Bài học') + navItem('homework','Bài tập')}${navItem('vocab','<span class="t-desk">Sổ từ vựng</span><span class="t-mob">Từ vựng</span>')}${navItem('calendar','Lịch học')}${navItem('tuition','Học phí')}${navItem('history','Lịch sử')}</nav></aside><div class="student-workspace "><div class="m-stick">${demoBar && `<div class="m-demo">${demoBar}</div>`}${drive}</div><section class="student-main " aria-label="Nội dung học tập"><div class="student-main-content fx fx-${view} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}"><div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section></div></div>`; icons(); drawKinds();
+      $('app').innerHTML = `<div class="student-shell student-shell-inner-tabs"><div class="student-welcome"><div class="student-welcome-left"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img class="student-welcome-logo" src="logo-wordmark.png" alt="gblearninghub"></a><span class="student-welcome-brand-divider" aria-hidden="true"></span></div><div class="student-welcome-title"><h1>${viewTitle}</h1>${demoBar}<p>Khu vực học tập của bạn</p></div><div class="student-welcome-right"><div class="student-welcome-actions">${drive}<span class="fx-who"><b>${esc(titleCaseName(d.student_name))}</b>${esc(cls.name)} · ${esc(S.code)}</span></div><div class="student-welcome-tools"></div></div></div><aside class="student-sidebar" aria-label="Điều hướng học viên"><div class="student-brand"><a class="logo-home" href="#" data-student-home aria-label="Về trang tổng quan"><img src="logo-wordmark.png" alt="gblearninghub"></a></div><nav class="student-nav">${navItem('overview','Tổng quan')}${libBox ? navItem('library','Học liệu') : navItem('lessons','Bài học') + navItem('homework','Bài tập')}${navItem('vocab','<span class="t-desk">Sổ từ vựng</span><span class="t-mob">Từ vựng</span>')}${navItem('info','Lịch và học phí')}</nav></aside><div class="student-workspace "><div class="m-stick">${demoBar && `<div class="m-demo">${demoBar}</div>`}${drive}</div><section class="student-main " aria-label="Nội dung học tập"><div class="student-main-content fx fx-${view} ${view === 'lessons' || view === 'homework' ? 'student-library-content' : ''}"><div class="student-main-section ${view === 'lessons' || view === 'homework' ? 'student-library-view' : ''}">${views[view]}</div></div></section></div></div>`; icons(); drawKinds();
       const tools = document.querySelector('.student-welcome-tools');
       if (tools) ['btn-mode','btn-theme'].forEach(id => { const el = barBtns[id]; if (el) tools.appendChild(el); });
       { const th = $('btn-theme'); if (th) th.hidden = false; }
@@ -468,7 +467,7 @@
         const el = $('fx-fee'); if (el && rest > 0) { el.innerHTML = `<button type="button" class="fx-ln" data-student-view="tuition"><b>Học phí</b><span>Còn ${vnd(rest)}</span><u>Xem</u></button>`; el.hidden = false; }
       }).catch(() => { if (S.data === d) popTuition({ code: S.code, none: true }); });
       if (S.view === 'vocab' && window.GBVocabTab) GBVocabTab.mount($('vocab-root'), { c: S.c, code: S.code });
-      if (S.view === 'tuition' && S.tuitionHistory === null && !S.tuitionHistoryLoading) {
+      if (S.view === 'info' && S.tuitionHistory === null && !S.tuitionHistoryLoading) {
         const codeAtRequest = S.code, currentMonth = `${now.getFullYear()}-${pad(now.getMonth()+1)}`;
         const firstMonth = sess.map(s => String(s.date || '').slice(0,7)).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= currentMonth).sort()[0] || currentMonth;
         const [startY, startM] = firstMonth.split('-').map(Number), tuitionMonths = [];
@@ -599,7 +598,10 @@
     }
 
     /* Mỗi lần mở trang (tải lại trang mới hiện lại): cửa sổ Thông báo gồm lịch học 7 ngày tới, bài tập chưa làm, học phí tháng này */
-    function popTuition(t) { if (t) S.popTui = t; const el = $('rp-tui'); if (el) el.innerHTML = popTuitionHtml(); }
+    function popTuition(t) { if (t) S.popTui = t; const el = $('rp-tui'); if (el) el.innerHTML = popTuitionHtml(); const fs = $('fee-sum'); if (fs) fs.innerHTML = feeSum(); }
+    function feeSum() { const t = S.popTui && S.popTui.code === S.code ? S.popTui : null; return !t ? '' : t.none ? 'Chưa có thông tin' : Number(t.rest) > 0 ? `<em class="neg">Còn ${Number(t.rest).toLocaleString('vi-VN')}đ</em>` : esc(t.status || ''); }
+    /* Mở tab Lịch và học phí, xổ sẵn đúng phần cần xem (cal, hist, fee) */
+    function openInfo(k) { (S.fo = S.fo || {})[k] = true; S.view = 'info'; renderHome(); const el = document.querySelector(`[data-fold="${k}"]`); if (el && k !== 'cal') el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }
     function popTuitionHtml() {
       const t = S.popTui && S.popTui.code === S.code ? S.popTui : null, vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
       if (!t) return '<p class="rp-none">Đang tải học phí...</p>';
@@ -688,7 +690,7 @@
           <section><div class="rp-hr">${head('clipboard-list', 'Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(a => row(a, true)).join('') : `<p class="rp-none">${inWeek.length ? 'Không còn bài nào khác.' : 'Tuần này chưa có bài được giao.'}</p>`}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth"><i data-lucide="list-todo"></i>Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section><div class="rp-hr">${head('wallet', 'Học phí', 'c-tui')}<span class="rp-mon">T${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;
         const esck = e => { if (e.key === 'Escape' && !document.querySelector('.mp-wrap')) shut(); }, shut = () => { document.removeEventListener('keydown', esck); ov.remove(); };
-        ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); S.view = 'tuition'; renderHome(); window.scrollTo(0, 0); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
+        ov.addEventListener('click', e => { const td = e.target.closest('[data-rp-todo]'); if (td) { const bx = $('rp-todo'); bx.hidden = !bx.hidden; td.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) td.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } const mp = e.target.closest('[data-rp-mode]'); if (mp) { e.preventDefault(); modePick(window.__gbMode[mp.dataset.rpMode]); return; } if (e.target.closest('[data-rp-tui]')) { shut(); openInfo('fee'); return; } if (e.target === ov || e.target.closest('[data-x]')) shut(); });
         document.addEventListener('keydown', esck);
         document.body.appendChild(ov); icons(); ov.querySelector('.rp-box').focus({ preventScroll: true });
         };
@@ -779,6 +781,7 @@
       $('app').addEventListener('click', e => {
         if (e.target.closest('[data-student-home]')) { e.preventDefault(); if (S.view !== 'overview') { S.view = 'overview'; window.scrollTo(0, 0); renderHome(); } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const nav = e.target.closest('[data-student-view]');
+        if (nav && nav.dataset.studentView === 'tuition') { openInfo('fee'); return; }
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
         const pgb = e.target.closest('[data-pg]');
         if (pgb && !pgb.disabled) {

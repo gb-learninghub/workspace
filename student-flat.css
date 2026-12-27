@@ -60,10 +60,10 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .lp-row .lp-name{grid-area:auto;font-size:16px;font-weight:600;color:#16181D;overflow-wrap:anywhere}
 & .lp-row.done .lp-name{color:#15803D}& .lp-row.done .lp-name::before{content:'✓ '}
 & .lp-row .lp-bits{grid-area:auto;margin:0;font-size:14px;color:#5F6B7A;text-align:left;justify-content:flex-start}
-& .lp-row .lp-btn{grid-area:auto;justify-self:start;display:inline-flex;align-items:center;gap:4px;width:auto;min-width:0;min-height:44px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:#16181D;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .lp-row .lp-btn{grid-area:auto;justify-self:end;display:inline-flex;align-items:center;gap:4px;width:auto;min-width:0;min-height:44px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:#16181D;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
 & .lp-row .lp-btn svg{display:none}
 & .lp-row .lp-btn:is(a,button):hover{color:#8A6100;text-decoration-color:#D9A62E}
-& .lp-row :is(.lp-btn.lock,.lp-off){grid-column:3;justify-self:start;color:#5F6B7A;font-size:14px;font-weight:400;text-decoration:none}
+& .lp-row :is(.lp-btn.lock,.lp-off){grid-column:3;justify-self:end;color:#5F6B7A;font-size:14px;font-weight:400;text-decoration:none}
 & .lp-row.off .lp-name{color:#5F6B7A;font-weight:400}
 /* dạng cần luyện */
 & .fx-kd{border-top:1px solid #DDD9D0}
@@ -90,21 +90,24 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-n:first-child{padding-left:0;border-left:0}
 & .fx-n b{display:block;font-size:28px;font-weight:500;line-height:1.25}& .fx-n span{font-size:13px;color:#5F6B7A}& .fx-n:hover span{color:#8A6100}
 /* Quỹ lớp, Điểm game: phần riêng, bấm Xem thì nội dung xổ ngay bên dưới */
-& .fx-fold .fx-hd,& .fx-lr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) var(--r);column-gap:16px;align-items:baseline}
-& .fx-fold .fx-hd{align-content:center;cursor:pointer}& .fx-fold .fx-hd>span{font-size:14px;color:#5F6B7A}& .fx-fold .fx-hd:hover h2{color:#8A6100}
+& .fx-fold>.fx-hd,& .fx-lr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) var(--r);column-gap:16px;align-items:baseline}
+& .fx-fold>.fx-hd{align-content:center;cursor:pointer}& .fx-fold>.fx-hd>span{font-size:14px;color:#5F6B7A}& .fx-fold>.fx-hd:hover h2{color:#8A6100}
 & .fx-lr{align-content:center;min-height:48px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:15px}& .fx-lr:first-child,& .fx-fold h3+.fx-lr{border-top:0}
 & .fx-lr>span{overflow-wrap:anywhere}& .fx-lr>b{grid-column:2/4;font-weight:600;font-variant-numeric:tabular-nums}& .fx-lr.me>span{font-weight:700}
-& .fx-fold .fx-hd>span.neg,& .fx-lr.neg>b{color:#B42318;font-weight:600}
+& .fx-fold>.fx-hd>span.neg,& .fx-lr.neg>b{color:#B42318;font-weight:600}
 & .fx-fold h3{margin:14px 0 0;padding:0 0 8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}
 /* Học phí còn thiếu: một hàng cuối Tổng quan */
 & .fx-ln{display:grid;grid-template-columns:96px minmax(0,1fr) var(--r);align-items:baseline;gap:16px;box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:14px 0;border:0;border-bottom:1px solid #DDD9D0;background:none;color:#16181D;font:inherit;font-size:15px;text-align:left;cursor:pointer}
 & #fx-fee .fx-ln{margin-top:20px;border-top:1px solid #DDD9D0}
 & .fx-ln b{font-weight:700}& .fx-ln u{font-size:14px;font-weight:700;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}& .fx-ln:hover :is(b,u){color:#8A6100}
-/* cột nút ở lề phải: mọi nút, mũi tên, trạng thái bắt đầu cùng một đường (--r là bề rộng cột) */
-& .fx-hd .fx-pg{width:var(--r);margin:0}& .fx-hd .fx-pg button{padding:0!important}& .fx-hd .fx-pg button:first-child{justify-content:start;margin-left:-7px}
+/* cột nút ở lề phải: mọi nút, mũi tên, trạng thái sát lề phải, thẳng một đường (--r là bề rộng cột) */
+& .fx-hd .fx-pg{width:auto;margin:0 -7px 0 0}& .fx-hd .fx-pg button{padding:0!important}& .fx-hd .fx-pg button{justify-content:end}& .fx-box .fx-pg{margin-right:-19px}
+& .fx-fold>.fx-hd .fx-link,& .fx-ln u{justify-self:end}& .fx-fold>.fx-hd i,& .fx-fold>.fx-hd em{font-style:normal}& .fx-fold>.fx-hd em.neg{color:#B42318;font-weight:600}
+& .fx-info>.student-main-section>.fx-fold+.fx-fold{margin-top:22px}& .fx-fold>div .fx-hd h2{font-size:16px}& .fx-fold>div>.fx-sec>.fx-nums{margin:16px 0 8px}
+& .fx-hs .fx-tags{justify-content:flex-end}
 & .lp-btn.lp-btn{padding:0!important;min-width:0!important;font-size:14px!important}
-& .lb-goto{gap:8px;padding:0!important}& .lb-gt{display:flex;align-items:center;gap:8px;min-width:var(--r);white-space:nowrap}
-& .kd-q{padding:0;background:none}& .kd-q .lp-btn{flex:none;box-sizing:border-box;width:var(--r);min-width:0;justify-content:flex-start;border:0;border-radius:0;background:none;color:#16181D;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .lb-goto{gap:8px;padding:0!important}& .lb-gt{display:flex;align-items:center;gap:8px;justify-content:flex-end;white-space:nowrap}
+& .kd-q{padding:0;background:none}& .kd-q .lp-btn{flex:none;box-sizing:border-box;width:var(--r);min-width:0;justify-content:flex-end;border:0;border-radius:0;background:none;color:#16181D;font-weight:700;text-align:right;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
 & .fx-mon{margin:22px 0 0}& .fx-mon+.fx-low{margin-top:18px}& .fx-n.neg b{color:#B42318}
 & .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 & .lb-box .lb-head{position:static;min-height:44px;padding:0 0 6px;background:none;border:0}
@@ -116,7 +119,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .lb-nm b{font-size:16px;font-weight:700;line-height:1.4;color:#16181D}& .lb-nm small{font-size:13px;color:#5F6B7A;white-space:nowrap}
 & .lb-ph:enabled:hover b{color:#8A6100}
 & .lb-pack.off .lb-ph{cursor:default}& .lb-pack.off .lb-nm b{color:#64748B}& .lb-pack.off .lb-chev{opacity:.35}
-& .lb-st{flex:none;width:var(--r);text-align:left;font-size:13px;font-weight:700;color:#8A5A00;white-space:nowrap}& .lb-st.ok{color:#15803D}& .lb-st.due{color:#B54708}& .lb-st.late{color:#B42318}
+& .lb-st{flex:none;width:var(--r);text-align:right;font-size:13px;font-weight:700;color:#8A5A00;white-space:nowrap}& .lb-st.ok{color:#15803D}& .lb-st.due{color:#B54708}& .lb-st.late{color:#B42318}
 & .lb-pack .lb-pb{margin:0!important;padding:0 0 10px 24px!important;border:0!important;background:none!important}
 & .lb-pb .lp-row{grid-template-columns:200px minmax(0,1fr) var(--r)!important;min-height:48px;padding:2px 0!important;border:0!important}
 & .lb-pb .lp-row .lp-name{font-size:14px;font-weight:700}& .lb-pb .lp-row .lp-btn{font-size:14px}
@@ -140,7 +143,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-low{margin-top:18px;gap:24px}
 & .fx-box{height:160px;padding:8px 18px 18px}
 & .fx-nt{gap:14px}& .fx-next .fx-bb b{font-size:40px}& .fx-bb b,& .fx-next .fx-bb b:only-child{font-size:24px}
-& .fx-fold .fx-hd,& .fx-lr{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r);column-gap:10px}
+& .fx-fold>.fx-hd,& .fx-lr{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r);column-gap:10px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r)!important;column-gap:10px}
 & .lp-row .lp-bits{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}& .lp-row .lp-bits>i{display:none}
 & .lb-pb .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r)!important}
@@ -157,9 +160,25 @@ html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) inver
 /* Mọi cửa sổ ở trang học viên: khung cạnh vuông, nút và ô chọn bên trong bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt,.mp-opt,.gm-pill,.vnb-pn,.dw-f button,.btn-primary,.btn-soft,.vnb-btn){border-radius:4px!important}
-/* Cửa sổ Thông báo: ô bên phải của mọi hàng rộng bằng nhau (96px), chữ bắt đầu cùng một đường (Bảo yêu cầu 27/12/2026) */
-html body:not(#_):not(#_):not(#_):not(#_) #rev-pop :is(.rp-srow>.tag,.rp-srow>.rp-t,.rp-cnt,.rp-mon,.rp-end,.rp-do){flex:none;box-sizing:border-box;width:96px;min-width:0;justify-content:flex-start;text-align:left;font-size:14px!important}
+/* Cửa sổ Thông báo: ô bên phải của mọi hàng rộng bằng nhau (96px), chữ sát lề phải, thẳng một đường (Bảo yêu cầu 27/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop :is(.rp-srow>.tag,.rp-srow>.rp-t,.rp-cnt,.rp-mon,.rp-end,.rp-do){flex:none;box-sizing:border-box;width:96px;min-width:0;justify-content:flex-end;text-align:right;font-size:14px!important}
 html body:not(#_):not(#_):not(#_):not(#_) #rev-pop :is(.rp-srow>.tag,.rp-srow>.rp-t,.rp-cnt,.rp-mon,.rp-end .tag){padding:0!important;background:none!important;white-space:nowrap}
-html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end{display:flex;align-items:center;gap:6px}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end .tag{font-size:14px!important}
-html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-do{justify-content:center!important}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-srow{gap:16px}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end{display:flex;align-items:center;justify-content:flex-end;gap:6px}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end .tag{font-size:14px!important}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-do{justify-content:flex-end!important}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-srow{gap:16px}
 html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-cnt{gap:4px;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#E3A79F;text-underline-offset:6px}
+/* Mọi nút có chữ trong trang học viên là chữ đậm gạch dưới, không nền, không viền, không bo (Bảo yêu cầu 27/12/2026); nút chỉ có icon giữ nguyên */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.fx-btn,.rp-do,.gm-go,.gm-pill,.dw-f button,.btn-primary,.btn-soft,.vnb-btn,.lg-btn,.lg-link,.tp-reset,.tp-logout,.cf-acts button,.mp-x){min-height:44px;width:auto;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;font-weight:700!important;text-decoration:underline!important;text-decoration-thickness:2px!important;text-decoration-color:#A9A498!important;text-underline-offset:6px!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.fx-btn,.rp-do,.gm-go,.btn-primary,.lg-btn,.vnb-btn.pri,.dw-f button.pri){text-decoration-color:#C99A2E!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fx-next .fx-btn{color:#E5C16B!important;text-decoration-color:#E5C16B!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fx-todo .fx-btn{text-decoration-color:#16181D!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.dw-f button.del,.tp-logout,.cf-ok.danger){color:#B42318!important;text-decoration-color:#E3A79F!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gm-pill{justify-content:flex-start!important;color:#5F6B7A!important;opacity:1!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .gm-pill.is-on{color:#16181D!important;text-decoration-color:#C99A2E!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.dw-f,.vnb-pa,.cf-acts,.vnb-edit,.wotd-act){gap:24px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt{padding:12px 0!important;border:0!important;border-bottom:1px solid #DDD9D0!important;border-radius:0!important;background:none!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt b{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#C99A2E;text-underline-offset:6px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt span{margin-top:4px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-opt.off b{text-decoration:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.fx-btn,.rp-do,.gm-go,.gm-pill,.mp-opt,.dw-f button,.btn-primary,.btn-soft,.vnb-btn,.lg-btn):focus-visible{outline:2px solid #C99A2E!important;outline-offset:4px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .fx-info .g-sched.card{padding:14px 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) a.tag[href],html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop [data-rp-tui] .tag{border:0!important;border-radius:0!important;background:none!important;text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:6px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) a.tag[href]{padding:0!important;color:#1D5FBF!important}
+/* iPad dọc: giờ học và dòng tóm tắt luôn nằm một hàng */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-nt b,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-fold>.fx-hd>span,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-nt [data-left]{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+@media(min-width:641px) and (max-width:1023px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-low .fx-fold>.fx-hd{grid-template-columns:minmax(0,1fr) auto auto}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-nt b{font-size:40px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-nt{gap:14px}}
