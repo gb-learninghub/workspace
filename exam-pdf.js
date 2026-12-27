@@ -87,7 +87,7 @@
           if (G.length > 1) { used.forEach(z => { z.done = 1; }); put(G); return; }
         }
         const near = prev && prev.side === l.side && (prev.y - l.y) / l.sz < gap * 1.45 && prev.y > l.y || prev && prev.last; /* last: dòng cuối trang trước */
-        const flow = prev && near && !prev.c && !FRESH.test(l.t) && Math.abs(prev.sz - l.sz) < 1.2 && prev.x1 > R[prev.side] - Math.max(wide * 0.13, (l.t.split(/\s/)[0].length + 1) * l.sz * 0.5) && !/\t/.test(l.t.trim().slice(0, 40)) && l.x0 < X[l.side] + wide * 0.3;
+        const flow = prev && near && !prev.c && !FRESH.test(l.t) && !(/^\s*\d{1,3}\s*[.)]\s*$/.test(l.t) && nx && !nx.pic && /^\s*A\s*[.)]/.test(nx.t)) /* số câu đứng một mình, A. ở dòng dưới */ && Math.abs(prev.sz - l.sz) < 1.2 && prev.x1 > R[prev.side] - Math.max(wide * 0.13, (l.t.split(/\s/)[0].length + 1) * l.sz * 0.5) && !/\t/.test(l.t.trim().slice(0, 40)) && l.x0 < X[l.side] + wide * 0.3;
         if (flow && o && !o.tb) { const sp = /[-–]$/.test(o.t) && /[a-z]-$/.test(o.t) || /\s$/.test(o.t) ? '' : ' '; if ((o.m || l.m)) o.m = [...(o.m || o.s.map(() => ['', ''])), ...(sp ? [['', '']] : []), ...(l.m || l.s.map(() => ['', '']))]; o.t += sp + l.t; o.s.push(...(sp ? [o.s[o.s.length - 1] === l.s[0] ? l.s[0] : ''] : []), ...l.s); }
         else out.push({ t: l.t, s: l.s, c, ...(l.m ? { m: l.m } : {}) });
         prev = { ...l, c };

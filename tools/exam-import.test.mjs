@@ -187,3 +187,16 @@ test('nối dòng bị ngắt giữa câu, giữ chỗ xuống dòng có chủ �
     assert.equal(X.flow(h), h);
   const d = J(X.parse('gs', mk(['Exercise 1: Read the passage and choose the best answer A, B, C or D.', a, 'still like today. ' + pad0, 'A new part starts here. ' + pad0, ...seq(1, 3, n => q(n, `Stem ${n}?`))]))), P = d.parts[0]; assert.equal(P.paras.length, 2); assert.ok(P.paras[0].h.startsWith(a + ' still like'));
 });
+
+/* bảng đáp án rồi lời giải chi tiết chép lại cả bốn lựa chọn */
+const solved = (a, b, off = 0) => ['HƯỚNG DẪN GIẢI', 'Thực hiện: Ban giả lập', seq(a, b, n => `${n}. ${ans(n)}`).join('\t'), 'HƯỚNG DẪN GIẢI CHI TIẾT', 'Bài nghe:', '1. What is fake?', 'Ann: Fake talk.',
+  ...seq(a, b, n => [`${n}. ${ans(n)}`, 'Giải thích:', `Nghĩa giả ${n}`, ...[...L].map(l => `${l}. giả ${n}${l}`), ...(n === 2 ? [`Vì thế ${n}. Đáp án: ${ans(n)}`] : [`Vì thế ${n}.`, `Đáp án: ${n === 3 ? 'A' : ans(n)}`]), ...(n === 4 ? ['Bài nghe:', 'Bob: Fake talk again.'] : [])])];
+const plainQ = n => [`${n}. Fake stem ${n}?`, ...[...L].map(l => `${l}. fake ${n}${l}`)];
+test('bảng đáp án kèm lời giải chi tiết chép lại lựa chọn: cắt đúng chỗ, đủ đáp án', () => {
+  const ps = mk(['Choose the best answer A, B, C or D.', ...seq(1, 10, plainQ), ...solved(1, 10)]), r = X.split('gs', ps, 'de-so-2.pdf'); assert.ok(r.key); const d = J(X.parse('gs', r.de, r.key)), qs = d.parts.flatMap(p => p.qs);
+  assert.equal(qs.length, 10); qs.forEach(x => assert.equal(x.key, ans(x.n))); assert.match(Q(d, 2).exp, /^Nghĩa giả 2\nA\. giả 2A[\s\S]*Vì thế 2\.$/); assert.equal(Q(d, 3).clash, 'A'); assert.ok(!qs.some(x => /Fake talk|Đáp án/.test(x.exp)));
+});
+test('file có hai đề, mỗi đề một bảng đáp án: không nuốt đề thứ hai vào key', () => {
+  const one = ['Choose the best answer A, B, C or D.', ...seq(1, 10, plainQ), ...solved(1, 10)], r = X.split('gs', mk([...one, 'ĐỀ SỐ 3', ...one]), 'hai-de.pdf');
+  assert.ok(!r.key || r.de.length > one.length);
+});
