@@ -310,7 +310,7 @@
       c.from('students').select('id,class_id,student_name').eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('student_name').then(ok),
       c.from('writing_submissions').select('assignment_id,student_id').is('reviewed_at', null).then(ok),
       c.from('app_settings').select('key,value').in('key', [KEY, 'tuition_ledger', 'class_programs', 'class_plans']).then(ok),
-      window.GBDue && GBDue.list ? null : script('money-due.js?v=4'),
+      window.GBDue && GBDue.list ? null : script('money-due.js?v=5'),
       window.GBPlan ? null : script('lms-plan.js?v=1')
     ]);
     var arch = {}, cls = {}, has = {}, where = {}, set = {};

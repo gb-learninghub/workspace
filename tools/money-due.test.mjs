@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const w = { window: {} }; vm.runInNewContext(readFileSync(new URL('../money-due.js', import.meta.url), 'utf8'), w);
+const D = w.window.GBDue, sum = (l, k) => l.reduce((a, x) => a + x[k], 0);
+const R = (how, o = {}) => ({ id: 'v', from: '2027-01', day: 15, term: 12, before: 0, over: {}, skip: [], loan: { amount: 100000000, date: '2026-12-15' }, calc: { how, rates: [{ from: '', pct: 12, per: 'y' }] }, ...o });
+for (const how of ['int', 'even', 'equal', 'flat']) test(how + ': tổng vốn đúng bằng số vay, hết nợ ở kỳ cuối', () => { const l = D.plan(R(how), []); assert.equal(l.length, 12); assert.equal(sum(l, 'prin'), 100000000); assert.equal(l[11].left, 0); });
+test('chỉ trả lãi', () => { const l = D.plan(R('int'), []); assert.equal(l[0].due, 1000000); assert.equal(l[0].prin, 0); assert.equal(l[11].due, 101000000); assert.equal(sum(l, 'int'), 12000000); });
+test('trả đều: các kỳ bằng nhau, kỳ cuối chỉ lệch vài đồng', () => { const l = D.plan(R('even'), []); assert.equal(l[0].due, 8884879); assert.ok(l.slice(0, 11).every(x => x.due === 8884879)); assert.ok(Math.abs(l[11].due - 8884879) < 12); });
+test('vốn chia đều, lãi giảm dần', () => { const l = D.plan(R('equal'), []); assert.equal(l[0].due, 9333333); assert.ok(Math.abs(l[11].due - 8416667) < 12); assert.ok(Math.abs(sum(l, 'int') - 6500000) < 12); });
+test('lãi trên số vay ban đầu, lãi theo tháng', () => { const l = D.plan(R('flat', { calc: { how: 'flat', rates: [{ from: '', pct: 1, per: 'm' }] } }), []); assert.equal(l[0].due, 9333333); assert.equal(sum(l, 'int'), 12000000); });
+test('đổi lãi từ một tháng', () => { const l = D.plan(R('int', { calc: { how: 'int', rates: [{ from: '', pct: 12, per: 'y' }, { from: '2027-04', pct: 6, per: 'y' }] } }), []); assert.deepEqual([...l.slice(2, 5).map(x => x.due)], [1000000, 500000, 500000]); });
+test('trả bớt vốn thì lãi kỳ sau giảm, không tính là một kỳ', () => { const s = [{ rid: 'v', month: '2027-01', date: '2027-01-15', amount: 1000000 }, { pre: 'v', date: '2027-01-20', month: '2027-01', amount: 40000000 }], l = D.plan(R('int'), s), o = D.owing(R('int'), s); assert.equal(l[1].due, 600000); assert.equal(o.owe, 60000000); assert.equal(o.left, 11); assert.equal(o.next, '2027-02'); });
+test('trả hết vốn sớm thì hết kỳ, không nhắc nữa', () => { const r = R('even'), s = [{ pre: 'v', date: '2027-01-02', month: '2027-01', amount: 100000000 }]; assert.equal(D.owing(r, s).left, 0); assert.equal(D.inTerm(r, s, '2027-01'), false); assert.equal(D.inTerm(r, [], '2027-01'), true); assert.equal(D.inTerm(r, [], '2028-01'), false); });
+test('trả lệch vài đồng thì phần lệch là lãi, vốn không đổi', () => { const o = D.owing(R('int'), [{ rid: 'v', month: '2027-01', date: '2027-01-15', amount: 1003000 }]); assert.equal(o.owe, 100000000); });
+test('bỏ qua một tháng thì dời thêm; kỳ trước coi như đã trả', () => { const l = D.plan(R('equal', { skip: ['2027-02'], before: 3 }), []); assert.equal(l[0].month, '2026-10'); assert.equal(l[2].paid, l[2].due); assert.equal(l[4].month, '2027-03'); assert.equal(l.length, 12); });
+test('lãi 0% và khoản không tính lãi', () => { assert.equal(D.plan(R('even', { calc: { how: 'even', rates: [{ from: '', pct: 0, per: 'y' }] } }), [])[0].due, 8333333); assert.equal(D.plan({ id: 'x', from: '2027-01', day: 1, term: 3 }, []), null); assert.equal(D.inTerm({ id: 'x', from: '2027-01', day: 1, term: 3 }, [], '2027-03'), true); });
