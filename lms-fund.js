@@ -1,5 +1,5 @@
 /* Quỹ lớp (Bảo chốt 27/12/2026), dùng chung cho classes.html (ô Có quỹ lớp trong cửa sổ Sửa lớp) và class.html (mục Quỹ).
-   Lưu ở app_settings khoá class_funds: { mã số lớp: { on, from: thứ Hai bắt đầu, rates: [{ from, amount }], pays: { mã số em: { thứ Hai của tuần: số tiền } }, spends: [{ id, date, amount, note }] } }.
+   Lưu ở app_settings khoá class_funds: { mã số lớp: { on, from: thứ Hai bắt đầu, rates: [{ from, amount }], pays: { mã số em: { thứ Hai của tuần: số tiền } }, spends: [{ id, date, amount, note }], off: [thứ Hai của tuần nghỉ đóng], extra: [{ id, name, from }] là người góp không có trong lớp } }.
    Cách tính phải giống hàm student_fund ở Supabase (docs/superpowers/sql/2026-12-27-student-fund.sql). Quỹ không tính vào Tài chính. */
 (function () {
   'use strict';
@@ -18,6 +18,11 @@
     sorted(f).forEach(function (r) { if (r.from <= m) v = Number(r.amount) || 0; });
     return v;
   }
+  function isOff(f, m) { return (f.off || []).indexOf(m) >= 0; }
+  /* tiền phải góp của tuần m: tuần nghỉ đóng là 0 */
+  function due(f, m) { return isOff(f, m) ? 0 : rate(f, m); }
+  /* người góp không có trong lớp, cùng dạng với học viên */
+  function extras(f) { return (f.extra || []).map(function (x) { return { id: x.id, student_name: x.name, start_date: x.from, extra: true }; }); }
   /* các tuần lớp có buổi học, bỏ buổi hủy, nghỉ */
   function weeksOf(sessions) {
     var o = {};
@@ -32,9 +37,9 @@
   function sum(o) { return Object.keys(o || {}).reduce(function (a, k) { return a + (Number(o[k]) || 0); }, 0); }
   /* số của một em, tính tới tuần end */
   function of(f, st, weeks, end) {
-    var mine = (f.pays || {})[st.id] || {}, a = since(f, st), paid = sum(mine), due = 0;
-    weeks.forEach(function (m) { if (m >= a && m <= end) due += rate(f, m); });
-    return { paid: paid, due: due, short: Math.max(0, due - paid), since: a, pays: mine };
+    var mine = (f.pays || {})[st.id] || {}, a = since(f, st), paid = sum(mine), need = 0;
+    weeks.forEach(function (m) { if (m >= a && m <= end) need += due(f, m); });
+    return { paid: paid, due: need, short: Math.max(0, need - paid), since: a, pays: mine };
   }
   function total(f) { return Object.keys(f.pays || {}).reduce(function (a, id) { return a + sum(f.pays[id]); }, 0); }
   function spent(f) { return (f.spends || []).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); }
@@ -74,7 +79,12 @@
     var ps = f.pays = f.pays || {};
     list.forEach(function (x) {
       var mine = ps[x.sid] = ps[x.sid] || {};
-      if (x.amount > 0) mine[x.week] = x.amount; else delete mine[x.week];
+      if (x.amount > 0) {
+        /* số góp gộp ghi dồn vào một tuần sau đó: tick tuần trước là chia ra từ số gộp, không cộng thêm tiền */
+        var big = mine[x.week] ? '' : Object.keys(mine).sort().filter(function (m) { return m > x.week && rate(f, m) && mine[m] - x.amount >= rate(f, m); })[0];
+        if (big) mine[big] -= x.amount;
+        mine[x.week] = x.amount;
+      } else delete mine[x.week];
       if (!Object.keys(mine).length) delete ps[x.sid];
     });
     return f;
@@ -94,6 +104,25 @@
       return f;
     });
   }
-  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, tick: tick };
+  /* đặt, bỏ tuần nghỉ đóng; số đã góp của tuần đó giữ nguyên */
+  function skip(c, id, m, on) {
+    return save(c, id, function (f) {
+      if (!f) throw new Error('Lớp này chưa bật quỹ.');
+      f.off = (f.off || []).filter(function (x) { return x !== m; }).concat(on ? [m] : []).sort();
+      return f;
+    });
+  }
+  /* thêm, sửa người góp ngoài lớp; x = null là xóa, kèm số đã góp */
+  function member(c, id, mid, x) {
+    return save(c, id, function (f) {
+      if (!f) throw new Error('Lớp này chưa bật quỹ.');
+      var l = f.extra = f.extra || [], i = l.findIndex(function (y) { return y.id === mid; });
+      if (!x) { if (i >= 0) l.splice(i, 1); if (f.pays) delete f.pays[mid]; }
+      else if (i >= 0) l[i] = Object.assign({ id: mid }, x);
+      else l.push(Object.assign({ id: mid }, x));
+      return f;
+    });
+  }
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, tick: tick, isOff: isOff, due: due, extras: extras, skip: skip, member: member };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
 })();

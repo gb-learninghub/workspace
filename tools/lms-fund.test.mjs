@@ -46,3 +46,30 @@ test('tick nhiều tuần, bỏ tick; đổi mức thì tuần đã tick theo m�
   assert.equal(F.total(g), 30000); assert.equal(F.total(f), 40000);
   assert.equal(F.of(g, { id: 5 }, ['2026-12-14', '2026-12-21'], '2026-12-21').short, 0);
 });
+test('tuần nghỉ đóng không tính thiếu, số đã góp vẫn giữ', () => {
+  const f = { on: true, from: '2026-12-07', rates: [{ from: '2026-12-07', amount: 20000 }], off: ['2026-12-14'], pays: { 5: { '2026-12-14': 20000 } } }, w = ['2026-12-07', '2026-12-14', '2026-12-21'];
+  assert.equal(F.of(f, { id: 6 }, w, '2026-12-21').short, 40000);
+  assert.equal(F.of(f, { id: 5 }, w, '2026-12-21').short, 20000);
+  assert.equal(F.total(f), 20000);
+});
+test('thêm, sửa, xóa thành viên ngoài lớp', async () => {
+  let v = { 5: { on: true, from: '2026-12-07', rates: [{ from: '2026-12-07', amount: 20000 }], pays: { ma: { '2026-12-21': 20000 }, 5: { '2026-12-21': 20000 } } } };
+  const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { value: structuredClone(v) } }), upsert: async x => { v = x.value; return {}; } }, c = { from: () => q };
+  await F.member(c, 5, 'ma', { name: 'Lan', from: '2026-12-16' });
+  const f = await F.member(c, 5, 'ma', { name: 'Lan Anh', from: '2026-12-16' });
+  assert.equal(f.extra.length, 1);
+  const [x] = F.extras(f);
+  assert.equal(x.student_name, 'Lan Anh');
+  assert.equal(F.of(f, x, ['2026-12-07', '2026-12-14', '2026-12-21'], '2026-12-21').due, 40000);
+  await F.skip(c, 5, '2026-12-14', true); await F.skip(c, 5, '2026-12-14', true);
+  assert.deepEqual(v[5].off, ['2026-12-14']);
+  await F.skip(c, 5, '2026-12-14', false); await F.member(c, 5, 'ma', null);
+  assert.deepEqual([v[5].off, v[5].extra, Object.keys(v[5].pays)], [[], [], ['5']]);
+});
+test('số góp gộp: tick tuần trước thì chia ra, tick tuần sau là góp thêm', () => {
+  const f = { rates: [{ from: '2026-12-07', amount: 20000 }], pays: { 5: { '2026-12-21': 60000 } } }, t = w => F.put(f, [{ sid: 5, week: w, amount: 20000 }]);
+  t('2026-12-07'); t('2026-12-14');
+  assert.deepEqual(f.pays[5], { '2026-12-07': 20000, '2026-12-14': 20000, '2026-12-21': 20000 });
+  t('2026-11-30'); assert.equal(F.total(f), 80000);
+  f.pays[5]['2026-12-21'] = 60000; t('2026-12-28'); assert.equal(f.pays[5]['2026-12-21'], 60000);
+});

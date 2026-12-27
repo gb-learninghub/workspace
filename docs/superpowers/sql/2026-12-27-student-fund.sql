@@ -1,5 +1,5 @@
 -- Quỹ lớp cho trang học viên: chỉ đọc, trả số của đúng em đó và tổng, các lần chi của cả lớp. Lớp không bật quỹ thì trả null.
--- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}, spends: [{id, date, amount, note}]}}
+-- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}, spends: [{id, date, amount, note}], off: [thứ Hai của tuần nghỉ đóng], extra: [{id, name, from}]}}
 -- Cách tính phải giống GBFund.of trong lms-fund.js.
 create or replace function public.student_fund(p_student_code text)
 returns jsonb
@@ -34,15 +34,15 @@ begin
      where z.class_id = s.class_id and z.status not in ('cancel', 'cancel_free', 'holiday')
        and z.session_date >= since and z.session_date < wk + 7
   ), d as (
-    select w.m, coalesce((select (r.value ->> 'amount')::numeric from jsonb_array_elements(f -> 'rates') r
-                           where (r.value ->> 'from')::date <= w.m order by (r.value ->> 'from')::date desc limit 1), 0) as due
+    select w.m, case when coalesce(f -> 'off', '[]'::jsonb) ? w.m::text then 0 else coalesce((select (r.value ->> 'amount')::numeric from jsonb_array_elements(f -> 'rates') r
+                           where (r.value ->> 'from')::date <= w.m order by (r.value ->> 'from')::date desc limit 1), 0) end as due
       from w
   ), p as (
     select e.key::date as m, e.value::numeric as paid from jsonb_each_text(mine) e
   ), j as (
     select coalesce(d.m, p.m) as m, coalesce(d.due, 0) as due, coalesce(p.paid, 0) as paid from d full join p on p.m = d.m
   )
-  select coalesce(sum(j.due), 0), coalesce(jsonb_agg(jsonb_build_object('week', j.m, 'due', j.due, 'paid', j.paid) order by j.m desc), '[]'::jsonb)
+  select coalesce(sum(j.due), 0), coalesce(jsonb_agg(jsonb_build_object('week', j.m, 'due', j.due, 'paid', j.paid, 'off', coalesce(f -> 'off', '[]'::jsonb) ? j.m::text) order by j.m desc), '[]'::jsonb)
     into due, weeks from j;
   return jsonb_build_object('total', paid, 'week', coalesce((mine ->> (wk::text))::numeric, 0),
     'short', greatest(0, due - paid), 'weeks', weeks,
