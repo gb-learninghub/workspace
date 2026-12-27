@@ -99,6 +99,16 @@
     });
     return f;
   }
+  /* các tuần còn thiếu của một người tới tuần end, cũ trước; số góp gộp thì chia vào các tuần cũ nhất trước (đổi thẳng trên f, tổng không đổi) */
+  function owed(f, st, weeks, end) {
+    var a = since(f, st), get = function () { return (f.pays || {})[st.id] || {}; };
+    return weeks.filter(function (m) { return m >= a && m <= end && due(f, m, st.id) > 0 && !get()[m]; }).filter(function (m) {
+      var v = rate(f, m);
+      if (!Object.keys(get()).some(function (k) { return k > m && rate(f, k) && get()[k] - v >= rate(f, k); })) return true;
+      put(f, [{ sid: st.id, week: m, amount: v }]);
+      return false;
+    });
+  }
   /* đặt tuần m cho từng người: list = [{ sid, st: 'paid' | 'none' | 'free' }]; đã góp rồi mà chọn lại Đã đóng thì giữ nguyên số tiền */
   function mark(f, m, list) {
     var v = rate(f, m), fr = f.free = f.free || {};
@@ -140,6 +150,6 @@
       return f;
     });
   }
-  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, nextWeeks: nextWeeks, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, mark: mark, change: change, isOff: isOff, due: due, extras: extras, skip: skip, member: member };
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, nextWeeks: nextWeeks, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, mark: mark, owed: owed, change: change, isOff: isOff, due: due, extras: extras, skip: skip, member: member };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
 })();

@@ -89,3 +89,11 @@ test('đóng trước: không báo thiếu tuần chưa tới, không bù vào t
   f.off = ['2026-12-28']; delete f.pays[5][w[1]]; assert.equal(F.of(f, { id: 5 }, w, w[1]).short, 10000);
   assert.deepEqual(F.nextWeeks([{ session_date: '2027-01-05', status: 'holiday' }, { session_date: '2027-01-12', status: 'planned' }], w[1]), [w[1], '2026-12-28', '2027-01-11', '2027-01-18', '2027-01-25']);
 });
+test('các tuần còn thiếu: cũ trước, bỏ tuần không đóng, số gộp chia vào tuần cũ', () => {
+  const w = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21'], f = { from: w[0], rates: [{ from: w[0], amount: 20000 }], off: [w[1]], pays: { 5: { [w[2]]: 40000 } } };
+  assert.deepEqual(F.owed(f, { id: 6 }, w, w[3]), [w[0], w[2], w[3]]);
+  assert.deepEqual(F.owed(f, { id: 5 }, w, w[3]), [w[3]]);
+  assert.deepEqual(f.pays[5], { [w[2]]: 20000, [w[0]]: 20000 });
+  F.owed(f, { id: 5 }, w, w[3]).forEach(m => F.mark(f, m, [{ sid: 5, st: 'paid' }]));
+  assert.equal(F.of(f, { id: 5 }, w, w[3]).short, 0);
+});

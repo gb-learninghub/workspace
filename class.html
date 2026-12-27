@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=6"></script>
+  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=7"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -181,7 +181,7 @@
   .fd-n b{display:block;font-size:28px;font-weight:500;line-height:1.25;color:#16181D;font-variant-numeric:tabular-nums}.fd-n span{font-size:13px;color:#5F6B7A}.fd-n .bad b{color:#B42318}
   main>.fd-top{flex:none!important;padding-bottom:20px;}.fd-top[hidden]{display:none!important}
   .fd-n :is(a,button){display:block;min-width:0!important;min-height:0!important;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}.fd-n :is(a,button):hover span{color:#8A6100}.fd-n button span{text-decoration:underline;text-underline-offset:4px}
-  .fd-b{display:flex;gap:20px}#dss-list .fd-r{grid-template-columns:minmax(0,1fr) auto auto}#dss-list .fd-add,.fd-g :is(.wk,.nm){min-width:0!important;min-height:36px;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#dss-list .fd-add{min-height:44px;font-size:14px;font-weight:700;color:#16181D}.fd-g .nm{overflow-wrap:anywhere}.fd-g :is(.wk,.nm):hover{color:#8A6100}
+  .fd-b{display:flex;gap:20px}#dss-list .fd-r{grid-template-columns:minmax(0,1fr) auto auto}#dss-list .fd-add,.fd-g :is(.wk,.nm,.ow){min-width:0!important;min-height:36px;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#dss-list .fd-add{min-height:44px;font-size:14px;font-weight:700;color:#16181D}.fd-g .nm{overflow-wrap:anywhere}.fd-g :is(.wk,.nm,.ow):hover{color:#8A6100}
   .fd-g .off,.fd-g .off .wk{color:#5F6B7A;font-size:13px;font-weight:400}.fd-g .off .wk{text-decoration:line-through}
   .fd-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.6fr);align-items:center;gap:0 16px;min-height:52px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}
   .fd-r>span{font-variant-numeric:tabular-nums}
@@ -197,6 +197,7 @@
   .fd-g input:checked{border-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F8548' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 7'/%3E%3C/svg%3E") center/22px no-repeat}
   .fd-m{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:15px;font-weight:700;color:#16181D}.fd-m span{min-width:84px}
   .fd-m button{width:36px;height:36px;min-width:0!important;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-size:20px;text-align:left;cursor:pointer}.fd-m button:first-child{width:24px}.fd-m button:disabled{opacity:.25;cursor:default}
+  #dlg-owe #dow-list .fd-q{display:flex;align-items:center;gap:12px;min-height:46px;margin:0!important;border-bottom:1px solid #DDD9D0;font-size:15px;font-weight:400;color:#16181D;cursor:pointer}#dow-list .fd-q>:last-child{margin-left:auto;font-variant-numeric:tabular-nums}#dow-list .fd-q input{width:20px;height:20px;margin:0;accent-color:#2F8548}#dlg-owe #dow-list .fd-q.sum{font-weight:700;cursor:default}
   .fd-k{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0 18px;min-height:46px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.fd-k>b{font-weight:600;overflow-wrap:anywhere}.fd-k.all>b{font-weight:700}
   .fd-k button{min-width:0!important;min-height:40px;padding:0!important;border:0;background:none;color:#5F6B7A;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fd-k button:hover{color:#8A6100}.fd-k button:disabled{opacity:.35;cursor:default}
   .fd-k button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline;text-decoration-color:#D9A93A;text-decoration-thickness:3px;text-underline-offset:6px}.fd-k small{display:block;font-size:12px;font-weight:400;color:#5F6B7A}
@@ -405,6 +406,13 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <div id="dlg-week" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dwk-title">
     <form class="card" novalidate>
       <h2 id="dwk-title">Tuần</h2><div id="dwk-list"></div>
+      <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
+    </form>
+  </div>
+
+  <div id="dlg-owe" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dow-title">
+    <form class="card" novalidate>
+      <h2 id="dow-title">Đóng quỹ</h2><div id="dow-list"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
     </form>
   </div>
@@ -1035,7 +1043,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const pad = t => `<${t} class="w"></${t}>`.repeat(Math.max(0, 5 - show.length));
       const none = (r, m) => `<td class="w off">${m >= r.x.since && GBFund.isOff(f, m, r.st.id) ? '<span title="Không đóng tuần này">–</span>' : ''}</td>`;
       const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
-      $('fund-stu').innerHTML = !rows.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : `<div class="fd-m"><button type="button" data-fm="${months[at + 1] || ''}" aria-label="Tháng trước"${months[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${Number(mo.slice(5))}</span><button type="button" data-fm="${months[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? vnd(r.x.short) : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
+      $('fund-stu').innerHTML = !rows.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : `<div class="fd-m"><button type="button" data-fm="${months[at + 1] || ''}" aria-label="Tháng trước"${months[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${Number(mo.slice(5))}</span><button type="button" data-fm="${months[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
       if (left0) $('fund-stu').querySelector('.fd-g').scrollLeft = left0;
       const sp = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       const spH = sp.map(x => `<div class="fd-r"><button type="button" class="fd-o" data-sp="${esc(x.id)}" title="Sửa">${esc(x.note || 'Chi quỹ')}</button><span>${shortDate(dateOf(x.date))}/${x.date.slice(0, 4)}</span><span>${vnd(x.amount)}</span></div>`).join('');
@@ -1110,6 +1118,25 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (lost && !(await LMS.confirm('Mất luôn ' + vnd(lost) + ' đã góp gộp ở tuần này?', { ok: 'Lưu' }))) return;
       b.disabled = true;
       const ok = await fundDo(g => ops.reduce((x, fn) => fn(x), g));
+      b.disabled = false;
+      if (ok) { closeDlgs(); toast('Đã lưu.'); }
+    }
+    /* bấm số tiền ở cột Thiếu: liệt kê các tuần còn thiếu, tick sẵn, Lưu là ghi đóng */
+    function openOwe(id) {
+      const st = fundPeople().find(x => String(x.id) === id), f = JSON.parse(JSON.stringify(S.fund)), now = GBFund.monday(ymd(new Date())), weeks = GBFund.weeksOf(S.sessions), short = GBFund.of(f, st, weeks, now).short;
+      let sum = 0; S.owe = { st, weeks, now };
+      $('dow-title').textContent = st.student_name + ' · Thiếu ' + vnd(short);
+      $('dow-list').innerHTML = GBFund.owed(f, st, weeks, now).map(m => { const v = GBFund.rate(f, m), on = sum + v <= short; if (on) sum += v; return `<label class="fd-q"><input type="checkbox" value="${m}" data-v="${v}"${on ? ' checked' : ''}><span>Tuần ${shortDate(dateOf(m))}</span><span>${vnd(v)}</span></label>`; }).join('') + '<div class="fd-q sum" aria-live="polite"><span>Đóng</span><span id="dow-sum"></span></div>';
+      sumOwe(); openDlg('dlg-owe');
+    }
+    const oweOn = () => [...$('dow-list').querySelectorAll('input:checked')];
+    function sumOwe() { $('dow-sum').textContent = vnd(oweOn().reduce((a, i) => a + Number(i.dataset.v), 0)); }
+    async function saveOwe(e) {
+      e.preventDefault();
+      const { st, weeks, now } = S.owe, l = oweOn().map(i => i.value), b = $('dlg-owe').querySelector('[type=submit]');
+      if (!l.length) { closeDlgs(); return; }
+      b.disabled = true;
+      const ok = await fundDo(f => { GBFund.owed(f, st, weeks, now); l.forEach(m => GBFund.mark(f, m, [{ sid: st.id, st: 'paid' }])); return f; });
       b.disabled = false;
       if (ok) { closeDlgs(); toast('Đã lưu.'); }
     }
@@ -1278,8 +1305,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if ('more' in b.dataset) { S.histAll = true; renderHistory(); icons(); } });
       $('fund-stu').addEventListener('change', tickFund);
-      $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-fm]'); if (k) { S.fundM = k.dataset.fm; renderFund(); } else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
+      $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-fm]'); if (k) { S.fundM = k.dataset.fm; renderFund(); } else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
       $('dwk-list').addEventListener('click', clickWeek); $('dlg-week').querySelector('form').addEventListener('submit', saveWeek);
+      $('dow-list').addEventListener('change', sumOwe); $('dlg-owe').querySelector('form').addEventListener('submit', saveOwe);
       $('btn-mem').addEventListener('click', () => openMem()); $('dlg-mem').querySelector('form').addEventListener('submit', saveMem); $('dmb-del').addEventListener('click', () => saveMem(null, true));
       ['fund-top', 'fund-n'].forEach(k => $(k).addEventListener('click', e => { if (e.target.closest('[data-spends]')) openDlg('dlg-spends'); }));
       $('dss-list').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp, true); });
