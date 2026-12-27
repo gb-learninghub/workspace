@@ -1,0 +1,82 @@
+/* Quỹ lớp (Bảo chốt 27/12/2026), dùng chung cho classes.html (ô Có quỹ lớp trong cửa sổ Sửa lớp) và class.html (mục Quỹ).
+   Lưu ở app_settings khoá class_funds: { mã số lớp: { on, from: thứ Hai bắt đầu, rates: [{ from, amount }], pays: { mã số em: { thứ Hai của tuần: số tiền } } } }.
+   Cách tính phải giống hàm student_fund ở Supabase (docs/superpowers/sql/2026-12-27-student-fund.sql). Quỹ không tính vào Tài chính. */
+(function () {
+  'use strict';
+  var KEY = 'class_funds', OFF = ['cancel', 'cancel_free', 'holiday'], line = Promise.resolve();
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  function monday(k) {
+    var d = new Date(k + 'T00:00:00');
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return ymd(d);
+  }
+  function sorted(f) { return ((f && f.rates) || []).slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }); }
+  /* mức góp của tuần m */
+  function rate(f, m) {
+    var v = 0;
+    sorted(f).forEach(function (r) { if (r.from <= m) v = Number(r.amount) || 0; });
+    return v;
+  }
+  /* các tuần lớp có buổi học, bỏ buổi hủy, nghỉ */
+  function weeksOf(sessions) {
+    var o = {};
+    (sessions || []).forEach(function (s) { if (OFF.indexOf(s.status) < 0) o[monday(s.session_date)] = 1; });
+    return Object.keys(o).sort();
+  }
+  /* em vào lớp sau thì tính từ tuần em bắt đầu học */
+  function since(f, st) {
+    var d = st.start_date || (st.created_at ? ymd(new Date(st.created_at)) : ''), m = d ? monday(d) : '';
+    return m > f.from ? m : f.from;
+  }
+  function sum(o) { return Object.keys(o || {}).reduce(function (a, k) { return a + (Number(o[k]) || 0); }, 0); }
+  /* số của một em, tính tới tuần end */
+  function of(f, st, weeks, end) {
+    var mine = (f.pays || {})[st.id] || {}, a = since(f, st), paid = sum(mine), due = 0;
+    weeks.forEach(function (m) { if (m >= a && m <= end) due += rate(f, m); });
+    return { paid: paid, due: due, short: Math.max(0, due - paid), since: a, pays: mine };
+  }
+  function total(f) { return Object.keys(f.pays || {}).reduce(function (a, id) { return a + sum(f.pays[id]); }, 0); }
+  /* bật, tắt, đổi mức: đã có em góp mà đổi mức thì mức mới tính từ tuần này, tuần cũ giữ mức cũ; tắt quỹ vẫn giữ số đã góp */
+  function setup(f, on, amount, from, today) {
+    f = Object.assign({ pays: {}, rates: [] }, f);
+    if (!on) return f.from ? Object.assign(f, { on: false }) : null;
+    var start = monday(from), now = monday(today), r = sorted(f), last = r.length ? r[r.length - 1] : null;
+    if (!last || !total(f)) r = [{ from: start, amount: amount }];
+    else {
+      r = r.filter(function (x, i) { return i === 0 || x.from > start; });
+      r[0] = { from: start, amount: r[0].amount };
+      if (Number(last.amount) !== amount) {
+        var cut = now > start ? now : start;
+        r = r.filter(function (x) { return x.from < cut; }).concat({ from: cut, amount: amount });
+      }
+    }
+    return Object.assign(f, { on: true, from: start, rates: r });
+  }
+  /* đọc bản mới nhất, đổi rồi ghi; các lần bấm xếp hàng để không ghi đè nhau */
+  function save(c, id, fn) {
+    var run = async function () {
+      var r = await c.from('app_settings').select('value').eq('key', KEY).maybeSingle();
+      if (r.error) throw r.error;
+      var all = r.data && r.data.value && typeof r.data.value === 'object' ? r.data.value : {}, v = fn(all[id] || null);
+      if (v) all[id] = v; else delete all[id];
+      var w = await c.from('app_settings').upsert({ key: KEY, value: all });
+      if (w.error) throw w.error;
+      return v;
+    };
+    var p = line.then(run, run);
+    line = p.catch(function () {});
+    return p;
+  }
+  function pay(c, id, sid, week, amount) {
+    return save(c, id, function (f) {
+      if (!f) throw new Error('Lớp này chưa bật quỹ.');
+      var ps = f.pays = f.pays || {}, mine = ps[sid] = ps[sid] || {};
+      if (amount > 0) mine[week] = amount; else delete mine[week];
+      if (!Object.keys(mine).length) delete ps[sid];
+      return f;
+    });
+  }
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, setup: setup, save: save, pay: pay };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
+})();

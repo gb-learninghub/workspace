@@ -1,0 +1,50 @@
+-- Quỹ lớp cho trang học viên: chỉ đọc, trả số của đúng em đó. Lớp không bật quỹ thì trả null.
+-- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}}}
+-- Cách tính phải giống GBFund.of trong lms-fund.js.
+create or replace function public.student_fund(p_student_code text)
+returns jsonb
+language plpgsql
+stable security definer
+set search_path to 'public'
+as $function$
+declare
+  s public.students%rowtype;
+  f jsonb;
+  mine jsonb;
+  wk date := date_trunc('week', (now() at time zone 'Asia/Ho_Chi_Minh'))::date;
+  since date;
+  due numeric := 0;
+  paid numeric := 0;
+  weeks jsonb;
+begin
+  select * into s from public.students
+   where lower(student_code) = lower(btrim(p_student_code)) and is_active;
+  if not found then raise exception 'student_not_found'; end if;
+  select a.value -> (s.class_id::text) into f from public.app_settings a where a.key = 'class_funds';
+  if f is null or coalesce(f ->> 'on', '') <> 'true' then return null; end if;
+  mine := coalesce(f -> 'pays' -> (s.id::text), '{}'::jsonb);
+  since := greatest((f ->> 'from')::date,
+    date_trunc('week', coalesce(s.start_date, (s.created_at at time zone 'Asia/Ho_Chi_Minh')::date)::timestamp)::date);
+  select coalesce(sum(e.value::numeric), 0) into paid from jsonb_each_text(mine) e;
+  with w as (
+    select distinct date_trunc('week', z.session_date::timestamp)::date as m
+      from public.sessions z
+     where z.class_id = s.class_id and z.status not in ('cancel', 'cancel_free', 'holiday')
+       and z.session_date >= since and z.session_date < wk + 7
+  ), d as (
+    select w.m, coalesce((select (r.value ->> 'amount')::numeric from jsonb_array_elements(f -> 'rates') r
+                           where (r.value ->> 'from')::date <= w.m order by (r.value ->> 'from')::date desc limit 1), 0) as due
+      from w
+  ), p as (
+    select e.key::date as m, e.value::numeric as paid from jsonb_each_text(mine) e
+  ), j as (
+    select coalesce(d.m, p.m) as m, coalesce(d.due, 0) as due, coalesce(p.paid, 0) as paid from d full join p on p.m = d.m
+  )
+  select coalesce(sum(j.due), 0), coalesce(jsonb_agg(jsonb_build_object('week', j.m, 'due', j.due, 'paid', j.paid) order by j.m desc), '[]'::jsonb)
+    into due, weeks from j;
+  return jsonb_build_object('total', paid, 'week', coalesce((mine ->> (wk::text))::numeric, 0),
+    'short', greatest(0, due - paid), 'weeks', weeks);
+end;
+$function$;
+revoke all on function public.student_fund(text) from public;
+grant execute on function public.student_fund(text) to anon, authenticated;
