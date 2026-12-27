@@ -108,7 +108,7 @@
       /* Tên số phải tự hiểu được (Bảo yêu cầu 27/12/2026): đã học trên tổng buổi của tháng, còn lại, chưa học bù; cùng màu với lịch */
       const monthNums = `<div class="fx-nums fx-mon">${tile('month', `${monthList.length}<i>/${monthList.length + curLeft}</i>`, 'Đã học tháng ' + mN).replace('fx-n"', 'fx-n c-ok"')}${tile('owed', curLeft, 'Còn lại').replace('fx-n"', 'fx-n c-nx"')}${tile('owed', owN, 'Chưa học bù').replace('fx-n"', owN ? 'fx-n c-mk"' : 'fx-n"')}</div>`;
       /* Quỹ lớp, Điểm game: mỗi mục một phần riêng như phần Đề, tiêu đề kèm một điều cần biết, nút Xem, Thu gọn mở nội dung ngay tại trang (Bảo yêu cầu 27/12/2026); đang mở hay thu nhớ trên máy */
-      const isOpen = k => { if (S.fo && k in S.fo) return S.fo[k]; try { return (localStorage.getItem('gb_st_' + k) || (/^(cal|de|kd|mat|hw)$/.test(k) ? '1' : '0')) === '1'; } catch (e) { return /^(cal|de|kd|mat|hw)$/.test(k); } };
+      const isOpen = k => !!(S.fo && S.fo[k]); /* mở trang là thu gọn hết, chỉ nhớ trong lúc đang xem (Bảo yêu cầu 27/12/2026) */
       const fr = (l, v, c) => `<div class="fx-lr${c ? ' ' + c : ''}"><span>${l}</span><b>${v}</b></div>`, dm = x => x.slice(8, 10) + '/' + x.slice(5, 7);
       const foldBtn = S.foldBtn = (k, name) => `<span class="fx-tg"><button type="button" class="fx-link" aria-expanded="${isOpen(k)}" aria-controls="fold-${k}" aria-label="${name}: xem hoặc thu gọn">${isOpen(k) ? 'Thu gọn' : 'Xem'}</button></span>`;
       const isOpenF = S.foldOpen = isOpen; /* bên trong khung kho có isOpen khác (gói Unit, Đề) */
@@ -160,7 +160,7 @@
         document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         document.addEventListener('click', e => {
           const fd = e.target.closest('[data-fold]'), ob = e.target.closest('button,a,.fx-menu'); /* bấm đâu trên dải tiêu đề cũng thu gọn, xổ ra, trừ nút khác nằm trên dải */
-          if (fd && (!ob || ob.matches('[aria-controls^="fold-"]'))) { const b = fd.querySelector('[aria-controls^="fold-"]'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; (S.fo = S.fo || {})[fd.dataset.fold] = on; try { localStorage.setItem('gb_st_' + fd.dataset.fold, on ? '1' : '0'); } catch (x) { /* máy không cho lưu thì thôi */ } return; }
+          if (fd && (!ob || ob.matches('[aria-controls^="fold-"]'))) { const b = fd.querySelector('[aria-controls^="fold-"]'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Thu gọn' : 'Xem'; $('fold-' + fd.dataset.fold).hidden = !on; (S.fo = S.fo || {})[fd.dataset.fold] = on; return; }
           const st = e.target.closest('[data-stat]');
           if (st && S.statLists && S.statLists[st.dataset.stat]) { const [t, h] = S.statLists[st.dataset.stat]; window.__gbModal(t, h, 'list'); return; }
           const pv = e.target.closest('[data-prev]'); if (!pv) return;
