@@ -43,7 +43,7 @@ window.GBL_LIB = function (ctx) {
           try { await loadLib(); } catch (e) { $('page-msg').textContent = LMS.friendlyError(e); }
           headState(); renderLib();
         }
-        else if (v === 'overview') render();
+        else if (v === 'overview') { render(); if (st.week !== NOW_WEEK) { st.week = NOW_WEEK; st.selDay = (new Date().getDay() + 6) % 7; await refresh(); } } /* Tổng quan không có thanh tuần, luôn là tuần hiện tại */
         else render();
       }
       function curMon() { return toMon(ymd(new Date())); }

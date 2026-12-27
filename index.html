@@ -131,6 +131,22 @@
 /* Lịch tuần trên máy tính (Bảo yêu cầu 26/12/2026): dải trên và một khung trắng duy nhất như trang Học viên. Hàng đầu khung là ô tìm và nút chép,
    kế đó là hàng thứ ngày, rồi tới lịch; ba kiểu xem dùng chung khung và chung vị trí cột ngày */
 .sch-find{display:none}
+/* Tổng quan luôn là tuần hiện tại, không có thanh chọn tuần (Bảo chốt 27/12/2026) */
+html[data-lms-view="overview"] body>header.has-week .week-navigation.week-navigation{visibility:hidden!important}
+html[data-lms-view="overview"] body #m-weekbar#m-weekbar{display:none!important}
+/* Lịch tuần: thanh tuần nằm trong khung đen, số Buổi học đứng chung hàng số bên phải (Bảo yêu cầu 27/12/2026). Khổ 641 đến 1023px không có khung đen nên giữ thanh tuần cũ */
+#sch-week{flex:none;min-width:0;color:#fff}
+#sch-week .sw-t{display:flex;align-items:center;gap:14px;height:20px;font-size:14px;line-height:20px;color:#B9BDC5;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sch-week .sw-n{display:flex;align-items:center;height:50px}
+#sch-week b{margin-right:8px;min-width:128px;font-size:34px;font-weight:500;line-height:50px;letter-spacing:-.02em;color:#E5C16B;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sch-week button{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:#D9D6CF;font:inherit;cursor:pointer}
+#sch-week button[hidden]{display:none}
+#sch-week .sw-n button{width:36px;height:44px}#sch-week .sw-n svg{width:22px;height:22px}
+#sw-now{font-weight:700!important;color:#E5C16B!important;text-decoration:underline;text-underline-offset:4px}#sw-now::before{content:"";position:absolute;inset:-12px -8px -4px}
+#sch-week button:focus-visible{outline:2px solid #E5C16B;outline-offset:-2px}
+@media(hover:hover){#sch-week button:hover{color:#fff!important}}
+@media(max-width:640px){#sch-week{flex:1}#sch-week .sw-n button{width:48px}#sch-week b{margin-right:auto}}
+@media(max-width:640px),(min-width:1024px),(min-width:800px) and (hover:hover) and (pointer:fine){html[data-lms-view="schedule"] body>header.has-week .week-navigation.week-navigation{visibility:hidden!important}html[data-lms-view="schedule"] body #m-center#m-center .week-navigation{display:none!important}}
 @media(max-width:640px){.dv-bar{display:none}}
 @media(min-width:641px) and (max-width:1023px){.dv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}}
 @media(min-width:1024px){
@@ -300,7 +316,8 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         <button id="btn-copy" type="button" class="btn-soft m-ico" aria-label="Chép sang tuần sau" title="Chép sang tuần sau"><i data-lucide="copy" class="w-4 h-4"></i><span>Chép sang tuần sau</span></button>
       </div>
     </section>
-    <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Kiểu xem lịch',['#hd-all'])</script>
+    <div id="sch-week" role="group" aria-label="Chọn tuần"><div class="sw-t"><span id="sw-range">–</span><button type="button" id="sw-now" hidden>Tuần này</button></div><div class="sw-n"><b>Tuần <span id="sw-num">–</span></b><button type="button" id="sw-prev" aria-label="Tuần trước"><i data-lucide="chevron-left"></i></button><button type="button" id="sw-next" aria-label="Tuần sau"><i data-lucide="chevron-right"></i></button></div></div>
+    <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Tuần và kiểu xem lịch');document.querySelector('#view-schedule .hd-bar').prepend(document.getElementById('sch-week'))</script>
     <section class="sched-main" aria-label="Lịch tuần">
       <div class="overflow-auto" style="max-height:calc(100dvh - 210px)">
         <table id="grid" data-day="0">
@@ -604,9 +621,9 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
     </form>
   </div>
 
-  <script src="index-lib.js?v=27"></script>
+  <script src="index-lib.js?v=28"></script>
   <script src="money-due.js?v=5"></script>
-  <script src="index.js?v=77"></script>
+  <script src="index.js?v=78"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

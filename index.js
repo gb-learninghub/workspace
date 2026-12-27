@@ -281,6 +281,7 @@
         $('week-label').textContent = 'Tuần ' + pad(st.week);
         $('current-week-number').textContent = pad(st.week);
         $('week-range').textContent = `${pad(dates[0].getDate())}.${pad(dates[0].getMonth() + 1)}.${dates[0].getFullYear()} – ${pad(dates[6].getDate())}.${pad(dates[6].getMonth() + 1)}.${dates[6].getFullYear()}`;
+        { const s = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1); $('sw-num').textContent = pad(st.week); $('sw-range').textContent = s(dates[0]) + ' – ' + s(dates[6]); $('sw-now').hidden = st.week === NOW_WEEK; }
         headState(); $('grid').dataset.day = String(st.selDay);
         /* hàng ô đầu trang: đếm như ô Buổi học ở Tổng quan (các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ) */
         { const live = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), n = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, all = n(live), left = n(live.filter(s => s.status === 'planned')); $('hd-all').textContent = all; $('hd-left').textContent = left; $('hd-done').textContent = all - left; $('hd-off').textContent = n(st.sessions.filter(s => ['cancel', 'holiday', 'cancel_free'].includes(s.status))); }
@@ -743,6 +744,7 @@
         $('btn-prev').addEventListener('click', () => { if (st.view === 'lib') return libShift(-7); if (st.week > 1) { st.week -= 1; refresh(); } });
         $('btn-next').addEventListener('click', () => { if (st.view === 'lib') return libShift(7); st.week += 1; refresh(); });
         const goNow = () => { if (st.view === 'lib') { st.libWeek = 'current'; renderLib(); headState(); return; } st.week = NOW_WEEK; st.selDay = Math.max(0, (new Date().getDay() + 6) % 7); refresh(); }; $('btn-today').addEventListener('click', goNow); $('btn-thisweek').addEventListener('click', goNow);
+        [['sw-prev', 'btn-prev'], ['sw-next', 'btn-next'], ['sw-now', 'btn-thisweek']].forEach(([a, b]) => $(a).addEventListener('click', () => { $(b).click(); if (a === 'sw-now') $('sw-next').focus(); }));
         $('btn-copy').addEventListener('click', copyNextWeek);
         ['search', 'filter-status', 'sort'].forEach(id => $(id).addEventListener(id === 'search' ? 'input' : 'change', render));
         $('day-nav-label').addEventListener('click', () => $('day-today').click());
