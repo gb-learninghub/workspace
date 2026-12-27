@@ -47,8 +47,10 @@ window.GBExamPreview = (() => {
     window.WebSocket = function () { this.readyState = 3; this.send = this.close = this.addEventListener = this.removeEventListener = () => {}; }; window.WebSocket.OPEN = 1;
     const tell = m => parent.postMessage({ gbxem: cfg.id, ...m }, '*'), $ = s => document.querySelector(s), tab = () => [...document.querySelectorAll('.tabs .tab')], cur = () => Math.max(0, tab().findIndex(b => b.classList.contains('on')));
     const go = i => { const b = tab()[i]; if (b && i !== cur()) b.click(); };
+    /* tới một câu; chỉ cuộn khung câu hỏi, không cuộn trang quản lý ở ngoài */
+    const toQ = n => { const c = $('#q' + n), box = $('#qs'), z = c && c.closest('.qi'), t = [...document.querySelectorAll('#tiles .tile')].find(x => +x.textContent === n); if (innerWidth <= 700 || !z) { if (t) t.click(); return; } const a = z.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - 24; };
     addEventListener('error', e => { if (e.message) tell({ bad: e.message }); });
-    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go); if (e.data.pos && window.GBExamPos) window.GBExamPos.set(e.data.pos); if (e.data.ui && window.GBExamPhone) window.GBExamPhone.set(e.data.ui, { mouse: 1 }); });
+    addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go); if (e.data.q) toQ(e.data.q); if (e.data.pos && window.GBExamPos) window.GBExamPos.set(e.data.pos); if (e.data.ui && window.GBExamPhone) window.GBExamPhone.set(e.data.ui, { mouse: 1 }); });
     /* ---- chữ trong khung lấy từ nháp (giữ đậm, nghiêng, gạch chân); lúc Sửa thì ô nào cũng gõ được ---- */
     const T = cfg.text, E = !!cfg.edit, num = q => { const t = q && q.querySelector('.qn[id]'); return t ? +t.id.slice(1) : 0; }, tag = /<[biu]>|&/;
     function field(e, h, ref, ph) {
@@ -160,11 +162,11 @@ window.GBExamPreview = (() => {
     addEventListener('message', e => {
       const m = e.data; if (!m || !m.gbxem || !on) return; const f = [live, next].find(z => z && z.contentWindow === e.source); if (!f || +f.dataset.id !== m.gbxem) return;
       if (m.ready) { swap(f); part(want); } if (m.bad) node.dataset.bad = m.bad;
-      if (m.q && f === live && !stale && f._refs.q[m.q]) { const i = o.onAsk(f._refs.q[m.q]); if (i != null) want = i; }
+      if (m.q && Date.now() - led > 700 && f === live && !stale && f._refs.q[m.q]) { const i = o.onAsk(f._refs.q[m.q]); if (i != null) want = i; }
       if (m.pos && f === live) moved(m.pos); if (m.look && (f === live || m.look.now)) looked(m.look);
       if (m.swap && f === live && !stale && f._refs.q[m.swap.n]) o.onSwap(f._refs.q[m.swap.n], m.swap.a, m.swap.b);
       if (m.ed && f === live && !stale) { if (f._b.ie) takeIe(f, m.ed); else take(f._refs, m.ed); }
-      if (m.at && f === live && !next) { pos = m.at; if (m.moved && at[pos.part] != null && of[want] !== pos.part) { want = at[pos.part]; o.onPart(want); } }
+      if (m.at && f === live && !next) { pos = m.at; if (m.moved && Date.now() - led > 700 && at[pos.part] != null && of[want] !== pos.part) { want = at[pos.part]; o.onPart(want); } }
     });
     /* chỗ vừa sửa trong khung -> nháp; khung đang giữ đúng chữ đó rồi nên không mở lại */
     function take(R, e) {
@@ -181,7 +183,9 @@ window.GBExamPreview = (() => {
     function settle() {
       if (next || timer) { if (next) { seq++; clearTimeout(kill); next.remove(); next = null; } clearTimeout(timer); timer = setTimeout(load, 1500); }
     }
-    function part(i) { want = i; const k = of[i], P = o.doc().parts[i]; if (live && k != null && !next) live.contentWindow.postMessage({ go: k, q: P && live._b.ie && P.qs[0] ? P.qs[0].n : 0 }, '*'); }
+    let led = 0; /* vừa đổi phần ở khung soạn: tin cũ từ khung xem tới trễ thì bỏ */
+    function part(i) { led = Date.now(); want = i; const k = of[i], P = o.doc().parts[i]; if (live && k != null && !next) live.contentWindow.postMessage({ go: k, q: P && live._b.ie && P.qs[0] ? P.qs[0].n : 0 }, '*'); }
+    function ask(q) { const f = live, n = f && !next && +Object.keys(f._refs.q).find(k => f._refs.q[k] === q), i = o.doc().parts.findIndex(P => P.qs.includes(q)); if (n) { led = Date.now(); want = i; f.contentWindow.postMessage({ go: of[i], q: n }, '*'); } }
     const mode = () => { node.dataset.dev = dev; node.hidden = dev === 'edit'; segVer.hidden = segAct.hidden = tune.hidden = dev === 'edit' || ly(); paintPos(); paintWho(); o.onMode(dev, !!size()[4]); };
     async function set(k) {
       if (k === dev) return; dev = k; pos.y = [0, 0]; seenNow = {}; if (open && k === 'edit') toggle(false); mark(); drop(); if (open) paint();
@@ -233,7 +237,7 @@ window.GBExamPreview = (() => {
     const drop = () => { [live, next].forEach(f => f && f.remove()); live = next = null; }; /* đổi khổ hay đổi bản thì mở lại từ đầu, vì trang bài tính bố cục lúc mở */
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
     mode();
-    return { bar, node, panel, part, fit, set, close() { if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
+    return { bar, node, panel, part, ask, fit, set, close() { if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
       /* nháp đổi ở ngoài khung: now = đổi thứ tự phần, câu, đổi cả nháp thì mở lại ngay và bỏ qua chỗ sửa từ khung cũ */
       touch(now) { if (!on) return; clearTimeout(timer); if (now) { stale = true; load(); } else timer = setTimeout(load, 700); }, get on() { return on; }, get state() { return { dev, ver }; } };
   }
