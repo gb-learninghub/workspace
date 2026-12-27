@@ -66,7 +66,7 @@
       /* Tổng quan: buổi học tới, bấm ‹ › để xem các buổi sau */
       S.nextI = Math.min(S.nextI, Math.max(0, nexts.length - 1));
       const nx = S.nx = nexts[S.nextI], live = nx && nx.date === todayKey && nx.start <= nowHM;
-      const nextHtml = `<section class="fx-box fx-next" aria-label="Buổi học tới"><div class="fx-bh"><span>${live ? 'Đang học' : S.nextI ? 'Buổi sau đó' : 'Buổi học tới'}</span>${pager('nextI', 'Buổi', S.nextI, nexts.length)}</div><div class="fx-bb"><div>${nx ? `<div class="fx-nt"><b>${esc(nx.start)}</b><span data-left>${leftTx(nx)}</span></div>` : '<b>Chưa có lịch</b>'}${nx ? `<p>${nx.date === todayKey ? 'Hôm nay, ' + fmtDay(nx.date).split(', ')[1] : fmtDay(nx.date)}</p>` : ''}</div>${!nx ? '' : joinOpen(nx) ? `<a class="fx-btn" href="${esc(d.meet_url)}" target="_blank" rel="noopener">Vào lớp</a>` : `<span class="fx-mode"${nx.mode === 'online' ? ' title="Nút vào lớp hiện trước giờ học 15 phút"' : ''}>${nx.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>`}</div></section>`;
+      const nextHtml = `<section class="fx-box fx-next" aria-label="Buổi học tới"><div class="fx-bh"><span>${live ? 'Đang học,' : S.nextI ? 'Buổi sau đó' : 'Buổi học tới'}${nx ? ` <b data-left>${leftTx(nx)}</b>` : ''}</span>${pager('nextI', 'Buổi', S.nextI, nexts.length)}</div><div class="fx-bb"><div>${nx ? `<div class="fx-nt"><b>${esc(nx.start)}</b></div>` : '<b>Chưa có lịch</b>'}${nx ? `<p>${nx.date === todayKey ? 'Hôm nay, ' + fmtDay(nx.date).split(', ')[1] : fmtDay(nx.date)}</p>` : ''}</div>${!nx ? '' : joinOpen(nx) ? `<a class="fx-btn" href="${esc(d.meet_url)}" target="_blank" rel="noopener">Vào lớp</a>` : `<span class="fx-mode"${nx.mode === 'online' ? ' title="Nút vào lớp hiện trước giờ học 15 phút"' : ''}>${nx.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>`}</div></section>`;
 
       const selWk = S.materialWeek || mondayKey(now), selWkEnd = (() => { const x = dOf(selWk); x.setDate(x.getDate() + 6); return ymd(x); })(), selMonth = todayKey.slice(0, 7);
       const sessUp = sess.filter(x => x.date <= selWkEnd), doneUp = sessUp.filter(x => x.status === 'done' || x.status === 'makeup').length;
@@ -653,7 +653,7 @@
     function leftTx(s) {
       const now = new Date(), at = t => new Date(s.date + 'T' + t + ':00'), live = at(s.start) <= now, m = Math.max(1, Math.ceil((at(live ? s.end : s.start) - now) / 60000));
       const dd = Math.round((new Date(s.date + 'T00:00:00') - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-      return dd === 1 ? 'Ngày mai' : dd > 1 ? 'Còn ' + dd + ' ngày' : m >= 60 ? 'Còn ' + Math.floor(m / 60) + 'h' + pad(m % 60) : 'Còn ' + m + ' phút';
+      return dd === 1 ? 'là ngày mai' : dd > 1 ? 'còn ' + dd + ' ngày' : m >= 60 ? 'còn ' + Math.floor(m / 60) + 'h' + pad(m % 60) : 'còn ' + m + ' phút'; /* đọc liền sau Buổi học tới */
     }
     function revPopup(d) {
       try {
