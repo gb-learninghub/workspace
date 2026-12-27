@@ -50,7 +50,10 @@ h2{margin:0;font-size:18px;font-weight:700}
 .row>:first-child{padding-right:12px;overflow-wrap:anywhere}.row b{font-weight:600}.row small{display:block;font-size:13px;color:#5F6B7A}
 .ls{grid-column:1/-1;margin-top:3px;font-size:14px;color:#5F6B7A;overflow-wrap:anywhere}
 .hd+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
-.st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B54708}
+.st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B45309}.nx{color:#1D5FBF}
+.tm{display:inline-block;padding:2px 8px;margin-left:-8px;font-style:normal;font-weight:700;white-space:nowrap;color:var(--k);background:var(--b)}
+.k-done{--k:#15703A;--b:#DCEFE1}.k-off{--k:#B42318;--b:#FADFDB}.k-next{--k:#1D5FBF;--b:#DCE8F8}.k-mk{--k:#B45309;--b:#FBE6CF}.k-wait{--k:#5F6B7A;--b:#E4E2DC}
+.sec1 h2{color:#1D5FBF}.sec2 h2{color:#9D174D}.fee h2{color:#067647}
 .wk{padding:14px 0 4px;font-size:13px;font-weight:600;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
 .more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}.more:hover{color:#8A6100;text-decoration-color:#D9A62E}
 .none{margin:0;padding:16px 0;font-size:15px;color:#5F6B7A}.k .none{padding:0;color:#E5C16B}
@@ -153,14 +156,27 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
     return m >= 60 ? 'Còn ' + Math.floor(m / 60) + 'h' + pad(m % 60) : 'Còn ' + m + ' phút';
   }
   function modeTx(x) { return x.mode === 'online' ? 'Online' : 'Tại lớp'; }
+  /* Mỗi loại buổi một màu, giống lịch ở trang học viên (Bảo yêu cầu 27/12/2026): đã học xanh lá, vắng đỏ, sắp tới xanh dương, học bù cam, chờ điểm danh và nghỉ xám */
+  function kindOf(x) {
+    if (/^(cancel|cancel_free|holiday)$/.test(x.status)) return 'wait';
+    if (x.attendance === 'absent' || x.attendance === 'excused') return 'off';
+    return x.status === 'makeup' ? 'mk' : x.status === 'done' ? 'done' : x.date < ymd(new Date()) || (x.end && at(x, x.end) <= new Date()) ? 'wait' : 'next';
+  }
   function sessState(x) {
-    if (x.attendance && LAB[x.attendance]) return st(LAB[x.attendance], LABC[x.attendance]);
-    if (x.status === 'planned' || x.status === 'makeup') return st(modeTx(x));
-    var s = STAT[x.status]; return s ? st(s[0], s[1]) : '';
+    var k = kindOf(x);
+    if (x.attendance && LAB[x.attendance] && !/^(cancel|cancel_free|holiday)$/.test(x.status)) return st(LAB[x.attendance], LABC[x.attendance]);
+    if (k === 'next') return st(live(x) ? 'Đang học' : 'Sắp tới', 'nx');
+    if (k === 'mk') return st('Học bù', 'wa');
+    if (x.status === 'planned') return st('Chờ điểm danh');
+    var s = STAT[x.status]; return s ? st(s[0], k === 'wait' ? 'mu' : s[1]) : '';
+  }
+  function timeCell(x) {
+    var t = timeRange(x), k = kindOf(x), sub = x.status === 'makeup' && x.attendance ? 'Học bù, ' + modeTx(x).toLowerCase() : k === 'next' || k === 'mk' ? modeTx(x) : '';
+    return (t ? '<i class="tm k-' + k + '">' + esc(t) + '</i>' : '') + (sub ? '<small>' + sub + '</small>' : '');
   }
   /* bài học của buổi, giáo viên ghi lúc điểm danh ở Việc hôm nay; buổi chưa tới, nghỉ hoặc chưa ghi thì không hiện */
   function lessonTx(x) { return x.lesson && x.date <= ymd(new Date()) && !/^(cancel|cancel_free|holiday)$/.test(x.status) ? '<span class="ls">' + esc(x.lesson) + '</span>' : ''; }
-  function sessRow(x) { return row3('<b>' + esc(dayLabel(x.date)) + '</b>', esc(timeRange(x)), sessState(x) + lessonTx(x)); }
+  function sessRow(x) { return row3('<b>' + esc(dayLabel(x.date)) + '</b>', timeCell(x), sessState(x) + lessonTx(x)); }
   function mondayOf(str) { var d = pd(str.slice(0, 10)), k = (d.getDay() + 6) % 7; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - k)); }
   function weekLabel(mon) { var a = pd(mon), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return 'Tuần ' + pad(a.getDate()) + '/' + pad(a.getMonth() + 1) + ' – ' + pad(b.getDate()) + '/' + pad(b.getMonth() + 1); }
   function byWeek(list, keyOf, rowOf) {
@@ -184,9 +200,9 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
   }
   function numsHtml(ch) {
     var a = ch.attendance || {}, t = ch.tuition || {}, owed = t.mode !== 'session' ? Number(t.owed_sessions) || 0 : null;
-    function n(k, v, l) { return '<button type="button" data-att="' + k + '" aria-haspopup="dialog"><b>' + v + '</b><span>' + l + '</span></button>'; }
-    return '<div class="nums">' + n('present', a.present || 0, 'Có mặt') + n('absent', (a.absent || 0) + (a.excused || 0), 'Vắng') + n('late', a.late || 0, 'Trễ') +
-      (owed === null ? '' : '<div title="Số buổi nghỉ chưa học bù"><b class="' + (owed ? 'bad' : '') + '">' + owed + '</b><span>Chưa học bù</span></div>') + '</div>';
+    function n(k, v, l, c) { return '<button type="button" data-att="' + k + '" aria-haspopup="dialog"><b class="' + (v ? c : '') + '">' + v + '</b><span>' + l + '</span></button>'; }
+    return '<div class="nums">' + n('present', a.present || 0, 'Có mặt', 'ok') + n('absent', (a.absent || 0) + (a.excused || 0), 'Vắng', 'bad') + n('late', a.late || 0, 'Trễ', 'wa') +
+      (owed === null ? '' : '<div title="Số buổi nghỉ chưa học bù"><b class="' + (owed ? 'wa' : '') + '">' + owed + '</b><span>Chưa học bù</span></div>') + '</div>';
   }
 
   function hwWeek(x) { return x.week_start ? String(x.week_start).slice(0, 10) : (x.due_at ? mondayOf(ymd(new Date(x.due_at))) : weekRange()[0]); }
