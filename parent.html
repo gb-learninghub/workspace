@@ -52,13 +52,14 @@ h2{margin:0;font-size:18px;font-weight:700}
 .hd+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
 .st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B54708}
 .wk{padding:14px 0 4px;font-size:13px;font-weight:600;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
-.more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:15px;font-weight:600;color:#5F6B7A}.more:hover{color:#8A6100}
+.more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}.more:hover{color:#8A6100;text-decoration-color:#D9A62E}
 .none{margin:0;padding:16px 0;font-size:15px;color:#5F6B7A}.k .none{padding:0;color:#E5C16B}
 .fee{margin-top:26px}
 .msg{padding:64px 16px;text-align:center;color:#5F6B7A}.msg b{display:block;margin-bottom:6px;font-size:18px;color:#16181D}
-form.code{display:flex;gap:8px;max-width:360px;margin:18px auto 0}
+form.code{display:flex;gap:20px;max-width:360px;margin:18px auto 0}
 form.code input{flex:1;min-width:0;height:48px;border:1px solid #DDD9D0;border-radius:4px;padding:0 14px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center}
-form.code button{height:48px;padding:0 20px;border-radius:4px;background:#16181D;color:#fff;font-weight:700}
+/* mọi nút có chữ là chữ đậm gạch dưới, không nền, như trang học viên (Bảo yêu cầu 27/12/2026) */
+form.code button{height:48px;color:#16181D;min-width:44px;text-align:right;font-weight:700;text-decoration:underline;text-decoration-color:#C99A2E;text-decoration-thickness:2px;text-underline-offset:6px}form.code button:hover{color:#8A6100}
 .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.45)}
 .sheet{width:100%;max-width:560px;max-height:min(80dvh,640px);display:flex;flex-direction:column;overflow:hidden;background:#fff}
 html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
