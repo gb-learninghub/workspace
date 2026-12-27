@@ -78,7 +78,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* các mục khác */
 & .fx-rows .tag{font-size:14px;font-weight:600}
-& .lb-goto{min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:14px}
 & .g-vocab .vnb-pg{background:none!important}
 & .fx-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:16px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:16px}
 & .fx-row b{font-weight:600}& .fx-row .neg{color:#B42318;font-weight:600}
@@ -105,24 +104,11 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-info>.student-main-section>.fx-fold+.fx-fold{margin-top:22px}& .fx-fold>div .fx-hd h2{font-size:16px}& .fx-fold>div>.fx-sec>.fx-nums{margin:16px 0 8px}
 & .fx-hs .fx-tags{justify-content:flex-end}
 & .lp-btn.lp-btn{padding:0!important;min-width:0!important;font-size:14px!important}
-& .lb-goto{gap:8px;padding:0!important}& .lb-gt{display:flex;align-items:center;gap:8px;justify-content:flex-end;white-space:nowrap}
 & .kd-q{padding:0;background:none}& .kd-q .lp-btn{flex:none;box-sizing:border-box;width:var(--r);min-width:0;justify-content:flex-end;border:0;border-radius:0;background:none;color:#16181D;font-weight:700;text-align:right;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
 & .fx-mon{margin:22px 0 0}& .fx-mon+.fx-low{margin-top:18px}& .fx-n.neg b{color:#B42318}
 & .student-main-section>:is(.card,.student-lib-page,.student-library-page),& .lb-box,& .student-library-page>.card{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 & .lb-box .lb-head{position:static;min-height:44px;padding:0 0 6px;background:none;border:0}
 & .lb-box .lb-list{height:auto!important;max-height:none;padding:0!important;overflow:visible!important}
-& .lb-pack{margin:0!important;border:0!important;border-bottom:1px solid #DDD9D0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-& .lb-pack .lb-ph{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 0!important;background:none!important}
-& .lb-ph .lb-chev{flex:none;width:16px;height:16px;color:#16181D;transform:none}& .lb-pack.open .lb-chev{transform:rotate(90deg)}
-& .lb-nm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
-& .lb-nm b{font-size:16px;font-weight:700;line-height:1.4;color:#16181D}& .lb-nm small{font-size:13px;color:#5F6B7A;white-space:nowrap}
-& .lb-ph:enabled:hover b{color:#8A6100}
-& .lb-pack.off .lb-ph{cursor:default}& .lb-pack.off .lb-nm b{color:#64748B}& .lb-pack.off .lb-chev{opacity:.35}
-& .lb-st{flex:none;width:var(--r);text-align:right;font-size:13px;font-weight:700;color:#8A5A00;white-space:nowrap}& .lb-st.ok{color:#15803D}& .lb-st.due{color:#B54708}& .lb-st.late{color:#B42318}
-& .lb-pack .lb-pb{margin:0!important;padding:0 0 10px 24px!important;border:0!important;background:none!important}
-& .lb-pb .lp-row{grid-template-columns:200px minmax(0,1fr) var(--r)!important;min-height:48px;padding:2px 0!important;border:0!important}
-& .lb-pb .lp-row .lp-name{font-size:14px;font-weight:700}& .lb-pb .lp-row .lp-btn{font-size:14px}
-& .lb-tn{margin-left:7px}
 & .lp-progs{padding-left:0!important}& .lp-progs>button{padding-left:0!important;padding-right:0!important;margin-right:22px!important}
 & :is(button,a):focus-visible{outline:2px solid #D9A62E;outline-offset:2px}
 @media(max-width:1023px){
@@ -145,8 +131,6 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-fold>.fx-hd,& .fx-lr{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r);column-gap:10px}
 & .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r)!important;column-gap:10px}
 & .lp-row .lp-bits{flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}& .lp-row .lp-bits>i{display:none}
-& .lb-pb .lp-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r)!important}
-& .lb-nm{flex-direction:column;align-items:flex-start}
 & .fx-kb,& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) var(--r)}& .fx-kb:has(.sr){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 & #tuition-history-list .fx-row{grid-template-columns:184px minmax(0,1fr);font-size:15px}
 & .fx-hs{grid-template-columns:minmax(0,1.3fr) 56px minmax(0,1fr);column-gap:10px;font-size:15px}
@@ -242,3 +226,11 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#a
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #tuition-history-list .fx-row,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-info .fx-hs{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) var(--r);column-gap:10px}}
 /* Đếm ngược đọc liền với nhãn: Buổi học tới còn 2 ngày (Bảo yêu cầu 27/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-bh>span{white-space:nowrap}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-next .fx-bh [data-left]{font-weight:700;color:#fff}
+/* Trang Học liệu: dãy ô số, mỗi lần một Đề, Unit (Bảo chốt mẫu 27/12/2026). Đen là đang xem, xanh lá là đã xong */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-nums{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no{display:grid;place-items:center;min-width:64px;min-height:44px;padding:0 14px;border:1px solid #D5D0C5;border-radius:0;background:none;color:#16181D;font-family:inherit;font-weight:700;cursor:pointer}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no:hover{border-color:#16181D}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no.ok{color:#15703A;background:#DDEFE2;border-color:#DDEFE2}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no[aria-pressed=true]{background:#16181D;border-color:#16181D;color:#E5C16B}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-box>.lp-progs{margin:0 0 18px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-hd h2{min-width:0;color:#1D5FBF}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-hd>span{flex:none;color:#5F6B7A;font-weight:600}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-hd>span.ok{color:#15703A}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-box>.fx-rows{border-bottom:1px solid #DDD9D0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-old{margin-top:28px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-other{margin-top:36px;padding:0;border:0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-other-h{font-size:18px!important;font-weight:700;color:#16181D;padding-bottom:10px;margin:0;border-bottom:1px solid #6B6F78}
+@media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no{min-width:0;padding:0 6px;white-space:nowrap}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-no:is([data-lib-group^="Review"]){grid-column:span 2}}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-box>.lp-other:first-child{margin-top:0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-bits:has(.asg-late) b:has(+.asg-late){color:#B42318}
+/* Cửa sổ Thông báo: tiêu đề phần không icon, chữ 18px (Bảo yêu cầu 27/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-body .rp-h.rp-h{font-size:18px!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-hd h2{padding-bottom:8px}
