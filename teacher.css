@@ -394,5 +394,5 @@ html body.student-dashboard-view .student-shell.student-shell-inner-tabs>.studen
 .t-dd.on small{color:#16181D;font-weight:600}
 .t-dd:hover b{color:#8A6100}
 .t-dd:focus-visible{outline:2px solid #16181D;outline-offset:2px}
-.t-dd.miss small::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#D9541E;vertical-align:1px}
+.t-dd.miss small::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;background:#D9541E;vertical-align:1px}
 @media(max-width:640px){.t-dd{grid-template-columns:minmax(0,1fr);row-gap:0;padding:4px 0 8px;font-size:13px;line-height:18px}.t-dd b{font-size:15px}.t-dd small{font-size:12px}.t-dd.miss small::after{position:absolute;top:9px;left:24px;margin:0}}
