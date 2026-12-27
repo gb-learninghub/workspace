@@ -157,5 +157,9 @@ html[data-mode="dark"] .fx-next{filter:contrast(1.1628) hue-rotate(180deg) inver
 /* Mọi cửa sổ ở trang học viên: khung cạnh vuông, nút và ô chọn bên trong bo nhẹ như trong trang (Bảo chốt 27/12/2026) */
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
 html body :is(.dw,.vm):not(#_):not(#_):not(#_):not(#_) :is(.rp-do,.rp-cnt,.mp-opt,.gm-pill,.vnb-pn,.dw-f button,.btn-primary,.btn-soft,.vnb-btn){border-radius:4px!important}
-/* Cửa sổ Thông báo: Trực tiếp, Online sát lề phải như các nút bên dưới */
-html body:not(#_):not(#_) .rp-srow>:is(.tag,.rp-t){justify-content:flex-end!important;padding:0!important}
+/* Cửa sổ Thông báo: ô bên phải của mọi hàng rộng bằng nhau (96px), chữ bắt đầu cùng một đường (Bảo yêu cầu 27/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop :is(.rp-srow>.tag,.rp-srow>.rp-t,.rp-cnt,.rp-mon,.rp-end,.rp-do){flex:none;box-sizing:border-box;width:96px;min-width:0;justify-content:flex-start;text-align:left;font-size:14px!important}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop :is(.rp-srow>.tag,.rp-srow>.rp-t,.rp-cnt,.rp-mon,.rp-end .tag){padding:0!important;background:none!important;white-space:nowrap}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end{display:flex;align-items:center;gap:6px}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-end .tag{font-size:14px!important}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-do{justify-content:center!important}html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-srow{gap:16px}
+html body:not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-cnt{gap:4px;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#E3A79F;text-underline-offset:6px}
