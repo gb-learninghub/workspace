@@ -619,6 +619,22 @@
   }
   const READERS = { tn: { exam: ps => tnExam(once(ps)), from: 1, total: 40 }, va: { exam: ps => vaExam(once(ps)), from: 31, total: 30 }, gs: { exam: ps => { const P = gsExam(ps); P.up = number(P); return relabel(P); } } };
   /* Một file có gì: { de, key }, mỗi phần là danh sách đoạn hoặc null. File chung: đề trước, đáp án sau câu cuối cùng. name: tên file, giúp nhận ra key. */
+  /* key mở đầu bằng bảng số câu kèm chữ cái, dưới là lời giải chi tiết chép lại cả bốn lựa chọn (loigiaihay): trả { at, L }, at là chỗ hết bảng, L là đáp án trong bảng */
+  const ONLY = /^(?:[A-D]|T|F|True|False)$/i, SOLO = /^(?:Câu\s*|Question\s*)?(\d{1,3})\s*[.:)]\s*([A-D]|T|F|True|False)\s*\.?$/i;
+  function grid(ps) {
+    let i = 1, miss = 0, at = 0; for (; i < ps.length && miss < 4; i++) { const t = ps[i].t.trim(); if (!t) continue; if (ps[i].tb ? t.length < 40 : t.split(/\t+|\s{3,}/).every(x => SOLO.test(x.trim()))) { at = i + 1; miss = 0; } else if (at) break; else miss++; }
+    const L = at ? keyList(ps.slice(1, at)).filter(e => ONLY.test(e.v)) : []; return { at, L, n: new Set(L.map(e => e.no)).size };
+  }
+  /* lời giải chi tiết dưới bảng: "1. C", vài dòng giải thích, "Đáp án: C". Lời thoại bài nghe, bài dịch nằm giữa hai câu thì bỏ */
+  function detail(ps) {
+    const out = []; let cur = null; ps.forEach(p => {
+      const t = p.t.trim(), m = !p.tb && SOLO.exec(t); if (m) { cur = { no: +m[1], v: m[2], e: [], h: '' }; out.push(cur); return; } if (!cur || !t) return;
+      const d = /^(?:Đáp án|Answer)\s*(?:đúng)?\s*(?:là|:)\s*(\S+?)\.?$/i.exec(t); if (d) { if (/^[A-D]$/.test(d[1])) cur.x = d[1]; cur = null; return; }
+      if (/^(?:Bài nghe|Bài hoàn chỉnh|Bài đọc hoàn chỉnh|Tapescripts?|Audio ?scripts?|Transcript)\W*$/i.test(t)) { cur = null; return; }
+      if (/^Giải thích\s*:?$/i.test(t)) return; const z = /\s(?:Đáp án|Answer)\s*:\s*([A-D]|T|F|True|False)\.?$/i.exec(t); /* PDF: "Đáp án: B" dính cuối dòng giải thích */
+      cur.e.push((z ? t.slice(0, z.index) : t).replace(/^Giải thích\s*:\s*/i, '').replace(/\s+/g, ' ')); if (z) { if (/^[A-D]$/.test(z[1])) cur.x = z[1]; cur = null; }
+    }); return out;
+  }
   const KEYHEAD = /^\W*(?:(?:phần|part)?\s*[IVX\d]*\W*)?(bảng đáp án|đáp án|hướng dẫn giải|lời giải|giải thích|answers?\b|answer key|key\b)/i;
   const KEYTOP = /(?:bảng đáp án|đáp án|answer keys?|^\W*keys?\b|hướng dẫn (?:giải|chấm)|lời giải)/i, KEYFILE = /(?:^|[\s_-])(?:key|answers?|đáp[ _]án|dap[ _]an)(?:[\s_.-]|$)/i;
   const asks = parts => parts.reduce((n, P) => n + P.qs.filter(q => q.opts.filter(o => plain(o)).length > 1).length, 0);
@@ -639,6 +655,8 @@
       for (let i = 0; i < ps.length; i++) {
         const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t) || /có đáp án|kèm đáp án|không/i.test(t)) continue;
         const a = ps.slice(0, i), b = ps.slice(i), A = read(a), na = A.reduce((k, P) => k + P.qs.length, 0); if (na < 5) continue;
+        const G = grid(b), more = G.n >= Math.max(5, na * 0.6) && detail(b.slice(G.at)); /* có bảng đáp án phủ gần hết đề và lời giải từng câu ở dưới; sau đó còn một bảng nữa là file nhiều đề, không cắt ở đây */
+        if (more && more.length >= G.n * 0.5 && !b.some((p, k) => k > G.at && p.t.length < 90 && KEYTOP.test(p.t) && grid(b.slice(k)).n >= 5)) { b.grid = G.at; return { de: a, key: b }; }
         const nb = format === 'va' ? 0 : asks(read(b)); if (nb <= Math.max(2, asks(A) * 0.1) && good(b)) return { de: a, key: b };
       }
       const z = format === 'va' ? 0 : tail(ps); if (z && read(ps.slice(0, z)).reduce((k, P) => k + P.qs.length, 0) > 4) { const a = ps.slice(0, z), key = ps.slice(z); key.from = startOf(a, key); return { de: a, key: key.from < 0 ? null : key }; }
@@ -665,7 +683,7 @@
     }
     if (key) {
       if (format === 'va' && new Set(qs.map(q => q.no)).size < qs.length) throw new Error('many');
-      const L = keyList(key); if (!L.some(e => e.v)) throw new Error('key_empty');
+      const L = key.grid ? [...keyList(key.slice(1, key.grid)), ...detail(key.slice(key.grid))] : keyList(key); if (!L.some(e => e.v)) throw new Error('key_empty');
       if (key.from === undefined && alien(de0, key)) out.notes.push('Key trong file là của bài khác, tick đáp án khi soạn');
       else if (key.from === undefined) fill(parts, L, format === 'va' || parts.up);
       else { let i = READERS[format].exam(de0.slice(0, key.from)).length; const Z = pairs(de0.slice(key.from), key).map(z => ({ ...z, n: READERS[format].exam(z.body).length })); if (i + Z.reduce((n, z) => n + z.n, 0) === parts.length) Z.forEach(z => { if (z.key.length) fill(parts.slice(i, i + z.n), keyList(z.key)); i += z.n; }); else out.notes.push('Key ở cuối file chưa ghép được với đề, tick đáp án khi soạn'); }
