@@ -1,9 +1,9 @@
 /* Quỹ lớp (Bảo chốt 27/12/2026), dùng chung cho classes.html (ô Có quỹ lớp trong cửa sổ Sửa lớp) và class.html (mục Quỹ).
-   Lưu ở app_settings khoá class_funds: { mã số lớp: { on, from: thứ Hai bắt đầu, rates: [{ from, amount }], pays: { mã số em: { thứ Hai của tuần: số tiền } } } }.
+   Lưu ở app_settings khoá class_funds: { mã số lớp: { on, from: thứ Hai bắt đầu, rates: [{ from, amount }], pays: { mã số em: { thứ Hai của tuần: số tiền } }, spends: [{ id, date, amount, note }] } }.
    Cách tính phải giống hàm student_fund ở Supabase (docs/superpowers/sql/2026-12-27-student-fund.sql). Quỹ không tính vào Tài chính. */
 (function () {
   'use strict';
-  var KEY = 'class_funds', OFF = ['cancel', 'cancel_free', 'holiday'], line = Promise.resolve();
+  var KEY = 'class_funds', OFF = ['cancel', 'cancel_free', 'holiday'], line = Promise.resolve(), MOVED = '2026-11-10';
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   function monday(k) {
@@ -24,9 +24,9 @@
     (sessions || []).forEach(function (s) { if (OFF.indexOf(s.status) < 0) o[monday(s.session_date)] = 1; });
     return Object.keys(o).sort();
   }
-  /* em vào lớp sau thì tính từ tuần em bắt đầu học */
+  /* em vào lớp sau thì tính từ tuần em bắt đầu học; em được nhập lên web đợt đầu (09/11/2026) mà chưa ghi ngày bắt đầu là học từ trước, tính từ đầu quỹ */
   function since(f, st) {
-    var d = st.start_date || (st.created_at ? ymd(new Date(st.created_at)) : ''), m = d ? monday(d) : '';
+    var c = st.created_at ? ymd(new Date(st.created_at)) : '', d = st.start_date || (c > MOVED ? c : ''), m = d ? monday(d) : '';
     return m > f.from ? m : f.from;
   }
   function sum(o) { return Object.keys(o || {}).reduce(function (a, k) { return a + (Number(o[k]) || 0); }, 0); }
@@ -37,21 +37,15 @@
     return { paid: paid, due: due, short: Math.max(0, due - paid), since: a, pays: mine };
   }
   function total(f) { return Object.keys(f.pays || {}).reduce(function (a, id) { return a + sum(f.pays[id]); }, 0); }
-  /* bật, tắt, đổi mức: đã có em góp mà đổi mức thì mức mới tính từ tuần này, tuần cũ giữ mức cũ; tắt quỹ vẫn giữ số đã góp */
-  function setup(f, on, amount, from, today) {
+  function spent(f) { return (f.spends || []).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); }
+  /* bật, tắt, các mức góp theo mốc thời gian (rates: [{ from: ngày bất kỳ trong tuần, amount }]); quỹ bắt đầu ở mốc đầu tiên; tắt quỹ vẫn giữ số đã góp, đã chi */
+  function setup(f, on, rates) {
     f = Object.assign({ pays: {}, rates: [] }, f);
     if (!on) return f.from ? Object.assign(f, { on: false }) : null;
-    var start = monday(from), now = monday(today), r = sorted(f), last = r.length ? r[r.length - 1] : null;
-    if (!last || !total(f)) r = [{ from: start, amount: amount }];
-    else {
-      r = r.filter(function (x, i) { return i === 0 || x.from > start; });
-      r[0] = { from: start, amount: r[0].amount };
-      if (Number(last.amount) !== amount) {
-        var cut = now > start ? now : start;
-        r = r.filter(function (x) { return x.from < cut; }).concat({ from: cut, amount: amount });
-      }
-    }
-    return Object.assign(f, { on: true, from: start, rates: r });
+    var o = {};
+    rates.forEach(function (r) { o[monday(r.from)] = Number(r.amount) || 0; });
+    f.rates = Object.keys(o).sort().map(function (k) { return { from: k, amount: o[k] }; });
+    return Object.assign(f, { on: true, from: f.rates[0].from });
   }
   /* đọc bản mới nhất, đổi rồi ghi; các lần bấm xếp hàng để không ghi đè nhau */
   function save(c, id, fn) {
@@ -77,6 +71,15 @@
       return f;
     });
   }
-  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, setup: setup, save: save, pay: pay };
+  /* thêm, sửa một lần chi; x = null là xóa */
+  function spend(c, id, sid, x) {
+    return save(c, id, function (f) {
+      if (!f) throw new Error('Lớp này chưa bật quỹ.');
+      f.spends = (f.spends || []).filter(function (y) { return y.id !== sid; });
+      if (x) f.spends.push(Object.assign({ id: sid }, x));
+      return f;
+    });
+  }
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, pay: pay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
 })();

@@ -7,25 +7,33 @@ const weeks = F.weeksOf([s('2026-12-01'), s('2026-12-03'), s('2026-12-09', 'canc
 const st = { id: 5, created_at: '2026-09-01T00:00:00Z' };
 test('bỏ tuần nghỉ, Chủ nhật thuộc tuần trước đó', () => assert.deepEqual(weeks, ['2026-11-30', '2026-12-14', '2026-12-21']));
 test('thiếu, góp dư', () => {
-  const f = F.setup(null, true, 10000, '2026-12-02', '2026-12-27');
+  const f = F.setup(null, true, [{ from: '2026-12-02', amount: 10000 }]);
   assert.equal(F.of(f, st, weeks, '2026-12-21').short, 30000);
   f.pays[5] = { '2026-11-30': 50000 };
   assert.equal(F.of(f, st, weeks, '2026-12-21').short, 0);
   assert.equal(F.total(f), 50000);
 });
 test('em vào sau tính từ tuần bắt đầu học', () => {
-  const f = F.setup(null, true, 10000, '2026-11-30', '2026-12-27');
+  const f = F.setup(null, true, [{ from: '2026-11-30', amount: 10000 }]);
   assert.equal(F.of(f, { id: 6, start_date: '2026-12-16' }, weeks, '2026-12-21').short, 20000);
 });
 test('đổi mức không đổi tuần cũ', () => {
-  let f = F.setup(null, true, 10000, '2026-11-30', '2026-12-27'); f.pays[5] = { '2026-11-30': 10000 };
-  f = F.setup(f, true, 20000, '2026-11-30', '2026-12-27');
+  let f = F.setup(null, true, [{ from: '2026-11-30', amount: 10000 }]); f.pays[5] = { '2026-11-30': 10000 };
+  f = F.setup(f, true, [{ from: '2026-12-22', amount: 20000 }, { from: '2026-11-30', amount: 10000 }]);
   assert.equal(F.rate(f, '2026-12-14'), 10000); assert.equal(F.rate(f, '2026-12-21'), 20000);
   assert.equal(F.of(f, st, weeks, '2026-12-21').short, 30000);
 });
 test('tắt quỹ giữ số đã góp, chưa từng bật thì không lưu', () => {
-  const f = F.setup(null, true, 10000, '2026-11-30', '2026-12-27'); f.pays[5] = { '2026-11-30': 10000 };
-  const off = F.setup(f, false, 0, '', '2026-12-27');
+  const f = F.setup(null, true, [{ from: '2026-11-30', amount: 10000 }]); f.pays[5] = { '2026-11-30': 10000 };
+  const off = F.setup(f, false, []);
   assert.equal(off.on, false); assert.equal(F.total(off), 10000);
-  assert.equal(F.setup(null, false, 0, '', '2026-12-27'), null);
+  assert.equal(F.setup(null, false, []), null);
 });
+test('20k từ tháng 10, 10k từ tháng 1; em nhập web đợt đầu tính từ đầu quỹ, em mới tính từ lúc vào', () => {
+  const f = F.setup(null, true, [{ from: '2027-01-04', amount: 10000 }, { from: '2026-10-01', amount: 20000 }]);
+  const w = F.weeksOf([s('2026-10-02'), s('2026-10-09'), s('2026-12-30'), s('2027-01-05')]);
+  assert.equal(f.from, '2026-09-28');
+  assert.equal(F.of(f, { id: 1, created_at: '2026-11-09T05:00:00Z' }, w, '2027-01-04').due, 70000);
+  assert.equal(F.of(f, { id: 2, created_at: '2026-12-12T05:00:00Z' }, w, '2027-01-04').due, 30000);
+});
+test('đã chi', () => assert.equal(F.spent({ spends: [{ amount: 5000 }, { amount: 7000 }] }), 12000));

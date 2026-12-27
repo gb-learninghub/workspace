@@ -1,5 +1,5 @@
 -- Quỹ lớp cho trang học viên: chỉ đọc, trả số của đúng em đó. Lớp không bật quỹ thì trả null.
--- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}}}
+-- Dữ liệu: app_settings khoá class_funds {mã số lớp: {on, from, rates: [{from, amount}], pays: {mã số em: {thứ Hai của tuần: số tiền}}, spends: [{id, date, amount, note}]}}
 -- Cách tính phải giống GBFund.of trong lms-fund.js.
 create or replace function public.student_fund(p_student_code text)
 returns jsonb
@@ -23,8 +23,10 @@ begin
   select a.value -> (s.class_id::text) into f from public.app_settings a where a.key = 'class_funds';
   if f is null or coalesce(f ->> 'on', '') <> 'true' then return null; end if;
   mine := coalesce(f -> 'pays' -> (s.id::text), '{}'::jsonb);
-  since := greatest((f ->> 'from')::date,
-    date_trunc('week', coalesce(s.start_date, (s.created_at at time zone 'Asia/Ho_Chi_Minh')::date)::timestamp)::date);
+  -- em được nhập lên web đợt đầu (09/11/2026) mà chưa ghi ngày bắt đầu là học từ trước: tính từ đầu quỹ
+  since := greatest((f ->> 'from')::date, date_trunc('week', coalesce(s.start_date,
+    case when (s.created_at at time zone 'Asia/Ho_Chi_Minh')::date > date '2026-11-10'
+      then (s.created_at at time zone 'Asia/Ho_Chi_Minh')::date end)::timestamp)::date);
   select coalesce(sum(e.value::numeric), 0) into paid from jsonb_each_text(mine) e;
   with w as (
     select distinct date_trunc('week', z.session_date::timestamp)::date as m
