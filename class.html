@@ -418,8 +418,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
   <div id="dlg-spend" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dsp-title">
     <form class="card" novalidate>
       <h2 id="dsp-title">Chi tiền quỹ</h2>
-      <label for="dsp-amt">Số tiền</label><input id="dsp-amt" class="field" inputmode="numeric" autocomplete="off" placeholder="0">
       <label for="dsp-note">Nội dung</label><input id="dsp-note" class="field" maxlength="80" autocomplete="off" placeholder="Ví dụ: Liên hoan cuối kì">
+      <label for="dsp-amt">Số tiền</label><input id="dsp-amt" class="field" inputmode="numeric" autocomplete="off" placeholder="0">
       <label for="dsp-date">Ngày</label><input id="dsp-date" class="field" type="date">
       <div class="err" id="dsp-err" role="alert"></div>
       <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button><button type="button" class="btn-danger" id="dsp-del" hidden>Xóa</button></div>
@@ -1044,7 +1044,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const x = id && (S.fund.spends || []).find(y => y.id === id);
       S.spAt = x ? x.id : ''; $('dsp-title').textContent = x ? 'Sửa lần chi' : 'Chi tiền quỹ'; $('dsp-err').textContent = '';
       $('dsp-amt').value = dots(x ? x.amount : ''); $('dsp-note').value = x ? x.note || '' : ''; $('dsp-date').value = x ? x.date : ymd(new Date()); $('dsp-del').hidden = !x;
-      openDlg('dlg-spend'); setTimeout(() => $('dsp-amt').focus(), 30);
+      openDlg('dlg-spend'); setTimeout(() => $('dsp-note').focus(), 30);
     }
     async function saveSpend(e, del) {
       if (e) e.preventDefault();
