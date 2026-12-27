@@ -31,7 +31,6 @@ body.student-dashboard-view .t-sr-cls small{display:none}
 body.student-dashboard-view .student-main:has(.t-stick){padding-top:0!important}
 body.student-dashboard-view .t-stick{display:block;position:sticky;top:0;z-index:6;background:#F3F2EF;padding-top:12px}
 body.student-dashboard-view .t-stick>.t-daybar{margin-bottom:12px}
-body.student-dashboard-view .t-stick>.m-week{margin-bottom:12px}
 body.student-dashboard-view .t-sum .t-chip{min-height:0!important;min-width:0!important;height:auto!important;font-weight:700!important;line-height:1.4!important;border:0!important;background:#F3F2EF!important;border-radius:9999px!important;gap:5px}
 body.student-dashboard-view .t-sum .t-chip svg{width:12px!important;height:12px!important}
 body.student-dashboard-view .t-sum .t-chip,body.student-dashboard-view .t-sum .tag{box-sizing:border-box;height:24px!important;display:inline-flex;align-items:center;padding-top:0;padding-bottom:0;line-height:1!important}
@@ -378,6 +377,12 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-row-head .t-su
 @media(min-width:1024px){html:root:root:root body.student-dashboard-view #app .student-main-content.t-content{margin-inline:-16px!important;padding-inline:16px!important}}
 /* Dãy ngày nằm ngang trên danh sách ở Lịch dạy, thay cột phải (Bảo chốt 26/12/2026) */
 html body.student-dashboard-view .student-shell.student-shell-inner-tabs>.student-workspace{grid-template-columns:minmax(0,1fr)!important}
+.t-wk{display:flex;align-items:center;flex:none;height:36px;margin-bottom:8px;font-size:14px;color:#5F6B7A;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-wk b{min-width:62px;margin-right:12px;font-size:16px;font-weight:700;color:#16181D}.t-wk span{min-width:104px;margin-right:8px}
+.t-wk button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;background:none;color:#16181D;font:inherit;cursor:pointer}
+.t-wk button:hover{color:#8A6100}.t-wk button:focus-visible{outline:2px solid #16181D;outline-offset:-2px}
+.t-wk .t-now{width:auto;margin-left:10px;font-size:13px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+@media(max-width:640px){.t-wk button{width:44px;height:44px}.t-wk .t-now{width:auto}}
 .t-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:none;margin-bottom:14px;border-bottom:1px solid #6B6F78}
 .t-dd{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;min-width:0;margin:0 0 -1px;padding:6px 0 10px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#16181D;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
 .t-dd b{font-size:16px;font-weight:700}
