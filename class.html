@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10">
-  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=2"></script>
+  <script src="lms.js?v=14"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=9"></script><script src="lms-fund.js?v=3"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -49,7 +49,7 @@
   .dlg .field{width:100%}
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
   body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"],body:not([data-tab="quy"]) main>[data-t="quy"]{display:none!important}
-  html body:is([data-tab="bai-tap"],[data-tab="lich-su"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
+  html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"]):has(#btn-prev-week) :is(#wk-ctl,#btn-curweek):is(div,button){display:none!important}
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
   .cw-back{display:none}
   /* Đang ở tuần hiện tại: nút Tuần này mờ (máy tính), nhường chỗ cho trạng thái (điện thoại) để đầu trang chỉ một hàng */
@@ -62,7 +62,7 @@
     html body #m-weekbar #hdr-actions :is(.hero-btn,.hero-gear){width:40px!important;min-width:40px!important}
     html body :is(#btn-obj,#btn-arrange){flex:0 0 auto!important;width:auto!important}
     html body:not([data-tab="tong-quan"]) #m-weekbar #hdr-actions{display:none!important}
-    html body:is([data-tab="bai-tap"],[data-tab="lich-su"]) #m-weekbar{display:none!important}
+    html body:is([data-tab="bai-tap"],[data-tab="lich-su"],[data-tab="quy"]) #m-weekbar{display:none!important}
     html body #m-weekbar #btn-curweek:disabled{display:none!important}
     html body #m-weekbar #btn-curweek:not(:disabled)~#hdr-actions #class-state{display:none!important}
     #student-list-body tr>td.cw-d,.cw-dh{display:none!important}
@@ -179,13 +179,17 @@
   .fd-n{display:flex;gap:0;margin:14px 0 18px!important}.fd-n>div{padding:0 32px 0 16px;border-left:1px solid #D5D0C5}.fd-n>div:first-child{padding-left:0;border-left:0}
   .fd-n b{display:block;font-size:28px;font-weight:500;line-height:1.25;color:#16181D;font-variant-numeric:tabular-nums}.fd-n span{font-size:13px;color:#5F6B7A}.fd-n .bad b{color:#B42318}
   main>.fd-top{flex:none!important;padding-bottom:20px;text-decoration:none}.fd-top[hidden]{display:none!important}.fd-top:hover span{color:#8A6100}
-  .fd-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);align-items:center;gap:0 16px;min-height:52px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}
-  .fd-r.hd{min-height:36px;font-size:13px;color:#5F6B7A}.fd-r>b{font-weight:600;overflow-wrap:anywhere}.fd-r>span{font-variant-numeric:tabular-nums}.fd-r .bad{color:#B42318;font-weight:600}
-  .fd-w{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-width:0}.fd-w i{font-style:normal;font-size:13px;color:#5F6B7A}
-  .fd-w button{min-height:36px;min-width:0!important;padding:0!important;text-align:left;border:0;background:none;color:#16181D;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.fd-w button:hover{color:#8A6100}
-  .fd-w button.ok{color:#2F8548;text-decoration:none}.fd-w button.alt{font-weight:500;color:#5F6B7A}.fd-w button:disabled{opacity:.5}
+  .fd-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.6fr);align-items:center;gap:0 16px;min-height:52px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}
+  .fd-r>span{font-variant-numeric:tabular-nums}
+  .fd-g{overflow-x:auto;scrollbar-width:thin}.fd-g table{min-width:100%;max-width:none;border-collapse:separate;border-spacing:0;font-size:15px;color:#16181D}
+  .fd-g :is(th,td){height:48px;padding:0 20px 0 0;border-bottom:1px solid #DDD9D0;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .fd-g thead th{height:36px;font-size:13px;font-weight:400;color:#5F6B7A}.fd-g thead th.now{font-weight:700;color:#16181D}
+  .fd-g :is(th,td):first-child{position:sticky;left:0;z-index:1;min-width:150px;background:#F3F2EF;font-weight:600;white-space:normal;overflow-wrap:anywhere}.fd-g thead th:first-child{font-weight:400}
+  .fd-g .all>*{color:#5F6B7A;font-weight:400}.fd-g .bad{color:#B42318;font-weight:600}.fd-g .w{padding:0 14px 0 0}
+  .fd-g .w:last-child{width:100%}
+  .fd-g td.w label{display:flex;align-items:center;width:44px;height:47px;margin:0;cursor:pointer}.fd-g input{width:22px;height:22px;margin:0;accent-color:#2F8548;cursor:pointer}
   .fd-h{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}.fd-o{min-height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
-  @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 72px 72px;gap:0 10px;font-size:14px}.fd-r.hd{font-size:12px}.fd-w{gap:0 16px}.fd-w button>span{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}}
+  @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g .w{padding-right:6px}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}}
   /* hàng đầu trang: máy tính có ở cả bốn mục, dưới 1024px chỉ ở Tổng quan */
   @media(max-width:1023px){body:not([data-tab="tong-quan"]) main>.cw-top{display:none!important}}
 </style>
@@ -381,15 +385,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </div>
   </div>
 
-
-  <div id="dlg-fund" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dfd-title">
-    <form class="card" novalidate>
-      <h2 id="dfd-title">Góp quỹ</h2><p id="dfd-info" class="text-sm" style="margin:0 0 8px;color:#5F6B7A"></p>
-      <label for="dfd-amt">Số tiền</label><input id="dfd-amt" class="field" inputmode="numeric" autocomplete="off" placeholder="0">
-      <div class="err" id="dfd-err" role="alert"></div>
-      <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button><button type="button" class="btn-danger" id="dfd-del" hidden>Xóa</button></div>
-    </form>
-  </div>
 
   <div id="dlg-spend" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dsp-title">
     <form class="card" novalidate>
@@ -977,7 +972,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
 
     /* ---------- Quỹ lớp: chỉ lớp được tick Có quỹ lớp ở trang Lớp học ---------- */
     const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ', dots = v => { const n = Number(String(v).replace(/\D/g, '')); return n ? n.toLocaleString('vi-VN') : ''; };
-    const fundWeek = () => ymd(weekDates(S.offset)[0]);
     function fundTab() {
       const nav = $('lms-nav'), a = nav.querySelector('a[href="#quy"]');
       if (S.fund && !a) nav.insertAdjacentHTML('beforeend', '<a href="#quy"><i data-lucide="wallet"></i><span>Quỹ</span></a>');
@@ -986,20 +980,19 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     function renderFund() {
       const f = S.fund; $('fund-top').hidden = !f; if (!f) return;
-      const w = fundWeek(), now = GBFund.monday(ymd(new Date())), weeks = GBFund.weeksOf(S.sessions), on = weeks.includes(w), amt = GBFund.rate(f, w), end = w > now ? w : now;
-      const rows = S.students.map(st => ({ st, x: GBFund.of(f, st, weeks, now), y: GBFund.of(f, st, weeks, end) }));
-      const got = Object.values(f.pays || {}).reduce((a, p) => a + (Number(p[w]) || 0), 0), miss = rows.reduce((a, r) => a + r.x.short, 0), wl = w === now ? 'Tuần này' : 'Tuần ' + shortDate(dateOf(w));
-      $('fund-t').textContent = 'Quỹ lớp · ' + vnd(amt || GBFund.rate(f, '9999-12-31')) + ' mỗi tuần';
+      const now = GBFund.monday(ymd(new Date())), weeks = GBFund.weeksOf(S.sessions), amt = GBFund.rate(f, now) || GBFund.rate(f, '9999-12-31');
+      const rows = S.students.map(st => ({ st, x: GBFund.of(f, st, weeks, now) }));
+      const got = Object.values(f.pays || {}).reduce((a, p) => a + (Number(p[now]) || 0), 0), miss = rows.reduce((a, r) => a + r.x.short, 0);
+      $('fund-t').textContent = 'Quỹ lớp · ' + vnd(amt) + ' mỗi tuần';
       const all = GBFund.total(f), out = GBFund.spent(f), left = all - out, num = (v, l, bad) => `<div${bad ? ' class="bad"' : ''}><b>${vnd(v)}</b><span>${l}</span></div>`;
-      $('fund-top').innerHTML = $('fund-n').innerHTML = num(all, 'Tổng quỹ') + num(out, 'Đã chi') + num(left, 'Còn lại', left < 0) + num(got, wl) + num(miss, 'Còn thiếu', miss);
-      const cell = ({ st, x, y }) => {
-        const p = Number(x.pays[w]) || 0, who = esc(st.student_name), alt = `<button type="button" class="alt" data-fd-alt="${st.id}" aria-label="${who}: nhập số khác">Số khác</button>`;
-        if (p) return `<button type="button" class="ok" data-fd="${st.id}" aria-pressed="true" title="${p === amt ? 'Bấm lại để bỏ' : 'Bấm để sửa'}" aria-label="${who} đã góp ${vnd(p)}">Đã góp ${vnd(p)}</button>`;
-        if (!on || !amt || w < x.since) return `<i>${!on ? 'Tuần nghỉ' : 'Không tính'}</i>${alt}`;
-        if (!y.short) return `<i>Đã góp đủ</i>${alt}`;
-        return `<button type="button" data-fd="${st.id}" aria-pressed="false" aria-label="${who} góp ${vnd(amt)}">Góp<span> ${vnd(amt)}</span></button>${alt}`;
-      };
-      $('fund-stu').innerHTML = rows.length ? `<div class="fd-r hd"><span>Học sinh</span><span>${wl}</span><span>Đã góp</span><span>Thiếu</span></div>` + rows.map(r => `<div class="fd-r"><b>${esc(r.st.student_name)}</b><div class="fd-w">${cell(r)}</div><span>${vnd(r.x.paid)}</span><span${r.x.short ? ' class="bad"' : ''}>${vnd(r.x.short)}</span></div>`).join('') : '<p class="cw-0">Lớp chưa có học sinh.</p>';
+      $('fund-top').innerHTML = $('fund-n').innerHTML = num(all, 'Tổng quỹ') + num(out, 'Đã chi') + num(left, 'Còn lại', left < 0) + num(got, 'Tuần này') + num(miss, 'Còn thiếu', miss);
+      /* mỗi tuần một ô tick, tuần mới nhất đứng trước; tick là đủ mức của tuần đó; tuần nghỉ không có cột */
+      const paidW = rows.flatMap(r => Object.keys(r.x.pays)), cols = [...new Set(weeks.filter(m => m >= f.from && m <= now && GBFund.rate(f, m)).concat(paidW))].sort().reverse();
+      const can = (r, m) => !!r.x.pays[m] || m >= r.x.since && !!GBFund.rate(f, m), dm = m => shortDate(dateOf(m));
+      const box = (m, sid, on, name, v) => `<td class="w"><label${v ? ` title="${vnd(v)}"` : ''}><input type="checkbox" data-w="${m}" data-sid="${sid}"${on ? ' checked' : ''} aria-label="${name}, tuần ${dm(m)}"></label></td>`;
+      const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
+      $('fund-stu').innerHTML = !rows.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : `<div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${cols.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}" title="Tuần ${dm(m)}">${dm(m)}</th>`).join('')}</tr></thead><tbody><tr class="all"><th scope="row">Cả lớp</th><td></td><td class="fd-p"></td>${cols.map(m => { const l = rows.filter(r => can(r, m)); return box(m, 'all', l.length && l.every(r => r.x.pays[m]), 'Cả lớp'); }).join('')}</tr>${rows.map(r => `<tr><th scope="row">${esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${vnd(r.x.short)}</td><td class="fd-p">${vnd(r.x.paid)}</td>${cols.map(m => can(r, m) ? box(m, r.st.id, r.x.pays[m], esc(r.st.student_name), r.x.pays[m] || GBFund.rate(f, m)) : '<td class="w"></td>').join('')}</tr>`).join('')}</tbody></table></div>`;
+      if (left0) $('fund-stu').querySelector('.fd-g').scrollLeft = left0;
       const sp = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       $('fund-out').innerHTML = sp.length ? `<h4 class="fd-h">Đã chi</h4>` + sp.map(x => `<div class="fd-r"><button type="button" class="fd-o" data-sp="${esc(x.id)}" title="Sửa">${esc(x.note || 'Chi quỹ')}</button><span>${shortDate(dateOf(x.date))}/${x.date.slice(0, 4)}</span><span>${vnd(x.amount)}</span></div>`).join('') : '';
     }
@@ -1019,26 +1012,22 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         renderFund(); closeDlgs(); toast(del ? 'Đã xóa.' : 'Đã lưu.');
       } catch (er) { $('dsp-err').textContent = LMS.friendlyError(er); } finally { bs.forEach(b => { b.disabled = false; }); }
     }
-    async function payFund(sid, week, amount) { S.fund = await GBFund.pay(S.c, S.cls.id, sid, week, amount); renderFund(); }
-    async function clickFund(e) {
-      const o = e.target.closest('[data-sp]'); if (o) return openSpend(o.dataset.sp);
-      const b = e.target.closest('[data-fd],[data-fd-alt]'); if (!b || b.disabled) return;
-      const sid = b.dataset.fd || b.dataset.fdAlt, w = fundWeek(), amt = GBFund.rate(S.fund, w), had = Number(((S.fund.pays || {})[sid] || {})[w]) || 0;
-      if (b.dataset.fdAlt || had && had !== amt) return openFund(sid, w, had);
-      b.disabled = true;
-      try { await payFund(sid, w, had ? 0 : amt); const n = $('fund-list').querySelector(`[data-fd="${sid}"]`); if (n) n.focus({ preventScroll: true }); } catch (er) { b.disabled = false; fail(er); }
-    }
-    function openFund(sid, w, had) {
-      const st = S.students.find(x => x.id === Number(sid)); if (!st) return;
-      S.fdAt = { sid, w }; $('dfd-err').textContent = ''; $('dfd-amt').value = dots(had); $('dfd-del').hidden = !had;
-      $('dfd-info').textContent = st.student_name + ' · tuần ' + shortDate(dateOf(w)); openDlg('dlg-fund'); setTimeout(() => $('dfd-amt').focus(), 30);
-    }
-    async function saveFund(e, del) {
-      if (e) e.preventDefault();
-      const n = del ? 0 : Number($('dfd-amt').value.replace(/\D/g, '')) || 0, bs = [...$('dlg-fund').querySelectorAll('.acts button')];
-      if (!del && !n) { $('dfd-err').textContent = 'Nhập số tiền.'; return; }
-      bs.forEach(b => { b.disabled = true; });
-      try { await payFund(S.fdAt.sid, S.fdAt.w, n); closeDlgs(); toast(del ? 'Đã xóa.' : 'Đã lưu.'); } catch (er) { $('dfd-err').textContent = LMS.friendlyError(er); } finally { bs.forEach(b => { b.disabled = false; }); }
+    /* tick là đổi ngay trên trang rồi lưu; bấm liên tiếp nhiều ô thì các lần lưu xếp hàng, xong hết mới lấy bản đã lưu */
+    let fundN = 0;
+    async function tickFund(e) {
+      const i = e.target.closest('input[data-w]'); if (!i) return;
+      const m = i.dataset.w, sid = i.dataset.sid, on = i.checked, f = S.fund, v = GBFund.rate(f, m);
+      const list = sid === 'all'
+        ? S.students.filter(st => { const p = ((f.pays || {})[st.id] || {})[m]; return on ? !p && v && m >= GBFund.of(f, st, [], m).since : p; }).map(st => ({ sid: st.id, week: m, amount: on ? v : 0 }))
+        : [{ sid, week: m, amount: on ? v : 0 }];
+      if (sid === 'all' && !on && !(await LMS.confirm('Bỏ tick tuần ' + shortDate(dateOf(m)) + ' của cả lớp?', { ok: 'Bỏ tick' }))) { renderFund(); return; }
+      if (!list.length) { renderFund(); return; }
+      GBFund.put(S.fund, list); renderFund();
+      const n = $('fund-stu').querySelector(`input[data-w="${m}"][data-sid="${sid}"]`); if (n) n.focus({ preventScroll: true });
+      fundN++;
+      try { const r = await GBFund.tick(S.c, S.cls.id, list); if (fundN === 1) { S.fund = r; renderFund(); } }
+      catch (er) { fail(er); try { const r = await S.c.from('app_settings').select('value').eq('key', GBFund.KEY).maybeSingle(), x = r.data && r.data.value[S.cls.id]; if (x && fundN === 1) { S.fund = x; renderFund(); } } catch (e2) { /* mất mạng: tải lại trang sẽ thấy số đã lưu */ } }
+      finally { fundN--; }
     }
 
     /* ---------- Bốn mục và đổi lớp ---------- */
@@ -1187,7 +1176,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('student-list-body').addEventListener('click', e => { const b = e.target.closest('[data-att]'); if (b) { const [a, c] = b.dataset.att.split('|'); openAtt(a, c); } });
       ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if ('more' in b.dataset) { S.histAll = true; renderHistory(); icons(); } });
-      $('fund-list').addEventListener('click', clickFund); $('btn-spend').addEventListener('click', () => openSpend()); $('dlg-spend').querySelector('form').addEventListener('submit', saveSpend); $('dsp-del').addEventListener('click', () => saveSpend(null, true)); $('dsp-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); }); $('dlg-fund').querySelector('form').addEventListener('submit', saveFund); $('dfd-del').addEventListener('click', () => saveFund(null, true)); $('dfd-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); });
+      $('fund-stu').addEventListener('change', tickFund); $('fund-out').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp); }); $('btn-spend').addEventListener('click', () => openSpend()); $('dlg-spend').querySelector('form').addEventListener('submit', saveSpend); $('dsp-del').addEventListener('click', () => saveSpend(null, true)); $('dsp-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); });
       $('edit-class').addEventListener('click', openClassDlg);
       $('edit-meet').addEventListener('click', openMeetDlg);
       $('dlg-class').querySelector('form').addEventListener('submit', saveClassDlg);

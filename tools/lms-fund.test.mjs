@@ -37,3 +37,12 @@ test('20k từ tháng 10, 10k từ tháng 1; em nhập web đợt đầu tính t
   assert.equal(F.of(f, { id: 2, created_at: '2026-12-12T05:00:00Z' }, w, '2027-01-04').due, 30000);
 });
 test('đã chi', () => assert.equal(F.spent({ spends: [{ amount: 5000 }, { amount: 7000 }] }), 12000));
+test('tick nhiều tuần, bỏ tick; đổi mức thì tuần đã tick theo mức mới', () => {
+  let f = F.setup(null, true, [{ from: '2026-12-14', amount: 20000 }]);
+  F.put(f, [{ sid: 5, week: '2026-12-14', amount: 20000 }, { sid: 5, week: '2026-12-21', amount: 20000 }, { sid: 6, week: '2026-12-21', amount: 20000 }]);
+  F.put(f, [{ sid: 6, week: '2026-12-21', amount: 0 }]);
+  assert.deepEqual(Object.keys(f.pays), ['5']);
+  const g = F.setup(f, true, [{ from: '2026-12-14', amount: 20000 }, { from: '2026-12-21', amount: 10000 }]);
+  assert.equal(F.total(g), 30000); assert.equal(F.total(f), 40000);
+  assert.equal(F.of(g, { id: 5 }, ['2026-12-14', '2026-12-21'], '2026-12-21').short, 0);
+});

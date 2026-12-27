@@ -44,7 +44,14 @@
     if (!on) return f.from ? Object.assign(f, { on: false }) : null;
     var o = {};
     rates.forEach(function (r) { o[monday(r.from)] = Number(r.amount) || 0; });
+    var was = { rates: f.rates }, ps = {};
     f.rates = Object.keys(o).sort().map(function (k) { return { from: k, amount: o[k] }; });
+    /* tuần đã tick đủ mức cũ thì theo mức mới, để đổi mức xong không lệch */
+    Object.keys(f.pays || {}).forEach(function (id) {
+      ps[id] = {};
+      Object.keys(f.pays[id]).forEach(function (m) { var v = Number(f.pays[id][m]) || 0; ps[id][m] = v === rate(was, m) && rate(f, m) || v; });
+    });
+    f.pays = ps;
     return Object.assign(f, { on: true, from: f.rates[0].from });
   }
   /* đọc bản mới nhất, đổi rồi ghi; các lần bấm xếp hàng để không ghi đè nhau */
@@ -62,13 +69,20 @@
     line = p.catch(function () {});
     return p;
   }
-  function pay(c, id, sid, week, amount) {
+  /* tick, bỏ tick theo tuần: list = [{ sid, week, amount }], amount 0 là bỏ */
+  function put(f, list) {
+    var ps = f.pays = f.pays || {};
+    list.forEach(function (x) {
+      var mine = ps[x.sid] = ps[x.sid] || {};
+      if (x.amount > 0) mine[x.week] = x.amount; else delete mine[x.week];
+      if (!Object.keys(mine).length) delete ps[x.sid];
+    });
+    return f;
+  }
+  function tick(c, id, list) {
     return save(c, id, function (f) {
       if (!f) throw new Error('Lớp này chưa bật quỹ.');
-      var ps = f.pays = f.pays || {}, mine = ps[sid] = ps[sid] || {};
-      if (amount > 0) mine[week] = amount; else delete mine[week];
-      if (!Object.keys(mine).length) delete ps[sid];
-      return f;
+      return put(f, list);
     });
   }
   /* thêm, sửa một lần chi; x = null là xóa */
@@ -80,6 +94,6 @@
       return f;
     });
   }
-  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, pay: pay };
+  var api = { KEY: KEY, monday: monday, rate: rate, weeksOf: weeksOf, of: of, total: total, spent: spent, spend: spend, sorted: sorted, setup: setup, save: save, put: put, tick: tick };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.GBFund = api;
 })();
