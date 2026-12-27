@@ -48,10 +48,16 @@
       T.allStu = Promise.resolve(S.c.from('students').select('id,student_name,class_id').eq('is_active', true).neq('student_code', '0000').order('student_name')).then(r => { if (r.error) { T.allStu = null; throw r.error; } return r.data || []; });
       return T.allStu;
     }
+    /* Link Meet dùng chung cho mọi lớp online; không tải được thì hàng lớp chỉ ghi Online */
+    function loadMeet(force) {
+      if (!force && T.meetP) return T.meetP;
+      T.meetP = Promise.resolve(S.c.from('app_settings').select('value').eq('key', 'online_meet_url').maybeSingle()).then(r => { if (r.error) throw r.error; const v = r.data && r.data.value; T.meet = typeof v === 'string' && /^https?:\/\//i.test(v.trim()) ? v.trim() : ''; }).catch(() => { T.meetP = null; });
+      return T.meetP;
+    }
     async function loadTeacherWeek(monday, force) {
       if (!force && T.monday === monday) return;
       if (force) T.cache.delete(monday);
-      const [w, stu] = await Promise.all([T.cache.has(monday) ? T.cache.get(monday) : fetchWeek(monday), loadStudents(force)]);
+      const [w, stu] = await Promise.all([T.cache.has(monday) ? T.cache.get(monday) : fetchWeek(monday), loadStudents(force), loadMeet(force)]);
       T.cache.set(monday, w);
       T.stu = {}; const cids = new Set(w.sess.map(x => x.class_id));
       stu.forEach(x => { if (cids.has(x.class_id)) (T.stu[x.class_id] = T.stu[x.class_id] || []).push(x); });
@@ -457,7 +463,7 @@
       return `<div class="t-row" data-sid="${s.id}" data-cid="${cid}">
         <div class="t-row-head" aria-expanded="${open}">
           <b class="t-cname">${esc(cl.class_name || cl.class_code || '')}</b>
-          <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span><button type="button" class="t-chip t-att" data-t="att" data-sid="${s.id}" hidden></button></div></div>
+          <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button>${s.mode === 'online' && T.meet && !OFF.includes(s.status) && s.session_date >= ymd(new Date()) ? `<a class="t-chip t-mode t-meet" href="${esc(T.meet)}" target="_blank" rel="noopener">Vào Meet</a>` : `<span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>`}<span class="t-ic-tag">${icDayTag(s)}</span><button type="button" class="t-chip t-att" data-t="att" data-sid="${s.id}" hidden></button></div></div>
         <div class="t-body" ${open ? '' : 'hidden'}>
           ${old ? `<div class="t-grid t-day-ic"><div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div></div>` : ''}
           <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>${LMS.score.programOf(cl.class_code) === 'ielts' ? `<div><button type="button" class="btn-soft" data-t="speak" data-sid="${s.id}">Chấm Speaking</button></div>` : ''}
