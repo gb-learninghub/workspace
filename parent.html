@@ -67,11 +67,15 @@ form.code button{height:48px;color:#16181D;min-width:44px;text-align:right;font-
 .sheet{width:100%;max-width:560px;max-height:min(80dvh,640px);display:flex;flex-direction:column;overflow:hidden;background:#fff}
 html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 .sheet .mbd{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 14px}
+/* iPad dọc: cột hẹp, số tiền và nhãn không được gãy hàng */
+@media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.nums span{white-space:nowrap}.nofee .nums>*{padding-left:9px}.nofee .nums>:first-child{padding-left:0}.nofee .nums span{font-size:12px}}
+@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .st{font-size:13px}.sum>b{font-size:20px}}
 @media(max-width:640px){
 .w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
 .two{grid-template-columns:minmax(0,1fr);gap:14px}.low{gap:26px}
 .box{padding:14px 18px 18px}.k{min-height:146px}.k .n{font-size:40px}.y{min-height:0;gap:4px;padding-top:8px;padding-bottom:12px}.y .row{--p:18px}.sum>b{font-size:22px}
 .nums{margin:18px 0 10px}.nofee{margin-bottom:10px}.nofee .nums{margin:6px 0 0}.nums>*{padding-left:10px}.nums b{font-size:22px}.nums span{font-size:12px}
+.top:has(button){padding-top:14px}.sheet .row{grid-template-columns:38% minmax(0,1fr) auto}
 .l,.r2{display:contents}.sec1{order:1}.sec2{order:2}.fee{order:3;margin:0}
 }
 </style>
