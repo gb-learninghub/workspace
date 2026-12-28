@@ -111,23 +111,18 @@
     .it-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}
     .it-s>span{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#16181D}.it-s b{font-weight:600}.it-s small{margin-left:5px;font-size:12px;font-weight:400;color:#5B626E}.it-s .low{color:#B54708}.it-s .miss{color:#B42318}
   }
-  /* Tiến độ theo dạng bài: mỗi dạng một thanh, vạch nhỏ là tỉ lệ đúng trước đó */
-  .pd{border-top:1px solid #E6E4DF}.pd:first-child{border-top:0}
-  .pd>.pd-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:12px 0;border:0;background:none;color:#16181D;text-align:left}button.pd-b{cursor:pointer}
-  .pd>.pd-b>b{font-size:15px;font-weight:600}.pd>.pd-b>b+b{text-align:right}.pd.low>button>b+b{color:#B54708}.pd>button.pd-b:hover>b:first-child{text-decoration:underline}
-  .pd-t{grid-column:1/-1;position:relative;height:8px;margin:8px 0;border-radius:9999px;background:#E9E7E1}
-  .pd-t i{position:absolute;border-radius:9999px}
-  .pd-f{inset:0 auto 0 0;background:#16181D}.pd-k{top:-5px;width:18px;height:18px;margin-left:-9px;border:5px solid #16181D;background:#fff}
-  .pd.low .pd-f{background:#D9822B}.pd.low .pd-k{border-color:#D9822B}
-  .pd-t .pd-o{top:-5px;width:4px;height:18px;margin-left:-2px;border:1px solid #fff;border-radius:2px;background:#8A8F98}
-  .pd>.pd-b>small{font-size:13px;color:#5B626E}.pd>.pd-b>small+small{text-align:right}
-  .pd-q{margin:0 0 12px;padding:0 14px;border-radius:6px;background:#F7F6F3}.pd-q>.cw-r:first-child{border-top:0}
+  /* Tiến độ theo dạng bài: mỗi dạng đúng một hàng gồm tên, thanh, phần trăm; số câu, tăng giảm nằm trong phần bấm mở */
+  .pd{border-top:1px solid #DDD9D0}.pd:first-child{border-top:0}
+  .pd>.pd-b{display:grid;grid-template-columns:256px minmax(0,1fr) 44px;gap:0 16px;align-items:center;width:100%;height:44px;padding:0;border:0;background:none;color:#16181D;font-size:15px;text-align:left}button.pd-b{cursor:pointer}
+  .pd>.pd-b>b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd.low>.pd-b>b+.pd-t+b{color:#B54708}.pd>button.pd-b:hover>b:first-child{color:#8A6100}
+  .pd-t{height:8px;background:#E3E0D8}.pd-f{display:block;height:100%;background:#0F766E}.pd.low .pd-f{background:#C2570C}
+  .pd-q{padding:0 0 12px}.pd-m{margin:0;font-size:13px;color:#5F6B7A}.pd-m+.cw-r{border-top:0}
+  @media(max-width:640px){.pd>.pd-b{grid-template-columns:256px minmax(0,1fr) 44px;gap:0 12px}}
   .cw-r small.pd-x{display:-webkit-box;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#16181D}
   .pd-tabs{--pb:26px;display:inline-flex;max-width:100%;margin-left:auto}.pd-tabs[hidden]{display:none}.pd-tabs>button{min-width:0!important;padding:0 7px;cursor:pointer}.pd-tabs>.on{background:#16181D;color:#fff}.pd-n{display:none}
   @media(max-width:640px){.pd-tabs:not([hidden]){--pb:32px;display:flex;flex:1 0 100%}.pd-tabs>button{flex:1 1 auto;padding:0 8px}.pd-w{display:none}.pd-n{display:inline}}
   .pd-fix{display:flex;flex-direction:column;height:520px;padding-bottom:16px}.pd-fix .cw-h{min-height:28px}.pd-fix>#cw-wrong{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 0 0;scrollbar-width:thin}
-  .pd.is-0 b{color:#5B626E}
-  .pd-l{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5B626E}.pd-l[hidden]{display:none}.pd-l i{width:2px;height:14px;background:#8A8F98}
+  .pd.is-0 b{color:#5F6B7A;font-weight:400!important}
   /* Lịch sử: mỗi buổi một hàng */
   .hs{display:grid;grid-template-columns:150px 76px minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-top:1px solid #E6E4DF;font-size:14px;color:#1B1D22}
   .cw-g+.hs{border-top:0}
@@ -311,7 +306,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div id="wk-ov"><div id="wk-nav" class="wk-nav" role="group" aria-label="Chọn tuần"><button type="button" id="btn-prev-week" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span id="week-indicator">–</span><button type="button" id="btn-next-week" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" id="btn-curweek" disabled>Tuần này</button></div><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
         <div id="schedule-grid"></div>
       </section>
-      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><span class="pd-l" id="cw-wrong-l" hidden></span><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div></div><div id="cw-wrong"></div></section>
+      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div></div><div id="cw-wrong"></div></section>
       </div>
       <div>
       <section class="cw-c cw-fix"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
@@ -1000,17 +995,22 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function drawSkills() {
       const kd = S.kd, tabs = GBKinds.TABS[LMS.score.programOf(S.cls.class_code)] || Object.keys(kd), cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]) || tabs[0], l = kd[cur] || [], band = l.some(d => d.band != null);
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || (band && d.t === 'Band chung'))), mark = /^(Writing|Speaking)$/.test(cur);
-      $('cw-wrong-t').textContent = 'Tiến độ theo dạng bài'; $('cw-wrong-l').hidden = mark && !l.some(d => d.o != null); $('cw-wrong-l').innerHTML = mark ? '<i></i>Bài trước' : '02 tuần gần nhất'; $('cw-wrong-l').title = mark ? '' : 'Vạch nhỏ trên thanh: 6 tuần trước đó';
+      $('cw-wrong-t').textContent = 'Tiến độ theo dạng bài';
       $('cw-wrong-tabs').hidden = tabs.length < 2;
       $('cw-wrong-tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="pd-w">Global Success</span><span class="pd-n">GS</span>' : esc(t)}</button>`).join('');
       $('cw-wrong').innerHTML = l.map((d, i) => {
-        const k = d.o == null ? null : Math.round(10 * (band ? d.band - d.o : d.p - d.o)) / 10, u = band ? '' : '%', w = band ? d.band / 9 * 100 : d.p, o = band ? d.o / 9 * 100 : d.o, tag = band ? 'div' : 'button';
-        return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><${tag} class="pd-b"${band ? '' : ` type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}"`}><b>${esc(d.t)}</b><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" style="left:${o}%"></i>`}<i class="pd-k" style="left:clamp(9px,${w}%,calc(100% - 9px))"></i></span><small>${band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu${d.now.no ? ', bỏ trống ' + d.now.no : ''}`}</small><small>${k == null ? '' : k > 0 ? `Tăng ${k}${u}` : k < 0 ? `Giảm ${-k}${u}` : 'Không đổi'}</small></${tag}>${band ? '' : `<div class="pd-q" id="pd-${i}" hidden></div>`}</div>`; }).join('')
-        + none.map(t => `<div class="pd is-0"><div class="pd-b"><b>${esc(t)}</b><b></b><span class="pd-t" aria-hidden="true"></span><small>${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small><small></small></div></div>`).join('');
+        const w = band ? d.band / 9 * 100 : d.p;
+        return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><button class="pd-b" type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}" title="${esc(d.t)}"><b>${esc(d.t)}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i></span><b>${band ? d.band.toFixed(1) : d.p + '%'}</b></button><div class="pd-q" id="pd-${i}" hidden></div></div>`; }).join('')
+        + none.map(t => `<div class="pd is-0"><div class="pd-b" title="${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}"><b>${esc(t)}</b><span class="pd-t" aria-hidden="true"></span><b></b></div></div>`).join('');
       $('cw-wrong-box').classList.add('pd-fix'); $('cw-wrong').scrollTop = 0; S.skills = l;
     }
+    /* Dòng số liệu khi mở một dạng: số em, số câu, tăng giảm so với trước */
+    function skillMeta(d) {
+      const band = d.band != null, k = d.o == null ? null : Math.round(10 * (band ? d.band - d.o : d.p - d.o)) / 10, u = band ? '' : '%', was = band ? 'bài trước' : '6 tuần trước';
+      return `<p class="pd-m">${[band ? d.n + ' em' : `${d.now.st.size} em, ${d.now.n} câu trong 14 ngày qua`, !band && d.now.no ? 'bỏ trống ' + d.now.no : '', k == null ? '' : k ? `${k > 0 ? 'tăng' : 'giảm'} ${Math.abs(k)}${u} so với ${was}` : `không đổi so với ${was}`].filter(Boolean).join(', ')}</p>`;
+    }
     function openSkill(b) {
-      const q = $('pd-' + b.dataset.pd), on = q.hidden; if (on && !q.innerHTML) q.innerHTML = skillQs(S.skills[b.dataset.pd]);
+      const q = $('pd-' + b.dataset.pd), on = q.hidden; if (on && !q.innerHTML) { const d = S.skills[b.dataset.pd]; q.innerHTML = skillMeta(d) + (d.band == null ? skillQs(d) : ''); }
       q.hidden = !on; b.setAttribute('aria-expanded', on);
       if (on) { const w = $('cw-wrong'), r = b.parentElement.getBoundingClientRect(), v = w.getBoundingClientRect(); if (r.bottom > v.bottom) w.scrollTop += Math.min(r.bottom - v.bottom, r.top - v.top); } /* khung cao cố định: cuộn vừa đủ để thấy câu vừa mở */
     }
@@ -1018,7 +1018,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     async function renderWrong() {
       if (!S.cols) return;
       try { const o = await skillsOf(); const pg = LMS.score.programOf(S.cls.class_code); if (Object.keys(o).length || (pg !== 'gs' && GBKinds.TABS[pg])) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
-      $('cw-wrong-l').hidden = $('cw-wrong-tabs').hidden = true; $('cw-wrong-box').classList.remove('pd-fix');
+      $('cw-wrong-tabs').hidden = true; $('cw-wrong-box').classList.remove('pd-fix');
       const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
       $('cw-wrong-box').hidden = !t; if (!t) return;
       try {
