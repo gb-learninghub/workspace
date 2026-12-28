@@ -72,10 +72,13 @@ html:root:root:root:root:root body #kho .kho-items{padding-left:24px}}
 .as-r.as-th{height:32px;font-size:13px;color:#5F6B7A}
 .as-r select{appearance:none;-webkit-appearance:none;width:100%;height:43px;margin:0;padding:0 20px 0 0;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%235F6B7A' stroke-width='1.6'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 4px center;color:inherit;font:inherit;text-overflow:ellipsis;cursor:pointer}
 .as-due{position:relative;display:flex;align-items:center;height:43px}.as-due input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.as-due.no,.as-r i{color:#5F6B7A;font-style:normal}.as-due:focus-within{outline:2px solid #16181D;outline-offset:-2px}
+.as-r>.as-lk{justify-self:end}
+/* Đã giao: bốn cột, dòng ghi thêm của lớp nằm dưới, thẳng cột Buổi */
+#sn-body .as-r{grid-template-columns:72px minmax(0,1fr) 68px 60px}#sn-body .as-r:has(+.as-out){border-bottom:0;height:36px}#sn-body .as-out{margin:0;padding:0 0 10px 80px;border-bottom:1px solid #DDD9D0;font-size:13px;line-height:1.45;color:#5F6B7A}#sn-body .as-out:has(+.as-out){border-bottom:0;padding-bottom:2px}
 .as-all{color:#8A6100!important;font-weight:600}.as-all .as-due.no{color:inherit}
 /* cửa sổ dọc, cao cố định để đổi phần không nhảy (Bảo yêu cầu 28/12/2026) */
-html body #dlg-assign:not(#_):not(#_) .dw{width:min(420px,100%)!important}#as-steps{height:min(520px,calc(100vh - 230px));height:min(520px,calc(100dvh - 230px));overflow-y:auto;overscroll-behavior:contain}
-#as-steps:has(>.as-st[data-st=cai]:not([hidden])){height:min(564px,calc(100vh - 230px));height:min(564px,calc(100dvh - 230px))}
+html body #dlg-assign:not(#_):not(#_) .dw{width:min(420px,100%)!important}#as-steps{height:min(568px,calc(100vh - 230px));height:min(568px,calc(100dvh - 230px));overflow-y:auto;overscroll-behavior:contain}
+#as-steps:has(>.as-st[data-st=cai]:not([hidden])){height:min(656px,calc(100vh - 230px));height:min(656px,calc(100dvh - 230px))}
 /* bốn phần của hộp Giao bài: phần đang mở có gạch đậm, phần thu gọn một hàng 48px ghi tóm tắt */
 html body .as-h:not(#_):not(#_):not(#_){display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;height:48px;min-height:0;margin:0;padding:0;border:0;border-bottom:1px solid #DDD9D0;border-radius:0;background:none;color:#16181D;font:inherit;font-size:15px;text-align:left;cursor:pointer;box-shadow:none}html body .as-st.up>.as-h:not(#_):not(#_):not(#_){border-bottom-color:#6B6F78}html body .as-h:not(#_):not(#_):not(#_):disabled{color:#5F6B7A;cursor:default}
 .as-h>b{font-weight:700}.as-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as-h>i,html body .as-lk:not(#_):not(#_):not(#_){font-style:normal;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#B9B4A8;text-underline-offset:5px}.as-h:disabled>i{visibility:hidden}
@@ -139,7 +142,8 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
     <section class="as-st" data-st="bai"><button type="button" class="as-h" aria-expanded="false"><b>Bài</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-items"></div><div class="as-ft"><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
     <section class="as-st" data-st="lop"><button type="button" class="as-h" aria-expanded="false"><b>Lớp</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-cls"></div><div class="as-ft"><button type="button" id="as-more" class="as-lk"></button><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
     <section class="as-st" data-st="hs"><button type="button" class="as-h" aria-expanded="false"><b>Học sinh</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-stu"></div><div class="as-ft"><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
-    <section class="as-st" data-st="han"><button type="button" class="as-h" aria-expanded="false"><b>Buổi, hạn</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div class="as-r as-th"><span>Lớp</span><span>Buổi học</span><span>Hạn làm</span></div><div id="as-rows"></div></div></section>
+    <section class="as-st" data-st="han"><button type="button" class="as-h" aria-expanded="false"><b>Buổi, hạn</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div class="as-r as-th"><span>Lớp</span><span>Buổi học</span><span>Hạn làm</span></div><div id="as-rows"></div><div class="as-ft"><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
+    <section class="as-st" data-st="mo"><button type="button" class="as-h" aria-expanded="false"><b>Giờ mở</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div class="as-r as-th"><span>Lớp</span><span>Học sinh thấy bài từ</span><span></span></div><div id="as-open"></div></div></section>
     </div>
     <p class="err" id="as-err" role="alert"></p>
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
@@ -166,6 +170,6 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=116"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=117"></script>
 </body>
 </html>

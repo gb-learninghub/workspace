@@ -55,8 +55,8 @@ window.GBExamPublish = (() => {
     }
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
-    /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, khóa Student's notes ở Mock, có In-class hay không */
-    if (doc.show && !B.tasks) live.show = doc.show; if (doc.lockn) live.lockn = true;
+    /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, số lần làm Mock (0 là không giới hạn), khóa Student's notes ở Mock, có In-class hay không */
+    if (doc.show && !B.tasks) live.show = doc.show; if (doc.tries && !B.tasks) live.tries = doc.tries; if (doc.lockn) live.lockn = true;
     if (B.pics.length) live.pics = B.pics;
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts, noic: !!doc.noic };
