@@ -53,6 +53,7 @@ h2{margin:0;font-size:20px;font-weight:700}
 .ls{grid-column:1/-1;margin-top:3px;font-size:14px;color:#5F6B7A;overflow-wrap:anywhere}
 .fold+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
 .st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B45309}.nx{color:#1D5FBF}
+.amt{font-weight:600;white-space:nowrap}
 .tm{font-style:normal;font-weight:600;white-space:nowrap;color:var(--k)}
 .k-done{--k:#15703A}.k-off{--k:#B42318}.k-next{--k:#1D5FBF}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) button{border-radius:0!important}.k-mk{--k:#B45309}.k-wait{--k:#5F6B7A}
 .sec1 h2{color:#1D5FBF}.sec2 h2{color:#9D174D}.sec3 h2{color:#0F766E}.fee h2{color:#067647}
@@ -340,11 +341,13 @@ h2{font-size:18px}
   }
   function paidSt(m, sh) { return m.status === 'Đã đóng' ? st((sh && m.paid_on ? 'Đóng' : 'Đã đóng') + (m.paid_on ? ' ' + dm(pd(m.paid_on)) : ''), 'ok') : st(m.status); }
   /* mỗi tháng một hàng (Bảo yêu cầu 28/12/2026): số tiền còn phải đóng, cột phải đếm ngược, không ghi ngày hạn (Bảo yêu cầu 28/12/2026), trễ bao lâu hoặc ngày đã đóng */
+  /* số tiền: gần hạn hoặc trễ đỏ, còn xa hạn cam, đóng rồi xanh lá (Bảo yêu cầu 28/12/2026) */
+  function money(n, c) { return '<span class="amt ' + c + '">' + vnd(n) + '</span>'; }
   function feeRow(name, m) {
     if (!m || m.fee == null || m.status === 'Chưa có thông tin') return row3('<b>' + esc(name) + '</b>', '', st(m ? m.status : 'Chưa có thông tin'));
-    var rest = restOf(m), left = daysTo(m);
-    return row3('<b>' + esc(name) + '</b>', rest > 0 ? (left > NEAR && Number(m.paid) > 0 ? 'Thiếu ' : '') + vnd(rest) : vnd(m.fee),
-      rest <= 0 ? paidSt(m, true) : left < 0 ? st(lateTx(m), 'bad') : left <= NEAR ? st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa') : st('Còn ' + left + ' ngày'));
+    var rest = restOf(m), left = daysTo(m), c = rest <= 0 ? 'ok' : left <= NEAR ? 'bad' : 'wa';
+    return row3('<b>' + esc(name) + '</b>', (rest > 0 && left > NEAR && Number(m.paid) > 0 ? 'Thiếu ' : '') + money(rest > 0 ? rest : m.fee, c),
+      rest <= 0 ? paidSt(m, true) : st(left < 0 ? lateTx(m) : left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', c));
   }
   function kidMonths(k) { return ((k.tuition && k.tuition.months) || []).slice().sort(function (p, q) { return p.month < q.month ? 1 : -1; }); }
   /* tên hai chữ cuối cho vừa một hàng (Bảo yêu cầu 28/12/2026); hai em trùng hai chữ cuối thì ghi đủ tên */
@@ -368,15 +371,15 @@ h2{font-size:18px}
     });
     var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử</button>';
     if (up) return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>' + 'Học phí ' + (late ? '' : 'tháng ' + cur.slice(5) + ' ') + '<b>' + (part ? 'còn thiếu' : 'chưa đóng') + '</b></span>' + btn + '</div>' +
-      '<div class="row sum"><b>' + vnd(total) + '</b><span></span>' + (late ? st('Có tháng quá hạn', 'bad') : st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa')) + '</div>' +
-      (many || late ? '<div>' + rows + '</div>' : part ? '<div>' + row3('<b>Đã đóng</b>', vnd(part.paid) + ' / ' + vnd(part.fee)) + '</div>' : '') + '</section>' };
+      '<div class="row sum"><b class="bad">' + vnd(total) + '</b><span></span>' + (late ? st('Có tháng quá hạn', 'bad') : st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'bad')) + '</div>' +
+      (many || late ? '<div>' + rows + '</div>' : part ? '<div>' + row3('<b>Đã đóng</b>', money(part.paid, 'ok') + ' / ' + vnd(part.fee)) + '</div>' : '') + '</section>' };
     var one = kids.length === 1 && kidMonths(kids[0]).filter(function (m) { return m.month === cur; })[0], paid = one && allPaid && one.paid_on ? ' ' + dm(pd(one.paid_on)) : '';
-    return { up: up, html: fold('fee', 'Học phí tháng ' + cur.slice(5), [total ? (part ? 'Còn thiếu' : 'Chưa đóng') + (fo.fee ? '' : ' ' + vnd(total)) : allPaid ? (many ? 'Đã đóng đủ' : 'Đã đóng' + paid) : 'Chưa có thông tin', total ? 'wa' : ''], rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', vnd(total)) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : ''), popBtn('fee', 'Lịch sử đóng')) };
+    return { up: up, html: fold('fee', 'Học phí tháng ' + cur.slice(5), [total ? (part ? 'Còn thiếu' : 'Chưa đóng') + (fo.fee ? '' : ' ' + vnd(total)) : allPaid ? (many ? 'Đã đóng đủ' : 'Đã đóng' + paid) : 'Chưa có thông tin', total ? 'wa' : ''], rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', money(total, 'wa')) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : ''), popBtn('fee', 'Lịch sử đóng')) };
   }
   /* Lịch sử đóng: mỗi tháng một hàng, ngày đóng nằm luôn ở cột phải (Bảo yêu cầu 28/12/2026); có từ hai em thì tên tháng ở trên, mỗi em một hàng */
   function feePast(name, m) {
     var ok = m.fee != null && m.status !== 'Chưa có thông tin', rest = restOf(m);
-    return row3('<b>' + esc(name) + '</b>', ok ? vnd(m.fee) : '', !ok ? st('Chưa có thông tin') : rest > 0 ? st(Number(m.paid) > 0 ? 'Thiếu ' + vnd(rest) : lateTx(m), 'bad') : paidSt(m));
+    return row3('<b>' + esc(name) + '</b>', ok ? money(m.fee, rest > 0 ? 'bad' : 'ok') : '', !ok ? st('Chưa có thông tin') : rest > 0 ? st(Number(m.paid) > 0 ? 'Thiếu ' + vnd(rest) : lateTx(m), 'bad') : paidSt(m));
   }
   function feeHistoryHtml() {
     var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), by = {};
