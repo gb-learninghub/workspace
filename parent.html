@@ -230,18 +230,17 @@ h2{font-size:18px}
   }
 
   function hwWeek(x) { return x.week_start ? String(x.week_start).slice(0, 10) : (x.due_at ? mondayOf(ymd(new Date(x.due_at))) : weekRange()[0]); }
-  /* Tên bài cho phụ huynh: bỏ mã chương trình ở đầu, loại bài ghi tiếng Việt ở hàng dưới */
-  var HWT = { 'mock test': 'Thi thử', 'practice test': 'Luyện tập', 'lesson': 'Bài học' };
+  /* Tên bài cho phụ huynh: bỏ mã chương trình ở đầu và loại bài ở cuối; không ghi Thi thử, Luyện tập, có nộp là được (Bảo yêu cầu 28/12/2026) */
   function hwName(n) {
-    var p = String(n == null ? '' : n).split(' · '), t = p.length > 1 ? HWT[p[p.length - 1].trim().toLowerCase()] : '';
-    if (t) p.pop();
+    var p = String(n == null ? '' : n).split(' · ');
+    if (p.length > 1 && /^(mock test|practice test|lesson)$/i.test(p[p.length - 1].trim())) p.pop();
     if (p.length > 1 && /^(IE|TO|GT|AC\d+|GS\d+)$/.test(p[0].trim())) p.shift();
-    return [p.join(' · '), t || ''];
+    return p.join(' · ');
   }
   function hwRow(x) {
-    var nm = hwName(x.name), s = HW[x.state] || HW.pending, due = x.due_at ? new Date(x.due_at) : null;
+    var s = HW[x.state] || HW.pending, due = x.due_at ? new Date(x.due_at) : null;
     var d = due ? 'Hạn ' + pad(due.getDate()) + '/' + pad(due.getMonth() + 1) + ' ' + pad(due.getHours()) + ':' + pad(due.getMinutes()) : 'Chưa đặt hạn';
-    return row3('<span><b>' + esc(nm[0]) + '</b>' + (nm[1] ? '<small>' + nm[1] + '</small>' : '') + '</span>', '<small>' + esc(d) + '</small>', st(s[0], s[1]));
+    return row3('<b>' + esc(hwName(x.name)) + '</b>', '<small>' + esc(d) + '</small>', st(s[0], s[1]));
   }
   /* Bài kho tự giao mà giáo viên chưa bấm Giao (không tuần, không hạn): nằm ở mục Bài luyện thêm, không ghi Chưa nộp (Bảo chốt 28/12/2026) */
   function isExtra(x) { return !x.week_start && !x.due_at; }
@@ -253,8 +252,8 @@ h2{font-size:18px}
     }).map(function (x) { return x[0]; });
   }
   function extraRow(x) {
-    var nm = hwName(x.name), s = x.state === 'done' ? ['Đã làm', 'ok'] : x.state === 'partial' ? HW.partial : null;
-    return row3('<span><b>' + esc(nm[0]) + '</b></span>', nm[1] ? '<small>' + nm[1] + '</small>' : '', s ? st(s[0], s[1]) : '');
+    var s = x.state === 'done' ? ['Đã làm', 'ok'] : x.state === 'partial' ? HW.partial : null;
+    return '<div class="row"><b style="grid-column:1/3">' + esc(hwName(x.name)) + '</b>' + (s ? st(s[0], s[1]) : '') + '</div>';
   }
   var open = false;
   function extraHtml(ch) {
@@ -265,7 +264,7 @@ h2{font-size:18px}
   /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, đã nộp, bài "(cũ)" sau cùng (Bảo chốt 27/12/2026); còn lại xem ở cửa sổ */
   function hwRank(x) { return /\(cũ\)/i.test(String(x.name || '').normalize('NFC')) ? 5 : x.state === 'overdue' ? 0 : x.state === 'done' ? 4 : x.due_at ? 1 : x.state === 'partial' ? 2 : 3; }
   /* cùng tuần, không có hạn: đề số lớn (mới hơn) đứng trước */
-  function hwNo(x) { var m = hwName(x.name)[0].match(/\d+(?=\D*$)/); return m ? +m[0] : 0; }
+  function hwNo(x) { var m = hwName(x.name).match(/\d+(?=\D*$)/); return m ? +m[0] : 0; }
   function homeworkHtml(ch) {
     var l = hwNow(ch).map(function (x, i) { return [x, i]; }).sort(function (p, q) {
       var a = hwRank(p[0]), b = hwRank(q[0]), wa = hwWeek(p[0]), wb = hwWeek(q[0]);
