@@ -154,6 +154,8 @@
     .o1r{grid-template-columns:minmax(0,1fr) 116px 78px 36px}.o1r>.w,.o1r .s-w{display:none}.o1r .s-m{display:inline}.o1r>span{padding-right:4px}html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:4}#cw-care .o1r{grid-template-columns:minmax(0,1fr) 140px 0 36px}
     .o1h #week-indicator{min-width:0;font-size:13px}.o1h #wk-nav>button{width:28px!important}}
   #fund-stu{--mc:#0F766E;--mb:#D8EEEA}#gm-list{--mc:#A8480A;--mb:#FBE6D2} /* màu dải tháng ở Quỹ, Điểm game */
+  :is(.fd-g,.gg) .s-m{display:none}#fund-stu>.hm,#gm-list>.hm{margin-top:12px}
+  @media(max-width:640px){:is(.fd-g,.gg) .s-w{display:none}:is(.fd-g,.gg) .s-m{display:inline}html body :is(.fd-g,.gg) tbody th:not(#_){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}html body .fd-g thead th:not(#_):nth-child(1){width:27%}html body .fd-g thead th:not(#_):nth-child(2){width:17%}}
   /* Cửa sổ Đổi lớp: gom theo chương trình, bốn cột đều nhau (điện thoại ba cột), lớp đang mở gạch vàng */
   .cw-cls h3{margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700}.cw-cls h3:first-child{margin-top:0}
   .cw-cls>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.cw-cls a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#16181D;white-space:nowrap}.cw-cls a:hover{color:#8A6100}.cw-cls a[aria-current]{color:#8A6100;text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -178,7 +180,7 @@
     main>:is([data-t="bai-tap"],[data-t="lich-su"],[data-t="hoc-sinh"],[data-t="quy"],[data-t="diem-game"]){display:flex;flex-direction:column}
     main>[data-t]>:is(.cw-h,.flex){flex:none}
     #cw-prog{display:flex;flex-direction:column;min-height:0}.gb-w{flex:0 1 auto;min-height:0;scrollbar-gutter:stable;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}.gb thead th{position:sticky;top:0;z-index:2}.gb-l{flex:none}
-    #session-history-list,#fund-list,#gm-list,main>[data-t="hoc-sinh"]>.overflow-x-auto{min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
+    #session-history-list,#fund-list,#gm-box,main>[data-t="hoc-sinh"]>.overflow-x-auto{min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
     main>[data-t="hoc-sinh"] thead th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:inset 0 -1px #E6E4DF}
   }
   @media(max-width:1023px){.cw-back{top:0}html body:has(>#lms-nav)>header #class-title-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important}#class-title-text{white-space:nowrap}}
@@ -224,7 +226,7 @@
   .fd-k{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0 18px;min-height:46px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.fd-k>b{font-weight:600;overflow-wrap:anywhere}.fd-k.all>b{font-weight:700}
   .fd-k button{min-width:0!important;min-height:40px;padding:0!important;border:0;background:none;color:#5F6B7A;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fd-k button:hover{color:#8A6100}.fd-k button:disabled{opacity:.35;cursor:default}
   .fd-k button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline;text-decoration-color:#D9A93A;text-decoration-thickness:3px;text-underline-offset:6px}.fd-k small{display:block;font-size:12px;font-weight:400;color:#5F6B7A}
-  .fd-h{display:flex;align-items:center;margin:20px 0 0;min-height:44px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}.fd-h h4{margin:0;font:inherit}.fd-o{min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-weight:700;line-height:24px;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
+  .fd-o{min-width:0!important;min-height:44px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-weight:700;line-height:24px;text-align:left;overflow-wrap:anywhere;cursor:pointer}.fd-o:hover{color:#8A6100}
   @media(max-width:640px){.fd-n{flex-wrap:wrap;row-gap:12px!important}.fd-n>div{flex:0 0 33.33%!important;box-sizing:border-box}.fd-n>div:nth-child(4){padding-left:0;border-left:0}.fd-r{gap:0 10px;font-size:14px}#fund-out .fd-r{grid-template-columns:calc(33.33% + 11px) minmax(0,1fr)}#fund-out .fd-o{padding-right:10px!important}html body .fd-g thead{display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important}.fd-g table{font-size:14px}.fd-g thead th{font-size:12px}.fd-g :is(th,td){padding-right:12px}.fd-g :is(th,td):first-child{min-width:104px;max-width:120px}.fd-g thead th:nth-child(1){width:25%}.fd-g thead th:nth-child(2){width:19%}.fd-g .w{padding-right:0}.fd-g td.w label{flex-wrap:wrap;align-content:center}.fd-g td.w small{margin:0;line-height:1}.fd-g .w .wk{min-width:0!important}.fd-g .fd-p{display:none}.fd-n>div:not(:first-child,:nth-child(4)){padding:0 0 0 10px}.fd-n>div:is(:first-child,:nth-child(4)){padding:0}.fd-n b{font-size:20px}.fd-n span{font-size:12px}html body .hx:not(#_):not(#_) b{font-size:40px!important}html body .hn:not(#_):not(#_){flex-wrap:nowrap}html body .hn:not(#_):not(#_)>div{flex:1 1 25%!important;padding:0 0 0 10px!important;border-left:1px solid #D5D0C5}html body .hn:not(#_):not(#_)>div:first-child{padding-left:0!important;border-left:0}}
   /* Điểm game (mẫu Bảo duyệt 27/12/2026) */
   @media(min-width:641px){html body #gm-n.hn:not(#_):not(#_){grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -346,10 +348,24 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div id="session-history-list"></div>
     </section>
     <section class="cw-c" data-t="quy" aria-label="Quỹ lớp">
-      <div id="fund-list"><div id="fund-stu"></div><div id="fund-out"></div></div>
+      <div id="fund-list">
+      <section class="o1" style="--c:#0F766E">
+        <div class="o1h" data-fold="fund"><h3>Đóng quỹ</h3><p id="os-fund"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="fund-stu">Thu gọn</button></div>
+        <div id="fund-stu"></div>
+      </section>
+      <section class="o1" style="--c:#B42318">
+        <div class="o1h" data-fold="out"><h3>Đã chi</h3><p id="os-out"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="fund-out">Thu gọn</button></div>
+        <div id="fund-out"></div>
+      </section>
+      </div>
     </section>
     <section class="cw-c" data-t="diem-game" aria-label="Điểm game">
-      <div id="gm-list"></div>
+      <div id="gm-box">
+      <section class="o1" style="--c:#A8480A">
+        <div class="o1h" data-fold="game"><h3>Xếp hạng</h3><p id="os-game"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="gm-list">Thu gọn</button></div>
+        <div id="gm-list"></div>
+      </section>
+      </div>
     </section>
   </main>
 
@@ -735,11 +751,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (!S.students.length && S.cls.is_active && await LMS.confirm('Lớp ' + S.cls.class_code + ' không còn học viên. Chuyển lớp này sang Lưu trữ? Lịch sử buổi học và điểm danh vẫn được giữ.', { ok: 'Lưu trữ' })) setClassState('archived');
     }
     function openAtts(sid) { S.attSid = Number(sid); renderAttDlg(); openDlg('dlg-atts'); }
-    /* Thu gọn từng phần ở Tổng quan, thao tác như trang học viên; nhớ phần đang thu gọn trên từng máy */
+    /* Thu gọn từng phần ở Tổng quan, Quỹ, Điểm game, thao tác như trang học viên; nhớ phần đang thu gọn trên từng máy */
     const FOLD = 'gb_cls_fold', foldSum = (k, t) => { $('os-' + k).textContent = t; };
     let shut = []; try { shut = JSON.parse(localStorage.getItem(FOLD)) || []; } catch (e) { shut = []; }
     function setFold() {
-      $('cw-one').querySelectorAll('.o1h').forEach(h => {
+      document.querySelectorAll('.o1h').forEach(h => {
         const on = !shut.includes(h.dataset.fold), b = h.querySelector('.o1b');
         h.parentElement.classList.toggle('shut', !on); b.textContent = on ? 'Thu gọn' : 'Xem'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', h.querySelector('h3').textContent + ': xem hoặc thu gọn');
       });
@@ -758,6 +774,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     /* Đổi tháng rồi giữ con trỏ ở đúng nút vừa bấm */
     function stepMonth(b, box, key, draw) { const d = b.dataset.d; S[key] = b.dataset.hm; draw(); box.scrollTop = 0; (box.querySelector(`.hm [data-d="${d}"]`) || box.querySelector('.hm button')).focus({ preventScroll: true }); }
+    /* Tên đủ trên máy tính, hai chữ cuối trên điện thoại */
+    const name2 = st => `<span class="s-w">${esc(st.student_name)}</span><span class="s-m">${esc(String(st.student_name).trim().split(/\s+/).slice(-2).join(' '))}</span>`;
     function renderSchedule() {
       const dates = weekDates(S.offset), todayKey = ymd(new Date());
       $('btn-curweek').disabled = S.offset === 0;
@@ -1144,14 +1162,16 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const pad = t => `<${t} class="w"></${t}>`.repeat(Math.max(0, 5 - show.length));
       const none = (r, m) => `<td class="w off">${m >= r.x.since && GBFund.isOff(f, m, r.st.id) ? '<span title="Không đóng tuần này">–</span>' : ''}</td>`;
       const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
-      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : monthBar(months.length ? months : [mo], at) + `<div class="fd-m"><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
+      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : monthBar(months.length ? months : [mo], at) + `<div class="fd-m"><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${name2(r.st)}</button>` : name2(r.st)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
       if (left0) $('fund-stu').querySelector('.fd-g').scrollLeft = left0;
       const sp = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       const shut = fundShut(), spH = [...new Set(sp.map(x => x.date.slice(0, 7)))].map(k => {
         const l = sp.filter(x => x.date.slice(0, 7) === k), off = shut.includes(k);
         return `<div class="fd-mh"><button type="button" data-fg="${k}" aria-expanded="${!off}">Tháng ${k.slice(5)}${k.slice(0, 4) === now.slice(0, 4) ? '' : '/' + k.slice(0, 4)}${window.GBIcon ? GBIcon('chevron-down', 14) : ''}</button><small>${l.length} khoản</small><b>${vnd(l.reduce((a, x) => a + Number(x.amount), 0))}</b></div>` + (off ? '' : l.map(x => `<div class="fd-r"><button type="button" class="fd-o" data-sp="${esc(x.id)}" title="Bấm để sửa">${esc(x.note || 'Chi quỹ')}<small>Ngày chi: ${shortDate(dateOf(x.date))}</small></button><b>${vnd(x.amount)}</b></div>`).join(''));
       }).join('');
-      $('fund-out').innerHTML = '<div class="fd-h"><h4>Đã chi</h4></div>' + (spH || '<p class="cw-0">Chưa chi lần nào.</p>');
+      $('fund-out').innerHTML = (spH || '<p class="cw-0">Chưa chi lần nào.</p>');
+      const owe = rows.filter(r => r.x.short).length;
+      foldSum('fund', !rows.length ? 'Chưa có học sinh' : owe ? `${owe}/${rows.length} em còn thiếu` : 'Đã đóng đủ'); foldSum('out', sp.length ? `${sp.length} khoản, ${vnd(out)}` : 'Chưa chi');
       $('dss-list').innerHTML = (spH || '<p class="cw-0">Chưa chi lần nào.</p>') + '<button type="button" class="fd-add" data-sp="">Chi tiền</button>';
     }
     /* tháng đã gập ở danh sách Đã chi, nhớ trên máy */
@@ -1284,9 +1304,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('gm-hero').innerHTML = `<div><small>Dẫn đầu tháng ${mn}</small><b title="${esc(top.map(x => x.st.student_name).join(', '))}">${top.length ? esc(shortName(top[0].st.student_name)) + (top.length > 1 ? ' +' + (top.length - 1) : '') : 'Chưa có'}</b></div><div class="cw-acts"><button type="button" data-gp="">Ghi điểm</button></div>`;
       $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [S.students.filter(st => l.some(x => pt(x, st) != null)).length, 'Em đã chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [top.length ? top[0].total : 0, 'Điểm dẫn đầu']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
       const old = $('gm-list').querySelector('.gg'), left = old ? old.scrollLeft : 0;
+      foldSum('game', l.length ? l.length + ' lần chơi' : 'Chưa chơi');
       $('gm-list').innerHTML = monthBar(ms, at)
         + (!S.students.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : !l.length ? '<p class="cw-0">Tháng này chưa ghi điểm. Bấm Ghi điểm sau khi chơi.</p>'
-          : `<div class="gg"><table${l.length > 5 ? ` style="min-width:${480 + l.length * 92}px"` : ''}><thead><tr><th scope="col" class="c-r">Hạng</th><th scope="col" class="c-n">Tên</th><th scope="col" class="c-t">Tổng</th>${l.map(x => `<th scope="col" class="c-d"><button type="button" class="dt" data-gp="${esc(x.id)}" title="${esc(x.name)}, bấm để sửa"><b>${shortDate(dateOf(x.date))}</b><span>${esc(x.name)}</span></button></th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr${x.rank === 1 && x.total ? ' class="lead"' : ''}><td class="c-r">${x.rank}</td><th scope="row" class="c-n">${esc(x.st.student_name)}</th><td class="tot">${x.total}</td>${l.map(y => pt(y, x.st) == null ? '<td class="no">–</td>' : `<td>${Number(pt(y, x.st)) || 0}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+          : `<div class="gg"><table${l.length > 5 ? ` style="min-width:${480 + l.length * 92}px"` : ''}><thead><tr><th scope="col" class="c-r">Hạng</th><th scope="col" class="c-n">Tên</th><th scope="col" class="c-t">Tổng</th>${l.map(x => `<th scope="col" class="c-d"><button type="button" class="dt" data-gp="${esc(x.id)}" title="${esc(x.name)}, bấm để sửa"><b>${shortDate(dateOf(x.date))}</b><span>${esc(x.name)}</span></button></th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr${x.rank === 1 && x.total ? ' class="lead"' : ''}><td class="c-r">${x.rank}</td><th scope="row" class="c-n" title="${esc(x.st.student_name)}">${name2(x.st)}</th><td class="tot">${x.total}</td>${l.map(y => pt(y, x.st) == null ? '<td class="no">–</td>' : `<td>${Number(pt(y, x.st)) || 0}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
       if (left && $('gm-list').querySelector('.gg')) $('gm-list').querySelector('.gg').scrollLeft = left;
     }
     /* cửa sổ Ghi điểm: S.gp là bản nháp; p điểm từng em, tp điểm từng đội, t đội của từng em (-1 là nghỉ), k số đội */
@@ -1442,7 +1463,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderAll() { renderTitle(); renderSchedule(); renderStudents(); renderHistory(); renderProg(); renderCare(); fundTab(); gameTab(); renderFund(); renderGame(); icons(); }
 
     function bind() {
-      setFold(); $('cw-one').addEventListener('click', onFold);
+      setFold(); ['cw-one', 'fund-list', 'gm-box'].forEach(id => $(id).addEventListener('click', onFold));
       showTab(); window.addEventListener('hashchange', showTab);
       $('class-title-text').addEventListener('click', () => { if (S.cls) openPick(); });
       $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
