@@ -144,11 +144,14 @@
   .cw-cls h3{margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700}.cw-cls h3:first-child{margin-top:0}
   .cw-cls>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.cw-cls a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#16181D;white-space:nowrap}.cw-cls a:hover{color:#8A6100}.cw-cls a[aria-current]{color:#8A6100;text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:2px;text-underline-offset:6px}
   @media(max-width:640px){.cw-cls>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  /* Lịch sử (.hi, 28/12/2026): các tháng nối liền (hàng .mo là tên tháng), mỗi buổi một hàng; nửa phải bắt đầu ở cột Bài học */
+  /* Lịch sử (.hi, 28/12/2026): mỗi lần xem một tháng (dải .hm), mỗi buổi một hàng; nửa phải bắt đầu ở cột Bài học */
   .hi .c-d{width:112px}.hi .c-h{width:120px}.hi .c-m{width:104px}.hi .c-w{width:263px}.hi .c-t{width:auto!important}.hi .c-l{width:225px}
   .gb.hi td>span{font-weight:400}.gb.hi td .ab{color:#B42318;font-weight:600}.gb.hi td .ex{color:#1D5FBF;font-weight:600}.gb.hi td .la,.gb.hi td .wa{color:#B54708;font-weight:600}.gb.hi td .ok{color:#2F8548;font-weight:600}.gb.hi .mu{color:#5F6B7A}
   .gb.hi td>button{font-weight:400}.gb.hi tr.off>*{color:#5F6B7A}.hi .s-m{display:none}
-  .gb.hi td>button>.mu{font-weight:400}.gb.hi tr.mo>*{height:52px;vertical-align:bottom;padding-bottom:10px;border-bottom:1px solid #6B6F78}.gb.hi tr.mo>th{font-weight:700}.gb.hi tr.mo>td{color:#5F6B7A}
+  .gb.hi td>button>.mu{font-weight:400}
+  /* Dải tháng (.hm), giống Lịch sử buổi học ở trang phụ huynh: tháng trước, tháng đang xem, tháng sau */
+  .hm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:48px;margin-bottom:4px;padding:0 14px;background:#DCE8F8;color:#1D5FBF;white-space:nowrap}.hm b{position:relative;font-size:18px;line-height:24px;font-weight:700}.hm small{position:absolute;left:100%;top:0;margin-left:12px;line-height:25px;font-size:15px;font-weight:400}.hm button{justify-self:start;height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.hm button:focus-visible{outline-offset:-3px!important}.hm button:hover{text-decoration:underline;text-underline-offset:5px}.hm>:last-child{justify-self:end}
+  @media(min-width:1024px){.hm{position:sticky;top:0;z-index:3}.gb.hi thead th{top:48px}}@media(max-width:640px){.hm small{display:none}}
   @media(max-width:640px){.gb.hi :is(th,td).h{padding:0;font-size:0}.gb.hi td.h>*{display:none}.hi :is(.c-h,.c-m,.c-l){width:0}.hi .c-d{width:88px}.hi .c-w{width:134px}.hi .s-w{display:none}.hi .s-m{display:inline}}
   .cw-g{margin:0 0 2px;padding-top:12px;font-size:13px;font-weight:600;color:#5B626E}
   @media(min-width:641px){.cw-two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
@@ -1384,14 +1387,15 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       S.sessions.filter(s => s.session_date <= today && (endOf(s) <= now || s.status !== 'planned')).reverse().forEach(s => { const k = s.session_date.slice(0, 7); (M[k] = M[k] || []).push(s); });
       const keys = Object.keys(M); if (!keys.length) { box.innerHTML = '<p class="cw-0">Lớp chưa có buổi học nào đã qua.</p>'; return; }
       const mode = s => s.status === 'makeup' ? (s.mode === 'online' ? 'Bù online' : 'Bù tại lớp') : s.mode === 'online' ? 'Online' : 'Tại lớp';
-      const has = keys.some(k => M[k].some(s => !isOff(s) && weekMats(s).length));
-      const head = k => { const l = M[k], hol = l.filter(s => s.status === 'holiday').length, off = l.filter(isOff).length - hol; return `<tr class="mo"><th scope="colgroup" colspan="2">${k.slice(0, 4) === today.slice(0, 4) ? 'Tháng ' + k.slice(5) : `T${k.slice(5)}/${k.slice(0, 4)}`}</th><td colspan="${has ? 4 : 3}">${[`${l.length - off - hol} buổi`, off && `hủy ${off}`, hol && `nghỉ lễ ${hol}`].filter(Boolean).join(', ')}</td></tr>`; };
-      box.innerHTML = `<table class="gb de hi"><colgroup><col class="c-d"><col class="c-h"><col class="c-m"><col class="c-w"><col class="c-t">${has ? '<col class="c-l">' : ''}</colgroup>
-        <thead><tr><th scope="col">Buổi</th><th scope="col" class="h">Giờ</th><th scope="col" class="h">Hình thức</th><th scope="col">Điểm danh</th><th scope="col">Bài học</th>${has ? '<th scope="col" class="h">Học liệu tuần</th>' : ''}</tr></thead><tbody>` + keys.map(k => head(k) + M[k].map(s => {
+      const at = Math.max(0, keys.indexOf(S.histM)), l = M[keys[at]], hol = l.filter(s => s.status === 'holiday').length, off = l.filter(isOff).length - hol, has = l.some(s => !isOff(s) && weekMats(s).length);
+      const name = k => 'Tháng ' + k.slice(5) + (k.slice(0, 4) === today.slice(0, 4) ? '' : '/' + k.slice(0, 4)), go = (k, d) => k ? `<button type="button" data-hm="${k}" data-d="${d}" aria-label="Xem ${name(k)}">${d > 0 ? '‹ ' + name(k) : name(k) + ' ›'}</button>` : '<span></span>';
+      box.innerHTML = `<div class="hm">${go(keys[at + 1], 1)}<b aria-live="polite">${name(keys[at])}<small>${[`${l.length - off - hol} buổi`, off && `hủy ${off}`, hol && `nghỉ lễ ${hol}`].filter(Boolean).join(', ')}</small></b>${go(keys[at - 1], -1)}</div>
+        <table class="gb de hi"><colgroup><col class="c-d"><col class="c-h"><col class="c-m"><col class="c-w"><col class="c-t">${has ? '<col class="c-l">' : ''}</colgroup>
+        <thead><tr><th scope="col">Buổi</th><th scope="col" class="h">Giờ</th><th scope="col" class="h">Hình thức</th><th scope="col">Điểm danh</th><th scope="col">Bài học</th>${has ? '<th scope="col" class="h">Học liệu tuần</th>' : ''}</tr></thead><tbody>` + l.map(s => {
         const o = isOff(s), mats = o ? '' : esc(weekMats(s).join(', ')), note = esc(s.note || ''), les = esc(s.lesson || ''), day = `${sessionLabel(s).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(dateOf(s.session_date))}`;
         return `<tr${o ? ' class="off"' : ''}><th scope="row"><button type="button" data-sid="${s.id}" title="Bấm để sửa buổi học"><span>${day}</span></button></th><td class="h">${t5(s.start_time)} - ${t5(s.end_time)}</td><td class="h">${o ? '–' : mode(s)}</td><td>${histWho(s)}</td>
           <td title="${[les, note].filter(Boolean).join(' · ')}">${les || note ? `${les}${note ? `<span class="mu">${les ? ', ' : ''}${note}</span>` : ''}` : '<span class="mu">–</span>'}</td>${has ? `<td class="h">${mats ? `<button type="button" data-mat="${s.id}" title="${mats}"><span class="mu">${mats}</span></button>` : '<span class="mu">–</span>'}</td>` : ''}</tr>`;
-      }).join('')).join('') + '</tbody></table><p class="gb-l">Bấm ngày để sửa buổi, bấm điểm danh để sửa điểm danh.</p>';
+      }).join('') + '</tbody></table><p class="gb-l">Bấm ngày để sửa buổi, bấm điểm danh để sửa điểm danh.</p>';
     }
 
     function refresh() { renderSchedule(); renderStudents(); renderHistory(); renderCare(); renderFund(); renderGame(); if (!$('dlg-atts').hidden) renderAttDlg(); icons(); }
@@ -1420,7 +1424,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dad-q').addEventListener('input', renderAddStu); $('dad-list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addStu(b.dataset.add); });
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('st-list').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('hs/' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
-      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); });
+      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if (b.dataset.hm) { const h = $('session-history-list'); S.histM = b.dataset.hm; renderHistory(); h.scrollTop = 0; (h.querySelector(`.hm [data-d="${b.dataset.d}"]`) || h.querySelector('.hm button')).focus(); } });
       $('fund-stu').addEventListener('change', tickFund);
       $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-fm]'); if (k) { S.fundM = k.dataset.fm; renderFund(); } else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
       $('dwk-list').addEventListener('click', clickWeek); $('dlg-week').querySelector('form').addEventListener('submit', saveWeek);
