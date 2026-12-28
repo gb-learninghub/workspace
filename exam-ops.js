@@ -6,7 +6,15 @@
   const X = root.GBExamImport, IE = root.GBExamIelts, plain = X.plain, esc = X.kit.esc, lab = q => q.no || q.n, all = S => S.parts.flatMap(P => P.qs);
   const FIX = /^(?:true|false|not given|yes|no|[A-H])$/i;
   const TN = ['Điền từ', 'Sắp xếp', 'Điền câu', 'Đọc hiểu'], VA = ['Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Đọc hiểu'];
-  const kinds = S => S.format === 'ie' ? IE.KINDS : S.format === 'tn' ? TN : S.format === 'va' ? VA : X.KINDS;
+  /* dạng bài chọn được không theo chương trình (Bảo yêu cầu 28/12/2026): dạng quen của kiểu đề đứng trước, rồi tới mọi dạng khác; chỉ IELTS có bộ dạng riêng */
+  const MORE = ['Trắc nghiệm', 'Điền câu', 'Tìm lỗi sai', 'Câu đồng nghĩa'], kinds = S => S.format === 'ie' ? IE.KINDS : S.format === 'gs' ? [...X.KINDS, ...MORE] : [...new Set([...(S.format === 'va' ? VA : TN), ...X.KINDS.filter(k => k !== 'Đọc điền từ'), ...MORE])];
+  /* phần chưa gõ gì: đổi dạng thì dựng lại theo dạng mới */
+  const bare = P => { const no = h => !plain(h || '').trim(), pic = h => (h.pic || []).length; return no(P.lead) && no(P.title) && !pic(P) && P.paras.every(p => no(p.h) && !pic(p)) && P.qs.every(q => no(q.stem) && !q.key && !q.ans.trim() && !q.exp.trim() && !pic(q) && q.opts.every(no)); };
+  const BYHAND = /^(?:Dạng của từ|Viết câu)$/;
+  function rekind(S, i, k) {
+    const P = S.parts[i], T = { format: S.format, parts: [] }, keep = k === 'Kiến thức' ? 0 : k === 'Viết đoạn' ? 1 : P.qs.length || 5; addPart(T, -1, { kind: k, n: keep, text: BYHAND.test(k) }); const N = T.parts[0];
+    while (P.qs.length > keep) dropQ(S, P, P.qs[P.qs.length - 1]); while (P.qs.length < keep) addQ(S, P, P.qs.length); P.qs.forEach((q, j) => { q.opts = N.qs[j].opts; }); ['kind', 'mode', 'paras'].forEach(f => { P[f] = N[f]; }); rename(S);
+  }
   const mk = opts => ({ n: 0, stem: '', opts, key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
   const count = S => { const m = new Map(); S.parts.forEach(P => m.set(P, P.qs.map(q => [q, q.n, lab(q)]))); return m; };
 
@@ -64,7 +72,7 @@
   function addPart(S, at, o) {
     const ie = S.format === 'ie', k = o.kind, by = S.parts[at], same = S.parts.find(P => P.label.replace(/\s+\d+$/, '') === k), text = !!o.text || k === 'Viết đoạn';
     const mode = ie ? S.skill === 'Reading' ? 'read' : 'list' : /^(?:Đọc điền từ|Điền từ|Điền câu)$/.test(k) ? 'cloze' : k === 'Sắp xếp' ? 'order' : /^(?:Đọc hiểu|Kiến thức)$/.test(k) ? 'read' : 'list';
-    const P = { label: k, kind: ie ? IE.KINDS[0] : S.format === 'tn' ? '' : k, lead: S.format !== 'gs' && !ie && same ? same.lead : '', title: '', mode, paras: !ie && /cloze|read/.test(mode) ? [{ h: '', src: false }] : [], qs: [], ...(ie ? { t: by && Number.isInteger(by.t) ? by.t : 0 } : {}) };
+    const P = { label: k, kind: ie ? IE.KINDS[0] : S.format === 'tn' && TN.includes(k) ? '' : k, ...(text && !/^(?:gs|ie)$/.test(S.format) ? { free: true } : {}), lead: S.format !== 'gs' && !ie && same ? same.lead : '', title: '', mode, paras: !ie && /cloze|read/.test(mode) ? [{ h: '', src: false }] : [], qs: [], ...(ie ? { t: by && Number.isInteger(by.t) ? by.t : 0 } : {}) };
     const was = count(S), m = k === 'Kiến thức' ? 0 : ie && k === IE.KINDS[1] ? Math.max(2, o.n) : o.n; S.parts.splice(at + 1, 0, P); for (let i = 0; i < m; i++) put(S, P, i, mk(text || ie ? [] : ['', '', '', ''])); refer(S, was); if (ie) IE.retype(P, k);
     if (same && by && P.lead) { const r = same.qs.map(lab), z = P.qs.map(lab); if (r.length && z.length) P.lead = P.lead.replace(new RegExp('(^|\\D)' + Math.min(...r) + '(\\D{1,12})' + Math.max(...r) + '(?!\\d)', 'g'), (x, a, b) => a + Math.min(...z) + b + Math.max(...z)); }
     rename(S); return P;
@@ -149,5 +157,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { kinds, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

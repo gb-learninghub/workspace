@@ -736,7 +736,7 @@
   function issues(doc) {
     if (MORE[doc.format]) return MORE[doc.format].issues(doc);
     const L = [], all = doc.parts.flatMap(P => P.qs.map(q => q.n)), R = READERS[doc.format] || {}, total = R.total, from = R.from || 1;
-    if (total ? all.length !== total || all.some((n, i) => n !== i + from) : false) L.push({ part: 0, field: 'count', block: true, text: 'Đề có ' + all.length + ' câu, phải đủ ' + total + ' câu liền số' });
+    const made = !!doc.nokey && !(doc.files && doc.files.de); /* đề tự soạn thì số câu tùy ý, chỉ file đọc vào mới phải đủ câu */ if (total && !made ? all.length !== total || all.some((n, i) => n !== i + from) : false) L.push({ part: 0, field: 'count', block: true, text: 'Đề có ' + all.length + ' câu, phải đủ ' + total + ' câu liền số' });
     (doc.notes || []).forEach(t => L.push({ part: 0, field: 'count', block: false, text: t }));
     doc.parts.forEach((P, part) => {
       const add = (n, field, block, text) => L.push(n ? { part, n, field, block, text } : { part, field, block, text });

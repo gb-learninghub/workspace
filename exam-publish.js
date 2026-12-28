@@ -11,21 +11,24 @@ window.GBExamPublish = (() => {
     tn: r => ({ code: 'tn' + year() + '-' + no(r), title: 'TN THPT - Đề ' + no(r), name: 'AC12 · TN THPT ' + no(r), program: 'ac12', skill: 'thpt' }),
     va: r => ({ code: 'dgnl' + year() + '-' + no(r), title: 'V-ACT - Đề ' + no(r), name: 'AC12 · ĐGNL ' + no(r), program: 'ac12', skill: 'dgnl' }),
     to: r => ({ code: 'to' + year() + '-' + no(r), title: 'TOEIC - Đề ' + no(r), name: 'TO · TOEIC ' + no(r), program: 'toeic' }),
-    gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
+    gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: r.program === 'IE' ? 'ielts' : g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
     ly: r => { const m = META.gs(r); return { ...m, page: 'soan/doc' }; },
     ie: (r, k) => ({ code: 'IELTS' + no(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5 }[k] })
   };
-  const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(doc.format) || !!no(r));
-  function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[doc.format](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
+  /* mã, tên theo chỗ cất đề, không theo kiểu soạn: đề soạn kiểu nào cũng cất được vào mọi chương trình (28/12/2026) */
+  const fam = (doc, r) => /^(?:ie|ly)$/.test(doc.format) ? doc.format : { TN: 'tn', DGNL: 'va', TO: 'to' }[r.program] || 'gs';
+  const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(fam(doc, r)) || !!no(r));
+  function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[fam(doc, r)](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
   const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
   const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
   /* dạng của từng câu cho khung Dạng bài cần luyện (lms-kinds.js đọc qua exam_kinds); Global Success chỉ tính đề thi */
   const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '' };
-  function kinds(doc, B, qids) {
+  const EN = { 'Điền từ': 'Đọc điền từ', 'Điền câu': 'Đọc điền từ', 'Trắc nghiệm': '', 'Tìm lỗi sai': 'Ngữ pháp', 'Câu đồng nghĩa': 'Viết câu' }, sayGs = t => { const k = EN[t] == null ? t : EN[t]; return GS[k] == null ? k : GS[k]; };
+  function kinds(doc, B, qids, r) {
     const o = {}, on = new Set(qids), put = (t, q) => { if (t && on.has('q' + q)) (o[t] = o[t] || []).push(q); }, K = window.GBKinds, each = (P, f) => { for (let n = P.range[0]; n <= P.range[1]; n++) f(n); };
-    if (doc.format === 'to' || (doc.format === 'gs' && doc.type !== 'Đề thi')) return o;
-    if (doc.format !== 'ie') B.passages.forEach((P, i) => { const p = doc.parts[B.at[i]], t = doc.format === 'gs' ? GS[p.kind] == null ? p.kind : GS[p.kind] : p.label.replace(/ \d+$/, ''); each(P, n => put(t, n)); });
+    const F = fam(doc, r); if (F === 'to' || (F === 'gs' && doc.type !== 'Đề thi')) return o;
+    if (doc.format !== 'ie') B.passages.forEach((P, i) => { const p = doc.parts[B.at[i]], k = doc.format === 'gs' ? p.kind : p.label.replace(/ \d+$/, ''), t = F === 'gs' ? sayGs(k) : k === 'Đọc điền từ' ? 'Điền từ' : k; each(P, n => put(t, n)); });
     else B.passages.forEach(P => { (P.groups || []).forEach(g => { const m = /(\d+)(?:\D+(\d+))?/.exec(g.title), t = K.kindOf('Reading', g.kind, g.lines.join(' ')); for (let n = +m[1]; n <= +(m[2] || m[1]); n++) put(t, n); }); let gi = ''; (P.blocks || []).forEach(b => { if (b.gi != null) gi = b.gi; const t = K.kindOf('Listening', b.kind, gi); b.qs.forEach(n => put(t, n)); }); });
     return o;
   }
@@ -45,7 +48,7 @@ window.GBExamPublish = (() => {
     const live = { frame: ie ? doc.skill.toLowerCase() : 'de', title: M.title };
     if (B.tasks) { live.tasks = bareOf(B.tasks); B.tasks.forEach(t => parts.push({ id: t.id, name: t.name })); }
     else {
-      live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids);
+      live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids, r);
       if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids }); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
     }
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
