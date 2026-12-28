@@ -10,7 +10,7 @@ window.GBExamPreview = (() => {
   const DEVS = [['edit', 'Khung soạn', 0, 0], ['phone', 'Điện thoại', 430, 780], ['pad', 'iPad dọc', 820, 1080], ['land', 'iPad ngang', 1180, 740, 1], ['pc', 'Máy tính', 1440, 800, 1]];
 
   /* nháp -> dữ liệu của trang bài: { passages, key, eloc, at: [vị trí phần trong nháp], text: chữ có định dạng của từng ô, refs: ô nào ứng với chỗ nào trong nháp }. Phần không có câu hỏi thì bỏ qua. */
-  const PRE = /^\s*Questions?\s+\d+\s*[-–]\s*\d+\s*[.:]\s*/i;
+  const HEAD = /^((?:<[^>]*>|\s|&nbsp;)*)(Questions?\s+\d+\s*[-–]\s*\d+\s*[.:]\s*)/i, leadOf = h => h.replace(HEAD, '$1').replace(/^(?:<(\w[\w-]*)><\/\1>)+/, ''); /* lời dẫn bỏ "Questions 1-6." ở đầu, giữ định dạng */
   const V = window.GBExamPreviewIe; /* khung IELTS */
   function build(S) {
     if (S.format === 'ie') return V.build(S);
@@ -29,10 +29,10 @@ window.GBExamPreview = (() => {
         else { const m = !op && /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + after(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')) : stem + ' {}', []]); if (q.ans.trim() && !X.free(P)) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
         P.paras.forEach((p, i) => { const re = new RegExp('<mark data-q="' + q.n + '">([\\s\\S]*?)</mark>', 'g'); let m; while ((m = re.exec(p.h))) (eloc[n] = eloc[n] || []).push([i, bare(m[1])]); });
       });
-      groups.forEach((g, i) => { g.title = 'Questions ' + (g.from === g.to ? g.from : g.from + '-' + g.to); if (!i) g.lines = [bare(P.lead).replace(PRE, '')]; });
+      groups.forEach((g, i) => { g.title = 'Questions ' + (g.from === g.to ? g.from : g.from + '-' + g.to); if (!i) g.lines = [bare(leadOf(P.lead)) ? text(leadOf(P.lead)).trim() : '']; });
       const nop = P.mode === 'order' || P.mode === 'list' || !P.paras.length, paras = P.paras.map(p => { const h = text(p.h); return [p.src ? 's' : '', P.mode === 'cloze' ? h.replace(/\((\d+)\)/g, (a, d) => num[d] ? '(' + num[d] + ')' : a) : h]; });
       const num2 = {}; Object.keys(num).forEach(d => { num2[num[d]] = d; }); refs.parts.push({ P, back: P.mode === 'cloze' ? h => h.replace(/\((\d+)\)/g, (a, d) => num2[d] ? '(' + num2[d] + ')' : a) : h => h });
-      const pre = PRE.exec(plain(P.lead)), form = LK.form(S, P); T.parts.push({ title: P.title, lead: S.format === 'gs' ? P.lead.replace(PRE, '').replace(/<br>/g, ' <br>') : null, paras: P.paras.map(p => P.mode === 'cloze' ? p.h.replace(/\((\d+)\)/g, (a, d) => num[d] ? '(' + num[d] + ')' : a) : p.h) }); refs.parts[refs.parts.length - 1].pre = pre && PRE.test(P.lead) ? pre[0] : '';
+      const pre = HEAD.exec(P.lead), form = LK.form(S, P); T.parts.push({ title: P.title, lead: leadOf(P.lead), paras: P.paras.map(p => P.mode === 'cloze' ? p.h.replace(/\((\d+)\)/g, (a, d) => num[d] ? '(' + num[d] + ')' : a) : p.h) }); refs.parts[refs.parts.length - 1].pre = pre ? pre[2] : '';
       of[pi] = at.length; at.push(pi); passages.push({ id: String(at.length), label: P.label, short: S.format === 'gs' ? P.label : 'P' + at.length, ...(form ? { form } : {}), ...(nop ? { nop: true } : { title: bare(P.title), paras }), range: [first, n], groups });
     });
     const pics = window.GBExamPic.map(S, refs.q);
@@ -106,7 +106,7 @@ window.GBExamPreview = (() => {
     });
   }
   /* lúc Sửa: ô gõ được, đáp án đúng nền xanh, câu chưa có đáp án số cam */
-  const EDIT = '[data-ed]{cursor:text;outline:0;border-radius:4px;-webkit-user-select:text!important;user-select:text!important}[data-ed]:hover{background:#F6F1E3}[data-ed]:focus{background:#fff;box-shadow:0 0 0 2px #1B1D22}[data-ed]:empty:before{content:attr(data-ph);color:#6F6A5E}.gh [data-ed] br{display:none}#passage mark[data-q]{background:none;color:inherit}'
+  const EDIT = '[data-ed]{cursor:text;outline:0;border-radius:4px;-webkit-user-select:text!important;user-select:text!important}[data-ed]:hover{background:#F6F1E3}[data-ed]:focus{background:#fff;box-shadow:0 0 0 2px #1B1D22}[data-ed]:empty:before{content:attr(data-ph);color:#6F6A5E}#passage mark[data-q]{background:none;color:inherit}'
     + '.ed-on .opt{cursor:pointer}.ed-on .opt>span[data-ed]{flex:1;min-width:0}.ed-on .opt.ed-key{background:#E6F4EC!important;border-color:#1F7A4D!important}.ed-on .opt.ed-key>b{color:#1F7A4D!important}.ed-on .opt:not(.ed-key):hover>b{text-decoration:underline}.ed-on .qi.ed-nk .qn{background:#FFF1DE!important;color:#8A4B08!important}.ed-on .gap{color:#1F7A4D;font-weight:600}';
   const safe = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' '), cache = {};
   const frame = (v, base = KHUNG) => cache[base + v] || (cache[base + v] = fetch(base + v + '.html').then(r => { if (!r.ok) throw new Error('khung'); return r.text(); }).catch(e => { delete cache[base + v]; throw e; }));
@@ -186,7 +186,7 @@ window.GBExamPreview = (() => {
     /* chỗ vừa sửa trong khung -> nháp; khung đang giữ đúng chữ đó rồi nên không mở lại */
     function take(R, e) {
       const h = X.cleanHtml(String(e.h || '')).replace(/&nbsp;/g, ' '), z = e.p != null && R.parts[e.p], q = R.q[e.n], P = z ? z.P : q && o.doc().parts.find(p => p.qs.includes(q)); if (!P || !o.doc().parts.includes(P)) return;
-      if (z) { if (e.k === 'title') P.title = h; else if (e.k === 'lead') P.lead = z.pre + h.replace(/ +<br>/g, '<br>'); else if (e.k === 'para' && P.paras[e.i]) P.paras[e.i].h = z.back(h); else return; }
+      if (z) { if (e.k === 'title') P.title = h; else if (e.k === 'lead') P.lead = z.pre + h; else if (e.k === 'para' && P.paras[e.i]) P.paras[e.i].h = z.back(h); else return; }
       else if (e.k === 'key') { if (!/^[A-H]$/.test(e.h)) return; if (OP.wide(P)) { if (OP.toggle(o.doc(), P, q, e.h)) { o.onSeat(q); return; } } else q.key = e.h; q.clash = ''; q.note = ''; }
       else if (e.k === 'ans') { q.ans = String(e.h).trim(); q.note = ''; }
       else if (e.k === 'opt') { if (!(e.i in q.opts)) return; q.opts[e.i] = h; }

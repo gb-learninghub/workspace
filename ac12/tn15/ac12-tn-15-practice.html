@@ -329,7 +329,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   function renderGroup(g) {
     var w = h("section", { cls: "grp" });
-    var head = h("p", { cls: "gh" }, h("b", { cls: "rng", text: g.title + ". " }), h("i", { text: g.lines[0] }));
+    var head = h("p", { cls: "gh" }, h("b", { cls: "rng", text: g.title + ". " }), h("i", { html: g.lines[0] }));
     w.appendChild(head);
     for (var i = 1; i < g.lines.length; i++) w.appendChild(h("p", { cls: "gl", text: g.lines[i] }));
     if (g.kind === "tfng") {

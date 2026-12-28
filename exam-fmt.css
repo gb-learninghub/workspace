@@ -13,3 +13,6 @@ f-pb:before{content:"\2022";left:.4em}f-pn:before{content:counter(fpn) "."}f-pa:
 /* bốn bậc A > 1 > a > i: bậc trên thì bậc dưới đếm lại, bậc dưới chen giữa thì bậc trên đếm tiếp; gặp đoạn thường là đếm lại hết. exam-word.js đếm cùng cách */
 #passage,#task,.sd-pas{counter-reset:fpu fpn fpa fpi}.para:not(:has(f-pb,f-pn,f-pa,f-pu,f-pi)){counter-set:fpu 0 fpn 0 fpa 0 fpi 0}
 f-pu{counter-increment:fpu;counter-set:fpn 0 fpa 0 fpi 0}f-pn{counter-increment:fpn;counter-set:fpa 0 fpi 0}f-pa{counter-increment:fpa;counter-set:fpi 0}f-pi{counter-increment:fpi}
+
+/* lời dẫn, dòng nguồn: khung đề in nghiêng sẵn, đề soạn thì chữ đứng, muốn nghiêng thì bấm I (Bảo yêu cầu 28/12/2026). i i là chữ Bảo tự in nghiêng */
+:root:root :is(.gh>i,.gl,.hnote,.hex,.para.src .pt,.para.quote .pt){font-style:normal}

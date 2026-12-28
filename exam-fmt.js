@@ -60,10 +60,10 @@
   const spot = (f, i) => { const w = document.createTreeWalker(f, 5); let n, last = [f, 0]; while ((n = w.nextNode())) { if (n.nodeType === 3) { if (i <= n.data.length) return [n, i]; i -= n.data.length; last = [n, n.data.length]; } else if (n.nodeName === 'BR') { const k = [...n.parentNode.childNodes].indexOf(n); if (!i) return [n.parentNode, k]; i--; last = [n.parentNode, k + 1]; } } return last; };
   function where() {
     const g = getSelection(); if (!g.rangeCount) return null; const r = g.getRangeAt(0), up = n => { const e = n.nodeType === 1 ? n : n.parentNode; return e && e.closest && e.closest('[data-ed]'); }, f = up(r.startContainer);
-    if (!f || f !== up(r.endContainer) || f._ed && f._ed.k === 'lead') return null; /* lời dẫn theo kiểu chung của khung đề */ return { f, r };
+    if (!f || f !== up(r.endContainer)) return null; return { f, r };
   }
-  /* 2: đoạn văn, đủ kiểu đoạn; 1: tiêu đề, chỉ canh; 0: câu hỏi, đáp án, chỉ kiểu chữ */
-  const blockOf = f => f.closest('#passage h2') ? 1 : f.closest('#passage .para,#task') && !f.closest('table') ? 2 : 0;
+  /* 2: đoạn văn, đủ kiểu đoạn; 1: tiêu đề, lời dẫn, chỉ canh; 0: câu hỏi, đáp án, chỉ kiểu chữ */
+  const blockOf = f => f.closest('#passage h2,.gh,.gl') ? 1 : f.closest('#passage .para,#task') && !f.closest('table') ? 2 : 0;
   function state() { const z = where(); if (!z) return null; const s = at(z.f, z.r.startContainer, z.r.startOffset), e = z.r.collapsed ? s : at(z.f, z.r.endContainer, z.r.endOffset); return { ...look(read(z.f), s, e), blk: blockOf(z.f) }; }
   function act(k, v) {
     const z = where(); if (!z) return false; const f = z.f, blk = blockOf(f); if (/^[ldh]$/.test(k) && blk < 2 || k === 'a' && !blk) return false;
