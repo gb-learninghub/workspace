@@ -237,3 +237,10 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-wb :is(.sd-st2
 }
 /* ô Phần ở hàng Dạng bài: xổ thẳng mép trái, nằm trên thanh định dạng và đề */
 #soan#soan .sd-ka .sd-ddp{left:-16px;right:auto;z-index:50}#soan#soan .sd-ka .sd-dd.is-on{z-index:50}@media(min-width:1024px){#soan#soan.is-one .sd-ptl:has(.sd-dd.is-on){position:relative;z-index:50}}
+/* 28/12/2026 (Bảo yêu cầu): màn hình soạn và các cửa sổ của nó không bo góc, khung đề phẳng, chỉ một viền mảnh */
+:is(#a#a#a#a#a#a#a,html) :is(#soan,#sd-dlg,#sd-bar,.sd-mm,.sd-mvo),:is(#a#a#a#a#a#a#a,html) :is(#soan,#sd-dlg,#sd-bar,.sd-mm,.sd-mvo) :is(*,*::before,*::after){border-radius:0!important}
+#soan#soan .sd-dev{box-shadow:none}#soan .sd-dev::after{content:"";position:absolute;inset:0;border:1px solid #C9C5BB;pointer-events:none}
+.sd-cut{font-size:13px;color:#A34A00;white-space:nowrap}.sd-cut:empty{display:none}
+/* 28/12/2026 (Bảo yêu cầu bỏ mấy cái ô): nút − + và ô Dạng bài là chữ trần, không khung, không nền */
+html:root:root:root:root:root:root body #soan#soan#soan .sd-st2 button,html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-wb .sd-st2 button{border:0!important;background:none!important;box-shadow:none!important}
+@media(min-width:1024px){html:root:root:root:root:root:root body #soan#soan#soan .sd-ptl .sd-kind>.sd-fc:not(.is-bad){background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important}}

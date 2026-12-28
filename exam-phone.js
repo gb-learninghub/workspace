@@ -22,9 +22,11 @@ window.GBExamPhone = (() => {
 
   /* các câu đang bày: mỗi lần U.per câu, tính từ đầu phần */
   const page = (L, n) => { const i = Math.max(0, L.indexOf(n)), a = i - i % U.per; return L.slice(a, a + U.per); };
+  /* câu điền từ không có đề: khung.css ẩn chữ Blank (1), chữ vẫn nằm trong trang để highlight không lệch. Chọn đáp án thì trang dựng lại riêng câu đó nên phải nhìn cả bên trong */
+  const blank = () => all('#qs .qi>.qt>span:not(.qn)').forEach(s => { if (/^Blank \(\d+\)$/.test(s.textContent.trim())) s.parentNode.classList.add('no-st'); });
   /* vẽ lại sau mỗi lần trang bài dựng khung câu hỏi */
   function sync() {
-    const qs = $('#qs'); if (!qs) return; all('#qs .qi>.qt>span:not(.qn)').forEach(s => { if (/^Blank \(\d+\)$/.test(s.textContent.trim())) s.parentNode.classList.add('no-st'); }); /* câu điền từ không có đề: khung.css ẩn chữ Blank (1), chữ vẫn nằm trong trang để highlight không lệch */ const L = nums(), one = U.per > 0; if (!L.includes(cur)) cur = L[0] || 0; const G = one && cur ? page(L, cur) : [];
+    const qs = $('#qs'); if (!qs) return; const L = nums(), one = U.per > 0; if (!L.includes(cur)) cur = L[0] || 0; const G = one && cur ? page(L, cur) : [];
     document.body.classList.toggle('ph-one', one); const old = qs.querySelector('.ph-bar'); if (old) old.remove();
     const now = G.map(slot); all('#qs .qi').forEach(q => q.classList.toggle('ph-cur', now.includes(q))); if (!one || !cur) return;
     const p = part(), bar = document.createElement('div'), mk = (t, l, d, off) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', l); b.disabled = off; b.onclick = () => step(d); return b; }, s = document.createElement('span'), t = G.length > 1 ? 'Questions ' + G[0] + '–' + G[G.length - 1] : 'Question ' + G[0], pad = getComputedStyle(qs).paddingTop;
@@ -47,7 +49,7 @@ window.GBExamPhone = (() => {
   let watch = null;
   function start() {
     ready = true; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
-    watch = new MutationObserver(sync); watch.observe($('#qs'), { childList: true }); addEventListener('resize', sync);
+    watch = new MutationObserver(sync); watch.observe($('#qs'), { childList: true }); blank(); new MutationObserver(blank).observe($('#qs'), { childList: true, subtree: true }); addEventListener('resize', sync);
     /* bấm số câu hoặc chỗ trống: chia đôi thì cuộn khung dưới; từng câu mà đang ở Questions thì đổi câu tại chỗ */
     document.addEventListener('click', e => {
       if (!e.target.closest) return; const t = e.target.closest('#tiles .tile'), b = e.target.closest('#passage .bl'); if (!t && !b) return;

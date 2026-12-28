@@ -1,0 +1,49 @@
+/* Trang làm bài dạng phẳng (Bảo yêu cầu 28/12/2026): Mock, Practice của mọi đề soạn trong Học liệu, kể cả IELTS (html.is-ie). Không bo góc, không hộp, không bóng: đáp án, câu hỏi ngăn bằng vạch, đang chọn thì nền vàng nhạt.
+   In-class giữ kiểu đã chốt, file đề cũ không dùng file này. Chỉ đổi cách vẽ, không đổi chữ. run.js và exam-preview.js cùng nạp: sửa thì tăng ?v= ở cả hai chỗ. */
+:is(#a#a#a#a,html) :is(*,*::before,*::after){border-radius:0!important}
+:is(#a#a,html){--ac:#16181D;--acl:#F3F2EF;--cream:#fff;--cl:#DDD9D0;--line:#DDD9D0;--soft:#F3F2EF;--panel:#F3F2EF;--on:#F8EFCF;--mut:#5F6B7A}
+/* đáp án */
+:is(#a#a,html) :is(.opt,.chip):not(.pic){border:0!important;border-bottom:1px solid #C9C5BB!important}
+:is(#a#a,html) :is(.opt,.chip,.cb):not(.pic,.sel,.right,.wrong,.ok,.bad,.ed-key){background:none!important}
+:is(#a#a,html) .opt:not(.pic){padding-left:8px!important;padding-right:8px!important}
+:is(#a#a,html) .opt::before{display:none!important}
+:is(#a#a,html) .opt>b{background:none!important;border:0!important;color:inherit!important;width:auto!important;min-width:16px!important;font-weight:800!important}
+:is(#a#a,html) :is(.opt:not(.pic),.chip,.cb).sel{background:#F8EFCF!important;border-bottom:2px solid #16181D!important;color:#16181D!important}
+:is(#a#a,html) .opt.pic{border:1px solid #C9C5BB!important}:is(#a#a,html) .opt.pic.sel{outline:2px solid #16181D!important;background:#F8EFCF!important}
+:is(#a#a,html) .cb:not(.sel,.ok,.bad,.ed-key){border:0!important;border-bottom:1px solid #C9C5BB!important}
+@media(hover:hover){:is(#a#a,html) :is(.opt:not(.pic),.chip,.cb):not(.sel):hover{border-bottom-color:#16181D!important}}
+/* chữ A B C D ngang hàng với chữ đáp án dù giãn dòng rộng hay hẹp */
+:is(#a#a,html) .opt:not(.pic){align-items:baseline!important}:is(#a#a,html) .opt:not(.pic)>b{height:auto!important;padding:0!important;margin-top:0!important;line-height:inherit!important}:is(#a#a,html).is-ie #pw .opt:not(.pic){min-height:40px!important;padding-top:9px!important;padding-bottom:7px!important}
+/* câu, nhóm câu của IELTS: bỏ thẻ trắng, mỗi câu ngăn bằng một vạch */
+:is(#a#a,html).is-ie #qs .qi{background:none;border:0!important;border-bottom:1px solid #DDD9D0!important;padding:14px 0!important;margin:0!important}
+:is(#a#a,html).is-ie #pw .gc{border:0!important;box-shadow:none!important;padding:8px 12px!important}
+:is(#a#a,html).is-ie .legend{border:0!important;border-top:1px solid #6B6F78!important;border-bottom:1px solid #DDD9D0!important;padding:10px 0!important}
+:is(#a#a,html).is-ie #work .tp.q{border:0!important;padding:0 0 8px!important}
+:is(#a#a,html).is-ie #ta{box-shadow:none!important;border:1px solid #6B6F78!important}
+:is(#a#a,html).is-ie :is(.ptag,.gh b)::before{display:none!important}
+:is(#a#a,html).is-ie #passage .pl{background:none!important;color:#16181D!important}
+:is(#a#a,html).is-ie .qn:not(.ed-no){background:none!important;color:#16181D!important;border:0!important}
+:is(#a#a,html).is-ie #pw .fq .qn:not(.ed-no){background:#F8EFCF!important}
+/* thanh trên: nút icon không nền; Passage, Questions là chữ gạch vàng */
+:is(#a#a,html) #hd :is(.ib,.fsb):not(.dark){background:none!important;border:0!important}
+:is(#a#a,html) #hd .mv{background:none!important}
+:is(#a#a,html) #hd .mvb{background:none!important;color:#5F6B7A!important;border:0!important;border-bottom:3px solid transparent!important}:is(#a#a,html) #hd .mvb.on{color:#16181D!important;border-bottom-color:#E0AE3E!important}
+/* hàng số câu: số trên nền trắng, câu đã làm thì đậm, gạch vàng ở dưới */
+:is(#a#a,html) #tiles .tg.cur{background:#F3F2EF!important}
+:is(#a#a,html) #tiles .tile:not(.ok,.bad){background:none!important;color:#5F6B7A}
+:is(#a#a,html) #tiles .tile.on{color:#16181D;font-weight:800;border-bottom:3px solid #E0AE3E!important}
+:is(#a#a,html) #ft .t:not(.ok,.bad,.fq){background:none!important;border:0!important}:is(#a#a,html) #ft .t.on:not(.fq){border-bottom:3px solid #E0AE3E!important}
+:is(#a#a,html) #ft .tab{border:0!important;background:none!important;color:#5F6B7A!important}:is(#a#a,html) #ft .tab.on{color:#16181D!important;font-weight:700;border-bottom:3px solid #E0AE3E!important}
+:is(#a#a,html) #ft .ib{background:none!important;border:0!important}
+/* khung ghi chú, cửa sổ */
+:is(#a#a,html) :is(#qnp,#np) .qbox{border:0!important;border-top:1px solid #6B6F78!important;border-bottom:1px solid #DDD9D0!important}:is(#a#a,html) :is(#qnp .qr b,#np .qk){background:none!important;border-right:0!important}:is(#a#a,html) :is(#qnp,#np) .qr.cur b{color:#8A6100!important}
+:is(#a#a,html) .card{box-shadow:none!important}
+/* IELTS: số câu cũng ghi "Question 23" gạch dưới vàng ở hàng riêng, câu hỏi nằm dưới (Bảo yêu cầu 28/12/2026). Vẽ bằng CSS nên chữ trong trang không đổi. Ô điền nằm giữa câu, giữa bảng thì giữ số nhỏ để câu đọc liền */
+:is(#a#a,html).is-ie #qs .qi>.qt:has(>.qn):not(:has(.gap)),:is(#a#a,html).is-ie #pw .mq>.stem:has(>.qn),:is(#a#a,html).is-ie #pw .mrow:not(.multi)>.qi:has(>.qn):not(:has(.gap)){display:block!important}
+:is(#a#a#a#a,html).is-ie :is(#qs .qi>.qt:not(:has(.gap))>.qn,#pw .mq>.stem>.qn,#pw .mrow:not(.multi)>.qi:not(:has(.gap))>.qn){display:flex!important;width:fit-content!important;min-width:0!important;height:auto!important;margin:0 0 6px!important;padding:0 0 2px!important;white-space:nowrap;line-height:1.35!important;font-size:15px!important;font-weight:700;background:none!important;border:0!important;border-bottom:2px solid #E0AE3E!important}
+:is(#a#a#a#a,html).is-ie :is(#qs .qi>.qt:not(:has(.gap))>.qn,#pw .mq>.stem>.qn,#pw .mrow:not(.multi)>.qi:not(:has(.gap))>.qn)::before{content:"Question";margin-right:.3em}
+:is(#a#a#a#a,html).is-ie #qs .qi>.qt>.qn.wide::before{content:"Questions"}
+:is(#a#a#a#a,html).is-ie #qs .qi>:is(.opts,.chips){margin-left:0!important}:is(#a#a#a#a,html).is-ie #pw .mq>.opts{margin-left:0!important;padding-left:0!important}
+:is(#a#a,html).is-ie #qs .qi:not(.ed-now){box-shadow:none!important}:is(#a#a#a#a,html).is-ie :is(#qs,#pw) .ed-now .qn:not(.ed-no){color:#16181D!important;background:none!important}
+/* Listening: câu hỏi, vạch đáp án thẳng một mép; số câu rộng bằng nhau */
+:is(#a#a#a#a,html).is-ie #pw .mq{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}:is(#a#a#a#a,html).is-ie #pw .mq>.stem{margin:0 0 4px!important;padding:0!important;background:none!important}:is(#a#a#a#a,html).is-ie .qn{font-variant-numeric:tabular-nums}

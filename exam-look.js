@@ -6,16 +6,16 @@
    Tay cầm nằm ở lớp riêng #lk ngoài khung đề, không thêm chữ vào đề nên highlight không lệch. Sửa file thì tăng ?v= ở library.js (SOAN) và soan/run.js. */
 window.GBExamLook = (() => {
   'use strict';
-  const DEVS = ['phone', 'pad', 'land', 'pc'], FS = [14, 15, 16, 18, 20, 22], COLS = [1, 2, 4], clamp = (a, b, v) => Math.max(a, Math.min(b, v));
+  const DEVS = ['phone', 'pad', 'land', 'pc'], FS = [14, 15, 16, 18, 20, 22], COLS = [1, 2, 3, 4], clamp = (a, b, v) => Math.max(a, Math.min(b, v));
   /* mục chọn bằng nút: lựa chọn đầu tiên không phải lúc nào cũng là mặc định, xem DEF */
   const SEG = {
-    lh: ['Giãn dòng', [[1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8'], [2, '2']]], al: ['Canh chữ', [['left', 'Trái'], ['full', 'Đều hai lề']]], mar: ['Lề', [['s', 'Hẹp'], ['m', 'Vừa'], ['l', 'Rộng']]],
+    lh: ['Giãn dòng', [[1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8'], [2, '2']]], al: ['Canh chữ', [['left', 'Trái'], ['full', 'Đều hai lề']]], mar: ['Lề', [['s', 'Hẹp'], ['m', 'Vừa'], ['l', 'Rộng']]], opt: ['Cột đáp án', COLS.map(x => [x, String(x)])],
     per: ['Mỗi lần', [['all', 'Cả phần'], [1, '1 câu'], [2, '2 câu'], [5, '5 câu']]], next: ['Chọn xong', [['stay', 'Đứng yên'], ['go', 'Tự qua']]], nums: ['Hàng số', [['show', 'Hiện'], ['hide', 'Ẩn']]],
     swipe: ['Vuốt', [['off', 'Tắt'], ['q', 'Câu'], ['part', 'Phần']]], view: ['Bài đọc', [['tab', 'Hai nút'], ['split', 'Chia đôi']]]
   }, DEF = { lh: 1.6, al: 'full', mar: 'm', per: 'all', next: 'stay', nums: 'show', swipe: 'off', view: 'tab' };
   const inSeg = k => v => SEG[k][1].some(x => x[0] === v), only = { swipe: d => d !== 'pc', view: d => d === 'phone', lw: d => d !== 'phone' };
-  const OK = { fs: v => FS.includes(v), gap: v => Number.isInteger(v) && v >= 8 && v <= 48 && v % 4 === 0, opt: (v, d) => COLS.includes(v) && !(d === 'phone' && v > 2), lw: v => Number.isInteger(v) && v >= 30 && v <= 70 };
-  Object.keys(SEG).forEach(k => { OK[k] = inSeg(k); }); const fits = (k, d) => !only[k] || only[k](d);
+  const OK = { fs: v => FS.includes(v), gap: v => Number.isInteger(v) && v >= 8 && v <= 48 && v % 4 === 0, opt: v => COLS.includes(v), lw: v => Number.isInteger(v) && v >= 30 && v <= 70 };
+  Object.keys(SEG).forEach(k => { OK[k] = OK[k] || inSeg(k); }); const fits = (k, d) => !only[k] || only[k](d);
   const ITEMS = [['fs', 'Cỡ chữ', v => String(v)], ['gap', 'Khoảng cách câu', v => String(v)], ['opt', 'Cột đáp án', v => v + ' cột'], ['lw', 'Rộng bài đọc', v => v + '%']];
   const GROUPS = [['chu', 'Chữ cả phần', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
   /* dạng bài của một phần: đề Global Success theo ô Dạng bài, đề khác thì tự nhận, Bảo chọn lại được (P.fmt); IELTS theo kỹ năng */
@@ -66,11 +66,11 @@ window.GBExamLook = (() => {
   };
   const mine = () => pick(L, dev(), form()), pane = () => $('#qs') || $('#pw');
 
-  /* số cột là mức tối đa: đáp án dài quá thì câu đó tự lùi xuống ít cột hơn */
+  /* số cột là mức tối đa: đáp án dài quá hai dòng (ở 3, 4 cột) hay ba dòng (ở 2 cột), hoặc có chữ dài hơn cột, thì riêng câu đó lùi xuống ít cột hơn; 4 lùi thẳng về 2 cho đều hàng */
   function columns() {
     const n = mine().opt, fs = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 16;
     all('#qs .opts:not(.pics),#pw .opts:not(.pics)').forEach(b => {
-      let c = 0; if (n) { const K = [...b.children].filter(e => e.matches('.opt')), w = b.clientWidth || pane().clientWidth - 40 || innerWidth - 80, long = Math.max(0, ...K.map(e => e.textContent.trim().length)) * fs * .52 + 56; c = Math.min(n, K.length); if (c > 2 && long > (w - 24) / c) c = 2; if (c === 2 && long > (w - 12) / 2 * 3) c = 1; }
+      let c = 0; if (n) { const K = [...b.children].filter(e => e.matches('.opt')), w = b.clientWidth || pane().clientWidth - 40 || innerWidth - 80, T = K.map(e => e.textContent.trim()), long = Math.max(0, ...T.map(t => t.length)) * fs * .52 + 56, word = Math.max(0, ...T.join(' ').split(/\s+/).map(t => t.length)) * fs * .56 + 38; c = Math.min(n, K.length); while (c > 1 && (long > (w - 12 * (c - 1)) / c * (c > 2 ? 2 : 3) || c > 2 && word > (w - 12 * (c - 1)) / c)) c = c === 4 ? 2 : c - 1; }
       for (let i = 1; i < 5; i++) if (b.classList.contains('lk-c' + i) !== (i === c)) b.classList.toggle('lk-c' + i);
     });
   }
@@ -87,7 +87,7 @@ window.GBExamLook = (() => {
     if (window.GBExamPhone) { const w = { view: u.view, nums: u.nums, ...(O.swap ? {} : { per: u.per, next: u.next, swipe: u.swipe }) }, j = JSON.stringify(w); if (j !== work) { work = j; window.GBExamPhone.set(w, { mouse: !!O.tell }); } }
     columns();
   }
-  const redo = () => { if (form() !== shown) apply(); else columns(); };
+  let later = 0; const redo = () => { if (form() !== shown) apply(); else columns(); if (O.tell) { clearTimeout(later); later = setTimeout(report, 80); } };
   function set(u, o) {
     L = norm({ look: u || {} }); if (o) O = { ...O, ...o };
     if (!ready) {
@@ -95,7 +95,7 @@ window.GBExamLook = (() => {
       base = { fs: root.style.getPropertyValue('--fs'), own: !!own && !!root.style.getPropertyValue('--fs') }; /* em đã tự chỉnh cỡ chữ thì theo em; Listening không có nút đó */
       new MutationObserver(redo).observe(pane() || document.body, { childList: true, subtree: true }); addEventListener('resize', apply); if (O.tell) edit();
     }
-    apply(); if (O.tell) { document.body.classList.toggle('lk-ed', !!O.swap); report(); }
+    apply(); if (O.tell) { document.body.classList.toggle('lk-ed', !!O.swap); report(); clearTimeout(later); later = setTimeout(() => { columns(); report(); }, 80); /* đo lại khi trang đã đứng yên */ }
   }
 
   /* ---- lúc soạn: đo cái đang thấy, đặt tay cầm, kéo ---- */
@@ -105,12 +105,12 @@ window.GBExamLook = (() => {
   const cols = b => { const s = getComputedStyle(b); return s.display === 'grid' ? s.gridTemplateColumns.split(' ').length : 1; };
   function now(k) {
     const u = mine(); if (u[k]) return u[k]; if (k === 'al') { const e = $('#passage .para:not(.src) .pt') || $('#passage .pt'); return e && getComputedStyle(e).textAlign === 'justify' ? 'full' : 'left'; }
-    if (k === 'lh') { const e = $('#passage .pt') || $('#qs .qt') || $('#pw .opt') || $('#task p'), z = e ? css(e, 'lineHeight') / css(e, 'fontSize') : 1.6; return SEG.lh[1].map(x => x[0]).reduce((a, x) => Math.abs(x - z) < Math.abs(a - z) ? x : a, 1.6); } if (SEG[k]) return DEF[k]; if (k === 'fs') return parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 16;
+    if (k === 'lh') { const e = $('#passage .pt') || $('#qs .qt') || $('#pw .opt') || $('#task p'), z = e ? css(e, 'lineHeight') / css(e, 'fontSize') : 1.6; return SEG.lh[1].map(x => x[0]).reduce((a, x) => Math.abs(x - z) < Math.abs(a - z) ? x : a, 1.6); } if (SEG[k] && k !== 'opt') return DEF[k]; if (k === 'fs') return parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 16;
     if (k === 'gap') { const A = blocks(), q = A[0], r = A[1]; if (!q) return 20; if (q.querySelector('.rn') && q.closest('#qs')) return Math.round(css(q, 'paddingTop') / .7); const y = r ? r.getBoundingClientRect().top - q.getBoundingClientRect().bottom : -1; return Math.round(y >= 0 ? y : css(q, 'marginBottom')); } if (k === 'opt') { const b = optsBox(); return b ? cols(b) : 1; }
     const a = $('#passage') || $('#task'), m = $('#main'); return a && m && seen(a) ? Math.round(a.getBoundingClientRect().width / m.getBoundingClientRect().width * 100) : 50;
   }
-  const can = k => k === 'fs' || k === 'lh' || k === 'mar' || (k === 'al' ? !!$('#passage .pt') && !$('#main.nop') : SEG[k] ? !!window.GBExamPhone && fits(k, dev()) : (k === 'lw' ? dev() !== 'phone' && seen($('#split')) : !$('#task')));
-  function report() { const v = {}; Object.keys(OK).forEach(k => { if (can(k)) v[k] = now(k); }); const j = JSON.stringify([dev(), form(), v]); if (j !== last) { last = j; O.tell({ look: { now: v } }); } }
+  const can = k => k === 'fs' || k === 'lh' || k === 'mar' || (k === 'al' ? !!$('#passage .pt') && !$('#main.nop') : SEG[k] && k !== 'opt' ? !!window.GBExamPhone && fits(k, dev()) : (k === 'lw' ? dev() !== 'phone' && seen($('#split')) : !$('#task')));
+  function report() { const v = {}; Object.keys(OK).forEach(k => { if (can(k)) v[k] = now(k); }); const b = optsBox(); if (b) v.real = Math.min(...all('.opts:not(.pics)', pane()).filter(e => e.querySelectorAll(':scope>.opt').length > 1 && e.getClientRects().length).map(e => { const c = cols(e); return c >= e.querySelectorAll(':scope>.opt').length ? 4 : c; })); /* số cột thật, có thể ít hơn số đã chọn; câu chỉ có 3 đáp án thì không tính là thiếu cột */ const j = JSON.stringify([dev(), form(), v]); if (j !== last) { last = j; O.tell({ look: { now: v } }); } }
   const FACE = { fs: 'Aa ⇔', gap: '⇕', opt: '⇔', lw: '⇔' }, NAME = { fs: 'Cỡ chữ', gap: 'Khoảng cách câu', opt: 'Số cột đáp án', lw: 'Độ rộng bài đọc' };
   const said = (k, v) => { let t = { fs: 'Cỡ ' + v, gap: 'Cách ' + v, opt: v + ' cột', lw: v + '%' }[k]; if (k === 'opt') { const b = optsBox(), c = b ? cols(b) : v; if (c < Math.min(v, b ? b.children.length : v)) t += ', câu dài giữ ' + c; } return t + (O.scope ? ' · ' + O.scope : ''); };
   const put = (k, v) => { put1(L, dev(), O.kind ? form() : '', k, v); apply(); }, send = k => { O.tell({ look: { d: dev(), k, v: mine()[k] } }); report(); };
