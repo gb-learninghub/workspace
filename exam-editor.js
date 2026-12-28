@@ -992,7 +992,9 @@ window.GBExamEditor = (() => {
     }
 
     /* ---- đăng, cập nhật, cài đặt sau khi đăng ---- */
-    const pend = () => !row.published_at || store.rev(row.id) !== row.published_rev || !store.clean(row.id);
+    /* Đề đăng trước khi có loa, hoặc còn từ chưa tạo được giọng: vẫn cho bấm Cập nhật dù không sửa gì */
+    const noSay = () => { const l = row.live; return !!l && S.format !== 'ie' && S.format !== 'ly' && (l.say ? l.say.some(x => Object.values(x[2]).some(u => !u)) : S.parts.some(P => SAY.on(P) && Object.keys(SAY.words(P)).length > 0)); };
+    const pend = () => !row.published_at || store.rev(row.id) !== row.published_rev || !store.clean(row.id) || noSay();
     function pubState() { if (!pubEl) return; pubEl.textContent = row.published_at ? 'Cập nhật' : 'Đăng'; pubEl.disabled = !row.id || !pend(); pubEl.title = !row.published_at ? '' : pend() ? 'Học sinh vẫn thấy bản cũ cho tới khi bấm' : 'Học sinh đang thấy đúng bản này'; }
     const ids = r => [r.mock_id, r.practice_id].filter(Boolean), tell = async q => { const r = await q; if (r.error) throw r.error; return r.data || []; };
     async function usage(r) {
