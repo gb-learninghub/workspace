@@ -311,11 +311,11 @@
           if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
             (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr.attempts };
-            return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) || mockPart(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
+            return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) || mockPart(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
-          return `<div class="lp-row${todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
+          return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
         const gsN = c => ' ' + c.slice(2); /* luôn ghi đủ khối: Global Success 11 (Bảo yêu cầu 27/12/2026) */
         const pName = c => /^GS\d+$/.test(c) ? 'Global Success' + gsN(c) : /^GS\d+X$/.test(c) ? 'Extra Exercises' : (ALLP.find(x => x.code === c) || { name: c }).name;
