@@ -57,7 +57,7 @@ window.GBExamPublish = (() => {
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
     /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, số lần làm Mock (0 là không giới hạn), khóa Student's notes ở Mock, có In-class hay không */
     if (doc.show && !B.tasks) live.show = doc.show; if (doc.tries && !B.tasks) live.tries = doc.tries; if (doc.lockn) live.lockn = true;
-    if (B.pics.length) live.pics = B.pics;
+    if (B.pics.length) live.pics = B.pics; if (B.say && B.say.length) live.say = B.say; /* send đổi phiên âm thành link giọng đọc, xem exam-say.js */
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts, noic: !!doc.noic };
   }
@@ -80,7 +80,7 @@ window.GBExamPublish = (() => {
   return { can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: async (c, id, rev, K, regrade) => {
-      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
       /* exam_publish luôn thêm In-class vào kho; đề chọn không có In-class thì bỏ dòng đó ra, bật lại thì lần Cập nhật sau tự thêm */
       if (K.noic) { const x = await c.from('library_items').delete().like('url', '%' + K.meta.page + '-inclass.html?d=' + id); if (x.error) r.left = true; } return r;
     } };
