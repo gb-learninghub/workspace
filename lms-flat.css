@@ -353,9 +353,9 @@ html:has(.dw-bg:not([hidden]),.vhn-bg:not([hidden]),dialog[open]){overflow:hidde
 /* Chữ và số không canh giữa theo chiều dọc: nằm ở dòng trên cùng, ngang nhau trong cùng hàng, cùng ô (Bảo yêu cầu 27/12/2026).
    Hàng có ô hai dòng thì các ô khác ngang dòng đầu; hàng đầu trang thì khung đen và bốn số bắt đầu cùng một mép trên. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){
-& :is(.cls-r,.hs,.idle-r,.t-row-head){align-items:baseline!important;align-content:center}
+& :is(.cls-r,.idle-r,.t-row-head){align-items:baseline!important;align-content:center}
 & :is(.cw-r,.overview-session,.overview-section-title,.overview-panel-head){align-items:baseline!important}
-& :is(.hs-a,.cw-r .cw-att){position:relative;top:3px}
+& .cw-r .cw-att{position:relative;top:3px}
 & :is(.hd-bar,.hd-strip>.t-pills,.cw-hero){align-items:flex-start!important}
 }
 @media(min-width:1024px),(min-width:800px) and (hover:hover) and (pointer:fine){
