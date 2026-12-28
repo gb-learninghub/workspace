@@ -144,14 +144,14 @@
   html body .o1h>.o1b:not(#_):not(#_):not(#_):not(#_){grid-column:3;justify-self:end;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
   .o1:not(.shut)>.o1h:has(>:is(#wk-ov,.pd-tabs:not([hidden])))>p,html body .o1.shut:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.o1h>:is(#wk-ov,.pd-tabs),.o1h+div){display:none!important}
   @media(hover:hover){.o1h:hover{border-bottom-color:#16181D}.o1h:hover>.o1b{color:#8A6100!important}}
-  .o1r{display:grid;grid-template-columns:minmax(0,336fr) minmax(0,263fr) minmax(0,415fr) 100px 40px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.o1r>*{white-space:nowrap}.o1r>:is(b,span){overflow:hidden;text-overflow:ellipsis;padding-right:12px}.o1r>b{font-weight:600;line-height:36px}.o1 .pd>.pd-b{height:43px}.o1r>.w{color:#5F6B7A}.o1r .s-m{display:none}.o1r.now>b>span{text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:3px;text-underline-offset:6px}
-  .o1r>em{font-style:normal;color:#5F6B7A}.o1r>.ok{color:#2F8548;font-weight:600}.o1r>.wa{color:#B54708;font-weight:600}.o1r>button.at{min-width:0!important;height:43px;padding:0;border:0;background:none;font:inherit;font-weight:600;text-align:left;cursor:pointer}.o1r>button.at:hover{color:#8A6100}
+  .o1r{display:grid;grid-template-columns:minmax(0,336fr) minmax(0,263fr) minmax(0,415fr) 100px 40px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.o1r>*{white-space:nowrap}.o1r>:is(b,span){overflow:hidden;text-overflow:ellipsis;padding-right:12px}.o1r>:is(b,span){line-height:36px}.o1r>b{font-weight:600}.o1 .pd>.pd-b{height:43px}.o1r>.w{color:#5F6B7A}.o1r .s-m{display:none}.o1r.now>b>span{text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:3px;text-underline-offset:6px}
+  .o1r>em{font-style:normal;color:#5F6B7A}.o1r>.ok{color:#2F8548;font-weight:600}.o1r>.wa{color:#B54708;font-weight:600}.o1r>.no{color:#B42318;font-weight:600}.o1r>button.at{min-width:0!important;height:43px;padding:0;border:0;background:none;font:inherit;font-weight:600;text-align:left;cursor:pointer}.o1r>button.at:hover{color:#8A6100}
   html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:5;justify-self:end;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
   .o1-m{height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}.o1-m:hover{color:#8A6100}
   @media(min-width:641px){#wk-ov{margin-left:-14px!important}.o1 .pd>.pd-b{grid-template-columns:calc((100% - 140px)*336/1014 - 16px) minmax(0,1fr) 48px 76px}}
   @media(max-width:640px){.o1:first-child{margin-top:8px}.o1h{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px}.o1h>p,.o1h>#wk-ov{justify-self:end!important}
     .o1h:has(>.pd-tabs:not([hidden])){height:auto;grid-template-rows:44px auto}.o1.shut>.o1h:has(>.pd-tabs){height:44px}.o1h>.pd-tabs{grid-area:2/1/auto/-1!important;justify-self:stretch!important}#cw-wrong-box>.o1h>p{display:none}
-    .o1r{grid-template-columns:minmax(0,1fr) 116px 78px 36px}.o1r>.w,.o1r .s-w{display:none}.o1r .s-m{display:inline}.o1r>span{padding-right:4px}html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:4}#cw-care .o1r{grid-template-columns:minmax(0,1fr) 140px 0 36px}
+    .o1r{grid-template-columns:minmax(0,1fr) 116px 78px 36px}.o1r>.w,.o1r .s-w{display:none}.o1r .s-m{display:inline}.o1r>span{padding-right:4px}html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:4}:is(#cw-care,#fund-sum) .o1r{grid-template-columns:minmax(0,1fr) 140px 0 36px}
     .o1h #week-indicator{min-width:0;font-size:13px}.o1h #wk-nav>button{width:28px!important}}
   #fund-stu{--mc:#0F766E;--mb:#D8EEEA}#gm-list{--mc:#A8480A;--mb:#FBE6D2} /* màu dải tháng ở Quỹ, Điểm game */
   :is(.fd-g,.gg) .s-m{display:none}#fund-stu>.hm,#gm-list>.hm{margin-top:12px}
@@ -194,7 +194,6 @@
   @media(min-width:641px){.fd-n{display:grid;grid-template-columns:23% 14.5% 14.4% 28.86% minmax(0,1fr)}.fd-n>div{min-width:0;padding-right:0;white-space:nowrap}.fd-n>div:not(:first-child){margin-left:-17px}#fund-out .fd-r{grid-template-columns:23% minmax(0,1fr);gap:0}#fund-out .fd-o{padding-right:16px!important}}
   .fd-n b{display:block;font-size:28px;font-weight:500;line-height:1.25;color:#16181D;font-variant-numeric:tabular-nums}.fd-n span{font-size:13px;color:#5F6B7A}.fd-n .bad b{color:#B42318}
   @media(min-width:641px){.fd-n b{font-size:24px}}@media(min-width:641px) and (max-width:1399px){.fd-n b{font-size:20px}}
-  main>.fd-top{flex:none!important;padding-bottom:20px;}.fd-top[hidden]{display:none!important}
   .fd-n :is(a,button){display:block;min-width:0!important;min-height:0!important;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}.fd-n :is(a,button):hover span{color:#8A6100}.fd-n button span{text-decoration:underline;text-underline-offset:4px}
   #dss-list .fd-add,.fd-g :is(.wk,.nm,.ow){min-width:0!important;min-height:36px;padding:0!important;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#dss-list .fd-add{min-height:44px;font-size:14px;font-weight:700;color:#16181D}.fd-g .nm{overflow-wrap:anywhere}.fd-g :is(.wk,.nm,.ow):hover{color:#8A6100}.fd-g .ow{text-decoration:none}
   .fd-g .off,.fd-g .off .wk{color:#5F6B7A;font-size:13px;font-weight:400}.fd-g .off .wk{text-decoration:line-through}
@@ -311,7 +310,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="overview-next cw-hero hx" id="gm-hero"></div>
       <div class="fd-n hn" id="gm-n"></div>
     </div>
-    <div class="fd-n fd-top" id="fund-top" data-t="tong-quan" role="group" aria-label="Quỹ lớp" hidden></div>
     <!-- Tổng quan một cột, từng phần thu gọn được (Bảo yêu cầu 28/12/2026) -->
     <div id="cw-one" data-t="tong-quan">
       <section class="o1" style="--c:#B42318">
@@ -325,6 +323,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <section class="o1" style="--c:#0F766E">
         <div class="o1h" data-fold="now"><h3>Bài đang giao</h3><p id="os-now"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="cw-now">Thu gọn</button></div>
         <div id="cw-now"><p class="cw-0">Đang tải...</p></div>
+      </section>
+      <section class="o1" style="--c:#56700F" id="fund-top" hidden>
+        <div class="o1h" data-fold="quy"><h3>Quỹ lớp</h3><p id="os-quy"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="fund-sum">Thu gọn</button></div>
+        <div id="fund-sum"></div>
       </section>
       <section class="o1" style="--c:#BE3A6E" id="cw-wrong-box" hidden>
         <div class="o1h" data-fold="skill"><h3><span id="cw-wrong-t">Câu nhiều em sai</span></h3><p id="os-skill"></p><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="cw-wrong">Thu gọn</button></div>
@@ -1149,7 +1151,12 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       /* mục Quỹ: khung đen chỉ có nút, bốn số ở bên phải; Tuần này xem ở bảng tick và ở Tổng quan */
       $('fd-hero').innerHTML = `<div class="cw-acts"><button type="button" data-sp="">Chi tiền</button></div>`;
       $('fund-n').innerHTML = num(left, 'Còn lại', left < 0) + nums.replace(num(left, 'Còn lại', left < 0), '').replace(num(got, 'Tuần này'), '');
-      $('fund-top').innerHTML = nums.replace(/<div([^>]*)>(<b>.*?<\/span>)<\/div>/g, '<div$1><a href="#quy">$2</a></div>');
+      /* Tổng quan: dải Quỹ lớp, mỗi số một hàng như các phần khác */
+      const last = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date))[0], paid = rows.filter(r => r.x.pays[now]).length, lack = rows.filter(r => r.x.short);
+      const line = (t, v, note, cls, at) => `<div class="o1r"><b>${t}</b><span${cls ? ` class="${cls}"` : ''}>${vnd(v)}</span><span class="w" title="${note}">${note}</span>${at ? `<button type="button" class="icon-btn is-tx" ${at} aria-label="Xem ${t}">Xem</button>` : ''}</div>`;
+      $('fund-sum').innerHTML = line('Còn lại', left, '', left < 0 ? 'no' : '') + line('Tổng quỹ', all, '') + line('Đã chi', out, last ? `Gần nhất: ${esc(last.note || 'Chi quỹ')}, ${shortDate(dateOf(last.date))}` : 'Chưa chi lần nào', '', 'data-spends')
+        + line('Tuần này', got, `${paid}/${rows.length} em đã đóng`, '', 'data-quy') + line('Còn thiếu', miss, lack.length ? lack.map(r => esc(callName(r.st))).join(', ') : 'Đã đóng đủ', miss ? 'no' : '', 'data-quy');
+      foldSum('quy', `Còn lại ${vnd(left)}${miss ? `, thiếu ${vnd(miss)}` : ''}`);
       /* mỗi tuần một ô tick, tuần mới nhất đứng trước; tick là đủ mức của tuần đó; tuần nghỉ không có cột */
       const paidW = rows.flatMap(r => Object.keys(r.x.pays)), cols = [...new Set(weeks.filter(m => m <= now).concat(GBFund.nextWeeks(S.sessions, now)).filter(m => m >= f.from && GBFund.rate(f, m)).concat(paidW))].sort().reverse();
       const can = (r, m) => !!r.x.pays[m] || m >= r.x.since && !!GBFund.due(f, m, r.st.id), dm = m => shortDate(dateOf(m));
@@ -1493,7 +1500,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dow-list').addEventListener('change', sumOwe); $('dlg-owe').querySelector('form').addEventListener('submit', saveOwe);
       $('dlg-mem').querySelector('form').addEventListener('submit', saveMem); $('dmb-del').addEventListener('click', () => saveMem(null, true));
       $('fd-hero').addEventListener('click', e => { if (e.target.closest('[data-sp]')) openSpend(); });
-      ['fund-top', 'fund-n'].forEach(k => $(k).addEventListener('click', e => { if (e.target.closest('[data-spends]')) openDlg('dlg-spends'); }));
+      ['fund-top', 'fund-n'].forEach(k => $(k).addEventListener('click', e => { if (e.target.closest('[data-spends]')) openDlg('dlg-spends'); else if (e.target.closest('[data-quy]')) location.hash = 'quy'; }));
       $('dss-list').addEventListener('click', foldFund); $('fund-out').addEventListener('click', foldFund);
       $('dss-list').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp, true); });
       $('fund-out').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp); }); $('dlg-spend').querySelector('form').addEventListener('submit', saveSpend); $('dsp-del').addEventListener('click', () => saveSpend(null, true)); $('dsp-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); });
