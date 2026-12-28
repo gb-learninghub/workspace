@@ -256,3 +256,5 @@ html:root:root:root:root:root:root body #soan#soan#soan .sd-st2 button,html:root
 #soan#soan .sd-hd .sd-strip .sd-fc>b{position:static;width:auto;height:auto;overflow:visible;clip-path:none;color:#C9CDD4;font-size:14px;font-weight:400}#soan#soan .sd-hd .sd-strip .sd-fc>:is(select,input){width:100%;padding-left:0;margin:0}
 html:root:root:root:root:root:root body #soan#soan .sd-hd .sd-strip .sd-up.sd-up{display:none!important}
 }
+/* hai ô Nội dung, Dạng bài trên hàng của phần: đủ chỗ cho Trắc nghiệm nhiều đáp án (28/12/2026) */
+#soan#soan.is-one:not(.is-tabs) .sd-ptl .sd-kind>.sd-fc:has(+.sd-fc){flex-basis:172px}#soan#soan.is-one:not(.is-tabs) .sd-ptl .sd-kind>.sd-fc+.sd-fc{flex-basis:290px}

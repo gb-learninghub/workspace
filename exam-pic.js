@@ -10,7 +10,7 @@ window.GBExamPic = (function () {
   /* nos: câu ở số nào trong đề -> câu trong nháp (khung de đánh số lại); null thì theo số trong nháp */
   function map(S, nos) {
     var L = [], add = function (a, b, k, i, A, lab) { if (A.length) L.push([a, b, k, i, A].concat(lab ? [1] : [])); }, no = new Map(), done = {};
-    if (nos) Object.keys(nos).forEach(function (n) { no.set(nos[n], +n); });
+    if (nos) Object.keys(nos).forEach(function (n) { if (!no.has(nos[n])) no.set(nos[n], +n); });
     var at = function (q) { return nos ? no.get(q) : q.n; }, span = function (qs) { var n = qs.map(at); return [Math.min.apply(null, n), Math.max.apply(null, n)]; };
     var text = function (T, r) { add(r[0], r[1], 'p', 0, ok(T)); T.paras.forEach(function (p, i) { add(r[0], r[1], 'p', i + 1, ok(p)); }); };
     S.parts.forEach(function (P) {

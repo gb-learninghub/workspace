@@ -77,7 +77,7 @@
     return L.map((r, i) => para((i || !first ? '' : first + TAB) + r.join(TAB), { left, hang: n === 1 ? (first && !i ? left : 340) : first && !i ? left : 0, tabs: [...(first && !i ? [left] : []), ...Array.from({ length: n - 1 }, (_, k) => left + w * (k + 1))], keep: i < L.length - 1, whole: 1, bot: i < L.length - 1 ? 20 : last || 60, ...(n === 1 && !(first && !i) ? { left: left + 340 } : {}) })).join('');
   }
   const noStem = q => { const t = plain(q.stem); return !t || /^(?:Blank )?\(\d+\)$/.test(t); };
-  const answer = (P, q) => q.opts.length ? (q.key ? q.key + (plain(q.opts[L8.indexOf(q.key)] || '') ? '. ' + plain(q.opts[L8.indexOf(q.key)]) : '') : '') : q.ans.trim();
+  const answer = (P, q) => q.opts.length && /^[A-H] /.test(q.key) ? q.key.split(' ').map(l => l + (plain(q.opts[L8.indexOf(l)] || '') ? '. ' + plain(q.opts[L8.indexOf(l)]) : '')).join('; ') : q.opts.length ? (q.key ? q.key + (plain(q.opts[L8.indexOf(q.key)] || '') ? '. ' + plain(q.opts[L8.indexOf(q.key)]) : '') : '') : q.ans.trim();
   const done = (P, q) => !!(P.bank || q.opts.length ? q.key : q.ans.trim());
   const spanOf = P => { const n = P.qs.map(q => q.no || q.n); return n.length ? (n.length > 1 ? 'Questions ' + n[0] + '–' + n[n.length - 1] : 'Question ' + n[0]) : ''; };
   const SRC = /^\W*(?:adapted|source|nguồn)\b/i;

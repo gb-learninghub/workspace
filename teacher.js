@@ -33,7 +33,7 @@
       const [a0, b, c, d] = await Promise.all([
         qs(cols),
         S.c.from('week_materials').select('id,kind,skill,title,url,class_ids,sort_order,session_dates').eq('week_start', monday).order('sort_order').order('id'),
-        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,assignments(assignment_name,assignment_code,kind,page_path,skill)').eq('week_start', monday).eq('is_active', true),
+        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,session_dates,assignments(assignment_name,assignment_code,kind,page_path,skill)').eq('week_start', monday).eq('is_active', true),
         S.c.from('attendance').select('session_id,student_id,sessions!inner(session_date)').gte('sessions.session_date', monday).lte('sessions.session_date', sun)
       ]);
       let a = a0;
@@ -330,8 +330,8 @@
     /* File In-class gắn với bài hoặc slide giao riêng trong tuần đang xem; list là các buổi của lớp */
     function icGiven(id, list) {
       const seen = {}, out = [], add = f => { if (f.url && !seen[f.url]) { seen[f.url] = 1; out.push(f); } };
-      const pos = T.asg.filter(z => z.class_id === id && z.assignments).map(z => T.libPos[z.assignment_id] || icPlace(String(z.assignments.page_path || ''), {})).filter(p => p.prog !== 'Khác');
-      (T.ic || []).filter(f => pos.some(p => p.prog === f.prog && p.group === f.group)).forEach(add);
+      const pos = T.asg.filter(z => z.class_id === id && z.assignments && list.some(x => onDay(z, x.session_date))).map(z => Object.assign({ at: (z.session_dates || []).length > 0 }, T.libPos[z.assignment_id] || icPlace(String(z.assignments.page_path || ''), {}))).filter(p => p.prog !== 'Khác');
+      (T.ic || []).forEach(f => { const m = pos.filter(p => p.prog === f.prog && p.group === f.group); if (m.length) add(Object.assign({}, f, { at: m.some(p => p.at) })); });
       T.mats.filter(m => m.kind === 'slide' && list.some(x => matFor(m, id, x.session_date))).forEach(m => { const u = String(m.url || ''), ds = (m.session_dates || []).filter(d => list.some(x => x.session_date === d)); add(Object.assign({ url: u, title: m.title, days: ds.map(dShort).join(', ') }, icPlace(u, {}))); });
       return out;
     }
@@ -351,7 +351,7 @@
         const one = g => { const k = g.prog + '|' + g.label, n = wait ? 0 : ds.reduce((t, d) => t + (d.g[k] || 0), 0), multi = g.list.length > 1;
           const add = f => { const u = icKey(f.url), nm = (many ? icShort(p) + ' · ' : '') + g.label + (multi ? ' · ' + (f.skill || String(f.part || '').replace(/ ?·? ?In-class$/, '') || f.title || '') : ''); return u ? `<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(u)}" data-n="${esc(nm)}" aria-pressed="${on.has(u)}" aria-label="${esc((on.has(u) ? 'Bỏ ' : 'Gộp ') + nm)}">${on.has(u) ? 'Bỏ' : 'Gộp'}</button>` : ''; };
           /* Một bài một ô: bấm tên là mở; nút Gộp chỉ hiện khi bật Gộp bài ở tiêu đề khung */
-          const wk = g.list.some(f => given.has(f.url)), ph = `<span class="t-ic-ph">${wk ? '<em class="wk">Giao tuần này</em>' : ''}${!inLib.has(k) ? '' : wait ? '<em>Đang đếm...</em>' : tot ? `<em class="${n ? 'has' : 'none'}">${n}/${tot} đã làm</em>` : ''}</span>`;
+          const wk = g.list.filter(f => given.has(f.url)), ph = `<span class="t-ic-ph">${wk.length ? `<em class="wk">${wk.some(f => given.get(f.url)) ? 'Buổi này' : 'Giao tuần này'}</em>` : ''}${!inLib.has(k) ? '' : wait ? '<em>Đang đếm...</em>' : tot ? `<em class="${n ? 'has' : 'none'}">${n}/${tot} đã làm</em>` : ''}</span>`;
           if (!multi) { const f = g.list[0]; return `<div class="t-ic-opt"><a class="t-ic-nm" href="${esc(safeUrl(f.url) + (f.url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener" title="Mở In-class"><b>${esc(g.label)}</b>${ph}</a>${add(f)}</div>`; }
           return `<div class="t-ic-opt multi"><div class="t-ic-nm"><b>${esc(g.label)}</b>${ph}</div><div class="t-ic-files">${[...g.list].sort((a, b) => String(a.skill).localeCompare(String(b.skill))).map(f => link(f, f.title) + add(f)).join('')}</div></div>`; };
         /* AC12: hai nhóm có tiêu đề; buổi có nhiều chương trình thì mỗi chương trình một tiêu đề kèm tên lớp */
@@ -391,8 +391,8 @@
       const seen = {}, mine = l.flatMap(s => icGiven(s.class_id, [s])).filter(f => !seen[f.url] && (seen[f.url] = 1)), many = icProgsIn(l).length > 1, packs = l.some(s => icPacks((s.classes || {}).class_code).length);
       const lb = f => f.prog === 'Khác' || mine.some(z => z !== f && z.prog === f.prog && z.group === f.group) ? f.title : (many ? icShort(f.prog) + ' · ' : '') + f.group;
       /* Bài giao tuần này đã có ô bên dưới thì chỉ ghi nhãn ở ô đó, không lặp thêm một hàng */
-      const shown = new Set(l.flatMap(s => icPacks((s.classes || {}).class_code)).flatMap(g => g.list.map(f => f.url))), given = new Set(mine.map(f => f.url)), rest = mine.filter(f => !shown.has(f.url));
-      return icPickBar(l) + (rest.length ? `<div class="t-ic-mine"><span>Giao tuần này</span><div class="t-ic-files">${rest.map(f => link(f, lb(f))).join('')}</div></div>` : '') + (packs ? icPanel(l, many, given) : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
+      const shown = new Set(l.flatMap(s => icPacks((s.classes || {}).class_code)).flatMap(g => g.list.map(f => f.url))), given = new Map(mine.map(f => [f.url, f.at])), rest = mine.filter(f => !shown.has(f.url));
+      return icPickBar(l) + (rest.length ? `<div class="t-ic-mine"><span>${rest.every(f => f.at) ? 'Buổi này' : 'Giao tuần này'}</span><div class="t-ic-files">${rest.map(f => link(f, lb(f))).join('')}</div></div>` : '') + (packs ? icPanel(l, many, given) : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
     }
     function icDayPaint(cid) {
       $('app').querySelectorAll('.t-slot').forEach(c => { const l = icSlot(c); if (!l.length || (cid != null && !l.some(s => s.class_id === cid))) return; c.querySelectorAll('.t-row[data-sid]').forEach(r => { const s = l.find(x => x.id === Number(r.dataset.sid)); if (s) r.querySelector('.t-ic-tag').innerHTML = icDayTag(s); }); c.querySelector('.t-ic-box').innerHTML = icDayBox(l); });
@@ -437,6 +437,8 @@
       return `<section class="card t-daybar"><h2><i data-lucide="inbox"></i><span>Bài nộp<span class="t-wide"> trong tuần</span></span></h2><button type="button" class="btn-soft" data-t="sub-approve"><i data-lucide="check-check"></i> Duyệt điểm toàn bộ</button><button type="button" class="t-ic" data-t="sub-refresh" aria-label="Tải lại bài nộp" title="Tải lại"><i data-lucide="refresh-cw"></i></button></section>${waitHtml()}${cards.join('') || '<section class="card text-center text-sm text-slate-500">Tuần này chưa giao bài online nào.</section>'}`;
     }
 
+    /* bài gắn vào buổi nào thì chỉ hiện ở buổi đó; chưa gắn buổi (giao kiểu cũ) thì hiện cả tuần */
+    const onDay = (x, date) => !(x.session_dates || []).length || x.session_dates.includes(date);
     const matFor = (m, cid, date) => (m.class_ids || []).includes(cid) && (!(m.session_dates || []).length || m.session_dates.includes(date));
     function tMat(m, cid, edit) {
       const shared = (m.class_ids || []).length > 1;
@@ -451,7 +453,7 @@
     function tRow(s) {
       const cid = s.class_id, cl = s.classes || {}, open = T.open.has(s.id);
       const mats = k => T.mats.filter(m => m.kind === k && matFor(m, cid, s.session_date));
-      const asg = T.asg.filter(x => x.class_id === cid && x.assignments);
+      const asg = T.asg.filter(x => x.class_id === cid && x.assignments && onDay(x, s.session_date));
       /* Tài liệu, bài tập giao theo tuần (cách cũ): chỉ hiện khi tuần đó có */
       const old = mats('lesson').concat(mats('homework')).map(m => tMat(m, cid, false)).join('') + asg.map(tAsg).join(''), n = (T.stu[cid] || []).length;
       return `<div class="t-row" data-sid="${s.id}" data-cid="${cid}">
@@ -459,7 +461,7 @@
           <b class="t-cname">${esc(cl.class_name || cl.class_code || '')}</b>
           <div class="t-sum"><button type="button" class="t-chip" data-t="roster" data-cid="${cid}" data-sid="${s.id}" aria-label="Xem danh sách học viên"><i data-lucide="users"></i>${n} học viên</button><span class="tag t-mode bg-slate-100 text-slate-600">${s.mode === 'online' ? 'Online' : 'Trực tiếp'}</span><span class="t-ic-tag">${icDayTag(s)}</span><button type="button" class="t-chip t-att" data-t="att" data-sid="${s.id}" hidden></button></div></div>
         <div class="t-body" ${open ? '' : 'hidden'}>
-          ${old ? `<div class="t-grid t-day-ic"><div><h3><i data-lucide="file-check-2"></i>Đã giao trong tuần</h3>${old}</div></div>` : ''}
+          ${old ? `<div class="t-grid t-day-ic"><div><h3><i data-lucide="file-check-2"></i>${asg.length && asg.every(x => (x.session_dates || []).length) ? 'Giao cho buổi này' : 'Đã giao trong tuần'}</h3>${old}</div></div>` : ''}
           <div class="t-fields"><label class="t-wide">Ghi chú<textarea class="field" data-f="note" rows="2">${esc(s.note || '')}</textarea></label></div>${LMS.score.programOf(cl.class_code) === 'ielts' ? `<div><button type="button" class="btn-soft" data-t="speak" data-sid="${s.id}">Chấm Speaking</button></div>` : ''}
         </div></div>`;
     }

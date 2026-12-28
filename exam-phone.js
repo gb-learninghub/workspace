@@ -15,7 +15,7 @@ window.GBExamPhone = (() => {
 
   let U = norm(), cur = 0, ready = false, mouse = false, lock = 0;
   const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], mob = () => innerWidth <= 700, main = () => $('#main');
-  const nums = () => all('#qs .qi .qn[id]').map(e => +e.id.slice(1)), slot = n => { const e = document.getElementById('q' + n); return e && e.closest('.qi'); };
+  const nums = () => all('#qs .qi .qn[id]').map(e => +e.id.slice(1)), /* câu chọn nhiều đáp án chiếm nhiều số (2–3): số nào cũng về đúng câu đó */ head = n => { if (document.getElementById('q' + n)) return n; const e = all('#qs .qn.wide').find(z => { const r = z.textContent.split('–').map(Number); return n >= r[0] && n <= r[1]; }); return e ? +e.id.slice(1) : n; }, slot = n => { const e = document.getElementById('q' + head(n)); return e && e.closest('.qi'); };
   const tabs = () => all('.tabs .tab'), part = () => tabs().findIndex(b => b.classList.contains('on'));
   const popped = () => $('#qs').classList.contains('single'), nop = () => main().classList.contains('nop'), split = () => U.view === 'split' && mob(), reading = () => mob() && !nop() && !split() && main().dataset.v === 'p';
   const tile = n => all('#tiles .tg.cur .tile').find(b => b.textContent === String(n));
@@ -33,6 +33,7 @@ window.GBExamPhone = (() => {
     bar.className = 'ph-bar'; bar.style.cssText = 'top:-' + pad + ';margin:-' + pad + ' 0 6px'; s.dataset.t = t; s.setAttribute('role', 'text'); s.setAttribute('aria-label', t); bar.append(mk('‹', 'Previous question', -1, p === 0 && G[0] === L[0]), s, mk('›', 'Next question', 1, p === tabs().length - 1 && G[G.length - 1] === L[L.length - 1])); qs.prepend(bar); if (watch) watch.takeRecords();
   }
   function show(n) {
+    n = head(n);
     const same = U.per > 0 && page(nums(), cur).includes(n); cur = n; const q = slot(n); if (!q) return; const box = $('#qs'); if (U.per > 0 && !same) { sync(); box.scrollTop = 0; return; }
     const r = q.getBoundingClientRect(), b = box.getBoundingClientRect(); if (U.per > 0 && r.top >= b.top + 48 && r.bottom <= b.bottom) return;
     box.scrollTo({ top: box.scrollTop + r.top - b.top - (U.per > 0 ? 60 : 12), behavior: 'smooth' });
@@ -58,7 +59,7 @@ window.GBExamPhone = (() => {
     /* chọn xong đáp án */
     document.addEventListener('click', e => {
       const o = U.next === 'go' && e.target.closest && e.target.closest('#qs .opt'), q = o && o.closest('.qi'), t = q && q.querySelector('.qn'); if (!t || o.classList.contains('sel')) return;
-      const n = +t.id.slice(1), my = ++lock; setTimeout(() => { const now = slot(n); if (my !== lock || !now || !now.querySelector('.opt.sel')) return; cur = n; step(1, false, true); }, 350);
+      const n = +t.id.slice(1), my = ++lock; setTimeout(() => { const now = slot(n); if (my !== lock || !now || !now.querySelector('.opt.sel')) return; const w = now.querySelector('.qn.wide'), r = w && w.textContent.split('–').map(Number); if (r && now.querySelectorAll('.opt.sel').length <= r[1] - r[0]) return; /* chọn nhiều: đủ số đáp án mới qua câu */ cur = n; step(1, false, true); }, 350);
     }, true);
     /* vuốt ngang; trong Xem thử thì kéo chuột cũng tính là vuốt */
     let s = null; const box = main(), from = (x, y, el) => { s = U.swipe !== 'off' && x > 24 && x < innerWidth - 24 && !(el.closest && el.closest('input,textarea,select')) ? { x, y, t: Date.now() } : null; };

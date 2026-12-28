@@ -747,7 +747,7 @@
       if (P.img) add(0, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
       P.qs.forEach(q => {
         const text = !q.opts.length;
-        if (text ? !q.ans && P.kind !== 'Viết đoạn' : !q.key) add(q.n, 'key', true, q.note || 'Chưa có đáp án'); else if (q.note) add(q.n, 'note', true, q.note);
+        if (text ? !q.ans && P.kind !== 'Viết đoạn' : !q.key) add(q.n, 'key', true, q.note || 'Chưa có đáp án'); else if (P.any && q.key.length < 3) add(q.n, 'key', true, 'Chọn ít nhất hai đáp án đúng'); else if (q.note) add(q.n, 'note', true, q.note);
         if (q.clash) add(q.n, 'clash', true, 'Key ghi hai đáp án: ' + q.key + ' và ' + q.clash);
         if (q.img) add(q.n, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
         if (q.opts.some(o => !plain(o))) add(q.n, 'opts', true, 'Thiếu nội dung lựa chọn');

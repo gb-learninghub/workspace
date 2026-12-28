@@ -19,9 +19,9 @@ window.GBExamLook = (() => {
   const ITEMS = [['fs', 'Cỡ chữ', v => String(v)], ['gap', 'Khoảng cách câu', v => String(v)], ['opt', 'Cột đáp án', v => v + ' cột'], ['lw', 'Rộng bài đọc', v => v + '%']];
   const GROUPS = [['chu', 'Chữ cả phần', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
   /* dạng bài của một phần: đề Global Success theo ô Dạng bài, đề khác thì tự nhận, Bảo chọn lại được (P.fmt); IELTS theo kỹ năng */
-  const FORMS = ['Điền từ', 'Điền câu', 'Đọc hiểu', 'Sắp xếp', 'Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Nghe', 'Ngữ âm', 'Từ vựng', 'Ngữ pháp', 'Dạng của từ', 'Giao tiếp', 'Biển báo', 'Viết câu', 'Viết đoạn', 'Kiến thức'];
+  const FORMS = ['Điền từ', 'Điền câu', 'Đọc hiểu', 'Sắp xếp', 'Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Dạng của từ', 'Viết câu', 'Viết đoạn', 'Kiến thức'];
   const byName = t => { t = String(t || '').replace(/\s+\d+$/, ''); return t === 'Đọc điền từ' ? 'Điền từ' : FORMS.includes(t) ? t : ''; };
-  const auto = (S, P) => S.format === 'gs' ? byName(P.kind) : byName(P.kind) || byName(P.label) || ({ cloze: 'Điền từ', order: 'Sắp xếp', read: 'Đọc hiểu' }[P.mode] || 'Trắc nghiệm');
+  const auto = (S, P) => S.format === 'gs' ? window.GBExamOps.look(P) : byName(P.kind) || byName(P.label) || ({ cloze: 'Điền từ', order: 'Sắp xếp', read: 'Đọc hiểu' }[P.mode] || 'Trắc nghiệm');
   const formOf = (S, P) => !S || !P || S.format === 'ly' ? '' : S.format === 'ie' ? S.skill : S.format !== 'gs' && FORMS.includes(P.fmt) ? P.fmt : auto(S, P);
   /* u: cả gói giao diện. Bản cũ chỉ có điện thoại, ghi nhỏ, vừa, lớn; các mục làm bài của bản cũ nằm ngoài look: đổi hết sang look */
   function norm(u) {

@@ -343,7 +343,7 @@ html[data-mode="dark"] .hd-strip>.t-pills{filter:contrast(1.1628) hue-rotate(180
 /* số bài Writing chờ chấm, ngay ở mục Bài nộp */
 .t-wn{box-sizing:border-box;flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FBE3B0;color:#16181D;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .t-wn[hidden]{display:none}
-@media(min-width:1024px){.hd-strip .t-pill{position:relative}.hd-strip .t-wn{position:absolute;top:15px;right:-1px;min-width:18px;height:18px;padding:0 5px;line-height:18px}} /* nằm trên góc nên số hiện ra không đẩy các mục khác */
+@media(min-width:1024px){.hd-strip .t-pill:has(.t-wn){gap:6px!important}.hd-strip .t-wn{align-self:flex-start;min-width:18px;height:18px;margin-top:9px;padding:0 5px;line-height:18px}} /* đứng sau chữ Bài nộp, không đè lên chữ (Bảo báo lỗi 28/12/2026) */
 @media(max-width:640px){html body .t-pill:has(.t-wn:not([hidden])) svg{display:none}} /* đủ chỗ cho số có hai chữ số */
 
 /* (26/12/2026) Lịch dạy theo giờ thật: buổi đang học hoặc sắp tới tô vàng ở trên cùng, buổi đã qua chưa điểm danh hoặc chưa cập nhật có nhãn cam (tLive trong teacher.js) */
@@ -423,3 +423,5 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-im
 @media(hover:hover){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-row.tap:hover .ve-w,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-tx:hover,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-au:hover{color:#8A6100}}
 @media(max-width:1023px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-search{flex:1 1 0;order:0;margin:0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-acs{order:1;gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-bar{column-gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-fr{order:2;flex:1 0 100%;margin-top:8px}}
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-2c{border-top:0}}
+/* có số Writing chờ chấm thì các mục và giờ buổi tới sát lại cho vừa khung đen */
+@media(min-width:1024px){html body:not(#_):not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills:has(.t-wn:not([hidden])){gap:14px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills:has(.t-wn:not([hidden]))>.t-hero{column-gap:14px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_) .hd-strip>.t-pills:has(.t-wn:not([hidden]))>.t-hero small{max-width:106px!important}}

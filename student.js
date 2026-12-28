@@ -76,15 +76,17 @@
       /* Quy tắc mức theo tháng (từ tháng 12/2026): mức tháng = Buổi/tháng nếu lớp có nhập; không thì Buổi/tuần × số thứ Năm trong tháng, trừ buổi nghỉ lễ và hủy không bù. Tháng đã qua: mức trừ số buổi đã học, tháng dư thì bù trừ; tháng đầu của lớp bỏ qua. Các tháng trước đó vẫn tính hủy trừ bù. */
       const thuIn = (y, m0) => { let n = 0; for (let i = 1, dim = new Date(y, m0 + 1, 0).getDate(); i <= dim; i++) if (new Date(y, m0, i).getDay() === 4) n++; return n; };
       const pj = d.pre_join || {}; /* em vào học giữa tháng: buổi lớp đã dạy trước đó chỉ trừ vào mức tháng, để Còn lại không bị dư */
-      const monthStat = mk => { let held = 0, exempt = 0; const pre = pj.month === mk ? pj : {}; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, need: Math.max(0, (monthTotal > 0 ? monthTotal : perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1)) - exempt - (Number(pre.held) || 0) - (Number(pre.exempt) || 0)) }; };
+      /* xét số buổi của tháng trước, nghỉ lễ chỉ bớt phần còn thiếu của tháng đã qua, dạy dư không bù qua tháng khác trừ buổi ghi Bù (Bảo chốt 28/12/2026; giống countOf trong class.html) */
+      const monthStat = mk => { let held = 0, exempt = 0, mkup = 0; const pre = pj.month === mk ? pj : {}; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'makeup') mkup++; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, mkup, need: Math.max(0, (monthTotal > 0 ? monthTotal : perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1)) - (Number(pre.held) || 0)), exempt: exempt + (Number(pre.exempt) || 0) }; };
       const nextMonth = mk => { let y = Number(mk.slice(0, 4)), m = Number(mk.slice(5)) + 1; if (m > 12) { m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); };
       const ruleCur = todayKey.slice(0, 7);
+      const lack = mk => { const o = monthStat(mk), x = o.need - o.held; return x > 0 ? Math.max(0, x - o.exempt) : -Math.min(-x, o.mkup); };
       let owedBase;
       if (bySession) owedBase = 0;
       else if (newRule) {
         const oldPart = sess.filter(x => x.date < RULE_FROM + '-01'), firstMonth = sess.length ? sess.map(x => x.date.slice(0, 7)).sort()[0] : '';
         let net = Math.max(0, oldPart.filter(x => x.status === 'cancel').length - oldPart.filter(x => x.status === 'makeup').length);
-        for (let mk = RULE_FROM; mk < ruleCur; mk = nextMonth(mk)) { if (mk === firstMonth) continue; const o = monthStat(mk); net += o.need - o.held; }
+        for (let mk = RULE_FROM; mk < ruleCur; mk = nextMonth(mk)) { if (mk === firstMonth) continue; net = Math.max(0, net + lack(mk)); } net = Math.max(0, net + Math.min(0, lack(ruleCur)));
         owedBase = Math.max(0, net);
       } else owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
       const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone - (pj.month === ruleCur ? Number(pj.held) || 0 : 0)) : curList.filter(x => x.status === 'planned').length;
@@ -442,10 +444,11 @@
       const uniq = l => l.filter(a => { const k = keyOf(a), t = twin(a); if (seen[k] || (a.kind === 'lesson' && t)) return false; seen[k] = 1; return true; });
       const todos = uniq(open1.filter(a => rank(a) < 9).sort((a, b) => rank(a) - rank(b) || String(a.due_at || '').localeCompare(String(b.due_at || '')) || String(a.page_path).localeCompare(String(b.page_path))));
       S.todoN = todos.length; S.todoI = Math.min(S.todoI, Math.max(0, todos.length - 1));
+      const nextDay = a => { const k = (a.session_dates || []).slice().sort().find(x => x >= ymd(now)); if (!k) return ''; const x = dOf(k); return `Buổi ${x.getDay() ? 'T' + (x.getDay() + 1) : 'CN'}, ${pad(x.getDate())}/${pad(x.getMonth() + 1)}`; };
       const todoHtml = (() => {
         const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm</span></div><div class="fx-bb"><div><b>Đã xong hết bài</b></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
-        const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : 'Chưa làm');
+        const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || 'Chưa làm');
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
         if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;

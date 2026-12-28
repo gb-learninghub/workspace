@@ -11,3 +11,5 @@ html:not(.is-ic) #qs .qi>.qt:has(>.qn[id]){display:block!important}html:not(.is-
 :is(#a#a#a#a,html):not(.is-ic) #qs .qi>.qt>.qn[id]{min-width:0;height:auto;padding:0 0 2px;border-radius:0;background:none!important;color:#16181D!important;border-bottom:2px solid #E0AE3E;line-height:1.35}
 /* bài điền từ: số câu đã ghi Question 1 nên không lặp Blank (1) (exam-phone.js đánh dấu) */
 html:not(.is-ic) #qs .qt.no-st>span:not(.qn):not([data-ed]){display:none!important}
+/* câu chọn nhiều đáp án: đề, rồi dòng đã chọn mấy đáp án */
+.qt>.msel{display:block!important;margin-top:4px;font-size:14px;color:#5F6B7A}html:not(.is-ic) #qs .qi>.qt>.qn.wide[id]::before{content:"Questions"}html.is-ic #qs .qi>.qt:has(>.msel){flex-wrap:wrap}html.is-ic #qs .qi>.qt>.msel{flex:0 0 100%}#qs div.opt[role=checkbox]{cursor:pointer}

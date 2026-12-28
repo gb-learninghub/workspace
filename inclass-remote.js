@@ -58,7 +58,7 @@
       return r;
     }
     var g = m.g, i2 = m.it || [], P = D.passages[m.pi];
-    if (g.kind === 'multi') { r.s = (g.lines || []).join(' '); r.o = g.options || []; r.qs = []; for (var k = 0; k < g.n; k++) r.qs.push(g.firstq + k); return r; }
+    if (g.kind === 'multi') { r.s = g.stem != null ? g.stem : (g.lines || []).join(' '); r.o = g.options || []; r.qs = []; for (var k = 0; k < g.n; k++) r.qs.push(g.firstq + k); return r; }
     r.s = String(i2[1] || '');
     if (g.kind === 'mcq') r.o = i2[2] || [];
     else if (g.kind === 'tfng') r.o = (g.tfng || D.tfng || []).map(function (x) { return [x, '']; });

@@ -58,7 +58,7 @@
   document.head.appendChild(css);
 
   var num = function (e) { return parseInt(e.textContent, 10) || 0; }, tiles = function () { return all('#tiles .tile'); };
-  function item(n) { var r = null; if (n) all('#qs .qn').some(function (q) { if (num(q) !== n) return false; r = q.closest('.qi'); return !!r; }); return r; }
+  function item(n) { var r = null; if (n) all('#qs .qn').some(function (q) { var z = q.classList.contains('wide') && parseInt(q.textContent.split('–')[1], 10); if (num(q) !== n && !(z && n > num(q) && n <= z)) return false; r = q.closest('.qi'); return !!r; }); return r; }
   /* chỗ trống "(3) ____" trong bài đọc: tô bằng CSS Highlight nên không đổi gì trong trang */
   function blank(n) {
     var r = null; if (!n) return r;
@@ -189,6 +189,7 @@
   function step(d) {
     var T = tiles(), i = -1, cur = $('#tiles .tg.cur .tile'); if (!T.length) return;
     if (item(foc)) T.some(function (t, k) { if (num(t) === foc) i = k; return i >= 0; });
+    var here = i < 0 ? null : item(foc); while (here && T[i + d] && item(num(T[i + d])) === here) i += d; /* câu chọn nhiều đáp án chiếm nhiều số */
     var t = i < 0 ? cur || T[0] : T[i + d]; if (!t) return; var n = num(t);
     if (!item(n)) t.click(); /* sang phần khác: để trang tự đổi phần */
     set(n, true);

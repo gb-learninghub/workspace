@@ -76,7 +76,7 @@
   /* nút trong khung đen: chữ gạch dưới, mỗi nút một màu (Bảo yêu cầu 28/12/2026) */
   html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts{gap:22px!important}
   html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>*{--c:#FAA878;display:inline-flex!important;align-items:center;width:auto!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--c)!important;font-size:14px!important;font-weight:700!important;white-space:nowrap;text-decoration:underline!important;text-decoration-color:var(--c)!important;text-decoration-thickness:2px!important;text-underline-offset:6px;cursor:pointer}
-  html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-ic]{--c:#5FD0BC}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>:is(a,#btn-obj){--c:#8DB8F5}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-sid]{--c:#E5C16B}
+  html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-ic]{--c:#5FD0BC}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>:is(a,#btn-obj){--c:#8DB8F5}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-cls]{--c:#E5C16B}
   html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>:hover{color:#fff!important}
   .cw-nm{color:inherit;text-decoration:none}.cw-nm:hover{color:#8A6100}
   .cw-c{min-width:0;padding:20px;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
@@ -106,7 +106,12 @@
   /* Ô chọn trạng thái điểm danh (.ap): bảng Học sinh và cửa sổ Điểm danh dùng chung, mỗi em một chữ, đổi là lưu (28/12/2026) */
   html body select.ap:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){appearance:none;-webkit-appearance:none;display:block;width:76px!important;min-width:0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0 18px 0 0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%235F6B7A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right center!important;font:inherit;font-size:15px!important;font-weight:600!important;color:var(--k,#5F6B7A)!important;cursor:pointer}
   select.ap[data-v=present]{--k:#2F8548}select.ap[data-v=late]{--k:#B54708}select.ap[data-v=excused]{--k:#1D5FBF}select.ap[data-v=absent]{--k:#B42318}html body select.ap[data-v=""]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){font-weight:400!important}select.ap option{color:#16181D;font-weight:400}
-  .gb.st td.p{padding-right:0}#at-h[hidden]{display:none}#at-tabs{margin-left:0}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){gap:22px!important}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>button{padding:0!important}#at-tabs.pd-tabs{flex:0 1 auto!important}#at-tabs>button{flex:none!important}html body #at-all:not(#_):not(#_):not(#_){margin-left:auto;padding:0!important;min-width:0!important;width:auto!important}#at-all[hidden]{display:none}
+  .gb.st td.p{padding-right:0}
+  /* chọn buổi nằm ngay hàng tên khung, thứ ghi đủ ở trên, ngày ở dưới (Bảo yêu cầu 28/12/2026); điện thoại là hàng riêng dưới tên khung */
+  #wk-st>#at-h{flex:1 1 0;min-width:0;align-items:center;gap:22px;margin-left:28px}#wk-st>#at-h[hidden]{display:none}#wk-st:has(>#at-h[hidden])>.wk-nav{margin-left:auto}#at-tabs{margin-left:0;overflow-x:auto;scrollbar-width:none}
+  html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>button{display:grid;height:46px!important;align-content:center;justify-items:start;text-align:left}#at-tabs b{font-size:15px;line-height:20px;font-weight:inherit}#at-tabs small{font-size:13px;line-height:18px;font-weight:400;color:inherit}
+  @media(max-width:640px){#wk-st>#at-h{order:9;flex:0 0 100%;margin-left:0}}
+  #at-tabs{margin-left:0}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){gap:22px!important}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>button{padding:0!important}#at-tabs.pd-tabs{flex:0 1 auto!important}#at-tabs>button{flex:none!important}html body #at-all:not(#_):not(#_):not(#_){margin-left:auto;padding:0!important;min-width:0!important;width:auto!important}#at-all[hidden]{display:none}
   .st td:not(.bad)>:is(.s-w,.s-m){font-weight:400}.st .bad{color:#B42318}
   .st .s-v{display:inline-block;min-width:72px}.st td>small{margin:0;font-size:13px;font-weight:400}.st .s-m{display:none}
   .st :is(th,td).l{padding:0;overflow:visible}.gb.st .l .icon-btn{display:flex;align-items:center;justify-content:flex-end;width:32px;min-width:0;height:43px}
@@ -338,8 +343,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <div class="cw-h" id="wk-st"><h3 class="font-bold text-slate-900 text-base"><span>Điểm danh tuần</span></h3></div>
-      <div class="cw-h" id="at-h" hidden><div class="lp-progs pd-tabs" id="at-tabs" role="group" aria-label="Chọn buổi"></div><button type="button" class="icon-btn is-tx" id="at-all">Có mặt hết</button></div>
+      <div class="cw-h" id="wk-st"><h3 class="font-bold text-slate-900 text-base"><span>Điểm danh tuần</span></h3><div id="at-h" hidden><div class="lp-progs pd-tabs" id="at-tabs" role="group" aria-label="Chọn buổi"></div><button type="button" class="icon-btn is-tx" id="at-all">Có mặt hết</button></div></div>
       <div class="overflow-x-auto">
         <table class="gb de st" id="st-list"></table>
         <p class="gb-l" id="st-note" hidden></p>
@@ -477,18 +481,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </form>
   </div>
 
-  <div id="dlg-class" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dc-title">
-    <form class="card" novalidate>
-      <h2 id="dc-title">Sửa lớp</h2>
-      <label for="dc-name">Tên lớp</label><input id="dc-name" type="text" class="field" autocomplete="off">
-      <label for="dc-state">Trạng thái</label>
-      <select id="dc-state" class="field"><option value="active">Đang học</option><option value="archived">Lưu trữ</option></select>
-      <label for="dc-drive">Link Drive</label><input id="dc-drive" type="url" class="field" placeholder="https://drive.google.com/..." autocomplete="off">
-      <div class="err" id="dc-err" role="alert"></div>
-      <div class="acts"><button type="submit" class="btn-primary">Lưu</button><button type="button" class="btn-soft" data-close>Hủy</button></div>
-    </form>
-  </div>
-
+  <script src="lms-class.js?v=1"></script>
   <div id="dlg-state" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dst-title">
     <section class="card" style="max-width:360px;width:100%">
       <h2 id="dst-title">Trạng thái lớp</h2>
@@ -572,7 +565,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     async function load() {
       const code = (new URLSearchParams(location.search).get('class') || '').trim();
       if (!code) throw new Error('Thiếu mã lớp. Mở lớp từ trang Tổng quan.');
-      const cl = await S.c.from('classes').select('id,class_code,class_name,is_active');
+      const cl = await S.c.from('classes').select('id,class_code,class_name,is_active,group_code');
       if (cl.error) throw cl.error;
       S.allClasses = cl.data || [];
       const low = code.toLowerCase();
@@ -584,12 +577,12 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const [[st, at], se, ss, wm, [ac, ar], gm] = await Promise.all([
         S.c.from('students').select('id,student_name,student_code,start_date,created_at').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id')
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('attendance').select('session_id,student_id,status').in('student_id', r.data.map(x => x.id)) : none]),
-        S.c.from('class_settings').select('drive_url,meet_url,is_archived').eq('class_id', id).maybeSingle(),
+        S.c.from('class_settings').select('drive_url,meet_url,is_archived,page_url').eq('class_id', id).maybeSingle(),
         S.c.from('sessions').select('id,session_no,session_date,start_time,end_time,status,lesson,note,mode').eq('class_id', id).order('session_date').order('start_time'),
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
-        S.c.from('assignment_classes').select('assignment_id,week_start,due_at').eq('class_id', id).eq('is_active', true)
+        S.c.from('assignment_classes').select('assignment_id,week_start,due_at,session_dates').eq('class_id', id).eq('is_active', true)
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', r.data.map(x => x.assignment_id)) : none]),
-        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
+        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_programs', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
       ]);
       [st, at, se, ss, wm, ac, ar, gm].forEach(r => { if (r.error) throw r.error; });
       S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
@@ -601,7 +594,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       S.asg = [];
       (ac.data || []).forEach(r => {
         const a = am[r.assignment_id]; if (!a || !a.is_active) return;
-        S.asg.push(Object.assign({}, a, { due_at: r.due_at || a.due_at, week: r.week_start || a.week_start || '' }));
+        S.asg.push(Object.assign({}, a, { due_at: r.due_at || a.due_at, week: r.week_start || a.week_start || '', days: r.session_dates || [] }));
         const wk = r.week_start || a.week_start; if (!wk) return;
         const w = S.shared[wk] = S.shared[wk] || { lessons: [], homeworks: [] };
         let url = ''; try { if (a.page_path) url = new URL(a.page_path, location.href).href; } catch (e) {}
@@ -625,21 +618,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function closeDlgs() { document.querySelectorAll('.dlg').forEach(d => { if (d._lmsModal) d._lmsModal.close(); else d.hidden = true; }); }
     /* cửa sổ Chi tiền mở từ danh sách Quỹ đã chi thì đóng là về lại danh sách */
     function shutDlg(d) { if (d.id === 'dlg-spend' && S.spBack && d._lmsModal) d._lmsModal.close(); else closeDlgs(); }
+    /* cùng cửa sổ Sửa lớp với danh sách Lớp học (lms-class.js) */
     function openClassDlg() {
-      $('dc-err').textContent = ''; $('dc-name').value = S.cls.class_name; $('dc-drive').value = S.set.drive_url || ''; $('dc-state').value = classState();
-      openDlg('dlg-class'); setTimeout(() => $('dc-name').focus(), 30);
-    }
-    async function saveClassDlg(e) {
-      e.preventDefault();
-      const name = $('dc-name').value.trim(), drive = $('dc-drive').value.trim();
-      if (!name) { $('dc-err').textContent = 'Nhập tên lớp.'; return; }
-      if (drive && !isHttp(drive)) { $('dc-err').textContent = 'Link phải bắt đầu bằng https://'; return; }
-      const state = $('dc-state').value;
-      let r = await S.c.from('classes').update({ class_name: name, is_active: state === 'active' }).eq('id', S.cls.id);
-      if (r.error) { $('dc-err').textContent = LMS.friendlyError(r.error); return; }
-      r = await S.c.from('class_settings').upsert({ class_id: S.cls.id, drive_url: drive || null, is_archived: state === 'archived' });
-      if (r.error) { $('dc-err').textContent = LMS.friendlyError(r.error); return; }
-      S.cls.class_name = name; S.cls.is_active = state === 'active'; S.set.drive_url = drive || null; S.set.is_archived = state === 'archived'; closeDlgs(); renderTitle(); toast('Đã lưu lớp.');
+      const id = S.cls.id, R = k => (S.rules[k] || {})[id];
+      GBClass.open(S.c, { all: S.allClasses, x: S.cls, state: classState(), program: R('class_programs'), page: S.set.page_url, ses: (R('class_tuition_rules') || {}).mode === 'session', month: R('class_month_sessions'), week: R('class_week_sessions'), fund: R(GBFund.KEY), game: R(GBGame.KEY) },
+        async () => { history.replaceState(null, '', location.pathname + '?class=' + encodeURIComponent($('new-code').value.trim()) + location.hash); await load(); renderAll(); }, () => { location.href = 'classes.html'; });
     }
     function openMeetDlg() { $('dm-err').textContent = ''; $('dm-url').value = S.meet || ''; openDlg('dlg-meet'); setTimeout(() => $('dm-url').focus(), 30); }
     async function saveMeetDlg(e) {
@@ -798,27 +781,34 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       renderHero();
     }
     /* ---------- Số buổi trong tháng, số buổi nợ: cùng cách tính với trang học viên (monthStat, owedBase trong student.js), sửa thì sửa cả hai ---------- */
-    function countOf() {
+    /* at: tháng đang xem ở Lịch sử; tháng đã qua thì Còn lại là 0, Nợ là nợ tính tới hết tháng đó */
+    function countOf(at) {
       const id = String(S.cls.id), R = S.rules || {}, n = k => Math.max(0, Number((R[k] || {})[id]) || 0), total = n('class_month_sessions'), week = n('class_week_sessions');
       const bySes = ((R.class_tuition_rules || {})[id] || {}).mode === 'session', rule = (total > 0 || week > 0) && !bySes, FROM = '2026-12', now = new Date(), cur = ymd(now).slice(0, 7), sun = ymd(weekDates(0)[6]);
       const held = x => x.status === 'done' || x.status === 'makeup', k = (l, v) => l.filter(x => x.status === v).length, inM = m => S.sessions.filter(x => x.session_date.slice(0, 7) === m);
       const thu = m => { const y = Number(m.slice(0, 4)), i = Number(m.slice(5)) - 1; let c = 0; for (let d = new Date(y, i + 1, 0).getDate(); d; d--) if (new Date(y, i, d).getDay() === 4) c++; return c; };
-      const need = m => Math.max(0, (total || week * thu(m)) - inM(m).filter(x => x.status === 'holiday' || x.status === 'cancel_free').length);
-      const done = inM(cur).filter(x => held(x) && x.session_date <= sun).length;
+      /* Bảo chốt 28/12/2026: xét số buổi của tháng trước; tháng đã qua mà dạy còn thiếu thì mới bớt phần thiếu do nghỉ lễ */
+      const size = m => total || week * thu(m), taught = m => inM(m).filter(held).length;
+      /* tính riêng từng tháng, dạy dư không bù qua tháng khác; chỉ buổi ghi Bù nằm ngoài số buổi của tháng mới trừ nợ cũ */
+      const short = m => { const x = size(m) - taught(m), l = inM(m); return x > 0 ? Math.max(0, x - k(l, 'holiday') - k(l, 'cancel_free')) : -Math.min(-x, k(l, 'makeup')); };
+      const mo = at || cur, past = mo < cur, end = past ? mo + '-31' : sun, done = inM(mo).filter(x => held(x) && x.session_date <= end).length, fixed = rule && mo >= FROM;
       let owe = 0;
       if (rule) {
-        const old = S.sessions.filter(x => x.session_date < FROM + '-01'), first = S.sessions.length ? S.sessions[0].session_date.slice(0, 7) : '';
+        const old = S.sessions.filter(x => x.session_date < FROM + '-01' && x.session_date <= end), first = S.sessions.length ? S.sessions[0].session_date.slice(0, 7) : '';
         owe = Math.max(0, k(old, 'cancel') - k(old, 'makeup'));
-        for (let d = new Date(2026, 11, 1); ymd(d).slice(0, 7) < cur; d.setMonth(d.getMonth() + 1)) { const m = ymd(d).slice(0, 7); if (m !== first) owe += need(m) - inM(m).filter(held).length; }
-      } else if (!bySes) { const up = S.sessions.filter(x => x.session_date <= sun); owe = k(up, 'cancel') - k(up, 'makeup'); }
-      return { month: cur.slice(5), done, left: rule ? Math.max(0, need(cur) - inM(cur).filter(held).length) : total ? Math.max(0, total - inM(cur).filter(held).length) : k(inM(cur), 'planned'), owe: Math.max(0, owe) };
+        for (let d = new Date(2026, 11, 1); ymd(d).slice(0, 7) < cur && ymd(d).slice(0, 7) <= mo; d.setMonth(d.getMonth() + 1)) { const m = ymd(d).slice(0, 7); if (m !== first) owe = Math.max(0, owe + short(m)); }
+        if (!past) owe = Math.max(0, owe + Math.min(0, short(cur)));
+      } else if (!bySes) { const up = S.sessions.filter(x => x.session_date <= end); owe = k(up, 'cancel') - k(up, 'makeup'); }
+      const left = past ? 0 : rule ? Math.max(0, size(cur) - taught(cur)) : total ? Math.max(0, total - inM(cur).filter(held).length) : k(inM(cur), 'planned');
+      return { month: mo.slice(5), all: fixed ? size(mo) : !past && total ? total : done + left, done, left, owe: Math.max(0, owe) };
     }
     function renderCount() {
       const c = countOf(), n = (v, t, x) => `<div class="${x || ''}"><b>${v ? pad(v) : 0}</b><span>${t}</span></div>`;
       $('cw-cnt').hidden = false;
-      $('cw-cnt').innerHTML = n(c.done + c.left, 'Buổi tháng ' + c.month) + n(c.done, 'Hoàn thành') + n(c.left, 'Còn lại') + n(c.owe, 'Nợ', c.owe ? 'bad' : '');
+      $('cw-cnt').innerHTML = n(c.all, 'Buổi tháng ' + c.month) + n(c.done, 'Hoàn thành') + n(c.left, 'Còn lại') + n(c.owe, 'Nợ', c.owe ? 'bad' : '');
       const last = S.sessions.filter(x => x.status === 'done' || x.status === 'makeup').sort((a, b) => a.session_date.localeCompare(b.session_date)).pop();
-      setTop('lich-su', last && shortDate(dateOf(last.session_date)), last && last.lesson, [[c.done, 'Đã dạy T' + c.month, 0, 'Trong tháng này'], [c.left, 'Còn lại'], [c.owe, 'Nợ', c.owe], [S.sessions.filter(x => x.status === 'done' || x.status === 'makeup').length, 'Từ đầu tới nay', 0, 'Tổng số buổi đã dạy']]);
+      const h = countOf(S.histM); /* Lịch sử: bốn số của tháng đang xem (Bảo chốt 28/12/2026) */
+      setTop('lich-su', last && shortDate(dateOf(last.session_date)), last && last.lesson, [[h.all, 'Buổi tháng ' + h.month], [h.done, 'Hoàn thành'], [h.left, 'Còn lại'], [h.owe, 'Nợ', h.owe]]);
     }
     /* ---------- Khung buổi học tiếp theo ---------- */
     const endOf = s => new Date(s.session_date + 'T' + (s.end_time || s.start_time || '23:59'));
@@ -845,8 +835,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const now = new Date(), s = nextSess(now), h = $('cw-hero');
       h.hidden = false;
       const ic = '<button type="button" data-ic>Mở In-class</button>', meet = s && s.mode === 'online' && isHttp(S.meet) ? `<a href="${esc(S.meet)}" target="_blank" rel="noopener" title="Mở lớp online">${meetName(S.meet)}</a>` : '';
-      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} <i>${t5(s.start_time)}</i></b><p${s.lesson ? ` title="${esc(s.lesson)}"` : ''}>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}<button type="button" data-sid="${s.id}" aria-label="Sửa buổi học tiếp theo">Sửa</button></div>`
-        : `<div><small>Buổi học tiếp theo</small><b>Chưa có lịch</b></div><div class="cw-acts">${ic}</div>`;
+      h.innerHTML = s ? `<div><small>Buổi học tiếp theo</small><b>${s.session_date === ymd(now) ? 'Hôm nay' : sessionLabel(s)}, ${shortDate(dateOf(s.session_date))} <i>${t5(s.start_time)}</i></b><p${s.lesson ? ` title="${esc(s.lesson)}"` : ''}>${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${S.students.length} học sinh${s.lesson ? ' · ' + esc(s.lesson) : ''}</p></div><div class="cw-acts">${S.students.length ? `<button type="button" data-atts="${s.id}">Điểm danh</button>` : ''}${ic}${meet}<button type="button" data-cls>Sửa lớp</button></div>`
+        : `<div><small>Buổi học tiếp theo</small><b>Chưa có lịch</b></div><div class="cw-acts">${ic}<button type="button" data-cls>Sửa lớp</button></div>`;
     }
 
     /* ---------- Tiến độ bài tập: bài đã giao cho lớp, xếp theo Unit/Đề ---------- */
@@ -915,9 +905,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       list.forEach(x => {
         const path = LMS.paperPath(x.page_path); if (/-lesson\.html$/.test(path)) return;
         const nm = String(x.assignment_name || x.assignment_code || '').split('·').map(y => y.trim()), key = path ? path.replace(/-(mock|practice)(?=\.html$)/, '') : 'a' + x.id;
-        const c = m[key] = m[key] || { path, stem: path && stemOf(path), t: (nm[1] || nm[0]).replace(/^ĐGNL( V-ACT)?/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', due: null, at: '' };
+        const c = m[key] = m[key] || { path, stem: path && stemOf(path), t: (nm[1] || nm[0]).replace(/^ĐGNL( V-ACT)?/, 'V-ACT'), ids: [], mock: [], prac: [], week: '', day: '', due: null, at: '' };
         c.ids.push(x.id); (x.kind === 'lesson' ? c.prac : c.mock).push(x.id);
-        if (x.week > c.week) c.week = x.week; if (x.due_at && x.kind !== 'lesson') c.due = new Date(x.due_at); if (/\(cũ\)/.test(x.assignment_name || '')) c.old = true;
+        if (x.week > c.week) c.week = x.week; (x.days || []).forEach(d => { if (d > c.day) c.day = d; }); if (x.due_at && x.kind !== 'lesson') c.due = new Date(x.due_at); if (/\(cũ\)/.test(x.assignment_name || '')) c.old = true;
       });
       const now = new Date();
       S.cols = Object.values(m).map(c => {
@@ -967,11 +957,12 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const k = S.cls.class_code.toUpperCase(); return [/^TO/.test(k) ? 'TOEIC' : /^GT/.test(k) ? 'Giao tiếp' : /^IE/.test(k) ? 'Bài khác' : 'Global Success', c.t, S.cols.indexOf(c)];
     }
     const missTxt = c => { const l = c.who.filter(st => !c.did.includes(st)); return !l.length ? 'Cả lớp đã làm' : !c.did.length ? 'Chưa em nào làm' : 'Chưa làm: ' + l.map(st => esc(shortName(st.student_name))).join(', '); };
-    /* Bài giao tuần này, tuần trước, hoặc còn hạn */
+    /* Bài giao tuần này, tuần trước, gắn vào buổi sắp tới, hoặc còn hạn */
+    const dayDue = c => { const b = c.day ? 'Buổi ' + shortDate(new Date(c.day + 'T00:00:00')) : '', h = c.due ? 'Hạn ' + shortDate(c.due) : ''; return b && h ? `<span class="s-w">${b}, hạn ${shortDate(c.due)}</span><span class="s-m">${h}</span>` : b || h || 'Không hạn'; };
     function renderNow() {
       if (!S.cols) return;
-      const now = new Date(), from = ymd(weekDates(-1)[0]), to = ymd(weekDates(0)[6]), l = S.cols.map((c, i) => ({ c, i })).filter(({ c }) => c.due && c.due >= now || c.week >= from && c.week <= to);
-      $('cw-now').innerHTML = l.slice(0, 6).map(({ c, i }) => `<div class="o1r"><b title="${esc(c.t)}">${esc(c.t)}</b><span>${c.due ? 'Hạn ' + shortDate(c.due) : 'Không hạn'}</span><span class="w" title="${missTxt(c)}">${missTxt(c)}</span><em class="${c.did.length >= c.who.length ? 'ok' : 'wa'}">${c.did.length}/${c.who.length} em</em><button type="button" class="icon-btn is-tx" data-col="${i}" aria-label="Xem ${esc(c.t)}">Xem</button></div>`).join('') + (l.length > 6 ? `<p class="cw-0">Còn ${l.length - 6} bài nữa, xem ở mục Bài tập.</p>` : '') || '<p class="cw-0">Hai tuần nay chưa giao bài nào.</p>';
+      const now = new Date(), from = ymd(weekDates(-1)[0]), to = ymd(weekDates(0)[6]), l = S.cols.map((c, i) => ({ c, i })).filter(({ c }) => c.due && c.due >= now || c.day >= ymd(now) || c.week >= from && c.week <= to);
+      $('cw-now').innerHTML = l.slice(0, 6).map(({ c, i }) => `<div class="o1r"><b title="${esc(c.t)}">${esc(c.t)}</b><span>${dayDue(c)}</span><span class="w" title="${missTxt(c)}">${missTxt(c)}</span><em class="${c.did.length >= c.who.length ? 'ok' : 'wa'}">${c.did.length}/${c.who.length} em</em><button type="button" class="icon-btn is-tx" data-col="${i}" aria-label="Xem ${esc(c.t)}">Xem</button></div>`).join('') + (l.length > 6 ? `<p class="cw-0">Còn ${l.length - 6} bài nữa, xem ở mục Bài tập.</p>` : '') || '<p class="cw-0">Hai tuần nay chưa giao bài nào.</p>';
       foldSum('now', l.length ? l.length + ' bài' : 'Chưa giao bài');
     }
     /* Câu sai của một bài: mỗi em tính lần làm đầu (có Mock thì lấy Mock). Lớp nhiều em làm thì chỉ lấy câu từ 2 em sai */
@@ -1412,7 +1403,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const today = ymd(new Date()), past = sess.filter(x => x.session_date <= today);
       const day = sess.find(x => Number(x.id) === S.attDay) || past[past.length - 1] || sess[0]; S.attDay = day ? Number(day.id) : null;
       $('at-h').hidden = !day;
-      $('at-tabs').innerHTML = sess.map(x => `<button type="button" data-day="${x.id}" class="${x === day ? 'on' : ''}" aria-pressed="${x === day}">${sessionLabel(x).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(dateOf(x.session_date))}</button>`).join('');
+      $('at-tabs').innerHTML = sess.map(x => `<button type="button" data-day="${x.id}" class="${x === day ? 'on' : ''}" aria-pressed="${x === day}"><b>${sessionLabel(x)}</b><small>${shortDate(dateOf(x.session_date))}</small></button>`).join('');
       $('at-all').hidden = !day || day.session_date > today || !unmarked(day).length;
       const two = (a, b) => `<span class="s-w">${a}</span><span class="s-m">${b}</span>`;
       box.innerHTML = `<colgroup><col class="c-n">${day ? '<col class="c-a">' : ''}<col class="c-b"><col class="c-v">${goals ? '<col class="c-s"><col class="c-g">' : '<col class="c-s x">'}<col class="c-l"></colgroup>
@@ -1473,7 +1464,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       setFold(); ['cw-one', 'fund-list', 'gm-box'].forEach(id => $(id).addEventListener('click', onFold));
       showTab(); window.addEventListener('hashchange', showTab);
       $('class-title-text').addEventListener('click', () => { if (S.cls) openPick(); });
-      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
+      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); if (e.target.closest('[data-cls]')) return openClassDlg(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
       $('cw-care').addEventListener('click', e => { if (e.target.closest('[data-more]')) { S.careAll = !S.careAll; renderCare(); $('cw-care').querySelector('[data-more]').focus(); return; } const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
       $('cw-wrong').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) openSkill(b); });
       $('cw-wrong-tabs').addEventListener('click', e => { const b = e.target.closest('[data-kd-tab]'); if (!b) return; S.kdTab = b.dataset.kdTab; drawSkills(); const x = $('cw-wrong-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
@@ -1493,7 +1484,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dad-q').addEventListener('input', renderAddStu); $('dad-list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addStu(b.dataset.add); });
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('st-list').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('hs/' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
-      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if (b.dataset.hm) stepMonth(b, $('session-history-list'), 'histM', renderHistory); });
+      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if (b.dataset.hm) { stepMonth(b, $('session-history-list'), 'histM', renderHistory); renderCount(); } });
       $('fund-stu').addEventListener('change', tickFund);
       $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-hm]'); if (k) stepMonth(k, $('fund-stu'), 'fundM', renderFund); else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
       $('dwk-list').addEventListener('click', clickWeek); $('dlg-week').querySelector('form').addEventListener('submit', saveWeek);
@@ -1509,7 +1500,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dlg-game').querySelector('form').addEventListener('submit', saveGame); $('dgm-del').addEventListener('click', () => saveGame(null, true));
       $('edit-class').addEventListener('click', openClassDlg);
       $('edit-meet').addEventListener('click', openMeetDlg);
-      $('dlg-class').querySelector('form').addEventListener('submit', saveClassDlg);
       $('dlg-meet').querySelector('form').addEventListener('submit', saveMeetDlg);
       $('dlg-sess').querySelector('form').addEventListener('submit', saveSessDlg);
       document.querySelectorAll('.dlg').forEach(d => { d.addEventListener('mousedown', e => { if (e.target === d) shutDlg(d); }); d.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => shutDlg(d))); });

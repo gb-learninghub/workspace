@@ -281,7 +281,7 @@
         $('week-label').textContent = 'Tuần ' + pad(st.week);
         $('current-week-number').textContent = pad(st.week);
         $('week-range').textContent = `${pad(dates[0].getDate())}.${pad(dates[0].getMonth() + 1)}.${dates[0].getFullYear()} – ${pad(dates[6].getDate())}.${pad(dates[6].getMonth() + 1)}.${dates[6].getFullYear()}`;
-        { const s = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1); $('sw-num').textContent = pad(st.week); $('sw-range').textContent = s(dates[0]) + ' – ' + s(dates[6]); $('sw-now').hidden = st.week === NOW_WEEK; }
+        { const s = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1); $('sw-num').textContent = pad(st.week); $('sw-range').textContent = s(dates[0]) + ' – ' + s(dates[6]); $('sw-pt').textContent = st.week > 1 ? 'Tuần ' + pad(st.week - 1) : ''; $('sw-nt').textContent = 'Tuần ' + pad(st.week + 1); $('sw-now').hidden = st.week === NOW_WEEK; }
         headState(); $('grid').dataset.day = String(st.selDay);
         /* hàng ô đầu trang: đếm như ô Buổi học ở Tổng quan (các lớp học cùng giờ là một buổi, bỏ buổi hủy, nghỉ) */
         { const live = st.sessions.filter(s => !['cancel', 'holiday', 'cancel_free'].includes(s.status)), n = l => new Set(l.map(s => s.session_date + ' ' + s.start_time)).size, all = n(live), left = n(live.filter(s => s.status === 'planned')); $('hd-all').textContent = all; $('hd-left').textContent = left; $('hd-done').textContent = all - left; $('hd-off').textContent = n(st.sessions.filter(s => ['cancel', 'holiday', 'cancel_free'].includes(s.status))); }
@@ -528,7 +528,9 @@
         if (lockedClass(s.class_id)) { LMS.toast(LOCK_MSG); return; }
         const others = st.clashWith[s.id] || [], busy = (st.busyWith || {})[s.id] || [];
         const m = document.createElement('div'); m.id = 'qs-menu'; m.className = 'qs-menu'; m.dataset.sid = s.id; m.setAttribute('role', 'menu');
-        m.innerHTML = `<div style="padding:6px 12px;font-size:13px;max-width:240px">Trùng lịch với ${others.map(o => esc(classLabel(o.class_id)) + ' ' + t5(o.start_time) + '-' + t5(o.end_time)).concat(busy.map(b => b.txt)).join(', ')}</div><hr><button type="button" data-q="keep">Giữ lịch</button><button type="button" data-q="edit">Đổi lịch</button>`;
+        m.classList.add('qs-clash'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Trùng lịch');
+        const line = (l, n, t) => `<div class="qc-r"><span>${l}</span><b>${esc(n)}</b><em>${t}</em></div>`, tm = x => t5(x.start_time) + ' - ' + t5(x.end_time), cd = new Date(s.session_date + 'T00:00:00'), wd = cd.getDay();
+        m.innerHTML = `<h3>Trùng lịch<span>${wd ? 'Thứ ' + ['hai', 'ba', 'tư', 'năm', 'sáu', 'bảy'][wd - 1] : 'Chủ nhật'}, ${s.session_date.slice(8)}/${s.session_date.slice(5, 7)}</span></h3>` + line('Buổi này', classLabel(s.class_id), tm(s)) + others.map(o => [classLabel(o.class_id), tm(o)]).concat(busy.map(b => ['Lịch bận', b.txt.replace('lịch bận ', '').replace('-', ' - ')])).map((x, i) => line(i ? '' : 'Trùng với', x[0], x[1])).join('') + '<div class="qc-f"><button type="button" data-q="keep">Giữ lịch</button><button type="button" data-q="edit">Đổi lịch</button></div>';
         document.body.appendChild(m);
         const r = chip.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
         m.style.top = (r.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';

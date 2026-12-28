@@ -414,13 +414,14 @@ body.np-open #tiles .tg{padding:3px 2px}
       var sel = multiSel(g), key = "g" + g.firstq, done = TEACH && state.chk[key];
       var nums = []; for (var i = 0; i < g.n; i++) nums.push(g.firstq + i);
       var bar = h("div", { cls: "qt" }, h("span", { cls: "qn wide", id: "q" + g.firstq, text: nums[0] + "–" + nums[nums.length - 1] }),
-        h("span", { cls: "muted", text: "Selected " + sel.length + " of " + g.n }));
+        g.stem != null ? h("span", { html: g.stem }) : null,
+        h("span", { cls: "muted msel", text: "Selected " + sel.length + " of " + g.n }));
       if (TEACH) bar.appendChild(ibtn("tick", "Check", function () { state.chk[key] = true; draw(); updateTiles(); }, "bare"));
       slot.appendChild(bar);
       var col = h("div", { cls: "opts" });
       g.options.forEach(function (o) {
         var on = sel.indexOf(o[0]) > -1;
-        var b = h("button", { cls: "opt" + (on ? " sel" : ""), onclick: function () {
+        var b = h(g.stem != null ? "div" : "button", { cls: "opt" + (on ? " sel" : ""), role: "checkbox", tabindex: "0", "aria-checked": on ? "true" : "false", onkeydown: function (e) { if (g.stem != null && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); b.click(); } }, onclick: function () {
           if (locked(g.firstq)) return;
           var s = multiSel(g).slice(), k = s.indexOf(o[0]);
           if (k > -1) s.splice(k, 1); else if (s.length < g.n) s.push(o[0]); else return;

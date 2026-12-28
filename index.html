@@ -24,6 +24,11 @@
     [class~=qs-menu] button:hover{background:#F3F2EF}[class~=qs-menu] button:active{background:#E9EBEF}
     [class~=qs-menu] button.on{background:#e7f6ec;color:#1d7a3e}[class~=qs-menu] button.on:after{content:"\2713";margin-left:auto}
     [class~=qs-menu] button.dl{color:#b42318}[class~=qs-menu] hr{border:0;border-top:1px solid #E6E4DF;margin:6px 4px}
+    /* hộp trùng lịch (28/12/2026): đầu đen, mỗi buổi một hàng, giờ thẳng cột */
+    .qs-menu.qs-clash{clip-path:none!important;width:320px;padding:0;border:0;border-radius:0;box-shadow:0 8px 28px rgba(22,24,29,.22);color:#16181D}
+    .qs-clash h3{display:flex;align-items:center;justify-content:space-between;height:44px;margin:0;padding:0 16px;background:#16181D;color:#E5C16B;font-size:15px;font-weight:700}.qs-clash h3 span{color:#C9CDD5;font-size:13px;font-weight:400}
+    .qc-r{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;height:40px;margin:0 16px;border-bottom:1px solid #DDD9D0;font-size:14px;white-space:nowrap}.qc-r span{color:#5F6B7A;font-size:13px}.qc-r b{overflow:hidden;text-overflow:ellipsis;padding-right:8px;font-weight:600}.qc-r em{font-style:normal;font-variant-numeric:tabular-nums;color:#B42318;font-weight:600}h3+.qc-r em{color:#16181D}
+    .qc-f{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 16px}[class~=qs-menu] .qc-f button{width:auto;height:36px;padding:0;border-radius:0;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}[class~=qs-menu] .qc-f button:hover{background:none;color:#8A6100}[class~=qs-menu] .qc-f [data-q=edit]{text-decoration-color:#D9A62E}
     @keyframes qsIn{from{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 100% 0 round 14px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 14px)}}
     @keyframes qsOut{from{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 14px)}to{opacity:0;transform:translateY(-6px);clip-path:inset(0 0 100% 0 round 14px)}}
     html[data-lms-view="schedule"] #view-overview,html[data-lms-view="lib"] #view-overview,html[data-lms-view="lib"] #view-schedule{display:none!important}
@@ -135,17 +140,17 @@
 html[data-lms-view="overview"] body>header.has-week .week-navigation.week-navigation{visibility:hidden!important}
 html[data-lms-view="overview"] body #m-weekbar#m-weekbar{display:none!important}
 /* Lịch tuần: thanh tuần nằm trong khung đen, số Buổi học đứng chung hàng số bên phải (Bảo yêu cầu 27/12/2026). Khổ 641 đến 1023px không có khung đen nên giữ thanh tuần cũ */
-#sch-week{flex:none;min-width:0;color:#fff}
-#sch-week .sw-t{display:flex;align-items:center;gap:14px;height:20px;font-size:14px;line-height:20px;color:#B9BDC5;white-space:nowrap;font-variant-numeric:tabular-nums}
-#sch-week .sw-n{display:flex;align-items:center;height:50px}
-#sch-week b{margin-right:8px;min-width:128px;font-size:34px;font-weight:500;line-height:50px;letter-spacing:-.02em;color:#E5C16B;white-space:nowrap;font-variant-numeric:tabular-nums}
-#sch-week button{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:#D9D6CF;font:inherit;cursor:pointer}
-#sch-week button[hidden]{display:none}
-#sch-week .sw-n button{width:36px;height:44px}#sch-week .sw-n svg{width:22px;height:22px}
-#sw-now{font-weight:700!important;color:#E5C16B!important;text-decoration:underline;text-underline-offset:4px}#sw-now::before{content:"";position:absolute;inset:-12px -8px -4px}
+/* thanh trượt trong khung đen: trước ở mép trái, đang xem ở giữa, sau ở mép phải, giống dải tháng .hm ở trang lớp nhưng giữ nền đen; các mục nằm hàng dưới (Bảo yêu cầu 28/12/2026) */
+html body .hd-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(>#sch-week){flex-wrap:wrap!important;align-content:flex-start!important;gap:0!important;padding-top:12px!important}
+html body .hd-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(>#sch-week)>#sch-week{flex:0 0 100%!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center;height:56px;margin:0!important}
+html body .hd-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(>#sch-week)>.sv-seg{flex:0 0 100%!important;display:flex!important;justify-content:flex-start!important;gap:28px!important;height:44px;margin:0!important}
+html body .hd-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(>#sch-week)>.sv-seg>button{flex:none!important;padding:0!important}
+#sch-week{color:#fff}#sch-week .sw-c{position:relative;display:grid;justify-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sch-week .sw-c>span{font-size:14px;line-height:20px;color:#B9BDC5}#sch-week b{font-size:28px;font-weight:500;line-height:36px;letter-spacing:-.02em;color:#E5C16B}
+#sch-week>button,#sw-now{display:inline-flex;align-items:center;gap:6px;height:56px;margin:0;padding:0;border:0;background:none;color:#C9CDD5;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}#sw-prev{justify-self:start}#sw-next{justify-self:end}#sch-week>button svg{width:18px;height:18px}
+#sch-week{position:relative}#sch-week>#sw-now{position:absolute;right:0;top:58px;z-index:1;height:36px;color:#E5C16B!important;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:6px}#sch-week>#sw-now[hidden]{display:none}
 #sch-week button:focus-visible{outline:2px solid #E5C16B;outline-offset:-2px}
 @media(hover:hover){#sch-week button:hover{color:#fff!important}}
-@media(max-width:640px){#sch-week{flex:1}#sch-week .sw-n button{width:48px}#sch-week b{margin-right:auto}}
 @media(max-width:640px),(min-width:1024px),(min-width:800px) and (hover:hover) and (pointer:fine){html[data-lms-view="schedule"] body>header.has-week .week-navigation.week-navigation{visibility:hidden!important}html[data-lms-view="schedule"] body #m-center#m-center .week-navigation{display:none!important}}
 @media(max-width:640px){.dv-bar{display:none}}
 @media(min-width:641px) and (max-width:1023px){.dv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}}
@@ -316,7 +321,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
         <button id="btn-copy" type="button" class="btn-soft m-ico" aria-label="Chép sang tuần sau" title="Chép sang tuần sau"><i data-lucide="copy" class="w-4 h-4"></i><span>Chép sang tuần sau</span></button>
       </div>
     </section>
-    <div id="sch-week" role="group" aria-label="Chọn tuần"><div class="sw-t"><span id="sw-range">–</span><button type="button" id="sw-now" hidden>Tuần này</button></div><div class="sw-n"><b>Tuần <span id="sw-num">–</span></b><button type="button" id="sw-prev" aria-label="Tuần trước"><i data-lucide="chevron-left"></i></button><button type="button" id="sw-next" aria-label="Tuần sau"><i data-lucide="chevron-right"></i></button></div></div>
+    <div id="sch-week" role="group" aria-label="Chọn tuần"><button type="button" id="sw-prev" aria-label="Tuần trước"><i data-lucide="chevron-left"></i><span id="sw-pt"></span></button><div class="sw-c" aria-live="polite"><span id="sw-range">–</span><b>Tuần <span id="sw-num">–</span></b></div><button type="button" id="sw-next" aria-label="Tuần sau"><span id="sw-nt"></span><i data-lucide="chevron-right"></i></button><button type="button" id="sw-now" hidden>Tuần này</button></div>
     <script>GBBar('#view-schedule>.hd-strip',['#sv-seg'],'Tuần và kiểu xem lịch');document.querySelector('#view-schedule .hd-bar').prepend(document.getElementById('sch-week'))</script>
     <section class="sched-main" aria-label="Lịch tuần">
       <div class="overflow-auto" style="max-height:calc(100dvh - 210px)">
@@ -623,7 +628,7 @@ place();mq.addEventListener('change',place);document.addEventListener('DOMConten
 
   <script src="index-lib.js?v=28"></script>
   <script src="money-due.js?v=5"></script>
-  <script src="index.js?v=80"></script>
+  <script src="index.js?v=81"></script>
 <script>/* Mobile: gom ô tìm kiếm/lọc vào 1 nút */
 (function(){document.querySelectorAll('.m-fold').forEach(function(el){var p=el.parentElement;if(p.querySelector(':scope>.m-fold-toggle'))return;var b=document.createElement('button');b.type='button';b.className='btn-soft m-fold-toggle';b.setAttribute('aria-label','Tìm kiếm và lọc');b.setAttribute('aria-expanded','false');b.innerHTML=GBIcon('search',18);p.insertBefore(b,el);b.addEventListener('click',function(){var o=p.classList.toggle('m-fold-open');b.setAttribute('aria-expanded',String(o));var i=p.querySelector('input.m-fold');if(o&&i)i.focus();});});})();
 </script>

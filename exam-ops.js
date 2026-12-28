@@ -15,8 +15,63 @@
     const P = S.parts[i], T = { format: S.format, parts: [] }, keep = k === 'Kiến thức' ? 0 : k === 'Viết đoạn' ? 1 : P.qs.length || 5; addPart(T, -1, { kind: k, n: keep, text: BYHAND.test(k) }); const N = T.parts[0];
     while (P.qs.length > keep) dropQ(S, P, P.qs[P.qs.length - 1]); while (P.qs.length < keep) addQ(S, P, P.qs.length); P.qs.forEach((q, j) => { q.opts = N.qs[j].opts; }); ['kind', 'mode', 'paras'].forEach(f => { P[f] = N[f]; }); rename(S);
   }
+  /* ---- Nội dung và Dạng bài là hai chuyện riêng (Bảo chốt 28/12/2026). Nội dung (P.nd: Từ vựng, Ngữ pháp...) để gắn vào Học liệu, đặt tên phần, thống kê; Dạng bài (P.form) quyết định cách làm và cách hiện trang.
+     P.kind vẫn giữ làm tên phần, suy ra từ hai ô (kindOf); nháp cũ chưa có nd, form thì suy ngược lại (contOf, formOf). TOEIC: nd là kỹ năng, form là Part. IELTS: kỹ năng nằm ở S.skill, form là dạng câu theo ielts.org, P.kind là kiểu ô trả lời ---- */
+  const CONT = ['Từ vựng', 'Ngữ pháp', 'Ngữ âm', 'Giao tiếp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Tổng hợp'], ONE = 'Trắc nghiệm 1 đáp án', MANY = 'Trắc nghiệm nhiều đáp án';
+  /* dạng bài: [cách hiện, lựa chọn của câu mới, mẫu trình bày (exam-look.js)] */
+  const four = ['', '', '', ''], SPEC = { [ONE]: ['list', four, 'Trắc nghiệm'], [MANY]: ['list', ['', '', '', '', ''], 'Trắc nghiệm'], 'True/False': ['list', ['True', 'False'], 'Trắc nghiệm'], 'Điền từ': ['list', [], 'Dạng của từ'], 'Điền dạng đúng của từ': ['list', [], 'Dạng của từ'], 'Đọc điền từ': ['cloze', four, 'Điền từ'], 'Đọc điền từ, tự gõ': ['cloze', [], 'Điền từ'], 'Đọc hiểu': ['read', four, 'Đọc hiểu'], 'Điền câu': ['cloze', four, 'Điền câu'], 'Sắp xếp': ['order', four, 'Sắp xếp'], 'Tìm lỗi sai': ['list', four, 'Tìm lỗi sai'], 'Câu đồng nghĩa': ['list', four, 'Câu đồng nghĩa'], 'Viết câu': ['list', [], 'Viết câu'], 'Viết đoạn': ['list', [], 'Viết đoạn'], 'Kiến thức': ['read', [], 'Kiến thức'] };
+  const TOEIC = { Listening: ['Part 1', 'Part 2', 'Part 3', 'Part 4'], Reading: ['Part 5', 'Part 6', 'Part 7'] }, TSPEC = { 'Part 1': ['list', ['A', 'B', 'C', 'D'], 'Trắc nghiệm'], 'Part 2': ['list', ['', '', ''], 'Trắc nghiệm'], 'Part 3': ['list', four, 'Trắc nghiệm'], 'Part 4': ['list', four, 'Trắc nghiệm'], 'Part 5': ['list', four, 'Trắc nghiệm'], 'Part 6': ['cloze', four, 'Điền từ'], 'Part 7': ['read', four, 'Đọc hiểu'] };
+  const specOf = f => SPEC[f] || TSPEC[f], FORMS = Object.keys(SPEC), skillAt = f => TOEIC.Listening.includes(f) ? 'Listening' : 'Reading';
+  const contOf = P => P.nd || (CONT.includes(P.kind) ? P.kind : { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc', 'Đọc điền từ': 'Đọc', 'Đọc hiểu': 'Đọc', 'Sắp xếp': 'Viết', 'Viết câu': 'Viết', 'Viết đoạn': 'Viết', 'Kiến thức': 'Đọc' }[P.kind] || (TSPEC[P.kind] ? skillAt(P.kind) : P.kind ? 'Tổng hợp' : ''));
+  const isTF = q => q.opts.length > 0 && q.opts.every(o => /^(?:true|false|not given|yes|no)$/i.test(plain(o).trim()));
+  const formOf = P => {
+    if (P.form) return P.form; if (P.any) return MANY; const k = P.kind, text = P.qs.length > 0 && P.qs.every(q => !q.opts.length); if (k === 'Viết đoạn' || k === 'Kiến thức' || TSPEC[k]) return k; if (P.mode === 'order') return 'Sắp xếp';
+    if (P.mode === 'cloze') return k === 'Điền câu' ? k : text ? 'Đọc điền từ, tự gõ' : 'Đọc điền từ'; if (P.mode === 'read') return 'Đọc hiểu'; const n = k + ' ' + P.label; if (/lỗi/i.test(n)) return 'Tìm lỗi sai'; if (/đồng nghĩa/i.test(n)) return 'Câu đồng nghĩa';
+    return text ? k === 'Dạng của từ' ? 'Điền dạng đúng của từ' : k === 'Viết câu' ? k : 'Điền từ' : P.qs.length && P.qs.every(isTF) ? 'True/False' : ONE;
+  };
+  /* tên phần: nội dung đứng tên, trừ dạng tự nó đã nói rõ nội dung */
+  const kindOf = (nd, f) => TSPEC[f] || f === 'Viết đoạn' || f === 'Kiến thức' ? f : f === 'Điền dạng đúng của từ' && (!nd || nd === 'Từ vựng') ? 'Dạng của từ' : nd === 'Đọc' ? /^Đọc điền từ/.test(f) ? 'Đọc điền từ' : f === 'Sắp xếp' ? f : 'Đọc hiểu' : nd === 'Viết' ? f === 'Sắp xếp' ? f : 'Viết câu' : nd && nd !== 'Tổng hợp' ? nd : f === ONE || f === MANY || f === 'True/False' ? 'Trắc nghiệm' : f.replace(/, tự gõ$/, '');
+  const wide = P => !!P.any && !P.bank, letters = q => q.key ? q.key.split(' ') : [], width = (P, q) => wide(P) ? Math.max(2, letters(q).length) : 1;
+  const spread = (S, P, q) => S.format === 'ie' ? 1 : width(P, q); /* câu chọn nhiều đáp án chiếm nhiều số, mỗi đáp án đúng một điểm */
+  /* đánh số lại từ đầu khi trong đề có câu chiếm nhiều số */
+  function renum(S, force) {
+    if (S.format === 'ie' || !force && !S.parts.some(wide)) return; let n = S.format === 'va' ? 31 : 1; const own = S.parts.some(P => P.qs.some(q => q.no));
+    S.parts.forEach(P => { let l = P.qs[0] ? lab(P.qs[0]) : 0; P.qs.forEach(q => { const w = width(P, q), was = lab(q); q.n = n; if (own) setLab(q, wide(P) || force === P ? l : was); else delete q.no; n += w; l += w; }); });
+  }
+  const seat = (S, force) => { const was = count(S); renum(S, force); refer(S, was); };
+  /* bấm một chữ cái ở câu chọn nhiều đáp án; trả true khi số câu phía sau đổi theo */
+  function toggle(S, P, q, l) {
+    const was = count(S), w = width(P, q), L = letters(q), i = L.indexOf(l); if (i < 0) L.push(l); else L.splice(i, 1); q.key = L.sort().join(' '); q.clash = q.note = ''; if (width(P, q) === w) return false; renum(S); refer(S, was); return true;
+  }
+  /* đổi dạng thì mất gì: 'opts' là mất các lựa chọn đã gõ */
+  const lossy = (P, f) => { const T = specOf(f), W = P.qs.some(q => q.opts.some(o => plain(o).trim() && !FIX.test(plain(o).trim()))); return !!T && W && (!T[1].length || f === 'True/False'); };
+  function setForm(S, P, f) {
+    const T = specOf(f); if (!T) return; const [mode, opts] = T, clear = bare(P), many = f === MANY, was = count(S), old = formOf(P), wasWide = wide(P), said = P.paras.some(p => plain(p.h).trim() || (p.pic || []).length) || !!plain(P.title).trim(); P.nd = TSPEC[f] ? skillAt(f) : TSPEC[old] ? { 'Part 6': 'Đọc', 'Part 7': 'Đọc', 'Part 5': 'Ngữ pháp' }[old] || 'Nghe' : contOf(P) || 'Tổng hợp'; P.form = f; if (many) P.any = true; else delete P.any;
+    P.kind = kindOf(P.nd, f); if (clear || !(said && /list|order/.test(mode))) P.mode = mode; else P.mode = P.mode === 'cloze' && f === 'Sắp xếp' ? 'order' : 'read'; if (/cloze|read/.test(P.mode)) { if (!P.paras.length) P.paras = [{ h: '', src: false }]; } else if (!said) P.paras = [];
+    P.qs.forEach(q => {
+      const blank = q.opts.every(o => !plain(o).trim() || FIX.test(plain(o).trim())), fresh = () => opts.slice();
+      if (!opts.length) { if (q.opts.length) { const i = 'ABCDEFGH'.indexOf(q.key); if (i >= 0 && !blank) q.ans = plain(q.opts[i]).trim(); q.opts = []; q.key = ''; } }
+      else if (!q.opts.length) { q.opts = fresh(); if (q.ans.trim() && !opts[0]) { q.opts[0] = esc(q.ans.split(/\s+\/\s+/)[0]); q.key = 'A'; } q.ans = ''; }
+      else if (blank && (clear || isTF(q) || opts[0])) { q.opts = fresh(); q.key = ''; }
+      else if (f === 'True/False') { q.opts = fresh(); q.key = ''; }
+      else { while (q.opts.length > (many ? 8 : 4)) q.opts.pop(); while (q.opts.length < opts.length) q.opts.push(''); }
+      if (!many && letters(q).length > 1 || q.key && 'ABCDEFGH'.indexOf(q.key[0]) >= q.opts.length) q.key = '';
+    });
+    if (clear) { const need = f === 'Kiến thức' ? 0 : f === 'Viết đoạn' ? 1 : P.qs.length > 1 ? P.qs.length : 5; while (P.qs.length > need) { const q = P.qs[P.qs.length - 1]; delete P.any; dropQ(S, P, q); } while (P.qs.length < need) addQ(S, P, P.qs.length, !opts.length); if (many) P.any = true; P.qs.forEach(q => { q.opts = opts.slice(); }); if (P.mode === 'cloze') lost(P).forEach(n => { const p = P.paras[P.paras.length - 1]; if (plain(P.paras.map(z => z.h).join('')).trim()) p.h += (p.h ? ' ' : '') + blankAt(n); }); }
+    if (many || wasWide) { renum(S, P); refer(S, was); } rename(S);
+  }
+  function setCont(S, P, nd) { const f = formOf(P); P.nd = nd; P.form = f; P.kind = kindOf(nd, f); rename(S); }
+  /* phần mới theo nội dung và dạng bài */
+  function addForm(S, at, o) { const P = addPart(S, at, { kind: 'Từ vựng', n: o.n || 1 }); P.nd = o.nd; delete P.form; const n = P.qs.length; setForm(S, P, o.form); if (o.nd && !TSPEC[o.form]) setCont(S, P, o.nd); while (!/^(?:Viết đoạn|Kiến thức)$/.test(o.form) && P.qs.length > n) dropQ(S, P, P.qs[P.qs.length - 1]); rename(S); return P; }
+  /* IELTS: dạng câu theo ielts.org -> kiểu ô trả lời (IE.KINDS) */
+  const IMANY = 'Multiple choice, nhiều đáp án', ieForms = S => { const K = root.GBKinds, L = K && K.LIST[S.skill]; return L && /Reading|Listening/.test(S.skill) ? [L[0], IMANY, ...L.slice(1)] : IE.KINDS; };
+  const ieKind = f => IE.KINDS.includes(f) ? f : IE.KINDS[f === IMANY ? 1 : /^Multiple/.test(f) ? 0 : /^True/.test(f) ? 2 : /^Yes/.test(f) ? 3 : /^Matching|^Plan/.test(f) ? 4 : 5];
+  function ieForm(S, P) {
+    if (P.form && ieKind(P.form) === P.kind) return P.form; const L = ieForms(S), i = IE.KINDS.indexOf(P.kind); if (L === IE.KINDS || i < 0) return P.kind; if (i < 2) return L[i]; const R = S.skill === 'Reading'; if (R && i < 4) return L[i];
+    const g = i === 4 ? 'match' : P.sheet ? 'notes' : 'fill', f = i > 3 ? root.GBKinds.kindOf(S.skill, g, plain(P.lead)) : ''; return L.includes(f) && ieKind(f) === P.kind ? f : L.find(x => ieKind(x) === P.kind) || P.kind;
+  }
   const mk = opts => ({ n: 0, stem: '', opts, key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
-  const count = S => { const m = new Map(); S.parts.forEach(P => m.set(P, P.qs.map(q => [q, q.n, lab(q)]))); return m; };
+  const count = S => { const m = new Map(); S.parts.forEach(P => m.set(P, P.qs.map(q => [q, q.n, lab(q), lab(q) + spread(S, P, q) - 1]))); return m; };
 
   /* was: số cũ của từng câu; đổi mọi chỗ nhắc tới số câu theo số mới */
   function refer(S, was) {
@@ -26,7 +81,7 @@
       const re = (h, p) => h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (mark[d] || d) + '"').replace(/\((\d+)\)/g, (m, d) => p && shown[d] ? '(' + shown[d] + ')' : m);
       P.paras.forEach(p => { p.h = re(p.h, P.mode === 'cloze'); }); if (P.sheet) P.sheet.forEach(r => { r.h = r.h.replace(/\((\d+)\) ______/g, (m, d) => '(' + (shown[d] || d) + ') ______'); });
       if (P.miss) P.miss = P.miss.map(n => mark[n] || (old.some(o => o[1] === n) ? 0 : n)).filter(Boolean);
-      if (!old.length || !P.qs.length) return; const a = Math.min(...old.map(o => o[2])), b = Math.max(...old.map(o => o[2])), l = P.qs.map(lab), c = Math.min(...l), d = Math.max(...l); if (a === c && b === d) return;
+      if (!old.length || !P.qs.length) return; const a = Math.min(...old.map(o => o[2])), b = Math.max(...old.map(o => o[3])), l = P.qs.map(lab), c = Math.min(...l), d = Math.max(...P.qs.map(q => lab(q) + spread(S, P, q) - 1)); if (a === c && b === d) return;
       if (b > a) P.lead = P.lead.replace(new RegExp('(^|\\D)' + a + '(\\D{1,12})' + b + '(?!\\d)', 'g'), (m, x, y) => x + c + y + d); else P.lead = P.lead.replace(new RegExp('\\b(Question|Câu)( )' + a + '(?!\\d)', 'g'), (m, x, y) => d > c ? (x === 'Câu' ? x : 'Questions') + y + c + '–' + d : x + y + c);
     });
     if (S.texts) S.texts.forEach(T => T.paras.forEach(p => { p.h = p.h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (every[d] || d) + '"'); }));
@@ -37,10 +92,10 @@
     P.qs.splice(at, 0, q); const L = all(S), i = L.indexOf(q), prev = L[i - 1], tops = L.slice(0, i).map(z => z.n), own = P.qs[at - 1] || P.qs[at + 1], again = L.some(z => z !== q && z.no), labs = new Map(L.map(z => [z, z === q ? 0 : lab(z)]));
     let need = q.n = prev ? Math.max(...tops) + 1 : S.format === 'va' ? 31 : 1; for (let k = i + 1; k < L.length; k++) if (L[k].n === need) L[k].n = ++need; else if (L[k].n > need) break;
     need = !own ? again ? 1 : q.n : at ? labs.get(own) + 1 : labs.get(own); labs.set(q, need); for (let k = i + 1; k < L.length && labs.get(L[k]) === need; k++) labs.set(L[k], ++need);
-    L.forEach(z => setLab(z, labs.get(z)));
+    L.forEach(z => setLab(z, labs.get(z))); renum(S);
   }
   const GAP = '(?:</[^>]*>)*(?:\\s*(?:_+|…+|\\.{3,}))?(?:</[^>]*>)*'; /* vạch trống đứng sau số, không lấy dấu chấm cuối câu */
-  const blank = n => '(' + n + ') ______';
+  const blank = n => '(' + n + ') ______', blankAt = blank;
   /* câu mới cùng kiểu với câu đứng trước; text: phần chưa có câu nào mà muốn câu điền */
   function addQ(S, P, at, text) {
     if (P.multi) return null; const was = count(S), like = P.qs[at - 1] || P.qs[at], tf = /True|Yes/.test(P.kind) && S.format === 'ie';
@@ -56,10 +111,10 @@
   const unmark = (S, P, n) => (S.texts && S.texts[P.t] || P).paras.forEach(p => { p.h = p.h.replace(new RegExp('<mark data-q="' + n + '">([\\s\\S]*?)</mark>', 'g'), '$1'); });
   /* xóa câu; chỗ trống trong bài thì điền lại đáp án đúng để câu văn không bị hụt */
   function dropQ(S, P, q) {
-    if (P.multi) return false; const was = count(S), n = lab(q), i = all(S).indexOf(q), bank = P.bank && P.bank.find(b => b[0] === q.key), full = q.opts.length ? q.opts['ABCDEFGH'.indexOf(q.key)] || '' : bank ? (plain(bank[1]) ? bank[1] : esc(bank[0])) : esc(String(q.ans || '').split(/\s+\/\s+/)[0]), word = full.replace(/<\/?mark[^>]*>/g, '');
+    if (P.multi) return false; const was = count(S), n = lab(q), i = all(S).indexOf(q), bank = P.bank && P.bank.find(b => b[0] === q.key), full = q.opts.length ? q.opts['ABCDEFGH'.indexOf(q.key[0] || '-')] || '' : bank ? (plain(bank[1]) ? bank[1] : esc(bank[0])) : esc(String(q.ans || '').split(/\s+\/\s+/)[0]), word = full.replace(/<\/?mark[^>]*>/g, '');
     unmark(S, P, q.n); if (P.sheet) P.sheet.forEach(r => { r.h = r.h.replace(blank(n), () => word); }); else if (P.mode === 'cloze') P.paras.forEach(p => { p.h = p.h.replace(new RegExp('\\(' + n + '\\)' + GAP), m => word + (m.match(/<[^>]*>/g) || []).join('') + (/\s$/.test(m) ? ' ' : '')); });
     const rest = all(S).slice(i + 1), labs = new Map(rest.map(z => [z, lab(z)])); let gone = q.n, l = n; P.qs.splice(P.qs.indexOf(q), 1);
-    for (const z of rest) { if (z.n !== gone + 1) break; z.n = gone++; } for (const z of rest) { if (labs.get(z) !== l + 1) break; labs.set(z, l++); } rest.forEach(z => setLab(z, labs.get(z)));
+    for (const z of rest) { if (z.n !== gone + 1) break; z.n = gone++; } for (const z of rest) { if (labs.get(z) !== l + 1) break; labs.set(z, l++); } rest.forEach(z => setLab(z, labs.get(z))); renum(S);
     refer(S, was); return true;
   }
   /* tên phần: hai phần cùng tên thì đánh số sau tên */
@@ -73,7 +128,7 @@
     const ie = S.format === 'ie', k = o.kind, by = S.parts[at], same = S.parts.find(P => P.label.replace(/\s+\d+$/, '') === k), text = !!o.text || k === 'Viết đoạn';
     const mode = ie ? S.skill === 'Reading' ? 'read' : 'list' : /^(?:Đọc điền từ|Điền từ|Điền câu)$/.test(k) ? 'cloze' : k === 'Sắp xếp' ? 'order' : /^(?:Đọc hiểu|Kiến thức)$/.test(k) ? 'read' : 'list';
     const P = { label: k, kind: ie ? IE.KINDS[0] : S.format === 'tn' && TN.includes(k) ? '' : k, ...(text && !/^(?:gs|ie)$/.test(S.format) ? { free: true } : {}), lead: S.format !== 'gs' && !ie && same ? same.lead : '', title: '', mode, paras: !ie && /cloze|read/.test(mode) ? [{ h: '', src: false }] : [], qs: [], ...(ie ? { t: by && Number.isInteger(by.t) ? by.t : 0 } : {}) };
-    const was = count(S), m = k === 'Kiến thức' ? 0 : ie && k === IE.KINDS[1] ? Math.max(2, o.n) : o.n; S.parts.splice(at + 1, 0, P); for (let i = 0; i < m; i++) put(S, P, i, mk(text || ie ? [] : ['', '', '', ''])); refer(S, was); if (ie) IE.retype(P, k);
+    const was = count(S), m = k === 'Kiến thức' ? 0 : ie && k === IE.KINDS[1] ? Math.max(2, o.n) : o.n; S.parts.splice(at + 1, 0, P); renum(S); for (let i = 0; i < m; i++) put(S, P, i, mk(text || ie ? [] : ['', '', '', ''])); refer(S, was); if (ie) IE.retype(P, k);
     if (same && by && P.lead) { const r = same.qs.map(lab), z = P.qs.map(lab); if (r.length && z.length) P.lead = P.lead.replace(new RegExp('(^|\\D)' + Math.min(...r) + '(\\D{1,12})' + Math.max(...r) + '(?!\\d)', 'g'), (x, a, b) => a + Math.min(...z) + b + Math.max(...z)); }
     rename(S); return P;
   }
@@ -83,7 +138,7 @@
   const paste = (T, i, t) => { const N = t.replace(/\r/g, '').split('\n').filter(x => x.trim()), L = t.replace(/\r/g, '').split(/\n\s*\n/).flatMap(b => X.rejoin(b.split('\n').map(x => esc(x.trim())).filter(Boolean), false, true)); if (N.length < 2) return false; T.paras.splice(i, 1, ...L.map((h, k) => k ? { h, src: false } : { ...T.paras[i], h })); return true; };
 
   /* ---- đổi chỗ hai đáp án a, b của một câu, đáp án đúng đi theo; q trống: hai mục trong danh sách nối của phần. Trả về '' là không đổi được, 'said' là lời giải thích có nhắc tới chữ cái vừa đổi ---- */
-  const canSwap = (P, q) => q ? q.opts.length > 1 && !P.bank && !/lỗi/i.test(P.label) && !q.opts.some(o => FIX.test(plain(o).trim())) : !!P.bank && P.bank.filter(b => plain(b[1]).trim()).length > 1;
+  const canSwap = (P, q) => q ? q.opts.length > 1 && !P.bank && !/lỗi/i.test(P.label + (P.form || '')) && !q.opts.some(o => FIX.test(plain(o).trim())) : !!P.bank && P.bank.filter(b => plain(b[1]).trim()).length > 1;
   /* câu nào xáo đáp án theo từng em được: bỏ câu tìm lỗi sai, đáp án cố định, đáp án nhắc tới đáp án khác, đáp án theo thứ tự sẵn ([I], [II], đoạn 1, 2) */
   const REFER = /\b(?:all|both|none|neither|either|any)\b.*\b(?:above|below|options?|answers?)\b|\b(?:both|neither|either|only)\s+[A-H]\b|(?:^|[^\w'’])[A-H]\s*(?:,|&|and|or|nor|và|hoặc)\s*[A-H](?![\w'’])|(?:tất cả|cả hai|cả ba|không).*(?:trên|đều|đáp án|phương án)|(?:câu|đáp án|phương án|options?|answers?|pictures?|hình)\s+[A-H](?![\w'’])/i, STEP = /^(?:[[(]?\s*(?:[IVX]+|\d)\s*[\])]?|(?:paragraph|đoạn)\s*\d+)\.?$/i;
   const canMix = (label, opts) => { const O = opts.map(o => plain(o).trim()); return O.length > 1 && !/lỗi/i.test(label) && !O.some(o => FIX.test(o) || REFER.test(o)) && !O.every(o => STEP.test(o)); };
@@ -140,7 +195,7 @@
     let n = Math.max(0, ...all(D).map(q => q.n)); const Z = JSON.parse(JSON.stringify(P)), mark = {}; Z.qs.forEach(q => { const l = lab(q); mark[q.n] = ++n; q.n = n; setLab(q, l); });
     Z.paras.forEach(p => { p.h = p.h.replace(/data-q="(\d+)"/g, (m, d) => 'data-q="' + (mark[d] || d) + '"'); }); delete Z.au;
     const f = P.au && (S.audio || [])[P.au[0]]; if (f) { D.audio = D.audio || []; let k = D.audio.findIndex(x => x.src === f.src); if (k < 0) k = D.audio.push({ ...f }) - 1; Z.au = [k, P.au[1]]; }
-    D.parts.push(Z); if (!S.nokey) delete D.nokey; rename(D); return Z;
+    D.parts.push(Z); if (D.parts.some(wide)) seat(D); if (!S.nokey) delete D.nokey; rename(D); return Z;
   }
 
   /* ---- Hoàn tác: mỗi bước giữ nguyên nháp. Gõ liền một chỗ gom thành một bước. Hình giữ đúng đối tượng đang dùng, tải lên sau vẫn có link ---- */
@@ -157,5 +212,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { CONT, FORMS, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

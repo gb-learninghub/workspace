@@ -1,6 +1,6 @@
 /* Trang Học liệu: kho bài theo Chương trình → Nhóm (Unit / Đề / Chủ đề) → Bài.
    Dữ liệu ở bảng library_items: mỗi dòng trỏ tới assignments (assignment_id) hoặc giữ url cho In-class (slide).
-   Giao bài: bài có assignment_id gọi RPC assign_assignment_bulk rồi lưu ngày học từng lớp (saveClassDates, giống index-lib.js);
+   Giao bài: ghi thẳng assignment_classes, mỗi lớp gắn vào một buổi của lớp đó (session_dates), week_start là thứ Hai của buổi;
    In-class (url) thì ghi week_materials kind 'slide' như hộp "Giao theo khối". */
 (() => {
   'use strict';
@@ -22,10 +22,9 @@
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const monOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-  const weekDays = k => { const [y, m, d] = k.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i)); };
   const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = ''; /* tile: ô số đầu trang đang lọc, draft (nháp chưa đăng), mock, ic (chỉ chỗ có loại bài đó) */
+  let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = '', given = []; /* tile: ô số đầu trang đang mở, all, mock, ic, draft: liệt kê mọi file loại đó của mọi chương trình, xem flat */
 
   /* ---------- đọc dữ liệu ---------- */
   async function loadKho() {
@@ -73,6 +72,9 @@
     try { const r = await c.from('app_settings').select('key,' + Array.from({ length: 30 }, (_, i) => `n${i}:value->units->${i}->>n,t${i}:value->units->${i}->>title`).join()).like('key', 'gs_frame_%'); if (r.error) return names;
       return Object.fromEntries((r.data || []).map(x => [x.key.slice(9), Object.fromEntries(Array.from({ length: 30 }, (_, i) => [x['n' + i], x['t' + i]]).filter(z => z[0] && z[1]))])); } catch (e) { return names; }
   }
+  /* bài đang giao cho lớp nào, buổi nào, hạn nào (assignment_classes) */
+  async function pageAll(q) { const out = []; for (let i = 0; ; i += 1000) { const r = await q().range(i, i + 999); if (r.error) throw r.error; out.push(...r.data || []); if ((r.data || []).length < 1000) return out; } }
+  async function loadGiven() { try { return await pageAll(() => c.from('assignment_classes').select('id,assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('id')); } catch (e) { return given; } }
   const CK = 'gb_kho'; let old = '';
   function paintOld() {
     try {
@@ -82,21 +84,22 @@
     } catch (e) { docs = []; drafts = []; items = []; }
   }
   async function load() {
-    const [k, a, cl, cs, pg, , nm] = await Promise.all([
+    const [k, a, cl, cs, pg, , nm, gv] = await Promise.all([
       loadKho(),
       c.from('assignments').select('id,assignment_code,assignment_name,kind,page_path').eq('is_active', true).order('id', { ascending: false }),
       c.from('classes').select('id,class_code,class_name,is_active').eq('is_active', true),
       c.from('class_settings').select('class_id,is_archived'),
       c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle(),
-      loadDrafts(), loadNames()
+      loadDrafts(), loadNames(), loadGiven()
     ]);
     for (const r of [a, cl, cs, pg]) if (r.error) throw r.error;
     if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = withExtra(pg.data.value);
     progOptions();
     items = k; asgs = a.data || []; names = nm;
+    const seen = JSON.stringify(given) === JSON.stringify(gv); given = gv;
     const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id));
     classes = (cl.data || []).filter(x => !arch.has(x.id)).sort((x, y) => x.class_code.localeCompare(y.class_code, 'vi', { numeric: true }));
-    const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null, names }), same = now === old;
+    const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null, names }), same = now === old && seen;
     old = ''; $('kho').inert = false; try { localStorage.setItem(CK, now); } catch (e) { /* máy hết chỗ nhớ: lần sau chờ tải như thường */ }
     if (!same) renderKho();
   }
@@ -155,6 +158,16 @@
   const draftName = d => { const t = progNo(d.program, d.group_label); return (t === P(d.program).name ? t + ' ' + d.group_label : t) + (d.part ? ' · ' + d.part : ''); };
   /* các nháp chưa đăng của chương trình đang xem, theo thứ tự trong cây */
   const waitOf = () => drafts.filter(d => !d.off && viewOf(d.program) === prog).sort((a, b) => a.group_order - b.group_order || ixn(a.program, a.part, -1) - ixn(b.program, b.part, -1) || a.id - b.id);
+  /* ngày giao, hạn làm của một bài: mọi lớp cùng ngày thì ghi một lần, khác nhau thì ghi ngày gần nhất kèm +N, rê chuột xem từng lớp */
+  const dm = d => { const x = new Date(String(d).length === 10 ? d + 'T00:00:00' : d); return pad(x.getDate()) + '/' + pad(x.getMonth() + 1); };
+  const dayTx = k => { const x = new Date(k + 'T00:00:00'); return DAY[x.getDay()] + ', ' + dm(k); };
+  const near = L => { const t = ymd(new Date()), u = [...new Set(L)].sort(), n = u.find(x => x.slice(0, 10) >= t) || u[u.length - 1]; return n ? [n, u.length - 1] : null; };
+  const more = n => n ? ` <small>+${n}</small>` : '';
+  function whenOf(ids) {
+    const L = given.filter(x => ids.includes(x.assignment_id) && classes.some(k => k.id === x.class_id)), ds = near(L.flatMap(x => x.session_dates || [])), wk = !ds && near(L.map(x => x.week_start).filter(Boolean)), due = near(L.filter(x => x.due_at).map(x => { const d = new Date(x.due_at); return ymd(d); }));
+    const tip = classes.map(k => { const z = L.filter(x => x.class_id === k.id), a = [...new Set(z.flatMap(x => x.session_dates || []))].sort().map(dayTx).join('; '), b = z.find(x => x.due_at); return z.length && (a || b) ? k.class_code + ': ' + [a, b && 'hạn ' + dm(b.due_at)].filter(Boolean).join(', ') : ''; }).filter(Boolean).join('\n');
+    return `<span class="kho-when"${tip ? ` title="${esc(tip)}"` : ''}><span>${ds ? 'Giao ' + dm(ds[0]) + more(ds[1]) : wk ? 'Tuần ' + dm(wk[0]) + more(wk[1]) : ''}</span><span>${due ? 'Hạn ' + dm(due[0]) + more(due[1]) : ''}</span></span>`;
+  }
   function renderKho() {
     const G = groupKho(items);
     drafts.forEach(d => { const g = (G[d.program] = G[d.program] || []); if (!g.some(x => x.label === d.group_label)) g.push({ label: d.group_label, order: d.group_order, items: [] }); });
@@ -174,17 +187,15 @@
     const fams = [], fam = famOf(prog);
     all.forEach(p => { const f = famOf(p.code); let x = fams.find(y => y.f === f); if (!x) fams.push(x = { f, name: f === p.code ? p.name : f, codes: [] }); x.codes.push(p.code); });
     $('hd-mock').textContent = items.filter(isM).length; $('hd-ic').textContent = IC.length;
-    LMSTile.mark();
-    const nDr = k => drafts.filter(d => !d.off && d.program === k).length, num = tile === 'draft' ? nDr : tile === 'ic' ? k => IC.filter(z => z.program === k).length : tile ? k => (G[k] || []).reduce((n, g) => n + g.items.filter(isM).length, 0) : cnt;
-    $('kho-tabs').innerHTML = fams.filter(x => !tile || x.f === fam || x.codes.some(num)).map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)}</button>`).join('')
+    LMSTile.mark(); $('kho').classList.toggle('is-flat', !!tile); if (tile) { flat(all, IC, isM); return; }
+    $('kho-tabs').innerHTML = fams.map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)}</button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
     /* điện thoại: cuộn dải chương trình tới mục đang chọn */
     const tb = $('kho-tabs'), on = tb.querySelector('[aria-selected="true"]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
     const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))];
     $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))}</button>`).join('')}</span>` : esc(P(prog).name);
-    const all0 = viewGroups(prog, G), word = GROUP_WORD(prog), live = d => !d.off;
-    const gs = !tile ? all0 : all0.filter(g => tile === 'draft' ? draftsOf(g).some(live) : tile === 'ic' ? icIn(g).length : g.items.some(isM));
-    const nums = all0.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
+    const gs = viewGroups(prog, G), word = GROUP_WORD(prog);
+    const nums = gs.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
     const next = Math.max(0, ...nums) + 1;
     const nextLabel = word === 'Chủ đề' ? '' : word + ' ' + pad(next);
     /* một hàng là một bài: bấm tên thì sửa (chọn Mock, Practice ngay trong cửa sổ), bấm nhãn thì xem trước, chưa có thì nhãn thành nút thêm */
@@ -205,24 +216,36 @@
         /* tên bài chỉ là tên phần kèm số đề (Reading 09, ĐGNL 13) thì không ghi lại lần hai */
         const key = t => t.replace(/ĐGNL/g, 'V-ACT').replace(/\s*\d+$/, '').trim().toLowerCase();
         const w = wordBtn(docOf(x) || docOf(y), partNo(g, r));
-        return `<li class="is-pair${w ? ' has-word' : ''}"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}${icChip(icIn(g), partNo(g, r), x, y) || '<span class="kho-noic"></span>'}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span>${w}</li>`; }).join(''); };
+        return `<li class="is-pair${w ? ' has-word' : ''}"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}${icChip(icIn(g), partNo(g, r), x, y) || '<span class="kho-noic"></span>'}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span>${whenOf([x, y].filter(Boolean).map(z => z.assignment_id))}${w}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
-    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li class="${docOf(x) ? 'has-word' : ''}${own(g, nameOf(x)) === r.part && !icChip(icIn(g), nameOf(x), x) ? ' no-nm' : ''}">${own(g, nameOf(x)) === r.part ? `<span class="kho-part"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(r.part)}</button></span><span class="kho-name">` : `<span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(own(g, nameOf(x)))}</button>`}${icChip(icIn(g), nameOf(x), x)}</span>
+    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li class="${docOf(x) ? 'has-word' : ''}${own(g, nameOf(x)) === r.part && !icChip(icIn(g), nameOf(x), x) ? ' no-nm' : ''}">${own(g, nameOf(x)) === r.part ? `<span class="kho-part"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(r.part)}</button></span><span class="kho-name">` : `<span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(own(g, nameOf(x)))}</button>`}${icChip(icIn(g), nameOf(x), x)}</span>${whenOf([x.assignment_id])}
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}${wordBtn(docOf(x), r.part) || '<span></span>'}</li>`).join('')
       : `<li class="is-empty"><span class="kho-part">${esc(partNo(g, r))}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
     $('kho-list').innerHTML = gs.map(g => {
       const key = prog + '|' + g.label, on = open.has(key), slots = g.subs.flatMap(u => slotsOf(u.p, u.g).map(x => Object.assign(x, { p: u.p }))), filled = slots.filter(r => r.list.length).length, dr = draftsOf(g);
       return `<section class="kho-group${on ? ' is-open' : ''}${g.items.length ? '' : ' is-blank'}">
-        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(titled(prog, g.label))}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
+        <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(titled(prog, g.label))}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${on ? '' : whenOf(g.items.map(x => x.assignment_id))}${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ixn(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span>${wordBtn(d.id, draftName(d))}</li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ixn(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
-          ${tile === 'draft' ? '' : icRest(g).map(z => `<li class="is-pair"><span class="kho-part">${esc(String(z.part || '').replace(/ ?·? ?In-class$/, '') || 'In-class')}</span><span class="kho-name">${esc(cleanName(z.title))}<a class="kho-mode kho-ic" href="${esc(icHref(z.url))}" target="_blank" rel="noopener">In-class</a></span></li>`).join('')}
+        ${on ? `<ul class="kho-items">${[...dr.map(d => [ixn(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a>${d.off ? '' : `<button type="button" class="kho-mode kho-kill" data-kill="${d.id}" aria-label="Xóa nháp ${esc(draftName(d))}">Xóa nháp</button>`}</span>${wordBtn(d.id, draftName(d))}</li>`]), ...slots.filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ixn(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
+          ${icRest(g).map(z => `<li class="is-pair"><span class="kho-part">${esc(String(z.part || '').replace(/ ?·? ?In-class$/, '') || 'In-class')}</span><span class="kho-name">${esc(cleanName(z.title))}<a class="kho-mode kho-ic" href="${esc(icHref(z.url))}" target="_blank" rel="noopener">In-class</a></span></li>`).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
-    }).join('') + (tile ? gs.length ? '' : `<p class="text-sm text-slate-500" style="padding:24px 0;text-align:center">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>` : P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
+    }).join('') + (P(prog).kind === 'unit' ? '' : `<button type="button" class="btn-soft kho-newgroup" data-slot="${esc(JSON.stringify([nextLabel, next * 10, '', '', prog]))}"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm ${word.toLowerCase()}</span></button>`);
+    lucide.createIcons(); if (!$('kho').hidden) fitList();
+  }
+
+  /* bấm một ô số: mọi file loại đó của mọi chương trình, mỗi file một hàng, không cần chọn chương trình (Bảo yêu cầu 28/12/2026) */
+  function flat(all, IC, isM) {
+    const L = tile === 'draft' ? drafts.filter(d => !d.off) : tile === 'ic' ? IC : tile === 'mock' ? items.filter(isM) : items, by = {}; L.forEach(x => (by[x.program] = by[x.program] || []).push(x));
+    $('kho-prog-name').innerHTML = `${{ all: 'Bài trong kho', mock: 'Mock', ic: 'In-class', draft: 'Nháp' }[tile]}<button type="button" class="kho-link kf-back">Xem theo chương trình</button>`;
+    const name = p => tabOf(p) === tabOf('TN') ? P(p).name : tabOf(p), end = (x, h, t) => h ? `<a class="kho-mode" href="${esc(h)}" target="_blank" rel="noopener" aria-label="Mở ${esc(t)}">Mở</a>` : '';
+    const act = (x, t) => tile === 'draft' ? `<a class="kho-mode" href="#soan=${x.id}">Soạn tiếp</a><button type="button" class="kho-mode kho-kill" data-kill="${x.id}" aria-label="Xóa nháp ${esc(t)}">Xóa nháp</button>` : end(x, tile === 'ic' ? icHref(x.url) : linkOf(x), t);
+    $('kho-list').innerHTML = all.filter(p => by[p.code]).map(p => `<section><h4 class="kf-h">${esc(name(p.code))}<small>${by[p.code].length} ${tile === 'draft' ? 'nháp' : 'bài'}</small></h4><ul class="kf">${by[p.code].sort((a, b) => a.group_order - b.group_order || (a.part_order || 0) - (b.part_order || 0) || a.id - b.id).map(x => {
+      const t = tile === 'draft' ? x.part || draftName(x) : tile === 'ic' ? cleanName(x.title) : nameOf(x).replace(x.group_label + ' ', '') + ((/(Mock|Practice)$/.exec(x.part || '') || [])[1] && tile === 'all' ? ' · ' + /(Mock|Practice)$/.exec(x.part)[1] : '');
+      return `<li><span class="kf-g">${esc(x.group_label)}</span><span class="kf-n" title="${esc(t)}">${tile === 'mock' || tile === 'all' ? `<button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(t)}</button>` : esc(t)}</span>${tile === 'mock' || tile === 'all' ? whenOf([x.assignment_id]) : '<span class="kho-when"></span>'}<span class="kf-a">${act(x, t)}</span></li>`; }).join('')}</ul></section>`).join('') || `<p class="kho-empty">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>`;
     lucide.createIcons(); if (!$('kho').hidden) fitList();
   }
 
@@ -395,149 +418,155 @@
     return [...by].map(([k, m]) => `<div class="as-skill"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('')
       + rest.map(x => `<div class="as-skill"><span class="as-sname">${esc(x.part)} <small>${esc(nameOf(x))}</small></span><span class="as-cell as-one">${pickBtn(x.id, 'Giao', true, ` aria-label="${esc(x.part + ' ' + nameOf(x))}"`)}</span></div>`).join('');
   }
-  function renderAsgDays() {
-    const k = $('as-week').value;
-    $('as-days').innerHTML = k ? weekDays(k).map(d => pickBtn(ymd(d), DAY[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1))).join('') : '';
+  /* Mỗi lớp một hàng: tick lớp, chọn đúng buổi của lớp đó, hạn làm, học sinh (Bảo yêu cầu 28/12/2026, thay cách giao cả tuần).
+     Lớp đang giao đã tick và điền sẵn, không đụng vào thì bấm Lưu vẫn giữ nguyên; chỉ ghi lớp có thay đổi. Bỏ tick lớp đang giao là bỏ giao, có hỏi trước */
+  const NTH = [[1, 'Buổi tới của lớp', true], [2, 'Buổi sau nữa'], [0, 'Chưa gắn buổi']], OFF = ['cancel', 'holiday', 'cancel_free'];
+  let stus = [], excl = new Set(), ticks = new Map(), R = {}, days = {}, openCls = 0, others = false, all = {}, ready = false;
+  const progsOfClass = code => { const u = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(u); return m ? ['GS' + +m[1]].concat(+m[1] === 12 ? ['TN', 'DGNL'] : []) : /^IE/.test(u) ? ['IE'] : /^TO/.test(u) ? ['TO'] : /^GT/.test(u) ? ['GT'] : []; };
+  const pickedItems = () => { const on = new Set([...document.querySelectorAll('#as-items input:checked')].map(i => Number(i.value))); return asgGroup.items.filter(x => x.assignment_id && on.has(x.id)); };
+  async function loadDays(ids) { /* các buổi chưa hủy của từng lớp, từ thứ Hai tuần này tới 6 tuần sau; hai buổi cùng ngày tính một */
+    const a = monOf(new Date()), b = new Date(a); b.setDate(b.getDate() + 48);
+    const L = await pageAll(() => c.from('sessions').select('id,class_id,session_date,status').in('class_id', ids).gte('session_date', ymd(a)).lte('session_date', ymd(b)).order('session_date').order('id')), o = {};
+    L.filter(x => !OFF.includes(x.status)).forEach(x => { const d = o[x.class_id] = o[x.class_id] || []; if (!d.includes(x.session_date)) d.push(x.session_date); }); return o;
   }
-  const weekList = () => { const m0 = monOf(new Date()); return [-1, 0, 1, 2, 3, 4].map(n => { const d = new Date(m0); d.setDate(d.getDate() + 7 * n); return [ymd(d), pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + (n === 0 ? ' (tuần này)' : ''), n === 0]; }); };
-  function openAssign(key) {
+  const nth = (id, n) => { const t = ymd(new Date()), d = n ? (days[id] || []).filter(x => x >= t)[n - 1] : null; return d ? 's:' + d : ''; };
+  const slotOfRow = x => (x.session_dates || []).length ? 's:' + [...x.session_dates].sort().join(',') : x.week_start ? 'w:' + x.week_start : '';
+  const endOfDay = (d, old) => { if (!d) return null; const t = old ? new Date(old) : null; return new Date(d + 'T' + (t ? pad(t.getHours()) + ':' + pad(t.getMinutes()) : '23:59') + ':00').toISOString(); };
+  const valOf = v => v[0] === 's' ? { session_dates: v.slice(2).split(','), week_start: ymd(monOf(new Date(v.slice(2, 12) + 'T00:00:00'))) } : v[0] === 'w' ? { session_dates: [], week_start: v.slice(2) } : { session_dates: [], week_start: null };
+  /* đọc lại tình trạng từng lớp theo các bài đang tick; lớp Bảo đã sửa trong cửa sổ thì giữ phần sửa */
+  function readRows() {
+    const ids = new Set(pickedItems().map(x => x.assignment_id)), hw = new Set(pickedItems().filter(x => x.asg.kind === 'homework').map(x => x.assignment_id));
+    classes.forEach(k => {
+      const L = given.filter(x => x.class_id === k.id && ids.has(x.assignment_id)), v = [...new Set(L.map(slotOfRow))], d = [...new Set(L.filter(x => hw.has(x.assignment_id)).map(x => x.due_at || ''))], o = R[k.id] = R[k.id] || {};
+      o.was = L.length > 0; o.v0 = v.length > 1 ? 'mix' : v[0] || ''; o.d0 = d.length > 1 ? 'mix' : d[0] || '';
+      if (!o.tOn) o.on = o.was; if (!o.tV) o.v = o.v0; if (!o.tD) o.d = o.d0;
+    });
+  }
+  const dueTx = d => d === 'mix' ? 'Nhiều hạn' : d ? dm(d) : 'Chưa có';
+  const dueBox = (d, who, off) => `<span class="as-due${d ? '' : ' no'}"><span>${dueTx(d)}</span><input type="date" value="${d && d !== 'mix' ? ymd(new Date(d)) : ''}" aria-label="Hạn làm của ${esc(who)}"${off ? ' disabled' : ''}></span>`;
+  function slotBox(k, o) {
+    const L = (days[k.id] || []).map(d => 's:' + d); if (o.v && o.v !== 'mix' && !L.includes(o.v)) L.unshift(o.v);
+    const tx = v => v[0] === 'w' ? 'Tuần ' + dm(v.slice(2)) : v.slice(2).split(',').map(dayTx).join('; ');
+    return `<select aria-label="Buổi của ${esc(k.class_code)}"${o.on ? '' : ' disabled'}>${o.v0 === 'mix' ? `<option value="mix"${o.v === 'mix' ? ' selected' : ''}>Nhiều buổi</option>` : ''}<option value=""${o.v ? '' : ' selected'}>Chưa gắn buổi</option>${L.map(v => `<option value="${v}"${v === o.v ? ' selected' : ''}>${tx(v)}</option>`).join('')}</select>`;
+  }
+  const mineOf = k => stus.filter(s => s.class_id === k.id), inIt = s => ticks.has(s.id) ? ticks.get(s.id) : !excl.has(s.id);
+  function rowHtml(k) {
+    const o = R[k.id], m = mineOf(k), n = m.filter(inIt).length, up = openCls === k.id && o.on;
+    return `<div class="as-r${o.on ? ' on' : ''}" data-cls="${k.id}"><label><input type="checkbox"${o.on ? ' checked' : ''}><span>${esc(k.class_code)}</span></label>${slotBox(k, o)}${dueBox(o.d, k.class_code, !o.on)}<button type="button" class="as-n" aria-expanded="${up}"${m.length && o.on ? '' : ' disabled'} aria-label="Chọn học sinh lớp ${esc(k.class_code)}">${m.length ? n + '/' + m.length + ' em' : '0 em'}</button></div>`
+      + (up ? `<div class="as-names" data-cls="${k.id}">${m.map(s => `<label><input type="checkbox" value="${s.id}"${inIt(s) ? ' checked' : ''}><span>${esc(s.student_name)}</span></label>`).join('')}</div>` : '');
+  }
+  function drawRows() {
+    const P0 = new Set(asgGroup.items.map(x => x.program)), L = classes.filter(k => k.class_code !== '00.Teacher'), near0 = k => R[k.id].was || R[k.id].on || progsOfClass(k.class_code).some(p => P0.has(p)), a = L.filter(near0), b = L.filter(k => !near0(k)), box = $('as-rows'), top = box.scrollTop;
+    box.innerHTML = (a.length > 1 ? `<div class="as-r on as-all"><span title="Áp dụng cho mọi lớp đã chọn">Mọi lớp</span><select aria-label="Buổi cho mọi lớp đã chọn"><option value="">Chọn buổi</option>${NTH.map(([v, t]) => `<option value="${v}"${String(all.v) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>${dueBox(all.d || '', 'mọi lớp đã chọn').replace('Chưa có', 'Chọn hạn')}<span></span></div>` : '')
+      + a.map(rowHtml).join('') + (b.length ? `<button type="button" id="as-more" aria-expanded="${others}">${others ? 'Ẩn lớp khác' : b.length + ' lớp khác'}</button>` + (others ? b.map(rowHtml).join('') : '') : '');
+    box.scrollTop = top;
+    const n = L.filter(k => R[k.id].on).length; $('as-save').disabled = !ready || busy || !pickedItems().length; $('as-save').textContent = L.some(k => R[k.id].was) ? 'Lưu' : n ? 'Giao ' + n + ' lớp' : 'Giao';
+  }
+  async function openAssign(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
-    asgGroup = g; $('as-err').textContent = ''; $('as-stu').hidden = true; loadStus();
+    asgGroup = g; R = {}; stus = []; excl = new Set(); ticks = new Map(); openCls = 0; others = false; all = {}; ready = false; $('as-err').textContent = '';
     $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + titled(p, g.label);
-    $('as-items').innerHTML = skillRows(g.items);
-    $('as-classes').innerHTML = classes.filter(x => x.class_code !== '00.Teacher').map(x => pickBtn(x.id, x.class_code, false, ` data-code="${esc(x.class_code)}"`)).join('');
-    $('as-week').innerHTML = weekList().map(([k, t, on]) => `<option value="${k}"${on ? ' selected' : ''}>Tuần ${t}</option>`).join('');
-    renderAsgDays(); $('as-due').value = '';
-    $('as-due-wrap').hidden = !g.items.some(x => x.asg && x.asg.kind === 'homework');
-    $('dlg-assign').hidden = false;
+    $('as-items').innerHTML = skillRows(g.items); readRows(); drawRows(); $('dlg-assign').hidden = false;
+    const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id);
+    try {
+      const [gv, dy, st, ex] = await Promise.all([pageAll(() => c.from('assignment_classes').select('id,assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('id')), loadDays(classes.map(x => x.id)),
+        c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name'), c.from('assignment_excluded').select('student_id').in('assignment_id', aids)]);
+      if (st.error || ex.error) throw st.error || ex.error; if (asgGroup !== g) return;
+      given = gv; days = dy; stus = (st.data || []).filter(s => !/^000[01]$/.test(s.student_code)); excl = new Set((ex.data || []).map(x => x.student_id)); ready = true; readRows(); drawRows();
+    } catch (e) { if (asgGroup === g) $('as-err').textContent = LMS.friendlyError(e); }
   }
-  /* Học sinh trong bài giao: chọn lớp thì hiện danh sách học sinh của lớp, chọn sẵn; bỏ chọn = loại em đó khỏi bài (bảng assignment_excluded).
-     Đã bấm lớp thì chỉ hiện các lớp đang bấm; chưa bấm lớp nào thì hiện lớp đang giao, để sửa học sinh mà không phải giao lại. Chỉ áp cho bài có assignment_id (In-class không loại từng em được). */
-  let stus = [], excl = new Set(), have = new Set(), ticks = new Map();
-  const asgIds = () => asgGroup.items.filter(x => x.assignment_id).map(x => x.assignment_id);
-  async function loadStus() {
-    stus = []; excl = new Set(); have = new Set(); ticks = new Map();
-    const aids = asgIds();
-    const [r, ac, ex] = await Promise.all([
-      c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name'),
-      aids.length ? c.from('assignment_classes').select('class_id').in('assignment_id', aids).eq('is_active', true) : { data: [] },
-      aids.length ? c.from('assignment_excluded').select('student_id').in('assignment_id', aids) : { data: [] }
-    ]);
-    if (r.error || ac.error || ex.error) { $('as-err').textContent = LMS.friendlyError(r.error || ac.error || ex.error); return; }
-    const ok = new Set(classes.map(x => x.id));
-    stus = (r.data || []).filter(s => ok.has(s.class_id) && !/^000[01]$/.test(s.student_code));
-    have = new Set((ac.data || []).map(x => x.class_id));
-    excl = new Set((ex.data || []).map(x => x.student_id));
-    /* lớp đang có học sinh được giao thì tự tô xám; không tự chọn (đen), vì bấm Giao sẽ ghi đè tuần và hạn của lớp đã chọn */
-    document.querySelectorAll('#as-classes input').forEach(i => { const id = Number(i.value); i.closest('.as-pick').classList.toggle('is-have', have.has(id) && stus.some(s => s.class_id === id && !excl.has(s.id))); });
-    renderStus();
+  function wireAssign() {
+    const box = $('as-rows'), at = e => { const r = e.target.closest('[data-cls]'); return r ? classes.find(k => k.id === +r.dataset.cls) : null; };
+    $('as-items').addEventListener('change', () => { readRows(); drawRows(); });
+    box.addEventListener('change', e => {
+      const k = at(e), t = e.target;
+      if (!k) { /* hàng Mọi lớp đã chọn */
+        const L = classes.filter(x => R[x.id].on);
+        if (t.tagName === 'SELECT') { all.v = t.value; if (t.value !== '') L.forEach(x => { R[x.id].v = nth(x.id, +t.value); R[x.id].tV = true; }); }
+        else { all.d = endOfDay(t.value); L.forEach(x => { R[x.id].d = all.d || ''; R[x.id].tD = true; }); }
+        return drawRows();
+      }
+      const o = R[k.id];
+      if (t.closest('.as-names')) { ticks.set(+t.value, t.checked); const m = mineOf(k); box.querySelector('.as-r[data-cls="' + k.id + '"] .as-n').textContent = m.filter(inIt).length + '/' + m.length + ' em'; return; }
+      if (t.type === 'checkbox') { o.on = t.checked; o.tOn = true; if (o.on && !o.was && !o.tV) { o.v = nth(k.id, all.v == null || all.v === '' ? 1 : +all.v); o.tV = true; if (all.d) { o.d = all.d; o.tD = true; } } }
+      else if (t.tagName === 'SELECT') { o.v = t.value; o.tV = true; } else { o.d = endOfDay(t.value, o.d0 !== 'mix' && o.d0) || ''; o.tD = true; }
+      drawRows(); const f = box.querySelector('.as-r[data-cls="' + k.id + '"] ' + (t.type === 'checkbox' ? 'input' : t.tagName === 'SELECT' ? 'select' : '.as-due input')); if (f) f.focus({ preventScroll: true });
+    });
+    box.addEventListener('click', e => {
+      if (e.target.closest('#as-more')) { others = !others; return drawRows(); }
+      const d = e.target.closest('.as-due input'); if (d && d.showPicker) { try { d.showPicker(); } catch (x) { /* máy không cho mở lịch: gõ tay */ } }
+      if (e.target.closest('.as-n')) { const k = at(e); openCls = openCls === k.id ? 0 : k.id; drawRows(); }
+    });
+    $('sn-edit').addEventListener('click', () => { $('dlg-seen').hidden = true; openAssign($('sn-edit').dataset.key); });
   }
-  const pickedClasses = () => new Set([...document.querySelectorAll('#as-classes input:checked')].map(i => Number(i.value)));
-  const shownClasses = () => { const on = pickedClasses(), ids = on.size ? on : have; return classes.filter(x => ids.has(x.id)); };
-  function renderStus() {
-    document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
-    const cl = shownClasses().filter(x => stus.some(s => s.class_id === x.id)), box = $('as-stu-list');
-    $('as-stu').hidden = !cl.length;
-    box.innerHTML = cl.map(x => { const m = stus.filter(s => s.class_id === x.id); return `<div class="lb" style="margin:6px 0 2px">${esc(x.class_code)}${have.has(x.id) ? ' <span class="hint">(đang giao)</span>' : ''}</div>` + `<div class="as-grid as-names">${m.map(s => pickBtn(s.id, s.student_name, ticks.has(s.id) ? ticks.get(s.id) : !excl.has(s.id))).join('')}</div>`; }).join('');
-  }
-  /* học sinh đổi trạng thái so với lúc mở: loại thêm (bỏ chọn) hoặc cho vào lại (chọn lại) */
+  /* học sinh đổi trạng thái so với lúc mở: loại thêm (bỏ chọn) hoặc cho vào lại (chọn lại); chỉ tính lớp đang tick */
   function stuChanges() {
-    document.querySelectorAll('#as-stu-list input').forEach(i => ticks.set(Number(i.value), i.checked));
-    const out = { add: [], del: [] }, picked = pickedClasses(), cls = new Map(stus.map(s => [s.id, s.class_id]));
-    ticks.forEach((on, id) => { const k = cls.get(id); if (!picked.has(k) && !have.has(k)) return; /* lớp đã bỏ chọn, chưa giao: không lưu */
-      const was = excl.has(id); if (!on && !was) out.add.push(id); else if (on && was) out.del.push(id); });
+    const out = { add: [], del: [] };
+    stus.forEach(s => { if (!ticks.has(s.id) || !(R[s.class_id] || {}).on) return; const on = ticks.get(s.id), was = excl.has(s.id); if (!on && !was) out.add.push(s.id); else if (on && was) out.del.push(s.id); });
     return out;
   }
   async function saveStus(aids, ch) {
-    if (!aids.length) return {};
-    if (ch.add.length) { const r = await c.from('assignment_excluded').upsert(ch.add.flatMap(sid => aids.map(a => ({ assignment_id: a, student_id: sid }))), { onConflict: 'assignment_id,student_id' }); if (r.error) return r; }
-    if (ch.del.length) { const r = await c.from('assignment_excluded').delete().in('assignment_id', aids).in('student_id', ch.del); if (r.error) return r; }
-    return {};
+    if (!aids.length) return;
+    if (ch.add.length) { const r = await c.from('assignment_excluded').upsert(ch.add.flatMap(sid => aids.map(a => ({ assignment_id: a, student_id: sid }))), { onConflict: 'assignment_id,student_id' }); if (r.error) throw r.error; }
+    if (ch.del.length) { const r = await c.from('assignment_excluded').delete().in('assignment_id', aids).in('student_id', ch.del); if (r.error) throw r.error; }
   }
-  /* Xem danh sách học sinh đang được giao (chỉ xem): theo lớp, em bị loại thì không hiện */
+  const putRows = async L => { if (!L.length) return; const r = await c.from('assignment_classes').upsert(L, { onConflict: 'assignment_id,class_id' }); if (r.error) throw r.error; };
+  /* Giao nhiều bài vừa đăng cùng lúc (cửa sổ Đăng nháp): mỗi lớp gắn vào buổi tới, hoặc buổi sau nữa, của lớp đó */
+  async function giveNth(list, a) {
+    try { days = await loadDays(a.classIds); await putRows(list.flatMap(x => a.classIds.map(id => ({ assignment_id: x.assignment_id, class_id: id, is_active: true, due_at: x.asg.kind === 'homework' ? a.dueAt : null, ...valOf(nth(id, a.nth)) })))); given = await loadGiven(); return { given: list.length }; }
+    catch (e) { return { error: e }; }
+  }
+  async function saveAssign(ev) {
+    ev.preventDefault(); if (busy || !ready || !asgGroup) return;
+    const list = pickedItems(), aids = list.map(x => x.assignment_id), hw = list.filter(x => x.asg.kind === 'homework').map(x => x.assignment_id), ch = stuChanges(), L = classes.filter(k => k.class_code !== '00.Teacher'), off = L.filter(k => R[k.id].was && !R[k.id].on), on = L.filter(k => R[k.id].on);
+    if (!list.length) { $('as-err').textContent = 'Chọn ít nhất một bài.'; return; }
+    if (!on.length && !off.length) { $('as-err').textContent = 'Chọn ít nhất một lớp.'; return; }
+    if (off.length && !await LMS.confirm('Bỏ giao cho ' + off.map(k => k.class_code).join(', ') + '? Lớp không thấy bài này nữa, bài đã nộp vẫn giữ.', { ok: 'Bỏ giao' })) return;
+    busy = true; $('as-err').textContent = ''; $('as-save').disabled = true;
+    try {
+      let n = 0;
+      for (const k of on) {
+        const o = R[k.id], has = new Set(given.filter(x => x.class_id === k.id).map(x => x.assignment_id)), old = aids.filter(a => has.has(a)), fresh = aids.filter(a => !has.has(a)), v = o.v === 'mix' ? nth(k.id, 1) : o.v, d = o.d === 'mix' ? '' : o.d;
+        await putRows(fresh.map(a => ({ assignment_id: a, class_id: k.id, is_active: true, due_at: hw.includes(a) && d ? d : null, ...valOf(v) })));
+        const nv = o.tV && o.v !== 'mix' && o.v !== o.v0, nd = o.tD && o.d !== 'mix' && o.d !== o.d0, oh = old.filter(a => hw.includes(a));
+        if (nv && old.length) { const r = await c.from('assignment_classes').update(valOf(o.v)).eq('class_id', k.id).in('assignment_id', old); if (r.error) throw r.error; }
+        if (nd && oh.length) { const r = await c.from('assignment_classes').update({ due_at: o.d || null }).eq('class_id', k.id).in('assignment_id', oh); if (r.error) throw r.error; }
+        if (fresh.length || nv || nd) n++;
+      }
+      for (const k of off) { const r = await c.from('assignment_classes').update({ is_active: false }).eq('class_id', k.id).in('assignment_id', aids); if (r.error) throw r.error; }
+      await saveStus(aids, ch);
+      $('dlg-assign').hidden = true; LMS.toast([n ? 'Đã lưu ' + n + ' lớp.' : '', off.length ? 'Đã bỏ giao ' + off.length + ' lớp.' : '', ch.add.length ? 'Đã loại ' + ch.add.length + ' học sinh.' : '', ch.del.length ? 'Đã cho ' + ch.del.length + ' học sinh vào lại.' : ''].filter(Boolean).join(' ') || 'Không có gì thay đổi.');
+    } catch (e) { $('as-err').textContent = 'Chưa lưu xong: ' + LMS.friendlyError(e); }
+    finally { busy = false; given = await loadGiven(); renderKho(); if (!$('dlg-assign').hidden) { readRows(); drawRows(); } }
+  }
+  async function killDraft(id, b) {
+    const d = drafts.find(x => x.id === id); if (!d || !await LMS.confirm('Xóa nháp ' + draftName(d) + '? Mọi chỗ đã soạn sẽ mất, không lấy lại được.', { ok: 'Xóa nháp' })) return;
+    b.disabled = true; try { await (await getEditor()).kill(id); const e = await loadDrafts(); if (e) throw e; renderKho(); LMS.toast('Đã xóa nháp.'); } catch (e) { b.disabled = false; LMS.toast(LMS.friendlyError(e)); }
+  }
+  /* Đã giao (chỉ xem): mỗi lớp một hàng, em bị loại ghi ngay dưới lớp; bấm Sửa thì mở cửa sổ Giao */
   async function openSeen(key) {
     const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id), box = $('sn-body');
-    $('sn-title').textContent = 'Đã giao ' + viewName(p) + ' · ' + titled(p, g.label); box.innerHTML = '<p class="hint">Đang tải...</p>'; $('dlg-seen').hidden = false;
-    const [ac, ex, st] = await Promise.all([
-      c.from('assignment_classes').select('class_id,week_start,due_at').in('assignment_id', aids).eq('is_active', true),
-      c.from('assignment_excluded').select('student_id').in('assignment_id', aids),
-      c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name')
-    ]);
-    const er = ac.error || ex.error || st.error; if (er) { box.innerHTML = `<p class="err">${esc(LMS.friendlyError(er))}</p>`; return; }
-    const out = new Set((ex.data || []).map(x => x.student_id)), info = {};
-    (ac.data || []).forEach(x => { const o = info[x.class_id] = info[x.class_id] || { wk: x.week_start, due: x.due_at }; if (!o.wk) o.wk = x.week_start; if (!o.due) o.due = x.due_at; });
-    const fd = v => { if (!v) return ''; const d = new Date(v); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
-    const cl = classes.filter(x => info[x.id]);
-    box.innerHTML = cl.map(x => {
-      const m = (st.data || []).filter(s => s.class_id === x.id && !/^000[01]$/.test(s.student_code) && !out.has(s.id)), o = info[x.id];
-      return `<div class="sn-head"><b>${esc(x.class_code)}</b><span>${m.length} học sinh</span>${o.wk ? `<span>Tuần ${fd(o.wk)}</span>` : ''}${o.due ? `<span>Hạn ${fd(o.due)}</span>` : ''}</div>` +
-        (m.map(s => `<div class="kho-row">${esc(s.student_name)}</div>`).join('') || '<p class="hint">Không có học sinh.</p>');
-    }).join('') || '<p class="hint">Chưa giao cho lớp nào.</p>';
-  }
-  /* Mỗi lớp chỉ lưu những ngày trùng buổi học thật của lớp (chép từ index-lib.js saveClassDates) */
-  async function saveClassDates(assignmentId, ids, dts) {
-    const per = {}; ids.forEach(id => { per[id] = []; });
-    if (dts.length && ids.length) {
-      const r = await c.from('sessions').select('class_id,session_date').in('class_id', ids).in('session_date', dts);
-      if (r.error) return r;
-      (r.data || []).forEach(x => { const a = per[x.class_id]; if (a && !a.includes(x.session_date)) a.push(x.session_date); });
-    }
-    for (const id of ids) {
-      const u = await c.from('assignment_classes').update({ session_dates: per[id].sort() }).eq('assignment_id', assignmentId).eq('class_id', id);
-      if (u.error) return u;
-    }
-    return {};
-  }
-  async function assignGroup({ list, classIds, codes, weekStart, dates, dueAt }) {
-    let given = 0;
-    for (const x of list) {
-      if (x.asg) {
-        const rs = await c.rpc('assign_assignment_bulk', { p_assignment_code: x.asg.assignment_code, p_class_codes: codes, p_class_prefix: null, p_week_start: weekStart, p_due_at: x.asg.kind === 'homework' ? dueAt : null });
-        if (rs.error) return { error: rs.error, given };
-        const ud = await saveClassDates(x.assignment_id, classIds, dates);
-        if (ud.error) return { error: ud.error, given };
-      } else {
-        const r = await c.from('week_materials').insert({ kind: 'slide', skill: null, title: nameOf(x), url: x.url, week_start: weekStart, class_ids: classIds, session_dates: dates });
-        if (r.error) return { error: r.error, given };
-      }
-      given++;
-    }
-    return { given };
-  }
-  async function saveAssign(ev) {
-    ev.preventDefault(); if (busy || !asgGroup) return;
-    const err = $('as-err'), pick = sel => [...document.querySelectorAll(sel + ' input:checked')];
-    const ids = new Set(pick('#as-items').map(i => Number(i.value))), list = asgGroup.items.filter(x => ids.has(x.id));
-    const cls = pick('#as-classes'), classIds = cls.map(i => Number(i.value)), codes = cls.map(i => i.dataset.code);
-    if (!list.length) { err.textContent = 'Chọn ít nhất một bài.'; return; }
-    const ch = stuChanges();
-    if (!classIds.length && !ch.add.length && !ch.del.length) { err.textContent = 'Chọn ít nhất một lớp.'; return; }
-    const weekStart = $('as-week').value, dates = pick('#as-days').map(i => i.value), due = $('as-due').value;
-    busy = true; err.textContent = ''; $('as-save').disabled = true;
-    try {
-      const r = classIds.length ? await assignGroup({ list, classIds, codes, weekStart, dates, dueAt: due ? new Date(due).toISOString() : null }) : { given: 0 };
-      if (r.error) { err.textContent = (r.given ? 'Đã giao ' + r.given + ' bài, dừng ở bài kế tiếp: ' : '') + LMS.friendlyError(r.error); return; }
-      const sr = await saveStus(list.filter(x => x.assignment_id).map(x => x.assignment_id), ch);
-      if (sr.error) { err.textContent = LMS.friendlyError(sr.error); return; }
-      const nx = ch.add.length, nb = ch.del.length;
-      $('dlg-assign').hidden = true; LMS.toast([classIds.length ? 'Đã giao ' + r.given + ' bài cho ' + classIds.length + ' lớp.' : '', nx ? 'Đã loại ' + nx + ' học sinh.' : '', nb ? 'Đã cho ' + nb + ' học sinh vào lại.' : ''].filter(Boolean).join(' '));
-    } finally { busy = false; $('as-save').disabled = false; }
+    $('sn-title').textContent = 'Đã giao ' + viewName(p) + ' · ' + titled(p, g.label); box.innerHTML = '<p class="hint">Đang tải...</p>'; $('sn-edit').dataset.key = key; $('dlg-seen').hidden = false;
+    const [gv, ex, st] = await Promise.all([loadGiven(), c.from('assignment_excluded').select('student_id').in('assignment_id', aids), c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name')]);
+    if ($('sn-edit').dataset.key !== key) return; const er = ex.error || st.error; if (er) { box.innerHTML = `<p class="err">${esc(LMS.friendlyError(er))}</p>`; return; }
+    given = gv; const out = new Set((ex.data || []).map(x => x.student_id));
+    const rows = classes.filter(k => k.class_code !== '00.Teacher').map(k => {
+      const L = given.filter(x => x.class_id === k.id && aids.includes(x.assignment_id)); if (!L.length) return '';
+      const m = (st.data || []).filter(s => s.class_id === k.id && !/^000[01]$/.test(s.student_code)), no = m.filter(s => out.has(s.id)), ds = near(L.flatMap(x => x.session_dates || [])), wk = !ds && near(L.map(x => x.week_start).filter(Boolean)), due = near(L.map(x => x.due_at).filter(Boolean));
+      return `<div class="as-r on"><b>${esc(k.class_code)}</b><span>${ds ? dayTx(ds[0]) + more(ds[1]) : wk ? 'Tuần ' + dm(wk[0]) + more(wk[1]) : '<i>Chưa gắn buổi</i>'}</span><span>${due ? dm(due[0]) + more(due[1]) : '<i>Chưa có</i>'}</span><span>${m.length - no.length}/${m.length} em</span></div>` + (no.length ? `<p class="as-out">Không giao: ${esc(no.map(s => s.student_name).join(', '))}</p>` : '');
+    }).join('');
+    box.innerHTML = rows ? '<div class="as-r as-th"><span>Lớp</span><span>Buổi</span><span>Hạn làm</span><span>Học sinh</span></div>' + rows : '<p class="hint">Chưa giao cho lớp nào.</p>';
   }
 
   /* ---------- sự kiện ---------- */
   function wire() {
-    LMSTile.filter({ 'hd-item': '', 'hd-mock': 'mock', 'hd-ic': 'ic', 'hd-draft': 'draft' }, () => tile, k => {
-      tile = k;
-      if (k === 'draft') { /* chương trình đang xem không có nháp thì sang chương trình đầu tiên có; mở sẵn các nhóm có nháp */
-        const w = drafts.filter(d => !d.off); if (w.length && !w.some(d => viewOf(d.program) === viewOf(prog))) prog = viewOf(w[0].program);
-        w.forEach(d => open.add(viewOf(d.program) + '|' + d.group_label));
-      }
-      renderKho();
+    LMSTile.filter({ 'hd-item': 'all', 'hd-mock': 'mock', 'hd-ic': 'ic', 'hd-draft': 'draft' }, () => tile, k => {
+      tile = k; renderKho(); $('kho-list').scrollTop = 0;
     });
     $('kho-tabs').addEventListener('click', e => { if (e.target.closest('#btn-addprog')) return openProg(null); const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('btn-editprog').addEventListener('click', () => openProg(prog));
-    $('kho-prog-name').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
+    $('kho-prog-name').addEventListener('click', e => { if (e.target.closest('.kf-back')) { tile = ''; renderKho(); return; } const b = e.target.closest('[data-prog]'); if (b) { prog = b.dataset.prog; renderKho(); } });
     $('btn-dang').addEventListener('click', async () => { const b = $('btn-dang'); b.disabled = true; try { const e = await getEditor(); const er = await loadDrafts(); if (er) throw er; renderKho(); const D = waitOf(); if (D.length) e.bulk(D); } catch (e) { LMS.toast(LMS.friendlyError(e)); } finally { b.disabled = false; } });
     $('pg-form').addEventListener('submit', saveProg);
     $('pg-del').addEventListener('click', delProg);
@@ -548,7 +577,8 @@
     $('pg-sib').addEventListener('change', () => openProg($('pg-sib').value));
     $('pg-kind').addEventListener('change', syncProgForm);
     $('kho-list').addEventListener('click', e => {
-      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]'), pr = e.target.closest('[data-pair]'), wd = e.target.closest('[data-word]');
+      const t = e.target.closest('[data-key]'), a = e.target.closest('[data-assign]'), sn = e.target.closest('[data-seen]'), ed = e.target.closest('[data-edit]'), sl = e.target.closest('[data-slot]'), pr = e.target.closest('[data-pair]'), wd = e.target.closest('[data-word]'), kl = e.target.closest('[data-kill]');
+      if (kl) return killDraft(+kl.dataset.kill, kl);
       if (wd) { wd.disabled = true; getEditor().then(x => x.wordOf(+wd.dataset.word)).catch(x => LMS.toast(LMS.friendlyError(x))).finally(() => { wd.disabled = false; }); return; }
       if (pr) return openPair(JSON.parse(pr.dataset.pair));
       if (sl) return openAdd(null, JSON.parse(sl.dataset.slot));
@@ -566,9 +596,8 @@
     $('ad-code').addEventListener('change', () => { const a = asgs.find(x => x.assignment_code === $('ad-code').value.trim()); if (a) applySuggest((a.page_path || '') + ' ' + a.assignment_code); });
     $('ad-url').addEventListener('change', () => applySuggest($('ad-url').value));
     $('ad-part').addEventListener('change', () => { const i = partsOf($('ad-prog').value).indexOf($('ad-part').value.trim()); if (i >= 0) $('ad-porder').value = i + 1; });
-    $('as-week').addEventListener('change', renderAsgDays);
     $('as-form').addEventListener('submit', saveAssign);
-    $('as-classes').addEventListener('change', renderStus);
+    wireAssign();
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.dlg').hidden = true; }));
     /* bấm ra ngoài hộp Giao bài, Đã giao là đóng (như Huỷ); phải nhấn xuống từ ngoài, để kéo chuột từ trong ra không đóng nhầm */
     ['dlg-assign', 'dlg-seen'].forEach(id => { const d = $(id); let down = false; d.addEventListener('pointerdown', e => { down = e.target === d; }); d.addEventListener('click', e => { if (down && e.target === d && !busy) d.hidden = true; }); });
@@ -583,7 +612,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=39', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=22', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=7', 'exam-store.js?v=4', 'exam-audio.js?v=2', 'exam-pic.js?v=2', 'exam-phone.js?v=5', 'exam-notes.js?v=1', 'exam-drag.js?v=1', 'exam-look.js?v=4', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=21', 'lms-kinds.js?v=10', 'exam-publish.js?v=9', 'exam-word.js?v=3', 'exam-editor.js?v=37'];
+  const SOAN = ['exam-editor.css?v=40', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=23', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=8', 'exam-store.js?v=4', 'exam-audio.js?v=2', 'exam-pic.js?v=3', 'exam-phone.js?v=6', 'exam-notes.js?v=1', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=22', 'lms-kinds.js?v=10', 'exam-publish.js?v=10', 'exam-word.js?v=4', 'exam-editor.js?v=38'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -596,8 +625,8 @@
     return editor = window.GBExamEditor.mount($('soan'), {
       client: c, get programs() { return PROGRAMS.map(p => ({ code: p.code, name: /^GS\d+$/.test(p.code) ? famOf(p.code) : p.name })); }, defaultProgram: () => prog, nameOf: draftName, titled, retitle: (p, f) => { names = { ...names, [p]: Object.fromEntries(f.units.filter(u => u.title).map(u => [u.n, u.title])) }; },
       groups: p => unit(p) ? defGroups(p) : null, parts: p => unit(p) ? partsOf(p).filter(x => !/Mock|Practice|In-class/.test(x)) : [], made: id => { lastId = id; }, drafts: async () => { const e = await loadDrafts(); if (e) throw e; return drafts; }, refresh: () => load().catch(e => LMS.toast(LMS.friendlyError(e))),
-      classes: () => classes.filter(x => x.class_code !== '00.Teacher').map(x => ({ id: x.id, code: x.class_code })), weeks: weekList,
-      give: async (L, a) => { await load(); const ids = new Set(L.flatMap(x => x.ids)), list = items.filter(x => ids.has(x.assignment_id)); if (list.length < ids.size) return { error: new Error('Kho chưa thấy đủ bài vừa đăng, bấm Giao ở Unit.') }; return assignGroup({ list, dates: [], ...a }); }, word: GROUP_WORD,
+      classes: () => classes.filter(x => x.class_code !== '00.Teacher').map(x => ({ id: x.id, code: x.class_code })), weeks: () => NTH,
+      give: async (L, a) => { await load(); const ids = new Set(L.flatMap(x => x.ids)), list = items.filter(x => ids.has(x.assignment_id)); if (list.length < ids.size) return { error: new Error('Kho chưa thấy đủ bài vừa đăng, bấm Giao ở Unit.') }; return giveNth(list, a); }, word: GROUP_WORD,
       topics: p => topic(p) ? [...new Map(all().filter(x => x.program === p).map(x => [x.group_label, x.group_order || 0]))] : null,
       nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
       taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),

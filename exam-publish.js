@@ -23,13 +23,15 @@ window.GBExamPublish = (() => {
   const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
   const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
   /* dạng của từng câu cho khung Dạng bài cần luyện (lms-kinds.js đọc qua exam_kinds); Global Success chỉ tính đề thi */
-  const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '' };
+  const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '', 'Nói': 'Giao tiếp' };
   const EN = { 'Điền từ': 'Đọc điền từ', 'Điền câu': 'Đọc điền từ', 'Trắc nghiệm': '', 'Tìm lỗi sai': 'Ngữ pháp', 'Câu đồng nghĩa': 'Viết câu' }, sayGs = t => { const k = EN[t] == null ? t : EN[t]; return GS[k] == null ? k : GS[k]; };
   function kinds(doc, B, qids, r) {
     const o = {}, on = new Set(qids), put = (t, q) => { if (t && on.has('q' + q)) (o[t] = o[t] || []).push(q); }, K = window.GBKinds, each = (P, f) => { for (let n = P.range[0]; n <= P.range[1]; n++) f(n); };
     const F = fam(doc, r); if (F === 'to' || (F === 'gs' && doc.type !== 'Đề thi')) return o;
-    if (doc.format !== 'ie') B.passages.forEach((P, i) => { const p = doc.parts[B.at[i]], k = doc.format === 'gs' ? p.kind : p.label.replace(/ \d+$/, ''), t = F === 'gs' ? sayGs(k) : k === 'Đọc điền từ' ? 'Điền từ' : k; each(P, n => put(t, n)); });
+    if (doc.format !== 'ie') B.passages.forEach((P, i) => { const p = doc.parts[B.at[i]], k = doc.format === 'gs' ? F === 'gs' ? p.kind : window.GBExamOps.look(p) : p.label.replace(/ \d+$/, ''), t = F === 'gs' ? sayGs(k) : k === 'Đọc điền từ' ? 'Điền từ' : k; each(P, n => put(t, n)); });
     else B.passages.forEach(P => { (P.groups || []).forEach(g => { const m = /(\d+)(?:\D+(\d+))?/.exec(g.title), t = K.kindOf('Reading', g.kind, g.lines.join(' ')); for (let n = +m[1]; n <= +(m[2] || m[1]); n++) put(t, n); }); let gi = ''; (P.blocks || []).forEach(b => { if (b.gi != null) gi = b.gi; const t = K.kindOf('Listening', b.kind, gi); b.qs.forEach(n => put(t, n)); }); });
+    /* IELTS: Bảo đã chọn dạng câu lúc soạn thì theo đó, không đoán theo lời dẫn */
+    if (doc.format === 'ie') doc.parts.forEach(P => { const t = String(P.form || '').replace(/, nhiều đáp án$/, ''); if (t) P.qs.forEach(q => { Object.keys(o).forEach(k => { o[k] = o[k].filter(n => n !== q.n); if (!o[k].length) delete o[k]; }); put(t, q.n); }); });
     return o;
   }
   /* bài đọc: khung tự đổi < & thành chữ, chỉ nhận đậm, nghiêng, gạch chân; xuống dòng là ký tự xuống dòng */
@@ -58,7 +60,7 @@ window.GBExamPublish = (() => {
     return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts };
   }
   /* câu nào đang ở số mới mà nội dung là của số khác trong bản đang dùng: thứ tự đã đổi, bài đã nộp sẽ chấm sai */
-  const face = L => { const m = {}; ((L && L.passages) || []).forEach(P => (P.groups || []).forEach(g => g.items.forEach(it => { m[it[0]] = X.plain(JSON.stringify([String(it[1]).startsWith('Blank (') ? '' : it[1], (it[2] || []).map(o => o[1])])); }))); return m; };
+  const face = L => { const m = {}; ((L && L.passages) || []).forEach(P => (P.groups || []).forEach(g => (g.stem != null ? [[g.firstq, g.stem, g.options]] : g.items).forEach(it => { m[it[0]] = X.plain(JSON.stringify([String(it[1]).startsWith('Blank (') ? '' : it[1], (it[2] || []).map(o => o[1])])); }))); return m; };
   function shuffled(was, now) { const a = face(was), b = face(now), at = {}; Object.keys(a).forEach(n => { at[a[n]] = at[a[n]] || n; }); return Object.keys(b).filter(n => a[n] !== b[n] && at[b[n]] && at[b[n]] !== n).map(Number); }
   const ERR = { stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };

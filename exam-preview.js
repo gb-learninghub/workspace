@@ -4,7 +4,7 @@
    Khung không gọi server, không vào room của lớp, không đụng bộ nhớ của trang quản lý; làm bài, nộp bài trong đó chỉ là thử. */
 window.GBExamPreview = (() => {
   'use strict';
-  const X = window.GBExamImport, PS = window.GBExamPos, LK = window.GBExamLook, UI = u => ({ look: LK.norm(u) }), plain = X.plain, KHUNG = 'ac12/tn15/ac12-tn-15-';
+  const X = window.GBExamImport, OP = window.GBExamOps, PS = window.GBExamPos, LK = window.GBExamLook, UI = u => ({ look: LK.norm(u) }), plain = X.plain, KHUNG = 'ac12/tn15/ac12-tn-15-';
   const VERS = [['mock', 'Mock'], ['practice', 'Practice'], ['inclass', 'In-class']];
   /* khổ nhìn thấy được của trang (đã trừ thanh trình duyệt); wide: chiếm hết chỗ, không để cạnh phần soạn */
   const DEVS = [['edit', 'Khung soạn', 0, 0], ['phone', 'Điện thoại', 430, 780], ['pad', 'iPad dọc', 820, 1080], ['land', 'iPad ngang', 1180, 740, 1], ['pc', 'Máy tính', 1440, 800, 1]];
@@ -17,11 +17,13 @@ window.GBExamPreview = (() => {
     const passages = [], key = {}, eloc = {}, at = [], T = { parts: [], q: {} }, refs = { parts: [], q: {} }, of = [], text = h => h.replace(/<\/?mark[^>]*>/g, ''), bare = h => plain(h).trim(), after = h => { const t = bare(h).replace(/^(?=[\p{L}\p{N}(])/u, ' '); return /<(?:[bius]>|f-)/.test(h) ? (t[0] === ' ' ? ' ' : '') + text(h).trim() : t; }; /* chữ sau ô điền, giữ định dạng */ let n = S.format === 'va' ? 30 : 0;
     S.parts.forEach((P, pi) => {
       if (!P.qs.length) return;
-      const first = n + 1, num = {}, groups = [], step = P.mode === 'cloze' ? 'cloze' : P.mode === 'order' ? 'order' : P.mode === 'read' ? 'read' : /lỗi/i.test(P.label) ? 'error' : /đồng nghĩa/i.test(P.label) ? 'restate' : 'choose';
+      const first = n + 1, num = {}, groups = [], step = P.mode === 'cloze' ? 'cloze' : P.mode === 'order' ? 'order' : P.mode === 'read' ? 'read' : /lỗi/i.test(P.label + (P.form || '')) ? 'error' : /đồng nghĩa/i.test(P.label + (P.form || '')) ? 'restate' : 'choose';
       P.qs.forEach(q => {
         n++; num[q.no || q.n] = n; const mc = q.opts.length > 0, stem = q.stem || 'Blank (' + n + ')', cut = /_{3,}/.exec(q.stem); refs.q[n] = q;
-        T.q[n] = { mc, ph: P.mode === 'cloze' || (P.mode === 'order' && !q.stem) ? '' : 'Gõ câu hỏi', a: mc || !cut ? q.stem : q.stem.slice(0, cut.index), b: !mc && cut ? q.stem.slice(cut.index + cut[0].length) : null, opts: q.opts, key: q.key, ans: q.ans, free: !mc && P.kind === 'Viết đoạn' }; let g = groups[groups.length - 1];
-        if (!g || (g.kind === 'mcq') !== mc) groups.push(g = { kind: mc ? 'mcq' : 'fill', step, title: '', lines: [''], items: [], from: n });
+        T.q[n] = { mc, ph: P.mode === 'cloze' || (P.mode === 'order' && !q.stem) ? '' : 'Gõ câu hỏi', a: mc || !cut ? q.stem : q.stem.slice(0, cut.index), b: !mc && cut ? q.stem.slice(cut.index + cut[0].length) : null, opts: q.opts, key: q.key, ans: q.ans, free: !mc && P.kind === 'Viết đoạn', any: OP.wide(P) }; let g = groups[groups.length - 1];
+        /* chọn nhiều đáp án: câu chiếm bao nhiêu số thì bấy nhiêu đáp án, mỗi đáp án một điểm */
+        if (OP.wide(P)) { const w = OP.width(P, q), a = n, K = q.key ? q.key.split(' ') : []; groups.push({ kind: 'multi', step, title: '', lines: [''], items: [], stem, firstq: a, n: w, options: q.opts.map((o, i) => ['ABCDEFGH'[i], o]), answer: [], expl: {}, from: a, to: a + w - 1 }); for (let i = 0; i < w; i++) { refs.q[a + i] = q; if (K.length > 1) key['q' + (a + i)] = { a: K, e: i ? '' : q.exp }; } n = a + w - 1; return; }
+        if (!g || g.kind === 'multi' || (g.kind === 'mcq') !== mc) groups.push(g = { kind: mc ? 'mcq' : 'fill', step, title: '', lines: [''], items: [], from: n });
         g.to = n;
         if (mc) { g.items.push([n, stem, q.opts.map((o, i) => ['ABCD'[i], o])]); if (q.key) key['q' + n] = { a: q.key, e: q.exp }; }
         else { const m = /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + after(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')) : stem + ' {}', []]); if (q.ans.trim()) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
@@ -64,12 +66,12 @@ window.GBExamPreview = (() => {
       document.querySelectorAll('#qs .qi').forEach(q => {
         const n = num(q), Q = T.q[n], line = q.querySelector('.qt'); if (!Q || !line) return; const sp = [...line.querySelectorAll('span')].filter(z => !z.className || z._ed);
         if (Q.ph) field(sp[0], Q.a, { k: 'a', n }, Q.ph); if (Q.b != null) field(sp[1], Q.b, { k: 'b', n }, '…');
-        q.querySelectorAll('.opt').forEach((o, i) => { field(o.querySelector(':scope>span'), Q.opts[i] || '', { k: 'opt', n, i }, 'Đáp án ' + 'ABCD'[i]); });
+        q.querySelectorAll('.opt').forEach((o, i) => { field(o.querySelector(':scope>span'), Q.opts[i] || '', { k: 'opt', n, i }, 'Đáp án ' + 'ABCDEFGH'[i]); });
         const g = E && q.querySelector('input.gap'); if (g && !g._ed) { g._ed = { k: 'ans', n }; g.value = Q.ans; g.disabled = Q.free; g.placeholder = Q.free ? '' : 'Đáp án'; g.setAttribute('aria-label', 'Đáp án câu ' + n); }
         if (E) marks(q, Q);
       });
     }
-    const marks = (q, Q) => { q.classList.toggle('ed-nk', !Q.free && !(Q.mc ? Q.key : Q.ans.trim())); q.querySelectorAll('.opt').forEach((o, i) => { o.classList.toggle('ed-key', Q.key === 'ABCD'[i]); const b = o.querySelector('b'); if (b) b.title = 'Chọn ' + 'ABCD'[i] + ' làm đáp án đúng'; }); };
+    const marks = (q, Q) => { q.classList.toggle('ed-nk', !Q.free && !(Q.any ? Q.key.length > 2 : Q.mc ? Q.key : Q.ans.trim())); q.querySelectorAll('.opt').forEach((o, i) => { o.classList.toggle('ed-key', Q.key.split(' ').includes('ABCDEFGH'[i])); const b = o.querySelector('b'); if (b) b.title = 'Chọn ' + 'ABCDEFGH'[i] + ' làm đáp án đúng'; }); };
     if (E) {
       const t0 = Date.now(); Date.now = () => t0; /* đồng hồ của bài đứng yên lúc sửa, không tự nộp bài */
       const LOOK = e => window.GBExamLook && window.GBExamLook.hit(e, o => num(o.closest('.qi'))), inside = e => e.target.closest && e.target.closest('#passage,#qs') && !e.target.closest('.ph-bar,.popbar,.sbar,.edt'), send = (r, h, f) => tell({ ed: { ...r, h, f } }); let was = 0;
@@ -85,7 +87,7 @@ window.GBExamPreview = (() => {
         if (t === 'pointerdown') at(num(e.target.closest('.qi'))); else if (t === 'input') type(e); else if (t === 'drop') e.preventDefault();
         else if (t === 'paste' && f) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')); }
         else if (t === 'keydown' && e.key === 'Enter' && f) { e.preventDefault(); if (f._ed.k === 'para') document.execCommand('insertLineBreak'); }
-        else if ((t === 'click' && o && !f) || (t === 'keydown' && o && !f && /^(Enter| )$/.test(e.key))) { e.preventDefault(); const q = o.closest('.qi'), n = num(q), Q = T.q[n]; if (!Q) return; const i = [...q.querySelectorAll('.opt')].indexOf(o); Q.key = 'ABCD'[i]; marks(q, Q); send({ k: 'key', n }, Q.key); }
+        else if ((t === 'click' && o && !f) || (t === 'keydown' && o && !f && /^(Enter| )$/.test(e.key))) { e.preventDefault(); const q = o.closest('.qi'), n = num(q), Q = T.q[n]; if (!Q) return; const i = [...q.querySelectorAll('.opt')].indexOf(o); const l = 'ABCDEFGH'[i]; if (Q.any) { const K = Q.key ? Q.key.split(' ') : [], z = K.indexOf(l); if (z < 0) K.push(l); else K.splice(z, 1); Q.key = K.sort().join(' '); } else Q.key = l; marks(q, Q); send({ k: 'key', n }, l); }
         else if (t === 'click' && !o && !f) { const b = e.target.closest('button,a'); if (b) e.preventDefault(); }
       }, true));
       addEventListener('focusin', e => { if (inside(e)) at(num(e.target.closest('.qi'))); }, true); addEventListener('selectionchange', e => e.stopImmediatePropagation(), true);
@@ -116,7 +118,7 @@ window.GBExamPreview = (() => {
     const SND = (B.passages || []).some(P => P.snd), scr = f => '<script src="' + document.querySelector('script[src*="' + f + '"]').src + '"></script>';
     const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-fmt.js') + scr('exam-tools.js') : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + (ver === 'mock' ? scr('exam-notes.js') : '') + (ie && S.skill === 'Reading' ? scr('exam-drag.js') : '') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
-      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=3', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style>' + (ver === 'inclass' ? '' : '<link rel="stylesheet" href="' + new URL('soan/phang.css?v=3', location.href).href + '">' + (ie ? '<script>document.documentElement.classList.add("is-ie")</script>' : '')) + '</head>')
+      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=4', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style>' + (ver === 'inclass' ? '' : '<link rel="stylesheet" href="' + new URL('soan/phang.css?v=3', location.href).href + '">' + (ie ? '<script>document.documentElement.classList.add("is-ie")</script>' : '')) + '</head>')
       .replace('LIMIT = 3000', () => 'LIMIT = ' + (window.GBExamPublish ? window.GBExamPublish.mins(S) : 50) * 60).replace(/<\/body>|$/i, m => (PIC ? scr('exam-pic.js') + '<script>GBExamPic.start(' + safe(B.pics) + ')</script>' : '') + (SND ? scr('exam-audio.js') + '<script>GBExamAudio.start(window.DATA)</script>' : '') + m);
   }
 
@@ -176,7 +178,7 @@ window.GBExamPreview = (() => {
     function take(R, e) {
       const h = X.cleanHtml(String(e.h || '')).replace(/&nbsp;/g, ' '), z = e.p != null && R.parts[e.p], q = R.q[e.n], P = z ? z.P : q && o.doc().parts.find(p => p.qs.includes(q)); if (!P || !o.doc().parts.includes(P)) return;
       if (z) { if (e.k === 'title') P.title = h; else if (e.k === 'lead') P.lead = z.pre + h.replace(/ +<br>/g, '<br>'); else if (e.k === 'para' && P.paras[e.i]) P.paras[e.i].h = z.back(h); else return; }
-      else if (e.k === 'key') { if (!/^[ABCD]$/.test(e.h)) return; q.key = e.h; q.clash = ''; q.note = ''; }
+      else if (e.k === 'key') { if (!/^[A-H]$/.test(e.h)) return; if (OP.wide(P)) { if (OP.toggle(o.doc(), P, q, e.h)) { o.onSeat(q); return; } } else q.key = e.h; q.clash = ''; q.note = ''; }
       else if (e.k === 'ans') { q.ans = String(e.h).trim(); q.note = ''; }
       else if (e.k === 'opt') { if (!(e.i in q.opts)) return; q.opts[e.i] = h; }
       else { const c = /_{3,}/.exec(q.stem), mc = q.opts.length > 0; if (e.k === 'b') { if (!c) return; q.stem = q.stem.slice(0, c.index) + c[0] + h; } else if (e.k === 'a') q.stem = mc || !c ? h : h + q.stem.slice(c.index); else return; }
