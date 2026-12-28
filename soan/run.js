@@ -8,7 +8,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=1', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=2', SAY = 'exam-say.js?v=1', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=2', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=1', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -54,7 +54,7 @@
     var P = L.passages || [], MOCK = ver === 'mock', out = [];
     if (f === 'de') {
       D.tfng = []; D.legend = []; D.passages = P; if (IC) D.eloc = (R.teacher || {}).eloc || {};
-      out.push(['h("span", { text: o[1] })', 'h("span", { html: o[1] })'], ['h("span", { text: parts[0] })', 'h("span", { html: parts[0] })'], ['h("span", { text: parts[1] || "" })', 'h("span", { html: parts[1] || "" })']); if (IC) return out; if (MOCK && L.mix && L.mix.length) { D.passages = mix(P, L.mix); out.push(['h("b", { text: o[0] })', 'h("b", { text: o[2] || o[0] })']); }
+      out.push(['h("span", { text: o[1] })', 'h("span", { html: o[1] })'], ['h("span", { text: parts[0] })', 'h("span", { html: parts[0] })'], ['h("span", { text: parts[1] || "" })', 'h("span", { html: parts[1] || "" })']); if (L.open) out.push(['h("input", { cls: "gap", type: "text"', 'h(window.GBExamOpen && GBExamOpen.is(n) ? "textarea" : "input", { cls: "gap", type: "text"']); if (IC) return out; if (MOCK && L.mix && L.mix.length) { D.passages = mix(P, L.mix); out.push(['h("b", { text: o[0] })', 'h("b", { text: o[2] || o[0] })']); }
       return out.concat([['LIMIT = 3000', 'LIMIT = ' + (L.mins || 50) * 60], ['50 phút', (L.mins || 50) + ' phút'], [count(T.passages) + ' câu', count(P) + ' câu'], [T.passages.length + ' phần', P.length + ' phần'], [labels(T.passages), inJs(labels(P))]]);
     }
     if (f === 'reading') {
@@ -92,7 +92,7 @@
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
     add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + (IC ? '' : '<link rel="stylesheet" href="' + ROOT + FLAT + '">' + (f === 'de' ? '' : '<script>document.documentElement.classList.add("is-ie")<\/script>')) + add;
-    return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">'; }).replace(/<\/body>|$/i, function (m) { return add + m; });
+    return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">' + (f === 'de' && L.open ? src(OPEN) + '<script>GBExamOpen.start(' + safe(L.open) + ',' + safe({ mock: ver === 'mock', ic: IC, code: code, sb: SB }) + ')<\/script>' : ''); }).replace(/<\/body>|$/i, function (m) { return add + m; });
   }
 
   var box, inp, msg, go;

@@ -73,13 +73,17 @@
     }
 
     /* Bài Writing chưa chấm của mọi tuần: chấm hoặc đánh dấu Đã sửa trên lớp xong thì có reviewed_at nên tự ra khỏi danh sách */
+    const waitN = () => (T.wait || []).length + (T.owait || []).length;
     async function loadWait() {
       const r = await S.c.from('writing_submissions').select('assignment_id,student_id,part,submitted_at,assignments(assignment_name),students(student_name,is_active,classes(class_code,class_name))').is('reviewed_at', null).order('submitted_at', { ascending: false });
       if (r.error) throw r.error;
       const by = new Map();
       (r.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!by.has(k)) by.set(k, { ...w, parts: [] }); by.get(k).parts.push(w.part); });
       T.wait = [...by.values()];
-      document.querySelectorAll('.t-wn').forEach(n => { n.textContent = T.wait.length; n.hidden = !T.wait.length; }); /* chỉ đổi số ở mục Bài nộp, không vẽ lại trang */
+      const o = await S.c.from('open_answers').select('assignment_id,student_id,q,kind,submitted_at,assignments(assignment_name),students(student_name,is_active,classes(class_code,class_name))').is('reviewed_at', null).not('submitted_at', 'is', null).order('submitted_at', { ascending: false }), ob = new Map();
+      (o.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!ob.has(k)) ob.set(k, { ...w, L: [] }); ob.get(k).L.push(w.kind); });
+      T.owait = [...ob.values()]; const nw = waitN();
+      document.querySelectorAll('.t-wn').forEach(n => { n.textContent = nw; n.hidden = !nw; }); /* chỉ đổi số ở mục Bài nộp, không vẽ lại trang */
     }
     /* Ghi kết quả vào chính bài viết: trang học viên đọc nhận xét ở đây, không đọc ở bảng grades. v trống là Đã sửa trên lớp */
     async function markWriting(aid, stid, v, on) {
@@ -91,9 +95,34 @@
     }
     async function afterWriting() { if (window.GBTodo) GBTodo.refresh(); await Promise.all([loadWait(), T.sub ? loadSubs() : null]).catch(() => {}); if (T.view === 'submissions') drawTeacher(); }
     function waitHtml() {
-      const L = T.wait || []; if (!L.length) return '';
-      return `<section class="card t-wait"><h2>Writing chờ chấm<span class="tag bg-slate-100 text-slate-600">${L.length} bài</span></h2>${L.map(w => { const st = w.students, c = st.classes || {}, d = `data-aid="${w.assignment_id}" data-stid="${w.student_id}"`, at = new Date(w.submitted_at);
+      const L = T.wait || [], O = T.owait || [], open = !O.length ? '' : `<section class="card t-wait"><h2>Bài dịch, thu âm chờ chấm<span class="tag bg-slate-100 text-slate-600">${O.length} bài</span></h2>${O.map(w => { const st = w.students, c = st.classes || {}, at = new Date(w.submitted_at), v = w.L.filter(k => k === 'voice').length, t = w.L.length - v;
+        return `<div class="t-wait-r"><div><b>${esc(st.student_name)}</b><span>${esc(c.class_name || c.class_code || '')} · ${esc(String((w.assignments || {}).assignment_name || '').replace(/ · (?:Mock|Practice) test$/, ''))} · ${[v ? v + ' bản thu' : '', t ? t + ' bài viết' : ''].filter(Boolean).join(', ')} · nộp ${pad(at.getDate())}/${pad(at.getMonth() + 1)}</span></div><button type="button" class="btn-soft t-wait-go" data-t="open-mark" style="margin-left:0!important;padding-left:0!important" data-aid="${w.assignment_id}" data-stid="${w.student_id}">Chấm</button></div>`; }).join('')}</section>`;
+      if (!L.length) return open;
+      return `${open}<section class="card t-wait"><h2>Writing chờ chấm<span class="tag bg-slate-100 text-slate-600">${L.length} bài</span></h2>${L.map(w => { const st = w.students, c = st.classes || {}, d = `data-aid="${w.assignment_id}" data-stid="${w.student_id}"`, at = new Date(w.submitted_at);
         return `<div class="t-wait-r"><div><b>${esc(st.student_name)}</b><span>${esc(c.class_name || c.class_code || '')} · ${esc(String((w.assignments || {}).assignment_name || '').replace(/^IE · | · Mock test$/g, ''))} · nộp ${pad(at.getDate())}/${pad(at.getMonth() + 1)}</span></div><button type="button" class="btn-soft" data-t="wr-class" ${d}>Đã sửa trên lớp</button><button type="button" class="btn-soft t-wait-go" data-t="grade" ${d}>Chấm</button></div>`; }).join('')}</section>`;
+    }
+    /* Chấm câu mở của đề soạn trong Học liệu: bài dịch, viết đoạn so với bản mẫu, bản thu âm kèm lời máy chép (bảng open_answers, exam-open.js) */
+    async function openMark(aid, stid) {
+      const [r, d] = await Promise.all([S.c.from('open_answers').select('*,assignments(assignment_name),students(student_name)').eq('assignment_id', aid).eq('student_id', stid).not('submitted_at', 'is', null).order('q'), S.c.from('exam_docs').select('live_teacher').or(`mock_id.eq.${aid},practice_id.eq.${aid}`).limit(1)]);
+      if (r.error) throw r.error; const L = r.data || []; if (!L.length) { LMS.toast('Bài này không còn câu nào để chấm.'); return; }
+      const K = ((((d.data || [])[0] || {}).live_teacher || {}).open) || {}, X = window.GBExamOpen, url = {}, STT = { wait: 'Máy đang chép lời, mở lại sau ít giây.', perm: 'Chưa chép được lời: khóa ElevenLabs chưa bật quyền Speech to Text.', quota: 'Chưa chép được lời: ElevenLabs đã hết credit.', fail: 'Chưa chép được lời.' };
+      await Promise.all(L.filter(w => w.path).map(async w => { const u = await S.c.storage.from('voice').createSignedUrl(w.path, 3600); url[w.id] = u.data ? u.data.signedUrl : ''; }));
+      const old = document.getElementById('gm-modal'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'gm-modal';
+      const said = w => w.transcript ? esc(w.transcript) : w.tr_state === 'ok' ? 'Máy không nghe được lời nào.' : STT[w.tr_state] || STT.fail;
+      m.innerHTML = `<div class="gm-box" role="dialog" aria-modal="true" aria-label="Chấm bài"><div class="gm-head"><span class="gm-title">${esc((L[0].students || {}).student_name || '')} · ${esc((L[0].assignments || {}).assignment_name || '')}</span><button type="button" class="icon-btn" data-gm-close aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="gm-body gr-body">${L.map(w => { const k = K[w.q] || {}, f = w.kind === 'text' && k.s && X ? X.diff(w.body, k.s) : null;
+        return `<section class="om" data-id="${w.id}"><h3>Câu ${w.q}<span>${esc(k.f || (w.kind === 'voice' ? 'Thu âm' : 'Bài viết'))}</span></h3>${k.stem ? `<p class="om-q">${esc(k.stem)}</p>` : ''}${w.kind === 'voice' ? `${url[w.id] ? `<audio controls preload="none" src="${esc(url[w.id])}"></audio>` : '<p>Không mở được bản thu.</p>'}<div class="om-t"><b>Lời máy chép</b><p data-said>${said(w)}</p>${w.tr_state === 'ok' ? '' : '<button type="button" class="btn-soft" data-redo>Chép lại</button>'}</div>` : `<div class="om-t"><b>Bài của em</b><p>${esc(w.body || '')}</p></div>`}${f ? `<div class="om-t"><b>So với bản mẫu, giống ${f.pct}%</b><p data-diff></p></div>` : k.s ? `<div class="om-t"><b>Gợi ý</b><p>${esc(k.s)}</p></div>` : ''}<div class="om-g"><label class="om-sc"><b>Điểm</b><input type="number" aria-label="Điểm trên 10" min="0" max="10" step="0.25" inputmode="decimal" data-sc value="${w.score == null ? '' : Number(w.score)}"><b>/10</b></label><label class="gr-f"><span>Nhận xét</span><textarea rows="2" data-fb>${esc(w.feedback || '')}</textarea></label></div></section>`; }).join('')}<div class="gr-act"><button type="button" class="btn-soft" data-om-save>Lưu điểm</button></div></div></div>`;
+      L.forEach(w => { const k = K[w.q] || {}, p = m.querySelector(`[data-id="${w.id}"] [data-diff]`); if (p) p.append(X.show(X.diff(w.body, k.s))); });
+      m.addEventListener('click', async e => {
+        if (e.target === m || e.target.closest('[data-gm-close]')) { m.remove(); return; }
+        const rd = e.target.closest('[data-redo]'), sv = e.target.closest('[data-om-save]');
+        if (rd) { const box = rd.closest('.om'), w = L.find(z => String(z.id) === box.dataset.id); rd.disabled = true; let j = {}; try { j = (await S.c.functions.invoke('exam-voice', { body: { redo: w.id } })).data || {}; } catch (_) { } w.transcript = j.text || null; w.tr_state = j.state || 'fail'; box.querySelector('[data-said]').innerHTML = said(w); rd.disabled = false; if (w.tr_state === 'ok') rd.remove(); }
+        if (sv) {
+          const V = L.map(w => { const b = m.querySelector(`[data-id="${w.id}"]`), s = b.querySelector('[data-sc]').value; return { id: w.id, score: s === '' ? null : Number(s), feedback: b.querySelector('[data-fb]').value.trim() || null }; }); if (V.some(v => v.score != null && !(v.score >= 0 && v.score <= 10))) { LMS.toast('Điểm từ 0 đến 10'); return; }
+          sv.disabled = true; const at = new Date().toISOString(), R = await Promise.all(V.map(v => S.c.from('open_answers').update({ score: v.score, feedback: v.feedback, reviewed_at: at }).eq('id', v.id).select('id'))), bad = R.find(z => z.error || !(z.data || []).length); if (bad) { sv.disabled = false; LMS.toast('Không lưu được' + (bad.error ? ': ' + bad.error.message : ', tải lại trang rồi thử lại')); return; }
+          LMS.toast('Đã lưu điểm'); m.remove(); await afterWriting();
+        }
+      });
+      document.body.appendChild(m); if (window.lucide) window.lucide.createIcons();
     }
     /* Bài nộp: ai đã nộp / chưa nộp các bài online được giao trong tuần */
     async function loadSubs() {
@@ -226,6 +255,7 @@
       const $g = id => m.querySelector('#' + id), val = id => { const el = $g(id); return el && el.value !== '' ? Number(el.value) : null; };
       if ($g('gr-conv')) $g('gr-conv').onclick = () => { const n = val('gr-score'); if (n == null) return; $g('gr-band').value = toBand(n, skill === 'reading' ? BAND_R : BAND_L); };
       if (CRIT[skill] && $g('gr-lr')) bindBands(m, CRIT[skill]);
+      S.c.from('open_answers').select('id').eq('assignment_id', aid).eq('student_id', stid).not('submitted_at', 'is', null).then(z => { if (!(z.data || []).length || !m.isConnected) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-soft'; b.textContent = 'Xem bài dịch, thu âm'; b.onclick = () => openMark(aid, stid).catch(e => LMS.toast('Không mở được: ' + e.message)); m.querySelector('.gr-body').prepend(b); });
       if ($g('gr-class')) $g('gr-class').onclick = async () => {
         if (!inClass && [...m.querySelectorAll('.gr-f input,.gr-f textarea')].some(x => x.value.trim())) { LMS.toast('Đã nhập điểm hoặc nhận xét thì bấm Lưu điểm'); return; }
         const b = $g('gr-class'); b.disabled = true;
@@ -585,7 +615,7 @@
       const wkCtl = T.view === 'dict' ? '' : `<div class="t-wk" role="group" aria-label="Chọn tuần">${wkBtn(-7, wk - 1)}<div class="t-wk-c" aria-live="polite"><b>Tuần ${pad(wk)}</b><span>${range}</span>${M === mondayKey(new Date()) ? '' : '<button type="button" class="t-now" data-t="today">Tuần này</button>'}</div>${wkBtn(7, wk + 1)}</div>`;
       const titles = { day: 'Lịch dạy', lessons: 'Bài học tuần', submissions: 'Bài nộp', dict: 'Từ điển' };
       const nav = (k, label, icon, cls = '') => `<button type="button" class="${T.view === k ? 'active' : ''} ${cls}" data-t="view" data-view="${k}" ${T.view === k ? 'aria-current="page"' : ''}><i data-lucide="${icon}"></i><span>${label}</span></button>`;
-      const pill = (k, label, icon, cls = '') => `<button type="button" class="t-pill ${T.view === k ? 'on' : ''} ${cls}" data-t="view" data-view="${k}" aria-pressed="${T.view === k}"><i data-lucide="${icon}"></i><span>${label}</span>${k === 'submissions' ? `<b class="t-wn" title="Writing chờ chấm"${T.wait && T.wait.length ? '' : ' hidden'}>${T.wait ? T.wait.length : ''}</b>` : ''}</button>`;
+      const pill = (k, label, icon, cls = '') => `<button type="button" class="t-pill ${T.view === k ? 'on' : ''} ${cls}" data-t="view" data-view="${k}" aria-pressed="${T.view === k}"><i data-lucide="${icon}"></i><span>${label}</span>${k === 'submissions' ? `<b class="t-wn" title="Bài chờ chấm"${waitN() ? '' : ' hidden'}>${waitN() || ''}</b>` : ''}</button>`;
       /* vẽ hai chỗ: máy tính nằm trong dải đầu trang, điện thoại nằm dưới dải; CSS ẩn một chỗ */
       const pills = `<div class="t-pills" role="group" aria-label="Chọn mục giảng dạy">${pill('day', 'Lịch dạy', 'calendar-days')}${pill('submissions', 'Bài nộp', 'inbox')}${pill('dict', 'Từ điển', 'book-a')}</div>`;
       const gnav = (window.LMS_NAV_ITEMS || []).map(([h, l, ic, pg]) => { const on = pg === 'teacher'; return `<button type="button" class="${on ? 'active' : ''}" data-t="go" data-href="${h}" ${on ? 'aria-current="page"' : ''}><i data-lucide="${ic}"></i><span>${l}</span></button>`; }).join('');
@@ -680,6 +710,7 @@
           else if (k === 'speak') { b.disabled = true; try { await tSpeak(Number(b.dataset.sid)); } finally { b.disabled = false; } }
           else if (k === 'sub-approve') await approveAll();
           else if (k === 'sub-refresh') { await Promise.all([loadSubs(), loadWait()]); drawTeacher(); LMS.toast('Đã tải lại bài nộp'); }
+          else if (k === 'open-mark') { b.disabled = true; try { await openMark(Number(b.dataset.aid), Number(b.dataset.stid)); } catch (e2) { LMS.toast('Không mở được: ' + e2.message); } finally { b.disabled = false; } }
           else if (k === 'wr-class') { b.disabled = true; try { await markWriting(Number(b.dataset.aid), Number(b.dataset.stid)); LMS.toast('Đã đánh dấu sửa trên lớp'); await afterWriting(); } finally { b.disabled = false; } }
           else if (k === 'day') { T.tile = ''; const d = b.dataset.date; T.view = 'day'; if (mondayKey(dOf(d)) === T.monday) { T.date = d; history.replaceState(null, '', '#' + d); drawTeacher(); } else location.hash = '#' + d; }
           else if (k === 'wk') { location.hash = '#' + addDays(T.date, Number(b.dataset.step)); }

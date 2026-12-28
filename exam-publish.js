@@ -20,10 +20,10 @@ window.GBExamPublish = (() => {
   const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(fam(doc, r)) || !!no(r));
   function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[fam(doc, r)](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
-  const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
+  const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : /^Dịch /.test(P.form || '') ? 9 * P.qs.length : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
   const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
   /* dạng của từng câu cho khung Dạng bài cần luyện (lms-kinds.js đọc qua exam_kinds); Global Success chỉ tính đề thi */
-  const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '', 'Nói': 'Giao tiếp' };
+  const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '', 'Dịch đoạn văn': '', 'Nghe chép': 'Nghe', 'Nói': 'Giao tiếp' };
   const EN = { 'Điền từ': 'Đọc điền từ', 'Điền câu': 'Đọc điền từ', 'Trắc nghiệm': '', 'Tìm lỗi sai': 'Ngữ pháp', 'Câu đồng nghĩa': 'Viết câu' }, sayGs = t => { const k = EN[t] == null ? t : EN[t]; return GS[k] == null ? k : GS[k]; };
   function kinds(doc, B, qids, r) {
     const o = {}, on = new Set(qids), put = (t, q) => { if (t && on.has('q' + q)) (o[t] = o[t] || []).push(q); }, K = window.GBKinds, each = (P, f) => { for (let n = P.range[0]; n <= P.range[1]; n++) f(n); };
@@ -51,7 +51,7 @@ window.GBExamPublish = (() => {
     if (B.tasks) { live.tasks = bareOf(B.tasks); B.tasks.forEach(t => parts.push({ id: t.id, name: t.name })); }
     else {
       live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids, r);
-      if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids }); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
+      if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids, ...(B.open.some(x => x.t !== 'dict') ? { open: B.open.filter(x => x.t !== 'dict').map(x => ({ q: x.n, kind: x.t })) } : {}) }); if (B.open.length) live.open = B.open.map(x => ({ ...x })); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
     }
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
@@ -59,12 +59,14 @@ window.GBExamPublish = (() => {
     if (doc.show && !B.tasks) live.show = doc.show; if (doc.tries && !B.tasks) live.tries = doc.tries; if (doc.lockn) live.lockn = true;
     if (B.pics.length) live.pics = B.pics; if (B.say && B.say.length) live.say = B.say; /* send đổi phiên âm thành link giọng đọc, xem exam-say.js */
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
-    return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts, noic: !!doc.noic };
+    return { meta: M, live, teacher: { eloc: B.eloc || {}, ...(B.open && B.open.length ? { open: Object.fromEntries(B.open.map(x => { const q = B.refs.q[x.n], P = doc.parts.find(z => z.qs.includes(q)); return [x.n, { t: x.t, f: P.form || P.kind, stem: X.plain(q.stem.replace(/<br\s*\/?>/g, '\n')), s: q.ans }]; })) } : {}) }, key, parts, noic: !!doc.noic };
   }
   /* câu nào đang ở số mới mà nội dung là của số khác trong bản đang dùng: thứ tự đã đổi, bài đã nộp sẽ chấm sai */
   const face = L => { const m = {}; ((L && L.passages) || []).forEach(P => (P.groups || []).forEach(g => (g.stem != null ? [[g.firstq, g.stem, g.options]] : g.items).forEach(it => { m[it[0]] = X.plain(JSON.stringify([String(it[1]).startsWith('Blank (') ? '' : it[1], (it[2] || []).map(o => o[1])])); }))); return m; };
   function shuffled(was, now) { const a = face(was), b = face(now), at = {}; Object.keys(a).forEach(n => { at[a[n]] = at[a[n]] || n; }); return Object.keys(b).filter(n => a[n] !== b[n] && at[b[n]] && at[b[n]] !== n).map(Number); }
-  const ERR = { stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
+  /* câu mở đã đổi chỗ, thêm, bớt: bài dịch, bản thu đã nộp sẽ lệch câu */
+  const openKey = L => JSON.stringify(L.open.filter(x => x.t !== 'dict').map(x => [x.n, x.t])), moved = (a, b) => !!(a && a.open) && openKey(a) !== openKey({ open: b.open || [] });
+  const ERR = { no_voice: 'Chưa tạo được giọng đọc cho câu nghe. Kiểm tra mạng, credit ElevenLabs rồi thử lại.', stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };
   const call = async (c, f, a) => { const r = await c.rpc(f, a); if (r.error) throw r.error; return r.data; };
   /* Lý thuyết: một bài lesson để đọc, không câu hỏi, không Mock, không In-class. Làm lại được từ đầu nếu đứt mạng giữa chừng: bài đã tạo thì tìm theo đường dẫn */
@@ -77,10 +79,10 @@ window.GBExamPublish = (() => {
     if (!L.length) await ask(c.from('library_items').insert({ program: d.program, group_label: d.group_label, group_order: d.group_order, part: d.part, part_order: 0, assignment_id: a, auto_assign: false }));
     return { code: d.code || M.code, mock_id: null, practice_id: a, regraded: 0 };
   }
-  return { can, canMix, mixed, meta, mins, pack, shuffled, why,
+  return { moved, can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: async (c, id, rev, K, regrade) => {
-      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); { const O = (K.live.open || []).filter(x => x.u), m = O.length ? await window.GBExamSay.lines(c, id, O.map(x => x.u)) : {}; if (O.some(x => !m[x.u])) throw new Error('no_voice'); O.forEach(x => { x.u = m[x.u]; }); } if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
       /* exam_publish luôn thêm In-class vào kho; đề chọn không có In-class thì bỏ dòng đó ra, bật lại thì lần Cập nhật sau tự thêm */
       if (K.noic) { const x = await c.from('library_items').delete().like('url', '%' + K.meta.page + '-inclass.html?d=' + id); if (x.error) r.left = true; } return r;
     } };

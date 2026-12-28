@@ -14,19 +14,19 @@ window.GBExamPreview = (() => {
   const V = window.GBExamPreviewIe; /* khung IELTS */
   function build(S) {
     if (S.format === 'ie') return V.build(S);
-    const passages = [], key = {}, eloc = {}, at = [], T = { parts: [], q: {} }, refs = { parts: [], q: {} }, of = [], text = h => h.replace(/<\/?mark[^>]*>/g, ''), bare = h => plain(h).trim(), after = h => { const t = bare(h).replace(/^(?=[\p{L}\p{N}(])/u, ' '); return /<(?:[bius]>|f-)/.test(h) ? (t[0] === ' ' ? ' ' : '') + text(h).trim() : t; }; /* chữ sau ô điền, giữ định dạng */ let n = S.format === 'va' ? 30 : 0;
+    const passages = [], key = {}, eloc = {}, at = [], T = { parts: [], q: {} }, refs = { parts: [], q: {} }, of = [], open = [], text = h => h.replace(/<\/?mark[^>]*>/g, ''), bare = h => plain(h).trim(), after = h => { const t = bare(h).replace(/^(?=[\p{L}\p{N}(])/u, ' '); return /<(?:[bius]>|f-)/.test(h) ? (t[0] === ' ' ? ' ' : '') + text(h).trim() : t; }; /* chữ sau ô điền, giữ định dạng */ let n = S.format === 'va' ? 30 : 0;
     S.parts.forEach((P, pi) => {
       if (!P.qs.length) return;
       const first = n + 1, num = {}, groups = [], step = P.mode === 'cloze' ? 'cloze' : P.mode === 'order' ? 'order' : P.mode === 'read' ? 'read' : /lỗi/i.test(P.label + (P.form || '')) ? 'error' : /đồng nghĩa/i.test(P.label + (P.form || '')) ? 'restate' : 'choose';
       P.qs.forEach(q => {
-        n++; num[q.no || q.n] = n; const mc = q.opts.length > 0, stem = q.stem || 'Blank (' + n + ')', cut = /_{3,}/.exec(q.stem); refs.q[n] = q;
-        T.q[n] = { mc, ph: P.mode === 'cloze' || (P.mode === 'order' && !q.stem) ? '' : 'Gõ câu hỏi', a: mc || !cut ? q.stem : q.stem.slice(0, cut.index), b: !mc && cut ? q.stem.slice(cut.index + cut[0].length) : null, opts: q.opts, key: q.key, ans: q.ans, free: !mc && P.kind === 'Viết đoạn', any: OP.wide(P) }; let g = groups[groups.length - 1];
+        n++; num[q.no || q.n] = n; const mc = q.opts.length > 0, op = mc ? '' : X.openOf(P), hide = op === 'voice' && !P.see && !P.au, stem = (hide ? '' : q.stem) || (op ? '' : 'Blank (' + n + ')'), cut = /_{3,}/.exec(q.stem); refs.q[n] = q;
+        T.q[n] = { mc, ph: P.mode === 'cloze' || (P.mode === 'order' && !q.stem) ? '' : op === 'voice' ? 'Gõ câu hỏi máy đọc' : op === 'dict' ? 'Gợi ý cho học sinh, để trống được' : /^Dịch /.test(P.form || '') ? 'Gõ đoạn cần dịch' : 'Gõ câu hỏi', a: mc || !cut ? q.stem : q.stem.slice(0, cut.index), b: !mc && cut ? q.stem.slice(cut.index + cut[0].length) : null, opts: q.opts, key: q.key, ans: q.ans, free: !mc && X.free(P), op, hide, any: OP.wide(P) }; if (op) open.push({ n, t: op, ...(P.au || op === 'text' ? {} : { u: X.said(P, q) }) }); let g = groups[groups.length - 1];
         /* chọn nhiều đáp án: câu chiếm bao nhiêu số thì bấy nhiêu đáp án, mỗi đáp án một điểm */
         if (OP.wide(P)) { const w = OP.width(P, q), a = n, K = q.key ? q.key.split(' ') : []; groups.push({ kind: 'multi', step, title: '', lines: [''], items: [], stem, firstq: a, n: w, options: q.opts.map((o, i) => ['ABCDEFGH'[i], o]), answer: [], expl: {}, from: a, to: a + w - 1 }); for (let i = 0; i < w; i++) { refs.q[a + i] = q; if (K.length > 1) key['q' + (a + i)] = { a: K, e: i ? '' : q.exp }; } n = a + w - 1; return; }
         if (!g || g.kind === 'multi' || (g.kind === 'mcq') !== mc) groups.push(g = { kind: mc ? 'mcq' : 'fill', step, title: '', lines: [''], items: [], from: n });
         g.to = n;
         if (mc) { g.items.push([n, stem, q.opts.map((o, i) => ['ABCD'[i], o])]); if (q.key) key['q' + n] = { a: q.key, e: q.exp }; }
-        else { const m = /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + after(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')) : stem + ' {}', []]); if (q.ans.trim()) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
+        else { const m = !op && /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + after(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')) : stem + ' {}', []]); if (q.ans.trim() && !X.free(P)) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
         P.paras.forEach((p, i) => { const re = new RegExp('<mark data-q="' + q.n + '">([\\s\\S]*?)</mark>', 'g'); let m; while ((m = re.exec(p.h))) (eloc[n] = eloc[n] || []).push([i, bare(m[1])]); });
       });
       groups.forEach((g, i) => { g.title = 'Questions ' + (g.from === g.to ? g.from : g.from + '-' + g.to); if (!i) g.lines = [bare(P.lead).replace(PRE, '')]; });
@@ -37,7 +37,7 @@ window.GBExamPreview = (() => {
     });
     const pics = window.GBExamPic.map(S, refs.q);
     window.GBExamAudio.cut(S, at).forEach((x, i) => { if (x) passages[i].snd = x; });
-    return { passages, key, eloc, at, of, text: T, refs, pics, say: window.GBExamSay.of(S, passages, at) };
+    return { passages, key, eloc, at, of, text: T, refs, pics, open, say: window.GBExamSay.of(S, passages, at) };
   }
 
   /* chạy trong khung, trước mọi script của trang bài: bộ nhớ giả, server giả, tự qua màn hình nhập mã */
@@ -65,9 +65,9 @@ window.GBExamPreview = (() => {
       if (P.lead != null && E) field($('#qs .grp .gh i'), P.lead, { k: 'lead', p }, 'Gõ lời dẫn');
       document.querySelectorAll('#qs .qi').forEach(q => {
         const n = num(q), Q = T.q[n], line = q.querySelector('.qt'); if (!Q || !line) return; const sp = [...line.querySelectorAll('span')].filter(z => !z.className || z._ed);
-        if (Q.ph) field(sp[0], Q.a, { k: 'a', n }, Q.ph); if (Q.b != null) field(sp[1], Q.b, { k: 'b', n }, '…');
+        if (Q.ph && (E || !Q.hide)) field(sp[0], Q.a, { k: 'a', n }, Q.ph); if (Q.b != null) field(sp[1], Q.b, { k: 'b', n }, '…');
         q.querySelectorAll('.opt').forEach((o, i) => { field(o.querySelector(':scope>span'), Q.opts[i] || '', { k: 'opt', n, i }, 'Đáp án ' + 'ABCDEFGH'[i]); });
-        const g = E && q.querySelector('input.gap'); if (g && !g._ed) { g._ed = { k: 'ans', n }; g.value = Q.ans; g.disabled = Q.free; g.placeholder = Q.free ? '' : 'Đáp án'; g.setAttribute('aria-label', 'Đáp án câu ' + n); }
+        const g = E && q.querySelector('.gap'); if (g && !g._ed) { const no = Q.free && Q.ph === 'Gõ câu hỏi'; g._ed = { k: 'ans', n }; g.value = Q.ans; g.disabled = no; g.placeholder = no ? '' : Q.op === 'dict' ? 'Gõ script: câu máy đọc, cũng là đáp án' : Q.op === 'voice' ? 'Gợi ý trả lời, để trống được' : Q.op ? 'Bản dịch mẫu để đối chiếu, để trống được' : 'Đáp án'; if (g.scrollHeight && g.tagName === 'TEXTAREA') g.style.height = g.scrollHeight + 2 + 'px'; g.setAttribute('aria-label', 'Đáp án câu ' + n); }
         if (E) marks(q, Q);
       });
     }
@@ -77,7 +77,7 @@ window.GBExamPreview = (() => {
       const LOOK = e => window.GBExamLook && window.GBExamLook.hit(e, o => num(o.closest('.qi'))), inside = e => e.target.closest && e.target.closest('#passage,#qs') && !e.target.closest('.ph-bar,.popbar,.sbar,.edt'), send = (r, h, f) => tell({ ed: { ...r, h, f } }); let was = 0;
       const at = n => { if (n && (n !== was || cfg.tools)) { was = n; tell({ q: n, hit: cfg.tools }); } };
       const type = e => {
-        const f = e.target.closest('[data-ed],input.gap'), r = f && f._ed; if (!r) return;
+        const f = e.target.closest('[data-ed],.gap'), r = f && f._ed; if (!r) return;
         if (f.value != null) { T.q[r.n].ans = f.value; marks(f.closest('.qi'), T.q[r.n]); return send(r, f.value); }
         if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; const h = f.innerHTML;
         if (r.k === 'title' || r.k === 'lead') T.parts[r.p][r.k] = h; else if (r.k === 'para') T.parts[r.p].paras[r.i] = h; else if (r.k === 'opt') T.q[r.n].opts[r.i] = h; else T.q[r.n][r.k] = h; send(r, h, e.inputType === 'formatSet');
@@ -107,7 +107,7 @@ window.GBExamPreview = (() => {
   }
   /* lúc Sửa: ô gõ được, đáp án đúng nền xanh, câu chưa có đáp án số cam */
   const EDIT = '[data-ed]{cursor:text;outline:0;border-radius:4px;-webkit-user-select:text!important;user-select:text!important}[data-ed]:hover{background:#F6F1E3}[data-ed]:focus{background:#fff;box-shadow:0 0 0 2px #1B1D22}[data-ed]:empty:before{content:attr(data-ph);color:#6F6A5E}.gh [data-ed] br{display:none}#passage mark[data-q]{background:none;color:inherit}'
-    + '.ed-on .opt{cursor:pointer}.ed-on .opt>span[data-ed]{flex:1;min-width:0}.ed-on .opt.ed-key{background:#E6F4EC!important;border-color:#1F7A4D!important}.ed-on .opt.ed-key>b{color:#1F7A4D!important}.ed-on .opt:not(.ed-key):hover>b{text-decoration:underline}.ed-on .qi.ed-nk .qn{background:#FFF1DE!important;color:#8A4B08!important}.ed-on input.gap{color:#1F7A4D;font-weight:600}';
+    + '.ed-on .opt{cursor:pointer}.ed-on .opt>span[data-ed]{flex:1;min-width:0}.ed-on .opt.ed-key{background:#E6F4EC!important;border-color:#1F7A4D!important}.ed-on .opt.ed-key>b{color:#1F7A4D!important}.ed-on .opt:not(.ed-key):hover>b{text-decoration:underline}.ed-on .qi.ed-nk .qn{background:#FFF1DE!important;color:#8A4B08!important}.ed-on .gap{color:#1F7A4D;font-weight:600}';
   const safe = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' '), cache = {};
   const frame = (v, base = KHUNG) => cache[base + v] || (cache[base + v] = fetch(base + v + '.html').then(r => { if (!r.ok) throw new Error('khung'); return r.text(); }).catch(e => { delete cache[base + v]; throw e; }));
   const baseOf = S => S.format === 'ie' ? V.base(S) : KHUNG;
@@ -116,7 +116,8 @@ window.GBExamPreview = (() => {
     const a = tpl.indexOf('window.DATA='), b = tpl.indexOf('</script>', a); if (a < 0 || b < 0) throw new Error('khung');
     const ie = S.format === 'ie', D = ie ? V.data(S, ver, B, title) : { mode: ver === 'mock' ? 'mock' : 'practice', title: title + ' (' + { mock: 'Mock test', practice: 'Practice test', inclass: 'In-class' }[ver] + ')', code: 'xem-thu', tfng: [], legend: [], sb: { url: 'https://xem-thu.invalid', key: '' }, passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
     const SND = (B.passages || []).some(P => P.snd), scr = f => '<script src="' + document.querySelector('script[src*="' + f + '"]').src + '"></script>';
-    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-fmt.js') + scr('exam-tools.js') : '') + (B.say && B.say.length ? scr('exam-say.js') + '<script>GBExamSay.start(' + safe(B.say) + ',function(w){parent.postMessage({gbxem:' + cfg.id + ',act:"say",v:w},"*")})</script>' : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + (ver === 'mock' ? scr('exam-notes.js') : '') + (ie && S.skill === 'Reading' ? scr('exam-drag.js') : '') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
+    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-fmt.js') + scr('exam-tools.js') : '') + (B.say && B.say.length ? scr('exam-say.js') + '<script>GBExamSay.start(' + safe(B.say) + ',function(w){parent.postMessage({gbxem:' + cfg.id + ',act:"say",v:w},"*")})</script>' : '') + (B.open && B.open.length ? scr('exam-open.js') + '<script>GBExamOpen.start(' + safe(B.open) + ',{edit:' + !!cfg.edit + ',ic:' + (ver === 'inclass') + ',mock:' + (ver === 'mock') + ',tell:function(n,r){parent.postMessage({gbxem:' + cfg.id + ',act:"line",n:n,v:r},"*")}})</script>' : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + (ver === 'mock' ? scr('exam-notes.js') : '') + (ie && S.skill === 'Reading' ? scr('exam-drag.js') : '') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
+    if (!ie && B.open.length) tpl = tpl.split('h("input", { cls: "gap", type: "text"').join('h(window.GBExamOpen && GBExamOpen.is(n) ? "textarea" : "input", { cls: "gap", type: "text"'); /* giống soan/run.js */
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
       .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=4', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style>' + (ver === 'inclass' ? '' : '<link rel="stylesheet" href="' + new URL('soan/phang.css?v=3', location.href).href + '">' + (ie ? '<script>document.documentElement.classList.add("is-ie")</script>' : '')) + '</head>')
       .replace('LIMIT = 3000', () => 'LIMIT = ' + (window.GBExamPublish ? window.GBExamPublish.mins(S) : 50) * 60).replace(/<\/body>|$/i, m => (PIC ? scr('exam-pic.js') + '<script>GBExamPic.start(' + safe(B.pics) + ')</script>' : '') + (SND ? scr('exam-audio.js') + '<script>GBExamAudio.start(window.DATA)</script>' : '') + m);

@@ -733,6 +733,8 @@
     g.group = place(N) || place(H); g.inName = prog(N); g.inHead = prog(H); g.nameAt = place(N); g.sort = kind(N) || kind(H) || 'Bài tập'; m = g.program === 'IE' && /IELTS\s*0?(\d{1,2})(?!\d)/i.exec(N) || /(?:VACT|V-ACT|THPT|đề(?: số)?|tuần|bộ|test)\s*0?(\d{1,3})(?!\d)/i.exec(N) || / - 0?(\d{1,2})(?:$|\s-)/.exec(N) || /\s0?(\d{1,2})$/.exec(N.replace(/k[ìỳ]\s*0?\d$/i, '')); g.no = m ? +m[1] : 0;
     return g;
   }
+  /* câu mở: giáo viên chấm, đáp án không bắt buộc (dịch, viết đoạn: text; thu âm: voice). dict: nghe chép, máy chấm theo script (exam-open.js) */
+  const openOf = P => P.form === 'Nghe và thu âm' ? 'voice' : P.form === 'Nghe chép chính tả' ? 'dict' : /^Dịch /.test(P.form || '') || P.kind === 'Viết đoạn' ? 'text' : '', free = P => /^(?:text|voice)$/.test(openOf(P)), said = (P, q) => (openOf(P) === 'voice' ? plain(q.stem || '').replace(/<br>/g, ' ') : openOf(P) === 'dict' ? (q.ans || '').split(/\s+\/\s+/)[0] : '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
   function issues(doc) {
     if (MORE[doc.format]) return MORE[doc.format].issues(doc);
     const L = [], all = doc.parts.flatMap(P => P.qs.map(q => q.n)), R = READERS[doc.format] || {}, total = R.total, from = R.from || 1;
@@ -747,7 +749,8 @@
       if (P.img) add(0, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
       P.qs.forEach(q => {
         const text = !q.opts.length;
-        if (text ? !q.ans && P.kind !== 'Viết đoạn' : !q.key) add(q.n, 'key', true, q.note || 'Chưa có đáp án'); else if (P.any && q.key.length < 3) add(q.n, 'key', true, 'Chọn ít nhất hai đáp án đúng'); else if (q.note) add(q.n, 'note', true, q.note);
+        const op = openOf(P); if (/^(?:voice|dict)$/.test(op) && !P.au && said(P, q).length > 600) add(q.n, 'key', true, 'Câu máy đọc dài quá 600 chữ, tách ra'); if (op === 'voice' && !P.au && !said(P, q)) add(q.n, 'key', true, 'Chưa có câu hỏi để máy đọc'); if (/^Dịch /.test(P.form || '') && !plain(q.stem)) add(q.n, 'key', true, 'Chưa có đoạn cần dịch');
+        if (text ? !q.ans && !free(P) : !q.key) add(q.n, 'key', true, q.note || (op === 'dict' ? 'Chưa có script' : 'Chưa có đáp án')); else if (P.any && q.key.length < 3) add(q.n, 'key', true, 'Chọn ít nhất hai đáp án đúng'); else if (q.note) add(q.n, 'note', true, q.note);
         if (q.clash) add(q.n, 'clash', true, 'Key ghi hai đáp án: ' + q.key + ' và ' + q.clash);
         if (q.img) add(q.n, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
         if (q.opts.some(o => !plain(o))) add(q.n, 'opts', true, 'Thiếu nội dung lựa chọn');
@@ -758,5 +761,5 @@
     });
     return L;
   }
-  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, cutAt, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, cutAt, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, openOf, free, said, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);

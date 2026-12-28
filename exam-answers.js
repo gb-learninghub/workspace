@@ -23,7 +23,7 @@ window.GBExamAnswers = (function () {
     rows.forEach(it => {
       const n = num(it), p = P.find(z => z.range && n >= z.range[0] && n <= z.range[1]), r = el('div', 'xa-r'), f = v => (M[n] && M[n][v]) || v, right = [].concat(it.answer == null ? '' : it.answer).map(f).join(' / ');
       if (P.length > 1 && p && p !== at) { at = p; L.append(el('div', 'xa-p', p.label || 'Part ' + (p.id || P.indexOf(p) + 1))); }
-      r.append(el('b', '', String(n)), el('span', it.correct ? 'ok' : 'no', it.given ? f(it.given) : 'Bỏ trống'), el('b', '', right)); if (it.explanation) r.append(el('p', '', plain(it.explanation))); L.append(r);
+      r.append(el('b', '', String(n)), el('span', it.correct ? 'ok' : 'no', it.given ? f(it.given) : 'Bỏ trống'), el('b', '', right)); if (!it.correct && it.given && window.GBExamOpen && GBExamOpen.is(n)) { const s = r.children[1], d = GBExamOpen.diff(it.given, it.answer); s.className = ''; s.replaceChildren(GBExamOpen.show(d)); } if (it.explanation) r.append(el('p', '', plain(it.explanation))); L.append(r);
     });
     h.append(el('span', '', 'Đáp án, đúng ' + rows.filter(z => z.correct).length + '/' + rows.length + ' câu'), x); w.append(h, L); box.append(w); box.onclick = e => { if (e.target === box) shut(); }; document.body.append(box); x.focus();
   }

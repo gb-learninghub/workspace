@@ -450,3 +450,8 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-sub-bar:not(#_
 @media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view #app .t-sub-bar:not(#_){gap:14px}}
 @media(min-width:641px){html:root:root:root:root:root body.student-dashboard-view #app .t-slot-head:not(#_):not(#_):not(#_) .t-time{width:128px}}@media(max-width:640px){.t-old .w{display:none}}
 .t-old .m{display:none}@media(max-width:640px){.t-old .m{display:inline}}
+
+/* Chấm bài dịch, thu âm (28/12/2026): mỗi câu một khối phẳng, ngăn bằng vạch */
+.om{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #DDD9D0}.om h3{display:flex;gap:12px;align-items:baseline;margin:0 0 8px;font-size:18px;font-weight:700}.om h3 span{font-size:15px;font-weight:500;color:#5F6B7A}
+.om p{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.om audio{display:block;width:100%;height:40px;margin:10px 0}.om-t{margin-top:10px}.om-t>b{display:block;font-size:13px;color:#5F6B7A}.om-g{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 16px;margin-top:12px;align-items:start}
+.om p{text-align:left}.om-sc{margin-top:10px;border-radius:4px;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#F3F2EF;font-size:15px;color:#5F6B7A;white-space:nowrap}.om-sc b{font-weight:600}html body .om-sc input:not(#_):not(#_):not(#_){flex:1;width:0;min-width:0;height:40px;min-height:0;margin:0;padding:0;border:0;background:none;text-align:left;font-size:16px;font-weight:700;color:#16181D;appearance:textfield;-moz-appearance:textfield}.om-sc input::-webkit-inner-spin-button{display:none}

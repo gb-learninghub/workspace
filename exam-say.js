@@ -25,6 +25,14 @@ window.GBExamSay = (function () {
   /* lúc đăng: đổi phiên âm trong live.say thành link, trả về số từ chưa tạo được */
   function fill(client, L) { var miss = 0; return (L || []).reduce(function (p, x) { return p.then(function () { return make(client, x[2]); }).then(function (m) { x[2] = m; Object.keys(m).forEach(function (w) { if (!m[w]) miss++; }); }); }, Promise.resolve()).then(function () { return miss; }); }
 
+  /* câu máy đọc của phần nghe chép, nghe và thu âm (exam-open.js): {câu: link}; file nằm cùng chỗ với audio của nháp */
+  function lines(client, doc, T) {
+    var need = T.filter(function (t, i) { return t && !got['=' + doc + t] && T.indexOf(t) === i; }), step = function () {
+      var a = need.splice(0, 12); if (!a.length) { var o = {}; T.forEach(function (t) { o[t] = got['=' + doc + t] || ''; }); return Promise.resolve(o); }
+      return Promise.resolve().then(function () { return client.functions.invoke('exam-say', { body: { doc: doc, lines: a } }); }).then(function (r) { ((r && !r.error && r.data && r.data.items) || []).forEach(function (x) { if (x[1]) got['=' + doc + x[0]] = x[1]; }); }).catch(function () { /* mất mạng */ }).then(step);
+    }; return step();
+  }
+
   function dark() { if (lit) lit.classList.remove('on'); lit = null; }
   function voice() { var L = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en[-_]US/i.test(v.lang); }); return L.filter(function (v) { return /Samantha|Ava|Allison|Google US|Aria|Jenny/i.test(v.name); })[0] || L[0] || null; }
   function talk(w) { if (!('speechSynthesis' in window)) { dark(); return; } speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(w), v = voice(); u.lang = 'en-US'; u.rate = 0.9; if (v) u.voice = v; u.onend = u.onerror = dark; speechSynthesis.speak(u); }
@@ -53,5 +61,5 @@ window.GBExamSay = (function () {
     var up = function () { var st = document.createElement('style'); st.textContent = CSS; document.head.append(st); new MutationObserver(go).observe(document.body, { childList: true, subtree: true, characterData: true }); go(); };
     if (document.body) up(); else addEventListener('DOMContentLoaded', up, { once: true });
   }
-  return { on: on, words: words, of: of, make: make, fill: fill, play: play, start: start, ipa: ipa, isIpa: isIpa, WORD: WORD };
+  return { on: on, words: words, of: of, make: make, fill: fill, lines: lines, play: play, start: start, ipa: ipa, isIpa: isIpa, WORD: WORD };
 })();

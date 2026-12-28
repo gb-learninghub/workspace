@@ -203,12 +203,13 @@
             if (r.error) throw r.error;
             if (!document.getElementById('res-modal')) return; /* đã đóng trong lúc tải */
             const x = r.data || {};
-            if (!x.ok) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
+            const OP = await S.c.rpc('student_open', { p_student_code: S.code, p_assignment_code: code }).then(z => z.data || [], () => []);
+            if (!x.ok && !OP.length) { showRes(head('Kết quả', 'Bài này chưa có kết quả để xem.')); return; }
             let h = head(cleanName(x.name) || 'Kết quả', x.due_at ? 'Hạn nộp ' + gm(x.due_at) : '');
             const row = (n, ok, all, late) => `<h3 class="rs-p">${esc(n)}<span>${all != null ? `Đúng ${esc(ok)}/${esc(all)} câu` : ''}${late ? ', nộp trễ' : ''}</span></h3>`;
             /* còn hạn thì máy chủ chưa trả từng phần, lấy điểm tổng của bài */
-            if (x.locked) { if (as.first_score != null) h += row('Cả bài', as.first_score, as.first_total || as.question_count); }
-            else (x.parts || []).forEach(pt => { h += row(pt.name || ('Part ' + pt.part), pt.results && pt.results.correct, pt.results && pt.results.total, pt.late); });
+            if (x.locked) { if (as.first_score != null && as.first_total !== 0) h += row('Cả bài', as.first_score, as.first_total || as.question_count); }
+            else (x.parts || []).forEach(pt => { if (pt.results && pt.results.total === 0) return; h += row(pt.name || ('Part ' + pt.part), pt.results && pt.results.correct, pt.results && pt.results.total, pt.late); });
             /* Hai Task chấm chung một nhận xét thì chỉ hiện một lần ở trên */
             const WR = x.writing || [], one = WR.length > 1 && WR.every(w => w.reviewed && w.band === WR[0].band && w.feedback === WR[0].feedback);
             const note = w => !w.reviewed ? '<div class="wr-no">Giáo viên chưa chấm bài này.</div>' : w.band == null && !w.feedback ? '<div class="wr-no">Giáo viên đã sửa bài này trên lớp.</div>' : `<div class="wr-nx">${w.band != null ? `<b>Band ${esc(Number(w.band))}</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}</div>`;
@@ -217,7 +218,9 @@
               h += `<h3 class="rs-p">Task ${esc(w.part)}<span>${esc(w.word_count || 0)} từ${w.late ? ', nộp trễ' : ''}</span></h3>${one ? '' : note(w)}<details class="rs-d wr-b"><summary>Bài viết của bạn</summary><div>${esc(w.body || '')}</div></details>`;
             });
             wrSee(code, WR);
-            if (!(x.locked ? as.first_score != null : (x.parts || []).length) && !WR.length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
+            /* câu giáo viên chấm của đề soạn: dịch, viết đoạn, thu âm */
+            OP.forEach(w => { h += `<h3 class="rs-p">Câu ${esc(w.q)}<span>${w.kind === 'voice' ? 'Bài nói ' + Math.floor((w.secs || 0) / 60) + ':' + pad((w.secs || 0) % 60) : 'Bài viết'}</span></h3>${!w.done ? '<div class="wr-no">Giáo viên chưa chấm câu này.</div>' : `<div class="wr-nx">${w.score != null ? `<b>${esc(Number(w.score))}/10</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}${w.score == null && !w.feedback ? '<div>Giáo viên đã xem bài này.</div>' : ''}</div>`}${w.kind === 'voice' && !w.transcript ? '' : `<details class="rs-d wr-b"><summary>${w.kind === 'voice' ? 'Lời em nói, máy chép lại' : 'Bài viết của bạn'}</summary><div>${esc((w.kind === 'voice' ? w.transcript : w.body) || '')}</div></details>`}`; });
+            if (!(x.locked ? as.first_score != null : (x.parts || []).length) && !WR.length && !OP.length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
             showRes(h);
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
         });
@@ -230,7 +233,7 @@
         const state = isRead(a) ? 'Để đọc' : a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : draftOf(a) ? 'Đang làm dở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
         if (draftOf(a)) bits.push(`<span>${draftTx(a)}</span>`); else if (multi) bits.push(`<span>${partsDone}/${a.parts_total} phần</span>`); else if (a.question_count) bits.push(`<span>${a.question_count} câu</span>`);
-        if (a.first_score != null) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
+        if (a.first_score != null && a.first_total !== 0) bits.push(`<span>Điểm <b>${a.first_score}/${a.first_total || a.question_count}</b></span>`);
         if (wrOf(a)) bits.push(`<span>${wrTx(wrOf(a))}</span>`);
         if (due) bits.push(`<span>Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
         const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
@@ -306,7 +309,7 @@
           const mk = list.find(x => x.kind !== 'lesson'), pr = list.find(x => x.kind === 'lesson');
           const todo = mk && pr ? (mockDone(mk) ? null : mk) : list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
-          const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `${list.filter(y => y.first_score != null).length > 1 ? (x.kind === 'homework' ? 'Thi thử' : 'Luyện tập') : 'Điểm'} <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : `<span>${sc}</span>`); } else if (wrOf(x)) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem bài viết và nhận xét">${wrTx(wrOf(x))}</button>`); });
+          const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null && x.first_total === 0) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem điểm và nhận xét">Đã nộp</button>`); else if (x.first_score != null) { const sc = `${list.filter(y => y.first_score != null).length > 1 ? (x.kind === 'homework' ? 'Thi thử' : 'Luyện tập') : 'Điểm'} <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : `<span>${sc}</span>`); } else if (wrOf(x)) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem bài viết và nhận xét">${wrTx(wrOf(x))}</button>`); });
           if (todo && due) bits.push(`<span class="lp-due">Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
           if (!todo && !bits.length) bits.push('<span class="lp-ok">Đã làm</span>');
           if (lite && bits.length > 1) bits.splice(0, bits.length, todo && due ? bits[bits.length - 1] : bits.find(x => x.includes('data-res')) || bits[0]); /* Tổng quan chỉ ghi một điều: hạn nộp hoặc điểm */

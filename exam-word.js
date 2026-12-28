@@ -129,7 +129,7 @@
     let o = top(N) + who(); const H = 510;
     S.parts.forEach((P, i) => {
       o += told(P, i) + D.draw(P) + passage(P, D, P.title); const O = P.qs.filter(q => q.opts.length), bare = O.length && P.qs.every(noStem), n = O.length ? Math.min(...O.map(q => colsOf(q.opts, FULL - H))) : 0;
-      if (P.kind === 'Viết đoạn' || !P.qs.length && /viết/i.test(P.kind)) { P.qs.forEach(q => { if (!noStem(q)) o += rows(q.stem).map(r => para(put(r), { jc: 'both' })).join(''); o += D.draw(q); }); o += write({ ans: '', stem: '' }, 0, 14); return; }
+      if (P.kind === 'Viết đoạn' && !/^Dịch /.test(P.form || '') || !P.qs.length && /viết/i.test(P.kind)) { P.qs.forEach(q => { if (!noStem(q)) o += rows(q.stem).map(r => para(put(r), { jc: 'both' })).join(''); o += D.draw(q); }); o += write({ ans: '', stem: '' }, 0, 14); return; }
       P.qs.forEach(q => {
         const no = (q.no || q.n) + '.'; if (bare && q.opts.length) { o += D.draw(q) + options(q.opts, H, n, run(no), 60); return; }
         const R = rows(dots(q.stem)); R.length || R.push([{ t: q.opts.length ? '' : DOT }]); const tick = q.opts.length < 4 && q.opts[0] === 'True' && /\bT(?:rue)?\s*\/\s*F(?:alse)?\W*$/i.test(plain(q.stem)), has = q.opts.length && !tick, more = has || !tick && !R.some(r => r.some(z => z.t.includes(DOT)));
@@ -261,6 +261,6 @@
     return { b: pack(body, N, k, D.files, o.key), name: N.file + (o.key ? ' - Key' : '') + '.docx', lost: D.lost };
   }
   /* số câu chưa có đáp án, để báo trước khi tải Key */
-  const blank = S => S.parts.reduce((n, P) => n + (P.kind === 'Viết đoạn' ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
+  const blank = S => S.parts.reduce((n, P) => n + (X.free(P) ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
   root.GBExamWord = { make, names, one, blank, total };
 })(typeof window === 'undefined' ? globalThis : window);

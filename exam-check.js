@@ -22,7 +22,7 @@
   function look(doc) {
     const out = [], qs = doc.parts.flatMap(P => P.qs), put = (t, L) => { if (L.length) out.push({ t: t(L), n: L[0].n || 0 }); }; if (!qs.length) return doc.skill && /Writing|Speaking/.test(doc.skill) ? out : [{ t: 'Không thấy câu hỏi nào', n: 0 }];
     const miss = []; qs.forEach((q, i) => { const a = i ? no(qs[i - 1]) : 0, b = no(q); if (i && b > a + 1 && b <= a + 6) for (let k = a + 1; k < b; k++) miss.push({ k, n: q.n }); }); put(L => 'Thiếu câu ' + short(L.map(x => x.k)), miss);
-    const none = qs.filter(q => !has(q)), need = none.filter(q => !doc.parts.some(P => P.kind === 'Viết đoạn' && P.qs.includes(q))); if (need.length === qs.length) out.push({ t: 'Chưa thấy đáp án nào trong file', n: 0 }); else put(L => 'Chưa có đáp án: câu ' + short(L.map(no)), need);
+    const none = qs.filter(q => !has(q)), need = none.filter(q => !doc.parts.some(P => X.free(P) && P.qs.includes(q))); if (need.length === qs.length) out.push({ t: 'Chưa thấy đáp án nào trong file', n: 0 }); else put(L => 'Chưa có đáp án: câu ' + short(L.map(no)), need);
     const few = doc.parts.flatMap(P => { const m = P.qs.filter(q => q.opts.length), top = Math.max(0, ...m.map(q => q.opts.length)), full = m.filter(q => q.opts.length === top).length; return m.filter(q => q.opts.some(o => !plain(o).trim()) || q.opts.length < top && top <= 4 && full > m.length / 2); }); put(L => 'Thiếu lựa chọn: câu ' + short(L.map(no)), few);
     put(L => 'Đề còn dính lời giải: câu ' + short(L.map(no)), qs.filter(q => LEAK.test(q.stem) || q.opts.some(o => LEAK.test(o))));
     put(L => 'File ghi hai đáp án khác nhau: câu ' + short(L.map(no)), qs.filter(q => q.clash)); return out;

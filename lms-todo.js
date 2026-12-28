@@ -308,7 +308,7 @@
       c.from('classes').select('id,class_code,class_name,is_active').then(ok),
       c.from('class_settings').select('class_id,is_archived').then(ok),
       c.from('students').select('id,class_id,student_name').eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('student_name').then(ok),
-      c.from('writing_submissions').select('assignment_id,student_id').is('reviewed_at', null).then(ok),
+      Promise.all([c.from('writing_submissions').select('assignment_id,student_id').is('reviewed_at', null).then(ok), c.from('open_answers').select('assignment_id,student_id').is('reviewed_at', null).not('submitted_at', 'is', null).then(ok, function () { return []; })]).then(function (x) { return x[0].concat(x[1]); }),
       c.from('app_settings').select('key,value').in('key', [KEY, 'tuition_ledger', 'class_programs', 'class_plans']).then(ok),
       window.GBDue && GBDue.list ? null : script('money-due.js?v=5'),
       window.GBPlan ? null : script('lms-plan.js?v=1')
@@ -333,7 +333,7 @@
     out.sort(function (a, b) { return b.live - a.live; });
     if (ed && !ed.busy && !out.some(isEd)) ed = null;
     var wr = {}; R[4].forEach(function (w) { if (cls[where[w.student_id]]) wr[w.assignment_id + '|' + w.student_id] = 1; }); var nw = Object.keys(wr).length;
-    if (nw) out.push({ t: 'Chấm Writing', s: nw + ' bài đang chờ', go: function () { go('teacher.html', '#bai-nop'); } });
+    if (nw) out.push({ t: 'Chấm bài viết, thu âm', s: nw + ' bài đang chờ', go: function () { go('teacher.html', '#bai-nop'); } });
     /* tiền: chỉ khoản tới hạn hôm nay hoặc đã trễ; từ 3 khoản thì gom một dòng */
     var money = set.tuition_ledger ? GBDue.list(set.tuition_ledger).filter(function (x) { return x.date <= t; }) : [], fin = function () { go('tuition.html', '#thu-chi'); };
     if (money.length > 2) { var late = money.filter(function (x) { return x.date < t; }).length; out.push({ t: 'Khoản tiền tới hạn', s: money.length + ' khoản' + (late ? ', ' + late + ' khoản đã trễ' : ''), c: late ? 'r' : 'l', go: fin }); }
