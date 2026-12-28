@@ -751,9 +751,9 @@ window.GBExamEditor = (() => {
     }
     /* nghe chép chính tả, dịch, nghe và thu âm (exam-open.js): dán cả đoạn, trang chia câu; có file audio thì máy chép ra chữ (Edge Function exam-voice) */
     const OPEN = P => S.format !== 'ie' && /^(?:Nghe chép chính tả|Dịch |Nghe và thu âm)/.test(P.form || '') ? X.openOf(P) : '';
-    let lineAt = null; const hearLine = async (P, q, rate) => {
-      if (lineAt) { lineAt.pause(); lineAt = null; } const t = X.said(P, q); if (!t) { LMS.toast('Gõ câu cho máy đọc trước.'); return; } if (!await needId()) return; LMS.toast('Đang tạo giọng đọc…');
-      const u = (await SAY.lines(o.client, row.id, [t]))[t]; if (!u) { LMS.toast('Chưa tạo được giọng đọc. Kiểm tra mạng rồi thử lại.'); return; } lineAt = new Audio(u); lineAt.preservesPitch = true; lineAt.playbackRate = rate || 1; lineAt.play().catch(() => LMS.toast('Không phát được giọng đọc.'));
+    const lineOf = async (P, q) => {
+      const t = X.said(P, q); if (!t) { LMS.toast('Gõ câu cho máy đọc trước.'); return ''; } if (!await needId()) return ''; const told = setTimeout(() => LMS.toast('Đang tạo giọng đọc…'), 400);
+      const u = (await SAY.lines(o.client, row.id, [t]))[t]; clearTimeout(told); if (!u) LMS.toast('Chưa tạo được giọng đọc. Kiểm tra mạng rồi thử lại.'); return u || '';
     };
     const cutLines = t => { const L = t.replace(/\r/g, '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (L.length > 1) return L; return (L[0] || '').replace(/([.!?]+["”’')]*)\s+(?=["“‘'(]?[\p{Lu}\d])/gu, (m, a, i, all) => /\b(?:Mr|Mrs|Ms|Dr|St|vs|etc)\.$/i.test(all.slice(0, i + a.length)) ? m : a + '\n').split('\n').map(x => x.trim()).filter(Boolean); };
     function scriptBox() {
@@ -917,7 +917,7 @@ window.GBExamEditor = (() => {
     /* việc bấm trong trang đề */
     function onAct(k, q, m) {
       if (k === 'say') { const w = String(m.v || ''), Z = S.parts[cur]; if (Z && SAY.WORD.test(w)) hearW(Z, w); return; } if (k === 'notes') { try { localStorage.gb_sd_notes = m.v ? '1' : ''; } catch (e) { /* bị chặn: chỉ nhớ tới lần vẽ kế */ } return; }
-      if (k === 'line') { const x = q && S.parts.find(z => z.qs.includes(q)); if (x) hearLine(x, q, +m.v); return; }
+      if (k === 'line') { const x = q && S.parts.find(z => z.qs.includes(q)); const v = view; (x ? lineOf(x, q) : Promise.resolve('')).then(u => { if (v && v === view) v.line(m.n, u); }, () => { if (v && v === view) v.line(m.n, ''); }); return; }
       const P = q ? S.parts.find(z => z.qs.includes(q)) : S.parts[cur], T = P && passage(P), i = q ? P.qs.indexOf(q) : -1; if (!P) return; if (q && k !== 'exp') { ask = q; cur = S.parts.indexOf(P); }
       if (k === 'exp') { q.exp = String(m.v); edited(P, q, 'exp'); } else if (k === 'undo') step(m.v); else if (k === 'add') plusQ(P, i + 1); else if (k === 'del') minusQ(P, q);
       else if (k === 'up' || k === 'down') { moveQ(i, i + (k === 'up' ? -1 : 1)); if (one()) view.ask(q); }

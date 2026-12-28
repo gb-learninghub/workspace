@@ -287,7 +287,7 @@ window.GBExamPreview = (() => {
     const drop = () => { [live, next].forEach(f => f && f.remove()); live = next = null; }; /* đổi khổ hay đổi bản thì mở lại từ đầu, vì trang bài tính bố cục lúc mở */
     new ResizeObserver(() => requestAnimationFrame(() => { home(); fit(); })).observe(stage);
     mode(); label();
-    return { bar, node, panel, part, ask, tools, fit, home, dd: (n, ...L) => { for (let i = DD.length; i--;) if (DD[i].dataset.n === n && !DD[i].isConnected) DD.splice(i, 1); const d = dd(n, ...L); d.dataset.n = n; return d; }, set, look() { push(); paint(); }, close() { ac.abort(); if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
+    return { line(n, u) { if (live) live.contentWindow.postMessage({ line: { n, u } }, '*'); }, bar, node, panel, part, ask, tools, fit, home, dd: (n, ...L) => { for (let i = DD.length; i--;) if (DD[i].dataset.n === n && !DD[i].isConnected) DD.splice(i, 1); const d = dd(n, ...L); d.dataset.n = n; return d; }, set, look() { push(); paint(); }, close() { ac.abort(); if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
       /* nháp đổi ở ngoài khung: now = đổi thứ tự phần, câu, đổi cả nháp thì mở lại ngay và bỏ qua chỗ sửa từ khung cũ */
       touch(now) { if (!on) return; clearTimeout(timer); if (now) { stale = true; load(); } else timer = setTimeout(load, 700); }, get on() { return on; }, get open() { return !!open; }, get state() { return { dev, ver }; } };
   }

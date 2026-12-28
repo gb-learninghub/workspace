@@ -8,7 +8,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=2', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=1', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
