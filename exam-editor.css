@@ -166,15 +166,29 @@ html:root:root:root:root:root:root body :is(#soan,#sd-dlg) .sd-file:not(.sd-lk){
 #soan .sd-ps:empty{display:none}#soan .sd-ps{font-size:13px;color:#5F6B7A;white-space:nowrap}
 html:root:root:root:root:root:root body #soan .sd-ddp .kho-sub{display:grid;justify-items:start;gap:0!important;margin:0!important;overflow:visible}html:root:root:root:root:root:root body #soan .sd-ddp .kho-sub>button{height:38px!important;padding:0!important;font-size:14px!important}html:root:root:root:root:root:root body #soan .sd-ddp .btn-soft{height:38px!important}
 html:root:root:root:root:root:root body #soan .sd-vbar>.kho-sub{gap:16px!important;margin:0!important}html:root:root:root:root:root:root body #soan .sd-vbar>.kho-sub>button{padding:0!important;font-size:14px!important}
-#soan .sd-q:not(.now) .sd-ex{display:none}#soan .sd-ex{background:none;padding:0}#soan .sd-q.now{background:#FBF6E6;box-shadow:0 0 0 8px #FBF6E6}#soan .sd-qa{border-top:0;gap:20px}
+#soan .sd-q:not(.now) .sd-ex{display:none}#soan .sd-ex{background:none;padding:0}#soan .sd-q.now{background:#ECEAE4;box-shadow:0 0 0 8px #ECEAE4;border-radius:0}#soan .sd-q.now>.sd-n{background:#16181D!important;border-color:#16181D!important;color:#fff!important}#soan .sd-qa{border-top:0;gap:20px}
 }
 /* Soạn nhiều đề: tên, key, tình trạng, nút thẳng một cột ở mọi hàng */
 .sd-mx{display:flex;gap:16px;justify-content:flex-end;margin-left:auto}
 @media(min-width:800px){.sd-mh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px) minmax(0,210px) 220px;gap:16px}.sd-mh :is(b,span){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Chia file về các phần: bỏ khung lồng khung, chỉ còn vạch ngăn */
-#sd-dlg .sd-cs{background:none;border-radius:0;padding:0 0 8px}#sd-dlg .sd-cs h3{margin:8px 0 0;padding:0 0 8px;font-size:15px;border-bottom:1px solid #6B6F78}#sd-dlg .sd-cs.is-no{background:#FFF1DE;padding:4px 12px 8px}#sd-dlg .sd-cb{background:none;border-radius:0;padding:10px 0}#sd-dlg .sd-cb+.sd-cb{margin-top:0;border-top:1px solid #DDD9D0}}
+#sd-dlg .sd-cs{background:none;border-radius:0;padding:0 0 8px}#sd-dlg .sd-cs h3{margin:8px 0 0;padding:0 0 8px;font-size:15px;border-bottom:1px solid #6B6F78}#sd-dlg .sd-cb{background:none;border-radius:0;padding:10px 0}#sd-dlg .sd-cb+.sd-cb{margin-top:0;border-top:1px solid #DDD9D0}}
 /* đề mới chưa có tài liệu: hàng chọn chỗ và nút tải tài liệu, thẳng hai mép với khung bên dưới */
-.sd-strip.is-off{opacity:.55}#soan .sd-strip .sd-f{margin:0}#soan .sd-strip .sd-fc{border-radius:0;background:#fff}
+#soan .sd-strip .sd-f{margin:0}#soan .sd-strip .sd-fc{border-radius:0;background:#fff}
 html:root:root:root:root:root:root body #soan .sd-strip .sd-up{height:44px!important;width:auto!important;min-width:0!important;padding:0 20px!important;border:0!important;border-radius:4px!important;background:#16181D!important;box-shadow:none!important;color:#fff!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
 @media(min-width:1024px){#soan .sd-strip .sd-f{display:flex;gap:12px}#soan .sd-strip .sd-fc{flex:1 1 0!important;min-width:0}#soan .sd-strip .sd-fc.is-prog{flex:1.4 1 0!important}#soan .sd-strip .sd-fc.is-no{flex:0 0 110px!important}#soan .sd-up{flex:none}}
 @media(max-width:1023px){#soan .sd-up{grid-column:1/-1}}
+/* 28/12/2026, Bộ 3 Tương phản (Bảo chốt): máy tính có đầu trang đen chữ vàng, hàng chương trình luôn hiện, bảng xổ đen */
+@media(max-width:1023px){#soan .sd-strip.is-on{display:none}.sd-hd{display:grid;gap:12px}}
+@media(min-width:1024px){
+#soan .sd-hd{background:#16181D;color:#fff;padding:12px 20px 10px;display:grid;gap:4px}#soan .sd-chg{display:none}
+#soan .sd-hd h2,#soan .sd-hd .sd-name{color:#E5C16B!important}#soan .sd-hd .tag{color:#C9CDD4!important;background:none!important}#soan .sd-hd .tag.is-bad{color:#F2B45C!important}
+html:root:root:root:root:root:root body #soan#soan .sd-hd .btn-soft:not(.sd-st2 *){color:#fff!important;background:none!important;text-decoration-color:#8B909A!important}html:root:root:root:root:root:root body #soan#soan .sd-hd .btn-soft:enabled:hover,html:root:root:root:root:root:root body #soan#soan .sd-hd .sd-mb[aria-expanded=true]{color:#E5C16B!important}html:root:root:root:root:root:root body #soan#soan .sd-hd .sd-top .sd-warn.sd-warn{color:#F2B45C!important;text-decoration-color:#F2B45C!important}
+html:root:root:root:root:root:root body #soan#soan .sd-hd .btn-primary{background:#fff!important;color:#16181D!important;box-shadow:none!important}#soan .sd-hd :focus-visible{outline-color:#E5C16B!important}
+#soan .sd-hd .sd-mp{background:#16181D!important;border-color:#4A4E57!important;color:#fff}#soan .sd-hd .sd-mp p{color:#C9CDD4!important}
+#soan#soan .sd-strip .sd-f{gap:24px;align-items:center}#soan#soan .sd-strip .sd-fc{flex:0 0 auto!important;width:150px;height:36px;padding:0;background:none;color:#fff;box-shadow:none}#soan#soan .sd-strip .sd-fc.is-prog{width:190px;flex:0 0 auto!important}#soan#soan .sd-strip .sd-fc.is-grp{width:260px}#soan#soan .sd-strip .sd-fc.is-no{width:84px;flex:0 0 auto!important}
+#soan .sd-strip .sd-fc:not(.is-no)>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#soan .sd-strip .sd-fc.is-no>b{color:#C9CDD4;font-size:14px}#soan .sd-strip .sd-fc :is(select,input){font-size:14px;font-weight:600;color:#fff;opacity:1;text-overflow:ellipsis}#soan .sd-strip option{color:#1B1D22;background:#fff}
+#soan .sd-strip .sd-fc select{width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9CDD4' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}#soan .sd-strip .sd-fc select:disabled{background-image:none!important}#soan .sd-strip .sd-fc:focus-within{box-shadow:0 2px 0 #E5C16B}
+html:root:root:root:root:root:root body #soan#soan .sd-strip .sd-up.sd-up{height:36px!important;margin-left:auto!important;padding:0!important;background:none!important;color:#fff!important;font-weight:700!important;text-decoration:underline #8B909A!important;text-underline-offset:6px!important}
+#soan .sd-ddp{background:#16181D;border-color:#16181D}html:root:root:root:root:root:root body #soan#soan .sd-ddp :is(.kho-sub>button,.btn-soft){color:#fff!important;background:none!important}html:root:root:root:root:root:root body #soan#soan .sd-ddp .kho-sub>button[aria-pressed=true],html:root:root:root:root:root:root body #soan#soan .sd-ddp :is(.kho-sub>button,.btn-soft):hover{color:#E5C16B!important}#soan .sd-ddp .sd-ps{color:#C9CDD4}
+}
