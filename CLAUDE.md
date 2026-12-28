@@ -64,6 +64,14 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 - (Bảo duyệt mẫu 27/12/2026) **Điểm game** (`lms-game.js`, `GBGame`, lưu ở `app_settings` khoá `class_games`): chỉ lớp được tick **Có điểm game** trong cửa sổ Sửa lớp (`#new-game`) mới có; bỏ tick vẫn giữ điểm. Trang lớp có mục Điểm game (`#diem-game`, `gameTab`, `renderGame`): khung đen ghi em dẫn đầu tháng và nút Ghi điểm, bốn số Lần chơi, Em đã chơi, Tổng điểm lớp, Cao nhất, dưới là bảng xếp hạng mỗi lần xem một tháng (‹ ›, `S.gameM`), mỗi lần chơi một cột, bấm ngày để sửa, xóa; bằng điểm thì cùng hạng, không chơi thì ghi –. Cửa sổ `dlg-game` (`openGame`, `fillGame`, `saveGame`): Từng em hoặc Theo đội (2 đến 4 đội, em vắng chọn Nghỉ), nút −1, +1, +5; lưu theo đội thì ghi thành điểm từng em, mở lại là Từng em. Trang học viên, Tổng quan (`gameBox` trong `student.js`): phần Điểm game riêng, thu gọn được, tiêu đề ghi Tháng N: điểm của em, xổ ra có Điểm của em, Lần chơi, Lần gần nhất và top 3 của lớp, không ghi hạng của em, tháng chưa chơi thì ẩn. Lấy từ RPC chỉ đọc `student_game` (`docs/superpowers/sql/2026-12-27-student-game.sql`). Điểm game không trộn vào điểm bài tập. Sửa cách tính thì sửa cả `GBGame.rank` và hàm SQL, chạy `node --test tools/lms-game.test.mjs`, tăng `lms-game.js?v=` ở `class.html`, `classes.html`.
 - Menu là `<nav id="lms-nav">`, có ở mọi trang quản lý. Thêm hoặc đổi mục menu phải sửa ở tất cả các trang.
 
+## Quy tắc canh chỉnh (Bảo chốt 28/12/2026, mọi trang, mọi khổ máy)
+
+- Mọi thứ thẳng hàng cả ngang lẫn dọc: chữ, số, nút cùng loại nằm chung một mép từ trên xuống, cùng hàng thì ngang nhau.
+- Hàng và cột đều nhau: cùng chiều cao, cùng khoảng cách, cột cố định, không co giãn theo nội dung từng hàng.
+- Dữ liệu ưu tiên nằm đúng một hàng, không để tự nhảy xuống hàng. Chật thì rút chữ, sắp lại chỗ, hoặc chia sẵn thành các hàng cố định. Không trông vào `flex-wrap` để tự xuống hàng.
+- Chỗ nào buộc phải xuống hàng (kể cả chia sẵn thành nhiều hàng) thì hỏi Bảo duyệt trước rồi mới đưa lên web. Đoạn văn, đề bài, lời giải là chữ chảy tự nhiên, không tính.
+- Trước khi đẩy phải thử ở 430px và 1440px với tên dài nhất, số lớn nhất.
+
 ## Quy tắc không được phá
 
 - Mỗi bài chỉ có **một bản** trong repo. Trước khi sửa file bài, tra đường dẫn đang dùng trong Supabase (`assignments.page_path`, `week_materials.url`, `library_items.url`) và chỉ sửa đúng file đó. Bài đã dời sang thư mục bộ đề (ví dụ IELTS 09: `ielts/de09/`, không còn ở `ielts/w14/`) thì dời bằng `git mv`, không để lại bản sao ở thư mục tuần; dựng lại bằng script (`build_ielts.py`, `build_reading.py`) thì `--folder` là thư mục bộ đề. Sau khi dời hoặc dựng, kiểm không có tên file trùng: `git ls-files '*.html' | awk -F/ '{print $NF}' | sort | uniq -d` phải rỗng.
