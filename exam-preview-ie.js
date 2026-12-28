@@ -144,7 +144,7 @@ window.GBExamPreviewIe = (() => {
       all('.hslot').forEach(s => { const x = s.querySelector('.muted'), n = num(s.closest('.hrow,.hps') || s), v = K[n] || (x && x.dataset.o); if (!x) return; if (!x.dataset.o) x.dataset.o = x.textContent; if (v && x.textContent !== v) x.textContent = v; set(s, 'ed-key', !!K[n]); });
     }
     if (E) {
-      const t0 = Date.now(); Date.now = () => t0; let was = 0; const inside = e => e.target.closest && e.target.closest(ROOT) && !e.target.closest('.sbar'), at = n => { if (n && n !== was) { was = n; tell({ q: n }); } };
+      const t0 = Date.now(); Date.now = () => t0; let was = 0; const inside = e => e.target.closest && e.target.closest(ROOT) && !e.target.closest('.sbar,.edt'), at = n => { if (n && (n !== was || cfg.tools)) { was = n; tell({ q: n, hit: cfg.tools }); } };
       const type = e => { const g = e.target.closest('input.gap'), f = e.target.closest('[data-ed]'); if (g) { const n = num(g); K[n] = g.value; marks(); grow(g); tell({ ed: { k: 'ans', n, h: g.value } }); return; } if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; cfg.refs[f._ed].h = f.innerHTML; tell({ ed: { k: 'text', id: f._ed, h: f.innerHTML } }); };
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend', 'keydown', 'keyup', 'input', 'paste', 'drop', 'dragstart', 'contextmenu'].forEach(t => addEventListener(t, e => {
         if (!inside(e) || (window.GBExamLook && window.GBExamLook.hit(e, num))) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
@@ -157,7 +157,7 @@ window.GBExamPreviewIe = (() => {
       addEventListener('focusin', e => { if (inside(e)) at(num(e.target)); }, true); addEventListener('selectionchange', e => e.stopImmediatePropagation(), true);
     }
     document.addEventListener('DOMContentLoaded', () => {
-      if (E) document.body.classList.add('ed-on'); const mo = new MutationObserver(dress); mo.observe(document.body, { childList: true, subtree: true }); dress();
+      if (E) document.body.classList.add('ed-on'); if (cfg.tools) window.GBExamTools.start(tell); const mo = new MutationObserver(dress); mo.observe(document.body, { childList: true, subtree: true }); dress();
       let k = 0; const t = setInterval(() => { /* bấm qua ô nhập mã và bảng hướng dẫn */
         const b = $('.ov .brow .pill:not(.ghost)'); if (b) b.click(); if ((b || !tab().length) && ++k < 60) return; if (!b && ++k < 4) return; clearInterval(t); go(cfg.part, cfg.q); const v = $('.mvb[data-v="' + cfg.v + '"]'); if (v && !v.classList.contains('on')) v.click();
         const SC = ['#passage,#task', '#qs,#pw']; if (!cfg.q) SC.forEach((s, i) => { const e = $(s); if (e) e.scrollTop = cfg.y[i]; });
