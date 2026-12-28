@@ -148,3 +148,4 @@ html:root:root:root:root:root:root body #soan .sd-vbar .sd-mini[aria-pressed=tru
 html:root:root:root:root:root:root body #soan .sd-edit>.kho-sub{margin-left:-12px!important}
 @media(max-width:1023px){html:root:root:root:root:root:root body #soan .sd-vbar>.kho-sub{margin:0 12px 0 -12px!important}}
 @media(max-width:640px){#soan .sd-kind .sd-ka{display:flex;gap:4px 20px}#soan .sd-top{gap:4px 20px}}
+html:root:root:root:root:root:root body :is(#soan,#sd-dlg) .sd-file:not(.sd-lk){border-radius:0!important}
