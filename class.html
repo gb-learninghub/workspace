@@ -527,7 +527,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <h2 id="do-title">Mục tiêu nội dung</h2>
       <div class="text-sm text-slate-600">Bấm tên học sinh khi đã hoàn thành.</div>
       <div class="row2" style="margin-top:10px">
-        <div><label for="do-group">Chủ điểm</label><input id="do-group" type="text" class="field" list="do-groups" autocomplete="off" placeholder="Unit 1"><datalist id="do-groups"></datalist></div>
+        <div><label for="do-group">Chủ điểm</label><input id="do-group" type="text" class="field" list="do-groups" autocomplete="off" placeholder="Unit 01"><datalist id="do-groups"></datalist></div>
         <div><label for="do-title-in">Mục tiêu</label><input id="do-title-in" type="text" class="field" autocomplete="off" placeholder="Tenses"></div>
       </div>
       <div class="acts" style="margin-top:8px"><button type="button" id="do-add" class="btn-primary">Thêm mục tiêu</button></div>
@@ -774,7 +774,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         owe = Math.max(0, k(old, 'cancel') - k(old, 'makeup'));
         for (let d = new Date(2026, 11, 1); ymd(d).slice(0, 7) < cur; d.setMonth(d.getMonth() + 1)) { const m = ymd(d).slice(0, 7); if (m !== first) owe += need(m) - inM(m).filter(held).length; }
       } else if (!bySes) { const up = S.sessions.filter(x => x.session_date <= sun); owe = k(up, 'cancel') - k(up, 'makeup'); }
-      return { month: Number(cur.slice(5)), done, left: rule ? Math.max(0, need(cur) - inM(cur).filter(held).length) : total ? Math.max(0, total - inM(cur).filter(held).length) : k(inM(cur), 'planned'), owe: Math.max(0, owe) };
+      return { month: cur.slice(5), done, left: rule ? Math.max(0, need(cur) - inM(cur).filter(held).length) : total ? Math.max(0, total - inM(cur).filter(held).length) : k(inM(cur), 'planned'), owe: Math.max(0, owe) };
     }
     function renderCount() {
       const c = countOf(), n = (v, t, x) => `<div class="${x || ''}"><b>${v ? pad(v) : 0}</b><span>${t}</span></div>`;
@@ -1101,12 +1101,12 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const pad = t => `<${t} class="w"></${t}>`.repeat(Math.max(0, 5 - show.length));
       const none = (r, m) => `<td class="w off">${m >= r.x.since && GBFund.isOff(f, m, r.st.id) ? '<span title="Không đóng tuần này">–</span>' : ''}</td>`;
       const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
-      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : `<div class="fd-m"><div class="fd-v"><button type="button" data-fm="${months[at + 1] || ''}" aria-label="Tháng trước"${months[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${Number(mo.slice(5))}</span><button type="button" data-fm="${months[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
+      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : `<div class="fd-m"><div class="fd-v"><button type="button" data-fm="${months[at + 1] || ''}" aria-label="Tháng trước"${months[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${mo.slice(5)}</span><button type="button" data-fm="${months[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
       if (left0) $('fund-stu').querySelector('.fd-g').scrollLeft = left0;
       const sp = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       const shut = fundShut(), spH = [...new Set(sp.map(x => x.date.slice(0, 7)))].map(k => {
         const l = sp.filter(x => x.date.slice(0, 7) === k), off = shut.includes(k);
-        return `<div class="fd-mh"><button type="button" data-fg="${k}" aria-expanded="${!off}">Tháng ${Number(k.slice(5))}${k.slice(0, 4) === now.slice(0, 4) ? '' : '/' + k.slice(0, 4)}${window.GBIcon ? GBIcon('chevron-down', 14) : ''}</button><small>${l.length} khoản</small><b>${vnd(l.reduce((a, x) => a + Number(x.amount), 0))}</b></div>` + (off ? '' : l.map(x => `<div class="fd-r"><button type="button" class="fd-o" data-sp="${esc(x.id)}" title="Bấm để sửa">${esc(x.note || 'Chi quỹ')}<small>Ngày chi: ${shortDate(dateOf(x.date))}</small></button><b>${vnd(x.amount)}</b></div>`).join(''));
+        return `<div class="fd-mh"><button type="button" data-fg="${k}" aria-expanded="${!off}">Tháng ${k.slice(5)}${k.slice(0, 4) === now.slice(0, 4) ? '' : '/' + k.slice(0, 4)}${window.GBIcon ? GBIcon('chevron-down', 14) : ''}</button><small>${l.length} khoản</small><b>${vnd(l.reduce((a, x) => a + Number(x.amount), 0))}</b></div>` + (off ? '' : l.map(x => `<div class="fd-r"><button type="button" class="fd-o" data-sp="${esc(x.id)}" title="Bấm để sửa">${esc(x.note || 'Chi quỹ')}<small>Ngày chi: ${shortDate(dateOf(x.date))}</small></button><b>${vnd(x.amount)}</b></div>`).join(''));
       }).join('');
       $('fund-out').innerHTML = '<div class="fd-h"><h4>Đã chi</h4></div>' + (spH || '<p class="cw-0">Chưa chi lần nào.</p>');
       $('dss-list').innerHTML = (spH || '<p class="cw-0">Chưa chi lần nào.</p>') + '<button type="button" class="fd-add" data-sp="">Chi tiền</button>';
@@ -1236,7 +1236,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     function renderGame() {
       const g = S.game; if (!g) return;
-      const now = ymd(new Date()).slice(0, 7), ms = GBGame.months(g, now), at = Math.max(0, ms.indexOf(ms.includes(S.gameM) ? S.gameM : now)), mo = ms[at], mn = Number(mo.slice(5));
+      const now = ymd(new Date()).slice(0, 7), ms = GBGame.months(g, now), at = Math.max(0, ms.indexOf(ms.includes(S.gameM) ? S.gameM : now)), mo = ms[at], mn = mo.slice(5);
       const l = GBGame.of(g, mo), r = GBGame.rank(g, S.students, mo), top = r.filter(x => x.rank === 1 && x.total), pt = (x, st) => x.pts[st.id];
       $('gm-hero').innerHTML = `<div><small>Dẫn đầu tháng ${mn}</small><b title="${esc(top.map(x => x.st.student_name).join(', '))}">${top.length ? esc(shortName(top[0].st.student_name)) + (top.length > 1 ? ' +' + (top.length - 1) : '') : 'Chưa có'}</b></div><div class="cw-acts"><button type="button" data-gp="">Ghi điểm</button></div>`;
       $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [S.students.filter(st => l.some(x => pt(x, st) != null)).length, 'Em đã chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [top.length ? top[0].total : 0, 'Điểm dẫn đầu']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -1259,7 +1259,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dgm-seg').querySelectorAll('[data-gt]').forEach(b => b.setAttribute('aria-pressed', String(!!b.dataset.gt === w.team)));
       $('dgm-k').hidden = !w.team; $('dgm-k').textContent = w.k + ' đội, đổi số đội';
       $('dgm-list').innerHTML = !w.team ? S.students.map((st, i) => step('p', i, w.p[i], esc(st.student_name))).join('')
-        : ks.map(i => step('tp', i, w.tp[i], 'Đội ' + (i + 1))).join('') + '<p class="gl-h">Ai ở đội nào</p>' + S.students.map((st, i) => { const n = esc(st.student_name); return `<div class="gl" role="group" aria-label="${n}"><b>${n}</b><span>${ks.map(k => `<button type="button" data-gk="${i},${k}" aria-pressed="${w.t[i] === k}" aria-label="Đội ${k + 1}">${k + 1}</button>`).join('')}<button type="button" data-gk="${i},-1" aria-pressed="${w.t[i] < 0}">Nghỉ</button></span></div>`; }).join('');
+        : ks.map(i => step('tp', i, w.tp[i], 'Đội 0' + (i + 1))).join('') + '<p class="gl-h">Ai ở đội nào</p>' + S.students.map((st, i) => { const n = esc(st.student_name); return `<div class="gl" role="group" aria-label="${n}"><b>${n}</b><span>${ks.map(k => `<button type="button" data-gk="${i},${k}" aria-pressed="${w.t[i] === k}" aria-label="Đội 0${k + 1}">0${k + 1}</button>`).join('')}<button type="button" data-gk="${i},-1" aria-pressed="${w.t[i] < 0}">Nghỉ</button></span></div>`; }).join('');
       gameOk();
     }
     const gamePts = () => { const w = S.gp, o = {}; S.students.forEach((st, i) => { const v = w.team ? (w.t[i] < 0 ? null : w.tp[w.t[i]]) : w.p[i]; if (v != null) o[st.id] = v; }); return o; };
@@ -1401,7 +1401,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const keys = Object.keys(M), show = S.histAll ? keys : keys.slice(0, 2), more = keys.slice(2).reduce((t, k) => t + M[k].length, 0);
       $('session-history-list').innerHTML = show.map(k => {
         const l = M[k], off = l.filter(isOff).length;
-        return `<p class="cw-g">Tháng ${Number(k.slice(5))}/${k.slice(0, 4)} · ${l.length - off} buổi${off ? `, nghỉ ${off}` : ''}</p>` + l.map(s => {
+        return `<p class="cw-g">Tháng ${k.slice(5)}/${k.slice(0, 4)} · ${l.length - off} buổi${off ? `, nghỉ ${off}` : ''}</p>` + l.map(s => {
           const mats = weekMats(s), txt = [s.lesson, s.note].filter(Boolean).map(esc).join(' · ');
           return `<div class="hs${isOff(s) ? ' off' : ''}"><b>${sessionLabel(s)}, ${shortDate(dateOf(s.session_date))}<small>${t5(s.start_time)} - ${t5(s.end_time)}${s.mode === 'online' ? ' · Online' : ''}</small></b><span class="hs-a">${attBtn(s, 'cw-att')}</span><span class="hs-w">${histWho(s)}</span><span class="hs-n">${txt ? `<span>${txt}</span>` : ''}${mats.length && !isOff(s) ? `<button type="button" data-mat="${s.id}" title="${esc(mats.join(', '))}">Học liệu tuần: ${esc(mats.join(', '))}</button>` : ''}</span><button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi ${sessionLabel(s)}, ${shortDate(dateOf(s.session_date))}">Sửa</button></div>`;
         }).join('');

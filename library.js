@@ -13,7 +13,7 @@
   PROGRAMS = withExtra(PROGRAMS);
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
-  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success ' + code.slice(2) : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'V-ACT & TN THPT' : P(code).name;
+  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success ' + pad(code.slice(2)) : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'V-ACT & TN THPT' : P(code).name;
   /* AC12 có hai thẻ: Global Success, và V-ACT & TN THPT (mỗi Đề NN gồm cả hai loại cùng số); dữ liệu vẫn giữ mã TN, DGNL riêng */
   const DUO = ['TN', 'DGNL'], viewOf = code => DUO.includes(code) ? 'TN' : code, viewName = code => code === 'TN' ? 'AC12' : P(code).name;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };

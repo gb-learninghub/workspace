@@ -339,7 +339,7 @@
     const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p).forEach(f => { (g[f.group] = g[f.group] || { prog: p, sub: f.sub, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
     /* In-class theo buổi (Bảo yêu cầu 26/12/2026): các lớp học cùng giờ chung một khung, bài của mọi chương trình trong buổi.
        Bấm Gộp để chọn bài cho buổi, từ hai bài thì mở chung một link có tab. Lưu ở app_settings khoá ic_buoi { "<ngày>|<giờ>": [{ u, n }] } */
-    const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2) : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
+    const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2).padStart(2, '0') : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
     const icSlot = el => [...el.querySelectorAll('.t-row[data-sid]')].map(r => T.sess.find(x => x.id === Number(r.dataset.sid))).filter(Boolean);
     const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
     const icPicked = l => (T.icPick[icSlotKey(l)] || []).filter(t => T.ic.some(x => icKey(x.url) === t.u));

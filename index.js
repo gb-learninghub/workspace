@@ -217,7 +217,7 @@
           const f = freeTimes(k, i), b = parseRanges(st.blocked[i]);
           return `<div class="sv-fb-d${k === todayKey ? ' today' : ''}"><b>${WD[i]} <span>${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span></b><div class="fb-l"><i class="fb free">Rảnh</i><span>${f.length ? f.map(x => `<em>${x}</em>`).join('') : '–'}</span></div><div class="fb-l" data-blocked="${i}" title="Sửa lịch bận"><i class="fb busy">Bận</i><span>${b.length ? b.map(r => `<em>${fmt(r.s)} - ${fmt(r.e)}</em>`).join('') : '–'}</span></div></div>`;
         }).join('');
-        $('sv-class').innerHTML = `<div class="sv-cls"><div class="sv-list"><div class="sv-head"><span>Lớp</span><span class="c">Chương trình</span><span></span><div class="sv-pills"><span>Buổi 1</span><span>Buổi 2</span><span>Buổi 3</span></div></div>${rows}</div><aside class="sv-fb"><h3>Rảnh và bận trong tuần</h3>${fb}</aside></div>`;
+        $('sv-class').innerHTML = `<div class="sv-cls"><div class="sv-list"><div class="sv-head"><span>Lớp</span><span class="c">Chương trình</span><span></span><div class="sv-pills"><span>Buổi 01</span><span>Buổi 02</span><span>Buổi 03</span></div></div>${rows}</div><aside class="sv-fb"><h3>Rảnh và bận trong tuần</h3>${fb}</aside></div>`;
         icons();
       }
       function drawDayView(list, dates, keys, todayKey, H0) {
@@ -378,7 +378,7 @@
           const spend = ledger.expenses.filter(x => cashMonth(x) === month && !x.card /* quẹt thẻ: lúc trả thẻ mới tính */).concat(flow('lend', 'Cho mượn', 'Trả nợ')), expenses = spend.reduce((n, x) => n + Number(x.amount || 0), 0);
           const rows = active.map(s => ({ name: s.student_name, cls: s.class_id, due: feeFor(s, month), paid: paidFor(s, month), debt: curDue(s), old: oldBalance(s) }));
           const others = ledger.incomes.filter(x => cashMonth(x) === month).concat(flow('borrow', 'Vay', 'Nhận lại')).concat((ledger.recurring || []).filter(r => r.loan && r.loan.date.slice(0, 7) === month).map(r => ({ note: 'Vay · ' + r.name, amount: r.loan.amount, date: r.loan.date }))), income = paid + others.reduce((n, x) => n + Number(x.amount || 0), 0);
-          st.overviewFinance = { month, dueCount: GBDue.count(ledger), due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, paidRows: cashPay.map(x => { const s = students.find(z => z.id === Number(x.student_id)); return { name: (s ? s.student_name : 'Học viên đã xóa') + (x.month !== month ? ' · tháng ' + Number(x.month.slice(5)) : ''), cls: s && s.class_id, paid: Number(x.amount || 0) }; }), oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
+          st.overviewFinance = { month, dueCount: GBDue.count(ledger), due, paid: income, debt, arrears, expenses, net: income - expenses, rows, others, spend, paidRows: cashPay.map(x => { const s = students.find(z => z.id === Number(x.student_id)); return { name: (s ? s.student_name : 'Học viên đã xóa') + (x.month !== month ? ' · tháng ' + x.month.slice(5) : ''), cls: s && s.class_id, paid: Number(x.amount || 0) }; }), oldRows: students.map(s => ({ name: s.student_name, cls: s.class_id, old: oldBalance(s) })) };
         } catch (_) { st.overviewFinance = null; }
       }
 
@@ -555,7 +555,7 @@
           $('ds-start').value = t5(s.start_time); $('ds-end').value = t5(s.end_time); $('ds-status').value = s.status;
           $('ds-lesson').value = s.lesson || ''; $('ds-lesson').placeholder = autoLesson(s) || 'Tự lấy từ Học liệu nếu đã giao'; $('ds-note').value = s.note || ''; $('ds-mode').value = s.mode || 'offline';
           $('ds-title').textContent = 'Sửa buổi học'; $('ds-del').hidden = false; $('ds-resched').hidden = false;
-          $('ds-info').textContent = classLabel(s.class_id) + (s.session_no ? ' · Buổi ' + s.session_no : '');
+          $('ds-info').textContent = classLabel(s.class_id) + (s.session_no ? ' · Buổi ' + pad(s.session_no) : '');
         } else {
           $('ds-id').value = ''; $('ds-class').value = classId; $('ds-date').value = date;
           $('ds-start').value = ''; $('ds-end').value = ''; $('ds-status').value = 'planned';
