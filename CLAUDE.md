@@ -76,6 +76,7 @@ Giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn. Bảo không biết
 
 - Trong lúc làm, ghi lại liên tục mọi quyết định thẩm mỹ, thiết kế tự đưa ra mà Bảo chưa dặn, chưa duyệt trong mẫu (màu, cỡ, vị trí, kiểu nút, cách ẩn hiện, trạng thái mặc định).
 - Làm xong thì liệt kê hết: đang dùng cách nào, các lựa chọn khác đã cân nhắc, kèm hình minh họa để Bảo chọn. Không có quyết định nào thì khỏi ghi.
+- (Bảo yêu cầu 28/12/2026) Đưa theo **bộ giao diện**, không hỏi lẻ từng chỗ: gom các quyết định mới thành hai, ba bộ hoàn chỉnh, mỗi bộ có tên, một tinh thần chung và hình cả màn hình; bộ đang dùng đứng đầu, nói rõ nghiêng về bộ nào. Bảo chọn nguyên bộ, muốn trộn thì nói thêm.
 
 ## Quy tắc không được phá
 
