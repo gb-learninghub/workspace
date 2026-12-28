@@ -54,6 +54,10 @@ html body:not(#_):not(#_):not(#_):not(#_){
 & tr.grp>td{border-bottom:1px solid #6B6F78!important}
 & :is(.student-list-panel tbody tr:not(.grp),.cls-r,.tuition-row,.gb td,.gb th,#grid td,#grid th,.pay-row,.loan-item){border-color:var(--ln)!important}
 & :is(.student-list-panel :is(table,thead,tbody,tr,th,td,td *:not(button,select,svg,path)),.tuition-debt-panel :is(.tuition-row,.tuition-head)){background-color:transparent!important}
+/* hàng tên cột dính trên đầu khi cuộn: phải có nền, không thì chữ đè lên hàng bên dưới */
+& .student-list-panel .student-table-scroll.student-table-scroll thead{background-color:var(--bg)!important}
+& .tuition-debt-panel .tuition-head:not(#_):not(#_){background-color:var(--bg)!important}
+& .gb thead th:not(#_):not(#_),& main>[data-t="hoc-sinh"] thead th:not(#_):not(#_){background-color:var(--bg)!important}
 & .loan-list .grp-h{margin-left:0!important;margin-right:0!important}
 & .tuition-main>section:first-child>.stat-tile .stat-n.mh:not(.m-show){justify-content:flex-start}
 & :is(.gb,.gb-w,.gb-b,.gb td,.gb th){background-color:transparent!important}
