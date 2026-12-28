@@ -59,9 +59,11 @@ const TALK = docx('Travel worksheet.docx', ['I. Choose the best answer A, B, C o
 const asg = (id, code) => ({ assignment_code: code, assignment_name: 'AC12 · TN THPT 15 · ' + code, kind: 'homework', page_path: 'x.html', is_active: true, id });
 const DB = { exam_docs: [], assignments: [asg(1, 'a-Mock'), asg(2, 'a-Practice')], classes: [], class_settings: [], app_settings: [], library_items: [1, 2].map(i => ({ id: i, program: 'TN', group_label: 'Đề 15', group_order: 150, part: i === 1 ? 'Mock' : 'Practice', part_order: i, assignment_id: i, url: null, title: null, assignments: asg(i, i === 1 ? 'a-Mock' : 'a-Practice') })) };
 DB.library_items.push({ id: 3, program: 'GS7', group_label: 'Unit 01', group_order: 10, part: 'Từ vựng', part_order: 1, assignment_id: 3, url: null, title: null, assignments: asg(3, 'gs7') }); /* kho mở sẵn AC07, không phải AC12 */
-let down = false, nid = 1; const writes = [], gave = [];
+let down = false, nid = 1; const wrongCol = [], writes = [], gave = [];
 function query(m) {
   const T = DB[m.table] || [], ok = r => m.where.every(([k, v, how]) => how === 'in' ? v.includes(r[k]) : how === 'like' ? v[0] === '%' ? String(r[k] || '').endsWith(v.slice(1)) : String(r[k] || '').startsWith(v.slice(0, -1).replace(/\\/g, '')) : (r[k] ?? null) === v);
+  /* bảng này không có cột id: xin nhầm thì hộp Giao bài đứng (lỗi 28/12/2026) */
+  if (m.table === 'assignment_classes' && [...String(m.cols || '').split(','), ...m.ord || []].includes('id')) { wrongCol.push(m.cols); return { data: null, error: { message: 'column assignment_classes.id does not exist' } }; }
   if (m.op !== 'select') writes.push(m.table); if (m.op === 'upsert' && m.table === 'assignment_classes') gave.push(...[].concat(m.body));
   if (m.op === 'upsert') { const i = T.findIndex(x => x.key === m.body.key); if (i < 0) T.push(m.body); else T[i] = m.body; return { data: null, error: null }; }
   if (m.op === 'insert') { if (m.table === 'exam_docs' && T.some(r => r.program === m.body.program && r.group_label === m.body.group_label && (r.part || '') === (m.body.part || ''))) return { data: null, error: { code: '23505', message: 'dup' } }; const r = { id: nid++, rev: 1, published_at: null, ...m.body }; if (m.table === 'library_items') r.assignments = (DB.assignments || []).find(a => a.id === r.assignment_id) || null; T.push(r); return { data: r, error: null }; }
@@ -72,7 +74,7 @@ function query(m) {
 }
 const STUB = `<script>window.__err=[];addEventListener('error',e=>{if(e.message)__err.push(e.message)});addEventListener('unhandledrejection',e=>__err.push('promise: '+(e.reason&&e.reason.message||e.reason)));
 window.supabase={createClient(){const from=table=>{const q={table,op:'select',where:[],body:null,one:false},a={then(y,n){return fetch('/db',{method:'POST',body:JSON.stringify(q)}).then(r=>r.json()).catch(e=>({data:null,error:{message:e.message}})).then(y,n)}};
-for(const k of ['in','like'])a[k]=(c,v)=>{q.where.push([c,v,k]);return a};for(const k of ['select','order','limit','gte','lte','not','neq'])a[k]=()=>a;for(const k of ['single','maybeSingle'])a[k]=()=>{q.one=true;return a};for(const k of ['eq','is'])a[k]=(c,v)=>{q.where.push([c,v]);return a};a.range=()=>a;for(const k of ['insert','update','delete','upsert'])a[k]=b=>{q.op=k;q.body=b||null;return a};return a};
+for(const k of ['in','like'])a[k]=(c,v)=>{q.where.push([c,v,k]);return a};for(const k of ['limit','gte','lte','not','neq'])a[k]=()=>a;a.select=s=>{q.cols=s;return a};a.order=s=>{(q.ord=q.ord||[]).push(s);return a};for(const k of ['single','maybeSingle'])a[k]=()=>{q.one=true;return a};for(const k of ['eq','is'])a[k]=(c,v)=>{q.where.push([c,v]);return a};a.range=()=>a;for(const k of ['insert','update','delete','upsert'])a[k]=b=>{q.op=k;q.body=b||null;return a};return a};
 return{from,rpc:(f,b)=>/^exam_/.test(f)?fetch('/rpc/'+f,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json()).catch(e=>({data:null,error:{message:e.message}})):((window.__rpc=window.__rpc||[]).push([f,b]),Promise.resolve({data:true,error:null})),storage:{from:()=>({upload:(p,f)=>fetch('/up/'+p,{method:'POST',body:f}).then(()=>({data:{},error:null})),getPublicUrl:p=>({data:{publicUrl:location.origin+'/audio/'+p}}),remove:async()=>({})})},auth:{getSession:async()=>({data:{session:{user:{id:'t'}}}}),onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({})}}}};</script>`;
 /* trang bài thật (soan/de-*.html) đọc bản vừa đăng ngay trên server giả này */
 const PAGE = `<script>if(!window.__st){window.__st=1;window.__err=[];addEventListener('error',e=>{if(e.message)__err.push(e.message)});window.WebSocket=function(){this.readyState=0;this.send=this.close=this.addEventListener=this.removeEventListener=function(){}};window.WebSocket.OPEN=1;const F=window.fetch;window.fetch=(u,o)=>{const m=/rpc\\/(\\w+)/.exec(String(u));return m?F('/page/'+m[1],{method:'POST',body:o&&o.body}):F(u,o)}}</script>`;
@@ -785,6 +787,7 @@ try {
   }
   await run(`document.getElementById('tf').remove()`);
   }
+  ok('không xin cột lạ của bảng giao bài', !wrongCol.length, wrongCol);
   ok('chỉ ghi vào exam_docs và mẫu chung', writes.every(x => x === 'exam_docs' || ((PHONE || NUT || KEO || KHUNG) && x === 'app_settings') || ((THEM || LY) && /^(assignments|library_items)$/.test(x)) || (NHIEU && /^(week_materials|assignment_classes)$/.test(x))), [...new Set(writes)]); const er = await run('window.__err'); ok('không có lỗi JS', !er.length, er);
 } catch (e) { bad++; await shot('dung'); console.log('✖ dừng: ' + e.message); try { await shot('loi'); console.log(await run('JSON.stringify([window.__err,location.hash,document.getElementById("msg").textContent])')); } catch { /* trang hỏng */ } }
 console.log(bad ? bad + ' chỗ chưa đạt' : 'Đạt hết'); ws.close(); ch.kill(); srv.close(); setTimeout(() => { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); process.exit(bad ? 1 : 0); }, 300);

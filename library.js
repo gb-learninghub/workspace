@@ -74,7 +74,7 @@
   }
   /* bài đang giao cho lớp nào, buổi nào, hạn nào (assignment_classes) */
   async function pageAll(q) { const out = []; for (let i = 0; ; i += 1000) { const r = await q().range(i, i + 999); if (r.error) throw r.error; out.push(...r.data || []); if ((r.data || []).length < 1000) return out; } }
-  async function loadGiven() { try { return await pageAll(() => c.from('assignment_classes').select('id,assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('id')); } catch (e) { return given; } }
+  async function loadGiven() { try { return await pageAll(() => c.from('assignment_classes').select('assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('assignment_id').order('class_id')); } catch (e) { return given; } }
   const CK = 'gb_kho'; let old = '';
   function paintOld() {
     try {
@@ -472,7 +472,7 @@
     $('as-items').innerHTML = skillRows(g.items); readRows(); drawRows(); $('dlg-assign').hidden = false;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id);
     try {
-      const [gv, dy, st, ex] = await Promise.all([pageAll(() => c.from('assignment_classes').select('id,assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('id')), loadDays(classes.map(x => x.id)),
+      const [gv, dy, st, ex] = await Promise.all([pageAll(() => c.from('assignment_classes').select('assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('assignment_id').order('class_id')), loadDays(classes.map(x => x.id)),
         c.from('students').select('id,student_name,class_id,student_code').eq('is_active', true).order('student_name'), c.from('assignment_excluded').select('student_id').in('assignment_id', aids)]);
       if (st.error || ex.error) throw st.error || ex.error; if (asgGroup !== g) return;
       given = gv; days = dy; stus = (st.data || []).filter(s => !/^000[01]$/.test(s.student_code)); excl = new Set((ex.data || []).map(x => x.student_id)); ready = true; readRows(); drawRows();
