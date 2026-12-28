@@ -19,7 +19,7 @@
     if (!p || p.kind === 'topic') return out;
     for (let i = 1; i <= n; i++) out.push([WORD[p.kind] + ' ' + pad(i), i * 10]);
     if (p.kind === 'unit' && p.reviews && n >= 2) { const h = Math.floor(n / 2), mid = Math.ceil(h / 2), h2 = Math.ceil((n - h) / 2); out.push(['Review Giữa kì 1', mid * 10 + 5], ['Review Cuối kì 1', h * 10 + 5], ['Review Giữa kì 2', (h + h2) * 10 + 5], ['Review Cuối kì 2', n * 10 + 5]); }
-    return out;
+    return out.sort((a, b) => a[1] - b[1]); /* đúng thứ tự học: Unit 03, Giữa kì 1, Unit 04... (Bảo yêu cầu 28/12/2026) */
   }
   window.GBLibPrograms = { MPI, GS_PARTS, DEFAULT_PROGRAMS, WORD, REVIEW_PARTS, defGroups };
 })();

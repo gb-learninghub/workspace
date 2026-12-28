@@ -88,7 +88,7 @@
   function blocks(ps) {
     const L = read(ps), gone = new Set(L.flatMap(z => z.used).filter(p => !SP.unitOf(p.t)));
     L.forEach(z => X.seal({ parts: [z] })); /* hình đọc từ Word đổi thành hình chờ tải lên */
-    return { list: L.map(z => ({ u: unitName(z.u), sec: LY, k: '', ly: true, part: partOf(z) })), rest: ps.filter(p => !gone.has(p)), big: L.some(z => z.paras.some(p => p.th)) || L.reduce((n, z) => n + weigh(z), 0) >= 600 };
+    return { list: L.map(z => ({ u: unitName(z.u), sec: LY, k: '', ly: true, sc: z.sc, part: partOf(z) })), rest: ps.filter(p => !gone.has(p)), big: L.some(z => z.paras.some(p => p.th)) || L.reduce((n, z) => n + weigh(z), 0) >= 600 };
   }
   function docs(B, names) {
     const G = new Map(); B.filter(b => b.ly && b.sec).forEach(b => { if (!G.has(b.u)) G.set(b.u, []); G.get(b.u).push(b.part); });

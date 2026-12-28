@@ -93,7 +93,7 @@ test('V-ACT: file chung, 5 phần, 30 câu, bài đọc đứng trước hay sau
 test('V-ACT: nhiều đề trong một file thì báo many', () => { assert.throws(() => X.parse('va', mk([...VA(0), ...VA(0)]), mk(VKEY)), /many/); });
 test('đoán chương trình, loại, chỗ từ tên file', () => {
   const g = n => { const x = X.guess(n, []); return [x.program, x.type, x.group, x.no]; };
-  assert.deepEqual(g('GS10 Đề cương ôn tập cuối kì 01 - Bộ 03.docx'), ['GS10', 'Đề cương', 'Review Cuối kì 1', 3]); assert.deepEqual(g('VACT 12.docx').slice(0, 2), ['DGNL', 'Đề thi']); assert.equal(g('VACT 12.docx')[3], 12);
+  assert.deepEqual(g('GS10 Đề cương ôn tập cuối kì 01 - Bộ 03.docx'), ['GS10', 'Bài tập', 'Review Cuối kì 1', 3]); assert.deepEqual(g('VACT 12.docx').slice(0, 2), ['DGNL', 'Đề thi']); assert.equal(g('VACT 12.docx')[3], 12);
   assert.deepEqual(g('GS08 Bài tập từ vựng Unit 3.docx').slice(0, 3), ['GS8', 'Bài tập', 'Unit 03']); assert.equal(g('IELTS 14 Reading.docx')[0], 'IE'); assert.deepEqual(g('de.docx'), ['', '', '', 0]);
 });
 test('không có key: vẫn đọc đủ câu, đáp án trống, chỉ nhắc thiếu đáp án', () => {
