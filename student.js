@@ -242,7 +242,7 @@
       const libBox = (() => {
         const L = S.lib, byCode = {}; asg.forEach(a => { byCode[a.code] = a; });
         let items = ((L && L.items) || []).filter(x => byCode[x.code]);
-        if (!items.length) items = asg.map(a => { /* kho chưa có bài thì dựng vị trí tạm từ đường dẫn file (Unit/Đề trong tên file) */
+        const guess = l => l.map(a => { /* kho chưa có bài thì dựng vị trí tạm từ đường dẫn file (Unit/Đề trong tên file) */
           const t = String(a.page_path || '').toLowerCase(), o = a.kind === 'homework' ? 1 : 2, G = (pc, w, n) => ({ code: a.code, program: pc, group: w + ' ' + pad(+n), group_order: +n * 10, part_order: o }); let m;
           if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(t))) return Object.assign(G('IE', 'Đề', m[1]), { part: m[2][0].toUpperCase() + m[2].slice(1) + ' · ' + (o === 1 ? 'Mock' : 'Practice') });
           if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return Object.assign(G(m[1].toUpperCase(), 'Đề', m[2]), { part: o === 1 ? 'Mock' : 'Practice' });
@@ -251,6 +251,8 @@
           if ((m = /(?:gs|ac)0*(6|7|8|9|10|11)-hk1/.exec(t))) return { code: a.code, program: 'GS' + m[1], group: 'Review Cuối kì 1', group_order: (+m[1] <= 9 ? 6 : 5) * 10 + 5, part: o === 1 ? 'Đề ôn tập' : 'Đề cương', part_order: o };
           if ((m = /gt0*\d+-0*(\d+)/.exec(t))) return Object.assign(G('GT', 'Chủ đề', m[1]), { part: 'Bài học' });
           return null; }).filter(Boolean);
+        if (!items.length) items = guess(asg);
+        else if (prog === 'ielts') { const has = new Set(items.map(x => x.group)); items = items.concat(guess(asg).filter(x => x.program === 'IE' && !has.has(x.group))); } /* Đề cũ (04 đến 08) đã giao mà chưa vào kho: vẫn bấm được ở dãy số */
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])X?$/, comm: /^GT$/ }[prog];
         if (PRX) items = items.filter(x => PRX.test(x.program));
         const cc = String((cls && (cls.code || cls.class_code)) || '').toUpperCase(), cm = /^AC0*(\d+)/.exec(cc);
@@ -301,7 +303,7 @@
           const todo = mk && pr ? (mockDone(mk) ? null : mk) : list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `${list.filter(y => y.first_score != null).length > 1 ? (x.kind === 'homework' ? 'Thi thử' : 'Luyện tập') : 'Điểm'} <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : `<span>${sc}</span>`); } else if (wrOf(x)) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem bài viết và nhận xét">${wrTx(wrOf(x))}</button>`); });
-          if (todo && due) bits.push(`Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}`);
+          if (todo && due) bits.push(`<span class="lp-due">Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
           if (lite && bits.length > 1) bits.splice(0, bits.length, todo && due ? bits[bits.length - 1] : bits.find(x => x.includes('data-res')) || bits[0]); /* Tổng quan chỉ ghi một điều: hạn nộp hoặc điểm */
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : draftOf(a) ? 'Làm tiếp' : 'Làm bài';
@@ -339,7 +341,7 @@
         const page = `<div class="student-lib-page"><section class="card lb-box">${tabsP.length > 1 ? `<div class="lp-progs" role="tablist" aria-label="Chọn chương trình">${tabsP.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           ${gs.length > 1 ? numNav(gs) : ''}
           ${full.length ? `<div class="fx-hd lb-hd"><h2>${esc(titled(cur.label))}</h2>${cs.length ? `<span class="${okN === cs.length ? 'ok' : ''}">${okN === cs.length ? 'Đã xong' : `Xong ${okN}/${cs.length} bài`}</span>` : ''}</div><div class="fx-rows">${rowsOf(cur).filter(x => cur.list.some(y => base(y.part) === x)).map(x => rowHtml(x)).join('')}</div>` : other.length ? '' : '<p class="fx-none">Chưa có bài.</p>'}${otherHtml}<!--old--></section></div>`;
-        return { card, page, cur: cur.list.map(x => x.code) };
+        return { card, page, cur: cur.list.map(x => x.code), all: asg.every(a => placed.has(a.code)) };
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -362,7 +364,7 @@
         gs: [['Ôn thi Học kì', 'notebook-pen', /-(ck|gk|hk)\d|học k[ìỳ]|hoc ki|cuối k[ìỳ]|giữa k[ìỳ]|ôn thi/]]
       };
       const rowsOf = a => { const t = ((a.skill || '') + ' ' + (a.page_path || '') + ' ' + (a.name || '')).toLowerCase(); const rs = WK_ROWS[prog] || [], last = rs.length - 1; /* AC12: hàng Ôn thi Học kì ưu tiên trước, vì tên bài ôn thi có thể chứa TN/ĐGNL */ if (last >= 0 && rs[last][0] === 'Ôn thi Học kì' && rs[last][2].test(t)) return last; return rs.findIndex(r => r[2].test(t)); };
-      const weekNote = isLesson => !WK_ROWS[prog] || prog === 'gs' ? '' : `<p class="week-note">${isLesson ? 'Mở sau khi xong Mock test hoặc trong giờ học.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
+      const weekNote = isLesson => !WK_ROWS[prog] || prog === 'gs' ? '' : `<p class="week-note">${isLesson ? 'Làm lại được nhiều lần.' : 'Làm đủ các phần để quy đổi band.'}</p>`;
       const weekBody = (isLesson, assignments, links, emptyHtml) => {
         const linkHtml = linksBlock(links, isLesson ? 'Bài học' : 'Bài tập', isLesson ? 'presentation' : 'file-check-2');
         /* GT: một vùng Chủ đề chứa toàn bộ bài và link của tuần */
@@ -448,7 +450,7 @@
       })();
       const views = {
         overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div>${foldBox}<div id="fx-fee" hidden></div>`,
-        library: libBox ? libBox.page.replace('<!--old-->', () => `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
+        library: libBox ? libBox.page.replace('<!--old-->', () => libBox.all && !weeks.some(w => (w.lessons || []).concat(w.homeworks || []).some(x => x && (x.url || x.title))) ? '' : `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
         lessons: matHtml,
         homework: hwHtml,
         vocab: '<section class="card g-vocab"><div id="vocab-root"></div></section>',
@@ -553,13 +555,13 @@
       const row = d => {
         const w = isBand ? d.band / 9 * 100 : d.v, k = d.o == null ? null : isBand ? d.band - d.o : d.v - d.o, u = isBand ? '' : '%', open = S.kdOpen === cur + '|' + d.t, tag = isBand ? 'div' : 'button', val = isBand ? 'Band ' + d.band.toFixed(1) : d.v + '%';
         const more = [isBand ? esc(d.src) : `Đúng ${d.ok}/${d.n} câu${d.no ? ', bỏ trống ' + d.no : ''}`, k == null ? '' : k > 0 ? `tăng ${k}${u}` : k < 0 ? `giảm ${-k}${u}` : ''].filter(Boolean).join(', ');
-        return `<div class="fx-kd${!isBand && d.v < 50 ? ' low' : ''}"><${tag} class="fx-kb"${isBand ? '' : ` type="button" data-kd="${esc(cur + '|' + d.t)}" aria-expanded="${open}"`} title="${val}"><b>${esc(d.t)}</b><i aria-hidden="true"><u style="width:${w}%"></u></i><span class="${every || isBand ? '' : 'sr'}">${val}</span>${every || open ? `<small>${more}</small>` : ''}</${tag}>${open ? `<div class="kd-q">${d.p.map(z => {
+        return `<div class="fx-kd${!isBand && d.v < 50 ? ' low' : ''}"><${tag} class="fx-kb"${isBand ? '' : ` type="button" data-kd="${esc(cur + '|' + d.t)}" aria-expanded="${open}"`} title="${val}"><b>${esc(d.t).replace(/\//g, '/<wbr>')}</b><i aria-hidden="true"><u style="width:${w}%"></u></i><span class="${every || isBand ? '' : 'sr'}">${val}</span>${every || open ? `<small>${more}</small>` : ''}</${tag}>${open ? `<div class="kd-q">${d.p.map(z => {
           const a = asg.find(x => x.code === z.code), href = a && a.page_path && a.is_open !== false ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : '';
           return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), n = l.length + none.length;
       box.innerHTML = `<div class="fx-hd" data-fold="kd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}${S.foldBtn('kd', 'Cần luyện')}</div>
-        <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}><div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t)}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
+        <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}><div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t).replace(/\//g, '/<wbr>')}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
       icons();
     }
 
