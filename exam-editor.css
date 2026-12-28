@@ -124,9 +124,9 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 @media(max-width:640px){.sd-ocb img{order:9;height:auto;max-height:64px;width:100%;max-width:100%}}
 #sd-pages .sd-none{margin:0 0 12px}#sd-pages .acts{justify-content:flex-end}#sd-pages .sd-err:empty{display:none}
 .sd-pv{grid-column:1/-1;font-size:14px;line-height:1.5;color:#33383F;margin-top:2px}.sd-pv[hidden]{display:none}.sd-pv p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.sd-pv p+p:not(.is-op){margin-top:4px}.sd-pv .is-tx{color:#5F6B7A;font-style:italic}.sd-pv .is-op{padding-left:18px;color:#5F6B7A;white-space:pre-wrap}
-.sd-qas{grid-column:1/-1;margin-top:8px;padding:10px 12px;background:#FFF1DE;border-radius:6px;font-size:14px;line-height:1.5;color:#33383F;cursor:auto}.sd-qas p{margin:0;overflow-wrap:anywhere}.sd-qas>p{color:#8A4B08;font-weight:600}.sd-qa{display:flex;align-items:center;gap:8px 16px;padding:10px 0;border-top:1px solid #F3D3A6;margin-top:8px}.sd-qa:last-child{padding-bottom:0}.sd-qa+.sd-qa{margin-top:0}.sd-qa>div:first-child{flex:1;min-width:0}.sd-qb{display:flex;gap:8px;flex:none}
-@media(max-width:640px){.sd-qa{flex-direction:column;align-items:stretch}}
-.sd-qa .is-op{white-space:pre-wrap;color:#5B626E}.sd-new>.sd-none+.sd-cut{margin-top:10px}
+.sd-qas{grid-column:1/-1;margin-top:8px;padding:10px 12px;background:#FFF1DE;border-radius:6px;font-size:14px;line-height:1.5;color:#33383F;cursor:auto}.sd-qas p{margin:0;overflow-wrap:anywhere}.sd-qas>p{color:#8A4B08;font-weight:600}.sd-qas .sd-qa{display:flex;align-items:center;gap:8px 16px;padding:10px 0;border-top:1px solid #F3D3A6;margin-top:8px}.sd-qas .sd-qa:last-child{padding-bottom:0}.sd-qas .sd-qa+.sd-qa{margin-top:0}.sd-qas .sd-qa>div:first-child{flex:1;min-width:0}.sd-qb{display:flex;gap:8px;flex:none}
+@media(max-width:640px){.sd-qas .sd-qa{flex-direction:column;align-items:stretch}}
+.sd-qas .sd-qa .is-op{white-space:pre-wrap;color:#5B626E}.sd-new>.sd-none+.sd-cut{margin-top:10px}
 
 /* bước Đề và đáp án (exam-check.js) */
 .sd-chk{display:flex;flex-direction:column;gap:10px;min-height:0}.sd-ckb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:15px}.sd-ckb span{font-size:14px;color:#5F6B7A}.sd-chk .sd-err:empty{display:none}
@@ -137,3 +137,14 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .sd-cr .a{display:flex;gap:10px}.sd-cr .a>i{flex:0 0 24px;font-style:normal;font-weight:700}.sd-cr .a>div{min-width:0;flex:1}.sd-cr .s{font-weight:600}.sd-cr .o{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.sd-cr .k b{color:#0F7A4D}.sd-cr .no{color:#8A4B08;font-weight:600}.sd-cr p{margin:2px 0 0;font-size:13px;color:#5F6B7A;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #sd-dlg .sd-rl button{display:block;width:100%;border:0;border-top:1px solid #ECEAE4;background:transparent;padding:6px 4px;min-height:32px;font:inherit;color:inherit;text-align:left;cursor:pointer}#sd-dlg .sd-rl button:hover{background:#FBF6E6}#sd-dlg .sd-rl button.k{color:#0B5F3C}.sd-rl .at{background:#16181D;color:#E5C16B;font-weight:700;padding:6px 10px}
 @media(max-width:640px){.sd-cr .o{grid-template-columns:1fr}.sd-cr{grid-template-columns:minmax(0,1fr)}.sd-cr.is-top>:last-child{display:none}.sd-cr>:last-child{border-left:0;padding:0 0 8px 34px}}
+
+/* 28/12/2026: theo kiểu chung của trang quản lý: nút là chữ đậm gạch dưới, chỉ Đăng, Xong nền đen; khung cạnh vuông không bóng; tên phần thẳng lề */
+html:root:root:root:root:root:root body #soan :is(.sd-top,.sd-ka,.sd-vbar,.sd-ui,.sd-au,.sd-kind) .btn-soft:not(.sd-st2 *){width:auto!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#1B1D22!important;font-size:14px!important;font-weight:700!important;text-decoration:underline!important;text-decoration-thickness:1.5px!important;text-decoration-color:#A9A393!important;text-underline-offset:6px!important}
+html:root:root:root:root:root:root body #soan#soan .sd-top .sd-warn.sd-warn{color:#8A4B08!important;text-decoration-color:#C98A1B!important}
+html:root:root:root:root:root:root body #soan .sd-vbar .sd-mini[aria-pressed=true]{text-decoration-color:#D9A62E!important;text-decoration-thickness:3px!important}
+@media(hover:hover){html:root:root:root:root:root:root body #soan :is(.sd-top,.sd-ka,.sd-vbar,.sd-ui,.sd-au,.sd-kind) .btn-soft:not(.sd-st2 *):enabled:hover{color:#8A6100!important}}
+#soan .sd-top{gap:8px 20px}#soan .sd-top h2{margin:0}#soan .sd-top .tag+.tag{margin-left:-8px}#soan .sd-ka{gap:8px 20px}
+#soan :is(.sd-card,.sd-cols){border-radius:0!important;box-shadow:none}#soan .sd-pick,.sd-n{border-radius:0}
+html:root:root:root:root:root:root body #soan .sd-edit>.kho-sub{margin-left:-12px!important}
+@media(max-width:1023px){html:root:root:root:root:root:root body #soan .sd-vbar>.kho-sub{margin:0 12px 0 -12px!important}}
+@media(max-width:640px){#soan .sd-kind .sd-ka{display:flex;gap:4px 20px}#soan .sd-top{gap:4px 20px}}
