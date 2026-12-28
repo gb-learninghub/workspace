@@ -47,3 +47,5 @@
 :is(#a#a,html).is-ie #qs .qi:not(.ed-now){box-shadow:none!important}:is(#a#a#a#a,html).is-ie :is(#qs,#pw) .ed-now .qn:not(.ed-no){color:#16181D!important;background:none!important}
 /* Listening: câu hỏi, vạch đáp án thẳng một mép; số câu rộng bằng nhau */
 :is(#a#a#a#a,html).is-ie #pw .mq{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}:is(#a#a#a#a,html).is-ie #pw .mq>.stem{margin:0 0 4px!important;padding:0!important;background:none!important}:is(#a#a#a#a,html).is-ie .qn{font-variant-numeric:tabular-nums}
+/* Reading Mock: khung gốc ẩn hẳn Student's notes nên bấm nút chỉ thấy khoảng trống; cho hiện lại, có thẻ ở mép phải như các đề khác */
+@media(min-width:701px){:is(#a#a,html) body.mock #np:not([hidden]){display:flex!important}:is(#a#a,html) body.mock #npt:not([hidden]){display:block!important}}

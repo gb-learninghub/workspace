@@ -244,3 +244,15 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-wb :is(.sd-st2
 /* 28/12/2026 (Bảo yêu cầu bỏ mấy cái ô): nút − + và ô Dạng bài là chữ trần, không khung, không nền */
 html:root:root:root:root:root:root body #soan#soan#soan .sd-st2 button,html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-wb .sd-st2 button{border:0!important;background:none!important;box-shadow:none!important}
 @media(min-width:1024px){html:root:root:root:root:root:root body #soan#soan#soan .sd-ptl .sd-kind>.sd-fc:not(.is-bad){background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important}}
+/* 28/12/2026 (Bảo yêu cầu): đầu trang đen còn một hàng. Chương trình, loại, chỗ, số xổ ra khi bấm tên đề; Đổi file nằm trong Thêm */
+#soan .sd-uph{display:none}
+@media(min-width:1024px){
+#soan#soan .sd-hd{position:relative;gap:0;padding:10px 20px}#soan#soan .sd-hd .sd-top{flex-wrap:nowrap;white-space:nowrap}#soan#soan .sd-hd .sd-top>:not(h2,.sp){flex:none}#soan#soan .sd-hd h2{flex:0 1 auto;min-width:0}
+#soan#soan .sd-hd .sd-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:36px;text-decoration:none!important}
+#soan#soan .sd-hd .sd-name:not(.is-fix){padding-right:26px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E5C16B' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right center/18px no-repeat!important}
+#soan#soan .sd-hd .sd-chg{display:flex}#soan#soan .sd-hd .sd-uph:not([hidden]){display:inline-flex}
+#soan#soan .sd-hd .sd-strip{display:none;position:absolute;z-index:45;top:100%;left:20px;box-sizing:border-box;width:320px;padding:8px 20px 12px;background:#16181D;border:1px solid #4A4E57;box-shadow:0 12px 32px rgba(15,23,42,.18)}#soan#soan.is-place .sd-hd .sd-strip{display:block}
+#soan#soan .sd-hd .sd-strip .sd-f{display:grid;grid-template-columns:minmax(0,1fr);gap:0}#soan#soan .sd-hd .sd-strip .sd-fc:is(*,.is-prog,.is-grp,.is-no){display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;width:100%;height:44px;order:0}#soan#soan .sd-hd .sd-strip .sd-fc[hidden]{display:none}
+#soan#soan .sd-hd .sd-strip .sd-fc>b{position:static;width:auto;height:auto;overflow:visible;clip-path:none;color:#C9CDD4;font-size:14px;font-weight:400}#soan#soan .sd-hd .sd-strip .sd-fc>:is(select,input){width:100%;padding-left:0;margin:0}
+html:root:root:root:root:root:root body #soan#soan .sd-hd .sd-strip .sd-up.sd-up{display:none!important}
+}
