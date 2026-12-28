@@ -281,3 +281,5 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-p
 /* Tên ngắn cho điện thoại để tiêu đề vừa một hàng (Bảo chốt 28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:none}
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-lg{display:none}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:inline}}
+/* Cần luyện lúc Xem tất cả: hàng thấp hơn, mỗi dạng một hàng (Bảo yêu cầu 28/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-rows.all .fx-kb{min-height:48px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .kd-src{margin:0;padding:10px 0 0;font-size:15px;color:#5F6B7A}
