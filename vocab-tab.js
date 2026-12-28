@@ -76,31 +76,25 @@
       return L.sort(cmp);
     }
 
-    function statText() {
-      return (st.items ? view().length + ' từ · ' : '') + (st.group === 'week' ? 'Nhóm theo tuần' : st.group === 'topic' ? 'Nhóm theo chủ đề' : 'Không nhóm') + ' · ' + (st.sort === 'az' ? 'A đến Z' : st.sort === 'seen' ? 'Gặp lại nhiều nhất' : st.sort === 'lv' ? 'Cấp độ dễ đến khó' : 'Mới nhất') + (st.hide === 'meaning' ? ' · Đang ẩn nghĩa' : st.hide === 'word' ? ' · Đang ẩn từ' : '');
-    }
-
     function renderBar() {
       var it = st.items || [], n = function (fn) { return it.filter(fn).length; };
       var cnt = { all: it.length, no: n(function (x) { return !x.learned; }), yes: n(function (x) { return x.learned; }), wait: n(function (x) { return !x.bank_meaning; }) };
-      var chips = [['all', 'Tất cả'], ['no', 'Chưa thuộc'], ['yes', 'Đã thuộc'], ['wait', 'Chờ nghĩa']].map(function (a) { return '<button type="button" class="vnb-chip' + (st.f === a[0] ? ' on' : '') + '" data-vnb="chip" data-f="' + a[0] + '">' + a[1] + ' ' + cnt[a[0]] + '</button>'; }).join('');
+      var stat = V.select('data-vnb-sel="f" aria-label="Lọc theo đã thuộc hay chưa"', 'Trạng thái', [['all', 'Tất cả', cnt.all], ['no', 'Chưa thuộc', cnt.no], ['yes', 'Đã thuộc', cnt.yes], ['wait', 'Chờ nghĩa', cnt.wait]], st.f);
       var fo = V.filterOpts(it, posOf, topicOf);
       if (!fo.has('pos', st.pos)) st.pos = '';
       if (!fo.has('topic', st.topic)) st.topic = '';
       var nPh = n(function (x) { return (x.kind || 'word') !== 'word'; });
       if (!nPh) st.kind = '';
       var kindDrop = nPh ? V.select('data-vnb-sel="kind" aria-label="Lọc từ đơn hoặc cụm từ"', 'Mục', [['', 'Tất cả', it.length], ['word', 'Từ đơn', it.length - nPh], ['phrase', 'Cụm từ', nPh]], st.kind) : '';
-      var drops = kindDrop + V.select('data-vnb-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, st.pos) + V.select('data-vnb-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, st.topic);
-      var hideIcon = st.hide === 'off' ? 'eye' : st.hide === 'meaning' ? 'eye-off' : 'languages';
+      var drops = kindDrop + V.select('data-vnb-sel="pos" aria-label="Lọc theo từ loại"', 'Từ loại', fo.pos, st.pos) + V.select('data-vnb-sel="topic" aria-label="Lọc theo chủ đề"', 'Chủ đề', fo.topic, st.topic) + stat +
+        V.select('data-vnb-sel="order" aria-label="Cách xếp từ"', 'Xếp', [['week:new', 'Theo tuần'], ['topic:new', 'Theo chủ đề'], ['none:az', 'A đến Z'], ['none:lv', 'Dễ đến khó'], ['none:seen', 'Gặp nhiều nhất']], st.group + ':' + st.sort) +
+        V.select('data-vnb-sel="hide" aria-label="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra"', 'Tự kiểm', [['off', 'Tắt'], ['meaning', 'Ẩn nghĩa'], ['word', 'Ẩn từ']], st.hide);
       var focus = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-vnb-q]');
-      bar.innerHTML = '<div class="vnb-tb"><label class="vnb-search"><i data-lucide="search"></i><input type="search" data-vnb-q placeholder="Tìm từ hoặc nghĩa" value="' + esc(st.q) + '" aria-label="Tìm từ"></label>' +
-        '<button type="button" class="vnb-ib' + (st.hide !== 'off' ? ' on' : '') + '" data-vnb="hide" aria-label="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra" title="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra"><i data-lucide="' + hideIcon + '"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="sort" aria-label="Đổi cách sắp xếp" title="Đổi cách sắp xếp"><i data-lucide="arrow-up-down"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="group" aria-label="Đổi cách nhóm" title="Đổi cách nhóm"><i data-lucide="layers"></i></button>' +
-        '<button type="button" class="vnb-ib' + (st.panel === 'import' ? ' on' : '') + '" data-vnb="import" aria-label="Nhập danh sách từ" title="Nhập danh sách từ"><i data-lucide="clipboard-paste"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="export" aria-label="Sao chép sổ" title="Sao chép sổ"><i data-lucide="download"></i></button>' +
-        '<button type="button" class="vnb-ib on" data-vnb="add" aria-label="Thêm từ" title="Thêm từ"><i data-lucide="plus"></i></button></div>' +
-        '<div class="vf vnb-chips">' + drops + chips + '</div>';
+      var ch0 = bar.querySelector('.vnb-chips'), left = ch0 ? ch0.scrollLeft : 0;
+      bar.innerHTML = '<div class="vnb-tb"><label class="vnb-search"><i data-lucide="search"></i><input type="search" data-vnb-q placeholder="Tìm từ hoặc nghĩa" value="' + esc(st.q) + '" aria-label="Tìm từ"></label></div>' +
+        '<div class="vf vnb-chips">' + drops + '</div>' +
+        '<div class="vnb-acts"><button type="button" class="vnb-tx" data-vnb="add">Thêm từ</button><button type="button" class="vnb-tx" data-vnb="export">Chép sổ</button></div>';
+      bar.querySelector('.vnb-chips').scrollLeft = left;
       icons();
       if (focus) { var i = bar.querySelector('[data-vnb-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
     }
@@ -241,10 +235,9 @@
     }
 
     function renderList() {
-      var s = bar.querySelector('.vnb-st'); if (s) s.textContent = statText();
       if (st.items === null) { list.innerHTML = '<div class="vnb-empty">' + (st.msg ? esc(st.msg) : 'Đang tải sổ từ vựng...') + '</div>'; return; }
       var L = view();
-      if (!st.items.length) { list.innerHTML = '<div class="vnb-empty">Sổ chưa có từ nào.<br>Từ trong bài học sẽ tự vào sổ khi giáo viên giao bài. Em cũng có thể thêm từ bằng nút dấu cộng.</div>'; return; }
+      if (!st.items.length) { list.innerHTML = '<div class="vnb-empty">Sổ chưa có từ nào.<br>Từ trong bài học sẽ tự vào sổ khi giáo viên giao bài. Em cũng có thể tự thêm ở mục Thêm từ.</div>'; return; }
       if (!L.length) { list.innerHTML = '<div class="vnb-empty">Không có từ nào khớp.</div>'; return; }
       drawBook(L);
     }
@@ -262,7 +255,7 @@
         if (m0 && m0.kind === 'add') return;
         var m = V.modal('<div class="vnb vm-fl"><div class="vm-hd"><div class="vnb-pt">Thêm từ</div></div><div class="vm-sc"><div class="vnb-pn"><label>Từ<input data-vnb-in="word" placeholder="Ví dụ: renewable" autocomplete="off" autocapitalize="none" aria-label="Từ cần thêm"></label>' +
           '<label>Nghĩa<input data-vnb-in="meaning" placeholder="Có thể để trống" aria-label="Nghĩa tiếng Việt"></label><div class="vnb-hint" data-vnb-hint></div></div></div>' +
-          '<div class="vm-ft"><div class="vnb-err" data-vnb-err></div><div class="vnb-pa"><button type="button" class="vnb-btn" data-vnb="close">Hủy</button><button type="button" class="vnb-btn pri" data-vnb="save-add">Lưu từ</button></div></div></div>',
+          '<div class="vm-ft"><div class="vnb-err" data-vnb-err></div><div class="vnb-pa"><button type="button" class="vnb-btn vnb-im" data-vnb="import">Nhập danh sách</button><button type="button" class="vnb-btn" data-vnb="close">Hủy</button><button type="button" class="vnb-btn pri" data-vnb="save-add">Lưu từ</button></div></div></div>',
           { form: true, onClick: onClick, onKey: onKey, onInput: onInput, onClose: function () { st.panel = null; renderBar(); } });
         m.kind = 'add';
         var i = m.body.querySelector('[data-vnb-in="word"]'); if (i) i.focus();
@@ -333,11 +326,7 @@
     function onClick(e) {
       var b = e.target.closest('[data-vnb]'); if (!b) return;
       var a = b.getAttribute('data-vnb'), x = b.dataset.id ? byId(b.dataset.id) : null;
-      if (a === 'chip') { st.f = b.dataset.f; renderBar(); renderList(); }
-      else if (a === 'hide') { st.hide = st.hide === 'off' ? 'meaning' : st.hide === 'meaning' ? 'word' : 'off'; st.reveal = {}; renderBar(); renderList(); toast(st.hide === 'meaning' ? 'Đang ẩn nghĩa' : st.hide === 'word' ? 'Đang ẩn từ' : 'Hiện cả từ và nghĩa'); }
-      else if (a === 'sort') { st.sort = st.sort === 'new' ? 'az' : st.sort === 'az' ? 'seen' : st.sort === 'seen' ? 'lv' : 'new'; renderBar(); renderList(); toast('Sắp xếp: ' + (st.sort === 'az' ? 'A đến Z' : st.sort === 'seen' ? 'gặp lại nhiều nhất' : st.sort === 'lv' ? 'cấp độ dễ đến khó' : 'mới nhất')); }
-      else if (a === 'group') { st.group = st.group === 'week' ? 'topic' : st.group === 'topic' ? 'none' : 'week'; renderBar(); renderList(); toast(st.group === 'week' ? 'Nhóm theo tuần' : st.group === 'topic' ? 'Nhóm theo chủ đề' : 'Không nhóm'); }
-      else if (a === 'add' || a === 'import') { st.panel = st.panel === a ? null : a; renderBar(); renderPanel(); }
+      if (a === 'add' || a === 'import') { st.panel = st.panel === a ? null : a; renderBar(); renderPanel(); }
       else if (a === 'close') { st.panel = null; renderBar(); renderPanel(); }
       else if (a === 'save-add') saveAdd();
       else if (a === 'save-import') saveImport();
@@ -368,7 +357,10 @@
 
     root.addEventListener('change', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-vnb-sel'); if (!k) return;
-      st[k] = e.target.value; renderBar(); renderList();
+      if (k === 'order') { var o2 = e.target.value.split(':'); st.group = o2[0]; st.sort = o2[1]; }
+      else st[k] = e.target.value;
+      if (k === 'hide') st.reveal = {};
+      renderBar(); renderList();
     });
     root.addEventListener('input', onInput);
     function onInput(e) {

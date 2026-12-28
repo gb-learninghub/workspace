@@ -307,7 +307,7 @@
     document.body.appendChild(menu);
     var r = box.getBoundingClientRect(), mh = menu.offsetHeight, below = w.innerHeight - r.bottom - 8;
     menu.style.width = r.width + 'px';
-    menu.style.left = Math.max(8, Math.min(r.left, w.innerWidth - r.width - 8)) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left, w.innerWidth - menu.offsetWidth - 8)) + 'px';
     menu.style.top = (below >= mh || below >= r.top ? r.bottom + 6 : Math.max(8, r.top - mh - 6)) + 'px';
     box.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
     MENU = { menu: menu, box: box, btn: btn, sel: sel };
