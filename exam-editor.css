@@ -217,3 +217,11 @@ html:root:root:root:root:root:root body #soan .sd-fbar .kho-sub{display:flex;gap
 #soan#soan .is-f>.sd-ui .sd-st2{gap:0}#soan#soan .is-f>.sd-ui .sd-st2 button{width:32px;height:32px!important;border-radius:0}#soan .is-f>.sd-ui .sd-st2 output{min-width:44px}
 html:root:root:root:root:root:root body #soan .is-f>.sd-ui .kho-sub{display:flex;gap:0 12px!important;margin:0!important}html:root:root:root:root:root:root body #soan .is-f>.sd-ui .kho-sub>button{height:32px!important;padding:0!important;font-size:14px!important}
 }
+/* 28/12/2026 (Bảo yêu cầu): thanh định dạng kiểu Word (.sd-wb, exam-fmt.js), nằm đúng hàng của ba nhóm Chữ, Bố cục, Làm bài nên mở nhóm nào thì đề không nhảy */
+@media(min-width:1024px){
+#soan#soan .is-f>.sd-wb{gap:0 18px}#soan .sd-wb>*+*{position:relative}
+html:root:root:root:root:root:root body #soan .is-f>.sd-wb .sd-abc{gap:0 2px!important}html:root:root:root:root:root:root body #soan .is-f>.sd-wb .sd-abc>button{width:32px;font-size:16px!important;justify-content:center;text-align:center;color:#1B1D22!important}#soan .sd-abc b{font-weight:800}#soan .sd-abc :is(i,u,s){font-weight:600}
+#soan#soan .is-f>.sd-wb .sd-ddp{left:0;right:auto;min-width:150px;z-index:40}html:root:root:root:root:root:root body #soan#soan .is-f>.sd-wb .sd-ddp .kho-sub{display:grid;gap:0!important;justify-items:start}html:root:root:root:root:root:root body #soan#soan .is-f>.sd-wb .sd-ddp .kho-sub>button{height:36px!important;white-space:nowrap;overflow:visible!important;min-width:100%;text-align:left;justify-content:flex-start}
+#soan .sd-wb .sd-abc i{margin:0;color:inherit;font-style:italic}#soan .sd-wb .sd-ddp i{margin-left:0}#soan .is-f>.sd-wb :is(.sd-st2,.sd-ddb,.sd-mini){top:-3px;position:relative}#soan .sd-wb .sd-sw{display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:1px solid #6B6F78}#soan .sd-wb .sd-sw.no{background:linear-gradient(135deg,transparent 46%,#C9CDD4 46%,#C9CDD4 54%,transparent 54%)}
+html:root:root:root:root:root:root body #soan .sd-wb button:disabled{opacity:.4;cursor:default}#soan .sd-wb>.sd-mini{margin-left:auto}
+}

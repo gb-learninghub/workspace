@@ -1,6 +1,6 @@
 /* Màn hình soạn một vùng (Bảo chốt 28/12/2026): phần của giáo viên nằm ngay trên trang đề lúc Sửa.
    File này chạy trong khung thiết bị (exam-preview.js nạp trước shim để nhận thao tác trước), chỉ trên máy tính:
-   dưới câu đang chọn có Giải thích, Dẫn chứng, Hình, thêm, xóa, dời câu; cuối bài đọc có Thêm đoạn, Hình; bôi đen chữ thì hiện B I U.
+   dưới câu đang chọn có Giải thích, Dẫn chứng, Hình, thêm, xóa, dời câu; cuối bài đọc có Thêm đoạn, Hình; bôi đen chữ thì thanh định dạng ở màn hình soạn (exam-fmt.js) áp lên vùng đó.
    Khung không giữ dữ liệu: màn hình soạn gửi { tools } cho câu đang chọn, khung gửi lại { act } (exam-editor.js, onAct). Chữ trong bài đọc vẫn đi đường cũ (sự kiện input).
    Học sinh không thấy gì ở đây. Sửa file thì tăng ?v= ở library.js (SOAN). */
 window.GBExamTools = (() => {
@@ -9,12 +9,12 @@ window.GBExamTools = (() => {
     + '.edt .r{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:2px 0}.edt b{font-weight:600;color:#5F6B7A}.edt .x{min-height:22px;padding:1px 4px;margin:0 -4px;white-space:pre-wrap;outline:0;cursor:text;-webkit-user-select:text;user-select:text}.edt .x:hover{background:#F6F1E3}.edt .x:focus{background:#fff;box-shadow:0 0 0 2px #16181D}.edt .x:empty:before{content:"Chưa có";color:#5F6B7A}'
     + '.edt .a{display:flex;flex-wrap:wrap;gap:2px 20px;padding-top:4px}.edt button{all:unset;box-sizing:border-box;min-height:32px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:#16181D;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}.edt button.q{font-weight:400;white-space:normal;min-height:0;line-height:1.6}.edt button:hover{color:#8A6100}.edt button:focus-visible,.edt-bn button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}'
     + ':is(#a#a#a,html) .ed-now{background:#ECEAE4!important;box-shadow:0 0 0 8px #ECEAE4!important;border-radius:0!important}:is(#a#a#a,html) .ed-now .qn:not(.x){background:#16181D!important;color:#fff!important}'
-    + '.edt-bn{position:fixed;z-index:90;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;max-width:94vw;box-sizing:border-box;padding:8px 16px;background:#16181D;color:#fff;font:600 14px/1.4 "Be Vietnam Pro",-apple-system,sans-serif;white-space:nowrap}.edt-bn button,.edt-f button{all:unset;cursor:pointer;color:#E5C16B;text-decoration:underline;text-underline-offset:4px}'
-    + '.edt-f{position:fixed;z-index:91;display:flex;background:#16181D}.edt-f button{width:36px;height:36px;text-align:center;color:#fff;font:400 16px/36px Georgia,serif;text-decoration:none}.edt-f button:hover{color:#E5C16B}.edt-f [hidden],.edt-f[hidden],.edt-bn[hidden]{display:none!important}.ed-pick #passage [data-ed]{cursor:text;background:#FBF6E6}'
+    + '.edt-bn{position:fixed;z-index:90;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;max-width:94vw;box-sizing:border-box;padding:8px 16px;background:#16181D;color:#fff;font:600 14px/1.4 "Be Vietnam Pro",-apple-system,sans-serif;white-space:nowrap}.edt-bn button{all:unset;cursor:pointer;color:#E5C16B;text-decoration:underline;text-underline-offset:4px}'
+    + '.edt-bn[hidden]{display:none!important}.ed-pick #passage [data-ed]{cursor:text;background:#FBF6E6}'
     + 'body:not(.edt-g) #lk button:not([data-k=lw]){display:none!important}' /* tay cầm cỡ chữ, khoảng cách, số cột đè lên chữ: chỉ hiện khi mở bảng Chỉnh giao diện */
     + '@media(max-width:700px){.edt .r{grid-template-columns:minmax(0,1fr) auto}.edt .r>b{grid-column:1/-1}}@media print{.edt{display:none}}';
   const $ = s => document.querySelector(s), all = (s, r) => [...(r || document).querySelectorAll(s)], mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  let tell = null, T = null, box = null, tail = null, pick = false, bn = null, bar = null, hot = null, typed = false, down = false, wait = false;
+  let tell = null, T = null, box = null, tail = null, pick = false, bn = null, seen = '', hot = null, typed = false, down = false, wait = false;
   const paneOf = () => $('#qs') || $('#pw'), text = () => $('#passage') || $('#task'), b1 = (t, act, lab, c) => { const b = mk('button', c, t); b.type = 'button'; if (lab) b.setAttribute('aria-label', lab); b.onclick = typeof act === 'function' ? act : () => tell({ act, n: T.n }); return b; };
   const say = f => f.dispatchEvent(new Event('input', { bubbles: true })), marksOf = () => all('#passage mark[data-q="' + (T && T.m) + '"]');
 
@@ -62,28 +62,29 @@ window.GBExamTools = (() => {
   }
   function after() {
     const z = area(); if (pick) { if (z && z.f.closest('#passage .para')) wrap(z); return; }
-    if (!z) { bar.hidden = true; return; } const b = z.r.getBoundingClientRect(); bar.hidden = false; bar.style.left = Math.max(8, Math.min(innerWidth - 116, b.left + b.width / 2 - 54)) + 'px'; bar.style.top = Math.max(8, b.top - 44) + 'px';
   }
+  /* báo cho thanh định dạng: chữ đang đứng, đang bôi đen có kiểu gì */
+  let due = 0; const F = window.GBExamFmt, report = () => { due = 0; if (!tell) return; const v = F.state(), j = JSON.stringify(v); if (j !== seen) { seen = j; tell({ sel: v }); } }, format = (k, v) => { if (!F.act(k, v)) return; typed = false; /* Cmd Z ngay sau đó là hoàn tác của màn hình soạn */ report(); };
   const paraOf = e => { const p = e.target.closest && e.target.closest('#passage .para'); return p ? all('#passage .para').indexOf(p) : -1; }, numAt = e => { const q = e.target.closest && e.target.closest('.qi,.mq'), t = q && q.querySelector('.qn'); return t ? parseInt(t.id ? t.id.slice(1) : t.textContent, 10) || 0 : 0; };
   const files = (e, D) => { const f = D ? [...D.files] : []; if (!f.length) return false; e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'files', n: numAt(e), i: paraOf(e), files: f }); return true; };
 
   function start(t) {
     tell = t; const st = mk('style', '', CSS); hot = mk('style'); document.head.append(st, hot);
     bn = mk('div', 'edt-bn'); bn.setAttribute('role', 'status'); bn.append(mk('span'), b1('Thôi', () => picking(false))); bn.hidden = true;
-    bar = mk('div', 'edt-f'); [['bold', 'In đậm', 'b', 'B'], ['italic', 'In nghiêng', 'i', 'I'], ['underline', 'Gạch chân', 'u', 'U']].forEach(([c, l, g, x]) => { const b = mk('button'); b.type = 'button'; b.title = l; b.setAttribute('aria-label', l); b.append(mk(g, '', x)); b.addEventListener('pointerdown', e => { e.preventDefault(); document.execCommand(c); }); bar.append(b); }); bar.hidden = true; document.body.append(bn, bar);
-    document.addEventListener('scroll', () => { bar.hidden = true; }, true);
+document.body.append(bn);
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true }); draw();
   }
   if (window.parent !== window) {
+    addEventListener('selectionchange', () => { if (tell && !due) due = setTimeout(report, 60); }, true);
     addEventListener('message', e => {
-      if (e.source !== parent || !e.data || !e.data.tools) return; const was = T; T = e.data.tools; if (pick && (!was || was.m !== T.m)) picking(false); if (!tell) return; draw();
+      if (e.source === parent && e.data && e.data.fmt && tell) { format(e.data.fmt[0], e.data.fmt[1]); return; } if (e.source !== parent || !e.data || !e.data.tools) return; const was = T; T = e.data.tools; if (pick && (!was || was.m !== T.m)) picking(false); if (!tell) return; draw();
       if (T.focus) setTimeout(() => { const h = T.focus === 'para' ? all('#passage .para [data-ed],#task [data-ed]').pop() : T.focus === 'title' ? $('#passage h2[data-ed],#passage h2 [data-ed]') : T.n && (h1 => h1 && (h1.querySelector('.qt [data-ed],.stem[data-ed],.stem [data-ed],[data-ed]') || h1.querySelector('input.gap')))(hostOf(T.n)); if (h) { h.focus(); h.scrollIntoView({ block: 'nearest' }); } }, 80);
     });
     
-    addEventListener('pointerup', e => { if (tell && !(e.target.closest && e.target.closest('.edt-f,.edt-bn'))) setTimeout(after); }, true);
+    addEventListener('pointerup', e => { if (tell && !(e.target.closest && e.target.closest('.edt-bn'))) setTimeout(after); }, true);
     addEventListener('dragover', e => { if (tell && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); }, true);
     addEventListener('drop', e => { if (tell) files(e, e.dataTransfer); }, true);
-    addEventListener('focusin', () => { typed = false; }, true); addEventListener('input', () => { typed = true; if (bar) bar.hidden = true; }, true);
+    addEventListener('focusin', () => { typed = false; }, true); addEventListener('input', () => { typed = true; }, true);
     addEventListener('paste', e => {
       if (!tell || !e.target.closest || e.target.closest('.edt')) return; const D = e.clipboardData, t = D.getData('text/plain'); if (!t.trim() && files(e, D)) return;
       const f = e.target.closest('[data-ed]'), i = paraOf(e); if (f && i >= 0 && !f.textContent.trim() && /\S\s*\n\s*\S/.test(t)) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'paste', i, v: t }); }
@@ -91,6 +92,7 @@ window.GBExamTools = (() => {
     addEventListener('keydown', e => {
       if (!tell) return; if (e.key === 'Escape' && pick) { picking(false); return; }
       if ((e.metaKey || e.ctrlKey) && !e.altKey && /^[zy]$/i.test(e.key) && !typed) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'undo', v: e.shiftKey || /y/i.test(e.key) ? 1 : -1 }); return; } /* đang gõ dở thì để trình duyệt tự lùi */
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^[biu]$/i.test(e.key) && e.target.closest && e.target.closest('[data-ed]')) { e.preventDefault(); e.stopImmediatePropagation(); format(e.key.toLowerCase()); return; }
       const f = e.key === 'Backspace' && e.target.closest && e.target.closest('[data-ed]'), i = f ? paraOf(e) : -1; if (i >= 0 && !f.textContent.trim() && all('#passage .para').length > 1) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'delpara', i }); }
     }, true);
   }

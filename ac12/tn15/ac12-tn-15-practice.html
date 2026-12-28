@@ -284,7 +284,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 
   /* ---------- passage ---------- */
   function vocabHTML(text) {
-    var t = esc(text).replace(/&lt;(\/?)(b|i|u)&gt;/g, "<$1$2>");
+    var t = esc(text).replace(/&lt;(\/?)(b|i|u|s|f-[a-z]\w)&gt;/g, "<$1$2>");
     if (!TEACH) return t;
     (D.passages[state.p].vocab || []).forEach(function (v, i) {
       var re = new RegExp("(" + esc(v[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
@@ -809,14 +809,14 @@ body.np-open #tiles .tg{padding:3px 2px}
       var list = (H[i] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
       var ul = (P.paras && P.paras[i] && P.paras[i][2]) || [];
       if (!list.length && !ul.length) return;
-      var t = pt.textContent, cuts = [0, t.length], fm = { b: [], i: [], u: [] };
+      var t = pt.textContent, cuts = [0, t.length], fm = {}, tags = [], blocks = [];
       (function () { /* giữ chữ đậm, nghiêng, gạch chân gốc: đọc vị trí từ văn bản nguồn */
-        var raw = (P.paras[i] && P.paras[i][1]) || "", pos = 0, open = {}, m, re = /<(\/?)(b|i|u)>|[^<]+|</g;
+        var raw = (P.paras[i] && P.paras[i][1]) || "", pos = 0, open = {}, m, re = /<(\/?)(b|i|u|s|f-[a-z]\w)>|[^<]+|</g;
         while ((m = re.exec(raw))) {
-          if (m[2]) { if (m[1]) { if (open[m[2]] != null) fm[m[2]].push([open[m[2]], pos]); open[m[2]] = null; } else open[m[2]] = pos; }
+          if (m[2]) { if (m[1]) { if (open[m[2]] != null) { if (/^f-p/.test(m[2])) blocks.push([open[m[2]], pos, m[2]]); else { if (!fm[m[2]]) { fm[m[2]] = []; tags.push(m[2]); } fm[m[2]].push([open[m[2]], pos]); } } open[m[2]] = null; } else open[m[2]] = pos; } /* f-p: kiểu của cả đoạn, bọc ngoài cùng */
           else pos += m[0].length;
         }
-        fm.b.concat(fm.i, fm.u).forEach(function (r) { cuts.push(r[0], r[1]); });
+        tags.forEach(function (g) { fm[g].forEach(function (r) { cuts.push(r[0], r[1]); }); }); blocks.forEach(function (r) { cuts.push(r[0], r[1]); });
       })();
       list.concat(ul).forEach(function (r) { cuts.push(r[0], r[1]); });
       cuts = cuts.filter(function (x, k, a) { return x >= 0 && x <= t.length && a.indexOf(x) === k; }).sort(function (a, b) { return a - b; });
@@ -824,8 +824,9 @@ body.np-open #tiles .tg{padding:3px 2px}
       for (var k = 0; k < cuts.length - 1; k++) {
         var s = cuts[k], e = cuts[k + 1], seg = esc(t.slice(s, e));
         if (ul.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<u>" + seg + "</u>";
-        ["b", "i", "u"].forEach(function (g) { if (fm[g].some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<" + g + ">" + seg + "</" + g + ">"; });
+        tags.forEach(function (g) { if (fm[g].some(function (r) { return r[0] <= s && r[1] >= e; })) seg = "<" + g + ">" + seg + "</" + g + ">"; });
         if (list.some(function (r) { return r[0] <= s && r[1] >= e; })) seg = '<mark class="hl">' + seg + "</mark>";
+        blocks.forEach(function (r) { if (r[0] === s && r[1] > s) seg = "<" + r[2] + ">" + seg; if (r[1] === e && r[0] < e) seg += "</" + r[2] + ">"; });
         html += seg;
       }
       pt.innerHTML = html.replace(/\((\d+)\) ______/g, '<span class="bl" data-b="$1">($1) ______</span>');

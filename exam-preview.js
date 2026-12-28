@@ -14,7 +14,7 @@ window.GBExamPreview = (() => {
   const V = window.GBExamPreviewIe; /* khung IELTS */
   function build(S) {
     if (S.format === 'ie') return V.build(S);
-    const passages = [], key = {}, eloc = {}, at = [], T = { parts: [], q: {} }, refs = { parts: [], q: {} }, of = [], text = h => h.replace(/<\/?mark[^>]*>/g, ''), bare = h => plain(h).trim(); let n = S.format === 'va' ? 30 : 0;
+    const passages = [], key = {}, eloc = {}, at = [], T = { parts: [], q: {} }, refs = { parts: [], q: {} }, of = [], text = h => h.replace(/<\/?mark[^>]*>/g, ''), bare = h => plain(h).trim(), after = h => { const t = bare(h).replace(/^(?=[\p{L}\p{N}(])/u, ' '); return /<(?:[bius]>|f-)/.test(h) ? (t[0] === ' ' ? ' ' : '') + text(h).trim() : t; }; /* chữ sau ô điền, giữ định dạng */ let n = S.format === 'va' ? 30 : 0;
     S.parts.forEach((P, pi) => {
       if (!P.qs.length) return;
       const first = n + 1, num = {}, groups = [], step = P.mode === 'cloze' ? 'cloze' : P.mode === 'order' ? 'order' : P.mode === 'read' ? 'read' : /lỗi/i.test(P.label) ? 'error' : /đồng nghĩa/i.test(P.label) ? 'restate' : 'choose';
@@ -24,7 +24,7 @@ window.GBExamPreview = (() => {
         if (!g || (g.kind === 'mcq') !== mc) groups.push(g = { kind: mc ? 'mcq' : 'fill', step, title: '', lines: [''], items: [], from: n });
         g.to = n;
         if (mc) { g.items.push([n, stem, q.opts.map((o, i) => ['ABCD'[i], o])]); if (q.key) key['q' + n] = { a: q.key, e: q.exp }; }
-        else { const m = /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + bare(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')).replace(/^(?=[\p{L}\p{N}(])/u, ' ') : stem + ' {}', []]); if (q.ans.trim()) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
+        else { const m = /_{3,}/.exec(stem); g.items.push([n, m ? stem.slice(0, m.index) + '{}' + after(stem.slice(m.index + m[0].length).replace(/_{3,}/g, '…')) : stem + ' {}', []]); if (q.ans.trim()) key['q' + n] = { a: q.ans.split(/\s+\/\s+/), e: q.exp }; }
         P.paras.forEach((p, i) => { const re = new RegExp('<mark data-q="' + q.n + '">([\\s\\S]*?)</mark>', 'g'); let m; while ((m = re.exec(p.h))) (eloc[n] = eloc[n] || []).push([i, bare(m[1])]); });
       });
       groups.forEach((g, i) => { g.title = 'Questions ' + (g.from === g.to ? g.from : g.from + '-' + g.to); if (!i) g.lines = [bare(P.lead).replace(PRE, '')]; });
@@ -52,7 +52,7 @@ window.GBExamPreview = (() => {
     addEventListener('error', e => { if (e.message) tell({ bad: e.message }); });
     addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.go != null) go(e.data.go); if (e.data.q) toQ(e.data.q); if (e.data.pos && window.GBExamPos) window.GBExamPos.set(e.data.pos); });
     /* ---- chữ trong khung lấy từ nháp (giữ đậm, nghiêng, gạch chân); lúc Sửa thì ô nào cũng gõ được ---- */
-    const T = cfg.text, E = !!cfg.edit, num = q => { const t = q && q.querySelector('.qn[id]'); return t ? +t.id.slice(1) : 0; }, tag = /<[biu]>|&/;
+    const T = cfg.text, E = !!cfg.edit, num = q => { const t = q && q.querySelector('.qn[id]'); return t ? +t.id.slice(1) : 0; }, tag = /<(?:[bius]>|f-)|&/;
     function field(e, h, ref, ph) {
       if (!e || e._ed || !E && !tag.test(h)) return; e._ed = ref; e.innerHTML = E ? h.replace(/\((\d+)\) ______/g, ref.k === 'para' ? '<span class="bl" data-b="$1">$&</span>' : '$&') : h.replace(/<\/?mark[^>]*>/g, ''); if (!E) return;
       e.contentEditable = 'true'; e.spellcheck = false; e.dataset.ed = ''; e.dataset.ph = ph; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', ph);
@@ -72,13 +72,13 @@ window.GBExamPreview = (() => {
     const marks = (q, Q) => { q.classList.toggle('ed-nk', !Q.free && !(Q.mc ? Q.key : Q.ans.trim())); q.querySelectorAll('.opt').forEach((o, i) => { o.classList.toggle('ed-key', Q.key === 'ABCD'[i]); const b = o.querySelector('b'); if (b) b.title = 'Chọn ' + 'ABCD'[i] + ' làm đáp án đúng'; }); };
     if (E) {
       const t0 = Date.now(); Date.now = () => t0; /* đồng hồ của bài đứng yên lúc sửa, không tự nộp bài */
-      const LOOK = e => window.GBExamLook && window.GBExamLook.hit(e, o => num(o.closest('.qi'))), inside = e => e.target.closest && e.target.closest('#passage,#qs') && !e.target.closest('.ph-bar,.popbar,.sbar,.edt'), send = (r, h) => tell({ ed: { ...r, h } }); let was = 0;
+      const LOOK = e => window.GBExamLook && window.GBExamLook.hit(e, o => num(o.closest('.qi'))), inside = e => e.target.closest && e.target.closest('#passage,#qs') && !e.target.closest('.ph-bar,.popbar,.sbar,.edt'), send = (r, h, f) => tell({ ed: { ...r, h, f } }); let was = 0;
       const at = n => { if (n && (n !== was || cfg.tools)) { was = n; tell({ q: n, hit: cfg.tools }); } };
       const type = e => {
         const f = e.target.closest('[data-ed],input.gap'), r = f && f._ed; if (!r) return;
         if (f.value != null) { T.q[r.n].ans = f.value; marks(f.closest('.qi'), T.q[r.n]); return send(r, f.value); }
         if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; const h = f.innerHTML;
-        if (r.k === 'title' || r.k === 'lead') T.parts[r.p][r.k] = h; else if (r.k === 'para') T.parts[r.p].paras[r.i] = h; else if (r.k === 'opt') T.q[r.n].opts[r.i] = h; else T.q[r.n][r.k] = h; send(r, h);
+        if (r.k === 'title' || r.k === 'lead') T.parts[r.p][r.k] = h; else if (r.k === 'para') T.parts[r.p].paras[r.i] = h; else if (r.k === 'opt') T.q[r.n].opts[r.i] = h; else T.q[r.n][r.k] = h; send(r, h, e.inputType === 'formatSet');
       };
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend', 'keydown', 'keyup', 'input', 'paste', 'drop', 'contextmenu'].forEach(t => addEventListener(t, e => {
         if (!inside(e)) { const z = t === 'click' && e.target.closest && e.target.closest('#tiles .tile'); if (z) at(+z.textContent); return; } if (LOOK(e)) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt');
@@ -114,9 +114,9 @@ window.GBExamPreview = (() => {
     const a = tpl.indexOf('window.DATA='), b = tpl.indexOf('</script>', a); if (a < 0 || b < 0) throw new Error('khung');
     const ie = S.format === 'ie', D = ie ? V.data(S, ver, B, title) : { mode: ver === 'mock' ? 'mock' : 'practice', title: title + ' (' + { mock: 'Mock test', practice: 'Practice test', inclass: 'In-class' }[ver] + ')', code: 'xem-thu', tfng: [], legend: [], sb: { url: 'https://xem-thu.invalid', key: '' }, passages: B.passages, ...(ver === 'inclass' ? { eloc: B.eloc } : {}) };
     const SND = (B.passages || []).some(P => P.snd), scr = f => '<script src="' + document.querySelector('script[src*="' + f + '"]').src + '"></script>';
-    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-tools.js') : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
+    const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-fmt.js') + scr('exam-tools.js') : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
-      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=1', location.href).href + '"><style>') + (ie ? V.CSS : '') + EDIT + '</style></head>')
+      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=2', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style></head>')
       .replace('LIMIT = 3000', () => 'LIMIT = ' + (window.GBExamPublish ? window.GBExamPublish.mins(S) : 50) * 60).replace(/<\/body>|$/i, m => (PIC ? scr('exam-pic.js') + '<script>GBExamPic.start(' + safe(B.pics) + ')</script>' : '') + (SND ? scr('exam-audio.js') + '<script>GBExamAudio.start(window.DATA)</script>' : '') + m);
   }
 
@@ -135,7 +135,7 @@ window.GBExamPreview = (() => {
   function create(o) {
     const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const node = mk('section', 'sd-view'), bar = mk('div', 'sd-vbar'), ini = o.init || {}, stage = mk('div', 'sd-stage'), box = mk('div', 'sd-dev'), msg = mk('p', 'sd-none'); node.setAttribute('aria-label', 'Giao diện trên thiết bị'); msg.setAttribute('role', 'status'); stage.append(box, msg); node.append(stage); node.hidden = true;
-    let ver = ini.ver || 'mock', dev = 'edit', act = 'fix', on = false, stale = false, live = null, next = null, seq = 0, open = false, timer, kill, at = [], of = [], pos = { v: 'p', y: [0, 0], part: 0 }, want = 0;
+    let fmt = { node: mk('div'), show() {} }, ver = ini.ver || 'mock', dev = 'edit', act = 'fix', on = false, stale = false, live = null, next = null, seq = 0, open = false, timer, kill, at = [], of = [], pos = { v: 'p', y: [0, 0], part: 0 }, want = 0;
     const seg = (name, list, get, set) => { const s = mk('div', 'kho-sub'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', name); list.forEach(([k, t]) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.k = k; b.onclick = () => { set(k); [...s.children].forEach(z => { const y = z.dataset.k === get(); z.setAttribute('aria-pressed', y); }); }; b.setAttribute('aria-pressed', k === get()); s.append(b); }); return s; };
     const size = () => DEVS.find(d => d[0] === dev);
     function fit() {
@@ -160,12 +160,13 @@ window.GBExamPreview = (() => {
       f.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + base.replace(/"/g, '%22') + '"><script src="soan/doc.js?v=2"></script></head><body><script>GBDoc.show(' + JSON.stringify({ title: o.title(), parts: window.GBExamTheory.pack(S) }).replace(/</g, '\\u003c') + ',' + my + ',' + (+pos.y[0] || 0) + ')</script></body></html>'; next = f; box.append(f); fit(); kill = setTimeout(() => swap(f), 8000);
     }
     const say = t => { msg.textContent = t; msg.hidden = !t; box.hidden = !!t && !live && !next; };
-    function swap(f) { if (f !== next) return; clearTimeout(kill); if (live) live.remove(); live = f; next = null; stale = false; f.style.visibility = ''; say(''); paintWho(); live.contentWindow.postMessage({ look: lookOf() }, '*'); }
+    function swap(f) { if (f !== next) return; clearTimeout(kill); if (live) live.remove(); live = f; next = null; fmt.show(null); stale = false; f.style.visibility = ''; say(''); paintWho(); live.contentWindow.postMessage({ look: lookOf() }, '*'); }
     addEventListener('message', e => {
       const m = e.data; if (!m || !m.gbxem || !on) return; const f = [live, next].find(z => z && z.contentWindow === e.source); if (!f || +f.dataset.id !== m.gbxem) return;
       if (m.ready) { swap(f); part(want); if (pend) { const p = pend; pend = null; ask(...p); } else tools(); } if (m.bad) node.dataset.bad = m.bad;
       if (m.act && f === live && !stale) { if (m.act === 'exp') settle(); o.onAct(m.act, f._refs.q[m.n] || null, m); }
       if (m.q && (m.hit || Date.now() - led > 700) && f === live && !stale && f._refs.q[m.q]) { const i = o.onAsk(f._refs.q[m.q]); if (i != null) want = i; }
+      if (m.sel !== undefined && f === live) fmt.show(m.sel);
       if (m.pos && f === live) moved(m.pos); if (m.look && (f === live || m.look.now)) looked(m.look);
       if (m.swap && f === live && !stale && f._refs.q[m.swap.n]) o.onSwap(f._refs.q[m.swap.n], m.swap.a, m.swap.b);
       if (m.ed && f === live && !stale) { if (f._b.ie) takeIe(f, m.ed); else take(f._refs, m.ed); }
@@ -179,9 +180,9 @@ window.GBExamPreview = (() => {
       else if (e.k === 'ans') { q.ans = String(e.h).trim(); q.note = ''; }
       else if (e.k === 'opt') { if (!(e.i in q.opts)) return; q.opts[e.i] = h; }
       else { const c = /_{3,}/.exec(q.stem), mc = q.opts.length > 0; if (e.k === 'b') { if (!c) return; q.stem = q.stem.slice(0, c.index) + c[0] + h; } else if (e.k === 'a') q.stem = mc || !c ? h : h + q.stem.slice(c.index); else return; }
-      settle(); o.onEdit(P, q, e.k);
+      settle(); o.onEdit(P, q, e.k, e.f);
     }
-    function takeIe(f, e) { const r = V.take(o.doc(), f._b, e); if (!r) return; if (r.keys) f.contentWindow.postMessage({ keys: r.keys }, '*'); settle(); o.onEdit(r.P, r.q, r.k); }
+    function takeIe(f, e) { const r = V.take(o.doc(), f._b, e); if (!r) return; if (r.keys) f.contentWindow.postMessage({ keys: r.keys }, '*'); settle(); o.onEdit(r.P, r.q, r.k, e.f); }
     /* đang có bản mở dở thì hoãn lại, chờ gõ xong */
     function settle() {
       if (next || timer) { if (next) { seq++; clearTimeout(kill); next.remove(); next = null; } clearTimeout(timer); timer = setTimeout(load, 1500); }
@@ -211,7 +212,7 @@ window.GBExamPreview = (() => {
     const panel = mk('section', 'sd-card sd-ui'), tune = mk('button', 'btn-soft sd-mini', 'Chỉnh giao diện'), back = mk('button', 'btn-soft sd-mini', 'Hoàn tác giao diện'); tune.type = back.type = 'button'; panel.hidden = true; panel.setAttribute('aria-label', 'Chỉnh giao diện'); let seenNow = {}, past = [], saves = 0;
     /* chỉnh cho dạng bài của phần đang xem (mặc định) hay mọi dạng bài; dạng nào cũng riêng từng loại máy */
     let every = false; const formNow = () => LK.form(o.doc(), o.doc().parts[o.part()]), kindOf = () => every ? '' : formNow();
-    const own = () => { const u = o.doc().ui; return !!(u && u.own); }, uiNow = () => UI(own() ? o.doc().ui.set : sh.get()), stu = () => ver !== 'inclass', scale = () => { const z = live || next, m = z && /scale\(([\d.]+)/.exec(z.style.transform); return m ? +m[1] : 1; };
+    const own = () => { const u = (o.doc() || {}).ui; /* đóng đề rồi mà khung còn báo về thì không có nháp */ return !!(u && u.own); }, uiNow = () => UI(own() ? o.doc().ui.set : sh.get()), stu = () => ver !== 'inclass', scale = () => { const z = live || next, m = z && /scale\(([\d.]+)/.exec(z.style.transform); return m ? +m[1] : 1; };
     const lookOf = () => ({ set: stu() ? uiNow().look : {}, o: { dev, kind: !every, forms: o.doc().format === 'ie' ? null : at.map(i => LK.form(o.doc(), o.doc().parts[i])), k: scale(), swap: act === 'fix', grab: stu() && open !== 'lam' && (act === 'fix' || open), scope: (every || !formNow() ? '' : formNow() + ', ') + (own() ? 'đề này' : 'mọi đề') } });
     const push = () => { if (live) live.contentWindow.postMessage({ look: lookOf() }, '*'); if (next) load(); };
     async function put(u, undoing) {
@@ -230,12 +231,13 @@ window.GBExamPreview = (() => {
     fbar.append(groups, info);
     function place() {
       const s = strip(), was = fbar.parentNode === node; if (s !== was || s && who.parentNode !== fbar) {
-        if (open) toggle(false); if (s) { node.prepend(fbar, panel); info.before(kinds, who); info.after(back, undo, told); } else { if (node.parentNode && panel.parentNode === node) node.before(panel); fbar.remove(); const p = ddUi.querySelector('.sd-ddp'); p.append(who, tune, back, undo, told); }
+        if (open) toggle(false); if (s) { node.prepend(fbar, panel, fmt.node); info.before(kinds, who); info.after(back, undo, told); } else { if (node.parentNode && panel.parentNode === node) node.before(panel); fbar.remove(); fmt.node.remove(); const p = ddUi.querySelector('.sd-ddp'); p.append(who, tune, back, undo, told); }
         node.classList.toggle('is-f', s); label(); paintWho();
       }
     }
     const paintWho = () => {
-      const s = strip(), off = dev === 'edit' || !stu() || ly(); tune.hidden = off; who.hidden = off || s && !open; back.hidden = off || own() || !past.length || s && !open; groups.hidden = info.hidden = off; info.textContent = forDev();
+      if (!o.doc()) return;
+      const s = strip(), off = dev === 'edit' || !stu() || ly(); tune.hidden = off; who.hidden = off || s && !open; back.hidden = off || own() || !past.length || s && !open; groups.hidden = info.hidden = off; info.textContent = forDev(); fmt.node.hidden = !s || dev === 'edit' || ly() || act !== 'fix' || !!open; /* thanh định dạng kiểu Word: chỉ lúc Sửa, nhường chỗ khi mở Chữ, Bố cục, Làm bài */
       groups.children[2].hidden = o.doc().format === 'ie'; [...groups.children].forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === open); b.setAttribute('aria-expanded', b.dataset.k === open); }); [...who.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (own() ? 'own' : 'all')));
       const f = off ? '' : formNow(); kinds.hidden = !f || !open; kinds.children[0].textContent = f; kinds.children[1].textContent = 'Mọi dạng'; [...kinds.children].forEach(b => b.setAttribute('aria-pressed', (b.dataset.k === 'all') === every));
     };
@@ -261,7 +263,7 @@ window.GBExamPreview = (() => {
     }
     /* khung báo: now = số đang thấy trên đề, d k v = vừa kéo */
     function looked(m) { if (m.now) { seenNow = m.now; if (open && !panel.contains(document.activeElement)) paint(); return; } if (m.d === dev && stu()) tweak(m.d, m.k, m.v); }
-    tune.onclick = () => toggle(open ? false : 'all'); const segDev = seg('Chế độ', DEVS, () => dev, k => { hand = true; set(k); }), segVer = seg('Bản', VERS, () => ver, k => { ver = k; if (open && k === 'inclass') toggle(false); told.textContent = ''; paintPos(); paintWho(); drop(); load(); }), segAct = seg('Thao tác', [['fix', 'Sửa'], ['try', 'Làm thử']], () => act, k => { if (open) toggle(false); if (k === act && live) return; act = k; paintPos(); load(); });
+    tune.onclick = () => toggle(open ? false : 'all'); const segDev = seg('Chế độ', DEVS, () => dev, k => { hand = true; set(k); }), segVer = seg('Bản', VERS, () => ver, k => { ver = k; if (open && k === 'inclass') toggle(false); told.textContent = ''; paintPos(); paintWho(); drop(); load(); }), segAct = seg('Thao tác', [['fix', 'Sửa'], ['try', 'Làm thử']], () => act, k => { if (open) toggle(false); if (k === act && live) return; act = k; paintPos(); paintWho(); load(); });
     const mark = () => [[segDev, dev], [segVer, ver], [segAct, act]].forEach(([s, v]) => [...s.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === v)));
     /* máy tính: thiết bị, bản và giao diện là ba ô xổ (.sd-dd); điện thoại vẫn trải ra như cũ */
     const DD = [], ac = new AbortController(), shut = () => DD.forEach(d => { d.classList.remove('is-on'); d.firstChild.setAttribute('aria-expanded', 'false'); });
@@ -269,6 +271,7 @@ window.GBExamPreview = (() => {
       b.onclick = () => { const v = !d.classList.contains('is-on'); shut(); d.classList.toggle('is-on', v); b.setAttribute('aria-expanded', v); if (v) { const f = p.querySelector('[aria-pressed=true]') || p.querySelector('button'); if (f && f.offsetParent) f.focus(); } };
       p.addEventListener('click', e => { if (e.target.closest('button')) { shut(); if (b.offsetParent) b.focus(); } }); d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('is-on')) { shut(); b.focus(); } }); return d; };
     const ddDev = dd('', segDev), ddVer = dd('', segVer), ddUi = dd('Giao diện', who, tune, back, undo, told), label = () => { [[ddDev, segDev], [ddVer, segVer]].forEach(([d, s]) => { const on1 = s.querySelector('[aria-pressed=true]'); d.firstChild.textContent = on1 ? on1.textContent : ''; d.firstChild.setAttribute('aria-label', s.getAttribute('aria-label') + ': ' + d.firstChild.textContent); }); [[ddVer, segVer.hidden], [ddUi, strip() || who.hidden && undo.hidden && back.hidden]].forEach(([d, h]) => { if (d.hidden !== h) d.hidden = h; }); ddUi.classList.toggle('is-ed', !!open); }; /* chỉ ghi khi đổi, không thì tự gọi lại mãi */
+    fmt = window.GBExamFmt.bar((k, v) => { if (!live || next) return; const f = live; setTimeout(() => { f.contentWindow.focus(); f.contentWindow.postMessage({ fmt: [k, v] }, '*'); }); }, dd); fmt.node.hidden = true;
     new MutationObserver(label).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
     new MutationObserver(() => { if (told.classList.contains('is-bad') && told.textContent && !told.offsetParent && window.LMS) LMS.toast(told.textContent); }).observe(told, { childList: true });
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.sd-dd')) shut(); }, { signal: ac.signal }); addEventListener('blur', shut, { signal: ac.signal });

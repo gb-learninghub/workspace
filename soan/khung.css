@@ -5,3 +5,7 @@
 @media(max-width:700px){#tiles .tg.cur{overflow-x:auto!important;scrollbar-width:none}#tiles .tg.cur .tile{flex:0 0 36px!important;width:36px!important}}
 /* đề dài: chỉ hiện số câu của phần đang làm */
 body.many #tiles{overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important}body.many #tiles .tg:not(.cur){display:none!important}body.many #tiles .tile{flex:0 0 32px!important;width:32px!important}body.many .tabs{overflow-x:auto!important;scrollbar-width:none}body.many .tabs .tab{flex:none!important}
+/* 28/12/2026 (Bảo yêu cầu): số câu ghi "Question 23" ở hàng riêng, câu hỏi nằm dưới, thẳng mép trái với đáp án. Chữ Question vẽ bằng CSS để chỗ học sinh tô chữ không lệch. Không áp cho In-class (html.is-ic): đã có kiểu 1 câu, Danh sách riêng */
+html:not(.is-ic) #qs .qi>.qt:has(>.qn[id]){display:block!important}html:not(.is-ic) #qs .qi>.qt>.qn[id]{display:flex!important;width:fit-content;margin:0 0 6px!important;white-space:nowrap}html:not(.is-ic) #qs .qi>.qt>.qn[id]::before{content:"Question";margin-right:.3em}html:not(.is-ic) #qs .qi>.opts{margin-left:0}
+/* không pill: chữ đậm gạch dưới vàng, giống số câu ở In-class kiểu 1 câu; lúc soạn câu đang chọn cũng vậy */
+:is(#a#a#a#a,html):not(.is-ic) #qs .qi>.qt>.qn[id]{min-width:0;height:auto;padding:0 0 2px;border-radius:0;background:none!important;color:#16181D!important;border-bottom:2px solid #E0AE3E;line-height:1.35}

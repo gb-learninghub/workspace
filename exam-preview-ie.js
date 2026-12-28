@@ -119,7 +119,7 @@ window.GBExamPreviewIe = (() => {
     const cx = document.createElement('canvas').getContext('2d'), grow = g => { const b = g.closest('.sentr.qa') || g.closest('.qi,.qcell,.qt'), s = getComputedStyle(g); if (!b) return; cx.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; b.style.setProperty('--gw', 'min(' + Math.max(80, Math.ceil(cx.measureText(g.value).width) + 16) + 'px,100% - 42px)'); };
     const TAG = /\uE000(\d+)\uE001/, L8 = 'ABCDEFGH';
     function field(e, id) {
-      const r = cfg.refs[id]; e._ed = id; if (!E) { if (/<[biu]>|<br/.test(r.h)) e.innerHTML = r.h.replace(/<\/?mark[^>]*>/g, ''); return; }
+      const r = cfg.refs[id]; e._ed = id; if (!E) { if (/<(?:[bius]>|f-)|<br/.test(r.h)) e.innerHTML = r.h.replace(/<\/?mark[^>]*>/g, ''); return; }
       e.innerHTML = r.h; e.contentEditable = 'true'; e.spellcheck = false; e.dataset.ed = ''; e.dataset.ph = r.ph; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', r.ph);
     }
     function dress() {
@@ -145,7 +145,7 @@ window.GBExamPreviewIe = (() => {
     }
     if (E) {
       const t0 = Date.now(); Date.now = () => t0; let was = 0; const inside = e => e.target.closest && e.target.closest(ROOT) && !e.target.closest('.sbar,.edt'), at = n => { if (n && (n !== was || cfg.tools)) { was = n; tell({ q: n, hit: cfg.tools }); } };
-      const type = e => { const g = e.target.closest('input.gap'), f = e.target.closest('[data-ed]'); if (g) { const n = num(g); K[n] = g.value; marks(); grow(g); tell({ ed: { k: 'ans', n, h: g.value } }); return; } if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; cfg.refs[f._ed].h = f.innerHTML; tell({ ed: { k: 'text', id: f._ed, h: f.innerHTML } }); };
+      const type = e => { const g = e.target.closest('input.gap'), f = e.target.closest('[data-ed]'); if (g) { const n = num(g); K[n] = g.value; marks(); grow(g); tell({ ed: { k: 'ans', n, h: g.value } }); return; } if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; cfg.refs[f._ed].h = f.innerHTML; tell({ ed: { k: 'text', id: f._ed, h: f.innerHTML, f: e.inputType === 'formatSet' } }); };
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend', 'keydown', 'keyup', 'input', 'paste', 'drop', 'dragstart', 'contextmenu'].forEach(t => addEventListener(t, e => {
         if (!inside(e) || (window.GBExamLook && window.GBExamLook.hit(e, num))) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
         if (t === 'pointerdown') at(num(e.target)); else if (t === 'input') type(e); else if (t === 'drop' || t === 'dragstart') e.preventDefault();

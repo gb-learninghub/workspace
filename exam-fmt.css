@@ -1,0 +1,12 @@
+/* Định dạng nội dung trong đề soạn ở Học liệu (exam-fmt.js): màn hình soạn, bản xem và trang học sinh cùng nạp. Đổi thì tăng ?v= ở library.js (SOAN), exam-preview.js (lấy theo SOAN), soan/run.js.
+   f-c màu chữ, f-n màu nền, f-s cỡ chữ, f-p kiểu đoạn (l c r j canh, b chấm đầu dòng, n đánh số, 1 đến 4 thụt lề, 5 đến 9 giãn dòng). Số, dấu chấm vẽ bằng CSS nên vị trí tô chữ của học sinh không lệch. */
+f-c1{color:#B3261E}f-c2{color:#A34700}f-c3{color:#1F7A4D}f-c4{color:#1D5FBF}f-c5{color:#5F6B7A}
+f-n1{background:#FCEBA6}f-n2{background:#D3EEDD}f-n3{background:#D6E6FB}f-n4{background:#FAD7DE}f-n5{background:#E2DFD8}
+f-n1,f-n2,f-n3,f-n4,f-n5{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.05em 0}
+f-s1{font-size:.8em}f-s2{font-size:.9em}f-s3{font-size:1.15em}f-s4{font-size:1.3em}f-s5{font-size:1.5em}f-s3,f-s4,f-s5{line-height:1.4}
+f-pl,f-pc,f-pr,f-pj,f-pb,f-pn,f-p1,f-p2,f-p3,f-p4,f-p5,f-p6,f-p7,f-p8,f-p9{display:block}
+f-p5{line-height:1.2}f-p6{line-height:1.4}f-p7{line-height:1.7}f-p8{line-height:2.3}f-p9{line-height:2.9} /* 1,0 của Word là chiều cao tự nhiên của chữ, khoảng 1,2 */
+f-pl{text-align:left}f-pc{text-align:center}f-pr{text-align:right}f-pj{text-align:justify}
+f-p1{margin-left:1.6em}f-p2{margin-left:3.2em}f-p3{margin-left:4.8em}f-p4{margin-left:6.4em}
+f-pb,f-pn{position:relative;padding-left:1.6em}f-pb:before,f-pn:before{position:absolute;left:0;font-weight:400;font-style:normal}f-pb:before{content:"\2022";left:.4em}f-pn:before{content:counter(fpn) "."}
+#passage,#task,.sd-pas{counter-reset:fpn}f-pn{counter-increment:fpn}.para:not(:has(f-pn)){counter-reset:fpn}

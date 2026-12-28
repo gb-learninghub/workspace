@@ -8,7 +8,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=3', LOOK = 'exam-look.js?v=2', SND = 'exam-audio.js?v=2', PIC = 'exam-pic.js?v=2', CSS = 'soan/khung.css?v=1', FOC = 'inclass-focus.js?v=10', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=3', LOOK = 'exam-look.js?v=2', SND = 'exam-audio.js?v=2', PIC = 'exam-pic.js?v=2', CSS = 'soan/khung.css?v=2', FMT = 'exam-fmt.css?v=1', FOC = 'inclass-focus.js?v=10', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -89,7 +89,7 @@
     if (ui) run += 'var u=' + safe(ui) + ';GBExamLook.set(GBExamLook.norm(u));'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
-    add = (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + add;
+    add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + add;
     return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">'; }).replace(/<\/body>|$/i, function (m) { return add + m; });
   }
 

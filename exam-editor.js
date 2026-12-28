@@ -642,7 +642,7 @@ window.GBExamEditor = (() => {
     const keepAt = (r, f) => { const c = onSide() ? cols : qbox, y = r.getBoundingClientRect().top; f(); c.scrollTop += r.getBoundingClientRect().top - y; };
     const atQ = e => { if (e.type === 'focusin' && held) return; const r = beside() && e.target.closest('.sd-q'), P = r && S.parts[cur], q = P && P.qs[[...qbox.querySelectorAll('.sd-q')].indexOf(r)]; if (!q || q === ask) return; ask = q; keepAt(r, mine); if (onSide()) view.ask(q); };
     const mine = () => { const P = S.parts[cur]; if (!P) return; [...qbox.querySelectorAll('.sd-q')].forEach((r, i) => r.classList.toggle('now', P.qs[i] === ask)); };
-    function edited(P, q, k) { if (k === 'para') { const d = pas.scrollTop; syncEv(P); pas.scrollTop = d; } saveRow(); hist.note(S, 'khung' + k + (q ? q.n : S.parts.indexOf(P))); steps(); head(); clearTimeout(askT); askT = setTimeout(() => { if (S && !qbox.contains(document.activeElement)) draw(1); }, 250); }
+    function edited(P, q, k, f) { if (k === 'para') { const d = pas.scrollTop; syncEv(P); pas.scrollTop = d; } saveRow(); hist.note(S, f ? null : 'khung' + k + (q ? q.n : S.parts.indexOf(P))); /* định dạng: mỗi lần bấm là một bước Hoàn tác */ steps(); head(); clearTimeout(askT); askT = setTimeout(() => { if (S && !qbox.contains(document.activeElement)) draw(1); }, 250); }
     function edit(keep) {
       const top = el('div', 'sd-top'), name = o.nameOf(row), h = el('h2'), nm = btn('sd-name', name, relocate), box = el('div', 'sd-edit');
       nm.title = 'Đổi loại, chỗ'; nameEl = nm; h.append(nm); cnt = el('span', 'tag'); stateEl = btn('tag', '', askConflict); stateEl.setAttribute('aria-live', 'polite'); if (row.id) state(now); else { state('saved'); stateEl.textContent = ''; }
