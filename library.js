@@ -149,11 +149,12 @@
     return out.filter(r => r.modes || r.list.length || !out.some(o => o.modes && bareNo(o.part) === r.part)).sort((a, b) => at(a) - at(b));
   }
   const ix = (p, part, none) => { const i = P(p).kind === 'unit' ? partsOf(p).indexOf(bareNo(part)) : -1; return i < 0 ? bareNo(part) === LYT ? -1 : none : i; }; /* nháp và bài xếp chung theo thứ tự phần */
+  const ixn = (p, part, none) => { const i = ix(p, part, none), known = bareNo(part) === LYT || partsOf(p).includes(bareNo(part)); return P(p).kind === 'unit' && known ? i + +((/ (\d+)$/.exec(part) || [0, 1])[1]) / 1000 : i; }; /* cùng phần thì theo số: Từ vựng, Từ vựng 02 */
   const LYT = 'Lý thuyết'; /* bài lý thuyết của Unit đứng trước các phần */
   const bareNo = s => String(s || '').replace(/ \d+$/, '');
   const draftName = d => { const t = progNo(d.program, d.group_label); return (t === P(d.program).name ? t + ' ' + d.group_label : t) + (d.part ? ' · ' + d.part : ''); };
   /* các nháp chưa đăng của chương trình đang xem, theo thứ tự trong cây */
-  const waitOf = () => drafts.filter(d => !d.off && viewOf(d.program) === prog).sort((a, b) => a.group_order - b.group_order || ix(a.program, a.part, -1) - ix(b.program, b.part, -1) || a.id - b.id);
+  const waitOf = () => drafts.filter(d => !d.off && viewOf(d.program) === prog).sort((a, b) => a.group_order - b.group_order || ixn(a.program, a.part, -1) - ixn(b.program, b.part, -1) || a.id - b.id);
   function renderKho() {
     const G = groupKho(items);
     drafts.forEach(d => { const g = (G[d.program] = G[d.program] || []); if (!g.some(x => x.label === d.group_label)) g.push({ label: d.group_label, order: d.group_order, items: [] }); });
@@ -192,11 +193,13 @@
     /* đề soạn trên trang (nháp hay đã đăng) có nút Tải Word ngay ở hàng */
     const docOf = z => { const m = z && z.asg && /^soan\/.*[?&]d=(\d+)/.exec(z.asg.page_path || ''); return m ? +m[1] : 0; };
     const wordBtn = (id, n) => id ? `<button type="button" class="kho-mode kho-word" data-word="${id}" aria-label="Tải Word ${esc(n)}" title="Tải Word"><span>Tải Word</span><span>Word</span></button>` : '';
+    /* tên bài bỏ chữ Unit, Review đã có ở đầu nhóm; chỉ còn đúng tên phần thì khỏi ghi lần hai */
+    const own = (g, n) => { const t = n.startsWith(g.label + ' ') ? n.slice(g.label.length + 1) : n; return t || n; };
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice;
       const slot = (t, o) => [g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p];
       const chip = (z, t, o) => !z ? `<button type="button" class="kho-mode is-add" data-slot="${esc(JSON.stringify(slot(t, o)))}" title="Thêm ${t} cho ${esc(r.part)}">+ ${t}</button>`
         : linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
-      return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i], nm = nameOf(x || y);
+      return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i], nm = own(g, nameOf(x || y));
         const pair = esc(JSON.stringify([['Mock', x ? x.id : null, slot('Mock', M)], ['Practice', y ? y.id : null, slot('Practice', Q)]]));
         const edit = t => `<button type="button" class="kho-link" data-pair="${pair}" title="Sửa ${esc(nm)}">${esc(t)}</button>`;
         /* tên bài chỉ là tên phần kèm số đề (Reading 09, ĐGNL 13) thì không ghi lại lần hai */
@@ -205,7 +208,7 @@
         return `<li class="is-pair${w ? ' has-word' : ''}"><span class="kho-part">${edit(partNo(g, r))}</span><span class="kho-name kho-pair">${chip(x, 'Mock', M)}${chip(y, 'Practice', Q)}${icChip(icIn(g), partNo(g, r), x, y) || '<span class="kho-noic"></span>'}<span class="kho-pname">${key(nm) === key(r.part) ? '' : esc(nm)}</span></span>${w}</li>`; }).join(''); };
     /* hàng kỹ năng còn trống: để trống ô Phần, chọn mã bài thì tự điền "Kỹ năng · Mock/Practice" */
     const slotOf = (g, r) => esc(JSON.stringify(r.modes ? [g.label, g.order, '', '', r.p] : [g.label, g.order, r.part, r.order, r.p]));
-    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li${docOf(x) ? ' class="has-word"' : ''}><span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(nameOf(x))}</button>${icChip(icIn(g), nameOf(x), x)}</span>
+    const row = (g, r) => r.modes && r.list.length ? pairRow(g, r) : r.list.length ? r.list.map(x => `<li class="${docOf(x) ? 'has-word' : ''}${own(g, nameOf(x)) === r.part && !icChip(icIn(g), nameOf(x), x) ? ' no-nm' : ''}">${own(g, nameOf(x)) === r.part ? `<span class="kho-part"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(r.part)}</button></span><span class="kho-name">` : `<span class="kho-part">${esc(r.part)}</span><span class="kho-name"><button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(own(g, nameOf(x)))}</button>`}${icChip(icIn(g), nameOf(x), x)}</span>
           ${linkOf(x) ? `<a class="icon-btn" href="${esc(linkOf(x))}" target="_blank" rel="noopener" aria-label="Xem trước" title="Xem trước"><i data-lucide="eye" class="w-4 h-4"></i></a>` : '<span></span>'}${wordBtn(docOf(x), r.part) || '<span></span>'}</li>`).join('')
       : `<li class="is-empty"><span class="kho-part">${esc(partNo(g, r))}</span><span class="kho-name"><button type="button" class="kho-add" data-slot="${slotOf(g, r)}">Chưa có bài</button></span><span></span>
           <button type="button" class="icon-btn" data-slot="${slotOf(g, r)}" aria-label="Thêm bài cho ${esc(r.part)}" title="Thêm bài"><i data-lucide="plus" class="w-4 h-4"></i></button></li>`;
@@ -215,7 +218,7 @@
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(titled(prog, g.label))}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ix(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span>${wordBtn(d.id, draftName(d))}</li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ix(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
+        ${on ? `<ul class="kho-items">${[...(tile === 'draft' ? dr.filter(live) : dr).map(d => [ixn(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a></span>${wordBtn(d.id, draftName(d))}</li>`]), ...(tile === 'draft' ? [] : slots).filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ixn(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
           ${tile === 'draft' ? '' : icRest(g).map(z => `<li class="is-pair"><span class="kho-part">${esc(String(z.part || '').replace(/ ?·? ?In-class$/, '') || 'In-class')}</span><span class="kho-name">${esc(cleanName(z.title))}<a class="kho-mode kho-ic" href="${esc(icHref(z.url))}" target="_blank" rel="noopener">In-class</a></span></li>`).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;

@@ -61,6 +61,14 @@
   </style>
   <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=15"><link rel="stylesheet" href="lms-flat.css?v=36">
+<style>/* 28/12/2026: chữ thẳng mép khung đen, vạch màu nằm ngoài mép; hàng bài thẳng với tên Đề, Unit; nút chọn trong cửa sổ bo 4px */
+@media(min-width:1024px){html:root:root:root:root:root body #kho #kho-tabs{margin-left:-12px!important;padding:0 0 0 12px!important}
+html:root:root:root:root:root body #kho #kho-tabs>button{height:auto!important;min-height:40px!important;padding:0 0 0 12px!important;margin-left:-12px!important;width:calc(100% + 12px)!important}
+html:root:root:root:root:root body #kho #kho-tabs>button:not([data-prog]){justify-content:flex-start!important}
+html:root:root:root:root:root body #kho .kho-items{padding-left:24px}}
+@media(max-width:640px){html:root:root:root:root:root body #sd-dlg .dw-f{flex-wrap:nowrap!important;gap:12px!important}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-lead{padding-right:0!important}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-no{padding:0!important;white-space:nowrap}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-ok{padding:0 12px!important;white-space:nowrap}
+.kho-items li.no-nm .kho-part{grid-column:1/2}.kho-items li.no-nm .kho-name{display:none}}
+html:root:root:root:root:root body .as-pick{border-radius:4px!important}</style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col library-page">
   <nav id="lms-nav" data-page="library" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -131,6 +139,6 @@
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=92"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=93"></script>
 </body>
 </html>
