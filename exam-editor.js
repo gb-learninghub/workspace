@@ -75,6 +75,7 @@ window.GBExamEditor = (() => {
       sendPics(X.holders(S).flatMap(h => list(h.pic)).filter(x => !x.src && from.has(x) && !going.has(x)));
     }
     document.addEventListener('keydown', e => {
+      if (S && row && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^s$/i.test(e.key)) { e.preventDefault(); return; } /* đã tự lưu */
       if (!S || !row || !(e.metaKey || e.ctrlKey) || e.altKey || !/^[zy]$/i.test(e.key) || document.getElementById('sd-dlg') || document.querySelector('.dlg:not([hidden])')) return; const t = e.target; if (t !== document.body && !root.contains(t) || /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.type !== 'file') return;
       e.preventDefault(); step(e.shiftKey || /y/i.test(e.key) ? 1 : -1);
     });

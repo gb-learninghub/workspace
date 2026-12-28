@@ -55,6 +55,17 @@
     return B;
   }
 
+  /* phím tắt theo Word (Bảo yêu cầu 28/12/2026): trả [k, v] cho change, không phải phím định dạng thì null. Cmd 1, 2, 5 trình duyệt giữ để đổi tab nên giãn dòng dùng Ctrl */
+  function keyOf(e) {
+    if (e.altKey) return null; if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey) return ['d', e.shiftKey ? -1 : 1]; if (!e.metaKey && !e.ctrlKey) return null;
+    const c = e.code, k = String(e.key).toLowerCase();
+    if (c === 'Period' && e.shiftKey || c === 'BracketRight' && !e.shiftKey) return ['z', 1]; if (c === 'Comma' && e.shiftKey || c === 'BracketLeft' && !e.shiftKey) return ['z', -1];
+    if (c === 'Space' && e.ctrlKey || c === 'Backslash') return ['clear']; if (e.shiftKey) return { x: ['s'], l: ['l', 'b'], m: ['d', -1] }[k] || null;
+    if (e.ctrlKey && !e.metaKey && /^Digit[125]$/.test(c)) return ['h', { 1: '5', 5: '7', 2: '8' }[c[5]]];
+    return { b: ['b'], i: ['i'], u: ['u'], l: ['a', 'l'], e: ['a', 'c'], r: ['a', 'r'], j: ['a', 'j'], m: ['d', 1] }[k] || null;
+  }
+  const KEYS = { s: 'Cmd Shift X', 'z-1': 'Cmd Shift <', z1: 'Cmd Shift >', al: 'Cmd L', ac: 'Cmd E', ar: 'Cmd R', aj: 'Cmd J', 'd-1': 'Shift Tab', d1: 'Tab', lb: 'Cmd Shift L', h5: 'Ctrl 1', h7: 'Ctrl 5', h8: 'Ctrl 2', clear: 'Ctrl Space' };
+
   /* ---- trong khung đề ---- */
   const at = (f, n, o) => { const r = document.createRange(); r.setStart(f, 0); r.setEnd(n, o); return read(r.cloneContents()).length; };
   const spot = (f, i) => { const w = document.createTreeWalker(f, 5); let n, last = [f, 0]; while ((n = w.nextNode())) { if (n.nodeType === 3) { if (i <= n.data.length) return [n, i]; i -= n.data.length; last = [n, n.data.length]; } else if (n.nodeName === 'BR') { const k = [...n.parentNode.childNodes].indexOf(n); if (!i) return [n.parentNode, k]; i--; last = [n.parentNode, k + 1]; } } return last; };
@@ -77,7 +88,7 @@
   function bar(send, dd) {
     const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, node = mk('div', 'sd-ui sd-wb'), all = []; node.setAttribute('role', 'toolbar'); node.setAttribute('aria-label', 'Định dạng chữ');
     node.addEventListener('mousedown', e => e.preventDefault()); /* giữ vùng đang bôi đen trong đề */
-    const b1 = (t, lab, k, v, on, need) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.f = k + (v == null ? '' : v); if (lab) { b.title = lab; b.setAttribute('aria-label', lab); } b.onclick = () => send(k, v); all.push([b, on, need]); return b; };
+    const b1 = (t, lab, k, v, on, need) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.f = k + (v == null ? '' : v); { const y = KEYS[b.dataset.f]; if (lab || y) b.title = (lab || t || 'Phím tắt') + (y ? ' (' + y + ')' : ''); if (lab) b.setAttribute('aria-label', lab); } b.onclick = () => send(k, v); all.push([b, on, need]); return b; };
     const set = (name, ...L) => { const g = mk('div', 'kho-sub'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...L); return g; }, any = s => s.any, para = s => s.blk === 2 && s.line, line = s => s.blk > 0 && s.line;
     const abc = set('Kiểu chữ', ...[['b', 'B', 'Đậm (Cmd B)'], ['i', 'I', 'Nghiêng (Cmd I)'], ['u', 'U', 'Gạch chân (Cmd U)'], ['s', 'S', 'Gạch ngang']].map(([k, t, l]) => { const b = b1('', l, k, null, s => s[k], any); b.append(mk(k, '', t)); return b; })); abc.classList.add('sd-abc');
     const pick = (name, k, L, need = any) => { const g = set(name, ...L.map(([v, t, c]) => { const b = b1('', '', k, v, s => s[k] === v, need); if (L[0].length < 3 || L === LINES) { b.textContent = t; return b; } const i = mk('i', 'sd-sw'); if (c) i.style.background = c; else i.classList.add('no'); b.append(i, t); return b; })), d = dd(name, g); all.push([d.firstChild, null, need]); return d; };
@@ -89,5 +100,5 @@
     const show = s => { all.forEach(([b, on, need]) => { b.disabled = !s || !need(s); if (on) b.setAttribute('aria-pressed', !!(s && on(s))); }); out.textContent = !s ? '100%' : s.z == null ? 'Lẫn' : sizeOf(s.z) + '%'; node.title = s ? '' : 'Bấm vào chữ trong đề rồi chọn'; }; show(null);
     return { node, show };
   }
-  root.GBExamFmt = { read, write, look, change, state, act, bar, sizeOf, COLORS, FILLS, LINES };
+  root.GBExamFmt = { read, write, look, change, state, act, keyOf, bar, sizeOf, COLORS, FILLS, LINES };
 })(typeof window === 'undefined' ? globalThis : window);

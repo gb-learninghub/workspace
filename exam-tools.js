@@ -94,7 +94,8 @@ document.body.append(bn);
     addEventListener('keydown', e => {
       if (!tell) return; if (e.key === 'Escape' && pick) { picking(false); return; }
       if ((e.metaKey || e.ctrlKey) && !e.altKey && /^[zy]$/i.test(e.key) && !typed) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'undo', v: e.shiftKey || /y/i.test(e.key) ? 1 : -1 }); return; } /* đang gõ dở thì để trình duyệt tự lùi */
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^[biu]$/i.test(e.key) && e.target.closest && e.target.closest('[data-ed]')) { e.preventDefault(); e.stopImmediatePropagation(); format(e.key.toLowerCase()); return; }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^s$/i.test(e.key)) { e.preventDefault(); return; } /* đã tự lưu, không để trình duyệt hỏi lưu trang */
+      { const f = e.target.closest && e.target.closest('[data-ed]'), k = f && !e.isComposing && F.keyOf(e); if (k) { if (e.key === 'Tab' && ((F.state() || {}).blk || 0) < 2) return; e.preventDefault(); e.stopImmediatePropagation(); format(k[0], k[1]); return; } if (f && e.key === 'Escape') { f.blur(); return; } }
       const f = e.key === 'Backspace' && e.target.closest && e.target.closest('[data-ed]'), i = f ? paraOf(e) : -1; if (i >= 0 && !f.textContent.trim() && all('#passage .para').length > 1) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'delpara', i }); }
     }, true);
   }
