@@ -68,7 +68,8 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 .sheet .mbd{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 14px}
 /* iPad dọc: cột hẹp, số tiền và nhãn không được gãy hàng */
 @media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.sum>span,.nums span{white-space:nowrap}.sum>b{font-size:20px}}
-@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.sum>b{font-size:18px}}
+@media(min-width:641px) and (max-width:900px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}}
+@media(min-width:641px) and (max-width:800px){.sum>b{font-size:18px}}
 @media(max-width:640px){
 .w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
 .two{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -83,7 +84,8 @@ h2{font-size:18px}
 .low{display:flex;flex-direction:column;align-items:stretch;gap:9px}.l,.r2{display:contents}.sec1{order:1}.sec2{order:2}.sec3{order:3}.fee{order:4}
 .hi+.nums{margin:28px 0 18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
-@media(min-width:641px) and (max-width:1023px){.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}}
+@media(min-width:641px) and (max-width:1023px){.y .row:not(.sum){grid-template-columns:42% minmax(0,1fr) auto}.y .row:not(.sum)>:first-child{padding-right:4px}}
+@media(min-width:641px) and (max-width:800px){.y{padding-left:12px;padding-right:12px}.y .row{--p:12px}.y .row:not(.sum){grid-template-columns:125px minmax(0,1fr) auto}.y .row:not(.sum),.y .row:not(.sum) .st{font-size:14px}.y .row:not(.sum) .st{padding-left:4px}}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
 @media(max-width:640px){.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
 @media(min-width:641px){.low .row,.fold{grid-template-columns:38% minmax(0,1fr) auto}}
@@ -316,17 +318,22 @@ h2{font-size:18px}
       rest <= 0 ? paidSt(m, true) : left < 0 ? st(lateTx(m), 'bad') : left <= NEAR ? st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa') : st('Hạn ' + dm(dueOf(m))));
   }
   function kidMonths(k) { return ((k.tuition && k.tuition.months) || []).slice().sort(function (p, q) { return p.month < q.month ? 1 : -1; }); }
+  /* tên hai chữ cuối cho vừa một hàng (Bảo yêu cầu 28/12/2026); hai em trùng hai chữ cuối thì ghi đủ tên */
+  function name2(k) {
+    function f(x) { return String(x.name || '').trim().split(/\s+/).slice(-2).join(' '); }
+    return D.children.filter(function (x) { return f(x) === f(k); }).length > 1 ? k.name : f(k);
+  }
   /* trả {up, html}: up là còn 5 ngày trở lại hoặc có tháng trễ thì nằm khung vàng ở trên, còn lại nằm cuối trang */
   function feeHtml() {
     var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), T = 'Tháng ' + cur.slice(5), total = 0, late = false, nowRest = 0, part = false, allPaid = true, left = 0, rows = '';
     kids.forEach(function (k) {
       var ms = kidMonths(k), now = ms.filter(function (m) { return m.month === cur; })[0] || null;
-      rows += feeRow(many ? k.name : T, now);
+      rows += feeRow(many ? name2(k) : T, now);
       if (!now || now.status !== 'Đã đóng') allPaid = false;
       if (restOf(now) > 0) { nowRest += restOf(now); left = daysTo(now); if (Number(now.paid) > 0) part = now; }
       ms.forEach(function (m) {
         total += restOf(m); if (m.month >= cur || restOf(m) <= 0) return;
-        late = true; rows += feeRow((many ? k.name + ', T' : 'Tháng ') + m.month.slice(5), m);
+        late = true; rows += feeRow((many ? name2(k) + ', T' : 'Tháng ') + m.month.slice(5), m);
       });
     });
     var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử đóng</button>';
