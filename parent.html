@@ -68,8 +68,8 @@ form.code button{height:48px;color:#16181D;min-width:44px;text-align:right;font-
 html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 .sheet .mbd{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 14px}
 /* iPad dọc: cột hẹp, số tiền và nhãn không được gãy hàng */
-@media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.nums span{white-space:nowrap}}
-@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.sum>b{font-size:20px}}
+@media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.sum>span,.nums span{white-space:nowrap}.sum>b{font-size:20px}}
+@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.sum>b{font-size:18px}}
 @media(max-width:640px){
 .w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
 .two{grid-template-columns:minmax(0,1fr);gap:14px}.low{gap:26px}
@@ -85,6 +85,11 @@ h2{font-size:18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
 @media(max-width:640px){.low{gap:9px}.sec3{margin:0}.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
+/* Cửa sổ lịch sử: xem từng tháng, dải tháng và tên tháng theo màu của phần (Bảo chốt 28/12/2026); cao cố định để đổi tháng không nhảy */
+.c1{--c:#1D5FBF;--cb:#DCE8F8}.c2{--c:#9D174D;--cb:#F8DFEA}.c3{--c:#067647;--cb:#DCEFE1}
+.sheet .wk{color:var(--c)}.sheet.pg{height:min(80dvh,640px)}
+.pgr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:48px;padding:0 18px;background:var(--cb);color:var(--c)}
+.pgr b{font-size:18px}.pgr button{min-height:48px;font-size:15px;font-weight:600;white-space:nowrap}.pgr button:hover{text-decoration:underline;text-underline-offset:5px}.pgr :last-child{justify-self:end}
 </style>
 <script src="lms-fit.js?v=3"></script>
 <script src="lms-icons.js?v=6"></script>
@@ -92,7 +97,7 @@ h2{font-size:18px}
 </head>
 <body>
 <div id="app"><div class="w"><div class="msg">Đang tải...</div></div></div>
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="mhd"><h3></h3><button type="button" class="mx" aria-label="Đóng">×</button></div><div class="mbd"></div></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="mhd"><h3></h3><button type="button" class="mx" aria-label="Đóng">×</button></div><div class="pgr" hidden></div><div class="mbd"></div></div></div>
 <script>
 (function () {
   'use strict';
@@ -106,7 +111,6 @@ h2{font-size:18px}
   var WD = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
   function dayLabel(s) { var d = pd(s); return WD[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
   function vnd(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
-  function monthLabel(m) { return 'Tháng ' + Number(m.slice(5, 7)) + '/' + m.slice(0, 4); }
   function timeRange(x) { return x.start ? (x.end ? x.start + ' - ' + x.end : x.start) : ''; }
   var STAT = { planned: ['Sắp học', 'mu'], done: ['Đã học', 'ok'], cancel: ['Nghỉ', 'bad'], makeup: ['Học bù', 'wa'], holiday: ['Nghỉ lễ', 'mu'], cancel_free: ['Nghỉ', 'mu'] };
   var HW = { done: ['Đã nộp', 'ok'], partial: ['Đang làm', 'wa'], pending: ['Chưa nộp', 'mu'], overdue: ['Quá hạn', 'bad'] };
@@ -195,6 +199,13 @@ h2{font-size:18px}
     return Object.keys(g).sort().reverse().map(function (k) { return '<div class="wk">' + weekLabel(k) + '</div>' + g[k].map(rowOf).join(''); }).join('');
   }
   function sessDay(x) { return x.date; }
+  /* gom theo tháng, tháng mới trước: [[tháng, html]] */
+  function mName(m) { return 'Tháng ' + Number(m.slice(5, 7)) + (m.slice(0, 4) === String(new Date().getFullYear()) ? '' : '/' + m.slice(0, 4)); }
+  function byMonth(list, keyOf, rowOf) {
+    var g = {}; list.forEach(function (x) { var k = keyOf(x).slice(0, 7); (g[k] = g[k] || []).push(x); });
+    return Object.keys(g).sort().reverse().map(function (k) { return [k, g[k].map(rowOf).join('')]; });
+  }
+  function monthList(ms) { return ms.map(function (m) { return '<div class="wk">' + mName(m[0]) + '</div>' + m[1]; }).join(''); }
   function weekHtml(ch) {
     var w = weekRange(), list = (ch.sessions || []).filter(function (x) { return x.date >= w[0] && x.date <= w[1]; }).sort(byTime);
     return list.length ? list.map(sessRow).join('') : none('Tuần này không có buổi học.');
@@ -202,12 +213,12 @@ h2{font-size:18px}
   function historyHtml(ch) {
     var today = ymd(new Date()), past = (ch.sessions || []).filter(function (x) { return x.date >= '2026-10-01' && (x.date < today || (x.date === today && x.attendance)); })
       .sort(function (p, q) { return p.date < q.date ? 1 : -1; });
-    return past.length ? byWeek(past, sessDay, sessRow) : none('Chưa có buổi học nào.');
+    return byMonth(past, sessDay, sessRow);
   }
   var ATT = { present: 'Các buổi có mặt', absent: 'Các buổi vắng', late: 'Các buổi trễ' };
   function attListHtml(ch, key) {
     var l = (ch.sessions || []).filter(function (x) { return key === 'absent' ? (x.attendance === 'absent' || x.attendance === 'excused') : x.attendance === key; }).sort(function (p, q) { return p.date < q.date ? 1 : -1; });
-    return l.length ? byWeek(l, sessDay, sessRow) : none('Không có buổi nào.');
+    return byMonth(l, sessDay, sessRow);
   }
   function numsHtml(ch) {
     var a = ch.attendance || {}, t = ch.tuition || {}, owed = t.mode !== 'session' ? Number(t.owed_sessions) || 0 : null;
@@ -262,8 +273,11 @@ h2{font-size:18px}
     return l.slice(0, 3).map(hwRow).join('') + (l.length > 3 ? '<button type="button" class="more" data-pop="hwall" aria-haspopup="dialog">... thêm ' + (l.length - 3) + ' bài</button>' : '');
   }
   function homeworkHistoryHtml(ch) {
-    var l = given(ch).sort(function (p, q) { return (q.due_at || '') < (p.due_at || '') ? -1 : 1; });
-    return l.length ? byWeek(l, hwWeek, hwRow) : none('Chưa có lịch sử bài tập.');
+    var l = given(ch).map(function (x, i) { return [x, i]; }).sort(function (p, q) {
+      var a = hwWeek(p[0]), b = hwWeek(q[0]), c = p[0].due_at || '', d = q[0].due_at || '';
+      return a !== b ? (a < b ? 1 : -1) : c !== d ? (c < d ? 1 : -1) : p[1] - q[1];
+    }).map(function (x) { return x[0]; });
+    return byMonth(l, hwWeek, hwRow);
   }
 
   /* Học phí: hạn là ngày cuối tháng */
@@ -303,12 +317,25 @@ h2{font-size:18px}
     var kids = D.children || [], cur = ymd(new Date()).slice(0, 7), by = {};
     kids.forEach(function (k) { kidMonths(k).forEach(function (m) { if (m.month < cur) (by[m.month] = by[m.month] || []).push(feeRow(k.name, m)); }); });
     var keys = Object.keys(by).sort().reverse();
-    return keys.length ? keys.map(function (k) { return '<div class="wk">' + esc(monthLabel(k)) + '</div>' + by[k].join(''); }).join('') : none('Chưa có lịch sử học phí.');
+    return keys.length ? keys.map(function (k) { return '<div class="wk">' + mName(k) + '</div>' + by[k].join(''); }).join('') : none('Chưa có lịch sử học phí.');
   }
 
   var modal = document.getElementById('modal'), back = null;
   function closePop() { modal.hidden = true; document.body.style.overflow = ''; if (back && back.isConnected) back.focus(); back = null; }
-  function openPop(title, html) {
+  var pg = null, sheet = modal.querySelector('.sheet'), bar = modal.querySelector('.pgr');
+  function drawPg() {
+    function b(d, m) { return m ? '<button type="button" data-go="' + d + '" aria-label="Xem ' + mName(m[0]) + '">' + (d > 0 ? '‹ ' + mName(m[0]) : mName(m[0]) + ' ›') + '</button>' : '<span></span>'; }
+    bar.innerHTML = b(1, pg.ms[pg.i + 1]) + '<b aria-live="polite">' + mName(pg.ms[pg.i][0]) + '</b>' + b(-1, pg.ms[pg.i - 1]);
+    var bd = modal.querySelector('.mbd'); bd.innerHTML = pg.ms[pg.i][1]; bd.scrollTop = 0;
+  }
+  bar.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]'); if (!t) return;
+    var d = +t.getAttribute('data-go'); pg.i += d; drawPg(); (bar.querySelector('[data-go="' + d + '"]') || bar.querySelector('button')).focus();
+  });
+  /* c là màu của phần: c1 buổi học, c2 bài tập, c3 học phí */
+  function openMonths(title, ms, c, empty) { openPop(title, ms.length ? '' : none(empty), c); if (ms.length) { pg = { ms: ms, i: 0 }; bar.hidden = false; sheet.classList.add('pg'); drawPg(); } }
+  function openPop(title, html, c) {
+    pg = null; bar.hidden = true; sheet.classList.remove('pg', 'c1', 'c2', 'c3'); sheet.classList.add(c || 'c1');
     back = document.activeElement; modal.setAttribute('aria-label', title); modal.querySelector('.mhd h3').textContent = title;
     modal.querySelector('.mbd').innerHTML = html; modal.querySelector('.mbd').scrollTop = 0; modal.hidden = false; document.body.style.overflow = 'hidden'; modal.querySelector('.mx').focus();
   }
@@ -335,11 +362,12 @@ h2{font-size:18px}
     var b = e.target.closest('button'), ch = D && (D.children || [])[idx]; if (!b || !ch) return;
     var k = b.getAttribute('data-pop'), a = b.getAttribute('data-att');
     if (b.hasAttribute('data-fold')) { open = !open; render(); app.querySelector('[data-fold]').focus({ preventScroll: true }); }
-    else if (k === 'hist') openPop('Lịch sử buổi học', historyHtml(ch));
-    else if (k === 'hw') openPop('Lịch sử bài tập', homeworkHistoryHtml(ch));
-    else if (k === 'hwall') openPop('Bài tập về nhà', byWeek(hwNow(ch), hwWeek, hwRow));
-    else if (k === 'fee') openPop('Lịch sử đóng học phí', feeHistoryHtml());
-    else if (a) openPop(ATT[a], attListHtml(ch, a));
+    else if (k === 'hist') openMonths('Lịch sử buổi học', historyHtml(ch), 'c1', 'Chưa có buổi học nào.');
+    else if (k === 'hw') openMonths('Lịch sử bài tập', homeworkHistoryHtml(ch), 'c2', 'Chưa có lịch sử bài tập.');
+    else if (k === 'hwall') openPop('Bài tập về nhà', byWeek(hwNow(ch), hwWeek, hwRow), 'c2');
+    else if (k === 'fee') openPop('Lịch sử đóng học phí', feeHistoryHtml(), 'c3');
+    else if (a === 'present') openMonths(ATT[a], attListHtml(ch, a), 'c1', 'Không có buổi nào.');
+    else if (a) openPop(ATT[a], monthList(attListHtml(ch, a)) || none('Không có buổi nào.'), 'c1');
     else if (b.classList.contains('kid')) { open = false; idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
   });
   setInterval(function () {
