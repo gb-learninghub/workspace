@@ -582,8 +582,8 @@
     const cs = getComputedStyle(sec), below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 32;
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
-  /* ---------- Soạn tài liệu (#soan: cửa sổ thả file trên trang kho, #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=30', 'exam-import.js?v=19', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=6', 'exam-store.js?v=3', 'exam-audio.js?v=2', 'exam-pic.js?v=2', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=13', 'lms-kinds.js?v=10', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=29'];
+  /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
+  const SOAN = ['exam-editor.css?v=31', 'exam-import.js?v=19', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=6', 'exam-store.js?v=4', 'exam-audio.js?v=2', 'exam-pic.js?v=2', 'exam-phone.js?v=2', 'exam-look.js?v=1', 'exam-pos.js?v=1', 'exam-preview-ie.js?v=5', 'exam-preview.js?v=14', 'lms-kinds.js?v=10', 'exam-publish.js?v=7', 'exam-word.js?v=1', 'exam-editor.js?v=30'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -602,13 +602,14 @@
       nextNo: (p, g, type) => pad(Math.max(0, ...all().filter(x => x.program === p && (nest(p) ? x.group_label === g && tail(x.part)[0] === type : p !== 'IE' || skill(x, type))).map(x => tail(nest(p) ? x.part : x.group_label)[1])) + 1),
       taken: s => all().some(x => x.program === s.program && x.group_label === s.group_label && (s.part ? skill(x, s.part) : !x.part || /Mock|Practice/.test(x.part))),
       go: id => { location.hash = id == null ? '' : 'soan=' + id; },
+      born: id => { lastId = id; history.replaceState(null, '', location.pathname + location.search + '#soan=' + id); }, /* đề trống vừa gõ chữ đầu tiên: đổi địa chỉ, không tải lại */
       published: r => { prog = viewOf(r.program); open.add(prog + '|' + r.group_label); return load().catch(e => LMS.toast(LMS.friendlyError(e))); },
       assign: async r => { try { await load(); openAssign(viewOf(r.program) + '|' + r.group_label); } catch (e) { LMS.toast(LMS.friendlyError(e)); } }
     });
   }
   async function route() {
     const m = /^#soan(?:=(\d+))?$/.exec(location.hash), my = ++turn;
-    $('soan').hidden = !(m && m[1]); $('kho').hidden = !!(m && m[1]);
+    $('soan').hidden = !m; $('kho').hidden = !!m;
     if (!m) { if (!inSoan) return; inSoan = false; if (editor) await editor.leave(); await loadDrafts(); if (my !== turn) return;
       /* về đúng chương trình và đúng hàng của nháp vừa soạn */
       const w = drafts.find(x => x.id === lastId); if (w) { prog = viewOf(w.program); open.add(prog + '|' + w.group_label); }
@@ -620,7 +621,7 @@
   }
   async function boot() {
     lucide.createIcons(); wire(); fitList(); addEventListener('resize', () => { if (!$('kho').hidden) fitList(); });
-    if (/^#soan=/.test(location.hash)) $('kho').hidden = true; else paintOld();
+    if (/^#soan/.test(location.hash)) $('kho').hidden = true; else paintOld();
     try { const a = await LMS.requireTeacher(); c = a.client; await load(); addEventListener('hashchange', route); await route(); }
     catch (e) { $('msg').textContent = LMS.friendlyError(e); }
   }

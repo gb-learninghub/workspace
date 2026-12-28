@@ -58,7 +58,7 @@
         drop(id); return { row, doc: row.draft, local: false };
       },
       async add(o) {
-        try { const r = await ask(client.from(T).insert({ program: o.program, group_label: o.group_label, group_order: o.group_order, part: o.part || '', format: o.format, draft: o.doc }).select('id,rev').single()); return { id: r.id, rev: r.rev }; }
+        try { const r = await ask(client.from(T).insert({ program: o.program, group_label: o.group_label, group_order: o.group_order, part: o.part || '', format: o.format, draft: o.doc }).select('id,rev').single()); S.set(r.id, { id: r.id, rev: r.rev, doc: o.doc, dirty: false }); return { id: r.id, rev: r.rev }; }
         catch (x) { if (x.code === '23505') throw new Error('slot_taken'); throw x; }
       },
       /* đổi chỗ của nháp trong kho; nội dung và rev giữ nguyên */

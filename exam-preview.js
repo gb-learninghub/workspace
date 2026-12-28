@@ -233,11 +233,20 @@ window.GBExamPreview = (() => {
     function looked(m) { if (m.now) { seenNow = m.now; if (open && !panel.contains(document.activeElement)) paint(); return; } if (m.d === dev && stu()) tweak(m.d, m.k, m.v); }
     tune.onclick = () => toggle(!open); const segDev = seg('Chế độ', DEVS, () => dev, set), segVer = seg('Bản', VERS, () => ver, k => { ver = k; if (open && k === 'inclass') toggle(false); told.textContent = ''; paintPos(); paintWho(); drop(); load(); }), segAct = seg('Thao tác', [['fix', 'Sửa'], ['try', 'Làm thử']], () => act, k => { if (open) toggle(false); if (k === act && live) return; act = k; paintPos(); load(); });
     const mark = () => [[segDev, dev], [segVer, ver], [segAct, act]].forEach(([s, v]) => [...s.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === v)));
-    bar.append(segDev, segVer, segAct, who, tune, back, undo, told);
+    /* máy tính: thiết bị, bản và giao diện là ba ô xổ (.sd-dd); điện thoại vẫn trải ra như cũ */
+    const DD = [], ac = new AbortController(), shut = () => DD.forEach(d => { d.classList.remove('is-on'); d.firstChild.setAttribute('aria-expanded', 'false'); });
+    const dd = (name, ...L) => { const d = mk('div', 'sd-dd'), b = mk('button', 'sd-ddb', name), p = mk('div', 'sd-ddp'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); p.append(...L); d.append(b, p); DD.push(d);
+      b.onclick = () => { const v = !d.classList.contains('is-on'); shut(); d.classList.toggle('is-on', v); b.setAttribute('aria-expanded', v); if (v) { const f = p.querySelector('[aria-pressed=true]') || p.querySelector('button'); if (f && f.offsetParent) f.focus(); } };
+      p.addEventListener('click', e => { if (e.target.closest('button')) { shut(); if (b.offsetParent) b.focus(); } }); d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('is-on')) { shut(); b.focus(); } }); return d; };
+    const ddDev = dd('', segDev), ddVer = dd('', segVer), ddUi = dd('Giao diện', who, tune, back, undo, told), label = () => { [[ddDev, segDev], [ddVer, segVer]].forEach(([d, s]) => { const on1 = s.querySelector('[aria-pressed=true]'); d.firstChild.textContent = on1 ? on1.textContent : ''; d.firstChild.setAttribute('aria-label', s.getAttribute('aria-label') + ': ' + d.firstChild.textContent); }); [[ddVer, segVer.hidden], [ddUi, who.hidden && undo.hidden && back.hidden]].forEach(([d, h]) => { if (d.hidden !== h) d.hidden = h; }); ddUi.classList.toggle('is-ed', open); }; /* chỉ ghi khi đổi, không thì tự gọi lại mãi */
+    new MutationObserver(label).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
+    new MutationObserver(() => { if (told.classList.contains('is-bad') && told.textContent && !told.offsetParent && window.LMS) LMS.toast(told.textContent); }).observe(told, { childList: true });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('.sd-dd')) shut(); }, { signal: ac.signal }); addEventListener('blur', shut, { signal: ac.signal });
+    bar.append(ddDev, ddVer, segAct, ddUi);
     const drop = () => { [live, next].forEach(f => f && f.remove()); live = next = null; }; /* đổi khổ hay đổi bản thì mở lại từ đầu, vì trang bài tính bố cục lúc mở */
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
-    mode();
-    return { bar, node, panel, part, ask, fit, set, close() { if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
+    mode(); label();
+    return { bar, node, panel, part, ask, fit, set, close() { ac.abort(); if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
       /* nháp đổi ở ngoài khung: now = đổi thứ tự phần, câu, đổi cả nháp thì mở lại ngay và bỏ qua chỗ sửa từ khung cũ */
       touch(now) { if (!on) return; clearTimeout(timer); if (now) { stale = true; load(); } else timer = setTimeout(load, 700); }, get on() { return on; }, get state() { return { dev, ver }; } };
   }

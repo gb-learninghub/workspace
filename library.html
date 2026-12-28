@@ -49,7 +49,7 @@
     .dlg textarea.field{font-size:16px;line-height:1.5;resize:vertical}
     .kho-empty{padding:28px 8px;text-align:center;color:#5F6B7A;font-size:14px}
     .kho-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-top:1px solid #F3F2EF}.kho-row b{margin-right:4px}
-    .as-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.as-grid.as-names{padding:3px}
+    .as-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.as-grid.as-names{padding:3px}@media(min-width:1024px){#as-days.as-grid{grid-template-columns:repeat(7,minmax(0,1fr))}#as-days .as-pick{padding:3px 0;white-space:nowrap}}
     .as-skill{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #F3F2EF}.as-sname{font-size:14px;font-weight:700;color:#1B1D22}.as-sname small{font-size:14px;font-weight:400;margin-left:4px}.as-cell{display:grid;gap:6px}.as-one{grid-column:2/-1}
     .as-pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;text-align:center;border:1px solid #E6E4DF;border-radius:9999px;font-size:14px;font-weight:500;color:#64748b;cursor:pointer}.as-pick:hover{border-color:#1B1D22}
     .as-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.as-pick:has(input:checked){background:#1B1D22;border-color:#1B1D22;color:#fff;font-weight:700}.as-pick:has(input:focus-visible){outline:2px solid #2563eb;outline-offset:2px}
@@ -57,7 +57,7 @@
     .sn-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 8px}.sn-head:first-child{margin-top:8px}.sn-head b,.sn-head span{display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;border-radius:9999px;font-size:12px;line-height:1.3}.sn-head b{background:#1B1D22;color:#fff;font-weight:700}.sn-head span{background:#F3F2EF;color:#475569;font-weight:600}
     #as-stu .lb{font-size:13px;font-weight:700}#as-stu-list .lb{font-size:12px}
     .as-grid .as-pick,.as-cell .as-pick{min-height:28px;padding:3px 6px;font-size:12px;line-height:1.3}.as-grid .as-pick:has(input:checked),.as-cell .as-pick:has(input:checked){font-weight:600}
-    @media(max-width:640px){html:root:root:root:root body .kho-group .kho-toggle>.kho-gname{white-space:normal;line-height:1.3}.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}.kho-items li.is-pair{grid-template-columns:minmax(0,1fr) auto}.is-pair .kho-part{grid-column:auto}.is-pair .kho-link{min-height:36px;width:100%}.kho-pair{grid-template-columns:repeat(3,auto);justify-content:start;gap:6px}.kho-pname:empty,.kho-noic{display:none}.kho-pname{grid-column:1/-1}.kho-part{grid-column:1/-1}.kho-items li.has-word{grid-template-columns:minmax(0,1fr) 36px auto}.kho-items li.is-pair.has-word{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.kho-items li.is-pair.has-word:not(.kho-draft)>.kho-part{grid-column:1/-1}.kho-word span:first-child{display:none}.kho-word span+span{display:inline}}
+    @media(max-width:640px){html:root:root:root:root body .kho-group .kho-toggle>.kho-gname{white-space:normal;line-height:1.3}.kho-items{padding-left:12px}.kho-items li{grid-template-columns:minmax(0,1fr) 36px 36px}.kho-items li.is-pair{grid-template-columns:minmax(0,1fr) auto}.is-pair .kho-part{grid-column:auto}.is-pair .kho-link{min-height:36px;width:100%}.kho-pair{grid-template-columns:repeat(3,auto);justify-content:start;gap:6px}.kho-pname:empty,.kho-noic{display:none}.kho-pname{grid-column:1/-1}.kho-part{grid-column:1/-1}.kho-items li.has-word{grid-template-columns:minmax(0,1fr) 36px auto}.kho-items li.is-pair.has-word{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.kho-items li.is-pair.has-word:not(.kho-draft){grid-template-columns:minmax(0,1fr) auto}.kho-items li.is-pair.has-word:not(.kho-draft)>.kho-part{grid-column:1/-1}.kho-word span:first-child{display:none}.kho-word span+span{display:inline}}
   </style>
   <link rel="stylesheet" href="tailwind.css?v=3"><script src="lms-fit.js?v=3"></script>
 <link rel="stylesheet" href="lms-pill.css?v=15"><link rel="stylesheet" href="lms-flat.css?v=36">
@@ -139,6 +139,6 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}</style>
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=98"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=99"></script>
 </body>
 </html>
