@@ -9,3 +9,5 @@ body.many #tiles{overflow-x:auto!important;justify-content:flex-start!important;
 html:not(.is-ic) #qs .qi>.qt:has(>.qn[id]){display:block!important}html:not(.is-ic) #qs .qi>.qt>.qn[id]{display:flex!important;width:fit-content;margin:0 0 6px!important;white-space:nowrap}html:not(.is-ic) #qs .qi>.qt>.qn[id]::before{content:"Question";margin-right:.3em}html:not(.is-ic) #qs .qi>.opts{margin-left:0}
 /* không pill: chữ đậm gạch dưới vàng, giống số câu ở In-class kiểu 1 câu; lúc soạn câu đang chọn cũng vậy */
 :is(#a#a#a#a,html):not(.is-ic) #qs .qi>.qt>.qn[id]{min-width:0;height:auto;padding:0 0 2px;border-radius:0;background:none!important;color:#16181D!important;border-bottom:2px solid #E0AE3E;line-height:1.35}
+/* bài điền từ: số câu đã ghi Question 1 nên không lặp Blank (1) (exam-phone.js đánh dấu) */
+html:not(.is-ic) #qs .qt.no-st>span:not(.qn):not([data-ed]){display:none!important}

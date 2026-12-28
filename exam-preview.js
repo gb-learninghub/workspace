@@ -116,7 +116,7 @@ window.GBExamPreview = (() => {
     const SND = (B.passages || []).some(P => P.snd), scr = f => '<script src="' + document.querySelector('script[src*="' + f + '"]').src + '"></script>';
     const top = '<base href="' + new URL(baseOf(S), location.href).href.replace(/"/g, '%22') + '"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">' + (cfg.tools ? scr('exam-fmt.js') + scr('exam-tools.js') : '') + '<script>(' + (ie ? V.shim : shim) + ')(' + safe({ ...cfg, snd: !!SND, key: B.key, ...(ie ? { keys: B.keys, group: B.group, tf: B.tf, refs: B.refs.list.map(z => ({ h: z.h, ph: z.ph })) } : { text: B.text }) }) + ')</script>' + scr('exam-pos.js') + scr('exam-look.js') + (ver === 'inclass' || ie ? '' : scr('exam-phone.js'));
     return (tpl.slice(0, a) + 'window.DATA=' + safe(D) + ';</script><script type="application/json" id="gb-key">' + safe(B.key) + tpl.slice(b))
-      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=2', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style></head>')
+      .replace(/<script[^>]+src="[^"]*(inclass-room|inclass-focus|inclass-remote|back-to-portal)\.js[^"]*"[^>]*><\/script>/g, (m, f) => f === 'inclass-focus' && cfg.focus ? m : '').replace(/"Test 13 - (?:Reading|Listening|Writing)"/g, () => safe(title)).replace(/<head[^>]*>/i, m => m + top).replace('</head>', () => '<link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '">' + (ie ? '<style>' : '<link rel="stylesheet" href="' + new URL('soan/khung.css?v=3', location.href).href + '">' + (ver === 'inclass' ? '<script>document.documentElement.classList.add("is-ic")</script>' : '') + '<style>') + (ie ? V.CSS : '') + EDIT + '</style></head>')
       .replace('LIMIT = 3000', () => 'LIMIT = ' + (window.GBExamPublish ? window.GBExamPublish.mins(S) : 50) * 60).replace(/<\/body>|$/i, m => (PIC ? scr('exam-pic.js') + '<script>GBExamPic.start(' + safe(B.pics) + ')</script>' : '') + (SND ? scr('exam-audio.js') + '<script>GBExamAudio.start(window.DATA)</script>' : '') + m);
   }
 
@@ -228,16 +228,21 @@ window.GBExamPreview = (() => {
     const strip = () => !!(o.one && o.one()), fbar = mk('div', 'sd-fbar'), info = mk('span', 'sd-fi'), forDev = () => 'Chỉ trên ' + (size() ? size()[1] : ''), kinds = mk('div', 'kho-sub'); kinds.setAttribute('role', 'group'); kinds.setAttribute('aria-label', 'Dạng bài'); kinds.dataset.r = 'kind';
     ['one', 'all'].forEach(k => { const b = mk('button', ''); b.type = 'button'; b.dataset.k = k; b.onclick = () => { every = k === 'all'; push(); paint(); }; kinds.append(b); });
     const groups = mk('div', 'kho-sub'); groups.setAttribute('role', 'group'); groups.setAttribute('aria-label', 'Chỉnh giao diện'); LK.GROUPS.forEach(([k, t]) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.k = k; b.onclick = () => toggle(open === k ? false : k); groups.append(b); });
-    fbar.append(groups, info);
+    fbar.append(info);
+    /* ba nhóm nằm chung hàng với Dạng bài, đầu thanh thiết bị; hàng đó chật quá thì về hàng riêng trên đề */
+    function home() {
+      if (!strip() || groups.hidden || !bar.offsetParent) return; const w = bar.parentNode, over = () => { const x = bar.getBoundingClientRect().left; return x < w.getBoundingClientRect().left || [...w.querySelectorAll('.sd-ptl .sd-ka>*')].some(e => e.offsetParent && e.getBoundingClientRect().right > x - 8); }, was = groups.parentNode, f = document.activeElement;
+      const tb = w.querySelector('.sd-edit>.kho-sub'), kd = w.querySelector('.sd-ptl .sd-kind'); if (tb && tb.offsetParent && kd) { if (was !== kd) kd.append(groups); } /* IELTS: hàng trên là tab các phần nên nằm cuối hàng Dạng bài */ else { if (was !== bar) bar.prepend(groups); if (over()) fbar.prepend(groups); } if (groups.parentNode !== was && groups.contains(f)) f.focus();
+    }
     function place() {
       const s = strip(), was = fbar.parentNode === node; if (s !== was || s && who.parentNode !== fbar) {
-        if (open) toggle(false); if (s) { node.prepend(fbar, panel, fmt.node); info.before(kinds, who); info.after(back, undo, told); } else { if (node.parentNode && panel.parentNode === node) node.before(panel); fbar.remove(); fmt.node.remove(); const p = ddUi.querySelector('.sd-ddp'); p.append(who, tune, back, undo, told); }
+        if (open) toggle(false); if (s) { node.prepend(fbar, panel, fmt.node); bar.prepend(groups); info.before(kinds, who); info.after(back, undo, told); } else { if (node.parentNode && panel.parentNode === node) node.before(panel); fbar.remove(); groups.remove(); fmt.node.remove(); const p = ddUi.querySelector('.sd-ddp'); p.append(who, tune, back, undo, told); }
         node.classList.toggle('is-f', s); label(); paintWho();
       }
     }
     const paintWho = () => {
       if (!o.doc()) return;
-      const s = strip(), off = dev === 'edit' || !stu() || ly(); tune.hidden = off; who.hidden = off || s && !open; back.hidden = off || own() || !past.length || s && !open; groups.hidden = info.hidden = off; info.textContent = forDev(); fmt.node.hidden = !s || dev === 'edit' || ly() || act !== 'fix' || !!open; /* thanh định dạng kiểu Word: chỉ lúc Sửa, nhường chỗ khi mở Chữ, Bố cục, Làm bài */
+      const s = strip(), off = dev === 'edit' || !stu() || ly(); tune.hidden = off; who.hidden = off || s && !open; back.hidden = off || own() || !past.length || s && !open; groups.hidden = off; info.hidden = off || !open; info.textContent = forDev(); fmt.node.hidden = !s || dev === 'edit' || ly() || act !== 'fix' || !!open; /* thanh định dạng kiểu Word: chỉ lúc Sửa, nhường chỗ khi mở Chữ, Bố cục, Làm bài */
       groups.children[2].hidden = o.doc().format === 'ie'; [...groups.children].forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === open); b.setAttribute('aria-expanded', b.dataset.k === open); }); [...who.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (own() ? 'own' : 'all')));
       const f = off ? '' : formNow(); kinds.hidden = !f || !open; kinds.children[0].textContent = f; kinds.children[1].textContent = 'Mọi dạng'; [...kinds.children].forEach(b => b.setAttribute('aria-pressed', (b.dataset.k === 'all') === every));
     };
@@ -277,9 +282,9 @@ window.GBExamPreview = (() => {
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.sd-dd')) shut(); }, { signal: ac.signal }); addEventListener('blur', shut, { signal: ac.signal });
     bar.append(ddDev, ddVer, segAct, ddUi);
     const drop = () => { [live, next].forEach(f => f && f.remove()); live = next = null; }; /* đổi khổ hay đổi bản thì mở lại từ đầu, vì trang bài tính bố cục lúc mở */
-    new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
+    new ResizeObserver(() => requestAnimationFrame(() => { home(); fit(); })).observe(stage);
     mode(); label();
-    return { bar, node, panel, part, ask, tools, fit, set, look() { push(); paint(); }, close() { ac.abort(); if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
+    return { bar, node, panel, part, ask, tools, fit, home, dd: (n, ...L) => { for (let i = DD.length; i--;) if (DD[i].dataset.n === n && !DD[i].isConnected) DD.splice(i, 1); const d = dd(n, ...L); d.dataset.n = n; return d; }, set, look() { push(); paint(); }, close() { ac.abort(); if (open) toggle(false); on = false; seq++; clearTimeout(timer); clearTimeout(kill); drop(); node.hidden = true; },
       /* nháp đổi ở ngoài khung: now = đổi thứ tự phần, câu, đổi cả nháp thì mở lại ngay và bỏ qua chỗ sửa từ khung cũ */
       touch(now) { if (!on) return; clearTimeout(timer); if (now) { stale = true; load(); } else timer = setTimeout(load, 700); }, get on() { return on; }, get open() { return !!open; }, get state() { return { dev, ver }; } };
   }

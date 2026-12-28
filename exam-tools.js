@@ -10,6 +10,7 @@ window.GBExamTools = (() => {
     + '.edt .a{display:flex;flex-wrap:wrap;gap:2px 20px;padding-top:4px}.edt button{all:unset;box-sizing:border-box;min-height:32px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:#16181D;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}.edt button.q{font-weight:400;white-space:normal;min-height:0;line-height:1.6}.edt button:hover{color:#8A6100}.edt button:focus-visible,.edt-bn button:focus-visible{outline:2px solid #C9922B;outline-offset:2px}'
     + ':is(#a#a#a,html) .ed-now{background:#ECEAE4!important;box-shadow:0 0 0 8px #ECEAE4!important;border-radius:0!important}:is(#a#a#a,html) .ed-now .qn:not(.x){background:#16181D!important;color:#fff!important}'
     + '.edt-bn{position:fixed;z-index:90;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;max-width:94vw;box-sizing:border-box;padding:8px 16px;background:#16181D;color:#fff;font:600 14px/1.4 "Be Vietnam Pro",-apple-system,sans-serif;white-space:nowrap}.edt-bn button{all:unset;cursor:pointer;color:#E5C16B;text-decoration:underline;text-underline-offset:4px}'
+    + '.edt-nn :is(#qnp,#np){display:none!important}.edt-nn :is(#main,#pg){margin-right:32px!important}.edt-nt{all:unset;box-sizing:border-box;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:41;width:28px;padding:14px 0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:#16181D;color:#fff;font:600 13px/1 "Be Vietnam Pro",-apple-system,sans-serif;cursor:pointer}.edt-nt:hover{color:#E5C16B}.edt-nt:focus-visible{outline:2px solid #C9922B;outline-offset:2px}.edt-nt.on{right:12px;transform:none;width:auto;padding:6px 0;writing-mode:horizontal-tb;background:none;color:#16181D;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.edt-nt[hidden]{display:none}'
     + '.edt-bn[hidden]{display:none!important}.ed-pick #passage [data-ed]{cursor:text;background:#FBF6E6}'
     + 'body:not(.edt-g) #lk button:not([data-k=lw]){display:none!important}' /* tay cầm cỡ chữ, khoảng cách, số cột đè lên chữ: chỉ hiện khi mở bảng Chỉnh giao diện */
     + '@media(max-width:700px){.edt .r{grid-template-columns:minmax(0,1fr) auto}.edt .r>b{grid-column:1/-1}}@media print{.edt{display:none}}';
@@ -23,8 +24,16 @@ window.GBExamTools = (() => {
     if (!T) return; if (down) { wait = true; return; } const h = T.n ? hostOf(T.n) : null, P = paneOf(), y = h && P && P.contains(h) ? h.getBoundingClientRect().top : null; paint();
     if (y != null && h.isConnected) { const d = h.getBoundingClientRect().top - y; if (d) P.scrollTop += d; }
   }
+  /* Mock: khung Student's notes cố định, lúc Sửa thì ẩn cho đề rộng ra; bật, tắt bằng thẻ ở mép phải (Bảo yêu cầu 28/12/2026), màn hình soạn nhớ lần chọn. Mở Chữ cả phần, Bố cục thì luôn hiện để canh đúng bề ngang học sinh thấy */
+  let had = false, nt = null;
+  function notes() {
+    if (!T || !window.DATA || window.DATA.mode !== 'mock') return; const on = !!(T.grip || T.notes), p = $('#np'), q = $('#qnp'), fx = !!p && p.classList.contains('fx'), B = document.body.classList; if (!q && !fx && !had) { if (nt) nt.hidden = true; return; }
+    B.toggle('edt-nn', !on); if (fx !== on && (fx || had)) { had = true; p.classList.toggle('fx', on); B.toggle('np-open', on); dispatchEvent(new Event('resize')); }
+    if (!nt) { nt = mk('button', 'edt-nt'); nt.type = 'button'; ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(t => nt.addEventListener(t, e => e.stopPropagation())); nt.onclick = e => { e.stopPropagation(); T.notes = !T.notes; notes(); tell({ act: 'notes', v: T.notes }); }; document.body.append(nt); }
+    const r = on ? (q || p).getBoundingClientRect() : null, t = on ? 'Ẩn' : "Student's notes", top = r ? r.top + 8 + 'px' : ''; nt.hidden = !!T.grip; nt.classList.toggle('on', on); if (nt.textContent !== t) nt.textContent = t; nt.setAttribute('aria-label', on ? "Ẩn Student's notes" : "Hiện Student's notes"); if (nt.style.top !== top) nt.style.top = top;
+  }
   function paint() {
-     document.body.classList.toggle('edt-g', !!T.grip); hot.textContent = T.m ? '#passage#passage mark[data-q="' + T.m + '"]{background:#F7E3A6!important}' : '';
+     document.body.classList.toggle('edt-g', !!T.grip); notes(); hot.textContent = T.m ? '#passage#passage mark[data-q="' + T.m + '"]{background:#F7E3A6!important}' : '';
     if (box && box.contains(document.activeElement) && +box.dataset.m === T.m && box.dataset.no === T.no) { box.dataset.late = '1'; return; } /* đang gõ giải thích thì không vẽ lại */
     const keep = box; box = null; if (keep) keep.remove();
     if (T.n) {
@@ -43,7 +52,7 @@ window.GBExamTools = (() => {
   /* chỗ của phần giáo viên: ngay dưới câu; câu nằm trong bảng, trong dòng chữ thì ghim ở đáy khung câu hỏi */
   function hostOf(n) { const t = document.getElementById('q' + n) || all('#qs .qn,#pw .qn').find(z => parseInt(z.textContent, 10) === n); return t && t.closest('.mq,.qi'); }
   function place() { if (down) return; /* đang kéo thì đừng dời */
-    if (!T) return; const P = paneOf(), h = T.n ? hostOf(T.n) : null, flat = h && !h.closest('table,.sentr,.mrow,.flowstep') && all('.qn', h).length === 1 && (h.matches('.mq') || getComputedStyle(h).display === 'block'), to = flat ? h : P;
+    if (!T) return; notes(); const P = paneOf(), h = T.n ? hostOf(T.n) : null, flat = h && !h.closest('table,.sentr,.mrow,.flowstep') && all('.qn', h).length === 1 && (h.matches('.mq') || getComputedStyle(h).display === 'block'), to = flat ? h : P;
     all('.ed-now').forEach(z => { if (z !== h || !flat) z.classList.remove('ed-now'); }); if (flat && !h.classList.contains('ed-now')) h.classList.add('ed-now');
     if (box && to && (box.parentNode !== to || to.lastElementChild !== box)) { box.classList.toggle('fl', !flat); to.append(box); }
     const p = text(); if (tail && p && (tail.parentNode !== p || p.lastElementChild !== tail)) p.append(tail);

@@ -806,17 +806,20 @@ window.GBExamEditor = (() => {
       const P = S.parts[cur], L = []; if (!one() || !P) { ptl.replaceChildren(); return; }
       const bar = prose() ? el('div', 'sd-kind') : kindBar(P), a = bar.querySelector('.sd-ka') || partActs(P); if (!a.isConnected && a.parentNode !== bar) bar.append(a); if (P.bank) a.prepend(btn('btn-soft sd-mini', 'Danh sách nối', () => onAct('bank'))); if (!prose() && (pas.hidden || S.texts)) a.prepend(btn('btn-soft sd-mini', 'Hình', () => onAct('picpart'))); L.push(bar);
       if (S.format !== 'ie' && S.parts.length > 1) a.append(btn('btn-soft sd-mini', 'Thứ tự', () => pop('Thứ tự các phần', () => S.parts.map((z, i) => { const r = el('div', 'sd-ord'), mv = (t, d) => { const b = btn('btn-soft sd-mini', t, () => movePart(i, i + d)); b.disabled = !S.parts[i + d]; b.setAttribute('aria-label', t + ': ' + z.label); return b; }; r.append(el('b', '', z.label), el('span', '', z.qs.length + ' câu'), mv('Lên', -1), mv('Xuống', 1)); return r; }))));
+      /* việc của cả phần gom vào ô Phần để hàng này còn chỗ cho Chữ cả phần, Bố cục, Làm bài */
+      if (view && !prose()) { const L2 = [...a.children].filter(b => /^(?:Chuyển bài|Thêm phần|Xóa phần|Thứ tự)$/.test(b.textContent)); if (L2.length) a.append(view.dd('Phần', ...L2)); }
       const lost = pas.hidden || prose() ? [] : OP.lost(P); if (lost.length && passage(P).paras.some(p => plain(p.h))) L.push(el('p', 'sd-lost', 'Bài đọc chưa có chỗ trống (' + lost.join('), (') + ').'));
       if (!P.qs.length && !prose()) { const w = el('div', 'sd-ka l'), gs = S.format === 'gs'; w.append(el('span', 'sd-none', 'Phần này chưa có câu hỏi.'), btn('btn-soft sd-mini', gs ? 'Thêm câu trắc nghiệm' : 'Thêm câu', () => plusQ(P, 0))); if (gs) w.append(btn('btn-soft sd-mini', 'Thêm câu điền', () => plusQ(P, 0, true))); L.push(w); }
-      const au = audioBox(P); if (au) L.push(au); ptl.replaceChildren(...L);
+      const au = audioBox(P); if (au) L.push(au); ptl.replaceChildren(...L); if (view) requestAnimationFrame(view.home);
     }
     const picsIn = T => [T, ...T.paras].reduce((n, h) => n + list(h.pic).length, 0);
     function tools() {
       const P = one() && S.parts[cur]; if (!P) return null; const q = P.qs.includes(ask) ? ask : null, i = P.qs.indexOf(q), free = q && !P.multi && P.mode !== 'cloze' && !P.sheet, mc = q && S.format === 'ie' && P.kind === IE.KINDS[0], txt = !pas.hidden;
-      return { q, grip: !!view && view.open, m: q ? q.n : 0, no: q ? String(numOf(q)) : '', exp: q ? q.exp || '' : '', read: P.mode === 'read', ev: q ? q.ev || '' : '', pics: q ? list(q.pic).length : 0, edit: !!q && !P.multi, up: !!free && i > 0, down: !!free && i < P.qs.length - 1, optAdd: !!mc && q.opts.length < 8, optDel: mc && q.opts.length > 2 ? L8[q.opts.length - 1] : '', para: txt, picp: txt ? picsIn(prose() ? P : passage(P)) : 0 };
+      let nt = false; try { nt = !!localStorage.gb_sd_notes; } catch (e) { /* bị chặn */ } return { q, notes: nt, grip: !!view && view.open, m: q ? q.n : 0, no: q ? String(numOf(q)) : '', exp: q ? q.exp || '' : '', read: P.mode === 'read', ev: q ? q.ev || '' : '', pics: q ? list(q.pic).length : 0, edit: !!q && !P.multi, up: !!free && i > 0, down: !!free && i < P.qs.length - 1, optAdd: !!mc && q.opts.length < 8, optDel: mc && q.opts.length > 2 ? L8[q.opts.length - 1] : '', para: txt, picp: txt ? picsIn(prose() ? P : passage(P)) : 0 };
     }
     /* việc bấm trong trang đề */
     function onAct(k, q, m) {
+      if (k === 'notes') { try { localStorage.gb_sd_notes = m.v ? '1' : ''; } catch (e) { /* bị chặn: chỉ nhớ tới lần vẽ kế */ } return; }
       const P = q ? S.parts.find(z => z.qs.includes(q)) : S.parts[cur], T = P && passage(P), i = q ? P.qs.indexOf(q) : -1; if (!P) return; if (q && k !== 'exp') { ask = q; cur = S.parts.indexOf(P); }
       if (k === 'exp') { q.exp = String(m.v); edited(P, q, 'exp'); } else if (k === 'undo') step(m.v); else if (k === 'add') plusQ(P, i + 1); else if (k === 'del') minusQ(P, q);
       else if (k === 'up' || k === 'down') { moveQ(i, i + (k === 'up' ? -1 : 1)); if (one()) view.ask(q); }
