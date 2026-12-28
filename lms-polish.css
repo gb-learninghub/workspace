@@ -614,13 +614,6 @@ body:has(>#lms-nav) #lms-nav:has(a[aria-label="Lớp này"])>a{flex:0 0 auto!imp
 div:has(>#btn-obj){width:100%;display:flex}
 }
 .lp-row{display:flex!important}
-@media(max-width:640px){
-#student-list-body tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 4px}
-#student-list-body tr>td{display:block!important;border:0!important;padding:4px 6px!important;text-align:left!important}
-#student-list-body tr>td:nth-child(1){grid-column:1;grid-row:1}
-#student-list-body tr>td:nth-child(2){grid-column:1/-1;grid-row:2}
-#student-list-body tr>td:nth-child(2)>div{justify-content:flex-start!important}
-}
 .hero-gear{display:inline-flex}
 .srow-mat{display:inline-flex}
 @media(max-width:640px){
@@ -666,8 +659,7 @@ div:has(>#btn-obj){width:100%;display:flex}
 .srow>.srow-edit{display:none!important}
 .srow>.srow-att{display:inline-flex;padding:0;justify-content:center}
 .srow>.srow-att span{display:none}
-#att-head,#student-list-body tr>td:nth-child(2){display:none!important}
-#student-list-body tr>td:nth-child(2){display:none!important}
+#att-head{display:none!important}
 }
 @media(min-width:641px){
 .tb-ic{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:9999px!important}
