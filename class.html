@@ -999,7 +999,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function drawSkills() {
       const kd = S.kd, tabs = GBKinds.TABS[LMS.score.programOf(S.cls.class_code)] || Object.keys(kd), cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]) || tabs[0], l = kd[cur] || [], band = l.some(d => d.band != null);
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || (band && d.t === 'Band chung'))), mark = /^(Writing|Speaking)$/.test(cur);
-      $('cw-wrong-t').innerHTML = `Tiến độ theo dạng bài <small>${mark ? 'bài mới nhất' : '02 tuần gần nhất'}</small>`;
+      $('cw-wrong-t').innerHTML = `Tiến độ <span class="pd-w">theo dạng bài </span><small>${mark ? 'bài mới nhất' : '02 tuần gần nhất'}</small>`;
       $('cw-wrong-tabs').hidden = tabs.length < 2;
       $('cw-wrong-tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-kd-tab="${esc(t)}">${t === 'Global Success' ? '<span class="pd-w">Global Success</span><span class="pd-n">GS</span>' : esc(t)}</button>`).join('');
       $('cw-wrong').innerHTML = l.map((d, i) => {
