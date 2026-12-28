@@ -51,6 +51,7 @@ h2{margin:0;font-size:20px;font-weight:700}
 .row{--p:0px;display:grid;grid-template-columns:calc((100% + 2*var(--p))*.42 - var(--p)) minmax(0,1fr) auto;align-items:baseline;align-content:start;padding:13px 0;border-top:1px solid #DDD9D0;font-size:15px}
 .row>:first-child{padding-right:12px;overflow-wrap:anywhere}.row b{font-weight:600}.row small{display:block;font-size:13px;color:#5F6B7A}
 .ls{grid-column:1/-1;margin-top:3px;font-size:14px;color:#5F6B7A;overflow-wrap:anywhere}
+.y .wk{padding:12px 0 0;border-color:#DCC98F;color:#5B4A1E}
 .fold+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
 .st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B45309}.nx{color:#1D5FBF}
 .amt{font-weight:600;white-space:nowrap}
@@ -88,7 +89,7 @@ h2{font-size:18px}
 .hi+.nums{margin:28px 0 18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
 @media(min-width:641px) and (max-width:1023px){.y .row:not(.sum){grid-template-columns:42% minmax(0,1fr) auto}.y .row:not(.sum)>:first-child{padding-right:4px}}
-@media(min-width:641px) and (max-width:800px){.y{padding-left:12px;padding-right:12px}.y .row{--p:12px}.y .row:not(.sum){grid-template-columns:125px minmax(0,1fr) auto}.y .row:not(.sum),.y .row:not(.sum) .st{font-size:14px}.y .row:not(.sum) .st{padding-left:4px}}
+@media(min-width:641px) and (max-width:800px){.y{padding-left:12px;padding-right:12px}.y .row{--p:12px}.y .row:not(.sum){grid-template-columns:112px minmax(0,1fr) auto}}
 .sec1 .fold{color:#1D5FBF}.sec2 .fold{color:#9D174D}.fee .fold{color:#067647}.fold>span{white-space:nowrap}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
 @media(max-width:640px){.hi+.nums{margin:24px 0 17px}}
@@ -358,17 +359,20 @@ h2{font-size:18px}
   /* nhãn khung vàng ghi thẳng chưa đóng, còn thiếu để nhìn là biết (Bảo yêu cầu 28/12/2026) */
   /* trả {up, html}: up là còn 5 ngày trở lại hoặc có tháng trễ thì nằm khung vàng ở trên, còn lại nằm cuối trang */
   function feeHtml() {
-    var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), T = 'Tháng ' + cur.slice(5), total = 0, late = false, nowRest = 0, part = false, allPaid = true, left = 0, rows = '';
+    var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), T = 'Tháng ' + cur.slice(5), total = 0, late = false, nowRest = 0, part = false, allPaid = true, left = 0, by = {};
+    function add(m, h) { by[m] = (by[m] || '') + h; }
     kids.forEach(function (k) {
       var ms = kidMonths(k), now = ms.filter(function (m) { return m.month === cur; })[0] || null;
-      rows += feeRow(many ? name2(k) : T, now);
+      add(cur, feeRow(many ? name2(k) : T, now));
       if (!now || now.status !== 'Đã đóng') allPaid = false;
       if (restOf(now) > 0) { nowRest += restOf(now); left = daysTo(now); if (Number(now.paid) > 0) part = now; }
       ms.forEach(function (m) {
         total += restOf(m); if (m.month >= cur || restOf(m) <= 0) return;
-        late = true; rows += feeRow((many ? name2(k) + ', T' : 'Tháng ') + m.month.slice(5), m);
+        late = true; add(m.month, feeRow(many ? name2(k) : mName(m.month), m));
       });
     });
+    /* nhà hai con mà có tháng trễ: tên tháng một hàng, các con nằm dưới, không ghi tắt T11 (Bảo yêu cầu 28/12/2026) */
+    var rows = Object.keys(by).sort().reverse().map(function (m) { return (many && late ? '<div class="wk">' + mName(m) + '</div>' : '') + by[m]; }).join('');
     var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử</button>';
     if (up) return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>' + 'Học phí ' + (late ? '' : 'tháng ' + cur.slice(5) + ' ') + '<b>' + (part ? 'còn thiếu' : 'chưa đóng') + '</b></span>' + btn + '</div>' +
       '<div class="row sum"><b class="bad">' + vnd(total) + '</b><span></span>' + (late ? st('Có tháng quá hạn', 'bad') : st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'bad')) + '</div>' +
