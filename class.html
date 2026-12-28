@@ -52,10 +52,10 @@
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
   /* mũi tên về danh sách lớp, cạnh tên lớp, mọi khổ máy (Bảo yêu cầu 28/12/2026) */
   .cw-back{display:inline-flex;align-items:center;justify-content:flex-start;position:relative;top:-2px;width:36px;height:44px;margin:-10px 0 -10px -3px;color:inherit;vertical-align:middle}.cw-back:hover{color:#8A6100}
-  .wk-nav{display:flex;margin:-12px 0;align-items:center;font-size:14px;font-weight:600;color:#16181D;font-variant-numeric:tabular-nums;white-space:nowrap}#wk-ov{display:flex;align-items:center;gap:14px}#week-indicator{min-width:104px;text-align:center}
+  .wk-nav{display:flex;margin:-12px 0;align-items:center;font-size:14px;font-weight:600;color:#16181D;font-variant-numeric:tabular-nums;white-space:nowrap}#week-indicator{min-width:104px;text-align:center}
   html body .wk-nav:not(#_):not(#_)>button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;cursor:pointer}
   html body .wk-nav:not(#_):not(#_)>#btn-curweek{order:-1;width:auto;margin-right:6px!important;font-size:13px!important;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}html body .wk-nav:not(#_):not(#_)>#btn-curweek:disabled{display:none}
-  @media(max-width:640px){.wk-nav{margin:-2px 0}#wk-ov:has(#btn-curweek:not(:disabled))>.tag{display:none}}
+  @media(max-width:640px){.wk-nav{margin:-2px 0}}
   @media(max-width:640px){
     html body #m-weekbar{flex-wrap:nowrap!important}
     html body #m-weekbar:not(#_){justify-content:flex-start!important}
@@ -79,7 +79,6 @@
   html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-ic]{--c:#5FD0BC}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>:is(a,#btn-obj){--c:#8DB8F5}html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>[data-sid]{--c:#E5C16B}
   html body .cw-hero:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>:hover{color:#fff!important}
   .cw-nm{color:inherit;text-decoration:none}.cw-nm:hover{color:#8A6100}
-  .cw-two,.cw-two>div{display:grid;gap:16px;align-content:start;min-width:0}
   .cw-c{min-width:0;padding:20px;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
   .cw-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
   :is(#dic-list,#dit-list)>.cw-r:first-child{border-top:0}
@@ -87,7 +86,6 @@
   .cw-r{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;border-top:1px solid #E6E4DF;color:#16181D;font-size:15px}
   .cw-h+*>.cw-r:first-child{border-top:0}
   .cw-r>b{flex:1;min-width:0;font-weight:600}.cw-r small{display:block;font-size:13px;font-weight:400;color:#5B626E;overflow-wrap:anywhere}
-  .cw-r.now>b>span{box-shadow:inset 0 -8px #F6E3B0}
   .cw-r em{font-style:normal;font-size:13px;color:#5B626E;white-space:nowrap}
   .cw-0{margin:0;padding:16px 0;font-size:14px;color:#5B626E}
   /* Bài tập: một bảng phẳng, mọi hàng đúng một dòng cao 44px (28/12/2026). IELTS (.gb.de): hàng là Đề, cột là kỹ năng; còn lại: hàng là bài, cột là học sinh */
@@ -137,9 +135,25 @@
   .cw-r small.pd-x{display:-webkit-box;margin-top:2px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#16181D}
   .pd-tabs{--pb:26px;display:inline-flex;max-width:100%;margin-left:auto}.pd-tabs[hidden]{display:none}.pd-tabs>button{min-width:0!important;padding:0 7px;cursor:pointer}.pd-tabs>.on{background:#16181D;color:#fff}.pd-n{display:none}
   @media(max-width:640px){.pd-tabs:not([hidden]){--pb:32px;display:flex;flex:1 0 100%}.pd-tabs>button{flex:1 1 auto;padding:0 8px}.pd-w{display:none}.pd-n{display:inline}}
-  .pd-fix{display:flex;flex-direction:column;height:520px;padding-bottom:16px}.pd-fix .cw-h{min-height:28px}.pd-fix>#cw-wrong{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 0 0;scrollbar-width:thin}
   .pd.is-0 b{color:#5F6B7A;font-weight:400!important}
   /* Lịch sử: mỗi buổi một hàng */
+  /* Tổng quan một cột (.o1): mọi phần chung một bộ cột, mỗi việc một hàng 44px; bấm dải tiêu đề là thu gọn, xổ ra */
+  #cw-one{min-width:0}.o1{margin-top:36px}.o1:first-child{margin-top:0}.o1[hidden]{display:none}
+  .o1h{display:grid;grid-template-columns:minmax(0,336fr) minmax(0,678fr) 140px;align-items:center;height:44px;border-bottom:1px solid #6B6F78;cursor:pointer}
+  .o1h h3{margin:0;font-size:18px;line-height:24px;font-weight:700;color:var(--c);white-space:nowrap}.o1h p{margin:0;font-size:15px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.o1h>*{grid-row:1}.o1h>:is(p,#wk-ov,.pd-tabs){grid-column:2;justify-self:start;margin-left:0}
+  html body .o1h>.o1b:not(#_):not(#_):not(#_):not(#_){grid-column:3;justify-self:end;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
+  .o1:not(.shut)>.o1h:has(>:is(#wk-ov,.pd-tabs:not([hidden])))>p,html body .o1.shut:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.o1h>:is(#wk-ov,.pd-tabs),.o1h+div){display:none!important}
+  @media(hover:hover){.o1h:hover{border-bottom-color:#16181D}.o1h:hover>.o1b{color:#8A6100!important}}
+  .o1r{display:grid;grid-template-columns:minmax(0,336fr) minmax(0,263fr) minmax(0,415fr) 100px 40px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.o1r>*{white-space:nowrap}.o1r>:is(b,span){overflow:hidden;text-overflow:ellipsis;padding-right:12px}.o1r>b{font-weight:600;line-height:36px}.o1 .pd>.pd-b{height:43px}.o1r>.w{color:#5F6B7A}.o1r .s-m{display:none}.o1r.now>b>span{text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:3px;text-underline-offset:6px}
+  .o1r>em{font-style:normal;color:#5F6B7A}.o1r>.ok{color:#2F8548;font-weight:600}.o1r>.wa{color:#B54708;font-weight:600}.o1r>button.at{min-width:0!important;height:43px;padding:0;border:0;background:none;font:inherit;font-weight:600;text-align:left;cursor:pointer}.o1r>button.at:hover{color:#8A6100}
+  html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:5;justify-self:end;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
+  .o1-m{height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}.o1-m:hover{color:#8A6100}
+  @media(min-width:641px){#wk-ov{margin-left:-14px!important}.o1 .pd>.pd-b{grid-template-columns:calc((100% - 140px)*336/1014 - 16px) minmax(0,1fr) 48px 76px}}
+  @media(max-width:640px){.o1:first-child{margin-top:8px}.o1h{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px}.o1h>p,.o1h>#wk-ov{justify-self:end!important}
+    .o1h:has(>.pd-tabs:not([hidden])){height:auto;grid-template-rows:44px auto}.o1.shut>.o1h:has(>.pd-tabs){height:44px}.o1h>.pd-tabs{grid-area:2/1/auto/-1!important;justify-self:stretch!important}#cw-wrong-box>.o1h>p{display:none}
+    .o1r{grid-template-columns:minmax(0,1fr) 116px 78px 36px}.o1r>.w,.o1r .s-w{display:none}.o1r .s-m{display:inline}.o1r>span{padding-right:4px}html body .o1r>.icon-btn:not(#_):not(#_):not(#_):not(#_){grid-column:4}#cw-care .o1r{grid-template-columns:minmax(0,1fr) 140px 0 36px}
+    .o1h #week-indicator{min-width:0;font-size:13px}.o1h #wk-nav>button{width:28px!important}}
+  #fund-stu{--mc:#0F766E;--mb:#D8EEEA}#gm-list{--mc:#A8480A;--mb:#FBE6D2} /* màu dải tháng ở Quỹ, Điểm game */
   /* Cửa sổ Đổi lớp: gom theo chương trình, bốn cột đều nhau (điện thoại ba cột), lớp đang mở gạch vàng */
   .cw-cls h3{margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700}.cw-cls h3:first-child{margin-top:0}
   .cw-cls>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.cw-cls a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#16181D;white-space:nowrap}.cw-cls a:hover{color:#8A6100}.cw-cls a[aria-current]{color:#8A6100;text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -150,25 +164,17 @@
   .gb.hi td>button{font-weight:400}.gb.hi tr.off>*{color:#5F6B7A}.hi .s-m{display:none}
   .gb.hi td>button>.mu{font-weight:400}
   /* Dải tháng (.hm), giống Lịch sử buổi học ở trang phụ huynh: tháng trước, tháng đang xem, tháng sau */
-  .hm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:48px;margin-bottom:4px;padding:0 14px;background:#DCE8F8;color:#1D5FBF;white-space:nowrap}.hm b{position:relative;font-size:18px;line-height:24px;font-weight:700}.hm small{position:absolute;left:100%;top:0;margin-left:12px;line-height:25px;font-size:15px;font-weight:400}.hm button{justify-self:start;height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.hm button:focus-visible{outline-offset:-3px!important}.hm button:hover{text-decoration:underline;text-underline-offset:5px}.hm>:last-child{justify-self:end}
+  .hm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:48px;margin-bottom:4px;padding:0 14px;background:var(--mb,#DCE8F8);color:var(--mc,#1D5FBF);white-space:nowrap}.hm b{position:relative;font-size:18px;line-height:24px;font-weight:700}.hm small{position:absolute;left:100%;top:0;margin-left:12px;line-height:25px;font-size:15px;font-weight:400}.hm button{justify-self:start;height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.hm button:focus-visible{outline-offset:-3px!important}.hm button:hover{text-decoration:underline;text-underline-offset:5px}.hm>:last-child{justify-self:end}
   @media(min-width:1024px){.hm{position:sticky;top:0;z-index:3}.gb.hi thead th{top:48px}}@media(max-width:640px){.hm small{display:none}}
   @media(max-width:640px){.gb.hi :is(th,td).h{padding:0;font-size:0}.gb.hi td.h>*{display:none}.hi :is(.c-h,.c-m,.c-l){width:0}.hi .c-d{width:88px}.hi .c-w{width:134px}.hi .s-w{display:none}.hi .s-m{display:inline}}
   .cw-g{margin:0 0 2px;padding-top:12px;font-size:13px;font-weight:600;color:#5B626E}
-  @media(min-width:641px){.cw-two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
-  /* Lịch học, Bài đang giao: máy tính cao cố định bằng nhau, vừa 3 hàng, nhiều hơn thì cuộn trong khung */
-  @media(min-width:641px){.cw-fix{display:flex;flex-direction:column;height:280px;padding-bottom:0}.cw-fix>:last-child{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 12px 0;scrollbar-width:thin}}
   /* Máy tính: cả trang vừa một màn hình, danh sách dài thì cuộn trong khung (Bảo chốt 24/12/2026). Cửa sổ quá thấp thì trang cuộn như thường */
   @media(min-width:1024px) and (min-height:600px){
     html body:has(>#lms-nav)>main{display:flex!important;flex-direction:column;gap:0!important;min-height:0!important;overflow:hidden!important;padding-top:20px!important;padding-bottom:0!important}
     html body:has(>#lms-nav[data-page="class"]){height:100dvh!important;min-height:0!important;overflow:hidden!important}
     main>[data-t]{flex:0 1 auto;min-height:0;box-sizing:border-box}
     main>.cw-top{flex:none}.cw-top>.cw-hero{padding:14px 20px!important}
-    main>.cw-two{flex:1 1 0;align-content:stretch;grid-template-rows:minmax(0,1fr)}
-    .cw-two>div{min-height:0;align-content:stretch;grid-template-rows:minmax(0,2fr) minmax(0,3fr)}
-    .cw-two .cw-c{display:flex;flex-direction:column;height:auto;min-height:0;padding:16px 20px}
-    .cw-two .cw-c[hidden]{display:none}
-    .cw-two .cw-h{flex:none;margin-bottom:4px}
-    .cw-two .cw-c>:last-child{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 0 0;scrollbar-width:thin}
+    #cw-one{flex:1 1 0!important;overflow-y:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
     main>:is([data-t="bai-tap"],[data-t="lich-su"],[data-t="hoc-sinh"],[data-t="quy"],[data-t="diem-game"]){display:flex;flex-direction:column}
     main>[data-t]>:is(.cw-h,.flex){flex:none}
     #cw-prog{display:flex;flex-direction:column;min-height:0}.gb-w{flex:0 1 auto;min-height:0;scrollbar-gutter:stable;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}.gb thead th{position:sticky;top:0;z-index:2}.gb-l{flex:none}
@@ -204,16 +210,16 @@
   .fd-g td.w label{display:flex;align-items:center;width:44px;height:47px;margin:0;cursor:pointer}.fd-g td.w small{margin-left:6px;font-size:12px;color:#5F6B7A}.fd-g td.w label:has(small){width:auto}.fd-g .w .wk{min-width:44px!important}.fd-g input{width:22px;height:22px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;border:1px solid #A9A397;border-radius:4px;background:none}
   .fd-g .fu input:not(:checked){border-style:dashed}
   .fd-g input:checked{border-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F8548' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 7'/%3E%3C/svg%3E") center/22px no-repeat}
-  .fd-m{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:15px;font-weight:700;color:#16181D}.fd-v span{min-width:84px}
+  .fd-m{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:15px;font-weight:700;color:#16181D}
   /* mỗi mục có hai khung đầu trang riêng: khung đen là con số chính, cạnh đó là bốn số của mục */
   html body[data-tab="tong-quan"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="tong-quan"]),html body[data-tab="bai-tap"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="bai-tap"]),html body[data-tab="hoc-sinh"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="hoc-sinh"]),html body[data-tab="lich-su"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="lich-su"]),html body[data-tab="quy"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="quy"]),html body[data-tab="diem-game"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main>.cw-top:not([data-t="diem-game"]){display:none!important}
   html body .hx:not(#_):not(#_)>div:first-child{display:block;flex:1 1 0;min-width:0}html body .hx:not(#_):not(#_) small{display:block!important;font-size:13px;line-height:16px;color:#B4B9C3}html body .hx:not(#_):not(#_) b{display:block!important;margin:4px 0 0;font-size:46px!important;font-weight:500!important;line-height:1.1!important;letter-spacing:-.02em;color:#E5C16B!important;white-space:nowrap;font-variant-numeric:tabular-nums}html body .hx:not(#_):not(#_) b.neg{color:#F4A79D!important}
   html body .hx:not(#_):not(#_) b{overflow:hidden;text-overflow:ellipsis}html body .hx:not(#_):not(#_)>.cw-acts:first-child{margin:0!important}html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>.cw-acts{display:flex;flex-wrap:nowrap!important;width:auto!important}
   html body .hn:not(#_):not(#_){margin:0!important}@media(min-width:641px){html body .hn:not(#_):not(#_){grid-template-columns:1.05fr 1.05fr .95fr .95fr;align-content:center}html body .hn:not(#_):not(#_)>div:not(:first-child){margin-left:0;padding-left:14px}html body .hn:not(#_):not(#_) b{font-size:28px}}
   html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button{flex:none!important;width:auto!important}html body .hx:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .cw-acts>button:not(:first-child){background:none!important;border-color:transparent!important;color:#fff!important}html body .hx:not(#_):not(#_) b small{display:inline!important;margin-left:10px;font-size:15px!important;font-weight:700;letter-spacing:0;color:#fff!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_) .cw-h:has(#btn-allcols[hidden]):has(#cw-prog-tabs[hidden]){display:none!important}
-  .fd-v{display:flex;align-items:center;gap:4px}.fd-m small{font-size:14px;font-weight:400;color:#5F6B7A;font-variant-numeric:tabular-nums}@media(min-width:641px){.fd-m{gap:0}.fd-v{width:23%;flex:none}}
+  .fd-m small{font-size:14px;font-weight:400;color:#5F6B7A;font-variant-numeric:tabular-nums}
   .fd-a{margin-left:auto;min-height:36px;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}.fd-a:hover{color:#8A6100;text-decoration-color:#D9A62E}
-  .fd-v button{width:36px;height:36px;min-width:0!important;padding:0!important;border:0;background:none;color:#16181D;font:inherit;font-size:20px;text-align:left;cursor:pointer}.fd-v button:first-child{width:24px}.fd-v button:disabled{opacity:.25;cursor:default}
+
   #dlg-owe #dow-list .fd-q{display:flex;align-items:center;gap:12px;min-height:46px;margin:0!important;border-bottom:1px solid #DDD9D0;font-size:15px;font-weight:400;color:#16181D;cursor:pointer}#dow-list .fd-q>:last-child{margin-left:auto;font-variant-numeric:tabular-nums}#dow-list .fd-q input{width:20px;height:20px;margin:0;accent-color:#2F8548}#dlg-owe #dow-list .fd-q.sum{font-weight:700;cursor:default}
   .fd-k{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0 18px;min-height:46px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.fd-k>b{font-weight:600;overflow-wrap:anywhere}.fd-k.all>b{font-weight:700}
   .fd-k button{min-width:0!important;min-height:40px;padding:0!important;border:0;background:none;color:#5F6B7A;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fd-k button:hover{color:#8A6100}.fd-k button:disabled{opacity:.35;cursor:default}
@@ -239,8 +245,6 @@
 .srow{display:grid;grid-template-columns:84px 56px 140px 96px 130px 1fr 40px;align-items:center;gap:12px;padding:10px 12px}
 @media(max-width:760px){.srow{grid-template-columns:auto auto 1fr 1fr}.srow-note{grid-column:1/-2}.srow button{grid-column:4;justify-self:end}}
 
-.att-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:0;border-radius:9999px;font-size:.75rem;font-weight:700;white-space:nowrap;cursor:pointer}
-.att-btn.a0{background:#F3F2EF;color:#5F6B7A}.att-btn.a1{background:#fef3c7;color:#92400e}.att-btn.a2{background:#dcfce7;color:#166534}
 .dat-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F3F2EF}
 #dat-list .dat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dat-name{flex:1;min-width:0;font-weight:600;font-size:.9375rem;color:#1B1D22}
@@ -306,18 +310,24 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       <div class="fd-n hn" id="gm-n"></div>
     </div>
     <div class="fd-n fd-top" id="fund-top" data-t="tong-quan" role="group" aria-label="Quỹ lớp" hidden></div>
-    <div class="cw-two" data-t="tong-quan">
-      <div>
-      <section class="cw-c cw-fix">
-        <div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i><span>Lịch học</span></h3><div id="wk-ov"><div id="wk-nav" class="wk-nav" role="group" aria-label="Chọn tuần"><button type="button" id="btn-prev-week" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span id="week-indicator">–</span><button type="button" id="btn-next-week" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" id="btn-curweek" disabled>Tuần này</button></div><span class="tag bg-slate-100 text-slate-600">Đã bù: <strong id="stat-makeup">0</strong></span></div></div>
-        <div id="schedule-grid"></div>
+    <!-- Tổng quan một cột, từng phần thu gọn được (Bảo yêu cầu 28/12/2026) -->
+    <div id="cw-one" data-t="tong-quan">
+      <section class="o1" style="--c:#B42318">
+        <div class="o1h" data-fold="care"><h3>Cần để ý</h3><p id="os-care"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="cw-care">Thu gọn</button></div>
+        <div id="cw-care"><p class="cw-0">Đang tải...</p></div>
       </section>
-      <section class="cw-c" id="cw-wrong-box" hidden><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-sky-600"></i><span id="cw-wrong-t">Câu nhiều em sai</span></h3><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div></div><div id="cw-wrong"></div></section>
-      </div>
-      <div>
-      <section class="cw-c cw-fix"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600"></i><span>Bài đang giao</span></h3></div><div id="cw-now"><p class="cw-0">Đang tải...</p></div></section>
-      <section class="cw-c"><div class="cw-h"><h3 class="font-bold text-slate-900 text-base flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-sky-600"></i><span>Cần để ý</span></h3></div><div id="cw-care"><p class="cw-0">Đang tải...</p></div></section>
-      </div>
+      <section class="o1" style="--c:#1D5FBF">
+        <div class="o1h" data-fold="sch"><h3>Lịch học</h3><p id="os-sch"></p><div id="wk-ov"><div id="wk-nav" class="wk-nav" role="group" aria-label="Chọn tuần"><button type="button" id="btn-prev-week" aria-label="Tuần trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><span id="week-indicator">–</span><button type="button" id="btn-next-week" aria-label="Tuần sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button><button type="button" id="btn-curweek" disabled>Tuần này</button></div></div><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="schedule-grid">Thu gọn</button></div>
+        <div id="schedule-grid"><p class="cw-0">Đang tải...</p></div>
+      </section>
+      <section class="o1" style="--c:#0F766E">
+        <div class="o1h" data-fold="now"><h3>Bài đang giao</h3><p id="os-now"></p><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="cw-now">Thu gọn</button></div>
+        <div id="cw-now"><p class="cw-0">Đang tải...</p></div>
+      </section>
+      <section class="o1" style="--c:#BE3A6E" id="cw-wrong-box" hidden>
+        <div class="o1h" data-fold="skill"><h3><span id="cw-wrong-t">Câu nhiều em sai</span></h3><p id="os-skill"></p><div class="lp-progs pd-tabs" id="cw-wrong-tabs" role="tablist" aria-label="Chọn phần" hidden></div><button type="button" class="icon-btn is-tx o1b" aria-expanded="true" aria-controls="cw-wrong">Thu gọn</button></div>
+        <div id="cw-wrong"><p class="cw-0">Đang tải...</p></div>
+      </section>
     </div>
     <section class="cw-c" data-t="bai-tap">
       <div class="cw-h"><div class="lp-progs pd-tabs" id="cw-prog-tabs" role="tablist" aria-label="Chọn chương trình" style="margin-left:0" hidden></div><div style="margin-left:auto"><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div></div>
@@ -649,11 +659,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       icons(); openDlg('dlg-mat');
     }
     /* ---------- Thời khóa biểu tuần ---------- */
-    function attBtn(s, cls) {
-      const n = S.students.length; if (!n || s.status === 'cancel' || s.status === 'holiday' || s.status === 'cancel_free') return '';
-      const p = S.students.filter(st => (S.att[s.id + '|' + st.id] || '') && S.att[s.id + '|' + st.id] !== 'absent' && S.att[s.id + '|' + st.id] !== 'excused').length, m = S.students.filter(st => S.att[s.id + '|' + st.id]).length;
-      return `<button type="button" data-atts="${s.id}" class="${cls} att-btn ${m === 0 ? 'a0' : m < n ? 'a1' : 'a2'}" aria-label="Điểm danh ${sessionLabel(s)}"><i data-lucide="user-check" class="w-4 h-4"></i><span>${p}/${n}</span></button>`;
-    }
     /* Ô chọn trạng thái của một em trong một buổi: đổi là lưu, chọn lại "Chọn" là bỏ */
     const ATT4 = [['', 'Chọn'], ['present', 'Có mặt'], ['late', 'Trễ'], ['excused', 'Phép'], ['absent', 'Vắng']];
     const pick4 = (s, st) => { const v = S.att[s.id + '|' + st.id] || ''; return `<select class="ap" data-a="${s.id}|${st.id}" data-v="${v}" aria-label="Điểm danh ${esc(st.student_name)}">${ATT4.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`; };
@@ -730,17 +735,46 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       if (!S.students.length && S.cls.is_active && await LMS.confirm('Lớp ' + S.cls.class_code + ' không còn học viên. Chuyển lớp này sang Lưu trữ? Lịch sử buổi học và điểm danh vẫn được giữ.', { ok: 'Lưu trữ' })) setClassState('archived');
     }
     function openAtts(sid) { S.attSid = Number(sid); renderAttDlg(); openDlg('dlg-atts'); }
+    /* Thu gọn từng phần ở Tổng quan, thao tác như trang học viên; nhớ phần đang thu gọn trên từng máy */
+    const FOLD = 'gb_cls_fold', foldSum = (k, t) => { $('os-' + k).textContent = t; };
+    let shut = []; try { shut = JSON.parse(localStorage.getItem(FOLD)) || []; } catch (e) { shut = []; }
+    function setFold() {
+      $('cw-one').querySelectorAll('.o1h').forEach(h => {
+        const on = !shut.includes(h.dataset.fold), b = h.querySelector('.o1b');
+        h.parentElement.classList.toggle('shut', !on); b.textContent = on ? 'Thu gọn' : 'Xem'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', h.querySelector('h3').textContent + ': xem hoặc thu gọn');
+      });
+    }
+    function onFold(e) {
+      const h = e.target.closest('.o1h'), o = e.target.closest('button'); if (!h || (o && !o.classList.contains('o1b')) || e.target.closest('#wk-ov,.pd-tabs')) return;
+      const k = h.dataset.fold; shut = shut.includes(k) ? shut.filter(x => x !== k) : shut.concat(k);
+      try { localStorage.setItem(FOLD, JSON.stringify(shut)); } catch (x) { /* không lưu được thì chỉ nhớ lúc đang mở */ }
+      setFold();
+    }
+    /* Dải tháng dùng chung ở Lịch sử, Quỹ, Điểm game, giống trang phụ huynh; ks xếp tháng mới trước, at là tháng đang xem */
+    const monthTx = k => 'Tháng ' + k.slice(5) + (k.slice(0, 4) === String(new Date().getFullYear()) ? '' : '/' + k.slice(0, 4));
+    function monthBar(ks, at, note) {
+      const go = (k, d) => k ? `<button type="button" data-hm="${k}" data-d="${d}" aria-label="Xem ${monthTx(k)}">${d > 0 ? '‹ ' + monthTx(k) : monthTx(k) + ' ›'}</button>` : '<span></span>';
+      return `<div class="hm">${go(ks[at + 1], 1)}<b aria-live="polite">${monthTx(ks[at])}${note ? `<small>${note}</small>` : ''}</b>${go(ks[at - 1], -1)}</div>`;
+    }
+    /* Đổi tháng rồi giữ con trỏ ở đúng nút vừa bấm */
+    function stepMonth(b, box, key, draw) { const d = b.dataset.d; S[key] = b.dataset.hm; draw(); box.scrollTop = 0; (box.querySelector(`.hm [data-d="${d}"]`) || box.querySelector('.hm button')).focus({ preventScroll: true }); }
     function renderSchedule() {
       const dates = weekDates(S.offset), todayKey = ymd(new Date());
       $('btn-curweek').disabled = S.offset === 0;
       $('week-indicator').textContent = shortDate(dates[0]) + ' – ' + shortDate(dates[6]);
-      $('stat-makeup').textContent = S.sessions.filter(s => s.status === 'makeup').length; renderCount();
+      renderCount();
       const days = DAYS.map((label, i) => ({ label, d: dates[i], list: S.sessions.filter(s => s.session_date === ymd(dates[i])) })).filter(x => x.list.length);
-      const now = new Date();
-      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => {
-        const st = s.status !== 'planned' ? STATUS_TXT[s.status].replace(/ \(.*/, '') : endOf(s) > now ? 'Chưa học' : 'Chưa cập nhật';
-        return `<div class="cw-r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label}, ${shortDate(d)}</span><small>${t5(s.start_time)} - ${t5(s.end_time)} · ${s.mode === 'online' ? 'Online' : 'Trực tiếp'} · ${st}</small>${s.lesson ? `<small>${esc(s.lesson)}</small>` : ''}</b>${attBtn(s, 'cw-att')}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi học">Sửa</button></div>`;
-      })).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
+      const now = new Date(), l = days.flatMap(x => x.list);
+      const mode = s => s.status === 'makeup' ? (s.mode === 'online' ? 'Bù online' : 'Bù tại lớp') : s.mode === 'online' ? 'Online' : 'Tại lớp';
+      const mark = s => { /* số em có mặt; buổi hủy, nghỉ, chưa tới ngày thì ghi trạng thái */
+        if (isOff(s)) return `<em>${s.status === 'holiday' ? 'Nghỉ lễ' : 'Hủy'}</em>`;
+        const n = S.students.length, v = S.students.map(st => S.att[s.id + '|' + st.id]).filter(Boolean), p = v.filter(x => x === 'present' || x === 'late').length;
+        if (!v.length && (!n || new Date(s.session_date + 'T' + (s.start_time || '00:00')) > now)) return '<em>Chưa học</em>';
+        return `<button type="button" data-atts="${s.id}" class="at ${v.length === n ? 'ok' : 'wa'}" title="Bấm để sửa điểm danh">${v.length ? `${p}/${n} em` : 'Điểm danh'}</button>`;
+      };
+      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => `<div class="o1r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label.replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(d)}</span></b><span>${t5(s.start_time)} - ${t5(s.end_time)}<span class="s-w">, ${mode(s)}</span></span><span class="w" title="${esc(s.lesson || '')}">${esc(s.lesson || '–')}</span>${mark(s)}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi ${label}, ${shortDate(d)}">Sửa</button></div>`)).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
+      const left = l.filter(s => s.status === 'planned' && endOf(s) > now).length;
+      foldSum('sch', l.length ? `${l.length} buổi${left ? `, còn ${left}` : ''}` : 'Không có buổi học');
       renderHero();
     }
     /* ---------- Số buổi trong tháng, số buổi nợ: cùng cách tính với trang học viên (monthStat, owedBase trong student.js), sửa thì sửa cả hai ---------- */
@@ -917,7 +951,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderNow() {
       if (!S.cols) return;
       const now = new Date(), from = ymd(weekDates(-1)[0]), to = ymd(weekDates(0)[6]), l = S.cols.map((c, i) => ({ c, i })).filter(({ c }) => c.due && c.due >= now || c.week >= from && c.week <= to);
-      $('cw-now').innerHTML = l.slice(0, 6).map(({ c, i }) => `<div class="cw-r"><b>${esc(c.t)}<small>${[c.due ? 'Hạn ' + shortDate(c.due) : '', missTxt(c)].filter(Boolean).join(' · ')}</small></b><em>${c.did.length}/${c.who.length} em</em><button type="button" class="icon-btn is-tx" data-col="${i}" aria-label="Xem ${esc(c.t)}">Xem</button></div>`).join('') + (l.length > 6 ? `<p class="cw-0">Còn ${l.length - 6} bài nữa, xem ở mục Bài tập.</p>` : '') || '<p class="cw-0">Hai tuần nay chưa giao bài nào.</p>';
+      $('cw-now').innerHTML = l.slice(0, 6).map(({ c, i }) => `<div class="o1r"><b title="${esc(c.t)}">${esc(c.t)}</b><span>${c.due ? 'Hạn ' + shortDate(c.due) : 'Không hạn'}</span><span class="w" title="${missTxt(c)}">${missTxt(c)}</span><em class="${c.did.length >= c.who.length ? 'ok' : 'wa'}">${c.did.length}/${c.who.length} em</em><button type="button" class="icon-btn is-tx" data-col="${i}" aria-label="Xem ${esc(c.t)}">Xem</button></div>`).join('') + (l.length > 6 ? `<p class="cw-0">Còn ${l.length - 6} bài nữa, xem ở mục Bài tập.</p>` : '') || '<p class="cw-0">Hai tuần nay chưa giao bài nào.</p>';
+      foldSum('now', l.length ? l.length + ' bài' : 'Chưa giao bài');
     }
     /* Câu sai của một bài: mỗi em tính lần làm đầu (có Mock thì lấy Mock). Lớp nhiều em làm thì chỉ lấy câu từ 2 em sai */
     async function wrongOf(c) {
@@ -1003,7 +1038,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         const w = band ? d.band / 9 * 100 : d.p, k = skillGap(d);
         return `<div class="pd${!band && d.p < 50 ? ' low' : ''}"><button class="pd-b" type="button" data-pd="${i}" aria-expanded="false" aria-controls="pd-${i}" title="${esc(d.t)}"><b>${esc(d.t)}</b><span class="pd-t" aria-hidden="true"><i class="pd-f" style="width:${w}%"></i>${d.o == null ? '' : `<i class="pd-o" title="${band ? 'Bài trước' : '6 tuần trước'}: ${band ? d.o.toFixed(1) : d.o + '%'}" style="left:${band ? d.o / 9 * 100 : d.o}%"></i>`}</span><b>${band ? d.band.toFixed(1) : d.p + '%'}</b><small${k ? ` class="${k > 0 ? 'up' : 'dn'}"` : ''}>${k == null ? '' : k ? `${k > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(k)}${band ? '' : '%'}` : 'Không đổi'}</small></button><div class="pd-q" id="pd-${i}" hidden></div></div>`; }).join('')
         + none.map(t => `<div class="pd is-0"><div class="pd-b" title="${mark ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}"><b>${esc(t)}</b><span class="pd-t" aria-hidden="true"></span><b></b><small></small></div></div>`).join('');
-      $('cw-wrong-box').classList.add('pd-fix'); $('cw-wrong').scrollTop = 0; S.skills = l;
+      S.skills = l; foldSum('skill', l[0] ? `${cur}: yếu nhất ${l[0].t}, ${band ? l[0].band.toFixed(1) : l[0].p + '%'}` : 'Chưa có bài');
     }
     const skillGap = d => d.o == null ? null : Math.round(10 * (d.band != null ? d.band - d.o : d.p - d.o)) / 10;
     /* Dòng số liệu khi mở một dạng: số em, số câu, tăng giảm so với trước */
@@ -1014,13 +1049,13 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function openSkill(b) {
       const q = $('pd-' + b.dataset.pd), on = q.hidden; if (on && !q.innerHTML) { const d = S.skills[b.dataset.pd]; q.innerHTML = skillMeta(d) + (d.band == null ? skillQs(d) : ''); }
       q.hidden = !on; b.setAttribute('aria-expanded', on);
-      if (on) { const w = $('cw-wrong'), r = b.parentElement.getBoundingClientRect(), v = w.getBoundingClientRect(); if (r.bottom > v.bottom) w.scrollTop += Math.min(r.bottom - v.bottom, r.top - v.top); } /* khung cao cố định: cuộn vừa đủ để thấy câu vừa mở */
+      if (on) b.parentElement.scrollIntoView({ block: 'nearest' });
     }
     /* Lớp chưa chia được theo dạng (GS, TOEIC) thì hiện câu nhiều em sai. Chỉ lấy bài nộp trong 14 ngày gần đây; không có thì ẩn cả khung */
     async function renderWrong() {
       if (!S.cols) return;
       try { const o = await skillsOf(); const pg = LMS.score.programOf(S.cls.class_code); if (Object.keys(o).length || (pg !== 'gs' && GBKinds.TABS[pg])) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
-      $('cw-wrong-tabs').hidden = true; $('cw-wrong-box').classList.remove('pd-fix');
+      $('cw-wrong-tabs').hidden = true; foldSum('skill', '');
       const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
       $('cw-wrong-box').hidden = !t; if (!t) return;
       try {
@@ -1048,7 +1083,13 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderCare() {
       renderTops();
       const l = S.students.map(careOf).filter(x => x.miss.length >= (S.students.length > 2 ? 1 : 2) || x.at.length >= 2).sort((a, b) => b.miss.length + b.at.length - a.miss.length - a.at.length);
-      $('cw-care').innerHTML = (S.hot || []).map((x, i) => `<div class="cw-r"><b>${esc(x.t)}<small>${x.k}/${x.n} em chưa nộp, hạn ${shortDate(x.due)}</small></b><button type="button" class="icon-btn is-tx" data-hot="${i}" aria-label="Xem ${esc(x.t)}">Xem</button></div>`).join('') + l.map(x => `<div class="cw-r"><b>${esc(x.st.student_name)}<small>${[x.miss.length && 'Thiếu ' + x.miss.length + ' bài', x.off && 'vắng ' + x.off + ' buổi', x.late && 'trễ ' + x.late + ' buổi'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</small></b><button type="button" class="icon-btn is-tx" data-care="${x.st.id}" aria-label="Xem ${esc(x.st.student_name)}">Xem</button></div>`).join('') || (S.progErr ? '' : '<p class="cw-0">Không có em nào thiếu bài hay vắng nhiều.</p>');
+      const row = (name, short, x, y, btn) => `<div class="o1r"><b title="${name}"><span class="s-w">${name}</span><span class="s-m">${short}</span></b><span>${x}</span><span class="w">${y}</span>${btn}</div>`, see = (a, n) => `<button type="button" class="icon-btn is-tx" ${a} aria-label="Xem ${n}">Xem</button>`;
+      const all = (S.hot || []).map((x, i) => row(esc(x.t), esc(x.t), `${x.k}/${x.n} em chưa nộp`, 'Hạn ' + shortDate(x.due), see(`data-hot="${i}"`, esc(x.t)))).concat(l.map(x => {
+        const w = [x.miss.length && 'Thiếu ' + x.miss.length + ' bài', x.off && 'Vắng ' + x.off + ' buổi', x.late && 'Trễ ' + x.late + ' buổi'].filter(Boolean), n = esc(x.st.student_name);
+        return row(n, esc(x.st.student_name.trim().split(/\s+/).slice(-2).join(' ')), w[0], w.slice(1).join(', ').replace(', Trễ', ', trễ'), see(`data-care="${x.st.id}"`, n));
+      })), N = 5;
+      $('cw-care').innerHTML = all.slice(0, S.careAll ? 999 : N).join('') + (all.length > N ? `<button type="button" class="o1-m" data-more>${S.careAll ? 'Chỉ hiện ' + N + ' dòng' : `Xem hết ${all.length} việc`}</button>` : '') || (S.progErr ? '' : '<p class="cw-0">Không có em nào thiếu bài hay vắng nhiều.</p>');
+      foldSum('care', all.length ? all.length + ' việc' : 'Không có việc nào');
       if (S.progErr) $('cw-care').insertAdjacentHTML('beforeend', '<p class="cw-0">Chưa tải được bài tập. Tải lại trang để thử lại.</p>');
     }
     function openCare(id) {
@@ -1103,7 +1144,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const pad = t => `<${t} class="w"></${t}>`.repeat(Math.max(0, 5 - show.length));
       const none = (r, m) => `<td class="w off">${m >= r.x.since && GBFund.isOff(f, m, r.st.id) ? '<span title="Không đóng tuần này">–</span>' : ''}</td>`;
       const old = $('fund-stu').querySelector('.fd-g'), left0 = old ? old.scrollLeft : 0;
-      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : `<div class="fd-m"><div class="fd-v"><button type="button" data-fm="${months[at + 1] || ''}" aria-label="Tháng trước"${months[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${mo.slice(5)}</span><button type="button" data-fm="${months[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
+      $('fund-stu').innerHTML = !rows.length ? `<div class="fd-m"><span>Lớp chưa có học sinh.</span>${add}</div>` : monthBar(months.length ? months : [mo], at) + `<div class="fd-m"><small>${vnd(cur)} mỗi tuần</small>${add}</div><div class="fd-g"><table><thead><tr><th scope="col">Học sinh</th><th scope="col">Thiếu</th><th scope="col" class="fd-p">Đã góp</th>${show.map(m => `<th scope="col" class="w${m === now ? ' now' : ''}"><button type="button" class="wk" data-wk="${m}" title="Bấm để chọn Đã đóng, Không đóng">${dm(m)}</button></th>`).join('')}${pad('td')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.st.extra ? `<button type="button" class="nm" data-mem="${esc(r.st.id)}" title="Thành viên ngoài lớp, bấm để sửa">${esc(r.st.student_name)}</button>` : esc(r.st.student_name)}</th><td${r.x.short ? ' class="bad"' : ''}>${r.x.short ? `<button type="button" class="ow" data-owe="${esc(r.st.id)}" title="Bấm để ghi nhận đóng">${vnd(r.x.short)}</button>` : 'Đủ'}</td><td class="fd-p">${vnd(r.x.paid)}</td>${show.map(m => can(r, m) ? box(r, m) : none(r, m)).join('')}${pad('td')}</tr>`).join('')}</tbody></table></div>`;
       if (left0) $('fund-stu').querySelector('.fd-g').scrollLeft = left0;
       const sp = (f.spends || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       const shut = fundShut(), spH = [...new Set(sp.map(x => x.date.slice(0, 7)))].map(k => {
@@ -1243,7 +1284,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('gm-hero').innerHTML = `<div><small>Dẫn đầu tháng ${mn}</small><b title="${esc(top.map(x => x.st.student_name).join(', '))}">${top.length ? esc(shortName(top[0].st.student_name)) + (top.length > 1 ? ' +' + (top.length - 1) : '') : 'Chưa có'}</b></div><div class="cw-acts"><button type="button" data-gp="">Ghi điểm</button></div>`;
       $('gm-n').innerHTML = [[l.length, 'Lần chơi'], [S.students.filter(st => l.some(x => pt(x, st) != null)).length, 'Em đã chơi'], [r.reduce((a, x) => a + x.total, 0), 'Tổng điểm lớp'], [top.length ? top[0].total : 0, 'Điểm dẫn đầu']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
       const old = $('gm-list').querySelector('.gg'), left = old ? old.scrollLeft : 0;
-      $('gm-list').innerHTML = `<div class="fd-m"><div class="fd-v"><button type="button" data-gm="${ms[at + 1] || ''}" aria-label="Tháng trước"${ms[at + 1] ? '' : ' disabled'}>‹</button><span>Tháng ${mn}${mo.slice(0, 4) === now.slice(0, 4) ? '' : '/' + mo.slice(0, 4)}</span><button type="button" data-gm="${ms[at - 1] || ''}" aria-label="Tháng sau"${at > 0 ? '' : ' disabled'}>›</button></div></div>`
+      $('gm-list').innerHTML = monthBar(ms, at)
         + (!S.students.length ? '<p class="cw-0">Lớp chưa có học sinh.</p>' : !l.length ? '<p class="cw-0">Tháng này chưa ghi điểm. Bấm Ghi điểm sau khi chơi.</p>'
           : `<div class="gg"><table${l.length > 5 ? ` style="min-width:${480 + l.length * 92}px"` : ''}><thead><tr><th scope="col" class="c-r">Hạng</th><th scope="col" class="c-n">Tên</th><th scope="col" class="c-t">Tổng</th>${l.map(x => `<th scope="col" class="c-d"><button type="button" class="dt" data-gp="${esc(x.id)}" title="${esc(x.name)}, bấm để sửa"><b>${shortDate(dateOf(x.date))}</b><span>${esc(x.name)}</span></button></th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr${x.rank === 1 && x.total ? ' class="lead"' : ''}><td class="c-r">${x.rank}</td><th scope="row" class="c-n">${esc(x.st.student_name)}</th><td class="tot">${x.total}</td>${l.map(y => pt(y, x.st) == null ? '<td class="no">–</td>' : `<td>${Number(pt(y, x.st)) || 0}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
       if (left && $('gm-list').querySelector('.gg')) $('gm-list').querySelector('.gg').scrollLeft = left;
@@ -1388,8 +1429,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const keys = Object.keys(M); if (!keys.length) { box.innerHTML = '<p class="cw-0">Lớp chưa có buổi học nào đã qua.</p>'; return; }
       const mode = s => s.status === 'makeup' ? (s.mode === 'online' ? 'Bù online' : 'Bù tại lớp') : s.mode === 'online' ? 'Online' : 'Tại lớp';
       const at = Math.max(0, keys.indexOf(S.histM)), l = M[keys[at]], hol = l.filter(s => s.status === 'holiday').length, off = l.filter(isOff).length - hol, has = l.some(s => !isOff(s) && weekMats(s).length);
-      const name = k => 'Tháng ' + k.slice(5) + (k.slice(0, 4) === today.slice(0, 4) ? '' : '/' + k.slice(0, 4)), go = (k, d) => k ? `<button type="button" data-hm="${k}" data-d="${d}" aria-label="Xem ${name(k)}">${d > 0 ? '‹ ' + name(k) : name(k) + ' ›'}</button>` : '<span></span>';
-      box.innerHTML = `<div class="hm">${go(keys[at + 1], 1)}<b aria-live="polite">${name(keys[at])}<small>${[`${l.length - off - hol} buổi`, off && `hủy ${off}`, hol && `nghỉ lễ ${hol}`].filter(Boolean).join(', ')}</small></b>${go(keys[at - 1], -1)}</div>
+      box.innerHTML = monthBar(keys, at, [`${l.length - off - hol} buổi`, off && `hủy ${off}`, hol && `nghỉ lễ ${hol}`].filter(Boolean).join(', ')) + `
         <table class="gb de hi"><colgroup><col class="c-d"><col class="c-h"><col class="c-m"><col class="c-w"><col class="c-t">${has ? '<col class="c-l">' : ''}</colgroup>
         <thead><tr><th scope="col">Buổi</th><th scope="col" class="h">Giờ</th><th scope="col" class="h">Hình thức</th><th scope="col">Điểm danh</th><th scope="col">Bài học</th>${has ? '<th scope="col" class="h">Học liệu tuần</th>' : ''}</tr></thead><tbody>` + l.map(s => {
         const o = isOff(s), mats = o ? '' : esc(weekMats(s).join(', ')), note = esc(s.note || ''), les = esc(s.lesson || ''), day = `${sessionLabel(s).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(dateOf(s.session_date))}`;
@@ -1402,10 +1442,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     function renderAll() { renderTitle(); renderSchedule(); renderStudents(); renderHistory(); renderProg(); renderCare(); fundTab(); gameTab(); renderFund(); renderGame(); icons(); }
 
     function bind() {
+      setFold(); $('cw-one').addEventListener('click', onFold);
       showTab(); window.addEventListener('hashchange', showTab);
       $('class-title-text').addEventListener('click', () => { if (S.cls) openPick(); });
       $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
-      $('cw-care').addEventListener('click', e => { const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
+      $('cw-care').addEventListener('click', e => { if (e.target.closest('[data-more]')) { S.careAll = !S.careAll; renderCare(); $('cw-care').querySelector('[data-more]').focus(); return; } const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
       $('cw-wrong').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) openSkill(b); });
       $('cw-wrong-tabs').addEventListener('click', e => { const b = e.target.closest('[data-kd-tab]'); if (!b) return; S.kdTab = b.dataset.kdTab; drawSkills(); const x = $('cw-wrong-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
       ['cw-prog', 'cw-now', 'cw-wrong'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) openItem(b.dataset.col); }));
@@ -1424,9 +1465,9 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dad-q').addEventListener('input', renderAddStu); $('dad-list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addStu(b.dataset.add); });
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('st-list').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('hs/' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
-      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if (b.dataset.hm) { const h = $('session-history-list'); S.histM = b.dataset.hm; renderHistory(); h.scrollTop = 0; (h.querySelector(`.hm [data-d="${b.dataset.d}"]`) || h.querySelector('.hm button')).focus(); } });
+      $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if (b.dataset.hm) stepMonth(b, $('session-history-list'), 'histM', renderHistory); });
       $('fund-stu').addEventListener('change', tickFund);
-      $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-fm]'); if (k) { S.fundM = k.dataset.fm; renderFund(); } else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
+      $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-hm]'); if (k) stepMonth(k, $('fund-stu'), 'fundM', renderFund); else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
       $('dwk-list').addEventListener('click', clickWeek); $('dlg-week').querySelector('form').addEventListener('submit', saveWeek);
       $('dow-list').addEventListener('change', sumOwe); $('dlg-owe').querySelector('form').addEventListener('submit', saveOwe);
       $('dlg-mem').querySelector('form').addEventListener('submit', saveMem); $('dmb-del').addEventListener('click', () => saveMem(null, true));
@@ -1435,7 +1476,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('dss-list').addEventListener('click', foldFund); $('fund-out').addEventListener('click', foldFund);
       $('dss-list').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp, true); });
       $('fund-out').addEventListener('click', e => { const o = e.target.closest('[data-sp]'); if (o) openSpend(o.dataset.sp); }); $('dlg-spend').querySelector('form').addEventListener('submit', saveSpend); $('dsp-del').addEventListener('click', () => saveSpend(null, true)); $('dsp-amt').addEventListener('input', e => { e.target.value = dots(e.target.value); });
-      ['gm-hero', 'gm-list'].forEach(k => $(k).addEventListener('click', e => { const p = e.target.closest('[data-gp]'), m = e.target.closest('[data-gm]'); if (p) openGame(p.dataset.gp); else if (m) { S.gameM = m.dataset.gm; renderGame(); } }));
+      ['gm-hero', 'gm-list'].forEach(k => $(k).addEventListener('click', e => { const p = e.target.closest('[data-gp]'), m = e.target.closest('[data-hm]'); if (p) openGame(p.dataset.gp); else if (m) stepMonth(m, $('gm-list'), 'gameM', renderGame); }));
       $('dgm-seg').addEventListener('click', clickGame); $('dgm-list').addEventListener('click', clickGame); $('dlg-game').addEventListener('input', typeGame);
       $('dlg-game').querySelector('form').addEventListener('submit', saveGame); $('dgm-del').addEventListener('click', () => saveGame(null, true));
       $('edit-class').addEventListener('click', openClassDlg);
