@@ -313,11 +313,17 @@ h2{font-size:18px}
       (many || late || part ? '<div>' + rows + '</div>' : '') + '</section>' };
     return { up: up, html: '<section class="fee"><div class="hd"><h2>Học phí tháng ' + Number(cur.slice(5)) + '</h2>' + btn + '</div>' + rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', vnd(total)) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : '') + '</section>' };
   }
+  /* Lịch sử đóng: mỗi tháng một hàng, ngày đóng nằm luôn ở cột phải (Bảo yêu cầu 28/12/2026); có từ hai em thì tên tháng ở trên, mỗi em một hàng */
+  function feePast(name, m) {
+    var ok = m.fee != null && m.status !== 'Chưa có thông tin', rest = restOf(m);
+    return row3('<b>' + esc(name) + '</b>', ok ? vnd(m.fee) : '', !ok ? st('Chưa có thông tin') : rest > 0 ? st(Number(m.paid) > 0 ? 'Thiếu ' + vnd(rest) : 'Quá hạn', 'bad') :
+      m.status === 'Đã đóng' ? st('Đã đóng' + (m.paid_on ? ' ' + dm(pd(m.paid_on)) : ''), 'ok') : st(m.status));
+  }
   function feeHistoryHtml() {
-    var kids = D.children || [], cur = ymd(new Date()).slice(0, 7), by = {};
-    kids.forEach(function (k) { kidMonths(k).forEach(function (m) { if (m.month < cur) (by[m.month] = by[m.month] || []).push(feeRow(k.name, m)); }); });
+    var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), by = {};
+    kids.forEach(function (k) { kidMonths(k).forEach(function (m) { if (m.month < cur) (by[m.month] = by[m.month] || []).push(feePast(many ? k.name : mName(m.month), m)); }); });
     var keys = Object.keys(by).sort().reverse();
-    return keys.length ? keys.map(function (k) { return '<div class="wk">' + mName(k) + '</div>' + by[k].join(''); }).join('') : none('Chưa có lịch sử học phí.');
+    return keys.length ? keys.map(function (k) { return (many ? '<div class="wk">' + mName(k) + '</div>' : '') + by[k].join(''); }).join('') : none('Chưa có lịch sử học phí.');
   }
 
   var modal = document.getElementById('modal'), back = null;
