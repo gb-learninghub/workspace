@@ -39,6 +39,8 @@
     }
 
     /* Nút qua lại ‹ › dùng chung cho mọi khối: k là tên khối, i là vị trí đang xem, n là số mục */
+    /* Tên kỹ năng, chương trình cùng một màu ở mọi chỗ: gắn data-sk, màu ở cuối student-flat.css */
+    const skA = n => { const m = /^(Reading|Listening|Writing|Speaking|TN THPT|V-ACT|ĐGNL)(?![\p{L}])/u.exec(String(n || '').trim()); return m ? ` data-sk="${m[1] === 'ĐGNL' ? 'V-ACT' : m[1]}"` : ''; };
     const pager = (k, what, i, n, tx) => n < 2 ? '' : `<div class="fx-pg">${[[-1, 'chevron-left', 'trước'], [1, 'chevron-right', 'sau']].map(([by, ic, t]) => `<button type="button" data-pg="${k}" data-by="${by}" aria-label="${what} ${t}" title="${what} ${t}" ${i + by < 0 || i + by >= n ? 'disabled' : ''}><i data-lucide="${ic}"></i>${tx && tx[i + by] ? `<span>${tx[i + by]}</span>` : ''}</button>`).join('')}</div>`;
     const toMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
     const hm = n => { n = Math.max(0, n); return pad(Math.floor(n / 60)) + ':' + pad(n % 60); };
@@ -101,7 +103,7 @@
         absent: ['Buổi đã học', pills('absent') + (absList.length ? absList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Chưa vắng buổi nào.'))],
         month: ['Đã học tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>` + (monthList.length ? monthList.map(x => gmRow(x, attTag(x))).join('') : gmEmpty('Tháng này chưa học buổi nào.'))],
         owed: ['Buổi học tháng ' + Number(selMonth.slice(5)), `<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Chưa học bù</span><span class="gm-x" style="text-align:right;font-weight:700">${owedBase} buổi</span></div>` + (`<div class="gm-row" style="grid-template-columns:minmax(0,1fr) auto"><span class="gm-d">Còn lại trong tháng ${Number(todayKey.slice(5, 7))}</span><span class="gm-x" style="text-align:right;font-weight:700">${curLeft} buổi</span></div>`)],
-        asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n">${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
+        asg: ['Bài đã làm', asgAll.length ? asgAll.map(a => `<div class="gm-row gm-asg"><span class="gm-n"${skA(cleanName(a.name))}>${esc(cleanName(a.name))}</span><span class="gm-x"><span class="tag ${a.attempts ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${a.attempts ? 'Đã làm' : 'Chưa làm'}</span></span></div>`).join('') : gmEmpty('Chưa có bài nào được giao.')]
       };
       const tile = (k, n, l) => `<button type="button" class="fx-n" data-stat="${k}"><b>${n}</b><span>${l}</span></button>`;
       /* Tổng quan: số buổi của tháng này (đã học cộng còn lại), đã hoàn thành, còn nợ; cùng cách đếm với Lịch sử */
@@ -297,13 +299,14 @@
           /* Đề cương có nhiều bài (Bài số 01, 02...): mỗi bài một hàng, không phải làm xong bài trước mới thấy bài sau */
           if (!only && n === 'Đề cương' && list.length > 1) return list.map((x, i) => rowHtml(n, g, x.code).replace(`<span class="lp-name">${esc(n)}</span>`, `<span class="lp-name">${esc(n)} ${pad(i + 1)}</span>`)).join('');
           if (only) list = list.filter(x => x.code === only);
-          if (!list.length) return lite ? '' : `<div class="lp-row off"><span class="lp-name">${esc(nm)}</span><span class="lp-off">Chưa mở</span></div>`;
-          if (isRead(list[0])) return list.map(x => `<div class="lp-row"><span class="lp-name">${esc(nm)}</span><span class="lp-bits"></span><a class="lp-btn" href="${esc(LMS.withStudent(new URL(x.page_path, location.href).href, S.code))}">Đọc bài</a></div>`).join('');
+          if (!list.length) return lite ? '' : `<div class="lp-row off"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-off">Chưa mở</span></div>`;
+          if (isRead(list[0])) return list.map(x => `<div class="lp-row"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits"></span><a class="lp-btn" href="${esc(LMS.withStudent(new URL(x.page_path, location.href).href, S.code))}">Đọc bài</a></div>`).join('');
           const mk = list.find(x => x.kind !== 'lesson'), pr = list.find(x => x.kind === 'lesson');
           const todo = mk && pr ? (mockDone(mk) ? null : mk) : list.find(a => !a.attempts), a = todo || list[list.length - 1], locked = todo && todo.is_open === false;
           const due = a.due_at ? new Date(a.due_at) : null, late = todo && due && due < now;
           const bits = []; list.forEach(x => { window.__gbAsg[x.code] = x; if (draftOf(x)) bits.push(draftTx(x)); if (x.first_score != null) { const sc = `${list.filter(y => y.first_score != null).length > 1 ? (x.kind === 'homework' ? 'Thi thử' : 'Luyện tập') : 'Điểm'} <b>${x.first_score}/${x.first_total || x.question_count}</b>`; bits.push(x.kind === 'homework' ? `<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem lại bài đã nộp">${sc}</button>` : `<span>${sc}</span>`); } else if (wrOf(x)) bits.push(`<button type="button" class="lp-sc" data-res="${esc(x.code)}" title="Xem bài viết và nhận xét">${wrTx(wrOf(x))}</button>`); });
           if (todo && due) bits.push(`<span class="lp-due">Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
+          if (!todo && !bits.length) bits.push('<span class="lp-ok">Đã làm</span>');
           if (lite && bits.length > 1) bits.splice(0, bits.length, todo && due ? bits[bits.length - 1] : bits.find(x => x.includes('data-res')) || bits[0]); /* Tổng quan chỉ ghi một điều: hạn nộp hoặc điểm */
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : draftOf(a) ? 'Làm tiếp' : 'Làm bài';
@@ -311,11 +314,11 @@
           if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
             (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr.attempts };
-            return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) || mockPart(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
+            return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) || mockPart(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
-          return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name">${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
+          return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span>${btn}</div>`;
         };
         const gsN = c => ' ' + c.slice(2); /* luôn ghi đủ khối: Global Success 11 (Bảo yêu cầu 27/12/2026) */
         const pName = c => /^GS\d+$/.test(c) ? 'Global Success' + gsN(c) : /^GS\d+X$/.test(c) ? 'Extra Exercises' : (ALLP.find(x => x.code === c) || { name: c }).name;
@@ -445,7 +448,7 @@
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : 'Chưa làm');
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
         if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
-        return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
+        return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       const views = {
         overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div>${foldBox}<div id="fx-fee" hidden></div>`,
@@ -561,7 +564,7 @@
         const more = [isBand ? esc(d.src) : `Đúng ${d.ok}/${d.n} câu${d.no ? ', bỏ trống ' + d.no : ''}`, k == null ? '' : k > 0 ? `tăng ${k}${u}` : k < 0 ? `giảm ${-k}${u}` : ''].filter(Boolean).join(', ');
         return `<div class="fx-kd${!isBand && d.v < 50 ? ' low' : ''}"><${tag} class="fx-kb"${isBand ? '' : ` type="button" data-kd="${esc(cur + '|' + d.t)}" aria-expanded="${open}"`} title="${val}"><b>${esc(d.t).replace(/\//g, '/<wbr>')}</b><i aria-hidden="true"><u style="width:${w}%"></u></i><span class="${every || isBand ? '' : 'sr'}">${val}</span>${every || open ? `<small>${more}</small>` : ''}</${tag}>${open ? `<div class="kd-q">${d.p.map(z => {
           const a = asg.find(x => x.code === z.code), href = a && a.page_path && a.is_open !== false ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : '';
-          return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
+          return `<div><span><b${skA(z.t)}>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), n = l.length + none.length;
       box.innerHTML = `<div class="fx-hd" data-fold="kd"><h2>Cần luyện</h2>${S.foldBtn('kd', 'Cần luyện')}</div>
@@ -685,9 +688,9 @@
           if (pr && !draftOf(a)) { /* đang làm dở thì mở thẳng bài đó */
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
             (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: mockDone(a), mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
-            return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
+            return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n"${skA(nm(a))}>${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
           }
-          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n">${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
+          return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n"${skA(nm(a))}>${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
         };
         /* Bài được giao trong tuần: giáo viên bấm Giao thì có week_start; bài kho tự giao để trống week_start nên chỉ nằm ở danh sách bài chưa làm */
         const pathKey = a => LMS.paperPath(a.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, '');
@@ -706,7 +709,7 @@
         const head = (t, c) => `<h4 class="rp-h ${c}">${t}</h4>`;
         ov.innerHTML = `<div class="rp-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rev-pop-t"><div class="rp-top"><h3 id="rev-pop-t"><i data-lucide="bell"></i><span>Hello, ${esc(hiName)}!</span></h3><button type="button" class="rp-x" data-x aria-label="Đóng"><i data-lucide="x"></i></button></div>
           <div class="rp-body"><section>${head('Lịch học', 'c-sch')}${popSchedHtml(d, new Date())}</section>
-          ${fresh.length ? `<section>${head('Nhận xét Writing', 'c-dft')}${fresh.map(a => `<button type="button" class="rp-row" data-res="${esc(a.code)}"><span class="rp-n">${esc(nm(a))}</span>${wrBand(wrOf(a)) != null ? `<span class="rp-t">${wrTx(wrOf(a))}</span>` : ''}<span class="rp-do">Xem</span></button>`).join('')}</section>` : ''}
+          ${fresh.length ? `<section>${head('Nhận xét Writing', 'c-dft')}${fresh.map(a => `<button type="button" class="rp-row" data-res="${esc(a.code)}"><span class="rp-n"${skA(nm(a))}>${esc(nm(a))}</span>${wrBand(wrOf(a)) != null ? `<span class="rp-t">${wrTx(wrOf(a))}</span>` : ''}<span class="rp-do">Xem</span></button>`).join('')}</section>` : ''}
           ${doing.length ? `<section>${head('Bài đang làm dở', 'c-dft')}${doing.map(a => row(a, true)).join('')}</section>` : ''}
           <section><div class="rp-hr">${head('Bài tập tuần này', 'c-hw')}${others.length ? `<button type="button" class="rp-cnt" data-rp-todo aria-controls="rp-todo" aria-expanded="false">${others.length} bài khác<i data-lucide="chevron-down"></i></button>` : ''}</div>${week.length ? week.map(a => row(a, true)).join('') : `<p class="rp-none">${inWeek.length ? 'Không còn bài nào khác.' : 'Tuần này chưa có bài được giao.'}</p>`}${others.length ? `<div id="rp-todo" hidden><h4 class="rp-h c-oth">Bài khác chưa làm</h4>${sec(dc.length && bt.length ? 'Đề cương' : '', dc)}${sec(dc.length && bt.length ? 'Bài về nhà' : '', bt)}</div>` : ''}</section>
           <section><div class="rp-hr">${head('Học phí', 'c-tui')}<span class="rp-mon">T${pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}</span></div><div id="rp-tui">${popTuitionHtml()}</div></section></div></div>`;

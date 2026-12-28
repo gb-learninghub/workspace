@@ -272,4 +272,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#a
 /* Thông báo: Đã đóng, Chưa đóng không gạch dưới, đã có mũi tên (Bảo yêu cầu 28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop [data-rp-tui] .tag{text-decoration:none!important}
 /* Nút chọn kỹ năng, chương trình: chữ luôn có màu riêng của từng mục, mục đang xem đậm hơn và có gạch dưới (Bảo yêu cầu 28/12/2026) */
-html:root:root:root:root:root body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-progs>button{color:var(--gl)!important}
+html:root:root:root:root:root body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-progs:not(.demo-prog)>button{color:var(--gl)!important}
+/* Tên kỹ năng, chương trình cùng một màu ở mọi chỗ, khớp nút chọn ở Cần luyện (Bảo yêu cầu 28/12/2026). Đã xong, quá hạn thể hiện ở dòng điểm, dòng hạn: xanh lá, đỏ */
+[data-sk=Reading]{--sk:#1D5FBF}[data-sk=Listening]{--sk:#0F766E}[data-sk=Writing]{--sk:#C2410C}[data-sk=Speaking],[data-sk="TN THPT"]{--sk:#BE3A6E}[data-sk="V-ACT"]{--sk:#0E7490}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sk]{color:var(--sk)!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-row.done :is(.lp-sc,.lp-ok){color:#15803D}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-h.c-sch{color:#1D5FBF!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-h.c-hw{color:#BE3A6E!important}
