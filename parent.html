@@ -84,7 +84,7 @@ h2{font-size:18px}
 .fee,.sec3{margin-top:9px}.hi+.nums{margin:28px 0 18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
 /* iPad dọc: cột hẹp, Học bù, tại lớp xuống hai dòng trong cột của nó */
-@media(min-width:641px) and (max-width:1023px){.low .row:not(.sum) .st{max-width:84px;white-space:normal}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}.fold{grid-template-columns:46% minmax(0,1fr) auto}}
+@media(min-width:641px) and (max-width:1023px){.low .row:not(.sum) .st{max-width:96px;white-space:normal}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}.fold{grid-template-columns:46% minmax(0,1fr) auto}}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
 @media(max-width:640px){.low{gap:9px}.sec3{margin:0}.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
 /* Cửa sổ lịch sử: xem từng tháng, dải tháng và tên tháng theo màu của phần (Bảo chốt 28/12/2026); cao cố định để đổi tháng không nhảy */
@@ -179,12 +179,12 @@ h2{font-size:18px}
     if (x.attendance === 'absent' || x.attendance === 'excused') return 'off';
     return x.status === 'makeup' ? 'mk' : x.status === 'done' ? 'done' : x.date < ymd(new Date()) || (x.end && at(x, x.end) <= new Date()) ? 'wait' : 'next';
   }
-  /* mỗi buổi một hàng (Bảo yêu cầu 28/12/2026): sắp tới ghi Tại lớp, Online (giờ chữ xanh dương là sắp tới); học bù ghi kèm chữ Học bù */
+  /* mỗi buổi một hàng (Bảo yêu cầu 28/12/2026): sắp tới ghi Tại lớp, Online (giờ chữ xanh dương là sắp tới); học bù ghi ngắn Bù tại lớp, Bù online, Đã bù để iPad dọc không xuống dòng */
   function sessState(x) {
     var k = kindOf(x), mk = x.status === 'makeup';
-    if (x.attendance && LAB[x.attendance] && !/^(cancel|cancel_free|holiday)$/.test(x.status)) return st(mk ? 'Học bù, ' + LAB[x.attendance].toLowerCase() : LAB[x.attendance], LABC[x.attendance]);
+    if (x.attendance && LAB[x.attendance] && !/^(cancel|cancel_free|holiday)$/.test(x.status)) return st(mk ? (x.attendance === 'present' ? 'Đã bù' : 'Bù, ' + LAB[x.attendance].toLowerCase()) : LAB[x.attendance], LABC[x.attendance]);
     if (k === 'next') return st(live(x) ? 'Đang học' : modeTx(x), 'nx');
-    if (k === 'mk') return st(x.date >= ymd(new Date()) ? 'Học bù, ' + modeTx(x).toLowerCase() : 'Học bù', 'wa');
+    if (k === 'mk') return st(x.date >= ymd(new Date()) ? 'Bù ' + modeTx(x).toLowerCase() : 'Học bù', 'wa');
     if (x.status === 'planned') return st('Chờ điểm danh');
     var s = STAT[x.status]; return s ? st(s[0], k === 'wait' ? 'mu' : s[1]) : '';
   }
@@ -302,13 +302,13 @@ h2{font-size:18px}
     var n = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (last ? 0 : 1);
     return n >= 1 ? 'Trễ ' + n + ' tháng' : 'Trễ ' + -daysTo(m) + ' ngày';
   }
-  function paidSt(m) { return m.status === 'Đã đóng' ? st('Đã đóng' + (m.paid_on ? ' ' + dm(pd(m.paid_on)) : ''), 'ok') : st(m.status); }
+  function paidSt(m, sh) { return m.status === 'Đã đóng' ? st((sh && m.paid_on ? 'Đóng' : 'Đã đóng') + (m.paid_on ? ' ' + dm(pd(m.paid_on)) : ''), 'ok') : st(m.status); }
   /* mỗi tháng một hàng (Bảo yêu cầu 28/12/2026): số tiền còn phải đóng, cột phải ghi hạn, trễ bao lâu hoặc ngày đã đóng */
   function feeRow(name, m) {
     if (!m || m.fee == null || m.status === 'Chưa có thông tin') return row3('<b>' + esc(name) + '</b>', '', st(m ? m.status : 'Chưa có thông tin'));
     var rest = restOf(m), left = daysTo(m);
     return row3('<b>' + esc(name) + '</b>', rest > 0 ? (left > NEAR && Number(m.paid) > 0 ? 'Thiếu ' : '') + vnd(rest) : vnd(m.fee),
-      rest <= 0 ? paidSt(m) : left < 0 ? st(lateTx(m), 'bad') : left <= NEAR ? st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa') : st('Hạn ' + dm(dueOf(m))));
+      rest <= 0 ? paidSt(m, true) : left < 0 ? st(lateTx(m), 'bad') : left <= NEAR ? st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa') : st('Hạn ' + dm(dueOf(m))));
   }
   function kidMonths(k) { return ((k.tuition && k.tuition.months) || []).slice().sort(function (p, q) { return p.month < q.month ? 1 : -1; }); }
   /* trả {up, html}: up là còn 5 ngày trở lại hoặc có tháng trễ thì nằm khung vàng ở trên, còn lại nằm cuối trang */
