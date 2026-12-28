@@ -57,7 +57,6 @@ h2{margin:0;font-size:20px;font-weight:700}
 .wk{padding:14px 0 6px;font-size:16px;font-weight:700;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
 .more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}.more:hover{color:#8A6100;text-decoration-color:#D9A62E}
 .none{margin:0;padding:16px 0;font-size:15px;color:#5F6B7A}.k .none{padding:0;color:#E5C16B}
-.fee,.sec3{margin-top:26px}
 .msg{padding:64px 16px;text-align:center;color:#5F6B7A}.msg b{display:block;margin-bottom:6px;font-size:18px;color:#16181D}
 form.code{display:flex;gap:20px;max-width:360px;margin:18px auto 0}
 form.code input{flex:1;min-width:0;height:48px;border:1px solid #DDD9D0;border-radius:4px;padding:0 14px;font:inherit;font-size:16px;letter-spacing:.12em;text-align:center}
@@ -72,21 +71,27 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 @media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.sum>b{font-size:18px}}
 @media(max-width:640px){
 .w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
-.two{grid-template-columns:minmax(0,1fr);gap:14px}.low{gap:26px}
+.two{grid-template-columns:minmax(0,1fr);gap:14px}
 .box{padding:14px 18px 18px}.k{min-height:146px}.k .n{font-size:40px}.y{min-height:0;gap:4px;padding-top:8px;padding-bottom:12px}.y .row{--p:18px}.sum>b{font-size:22px}
 .nums{margin:18px 0 10px}.nofee{margin-bottom:10px}.nofee .nums{margin:6px 0 0}.nums b{font-size:22px}.nums span{font-size:12px}
 .top:has(button){padding-top:14px}.sheet .row{grid-template-columns:38% minmax(0,1fr) auto}
-.l,.r2{display:contents}.sec1{order:1}.sec2,.sec3{order:2}.sec3{margin:0}.fee{order:3;margin:0}
 }
 /* Cỡ chữ, khoảng cách như trang học sinh: tiêu đề 18px, nội dung 15px, các phần cách nhau 36px; Bài luyện thêm thu gọn sẵn (Bảo duyệt 28/12/2026) */
 h2{font-size:18px}
 .row small,.ls,.st,.lk,.more,.wk,.nums span,.bt span,.k em,.k p{font-size:15px}
-.fee,.sec3{margin-top:9px}.hi+.nums{margin:28px 0 18px}
+/* Dưới khung đầu trang là một cột ở mọi khổ máy (Bảo chốt 28/12/2026) */
+.low{display:flex;flex-direction:column;align-items:stretch;gap:9px}.l,.r2{display:contents}.sec1{order:1}.sec2{order:2}.sec3{order:3}.fee{order:4}
+.hi+.nums{margin:28px 0 18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
-/* iPad dọc: cột hẹp, Học bù, tại lớp xuống hai dòng trong cột của nó */
-@media(min-width:641px) and (max-width:1023px){.low .row:not(.sum) .st{max-width:96px;white-space:normal}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}.fold{grid-template-columns:46% minmax(0,1fr) auto}}
+@media(min-width:641px) and (max-width:1023px){.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
-@media(max-width:640px){.low{gap:9px}.sec3{margin:0}.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
+@media(max-width:640px){.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
+@media(min-width:641px){.low .row,.fold{grid-template-columns:38% minmax(0,1fr) auto}}
+/* đủ rộng thì bài học nằm cùng hàng với buổi học */
+@media(min-width:1100px){
+.low .row,.fold{grid-template-columns:34% 160px minmax(0,1fr) auto}.low .row>*,.fold>*{grid-row:1}.low .row>span:nth-child(2),.fold>span:nth-child(2){grid-column:2/4}
+.low .row>.st,.fold>.lk{grid-column:4}.low .row>.ls{grid-column:3;margin:0}
+}
 /* Cửa sổ lịch sử: xem từng tháng, dải tháng và tên tháng theo màu của phần (Bảo chốt 28/12/2026); cao cố định để đổi tháng không nhảy */
 .c1{--c:#1D5FBF;--cb:#DCE8F8}.c2{--c:#9D174D;--cb:#F8DFEA}.c3{--c:#067647;--cb:#DCEFE1}
 .sheet .wk{color:var(--c)}.sheet.pg{height:min(80dvh,640px)}
