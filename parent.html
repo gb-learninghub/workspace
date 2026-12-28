@@ -68,8 +68,8 @@ form.code button{height:48px;color:#16181D;min-width:44px;text-align:right;font-
 html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 .sheet .mbd{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 14px}
 /* iPad dọc: cột hẹp, số tiền và nhãn không được gãy hàng */
-@media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.nums span{white-space:nowrap}.nofee .nums>*{padding-left:9px}.nofee .nums>:first-child{padding-left:0}.nofee .nums span{font-size:12px}}
-@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .st{font-size:13px}.sum>b{font-size:20px}}
+@media(min-width:641px) and (max-width:1023px){.y .sum{grid-template-columns:auto minmax(0,1fr) auto}.sum>b,.nums span{white-space:nowrap}.nofee .nums>*{padding-left:9px}.nofee .nums>:first-child{padding-left:0}}
+@media(min-width:641px) and (max-width:800px){.y{padding-left:16px;padding-right:16px}.y .row{--p:16px}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.sum>b{font-size:20px}}
 @media(max-width:640px){
 .w{padding:0 14px calc(32px + env(safe-area-inset-bottom))}.top{min-height:60px}.top img{height:22px}.kids{gap:0 18px}
 .two{grid-template-columns:minmax(0,1fr);gap:14px}.low{gap:26px}
@@ -78,6 +78,13 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
 .top:has(button){padding-top:14px}.sheet .row{grid-template-columns:38% minmax(0,1fr) auto}
 .l,.r2{display:contents}.sec1{order:1}.sec2,.sec3{order:2}.sec3{margin:0}.fee{order:3;margin:0}
 }
+/* Cỡ chữ, khoảng cách như trang học sinh: tiêu đề 18px, nội dung 15px, các phần cách nhau 36px; Bài luyện thêm thu gọn sẵn (Bảo duyệt 28/12/2026) */
+h2{font-size:18px}
+.row small,.ls,.st,.lk,.more,.wk,.nums span,.bt span,.k em,.k p{font-size:15px}
+.fee,.sec3{margin-top:9px}.hi+.nums{margin:28px 0 18px}
+.fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
+.fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
+@media(max-width:640px){.low{gap:9px}.sec3{margin:0}.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
 </style>
 <script src="lms-fit.js?v=3"></script>
 <script src="lms-icons.js?v=6"></script>
@@ -206,7 +213,7 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
     var a = ch.attendance || {}, t = ch.tuition || {}, owed = t.mode !== 'session' ? Number(t.owed_sessions) || 0 : null;
     function n(k, v, l, c) { return '<button type="button" data-att="' + k + '" aria-haspopup="dialog"><b class="' + (v ? c : '') + '">' + v + '</b><span>' + l + '</span></button>'; }
     return '<div class="nums">' + n('present', a.present || 0, 'Có mặt', 'ok') + n('absent', (a.absent || 0) + (a.excused || 0), 'Vắng', 'bad') + n('late', a.late || 0, 'Trễ', 'wa') +
-      (owed === null ? '' : '<div title="Số buổi nghỉ chưa học bù"><b class="' + (owed ? 'wa' : '') + '">' + owed + '</b><span>Chưa học bù</span></div>') + '</div>';
+      (owed === null ? '' : '<div title="Số buổi nghỉ chưa học bù"><b class="' + (owed ? 'wa' : '') + '">' + owed + '</b><span>Chưa bù</span></div>') + '</div>';
   }
 
   function hwWeek(x) { return x.week_start ? String(x.week_start).slice(0, 10) : (x.due_at ? mondayOf(ymd(new Date(x.due_at))) : weekRange()[0]); }
@@ -236,10 +243,10 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
     var nm = hwName(x.name), s = x.state === 'done' ? ['Đã làm', 'ok'] : x.state === 'partial' ? HW.partial : null;
     return row3('<span><b>' + esc(nm[0]) + '</b></span>', nm[1] ? '<small>' + nm[1] + '</small>' : '', s ? st(s[0], s[1]) : '');
   }
+  var open = false;
   function extraHtml(ch) {
     var l = extras(ch), n = l.filter(function (x) { return x.state === 'done'; }).length;
-    return l.length ? '<section class="sec3"><div class="hd"><h2>Bài luyện thêm</h2><span class="st mu">Đã làm ' + n + '/' + l.length + '</span></div>' + l.slice(0, 3).map(extraRow).join('') +
-      (l.length > 3 ? '<button type="button" class="more" data-pop="extra" aria-haspopup="dialog">... thêm ' + (l.length - 3) + ' bài</button>' : '') + '</section>' : '';
+    return l.length ? '<section class="sec3"><button type="button" class="fold" data-fold aria-expanded="' + open + '"><h2>Bài luyện thêm</h2><span>Đã làm ' + n + '/' + l.length + '</span><span class="lk">' + (open ? 'Thu gọn' : 'Xem') + '</span></button>' + (open ? l.map(extraRow).join('') : '') + '</section>' : '';
   }
   function hwNow(ch) { var w = weekRange()[0]; return given(ch).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; }); }
   /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, đã nộp, bài "(cũ)" sau cùng (Bảo chốt 27/12/2026); còn lại xem ở cửa sổ */
@@ -327,13 +334,13 @@ html body .modal .sheet.sheet:not(#_):not(#_):not(#_){border-radius:0!important}
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'), ch = D && (D.children || [])[idx]; if (!b || !ch) return;
     var k = b.getAttribute('data-pop'), a = b.getAttribute('data-att');
-    if (k === 'hist') openPop('Lịch sử buổi học', historyHtml(ch));
+    if (b.hasAttribute('data-fold')) { open = !open; render(); app.querySelector('[data-fold]').focus({ preventScroll: true }); }
+    else if (k === 'hist') openPop('Lịch sử buổi học', historyHtml(ch));
     else if (k === 'hw') openPop('Lịch sử bài tập', homeworkHistoryHtml(ch));
     else if (k === 'hwall') openPop('Bài tập về nhà', byWeek(hwNow(ch), hwWeek, hwRow));
-    else if (k === 'extra') openPop('Bài luyện thêm', extras(ch).map(extraRow).join(''));
     else if (k === 'fee') openPop('Lịch sử đóng học phí', feeHistoryHtml());
     else if (a) openPop(ATT[a], attListHtml(ch, a));
-    else if (b.classList.contains('kid')) { idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
+    else if (b.classList.contains('kid')) { open = false; idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
   });
   setInterval(function () {
     var e = app.querySelector('[data-left]'), ch = D && (D.children || [])[idx]; if (!e || !ch) return;
