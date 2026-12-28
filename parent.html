@@ -373,14 +373,18 @@ h2{font-size:18px}
     var up = late || near, btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử</button>';
     /* Khung vàng ghi mỗi thứ một lần (Bảo yêu cầu 28/12/2026): tên mỗi con một lần, con trễ thì các tháng nằm dưới tên; chỉ thiếu một khoản thì số tiền chỉ ở hàng to; cùng hạn thì đếm ngược chỉ ở hàng to */
     if (up) {
-      var solo = !many && n === 1 ? owe[0].l[0] : null, same = many && !late && owe.length > 1, list = solo ? '' : owe.map(function (o) {
+      var solo = !many && n === 1 ? owe[0].l[0] : null, same = many && !late && owe.length > 1, list = '';
+      /* các con cùng thiếu đúng những tháng như nhau (hay gặp nhất): mỗi tháng một hàng, cộng chung các con, không ghi tên */
+      var keyOf = function (o) { return o.l.map(function (m) { return m.month; }).join(); }, even = many && owe.length === kids.length && owe[0].l.length > 1 && owe.every(function (o) { return keyOf(o) === keyOf(owe[0]); });
+      if (even) list = owe[0].l.map(function (m, i) { return row3('<b>' + mName(m.month) + '</b>', money(owe.reduce(function (t, o) { return t + restOf(o.l[i]); }, 0), 'bad'), dueSt(m)); }).join('');
+      else if (!solo) list = owe.map(function (o) {
         function line(name, m) { return row3('<b>' + esc(name) + '</b>', n > 1 ? money(restOf(m), 'bad') : '', same ? '' : dueSt(m)); }
         if (many && o.l.length === 1 && o.l[0].month === cur) return line(o.name, o.l[0]);
         return (many ? '<div class="wk">' + esc(o.name) + '</div>' : '') + o.l.map(function (m) { return line(mName(m.month), m); }).join('');
       }).join('') + clear;
       if (solo && Number(solo.paid) > 0) list = row3('<b>Đã đóng</b>', money(solo.paid, 'ok') + ' / ' + vnd(solo.fee));
       var one1 = solo ? solo.month : late ? '' : cur;
-      return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>Học phí ' + (one1 ? mName(one1).toLowerCase() + ' ' : '') + '<b>' + (part || (solo && Number(solo.paid) > 0) ? 'còn thiếu' : 'chưa đóng') + '</b></span>' + btn + '</div>' +
+      return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>Học phí ' + (one1 ? mName(one1).toLowerCase() + ' ' : even ? kids.length + ' con ' : '') + '<b>' + (part || (solo && Number(solo.paid) > 0) ? 'còn thiếu' : 'chưa đóng') + '</b></span>' + btn + '</div>' +
         '<div class="row sum"><b class="bad">' + vnd(total) + '</b><span></span>' + (solo ? dueSt(solo) : same ? dueSt(owe[0].l[0]) : '<span></span>') + '</div>' + (list ? '<div>' + list + '</div>' : '') + '</section>' };
     }
     var one = kids.length === 1 && kidMonths(kids[0]).filter(function (m) { return m.month === cur; })[0], paid = one && allPaid && one.paid_on ? ' ' + dm(pd(one.paid_on)) : '';
