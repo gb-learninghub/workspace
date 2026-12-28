@@ -55,9 +55,11 @@ window.GBExamPublish = (() => {
     }
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
+    /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, khóa Student's notes ở Mock, có In-class hay không */
+    if (doc.show && !B.tasks) live.show = doc.show; if (doc.lockn) live.lockn = true;
     if (B.pics.length) live.pics = B.pics;
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
-    return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts };
+    return { meta: M, live, teacher: { eloc: B.eloc || {} }, key, parts, noic: !!doc.noic };
   }
   /* câu nào đang ở số mới mà nội dung là của số khác trong bản đang dùng: thứ tự đã đổi, bài đã nộp sẽ chấm sai */
   const face = L => { const m = {}; ((L && L.passages) || []).forEach(P => (P.groups || []).forEach(g => (g.stem != null ? [[g.firstq, g.stem, g.options]] : g.items).forEach(it => { m[it[0]] = X.plain(JSON.stringify([String(it[1]).startsWith('Blank (') ? '' : it[1], (it[2] || []).map(o => o[1])])); }))); return m; };
@@ -77,5 +79,9 @@ window.GBExamPublish = (() => {
   }
   return { can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
-    send: (c, id, rev, K, regrade) => K.live.frame === 'ly' ? sendRead(c, id, rev, K) : call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade }) };
+    send: async (c, id, rev, K, regrade) => {
+      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      /* exam_publish luôn thêm In-class vào kho; đề chọn không có In-class thì bỏ dòng đó ra, bật lại thì lần Cập nhật sau tự thêm */
+      if (K.noic) { const x = await c.from('library_items').delete().like('url', '%' + K.meta.page + '-inclass.html?d=' + id); if (x.error) r.left = true; } return r;
+    } };
 })();

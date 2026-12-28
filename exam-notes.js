@@ -20,7 +20,12 @@
     if (nt.hidden !== hide) nt.hidden = hide; if (nt.classList.contains('on') !== v) nt.classList.toggle('on', v); if (nt.textContent !== t) { nt.textContent = t; nt.setAttribute('aria-label', v ? "Ẩn Student's notes" : "Hiện Student's notes"); } if (nt.style.top !== top) nt.style.top = top;
   }
   /* o: { on, lock (ẩn nút), tap(bật hay tắt) } */
-  window.GBExamNotes = { edit(o) { ed = o; sync(); } };
+  window.GBExamNotes = { edit(o) { ed = o; sync(); },
+    /* đề khóa Student's notes ở Mock (live.lockn, Bảo yêu cầu 28/12/2026): không khung, không nút, không dòng hướng dẫn; áp cho mọi khung kể cả IELTS */
+    off() {
+      const st = document.createElement('style'); st.textContent = "html body :is(#np#np,#npt#npt,#qnp#qnp,#qnx#qnx,.edt-nt,.ib[title=\"Student's notes\"],#sp#sp>.nt,ul.intro li:has(.nthi),.xn-no):not(#_){display:none!important}@media(min-width:701px){html body :is(#main#main,#pg#pg):not(#_){margin-right:0!important}}"; (document.head || document.documentElement).append(st);
+      const hide = () => { document.querySelectorAll('#np,#npt,#qnp,#sp>.nt').forEach(x => { if (x.style.getPropertyPriority('display') !== 'important') x.style.setProperty('display', 'none', 'important'); }); if (WIDE.matches) document.querySelectorAll('#main,#pg').forEach(x => { if (parseFloat(getComputedStyle(x).marginRight) > 0) x.style.setProperty('margin-right', '0', 'important'); }); /* CSS của từng khung có chỗ mạnh hơn nên đặt thẳng vào thẻ */ document.querySelectorAll('.ov li:not(.xn-no)').forEach(x => { if (/Student.s notes/.test(x.textContent)) x.classList.add('xn-no'); }); }, run = () => { hide(); new MutationObserver(hide).observe(document.body, { childList: true, subtree: true }); }; if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
+    } };
   const go = () => { new MutationObserver(sync).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] }); addEventListener('resize', sync); sync(); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();

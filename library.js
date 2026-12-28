@@ -455,18 +455,20 @@
   }
   const mineOf = k => stus.filter(s => s.class_id === k.id), inIt = s => ticks.has(s.id) ? ticks.get(s.id) : !excl.has(s.id);
   const listed = () => classes.filter(k => k.class_code !== '00.Teacher'), picked = () => listed().filter(k => R[k.id].on);
-  const STEPS = ['bai', 'lop', 'hs', 'han'];
+  /* pub: đang ở cửa sổ Đăng (đề chưa có trong kho). Cùng hộp này, thêm phần Cài đặt; bấm Đăng thì đăng trước rồi giao cho lớp đã chọn, không chọn lớp thì chỉ đăng */
+  let pub = null; const STEPS = ['cai', 'bai', 'lop', 'hs', 'han'];
   const shortName = (s, m) => { const w = n => n.trim().split(/\s+/).slice(-2).join(' '), t = w(s.student_name); return m.some(x => x !== s && w(x.student_name) === t) ? s.student_name : t; };
   /* tóm tắt của từng phần, đúng một hàng */
   function sums() {
     const L = picked(), M = L.flatMap(mineOf), out = M.filter(s => !inIt(s)), one = f => { const v = [...new Set(L.map(f))]; return v.length === 1 ? v[0] : null; };
     const bai = [...document.querySelectorAll('#as-items .as-skill')].map(r => { const all = [...r.querySelectorAll('input')], on = all.filter(i => i.checked), n = r.dataset.k; return !on.length ? '' : on.length === all.length ? n : n + ' ' + on.map(i => i.nextElementSibling.textContent).join(', '); }).filter(Boolean);
     const v = one(k => R[k.id].v || ''), d = one(k => R[k.id].d || ''), slot = x => x === 'mix' ? 'nhiều buổi' : !x ? 'chưa gắn buổi học' : x[0] === 'w' ? 'tuần ' + dm(x.slice(2)) : x.slice(2).split(',').map(dayTx).join('; '), han = (v == null ? 'mỗi lớp một buổi' : slot(v)) + ', ' + (d == null ? 'mỗi lớp một hạn' : d === 'mix' ? 'nhiều hạn' : d ? 'hạn ' + dm(d) : 'chưa có hạn');
-    return { bai: bai.join(', ') || 'Chưa chọn', lop: L.map(k => k.class_code).join(', ') || 'Chưa chọn', hs: !L.length ? 'Chọn lớp trước' : !M.length ? 'Lớp chưa có em nào' : !out.length ? (M.length > 1 ? 'Đủ ' : '') + M.length + ' em' : M.length - out.length + '/' + M.length + ' em, bỏ ' + out.map(s => shortName(s, M)).join(', '), han: L.length ? han[0].toUpperCase() + han.slice(1) : 'Chọn lớp trước' };
+    return { cai: pub && pub.opts ? pub.sum() : '', bai: bai.join(', ') || 'Chưa chọn', lop: L.map(k => k.class_code).join(', ') || 'Chưa chọn', hs: !L.length ? 'Chọn lớp trước' : !M.length ? 'Lớp chưa có em nào' : !out.length ? (M.length > 1 ? 'Đủ ' : '') + M.length + ' em' : M.length - out.length + '/' + M.length + ' em, bỏ ' + out.map(s => shortName(s, M)).join(', '), han: L.length ? han[0].toUpperCase() + han.slice(1) : 'Chọn lớp trước' };
   }
   function drawSteps() {
     const t = sums(), L = picked(), n = L.flatMap(mineOf).filter(inIt).length, was = listed().some(k => R[k.id].was);
-    document.querySelectorAll('#dlg-assign .as-st').forEach(x => { const k = x.dataset.st, up = k === step, h = x.querySelector('.as-h'); x.classList.toggle('up', up); h.setAttribute('aria-expanded', up); h.querySelector('.as-sum').textContent = up ? '' : t[k]; h.querySelector('.as-sum').title = up ? '' : t[k]; h.lastElementChild.textContent = up ? 'Thu gọn' : 'Sửa'; h.disabled = !L.length && (k === 'hs' || k === 'han'); x.querySelector('.as-bd').hidden = !up; const nx = x.querySelector('.as-nx'); if (nx) nx.disabled = k === 'bai' ? !pickedItems().length : !L.length; });
+    document.querySelectorAll('#dlg-assign .as-st').forEach(x => { const k = x.dataset.st, up = k === step, h = x.querySelector('.as-h'); x.classList.toggle('up', up); h.setAttribute('aria-expanded', up); h.querySelector('.as-sum').textContent = up ? '' : t[k]; h.querySelector('.as-sum').title = up ? '' : t[k]; h.lastElementChild.textContent = up ? 'Thu gọn' : 'Sửa'; h.disabled = !L.length && (k === 'hs' || k === 'han'); x.querySelector('.as-bd').hidden = !up; const nx = x.querySelector('.as-nx'); if (nx) nx.disabled = k === 'cai' ? false : k === 'bai' ? !pickedItems().length : !L.length; });
+    if (pub) { $('as-save').disabled = !ready || busy || L.length > 0 && !pickedItems().length; $('as-save').textContent = L.length ? 'Đăng, giao ' + L.length + ' lớp' : 'Đăng'; return; }
     $('as-save').disabled = !ready || busy || !pickedItems().length || !L.length && !was; $('as-save').textContent = was ? 'Lưu' : L.length ? 'Giao ' + L.length + ' lớp, ' + n + ' em' : 'Giao';
   }
   function drawRows() {
@@ -479,11 +481,11 @@
     drawSteps(); sc.scrollTop = top;
   }
   const goStep = k => { step = k; drawRows(); };
-  async function openAssign(key) {
-    const p = key.slice(0, key.indexOf('|')), g = groupOf(key); if (!g) return;
+  async function openAssign(key, P1) {
+    const p = key.slice(0, key.indexOf('|')), g = P1 ? P1.group : groupOf(key); if (!g) return; pub = P1 || null; $('as-opts').replaceChildren(...pub && pub.opts ? [pub.opts] : []); document.querySelector('.as-st[data-st=cai]').hidden = !(pub && pub.opts); if (pub) pub.sum(drawSteps);
     asgGroup = g; R = {}; stus = []; excl = new Set(); ticks = new Map(); others = false; all = {}; ready = false; $('as-err').textContent = '';
-    $('as-title').textContent = 'Giao ' + viewName(p) + ' · ' + titled(p, g.label);
-    $('as-items').innerHTML = skillRows(g.items); readRows(); step = listed().some(k => R[k.id].was) ? '' : 'bai'; drawRows(); $('dlg-assign').hidden = false;
+    $('as-title').textContent = pub ? 'Đăng ' + pub.name : 'Giao ' + viewName(p) + ' · ' + titled(p, g.label);
+    $('as-items').innerHTML = skillRows(g.items); readRows(); step = pub && pub.opts ? 'cai' : listed().some(k => R[k.id].was) ? '' : 'bai'; drawRows(); $('dlg-assign').hidden = false;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id);
     try {
       const [gv, dy, st, ex] = await Promise.all([pageAll(() => c.from('assignment_classes').select('assignment_id,class_id,week_start,due_at,session_dates').eq('is_active', true).order('assignment_id').order('class_id')), loadDays(classes.map(x => x.id)),
@@ -536,8 +538,17 @@
     try { days = await loadDays(a.classIds); await putRows(list.flatMap(x => a.classIds.map(id => ({ assignment_id: x.assignment_id, class_id: id, is_active: true, due_at: x.asg.kind === 'homework' ? a.dueAt : null, ...valOf(nth(id, a.nth)) })))); given = await loadGiven(); return { given: list.length }; }
     catch (e) { return { error: e }; }
   }
+  /* đăng đề; xong thì bài trong hộp có mã thật, phần giao phía sau chạy như thường. Trả về false: lỗi, hoặc không chọn lớp nào nên không còn gì để giao */
+  async function sendPub() {
+    const P1 = pub, n = picked().length; busy = true; $('as-err').textContent = ''; $('as-save').disabled = true; $('as-save').textContent = 'Đang đăng';
+    try {
+      const r = await P1.send(); P1.group.items.forEach(x => { x.assignment_id = x.asg.kind === 'homework' ? r.mock_id : r.practice_id; }); pub = null; /* giao hỏng giữa chừng thì bấm lại chỉ giao, không đăng lần nữa */
+      document.querySelector('.as-st[data-st=cai]').hidden = true; $('as-title').textContent = 'Giao ' + P1.name; if (n) return true; $('dlg-assign').hidden = true; LMS.toast('Đã đăng.'); P1.done(false); return false;
+    } catch (e) { $('as-err').textContent = P1.err(e); return false; } finally { busy = false; if (!$('dlg-assign').hidden) drawSteps(); }
+  }
   async function saveAssign(ev) {
     ev.preventDefault(); if (busy || !ready || !asgGroup) return;
+    const news = !!pub; if (pub && !await sendPub()) return;
     const list = pickedItems(), aids = list.map(x => x.assignment_id), hw = list.filter(x => x.asg.kind === 'homework').map(x => x.assignment_id), ch = stuChanges(), L = classes.filter(k => k.class_code !== '00.Teacher'), off = L.filter(k => R[k.id].was && !R[k.id].on), on = L.filter(k => R[k.id].on);
     if (!list.length) { $('as-err').textContent = 'Chọn ít nhất một bài.'; return; }
     if (!on.length && !off.length) { $('as-err').textContent = 'Chọn ít nhất một lớp.'; return; }
@@ -555,7 +566,7 @@
       }
       for (const k of off) { const r = await c.from('assignment_classes').update({ is_active: false }).eq('class_id', k.id).in('assignment_id', aids); if (r.error) throw r.error; }
       await saveStus(aids, ch);
-      $('dlg-assign').hidden = true; LMS.toast([n ? 'Đã lưu ' + n + ' lớp.' : '', off.length ? 'Đã bỏ giao ' + off.length + ' lớp.' : '', ch.add.length ? 'Đã loại ' + ch.add.length + ' học sinh.' : '', ch.del.length ? 'Đã cho ' + ch.del.length + ' học sinh vào lại.' : ''].filter(Boolean).join(' ') || 'Không có gì thay đổi.');
+      $('dlg-assign').hidden = true; LMS.toast([n ? (news ? 'Đã đăng, giao ' : 'Đã lưu ') + n + ' lớp.' : '', off.length ? 'Đã bỏ giao ' + off.length + ' lớp.' : '', ch.add.length ? 'Đã loại ' + ch.add.length + ' học sinh.' : '', ch.del.length ? 'Đã cho ' + ch.del.length + ' học sinh vào lại.' : ''].filter(Boolean).join(' ') || 'Không có gì thay đổi.');
     } catch (e) { $('as-err').textContent = 'Chưa lưu xong: ' + LMS.friendlyError(e); }
     finally { busy = false; given = await loadGiven(); renderKho(); if (!$('dlg-assign').hidden) { readRows(); drawRows(); } }
   }
@@ -632,7 +643,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=42', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=23', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=9', 'exam-store.js?v=5', 'exam-audio.js?v=2', 'exam-pic.js?v=3', 'exam-phone.js?v=6', 'exam-notes.js?v=1', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=22', 'lms-kinds.js?v=10', 'exam-publish.js?v=10', 'exam-word.js?v=4', 'exam-editor.js?v=40'];
+  const SOAN = ['exam-editor.css?v=43', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=23', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=9', 'exam-store.js?v=5', 'exam-audio.js?v=2', 'exam-pic.js?v=3', 'exam-phone.js?v=6', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=22', 'lms-kinds.js?v=10', 'exam-publish.js?v=11', 'exam-word.js?v=4', 'exam-editor.js?v=41'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -653,6 +664,7 @@
       go: id => { location.hash = id == null ? '' : 'soan=' + id; },
       born: id => { lastId = id; history.replaceState(null, '', location.pathname + location.search + '#soan=' + id); }, /* đề trống vừa gõ chữ đầu tiên: đổi địa chỉ, không tải lại */
       published: r => { prog = viewOf(r.program); open.add(prog + '|' + r.group_label); return load().catch(e => LMS.toast(LMS.friendlyError(e))); },
+      publish: P1 => openAssign(viewOf(P1.row.program) + '|' + P1.row.group_label, { ...P1, group: { label: P1.row.group_label, items: P1.items.map(([part, kind], i) => ({ id: -1 - i, assignment_id: -1 - i, program: P1.row.program, group_label: P1.row.group_label, part, asg: { kind, assignment_name: P1.name } })) } }),
       assign: async r => { try { await load(); openAssign(viewOf(r.program) + '|' + r.group_label); } catch (e) { LMS.toast(LMS.friendlyError(e)); } }
     });
   }
