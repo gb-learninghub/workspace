@@ -13,7 +13,7 @@
   PROGRAMS = withExtra(PROGRAMS);
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };
-  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success' : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'V-ACT & TN THPT' : P(code).name;
+  const tabOf = code => /^GS\d+$/.test(code) ? 'Global Success ' + code.slice(2) : /^GS\d+X$/.test(code) ? 'Extra Exercises' : code === 'TN' ? 'V-ACT & TN THPT' : P(code).name;
   /* AC12 có hai thẻ: Global Success, và V-ACT & TN THPT (mỗi Đề NN gồm cả hai loại cùng số); dữ liệu vẫn giữ mã TN, DGNL riêng */
   const DUO = ['TN', 'DGNL'], viewOf = code => DUO.includes(code) ? 'TN' : code, viewName = code => code === 'TN' ? 'AC12' : P(code).name;
   const P = code => PROGRAMS.find(x => x.code === code) || { code, name: code, kind: 'topic', count: 0, parts: [] };
@@ -176,12 +176,12 @@
     $('hd-mock').textContent = items.filter(isM).length; $('hd-ic').textContent = IC.length;
     LMSTile.mark();
     const nDr = k => drafts.filter(d => !d.off && d.program === k).length, num = tile === 'draft' ? nDr : tile === 'ic' ? k => IC.filter(z => z.program === k).length : tile ? k => (G[k] || []).reduce((n, g) => n + g.items.filter(isM).length, 0) : cnt;
-    $('kho-tabs').innerHTML = fams.filter(x => !tile || x.f === fam || x.codes.some(num)).map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)} <span>${x.codes.reduce((n, k) => n + num(k), 0)}</span></button>`).join('')
+    $('kho-tabs').innerHTML = fams.filter(x => !tile || x.f === fam || x.codes.some(num)).map(x => `<button type="button" role="tab" data-prog="${esc(x.codes[0])}" aria-selected="${x.f === fam}">${esc(x.name)}</button>`).join('')
       + '<button type="button" class="kho-addprog" id="btn-addprog"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm chương trình</span></button>';
     /* điện thoại: cuộn dải chương trình tới mục đang chọn */
     const tb = $('kho-tabs'), on = tb.querySelector('[aria-selected="true"]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
-    const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))], cntV = k => k === 'TN' ? num('TN') + num('DGNL') : num(k);
-    $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))} <span>${cntV(k)}</span></button>`).join('')}</span>` : esc(P(prog).name);
+    const sib = [...new Set(fams.find(y => y.f === fam).codes.map(viewOf))];
+    $('kho-prog-name').innerHTML = sib.length > 1 ? `<span class="kho-sub" role="tablist" aria-label="Phần của ${esc(fam)}">${sib.map(k => `<button type="button" role="tab" data-prog="${esc(k)}" aria-selected="${k === prog}">${esc(tabOf(k))}</button>`).join('')}</span>` : esc(P(prog).name);
     const all0 = viewGroups(prog, G), word = GROUP_WORD(prog), live = d => !d.off;
     const gs = !tile ? all0 : all0.filter(g => tile === 'draft' ? draftsOf(g).some(live) : tile === 'ic' ? icIn(g).length : g.items.some(isM));
     const nums = all0.map(g => { const m = /^(?:Unit|Đề|Bài tập) 0*(\d+)$/.exec(g.label); return m ? +m[1] : 0; });
