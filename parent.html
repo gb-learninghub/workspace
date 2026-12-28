@@ -39,7 +39,7 @@ h2{margin:0;font-size:20px;font-weight:700}
 .k .bt span,.k em{color:#B9BDC5}
 .k .r{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}.k em{font-style:normal;font-size:16px;font-weight:600;white-space:nowrap}
 .k .n{font-size:46px;font-weight:500;line-height:1.1;color:#E5C16B}.k .n.none{font-size:26px;font-weight:700}.k p{margin:4px 0 0;font-size:16px;font-weight:600}
-.y{background:#F6E7BE;padding-top:8px;padding-bottom:8px}.y .bt{align-items:center}.y .bt span,.y .sum>span:not(.st),.y small{color:#5B4A1E}
+.y{background:#F6E7BE;padding-top:8px;padding-bottom:8px}.y .bt{align-items:center}.y .bt span{white-space:nowrap}.y .bt b{font-weight:700;color:#16181D}.y .bt span,.y .sum>span:not(.st),.y small{color:#5B4A1E}
 .y .lk{text-decoration-color:#B79A4E}.y .row{--p:26px;border-color:#DCC98F}.y .bad{color:#A61B12}.y .ok{color:#116B31}.y .wa{color:#8F3F06}.y .mu{color:#4F5866}
 .y .sum{border:0;padding:2px 0 4px}.sum>b{font-size:24px;font-weight:700}.sum>span:not(.st){font-size:15px;font-weight:600}
 .nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:24px 0 20px}
@@ -352,6 +352,7 @@ h2{font-size:18px}
     function f(x) { return String(x.name || '').trim().split(/\s+/).slice(-2).join(' '); }
     return D.children.filter(function (x) { return f(x) === f(k); }).length > 1 ? k.name : f(k);
   }
+  /* nhãn khung vàng ghi thẳng chưa đóng, còn thiếu để nhìn là biết (Bảo yêu cầu 28/12/2026) */
   /* trả {up, html}: up là còn 5 ngày trở lại hoặc có tháng trễ thì nằm khung vàng ở trên, còn lại nằm cuối trang */
   function feeHtml() {
     var kids = D.children || [], many = kids.length > 1, cur = ymd(new Date()).slice(0, 7), T = 'Tháng ' + cur.slice(5), total = 0, late = false, nowRest = 0, part = false, allPaid = true, left = 0, rows = '';
@@ -365,12 +366,12 @@ h2{font-size:18px}
         late = true; rows += feeRow((many ? name2(k) + ', T' : 'Tháng ') + m.month.slice(5), m);
       });
     });
-    var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử đóng</button>';
-    if (up) return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>' + (late ? 'Học phí chưa đóng' : 'Học phí tháng ' + cur.slice(5)) + '</span>' + btn + '</div>' +
+    var up = late || (nowRest > 0 && left <= NEAR), btn = '<button type="button" class="lk" data-pop="fee" aria-haspopup="dialog" aria-label="Lịch sử đóng học phí">Lịch sử</button>';
+    if (up) return { up: up, html: '<section class="box y" aria-label="Học phí"><div class="bt"><span>' + 'Học phí ' + (late ? '' : 'tháng ' + cur.slice(5) + ' ') + '<b>' + (part ? 'còn thiếu' : 'chưa đóng') + '</b></span>' + btn + '</div>' +
       '<div class="row sum"><b>' + vnd(total) + '</b><span>' + (late ? '' : 'Hạn ' + dm(dueOf({ month: cur }))) + '</span>' + (late ? st('Có tháng quá hạn', 'bad') : st(left ? 'Còn ' + left + ' ngày' : 'Hạn hôm nay', 'wa')) + '</div>' +
       (many || late ? '<div>' + rows + '</div>' : part ? '<div>' + row3('<b>Đã đóng</b>', vnd(part.paid) + ' / ' + vnd(part.fee)) + '</div>' : '') + '</section>' };
     var one = kids.length === 1 && kidMonths(kids[0]).filter(function (m) { return m.month === cur; })[0], paid = one && allPaid && one.paid_on ? ' ' + dm(pd(one.paid_on)) : '';
-    return { up: up, html: fold('fee', 'Học phí tháng ' + cur.slice(5), [total ? 'Cần đóng ' + vnd(total) : allPaid ? (many ? 'Đã đóng đủ' : 'Đã đóng' + paid) : 'Chưa có thông tin'], rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', vnd(total)) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : ''), popBtn('fee', 'Lịch sử đóng')) };
+    return { up: up, html: fold('fee', 'Học phí tháng ' + cur.slice(5), [total ? (part ? 'Còn thiếu ' : 'Chưa đóng ') + vnd(total) : allPaid ? (many ? 'Đã đóng đủ' : 'Đã đóng' + paid) : 'Chưa có thông tin'], rows + (!many ? '' : total ? row3('<b>Tổng còn lại</b>', vnd(total)) : allPaid ? row3('<b>Tất cả</b>', '', st('Đã đóng đủ', 'ok')) : ''), popBtn('fee', 'Lịch sử đóng')) };
   }
   /* Lịch sử đóng: mỗi tháng một hàng, ngày đóng nằm luôn ở cột phải (Bảo yêu cầu 28/12/2026); có từ hai em thì tên tháng ở trên, mỗi em một hàng */
   function feePast(name, m) {
