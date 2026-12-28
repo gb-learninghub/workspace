@@ -93,10 +93,9 @@ html:root:root:root:root:root body .kho-kill{color:#B42318!important;text-decora
 html:root:root:root:root:root body .as-pick{border-radius:4px!important}
 /* bấm ô số: danh sách mọi file loại đó, mỗi file một hàng 44px, không có cột chương trình (28/12/2026) */
 #kho.is-flat .kho-wrap{grid-template-columns:minmax(0,1fr)!important}#kho.is-flat :is(#kho-tabs,#btn-editprog){display:none!important}
-.kf-h{display:flex;align-items:baseline;gap:10px;margin:0;padding:18px 0 8px;border-bottom:1px solid #6B6F78;font-size:16px;font-weight:700;color:#16181D}.kf-h small{font-size:13px;font-weight:400;color:#5F6B7A}section:first-child>.kf-h{padding-top:4px}
-.kf{list-style:none;margin:0;padding:0}.kf li{display:grid;grid-template-columns:200px minmax(0,1fr) 192px 170px;gap:0 12px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:14px;white-space:nowrap}.kf-g{font-weight:700}.kf-n,.kf-n>.kho-link{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}.kf-a{display:flex;justify-content:flex-end;gap:16px}.kf-a>.kho-mode{margin:0}
+.kf{list-style:none;margin:0;padding:0}.kf li{display:grid;grid-template-columns:minmax(0,1fr) 80px 192px 170px;gap:0 12px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:14px;white-space:nowrap}.kf-n,.kf-n>.kho-link{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}.kf-n{font-weight:600}.kf-sm{display:none}.kf-k{color:#5F6B7A}.kf-a{display:flex;justify-content:flex-end;gap:16px}.kf-a>.kho-mode{margin:0}
 .kf-back{margin-left:16px;font-size:14px;font-weight:700;text-decoration:underline!important;text-underline-offset:4px}
-@media(max-width:640px){.kf li{grid-template-columns:78px minmax(0,1fr) auto;gap:0 10px}.kf .kho-when{display:none!important}.kf-g{overflow:hidden;text-overflow:ellipsis}}</style>
+@media(max-width:640px){.kf li{grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px}.kf .kho-when,.kf-lg{display:none!important}.kf-sm{display:inline}.kf li:has(.kho-kill) .kf-k{display:none}}</style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col library-page">
   <nav id="lms-nav" data-page="library" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -161,6 +160,6 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=111"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=112"></script>
 </body>
 </html>

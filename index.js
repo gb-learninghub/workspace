@@ -176,7 +176,6 @@
         return list;
       }
 
-      const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
       function shortNames(list) {
         const arr = (list || []).map(n => String(n || '').trim().split(/\s+/).filter(Boolean)).filter(t => t.length);
         const out = arr.map(t => t[t.length - 1]);
@@ -211,11 +210,11 @@
       function drawClassView(list, dates, keys, todayKey) {
         const rows = list.map(c => {
           const ss = st.sessions.filter(x => x.class_id === c.id && tileOk(x)).sort((a, b) => a.session_date.localeCompare(b.session_date) || String(a.start_time).localeCompare(String(b.start_time)));
-          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (WD[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' && !st.tile ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
+          return `<div class="sv-row${classState(c) !== 'active' ? ' dim' : ''}">${classInfoHtml(c)}<div class="sv-pills">${ss.map(x => pillHtml(x, (DAY[keys.indexOf(x.session_date)] || '') + ' ' + t5(x.start_time), pillTip(x))).join('')}${classState(c) === 'active' && !st.tile ? Array.from({ length: Math.max(0, 3 - ss.length) }, () => `<button type="button" class="sv-add" data-addsess="${c.id}" aria-label="Thêm buổi cho ${esc(c.class_code)}" title="Thêm buổi học"><i data-lucide="plus"></i></button>`).join('') : ''}${!ss.length && classState(c) !== 'active' ? '<span class="s-none">Tuần này chưa có buổi</span>' : ''}</div></div>`;
         }).join('') || `<div class="p-6 text-center text-slate-400 text-sm">${st.tile ? 'Tuần này không có buổi nào thuộc mục đang lọc.' : 'Không có lớp phù hợp.'}</div>`;
         const fb = keys.map((k, i) => {
           const f = freeTimes(k, i), b = parseRanges(st.blocked[i]);
-          return `<div class="sv-fb-d${k === todayKey ? ' today' : ''}"><b>${WD[i]} <span>${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span></b><div class="fb-l"><i class="fb free">Rảnh</i><span>${f.length ? f.map(x => `<em>${x}</em>`).join('') : '–'}</span></div><div class="fb-l" data-blocked="${i}" title="Sửa lịch bận"><i class="fb busy">Bận</i><span>${b.length ? b.map(r => `<em>${fmt(r.s)} - ${fmt(r.e)}</em>`).join('') : '–'}</span></div></div>`;
+          return `<div class="sv-fb-d${k === todayKey ? ' today' : ''}"><b>${DAY[i]} <span>${pad(dates[i].getDate())}/${pad(dates[i].getMonth() + 1)}</span></b><div class="fb-l"><i class="fb free">Rảnh</i><span>${f.length ? f.map(x => `<em>${x}</em>`).join('') : '–'}</span></div><div class="fb-l" data-blocked="${i}" title="Sửa lịch bận"><i class="fb busy">Bận</i><span>${b.length ? b.map(r => `<em>${fmt(r.s)} - ${fmt(r.e)}</em>`).join('') : '–'}</span></div></div>`;
         }).join('');
         $('sv-class').innerHTML = `<div class="sv-cls"><div class="sv-list"><div class="sv-head"><span>Lớp</span><span class="c">Chương trình</span><span></span><div class="sv-pills"><span>Buổi 01</span><span>Buổi 02</span><span>Buổi 03</span></div></div>${rows}</div><aside class="sv-fb"><h3>Rảnh và bận trong tuần</h3>${fb}</aside></div>`;
         icons();

@@ -256,5 +256,7 @@ html:root:root:root:root:root:root body #soan#soan#soan .sd-st2 button,html:root
 #soan#soan .sd-hd .sd-strip .sd-fc>b{position:static;width:auto;height:auto;overflow:visible;clip-path:none;color:#C9CDD4;font-size:14px;font-weight:400}#soan#soan .sd-hd .sd-strip .sd-fc>:is(select,input){width:100%;padding-left:0;margin:0}
 html:root:root:root:root:root:root body #soan#soan .sd-hd .sd-strip .sd-up.sd-up{display:none!important}
 }
-/* hai ô Nội dung, Dạng bài trên hàng của phần: đủ chỗ cho Trắc nghiệm nhiều đáp án (28/12/2026) */
-#soan#soan.is-one:not(.is-tabs) .sd-ptl .sd-kind>.sd-fc:has(+.sd-fc){flex-basis:172px}#soan#soan.is-one:not(.is-tabs) .sd-ptl .sd-kind>.sd-fc+.sd-fc{flex-basis:290px}
+/* hai ô Nội dung, Dạng bài: chỉ hiện chữ đang chọn, tên ô ẩn (trình đọc màn hình vẫn đọc) để Hình, Nhập đáp án bày sẵn trên cùng hàng (Bảo chọn Bộ 2, 28/12/2026) */
+@media(min-width:1024px){#soan#soan#soan.is-one .sd-ptl .sd-kind>.sd-fc:has(+.sd-fc){flex:0 0 108px;position:relative}#soan#soan#soan.is-one .sd-ptl .sd-kind>.sd-fc+.sd-fc{flex:0 0 212px;position:relative}
+html:root:root:root:root:root:root body #soan#soan#soan.is-one .sd-ptl .sd-kind>.sd-fc:is(:has(+.sd-fc),.sd-fc+.sd-fc)>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:root:root:root:root:root:root body #soan#soan#soan.is-one .sd-ptl .sd-kind>.sd-fc:is(:has(+.sd-fc),.sd-fc+.sd-fc)>select{width:100%;padding-left:0!important;font-weight:600}}

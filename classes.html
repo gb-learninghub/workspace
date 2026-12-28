@@ -37,8 +37,8 @@
   /* mỗi buổi là thứ in đậm và giờ, các buổi ngăn nhau bằng một vạch dọc mảnh (Bảo chốt 25/12/2026) */
   .cls-t .sl{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;line-height:18px;white-space:nowrap}
   .cls-t .sl+.sl{padding-left:12px;border-left:1px solid #BDB9B0}
-  @media(min-width:641px){.cls-t:has(.sl){display:grid;grid-template-columns:80px 90px auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{grid-template-columns:22px auto;justify-content:start}}
-  @media(max-width:640px){.cls-t .sl+.sl{padding-left:10px}}
+  @media(min-width:641px){.cls-t .sl i{font-style:normal}.cls-t .sl .m{display:none}.cls-t:has(.sl){display:grid;grid-template-columns:122px 134px auto;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.cls-t .sl{grid-template-columns:auto auto;justify-content:start}}
+  @media(max-width:640px){.cls-t .sl+.sl{padding-left:10px}.cls-t .sl i{font-style:normal}.cls-t .sl .w{display:none}}
   @media(max-width:640px){html body.classes-page .hd-strip>div.grid{grid-template-columns:1fr 1.4fr 1fr!important}}
   /* trạng thái có gạch dưới: Đang học xanh lá, Lưu trữ xám (Bảo chốt 25/12/2026) */
   .cls-r .cls-f.cls-f[data-state]{color:#047857;font-weight:500;text-align-last:center;text-decoration:none;background:linear-gradient(var(--b,#047857),var(--b,#047857)) center 29px/60% 3px no-repeat}.cls-r .cls-f.cls-f[data-state]:hover,.by-key .cls-r .cls-f.cls-f[data-state]:focus{text-decoration:none;background-size:100% 3px}.cls-r.cls-off .cls-f.cls-f[data-state]{color:#6B7280;--b:#6B7280}
@@ -123,9 +123,9 @@
       counts={};students.filter(x=>x.is_active).forEach(x=>{if(x.class_id)counts[x.class_id]=(counts[x.class_id]||0)+1});
       /* lịch học: buổi của tuần này, kể cả buổi hủy */
       slots={};const byC={};(ss.data||[]).forEach(x=>(byC[x.class_id]=byC[x.class_id]||[]).push(x));
-      Object.keys(byC).forEach(id=>{const all=[];byC[id].sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),k=(n?'T'+(n+1):'CN')+' '+String(x.start_time||'').slice(0,5);if(!all.includes(k))all.push(k)});
+      Object.keys(byC).forEach(id=>{const all=[];byC[id].sort((x,y)=>(x.session_date+x.start_time).localeCompare(y.session_date+y.start_time)).forEach(x=>{const n=new Date(x.session_date+'T00:00:00').getDay(),k=(n?'Thứ '+(n+1):'Chủ nhật')+' '+String(x.start_time||'').slice(0,5);if(!all.includes(k))all.push(k)});
         /* mỗi buổi một cột; hiện 2 buổi, từ buổi thứ 3 ghi +N, rê chuột hiện đủ */
-        const more=all.length-2;slots[id]=all.slice(0,2).map(k=>'<span class="sl">'+k.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
+        const more=all.length-2;slots[id]=all.slice(0,2).map(k=>'<span class="sl">'+'<span><i class="w">'+esc(k.slice(0,-6))+'</i><i class="m">'+esc(k.slice(0,-6).replace('Thứ ','T').replace('Chủ nhật','CN'))+'</i></span> <span>'+esc(k.slice(-5))+'</span>'+'</span>').join(' ')+(more>0?' <span class="sm" title="'+esc(all.join(', '))+'">+'+more+'</span>':'')});
       render();
     }
     const late=x=>{if(state(x)!=='active')return false;const v=GBPlan.view(kindOf(x),plans[x.id],todayKey());return !!(v&&v.late)};

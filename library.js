@@ -22,7 +22,7 @@
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const monOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-  const DAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const DAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
   let c, docs = [], hid = new Set(), drafts = [], items = [], asgs = [], classes = [], prog = '', open = new Set(), busy = false, tile = '', given = []; /* tile: ô số đầu trang đang mở, all, mock, ic, draft: liệt kê mọi file loại đó của mọi chương trình, xem flat */
 
@@ -241,11 +241,14 @@
   function flat(all, IC, isM) {
     const L = tile === 'draft' ? drafts.filter(d => !d.off) : tile === 'ic' ? IC : tile === 'mock' ? items.filter(isM) : items, by = {}; L.forEach(x => (by[x.program] = by[x.program] || []).push(x));
     $('kho-prog-name').innerHTML = `${{ all: 'Bài trong kho', mock: 'Mock', ic: 'In-class', draft: 'Nháp' }[tile]}<button type="button" class="kho-link kf-back">Xem theo chương trình</button>`;
-    const name = p => tabOf(p) === tabOf('TN') ? P(p).name : tabOf(p), end = (x, h, t) => h ? `<a class="kho-mode" href="${esc(h)}" target="_blank" rel="noopener" aria-label="Mở ${esc(t)}">Mở</a>` : '';
+    const name = p => tabOf(p) === tabOf('TN') ? P(p).name : tabOf(p), brief = p => name(p).replace('Global Success ', 'GS'), end = (x, h, t) => h ? `<a class="kho-mode" href="${esc(h)}" target="_blank" rel="noopener" aria-label="Mở ${esc(t)}">Mở</a>` : '';
     const act = (x, t) => tile === 'draft' ? `<a class="kho-mode" href="#soan=${x.id}">Soạn tiếp</a><button type="button" class="kho-mode kho-kill" data-kill="${x.id}" aria-label="Xóa nháp ${esc(t)}">Xóa nháp</button>` : end(x, tile === 'ic' ? icHref(x.url) : linkOf(x), t);
-    $('kho-list').innerHTML = all.filter(p => by[p.code]).map(p => `<section><h4 class="kf-h">${esc(name(p.code))}<small>${by[p.code].length} ${tile === 'draft' ? 'nháp' : 'bài'}</small></h4><ul class="kf">${by[p.code].sort((a, b) => a.group_order - b.group_order || (a.part_order || 0) - (b.part_order || 0) || a.id - b.id).map(x => {
-      const t = tile === 'draft' ? x.part || draftName(x) : tile === 'ic' ? cleanName(x.title) : nameOf(x).replace(x.group_label + ' ', '') + ((/(Mock|Practice)$/.exec(x.part || '') || [])[1] && tile === 'all' ? ' · ' + /(Mock|Practice)$/.exec(x.part)[1] : '');
-      return `<li><span class="kf-g">${esc(x.group_label)}</span><span class="kf-n" title="${esc(t)}">${tile === 'mock' || tile === 'all' ? `<button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${esc(t)}</button>` : esc(t)}</span>${tile === 'mock' || tile === 'all' ? whenOf([x.assignment_id]) : '<span class="kho-when"></span>'}<span class="kf-a">${act(x, t)}</span></li>`; }).join('')}</ul></section>`).join('') || `<p class="kho-empty">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>`;
+    /* một danh sách liền, mỗi hàng ghi đủ chương trình, Đề hay Unit, tên bài (Bảo chọn Bộ 2, 28/12/2026) */
+    const kindOf = x => tile === 'draft' ? 'Nháp' : tile === 'ic' ? 'In-class' : (/(Mock|Practice)$/.exec(x.part || '') || [])[1] || (isM(x) ? 'Mock' : '');
+    const rows = all.filter(p => by[p.code]).flatMap(p => by[p.code].sort((a, b) => a.group_order - b.group_order || (a.part_order || 0) - (b.part_order || 0) || a.id - b.id));
+    $('kho-list').innerHTML = rows.length ? `<ul class="kf">${rows.map(x => {
+      const t = tile === 'draft' ? x.part || draftName(x) : tile === 'ic' ? cleanName(x.title) : nameOf(x).replace(x.group_label + ' ', ''), rest = [x.group_label, t].filter((v, i, l) => v && l.indexOf(v) === i).join(' · '), full = name(x.program) + ' · ' + rest, tx = `<span class="kf-lg">${esc(full)}</span><span class="kf-sm">${esc(brief(x.program) + ' · ' + rest)}</span>`, ed = tile === 'mock' || tile === 'all';
+      return `<li><span class="kf-n" title="${esc(full)}">${ed ? `<button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${tx}</button>` : tx}</span><span class="kf-k">${kindOf(x)}</span>${ed ? whenOf([x.assignment_id]) : '<span class="kho-when"></span>'}<span class="kf-a">${act(x, t)}</span></li>`; }).join('')}</ul>` : `<p class="kho-empty">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>`;
     lucide.createIcons(); if (!$('kho').hidden) fitList();
   }
 
@@ -612,7 +615,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=40', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=23', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=8', 'exam-store.js?v=4', 'exam-audio.js?v=2', 'exam-pic.js?v=3', 'exam-phone.js?v=6', 'exam-notes.js?v=1', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=22', 'lms-kinds.js?v=10', 'exam-publish.js?v=10', 'exam-word.js?v=4', 'exam-editor.js?v=38'];
+  const SOAN = ['exam-editor.css?v=41', 'exam-fmt.css?v=2', 'exam-fmt.js?v=2', 'exam-import.js?v=23', 'exam-check.js?v=1', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=2', 'exam-ops.js?v=8', 'exam-store.js?v=4', 'exam-audio.js?v=2', 'exam-pic.js?v=3', 'exam-phone.js?v=6', 'exam-notes.js?v=1', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=5', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=22', 'lms-kinds.js?v=10', 'exam-publish.js?v=10', 'exam-word.js?v=4', 'exam-editor.js?v=39'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

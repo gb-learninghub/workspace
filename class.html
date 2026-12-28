@@ -166,7 +166,7 @@
   .cw-cls>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.cw-cls a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#16181D;white-space:nowrap}.cw-cls a:hover{color:#8A6100}.cw-cls a[aria-current]{color:#8A6100;text-decoration:underline;text-decoration-color:#D9A62E;text-decoration-thickness:2px;text-underline-offset:6px}
   @media(max-width:640px){.cw-cls>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
   /* Lịch sử (.hi, 28/12/2026): mỗi lần xem một tháng (dải .hm), mỗi buổi một hàng; nửa phải bắt đầu ở cột Bài học */
-  .hi .c-d{width:112px}.hi .c-h{width:120px}.hi .c-m{width:104px}.hi .c-w{width:263px}.hi .c-t{width:auto!important}.hi .c-l{width:225px}
+  .hi .c-d{width:140px}.hi .c-h{width:120px}.hi .c-m{width:104px}.hi .c-w{width:263px}.hi .c-t{width:auto!important}.hi .c-l{width:225px}
   .gb.hi td>span{font-weight:400}.gb.hi td .ab{color:#B42318;font-weight:600}.gb.hi td .ex{color:#1D5FBF;font-weight:600}.gb.hi td .la,.gb.hi td .wa{color:#B54708;font-weight:600}.gb.hi td .ok{color:#2F8548;font-weight:600}.gb.hi .mu{color:#5F6B7A}
   .gb.hi td>button{font-weight:400}.gb.hi tr.off>*{color:#5F6B7A}.hi .s-m{display:none}
   .gb.hi td>button>.mu{font-weight:400}
@@ -775,7 +775,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         if (!v.length && (!n || new Date(s.session_date + 'T' + (s.start_time || '00:00')) > now)) return '<em>Chưa học</em>';
         return `<button type="button" data-atts="${s.id}" class="at ${v.length === n ? 'ok' : 'wa'}" title="Bấm để sửa điểm danh">${v.length ? `${p}/${n} em` : 'Điểm danh'}</button>`;
       };
-      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => `<div class="o1r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label.replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(d)}</span></b><span>${t5(s.start_time)} - ${t5(s.end_time)}<span class="s-w">, ${mode(s)}</span></span><span class="w" title="${esc(s.lesson || '')}">${esc(s.lesson || '–')}</span>${mark(s)}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi ${label}, ${shortDate(d)}">Sửa</button></div>`)).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
+      $('schedule-grid').innerHTML = days.flatMap(({ label, d, list }) => list.map(s => `<div class="o1r${ymd(d) === todayKey ? ' now' : ''}"><b><span>${label}, ${shortDate(d)}</span></b><span>${t5(s.start_time)} - ${t5(s.end_time)}<span class="s-w">, ${mode(s)}</span></span><span class="w" title="${esc(s.lesson || '')}">${esc(s.lesson || '–')}</span>${mark(s)}<button type="button" class="icon-btn is-tx" data-sid="${s.id}" aria-label="Sửa buổi ${label}, ${shortDate(d)}">Sửa</button></div>`)).join('') || '<p class="cw-0">Tuần này không có buổi học.</p>';
       const left = l.filter(s => s.status === 'planned' && endOf(s) > now).length;
       foldSum('sch', l.length ? `${l.length} buổi${left ? `, còn ${left}` : ''}` : 'Không có buổi học');
       renderHero();
@@ -1451,7 +1451,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       box.innerHTML = monthBar(keys, at, [`${l.length - off - hol} buổi`, off && `hủy ${off}`, hol && `nghỉ lễ ${hol}`].filter(Boolean).join(', ')) + `
         <table class="gb de hi"><colgroup><col class="c-d"><col class="c-h"><col class="c-m"><col class="c-w"><col class="c-t">${has ? '<col class="c-l">' : ''}</colgroup>
         <thead><tr><th scope="col">Buổi</th><th scope="col" class="h">Giờ</th><th scope="col" class="h">Hình thức</th><th scope="col">Điểm danh</th><th scope="col">Bài học</th>${has ? '<th scope="col" class="h">Học liệu tuần</th>' : ''}</tr></thead><tbody>` + l.map(s => {
-        const o = isOff(s), mats = o ? '' : esc(weekMats(s).join(', ')), note = esc(s.note || ''), les = esc(s.lesson || ''), day = `${sessionLabel(s).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(dateOf(s.session_date))}`;
+        const o = isOff(s), mats = o ? '' : esc(weekMats(s).join(', ')), note = esc(s.note || ''), les = esc(s.lesson || ''), dl = sessionLabel(s), day = `<span class="s-w">${dl}</span><span class="s-m">${dl.replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</span>, ${shortDate(dateOf(s.session_date))}`;
         return `<tr${o ? ' class="off"' : ''}><th scope="row"><button type="button" data-sid="${s.id}" title="Bấm để sửa buổi học"><span>${day}</span></button></th><td class="h">${t5(s.start_time)} - ${t5(s.end_time)}</td><td class="h">${o ? '–' : mode(s)}</td><td>${histWho(s)}</td>
           <td title="${[les, note].filter(Boolean).join(' · ')}">${les || note ? `${les}${note ? `<span class="mu">${les ? ', ' : ''}${note}</span>` : ''}` : '<span class="mu">–</span>'}</td>${has ? `<td class="h">${mats ? `<button type="button" data-mat="${s.id}" title="${mats}"><span class="mu">${mats}</span></button>` : '<span class="mu">–</span>'}</td>` : ''}</tr>`;
       }).join('') + '</tbody></table><p class="gb-l">Bấm ngày để sửa buổi, bấm điểm danh để sửa điểm danh.</p>';
