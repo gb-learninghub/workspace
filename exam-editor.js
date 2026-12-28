@@ -74,6 +74,7 @@ window.GBExamEditor = (() => {
       const i = S.parts.findIndex((P, k) => JSON.stringify(P) !== was[k]); cur = Math.max(0, Math.min(i < 0 ? cur : i, S.parts.length - 1)); draw(i < 0 || i === cur ? 1 : 0); saveRow(); steps(); if (view) { view.part(cur); view.touch(true); }
       sendPics(X.holders(S).flatMap(h => list(h.pic)).filter(x => !x.src && from.has(x) && !going.has(x)));
     }
+    window.GBExamFmt.keys(root);
     document.addEventListener('keydown', e => {
       if (S && row && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^s$/i.test(e.key)) { e.preventDefault(); return; } /* đã tự lưu */
       if (!S || !row || !(e.metaKey || e.ctrlKey) || e.altKey || !/^[zy]$/i.test(e.key) || document.getElementById('sd-dlg') || document.querySelector('.dlg:not([hidden])')) return; const t = e.target; if (t !== document.body && !root.contains(t) || /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.type !== 'file') return;
@@ -709,7 +710,7 @@ window.GBExamEditor = (() => {
       const dev = was ? was.dev : beside() && !(S.format === 'ie' && S.skill === 'Speaking') ? S.format === 'ly' ? 'phone' : devNow() : 'edit'; if (dev !== 'edit') view.set(dev);
     }
     function ed(cls, h, set, ph) {
-      const e = el('div', cls); e.contentEditable = 'true'; e.spellcheck = false; e.innerHTML = clean(h); e.dataset.ph = ph; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', ph);
+      const e = el('div', cls); e.contentEditable = 'true'; e.spellcheck = false; e.innerHTML = clean(h); e.dataset.fm = /sd-ttl|sd-lead/.test(cls) ? '1' : '0'; e.dataset.ph = ph; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', ph);
       e.addEventListener('input', () => { if (!e.textContent.trim() && !e.querySelector('br + *')) e.innerHTML = ''; set(clean(e.innerHTML).replace(/&nbsp;/g, ' ')); changed(e); });
       e.addEventListener('paste', v => { v.preventDefault(); document.execCommand('insertText', false, v.clipboardData.getData('text/plain')); });
       e.addEventListener('drop', v => v.preventDefault()); return e;
@@ -1005,8 +1006,8 @@ window.GBExamEditor = (() => {
         });
         if (ie && P.kind === IE.KINDS[0] || OP.wide(P)) { const m = el('div', 'sd-more'); if (q.opts.length < 8) m.append(btn('sd-lk', 'Thêm lựa chọn', () => { q.opts.push(''); draw(1); changed(); })); if (q.opts.length > 2) m.append(btn('sd-lk', 'Bỏ ' + L8[q.opts.length - 1], () => { const l = L8[q.opts.length - 1]; q.opts.pop(); q.key = q.key.split(' ').filter(k => k !== l).join(' '); draw(1); changed(); })); os.append(m); }
         if (P.bank) { os.classList.add('w'); os.append(P.multi ? el('p', 'sd-said', q.key ? 'Đáp án ' + q.key : 'Chưa có đáp án') : bankKey(P, q, r)); }
-        else if (!q.opts.length && P.kind !== 'Viết đoạn') { const w = el('div', 'sd-an'), op = X.openOf(P), a = ed('', '', () => {}, op === 'dict' ? 'Câu máy đọc, cũng là đáp án' : op ? 'Để trống được' : 'Gõ đáp án, nhiều đáp án cách bằng " / "'); a.textContent = q.ans; a.setAttribute('aria-label', 'Đáp án câu ' + numOf(q)); a.addEventListener('input', () => { q.ans = plain(clean(a.innerHTML)).trim(); q.note = ''; r.classList.toggle('nk', !q.ans && !X.free(P)); changed(a); }); w.append(el('b', '', op === 'dict' ? 'Script' : op === 'text' ? 'Bản mẫu' : op ? 'Gợi ý' : 'Đáp án'), a); os.append(w); os.classList.add('w'); }
-        const x = el('div', 'sd-ex'), g = el('div', 'r'), t = ed('', '', () => {}, 'Chưa có'); t.textContent = q.exp; t.addEventListener('input', () => { q.exp = t.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); changed(t); }); g.append(el('b', '', 'Giải thích'), t); x.append(g);
+        else if (!q.opts.length && P.kind !== 'Viết đoạn') { const w = el('div', 'sd-an'), op = X.openOf(P), a = ed('', '', () => {}, op === 'dict' ? 'Câu máy đọc, cũng là đáp án' : op ? 'Để trống được' : 'Gõ đáp án, nhiều đáp án cách bằng " / "'); a.textContent = q.ans; delete a.dataset.fm; /* chữ trơn, không định dạng */ a.setAttribute('aria-label', 'Đáp án câu ' + numOf(q)); a.addEventListener('input', () => { q.ans = plain(clean(a.innerHTML)).trim(); q.note = ''; r.classList.toggle('nk', !q.ans && !X.free(P)); changed(a); }); w.append(el('b', '', op === 'dict' ? 'Script' : op === 'text' ? 'Bản mẫu' : op ? 'Gợi ý' : 'Đáp án'), a); os.append(w); os.classList.add('w'); }
+        const x = el('div', 'sd-ex'), g = el('div', 'r'), t = ed('', '', () => {}, 'Chưa có'); t.textContent = q.exp; delete t.dataset.fm; t.addEventListener('input', () => { q.exp = t.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); changed(t); }); g.append(el('b', '', 'Giải thích'), t); x.append(g);
         const pf = picFile('Thêm hình', true, f => addPics(q, f));
         if (P.mode === 'read') {
           const v = el('div', 'r'), d = el('div'); v.append(el('b', '', 'Dẫn chứng'), d);

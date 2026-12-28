@@ -56,11 +56,12 @@
   }
 
   /* phím tắt theo Word (Bảo yêu cầu 28/12/2026): trả [k, v] cho change, không phải phím định dạng thì null. Cmd 1, 2, 5 trình duyệt giữ để đổi tab nên giãn dòng dùng Ctrl */
+  const MAC = typeof navigator !== 'undefined' && /Mac|iP(?:ad|hone)/.test(navigator.platform || '');
   function keyOf(e) {
     if (e.altKey) return null; if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey) return ['d', e.shiftKey ? -1 : 1]; if (!e.metaKey && !e.ctrlKey) return null;
     const c = e.code, k = String(e.key).toLowerCase();
     if (c === 'Period' && e.shiftKey || c === 'BracketRight' && !e.shiftKey) return ['z', 1]; if (c === 'Comma' && e.shiftKey || c === 'BracketLeft' && !e.shiftKey) return ['z', -1];
-    if (c === 'Space' && e.ctrlKey || c === 'Backslash') return ['clear']; if (e.shiftKey) return { x: ['s'], l: ['l', 'b'], m: ['d', -1] }[k] || null;
+    if (c === 'Space' && e.ctrlKey || c === 'Backslash') return ['clear']; if (MAC && !e.metaKey && !/^Digit/.test(c)) return null; /* Mac: Ctrl kèm chữ là phím di chuyển của máy */ if (e.shiftKey) return { x: ['s'], l: ['l', 'b'], m: ['d', -1] }[k] || null;
     if (e.ctrlKey && !e.metaKey && /^Digit[125]$/.test(c)) return ['h', { 1: '5', 5: '7', 2: '8' }[c[5]]];
     return { b: ['b'], i: ['i'], u: ['u'], l: ['a', 'l'], e: ['a', 'c'], r: ['a', 'r'], j: ['a', 'j'], m: ['d', 1] }[k] || null;
   }
@@ -70,11 +71,11 @@
   const at = (f, n, o) => { const r = document.createRange(); r.setStart(f, 0); r.setEnd(n, o); return read(r.cloneContents()).length; };
   const spot = (f, i) => { const w = document.createTreeWalker(f, 5); let n, last = [f, 0]; while ((n = w.nextNode())) { if (n.nodeType === 3) { if (i <= n.data.length) return [n, i]; i -= n.data.length; last = [n, n.data.length]; } else if (n.nodeName === 'BR') { const k = [...n.parentNode.childNodes].indexOf(n); if (!i) return [n.parentNode, k]; i--; last = [n.parentNode, k + 1]; } } return last; };
   function where() {
-    const g = getSelection(); if (!g.rangeCount) return null; const r = g.getRangeAt(0), up = n => { const e = n.nodeType === 1 ? n : n.parentNode; return e && e.closest && e.closest('[data-ed]'); }, f = up(r.startContainer);
+    const g = getSelection(); if (!g.rangeCount) return null; const r = g.getRangeAt(0), up = n => { const e = n.nodeType === 1 ? n : n.parentNode; return e && e.closest && e.closest('[data-ed],[data-fm]'); }, f = up(r.startContainer);
     if (!f || f !== up(r.endContainer)) return null; return { f, r };
   }
   /* 2: đoạn văn, đủ kiểu đoạn; 1: tiêu đề, lời dẫn, chỉ canh; 0: câu hỏi, đáp án, chỉ kiểu chữ */
-  const blockOf = f => f.closest('#passage h2,.gh,.gl') ? 1 : f.closest('#passage .para,#task') && !f.closest('table') ? 2 : 0;
+  const blockOf = f => f.dataset.fm ? f.closest('.sd-p:not(.sd-lt)') ? 2 : +f.dataset.fm : f.closest('#passage h2,.gh,.gl') ? 1 : f.closest('#passage .para,#task') && !f.closest('table') ? 2 : 0;
   function state() { const z = where(); if (!z) return null; const s = at(z.f, z.r.startContainer, z.r.startOffset), e = z.r.collapsed ? s : at(z.f, z.r.endContainer, z.r.endOffset); return { ...look(read(z.f), s, e), blk: blockOf(z.f) }; }
   function act(k, v) {
     const z = where(); if (!z) return false; const f = z.f, blk = blockOf(f); if (/^[ldh]$/.test(k) && blk < 2 || k === 'a' && !blk) return false;
@@ -82,6 +83,14 @@
     const bl = !!(f._ed && f._ed.k === 'para'), h = write(B); f.innerHTML = bl ? h.replace(/\((\d+)\) ______/g, '<span class="bl" data-b="$1">$&</span>') : h;
     const r = document.createRange(), a = spot(f, s), b = spot(f, e); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]); f.focus({ preventScroll: true }); const g = getSelection(); g.removeAllRanges(); g.addRange(r);
     f.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'formatSet' })); return true;
+  }
+
+  /* phím tắt cho mọi ô chữ có data-fm (0, 1, 2 như blockOf) nằm trong root: Khung soạn, trang Lý thuyết */
+  function keys(root) {
+    root.addEventListener('keydown', e => {
+      const f = e.target.closest && e.target.closest('[data-fm]'); if (!f || e.isComposing) return; if (e.key === 'Escape') { f.blur(); return; }
+      const k = keyOf(e); if (!k || e.key === 'Tab' && blockOf(f) < 2) return; e.preventDefault(); e.stopPropagation(); act(k[0], k[1]);
+    });
   }
 
   /* ---- thanh công cụ ở màn hình soạn: send(k, v); dd: ô xổ của exam-preview.js ---- */
@@ -100,5 +109,5 @@
     const show = s => { all.forEach(([b, on, need]) => { b.disabled = !s || !need(s); if (on) b.setAttribute('aria-pressed', !!(s && on(s))); }); out.textContent = !s ? '100%' : s.z == null ? 'Lẫn' : sizeOf(s.z) + '%'; node.title = s ? '' : 'Bấm vào chữ trong đề rồi chọn'; }; show(null);
     return { node, show };
   }
-  root.GBExamFmt = { read, write, look, change, state, act, keyOf, bar, sizeOf, COLORS, FILLS, LINES };
+  root.GBExamFmt = { read, write, look, change, state, act, keyOf, keys, bar, sizeOf, COLORS, FILLS, LINES };
 })(typeof window === 'undefined' ? globalThis : window);
