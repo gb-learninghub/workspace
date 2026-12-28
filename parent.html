@@ -51,8 +51,8 @@ h2{margin:0;font-size:20px;font-weight:700}
 .ls{grid-column:1/-1;margin-top:3px;font-size:14px;color:#5F6B7A;overflow-wrap:anywhere}
 .hd+.row,.wk+.row,.mbd>.row:first-child{border-top:0}
 .st{justify-self:end;padding-left:8px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600}.mu{color:#5F6B7A}.ok{color:#15803D}.bad{color:#B42318}.wa{color:#B45309}.nx{color:#1D5FBF}
-.tm{display:inline-block;padding:2px 8px;margin-left:-8px;font-style:normal;font-weight:700;white-space:nowrap;color:var(--k);background:var(--b)}
-.k-done{--k:#15703A;--b:#DCEFE1}.k-off{--k:#B42318;--b:#FADFDB}.k-next{--k:#1D5FBF;--b:#DCE8F8}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) button{border-radius:0!important}.tm.k-next,.k-next .tm{color:#fff;background:#1D5FBF}.k-mk{--k:#B45309;--b:#FBE6CF}.k-wait{--k:#5F6B7A;--b:#E4E2DC}
+.tm{font-style:normal;font-weight:600;white-space:nowrap;color:var(--k)}
+.k-done{--k:#15703A}.k-off{--k:#B42318}.k-next{--k:#1D5FBF}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) button{border-radius:0!important}.k-mk{--k:#B45309}.k-wait{--k:#5F6B7A}
 .sec1 h2{color:#1D5FBF}.sec2 h2{color:#9D174D}.sec3 h2{color:#0F766E}.fee h2{color:#067647}
 .wk{padding:14px 0 6px;font-size:16px;font-weight:700;color:#5F6B7A;border-top:1px solid #DDD9D0}.mbd>.wk:first-child{border-top:0}
 .more{display:block;width:100%;min-height:48px;border-top:1px solid #DDD9D0;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}.more:hover{color:#8A6100;text-decoration-color:#D9A62E}
@@ -84,7 +84,7 @@ h2{font-size:18px}
 .fee,.sec3{margin-top:9px}.hi+.nums{margin:28px 0 18px}
 .fold{display:grid;grid-template-columns:42% minmax(0,1fr) auto;align-items:center;width:100%;min-height:52px;border-bottom:1px solid #6B6F78;color:#0F766E;font-size:15px;font-weight:600}
 /* iPad dọc: cột hẹp, Học bù, tại lớp xuống hai dòng trong cột của nó */
-@media(min-width:641px) and (max-width:1023px){.sec1 .st{max-width:84px;white-space:normal}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}.fold{grid-template-columns:46% minmax(0,1fr) auto}}
+@media(min-width:641px) and (max-width:1023px){.low .row:not(.sum) .st{max-width:84px;white-space:normal}.y .row:not(.sum){grid-template-columns:36% minmax(0,1fr) auto}.y .row:not(.sum) .st{max-width:98px;white-space:normal}.fold{grid-template-columns:46% minmax(0,1fr) auto}}
 .fold .lk{display:flex;align-items:center;color:#16181D}.fold:hover .lk{color:#8A6100}
 @media(max-width:640px){.low{gap:9px}.sec3{margin:0}.hi+.nums{margin:24px 0 17px}.nofee{margin-bottom:17px}.nofee .nums{margin:14px 0 0}}
 /* Cửa sổ lịch sử: xem từng tháng, dải tháng và tên tháng theo màu của phần (Bảo chốt 28/12/2026); cao cố định để đổi tháng không nhảy */
@@ -179,7 +179,7 @@ h2{font-size:18px}
     if (x.attendance === 'absent' || x.attendance === 'excused') return 'off';
     return x.status === 'makeup' ? 'mk' : x.status === 'done' ? 'done' : x.date < ymd(new Date()) || (x.end && at(x, x.end) <= new Date()) ? 'wait' : 'next';
   }
-  /* mỗi buổi một hàng (Bảo yêu cầu 28/12/2026): sắp tới ghi Tại lớp, Online (nền xanh đã là sắp tới); học bù ghi kèm chữ Học bù */
+  /* mỗi buổi một hàng (Bảo yêu cầu 28/12/2026): sắp tới ghi Tại lớp, Online (giờ chữ xanh dương là sắp tới); học bù ghi kèm chữ Học bù */
   function sessState(x) {
     var k = kindOf(x), mk = x.status === 'makeup';
     if (x.attendance && LAB[x.attendance] && !/^(cancel|cancel_free|holiday)$/.test(x.status)) return st(mk ? 'Học bù, ' + LAB[x.attendance].toLowerCase() : LAB[x.attendance], LABC[x.attendance]);
