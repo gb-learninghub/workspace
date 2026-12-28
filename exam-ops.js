@@ -61,6 +61,15 @@
     if (many || wasWide) { renum(S, P); refer(S, was); } rename(S);
   }
   function setCont(S, P, nd) { const f = formOf(P); P.nd = nd; P.form = f; P.kind = kindOf(nd, f); rename(S); }
+  /* dạng bài hợp với từng nội dung (Bảo yêu cầu 28/12/2026); dạng ngoài danh sách vẫn chọn được ở mục Dạng khác. Nội dung không có tên ở đây (Tổng hợp) thì bày đủ */
+  const FIT = { 'Từ vựng': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Câu đồng nghĩa'], 'Ngữ pháp': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Tìm lỗi sai', 'Viết câu'], 'Ngữ âm': [ONE], 'Giao tiếp': [ONE, 'Sắp xếp'], Nghe: [ONE, MANY, 'True/False', 'Điền từ'], 'Nói': [ONE, 'Điền từ', 'Sắp xếp'], 'Đọc': ['Đọc hiểu', 'Đọc điền từ', 'Đọc điền từ, tự gõ', 'True/False', 'Điền câu'], 'Viết': ['Viết câu', 'Sắp xếp', 'Viết đoạn', 'Câu đồng nghĩa', ONE] };
+  const fit = nd => FIT[nd] || FORMS;
+  /* đề thi TN THPT (tn), V-ACT (va): [dạng, tên gọi trong đề thi đó] */
+  const EXAM = { tn: [['Đọc điền từ', 'Điền từ'], ['Sắp xếp', 'Sắp xếp'], ['Điền câu', 'Điền câu'], ['Đọc hiểu', 'Đọc hiểu']], va: [[ONE, 'Trắc nghiệm'], ['Tìm lỗi sai', 'Tìm lỗi sai'], ['Câu đồng nghĩa', 'Câu đồng nghĩa'], ['Đọc hiểu', 'Đọc hiểu']] };
+  /* đổi dạng trong đề thi: tên phần đi theo dạng, không theo nội dung */
+  function setExam(S, P, f) { setForm(S, P, f); P.nd = 'Tổng hợp'; P.kind = f === 'Đọc điền từ' ? 'Điền từ' : kindOf(P.nd, f); rename(S); }
+  /* cả đề chưa gõ gì, chưa có hình, audio */
+  const empty = S => !(S.audio || []).length && S.parts.every(P => bare(P) && !(P.sheet || []).some(r => plain(r.h).replace(/\(\d+\)|_/g, '').trim()) && !(P.bank || []).some(b => plain(b[1]).trim())) && !(S.texts || []).some(T => plain(T.title).trim() || (T.pic || []).length || T.paras.some(p => plain(p.h).trim() || (p.pic || []).length));
   /* phần mới theo nội dung và dạng bài */
   function addForm(S, at, o) { const P = addPart(S, at, { kind: 'Từ vựng', n: o.n || 1 }); P.nd = o.nd; delete P.form; const n = P.qs.length; setForm(S, P, o.form); if (o.nd && !TSPEC[o.form]) setCont(S, P, o.nd); while (!/^(?:Viết đoạn|Kiến thức)$/.test(o.form) && P.qs.length > n) dropQ(S, P, P.qs[P.qs.length - 1]); rename(S); return P; }
   /* IELTS: dạng câu theo ielts.org -> kiểu ô trả lời (IE.KINDS) */
@@ -212,5 +221,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { CONT, FORMS, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

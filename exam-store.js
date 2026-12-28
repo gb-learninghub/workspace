@@ -61,9 +61,9 @@
         try { const r = await ask(client.from(T).insert({ program: o.program, group_label: o.group_label, group_order: o.group_order, part: o.part || '', format: o.format, draft: o.doc }).select('id,rev').single()); S.set(r.id, { id: r.id, rev: r.rev, doc: o.doc, dirty: false }); return { id: r.id, rev: r.rev }; }
         catch (x) { if (x.code === '23505') throw new Error('slot_taken'); throw x; }
       },
-      /* đổi chỗ của nháp trong kho; nội dung và rev giữ nguyên */
+      /* đổi chỗ của nháp trong kho; nội dung và rev giữ nguyên; format chỉ gửi khi đổi kiểu (IELTS: kỹ năng qua lại Luyện tập) */
       async move(id, o) {
-        try { const r = await ask(client.from(T).update({ program: o.program, group_label: o.group_label, group_order: o.group_order, part: o.part || '' }).eq('id', id).select('id')); if (!r.length) throw new Error('not_found'); }
+        try { const r = await ask(client.from(T).update({ program: o.program, group_label: o.group_label, group_order: o.group_order, part: o.part || '', ...(o.format ? { format: o.format } : {}) }).eq('id', id).select('id')); if (!r.length) throw new Error('not_found'); }
         catch (x) { if (x.code === '23505') throw new Error('slot_taken'); throw x; }
       },
       save(id, doc) { const e = S.get(id); if (!e || e.gone) return; e.doc = JSON.parse(JSON.stringify(doc)); e.dirty = true; put(e); if (e.clash) return; if (!e.fail) { tell('saving'); plan(e, WAIT); } else if (!e.timer && !e.busy) plan(e, WAIT); },

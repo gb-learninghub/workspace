@@ -68,27 +68,28 @@ html:root:root:root:root:root body #kho .kho-items{padding-left:24px}}
 @media(max-width:640px){html:root:root:root:root:root body #sd-dlg .dw-f{flex-wrap:nowrap!important;gap:12px!important}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-lead{padding-right:0!important}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-no{padding:0!important;white-space:nowrap}html:root:root:root:root:root body #sd-dlg#sd-dlg#sd-dlg .dw-f button.dw-ok{padding:0 12px!important;white-space:nowrap}
 .kho-items li.no-nm .kho-part{grid-column:1/2}.kho-items li.no-nm .kho-name{display:none}}
 /* Giao, Đã giao (28/12/2026): mỗi lớp một hàng 44px, bốn cột cố định */
-.as-r{display:grid;grid-template-columns:128px minmax(0,1fr) 92px 72px;gap:0 12px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.as-r>*{min-width:0;white-space:nowrap}
-.as-r.as-th{height:36px;margin-top:10px;border-bottom-color:#6B6F78;font-size:13px;color:#5F6B7A}#as-rows{max-height:min(48vh,440px);overflow-y:auto}
-.as-r>label{display:flex;align-items:center;gap:10px;height:43px;cursor:pointer}.as-r>label>span{overflow:hidden;text-overflow:ellipsis}.as-r.on>label>span,.as-r>b{font-weight:600}.as-r:not(.on):not(.as-th){color:#5F6B7A}
-.dw .as-r input[type=checkbox],.dw .as-names input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:0;border:1.5px solid #6B6F78;border-radius:0;background:#fff;cursor:pointer}.dw .as-r input[type=checkbox]:checked,.dw .as-names input:checked{border-color:#16181D;background:#16181D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center/14px no-repeat}
+.as-r{display:grid;grid-template-columns:84px minmax(0,1fr) 76px;gap:0 8px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.as-r>*{min-width:0;white-space:nowrap}.as-r>b{font-weight:600}
+.as-r.as-th{height:32px;font-size:13px;color:#5F6B7A}
 .as-r select{appearance:none;-webkit-appearance:none;width:100%;height:43px;margin:0;padding:0 20px 0 0;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%235F6B7A' stroke-width='1.6'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 4px center;color:inherit;font:inherit;text-overflow:ellipsis;cursor:pointer}
-.as-r :is(select,input):disabled{cursor:default}.as-r:not(.on)>:is(select,.as-due,.as-n){visibility:hidden}
 .as-due{position:relative;display:flex;align-items:center;height:43px}.as-due input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.as-due.no,.as-r i{color:#5F6B7A;font-style:normal}.as-due:focus-within{outline:2px solid #16181D;outline-offset:-2px}
-.as-all{color:#8A6100!important;font-weight:600}.as-all .as-due.no{color:inherit}.as-r small{font-size:13px}
-html body .as-n:not(#_):not(#_):not(#_),html body #as-more:not(#_):not(#_):not(#_){min-width:0!important;height:43px;padding:0!important;border:0!important;background:none!important;color:#16181D;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}html body .as-n:not(#_):not(#_):not(#_):disabled{font-weight:400;text-decoration:none;cursor:default}
-.dw .as-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;padding:6px 0 6px 28px;border-bottom:1px solid #DDD9D0;font-size:15px}.as-names>label{display:flex;align-items:center;gap:10px;height:36px;cursor:pointer}.as-names>label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as-names>label:not(:has(:checked)){color:#5F6B7A;text-decoration:line-through}
-.as-out{margin:0;padding:8px 0;border-bottom:1px solid #DDD9D0;font-size:13px;color:#B42318}
-.as-skill{grid-template-columns:minmax(0,1fr) 92px 92px;gap:0 12px;height:auto;min-height:40px;padding:0;border-color:#DDD9D0}.as-skill:first-child{border-top:0}.as-sname,.as-sname small{font-size:15px}.as-cell{gap:0}
-html:root:root:root:root:root body #as-items .as-pick{justify-content:flex-start;gap:10px;min-height:40px;padding:0;border:0;background:none;color:#5F6B7A;font-size:15px;font-weight:400}html:root:root:root:root:root body #as-items .as-pick:has(:checked){color:#16181D;font-weight:600}
-.dw #as-items .as-pick input{position:static;appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;opacity:1;border:1.5px solid #6B6F78;border-radius:0;background:#fff}.dw #as-items .as-pick input:checked{border-color:#16181D;background:#16181D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center/14px no-repeat}
+.as-all{color:#8A6100!important;font-weight:600}.as-all .as-due.no{color:inherit}
+/* cửa sổ dọc, cao cố định để đổi phần không nhảy (Bảo yêu cầu 28/12/2026) */
+html body #dlg-assign:not(#_):not(#_) .dw{width:min(420px,100%)!important}#as-steps{height:min(520px,calc(100vh - 230px));height:min(520px,calc(100dvh - 230px));overflow-y:auto;overscroll-behavior:contain}
+/* bốn phần của hộp Giao bài: phần đang mở có gạch đậm, phần thu gọn một hàng 48px ghi tóm tắt */
+html body .as-h:not(#_):not(#_):not(#_){display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;height:48px;min-height:0;margin:0;padding:0;border:0;border-bottom:1px solid #DDD9D0;border-radius:0;background:none;color:#16181D;font:inherit;font-size:15px;text-align:left;cursor:pointer;box-shadow:none}html body .as-st.up>.as-h:not(#_):not(#_):not(#_){border-bottom-color:#6B6F78}html body .as-h:not(#_):not(#_):not(#_):disabled{color:#5F6B7A;cursor:default}
+.as-h>b{font-weight:700}.as-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as-h>i,html body .as-lk:not(#_):not(#_):not(#_){font-style:normal;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#B9B4A8;text-underline-offset:5px}.as-h:disabled>i{visibility:hidden}
+html body .as-lk:not(#_):not(#_):not(#_){height:44px;min-height:0;min-width:0;margin:0;padding:0;border:0;background:none;color:#16181D;box-shadow:none;cursor:pointer}html body .as-lk:not(#_):not(#_):not(#_):disabled{opacity:.4;cursor:default}.as-lk[hidden]{display:none!important}.as-bd{padding-bottom:8px}.as-bd[hidden]{display:none}.as-ft{display:flex;align-items:center}.as-ft>span{flex:1}@media(hover:hover){.as-h:not(:disabled):hover>i,html body .as-lk:not(#_):not(#_):not(#_):not(:disabled):hover{color:#8A6100;text-decoration-color:#E5C16B}}:is(.as-h,.as-lk):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.as-skill{grid-template-columns:minmax(0,1fr) 72px 76px;gap:0 12px;height:44px;padding:0;border:0;border-bottom:1px solid #DDD9D0}.as-sname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as-sname,.as-sname small{font-size:15px}.as-sname{font-weight:600}.as-cell{gap:0}
+/* nút chọn là chữ: đang chọn thì đậm, gạch vàng; không chọn thì xám. Tên học sinh: không giao thì gạch ngang */
+.as-t{position:relative;display:flex;align-items:center;height:44px;min-width:0;font-size:15px;color:#5F6B7A;white-space:nowrap;cursor:pointer}.dw .as-t input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.as-t>span{overflow:hidden;text-overflow:ellipsis;padding:3px 0 5px}.as-t:has(:checked){color:#16181D;font-weight:600}.as-t:has(:checked)>span{background:linear-gradient(#E5C16B,#E5C16B) 0 100%/100% 3px no-repeat}.as-t:has(:focus-visible)>span{outline:2px solid #2563eb;outline-offset:2px}
+.as-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px}.as-sub{display:flex;justify-content:space-between;align-items:center;height:40px;border-bottom:1px solid #DDD9D0;font-size:15px}.as-sub>span{color:#5F6B7A;font-size:13px}.as-names+.as-sub{margin-top:8px}.as-names{display:grid;grid-template-columns:minmax(0,1fr);padding:4px 0}.as-names .as-t{height:36px;text-decoration:line-through}.as-names .as-t:has(:checked){font-weight:400;text-decoration:none}.as-names .as-t:has(:checked)>span{background:none}
 /* ngày giao, hạn làm trong danh sách (28/12/2026): hai cột cố định, thẳng từ trên xuống */
 .kho-when{display:grid;grid-template-columns:104px 88px;font-size:13px;color:#5F6B7A;white-space:nowrap}.kho-when>span+span{color:#B54708}.kho-when small{font-size:12px}
 html:root:root:root:root:root body .kho-kill{color:#B42318!important;text-decoration-color:#E3A9A3!important}
 @media(min-width:641px){.kho-toggle>.kho-when{order:8;margin-left:auto;flex:none}.kho-toggle:has(>.kho-when)>.kho-count{margin-left:0}
 .kho-items li,.kho-items li.has-word,.kho-items li.is-pair,.kho-items li.is-pair.has-word{grid-template-columns:200px minmax(0,1fr) 192px 36px 170px}.kho-pair{grid-template-columns:62px 82px 76px minmax(0,1fr)}
 .kho-items li>.kho-when{grid-column:3}.kho-items li>.icon-btn,.kho-items li>.icon-btn+span{grid-row:1}.kho-items li>.kho-word{grid-column:5;justify-self:end}.kho-items li>a.icon-btn{grid-column:4}.kho-items li>button.icon-btn{grid-column:5;justify-self:end}}
-@media(max-width:640px){.as-r{grid-template-columns:94px minmax(0,1fr) 68px 58px;gap:0 8px}.as-r>label{gap:8px}.as-all>span:first-child{font-size:14px;overflow:hidden;text-overflow:ellipsis}.as-r select{font-size:16px}
+@media(max-width:640px){.as-r{grid-template-columns:84px minmax(0,1fr) 76px;gap:0 8px}.as-r select{font-size:16px}
 .kho-items li>.kho-part{grid-area:1/1/auto/-1}.kho-items li.no-nm>.kho-when{grid-row:2;justify-self:start}.kho-when:not(:has(span:not(:empty))){display:none!important}.kho-items li>.kho-when{grid-row:1;grid-column:1/-1;justify-self:end;display:flex;gap:10px}html:root:root:root:root:root body .kho-toggle>.kho-count{grid-row:2}.kho-toggle>.kho-when{grid-area:2/2;justify-self:end;display:flex;gap:10px}}
 html:root:root:root:root:root body .as-pick{border-radius:4px!important}
 /* bấm ô số: danh sách mọi file loại đó, mỗi file một hàng 44px, không có cột chương trình (28/12/2026) */
@@ -132,9 +133,12 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
 
   <div id="dlg-assign" class="dlg" hidden><form id="as-form" class="card" novalidate>
     <h2 id="as-title">Giao bài</h2>
-    <div id="as-items"></div>
-    <div class="as-r as-th"><span>Lớp</span><span>Buổi</span><span>Hạn làm</span><span>Học sinh</span></div>
-    <div id="as-rows"></div>
+    <div id="as-steps">
+    <section class="as-st" data-st="bai"><button type="button" class="as-h" aria-expanded="false"><b>Bài</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-items"></div><div class="as-ft"><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
+    <section class="as-st" data-st="lop"><button type="button" class="as-h" aria-expanded="false"><b>Lớp</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-cls"></div><div class="as-ft"><button type="button" id="as-more" class="as-lk"></button><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
+    <section class="as-st" data-st="hs"><button type="button" class="as-h" aria-expanded="false"><b>Học sinh</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div id="as-stu"></div><div class="as-ft"><span></span><button type="button" class="as-nx as-lk">Tiếp</button></div></div></section>
+    <section class="as-st" data-st="han"><button type="button" class="as-h" aria-expanded="false"><b>Buổi, hạn</b><span class="as-sum"></span><i>Sửa</i></button><div class="as-bd" hidden><div class="as-r as-th"><span>Lớp</span><span>Buổi học</span><span>Hạn làm</span></div><div id="as-rows"></div></div></section>
+    </div>
     <p class="err" id="as-err" role="alert"></p>
     <div class="acts"><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" id="as-save" class="btn-primary">Giao</button></div>
   </form></div>
@@ -160,6 +164,6 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=4"></script><script src="library.js?v=113"></script>
+  <script src="library-programs.js?v=4"></script><script src="library.js?v=115"></script>
 </body>
 </html>
