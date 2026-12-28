@@ -12,7 +12,7 @@
   /* Chỉ giữ đậm, nghiêng, gạch chân, gạch ngang, các thẻ f- của thanh định dạng (exam-fmt.js), xuống dòng và mark dẫn chứng; mọi dấu < > khác thành chữ */
   function cleanHtml(html) {
     const src = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|title)\b[\s\S]*?<\/\1\s*>/gi, ''), open = [];
-    let out = '', m; const re = /<(\/?)([a-z][a-z0-9]*(?:-[a-z0-9]+)*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)|</gi, as = { b: 'b', strong: 'b', i: 'i', em: 'i', u: 'u', s: 's', strike: 's', del: 's', mark: 'mark' }, FT = /^f-(?:[cns][1-5]|p[lcrjbn1-9])$/;
+    let out = '', m; const re = /<(\/?)([a-z][a-z0-9]*(?:-[a-z0-9]+)*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)|</gi, as = { b: 'b', strong: 'b', i: 'i', em: 'i', u: 'u', s: 's', strike: 's', del: 's', mark: 'mark' }, FT = /^f-(?:[cns][1-5]|p[lcrjbnaui1-9])$/;
     while ((m = re.exec(src))) {
       if (m[4] != null) { out += m[4].replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;').replace(/>/g, '&gt;'); continue; }
       if (!m[2]) { out += '&lt;'; continue; }

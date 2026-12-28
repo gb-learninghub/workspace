@@ -19,7 +19,7 @@
         const t = x.nodeName.toUpperCase(); if (t === 'BR') { out.push({ c: '\n', br: true, f, p }); continue; }
         const m = /^F-([CNSP])(\w)$/.exec(t); let g = f, h = p;
         if (NAME[t]) g = { ...f, [NAME[t]]: 1 }; else if (t === 'MARK' && x.getAttribute('data-q')) g = { ...f, q: x.getAttribute('data-q') };
-        else if (m && m[1] === 'P') { const v = m[2].toLowerCase(); h = { ...p, [/[1-4]/.test(v) ? 'd' : /\d/.test(v) ? 'h' : /[bn]/.test(v) ? 'l' : 'a']: v }; } else if (m) g = { ...f, [{ C: 'c', N: 'n', S: 'z' }[m[1]]]: m[2] };
+        else if (m && m[1] === 'P') { const v = m[2].toLowerCase(); h = { ...p, [/[1-4]/.test(v) ? 'd' : /\d/.test(v) ? 'h' : /[bnaui]/.test(v) ? 'l' : 'a']: v }; } else if (m) g = { ...f, [{ C: 'c', N: 'n', S: 'z' }[m[1]]]: m[2] };
         walk(x, g, h);
       }
     })(node, {}, {});
@@ -80,13 +80,12 @@
     const b1 = (t, lab, k, v, on, need) => { const b = mk('button', '', t); b.type = 'button'; b.dataset.f = k + (v == null ? '' : v); if (lab) { b.title = lab; b.setAttribute('aria-label', lab); } b.onclick = () => send(k, v); all.push([b, on, need]); return b; };
     const set = (name, ...L) => { const g = mk('div', 'kho-sub'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...L); return g; }, any = s => s.any, para = s => s.blk === 2 && s.line, line = s => s.blk > 0 && s.line;
     const abc = set('Kiểu chữ', ...[['b', 'B', 'Đậm (Cmd B)'], ['i', 'I', 'Nghiêng (Cmd I)'], ['u', 'U', 'Gạch chân (Cmd U)'], ['s', 'S', 'Gạch ngang']].map(([k, t, l]) => { const b = b1('', l, k, null, s => s[k], any); b.append(mk(k, '', t)); return b; })); abc.classList.add('sd-abc');
-    const pick = (name, k, L, need = any) => { const g = set(name, ...L.map(([v, t, c]) => { const b = b1('', '', k, v, s => s[k] === v, need); if (L === LINES) { b.textContent = t; return b; } const i = mk('i', 'sd-sw'); if (c) i.style.background = c; else i.classList.add('no'); b.append(i, t); return b; })), d = dd(name, g); all.push([d.firstChild, null, need]); return d; };
+    const pick = (name, k, L, need = any) => { const g = set(name, ...L.map(([v, t, c]) => { const b = b1('', '', k, v, s => s[k] === v, need); if (L[0].length < 3 || L === LINES) { b.textContent = t; return b; } const i = mk('i', 'sd-sw'); if (c) i.style.background = c; else i.classList.add('no'); b.append(i, t); return b; })), d = dd(name, g); all.push([d.firstChild, null, need]); return d; };
     const size = mk('div', 'sd-st2'), out = mk('output', '', '100%'); size.setAttribute('role', 'group'); size.setAttribute('aria-label', 'Cỡ chữ chỗ đang chọn'); size.append(b1('−', 'Chữ nhỏ lại', 'z', -1, null, s => s.any && s.z !== '1'), out, b1('+', 'Chữ to lên', 'z', 1, null, s => s.any && s.z !== '5')); size.querySelectorAll('button').forEach(b => b.classList.add('btn-soft'));
     const al = set('Canh đoạn', ...[['l', 'Trái'], ['c', 'Giữa'], ['r', 'Phải'], ['j', 'Đều']].map(([v, t]) => b1(t, 'Canh ' + t.toLowerCase(), 'a', v, s => s.a === v, line)));
-    const li = set('Danh sách', b1('• Chấm', 'Chấm đầu dòng', 'l', 'b', s => s.l === 'b', para), b1('1. Số', 'Đánh số', 'l', 'n', s => s.l === 'n', para));
     const ind = mk('div', 'sd-st2'); ind.setAttribute('role', 'group'); ind.setAttribute('aria-label', 'Thụt lề'); ind.append(b1('−', 'Bớt thụt lề', 'd', -1, null, s => para(s) && s.d > 0), mk('output', '', 'Thụt'), b1('+', 'Thụt lề', 'd', 1, null, s => para(s) && s.d < 4)); ind.querySelectorAll('button').forEach(b => b.classList.add('btn-soft'));
     const clr = b1('Xóa định dạng', '', 'clear', null, null, s => s.any || s.line); clr.className = 'btn-soft sd-mini';
-    node.append(abc, pick('Màu', 'c', COLORS), pick('Nền', 'n', FILLS), size, al, pick('Giãn dòng', 'h', LINES, para), li, ind, clr);
+    node.append(abc, pick('Màu', 'c', COLORS), pick('Nền', 'n', FILLS), size, al, pick('Giãn dòng', 'h', LINES, para), pick('Bullet', 'l', [['', 'Không'], ['b', '•  Chấm'], ['n', '1.  Số'], ['a', 'a.  Chữ'], ['u', 'A.  Chữ hoa'], ['i', 'i.  La Mã']], para), ind, clr);
     const show = s => { all.forEach(([b, on, need]) => { b.disabled = !s || !need(s); if (on) b.setAttribute('aria-pressed', !!(s && on(s))); }); out.textContent = !s ? '100%' : s.z == null ? 'Lẫn' : sizeOf(s.z) + '%'; node.title = s ? '' : 'Bấm vào chữ trong đề rồi chọn'; }; show(null);
     return { node, show };
   }

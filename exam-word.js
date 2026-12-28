@@ -23,7 +23,7 @@
   function rows(h) {
     const out = [[]], on = { b: 0, i: 0, u: 0, s: 0 }, f = {}, p = {};
     String(h || '').split(/(<[^>]*>|\n)/).forEach(x => {
-      if (x === '\n' || /^<br/i.test(x)) { out.push([]); return; } const m = /^<(\/?)([bius])>$/.exec(x), g = /^<(\/?)f-([cnsp])(\w)>$/.exec(x); if (g) { const o = g[2] === 'p' ? p : f, k = g[2] === 'p' ? (/[1-4]/.test(g[3]) ? 'd' : /\d/.test(g[3]) ? 'h' : /[bn]/.test(g[3]) ? 'l' : 'a') : g[2]; if (g[1]) delete o[k]; else o[k] = g[3]; return; } if (m) { on[m[2]] = Math.max(0, on[m[2]] + (m[1] ? -1 : 1)); return; }
+      if (x === '\n' || /^<br/i.test(x)) { out.push([]); return; } const m = /^<(\/?)([bius])>$/.exec(x), g = /^<(\/?)f-([cnsp])(\w)>$/.exec(x); if (g) { const o = g[2] === 'p' ? p : f, k = g[2] === 'p' ? (/[1-4]/.test(g[3]) ? 'd' : /\d/.test(g[3]) ? 'h' : /[bnaui]/.test(g[3]) ? 'l' : 'a') : g[2]; if (g[1]) delete o[k]; else o[k] = g[3]; return; } if (m) { on[m[2]] = Math.max(0, on[m[2]] + (m[1] ? -1 : 1)); return; }
       if (x && x[0] !== '<') out[out.length - 1].push({ t: un(x), b: on.b, i: on.i, u: on.u, ...(on.s ? { k: 1 } : {}), ...(f.c ? { c: hex(FM.COLORS, f.c) } : {}), ...(f.n ? { n: hex(FM.FILLS, f.n) } : {}), ...(f.s ? { z: FM.sizeOf(f.s) } : {}), ...(p.a || p.l || p.d || p.h ? { p: { ...p } } : {}) });
     });
     return out.filter(r => r.some(z => z.t.trim()));
@@ -42,8 +42,10 @@
     + (o.tabs ? '<w:tabs>' + o.tabs.map(t => '<w:tab w:val="' + (t < 0 ? 'right" w:leader="dot' : 'left') + '" w:pos="' + Math.abs(Math.round(t)) + '"/>').join('') + '</w:tabs>' : '')
     + '<w:spacing w:before="' + (o.top || 0) + '" w:after="' + (o.bot == null ? 60 : o.bot) + '" w:line="' + (o.tight ? 240 : o.line || 276) + '" w:lineRule="auto"/>' + (o.left || o.hang ? '<w:ind w:left="' + (o.left || 0) + '"' + (o.hang ? ' w:hanging="' + o.hang + '"' : '') + '/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + x + '</w:p>';
   /* đoạn có kiểu riêng (canh, chấm đầu dòng, đánh số, thụt lề) đè lên kiểu chung o; số đếm chạy tiếp tới khi gặp đoạn không đánh số */
-  let count = 0;
-  const own = (r, f, o) => { const p = (r.find(z => z.p) || {}).p; count = p && p.l === 'n' ? count + 1 : 0; if (!p) return para(put(r, f), o); const d = 360 * (+p.d || 0) + (o.left || 0), q = { ...o, ...(p.a ? { jc: { l: 'left', c: 'center', r: 'right', j: 'both' }[p.a] } : {}), ...(d ? { left: d } : {}), ...(p.h ? { line: 240 * FM.LINES.find(x => x[0] === p.h)[2] } : {}) }; if (!p.l) return para(put(r, f), q); return para(run(p.l === 'n' ? count + '.' : '•') + TAB + put(r, f), { ...q, left: d + 360, hang: 360, tabs: [d + 360] }); };
+  let count = {}; const RANK = 'unai', roman = n => [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((o, [v, t]) => { while (n >= v) { o += t; n -= v; } return o; }, ''), alpha = n => (n > 26 ? String.fromCharCode(96 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(97 + (n - 1) % 26);
+  const fresh = L => { count = {}; return L; }; /* bài đọc mới thì đánh số lại từ đầu */
+  const mark = l => { const n = count[l]; return l === 'b' ? '•' : (l === 'n' ? n : l === 'i' ? roman(n) : l === 'u' ? alpha(n).toUpperCase() : alpha(n)) + '.'; }, step = l => { if (!l) { count = {}; return; } const k = RANK.indexOf(l); if (k < 0) return; count[l] = (count[l] || 0) + 1; for (const x of RANK.slice(k + 1)) count[x] = 0; };
+  const own = (r, f, o) => { const p = (r.find(z => z.p) || {}).p; step(p && p.l); if (!p) return para(put(r, f), o); const d = 360 * (+p.d || 0) + (o.left || 0), q = { ...o, ...(p.a ? { jc: { l: 'left', c: 'center', r: 'right', j: 'both' }[p.a] } : {}), ...(d ? { left: d } : {}), ...(p.h ? { line: 240 * FM.LINES.find(x => x[0] === p.h)[2] } : {}) }; if (!p.l) return para(put(r, f), q); return para(run(mark(p.l)) + TAB + put(r, f), { ...q, left: d + 360, hang: 360, tabs: [d + 360] }); };
   /* bảng rộng hết hàng; w: bề rộng cột; cells: [[xml các đoạn trong ô]]; line: màu kẻ, '' là không kẻ; head: tô hàng đầu; frame: chỉ kẻ khung ngoài; fill: tô cả bảng */
   function table(w, cells, o = {}) {
     const side = (n, on) => '<w:' + n + ' w:val="' + (on ? 'single" w:sz="' + (o.sz || 4) + '" w:space="0" w:color="' + o.line + '"' : 'nil"') + '/>', all = !!o.line, inn = all && !o.frame, m = o.pad == null ? 80 : o.pad;
@@ -82,7 +84,7 @@
 
   function passage(P, D, title) {
     let o = title && plain(title) ? para(line(calm(title), { b: 1 }), { jc: 'center', keep: 1, bot: 40 }) : '';
-    (P.paras || []).forEach(p => { rows(p.h).forEach(r => { const src = p.src || SRC.test(r.map(z => z.t).join('')), t = r.map(z => z.t).join('').trim(), head = !src && t.length < 70 && !/[.?!:;,]$/.test(t) && !/_{3}/.test(t); o += own(r, src ? { i: 1 } : {}, { jc: head || src ? 'left' : 'both', bot: 40, keep: head }); }); o += D.draw(p); });
+    fresh(P.paras || []).forEach(p => { rows(p.h).forEach(r => { const src = p.src || SRC.test(r.map(z => z.t).join('')), t = r.map(z => z.t).join('').trim(), head = !src && t.length < 70 && !/[.?!:;,]$/.test(t) && !/_{3}/.test(t); o += own(r, src ? { i: 1 } : {}, { jc: head || src ? 'left' : 'both', bot: 40, keep: head }); }); o += D.draw(p); });
     return o;
   }
 
@@ -148,7 +150,7 @@
     let o = top(N);
     S.parts.forEach(P => {
       o += para(B(plain(calm(esc(P.label))), { s: 32 }), { keep: 1, top: 200, bot: 80 });
-      P.paras.forEach(p => {
+      fresh(P.paras).forEach(p => {
         if (!p.tb) { rows(p.h).forEach(r => { const all = r.every(z => z.b || !z.t.trim()); o += own(r, {}, { jc: 'both', keep: all, bot: 60 }); }); o += D.draw(p); return; }
         const n = Math.max(...p.tb.map(r => r.length)), need = Array.from({ length: n }, (_, k) => Math.min(3600, Math.max(900, ...p.tb.map(r => r[k] ? wide(r[k].h) + 300 : 0)))), sum = need.reduce((a, b) => a + b, 0), w = need.map(x => Math.floor(x * FULL / sum)); w[n - 1] += FULL - w.reduce((a, b) => a + b, 0);
         o += table(w, p.tb.map((r, i) => w.map((x, k) => r[k] ? D.draw(r[k], { bot: 0, keep: 0 }, x - 260) + (plain(r[k].h) || !(r[k].pic || []).length ? cell(r[k].h, p.th && !i ? { b: 1 } : {}) : para('', { bot: 0, tight: 1 })) : '')), { line: 'BFBFBF', head: p.th, pad: 50 }) + gap(80);
@@ -195,13 +197,13 @@
   }
   function ielts(S, N, D) {
     const read = S.skill === 'Reading', nq = S.parts.reduce((n, P) => n + P.qs.length, 0), li = t => para(run(t), { li: 2, bot: 20 }); let o = '';
-    if (!read && S.skill !== 'Listening') { S.parts.forEach((P, i) => { o += para(B(P.label.replace(/^(\w+)/, x => (S.skill === 'Writing' ? 'Writing ' : 'Speaking ') + x.toLowerCase()), { s: 60 }), { page: i > 0, keep: 1, bot: 80 }) + P.paras.map(p => rows(p.h).map(r => own(r, {}, { jc: 'both', bot: 80 })).join('') + D.draw(p)).join('') + D.draw(P); }); return o; }
+    if (!read && S.skill !== 'Listening') { S.parts.forEach((P, i) => { o += para(B(P.label.replace(/^(\w+)/, x => (S.skill === 'Writing' ? 'Writing ' : 'Speaking ') + x.toLowerCase()), { s: 60 }), { page: i > 0, keep: 1, bot: 80 }) + fresh(P.paras).map(p => rows(p.h).map(r => own(r, {}, { jc: 'both', bot: 80 })).join('') + D.draw(p)).join('') + D.draw(P); }); return o; }
     o += box(para(B('Instructions to candidates:'), { bot: 40 }) + li('Answer all ' + nq + ' questions.') + (read ? li('You should spend about 20 minutes on each passage.') : li('You will hear each part once only.')) + li('Write your answers clearly on the answer sheet.'));
     const ts = [...new Set(S.parts.map(P => P.t || 0))];
     ts.forEach((t, i) => {
       const G = S.parts.filter(P => (P.t || 0) === t), T = (S.texts || [])[t], ns = G.flatMap(P => P.qs.map(q => q.n)); o += para(B((read ? 'Reading Passage ' : 'Part ') + (t + 1), { s: 60 }), { page: i > 0, keep: 1, bot: 60 });
       if (read) { o += para(run('You should spend about 20 minutes on Questions ' + Math.min(...ns) + '–' + Math.max(...ns) + ', which are based on Reading Passage ' + (t + 1) + ' below.', { i: 1 }), { jc: 'both', bot: 120 });
-        if (T) { if (plain(T.title)) o += para(line(calm(T.title), { b: 1, s: 32 }), { jc: 'center', keep: 1, bot: 100 }); o += D.draw(T); T.paras.forEach(p => { rows(p.h).forEach((r, k) => { const t0 = r.map(z => z.t).join(''), m = !k && /^\s*([A-L])(?:[.)]\s*|\s+|\t)(?=[“"‘'\dA-Z])/.exec(t0), sure = m && T.paras.filter(z => /^\s*[B-L](?:[.)]\s*|\s+|\t)/.test(plain(z.h))).length > 1; if (sure) { let c = m[0].length; r.forEach(z => { const j = Math.min(c, z.t.length); z.t = z.t.slice(j); c -= j; }); o += para(B(m[1]) + TAB + put(r), { left: 360, hang: 360, tabs: [360], jc: 'both', bot: 80 }); } else { const lab = /^\s*[A-L]\s*$/.test(t0), head = lab || t0.length < 90 && !/[.?!:”"]$/.test(t0.trim()); o += own(r, head ? { b: 1 } : p.src ? { i: 1 } : {}, { jc: head ? 'left' : 'both', keep: head, bot: 80 }); } }); o += D.draw(p); }); } }
+        if (T) { if (plain(T.title)) o += para(line(calm(T.title), { b: 1, s: 32 }), { jc: 'center', keep: 1, bot: 100 }); o += D.draw(T); fresh(T.paras).forEach(p => { rows(p.h).forEach((r, k) => { const t0 = r.map(z => z.t).join(''), m = !k && /^\s*([A-L])(?:[.)]\s*|\s+|\t)(?=[“"‘'\dA-Z])/.exec(t0), sure = m && T.paras.filter(z => /^\s*[B-L](?:[.)]\s*|\s+|\t)/.test(plain(z.h))).length > 1; if (sure) { let c = m[0].length; r.forEach(z => { const j = Math.min(c, z.t.length); z.t = z.t.slice(j); c -= j; }); o += para(B(m[1]) + TAB + put(r), { left: 360, hang: 360, tabs: [360], jc: 'both', bot: 80 }); } else { const lab = /^\s*[A-L]\s*$/.test(t0), head = lab || t0.length < 90 && !/[.?!:”"]$/.test(t0.trim()); o += own(r, head ? { b: 1 } : p.src ? { i: 1 } : {}, { jc: head ? 'left' : 'both', keep: head, bot: 80 }); } }); o += D.draw(p); }); } }
       G.forEach(P => { o += group(P, D); });
     });
     return o;
@@ -253,7 +255,7 @@
     ]);
   }
   async function make(S, row, o = {}) {
-    count = 0;
+    count = {};
     const N = names(S, row, o.unit), k = styleOf(S), D = shop(o.pic); if (!o.key) await D.load(S);
     const body = o.key ? { exam: examKey, work: workKey, ielts: ieltsKey }[k](S, N) : { exam, work, ielts, ly: theory }[k](S, N, D);
     return { b: pack(body, N, k, D.files, o.key), name: N.file + (o.key ? ' - Key' : '') + '.docx', lost: D.lost };
