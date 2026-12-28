@@ -57,6 +57,7 @@ window.GBExamPublish = (() => {
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
     /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, số lần làm Mock (0 là không giới hạn), khóa Student's notes ở Mock, có In-class hay không */
     if (doc.show && !B.tasks) live.show = doc.show; if (doc.tries && !B.tasks) live.tries = doc.tries; if (doc.lockn) live.lockn = true;
+    if (!ie) { const ly = window.GBLesson.pack(doc.parts, B.of); if (ly.length) live.ly = ly; } /* chế độ Lý thuyết, xem exam-lesson.js */
     if (B.pics.length) live.pics = B.pics; if (B.say && B.say.length) live.say = B.say; /* send đổi phiên âm thành link giọng đọc, xem exam-say.js */
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {}, ...(B.open && B.open.length ? { open: Object.fromEntries(B.open.map(x => { const q = B.refs.q[x.n], P = doc.parts.find(z => z.qs.includes(q)); return [x.n, { t: x.t, f: P.form || P.kind, stem: X.plain(q.stem.replace(/<br\s*\/?>/g, '\n')), s: q.ans }]; })) } : {}) }, key, parts, noic: !!doc.noic };
@@ -82,7 +83,10 @@ window.GBExamPublish = (() => {
   return { moved, can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: async (c, id, rev, K, regrade) => {
-      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); { const O = (K.live.open || []).filter(x => x.u), m = O.length ? await window.GBExamSay.lines(c, id, O.map(x => x.u)) : {}; if (O.some(x => !m[x.u])) throw new Error('no_voice'); O.forEach(x => { x.u = m[x.u]; }); } if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      if (K.live.frame === 'ly') return sendRead(c, id, rev, K); { const O = (K.live.open || []).filter(x => x.u), m = O.length ? await window.GBExamSay.lines(c, id, O.map(x => x.u)) : {}; if (O.some(x => !m[x.u])) throw new Error('no_voice'); O.forEach(x => { x.u = m[x.u]; }); } if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } if (K.live.ly) { const m = {}; window.GBLesson.words(K.live.ly).forEach(w => { m[w] = ''; }); if (Object.keys(m).length) window.GBLesson.voice(K.live.ly, await window.GBExamSay.make(c, m)); }
+      const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      /* đường dẫn có ly=1 là bài có lý thuyết: trang học sinh nhìn vào đó để hiện chế độ Lý thuyết */
+      for (const [a, v] of [[r.mock_id, 'mock'], [r.practice_id, 'practice']]) { const x = await c.from('assignments').update({ page_path: K.meta.page + '-' + v + '.html?d=' + id + (K.live.ly ? '&ly=1' : '') }).eq('id', a); if (x.error) r.lyoff = true; }
       /* exam_publish luôn thêm In-class vào kho; đề chọn không có In-class thì bỏ dòng đó ra, bật lại thì lần Cập nhật sau tự thêm */
       if (K.noic) { const x = await c.from('library_items').delete().like('url', '%' + K.meta.page + '-inclass.html?d=' + id); if (x.error) r.left = true; } return r;
     } };

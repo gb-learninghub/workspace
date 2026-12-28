@@ -293,3 +293,5 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 @media(min-width:641px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-who{display:flex;gap:12px;font-size:15px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-who b{display:inline;color:#16181D}}
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-who{min-width:0;max-width:188px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-who b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop#rev-pop .rp-mon{width:auto!important}
+/* hộp chọn chế độ: Lý thuyết xanh dương, Luyện tập vàng, Thi thử cam (Bảo duyệt mẫu 28/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-ly b{text-decoration-color:#1D5FBF}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-mk b{text-decoration-color:#C2570C}

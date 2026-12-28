@@ -316,10 +316,10 @@
           const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
           const label = !todo ? 'Làm lại' : a.kind === 'lesson' ? (list.length > 1 && list[0] !== a ? 'Luyện tập' : 'Học bài') : draftOf(a) ? 'Làm tiếp' : 'Làm bài';
           window.__gbAsg[a.code] = a;
-          if (mk && pr && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
+          if ((mk && pr || lyHref(list[0].page_path)) && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
-            (window.__gbMode = window.__gbMode || {})[mk.code] = { n: nm, mock: hr(mk), prac: hr(pr), mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr.attempts };
-            return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc(mk.code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : draftOf(mk) || mockPart(mk) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
+            (window.__gbMode = window.__gbMode || {})[(mk || pr).code] = mk ? { n: nm, mock: hr(mk), prac: pr ? hr(pr) : '', mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr && !!pr.attempts } : { n: nm, prac: hr(pr), code: pr.code, pDone: !!pr.attempts };
+            return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc((mk || pr).code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : mk && (draftOf(mk) || mockPart(mk)) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
             : `<a class="lp-btn${todo ? ' go' : ''}" href="${esc(href)}">${todo ? '' : '<i data-lucide="check"></i>'}${label}</a>`;
@@ -865,16 +865,20 @@
 function isRead(a) { return /soan\/doc-lesson\.html/.test((a && a.page_path) || ''); }
 function mockDone(a) { return !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total); }
 function mockPart(a) { return !mockDone(a) && (a.parts_done || 0) > 0 ? a.parts_done + '/' + a.parts_total : ''; }
+/* đề soạn có lý thuyết thì đường dẫn bài có ly=1 (exam-publish.js); trả link trang Lý thuyết của đề đó */
+function lyHref(h) { return /soan\/de-(?:mock|practice)\.html\?(?:.*&)?ly=1(?:&|$)/.test(h || '') ? h.replace(/de-(?:mock|practice)\.html/, 'de-lesson.html') : ''; }
 function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế độ */
   if (!m) return; document.querySelector('.mp-wrap')?.remove();
   const w = document.createElement('div'); w.className = 'mp-wrap';
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const prac = `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
-  const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
+  const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt mp-mk" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
+  /* đang làm dở Thi thử thì khóa lý thuyết tới khi nộp xong */
+  const ly = lyHref(m.prac) || lyHref(m.mock), lock = !m.mDone && (m.mDraft || m.mPart), theo = !ly ? '' : lock ? '<div class="mp-opt off" aria-disabled="true"><b>Lý thuyết</b><span>Nộp bài thi thử xong sẽ mở lại</span></div>' : `<a class="mp-opt mp-ly" href="${e(ly)}"><b>Lý thuyết</b><span>Từ vựng, công thức, ví dụ của bài này</span></a>`;
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
-${m.mDraft ? mock + prac : prac + mock}
+${m.mDraft ? mock + (m.prac ? prac : '') + theo : theo + (m.prac ? prac : '') + (m.mock ? mock : '')}
 <button type="button" class="mp-x">Đóng</button></div>`;
   w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x,[data-res]')) w.remove(); });
   document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
-  document.body.appendChild(w); window.lucide?.createIcons?.(); w.querySelector('.mp-opt').focus();
+  document.body.appendChild(w); window.lucide?.createIcons?.(); w.querySelector('.mp-opt:not(.off)').focus();
 }

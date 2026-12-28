@@ -2,15 +2,16 @@
    Không có file riêng từng đề: hỏi mã, lấy nội dung đề từ Supabase (student_exam, teacher_exam), thay vào khung của một đề đang chạy (FRAME, đề ghi sẵn dùng khung nào ở live.frame) rồi mở khung đó tại chỗ.
    de: TN THPT, V-ACT, Global Success, Giao tiếp, TOEIC; reading, listening, writing: IELTS. Phần nghe: exam-audio.js. Hình: exam-pic.js.
    Bản học sinh nhận về không có đáp án. Vị trí nút, chữ, bố cục, cách làm bài Bảo đã chỉnh (theo loại máy và dạng bài) áp lại bằng exam-pos.js, exam-look.js, exam-phone.js. Nút ẩn, hiện Student's notes: exam-notes.js. Xem đáp án sau khi nộp: exam-answers.js. Làm lại Mock: exam-retry.js.
-   Bài Lý thuyết: doc-lesson.html?d=<mã>, không mượn khung nào, soan/doc.js vẽ thẳng.
+   Chế độ Lý thuyết của đề (live.ly): de-lesson.html?d=<mã>, exam-lesson.js vẽ thẳng; trang In-class có nút mở ngay trên trang.
+   Bài Lý thuyết riêng (cũ): doc-lesson.html?d=<mã>, không mượn khung nào, soan/doc.js vẽ thẳng.
    Sửa khung (file ở FRAME) thì chạy node tools/check-soan.mjs. Sửa file này thì tăng ?v= ở bốn trang trong soan/. */
 (function () {
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=1', READ = ver === 'lesson', THEO = ver === 'theory';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
-  var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
+  var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass', AT = Q.get('p'), INSIDE = Q.get('in') === '1';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
   var given = (Q.get('s') || decodeURIComponent(location.hash.slice(1))).trim(), code = given || (IC ? get('sessionStorage', 'ic_code') : '');
   /* khung bài xóa phần sau dấu ? khi vào bài; giữ lại số đề để tải lại trang vẫn đúng đề */
@@ -79,6 +80,19 @@
     }); };
     new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go();
   }
+  /* In-class: nút Lý thuyết mở đúng phần đang chữa, phủ lên trang, bấm Đóng là về chỗ cũ */
+  function theory(o) {
+    var k = 0, t = setInterval(function () {
+      var box = document.querySelector('.tools'); if (!box) { if (++k > 400) clearInterval(t); return; } clearInterval(t);
+      var st = document.createElement('style'), b = document.createElement('button'), w = null; st.textContent = '#gbly{font:600 14px Be Vietnam Pro,Arial,sans-serif;color:inherit;white-space:nowrap;padding:0 12px}#gblyw{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column}#gblyw iframe{flex:1;border:0;width:100%}#gblyw button{align-self:flex-end;min-height:44px;padding:0 32px;border:0;background:none;font:600 15px Be Vietnam Pro,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;color:#1B1D22;cursor:pointer}';
+      document.head.append(st); b.type = 'button'; b.id = 'gbly'; b.className = 'ib'; b.textContent = 'Lý thuyết'; b.title = 'Lý thuyết của phần đang chữa'; box.prepend(b);
+      var shut = function () { if (w) w.remove(); w = null; b.focus(); };
+      b.onclick = function () { var T = [].slice.call(document.querySelectorAll('.tabs .tab')), n = T.findIndex(function (x) { return x.classList.contains('on'); }), j = Math.max(0, o.at.indexOf(n)), x = document.createElement('button'), f = document.createElement('iframe'); w = document.createElement('div'); w.id = 'gblyw'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Lý thuyết'); x.type = 'button'; x.textContent = 'Đóng'; x.onclick = shut; f.src = o.u + '&p=' + o.i[j]; f.title = 'Lý thuyết'; f.allow = 'fullscreen'; w.append(x, f); document.body.append(w); x.focus(); };
+      addEventListener('keydown', function (e) { if (w && e.key === 'Escape') { e.stopImmediatePropagation(); shut(); } }, true);
+    }, 40);
+  }
+  /* từ trang Lý thuyết bấm Luyện tập: vào bài thì mở đúng phần đó */
+  function toPart(n) { var k = 0, t = setInterval(function () { var T = document.querySelectorAll('.tabs .tab'); if (++k > 6000) clearInterval(t); if (!T.length || document.querySelector('.ov')) return; clearInterval(t); if (T[n] && !T[n].classList.contains('on')) T[n].click(); }, 100); }
   function build(R) {
     var L = R.live, f = L.frame, no = (/(\d+)/.exec(L.title) || [])[1] || '', title = names(f, L.title, no), key = 'soan/de-' + d + '-' + (ver === 'mock' ? 'mock' : 'practice') + '.html', P = L.passages || [];
     var D = { mode: ver === 'mock' ? 'mock' : 'practice', title: title, code: R.code, sb: SB }, list = fit(f, L, R, D);
@@ -86,7 +100,8 @@
     var head = swap(tpl[0], [[/<title>[^<]*<\/title>/, '<title>' + html(title) + '</title>']]).replace(/(<meta name="assignment-title" content=")[^"]*"/, function (m, a) { return a + html(title) + '"'; });
     var tail = swap(tpl[1], list); if (f !== 'writing' || !IC) tail = swap(tail, [[/(FILEKEY = |fileKey: )"ielts[^"]*"|(FILEKEY = )"[^"]*"/, function (m, a, b) { return (a || b) + safe(key); }]]);
     var ui = IC ? null : L.ui || R.ui, phone = ui && f === 'de', pos = R.pos, src = function (u) { return '<script src="' + ROOT + u + '"><\/script>'; }, add = '', run = '';
-    if (ver === 'mock') add += src(NOTES) + (L.lockn ? '<script>GBExamNotes.off()<\/script>' : ''); if (ver === 'mock' && L.tries && f !== 'writing') add += src(AGAIN) + '<script>GBExamRetry.start(' + safe({ max: +L.tries, parts: f === 'de' ? 1 : P.length }) + ')<\/script>'; if (!IC && L.show) add += src(ANS) + '<script>GBExamAnswers.start(' + safe(L.show) + ')<\/script>'; if (f === 'reading') add += src(DRAG); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
+    if (ver === 'mock') add += src(NOTES) + (L.lockn ? '<script>GBExamNotes.off()<\/script>' : ''); if (ver === 'mock' && L.tries && f !== 'writing') add += src(AGAIN) + '<script>GBExamRetry.start(' + safe({ max: +L.tries, parts: f === 'de' ? 1 : P.length }) + ')<\/script>'; if (!IC && L.show) add += src(ANS) + '<script>GBExamAnswers.start(' + safe(L.show) + ')<\/script>'; if (f === 'reading') add += src(DRAG); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (IC && L.ly) add += '<script>(' + theory + ')(' + safe({ at: L.ly.map(function (z) { return z.p == null ? -1 : z.p; }), i: L.ly.map(function (z) { return z.i; }), u: ROOT + 'soan/de-lesson.html?d=' + d + '&in=1&s=' + encodeURIComponent(code) }) + ')<\/script>'; if (!IC && /^\d+$/.test(AT || '')) add += '<script>(' + toPart + ')(' + AT + ')<\/script>';
+    if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
     if (f === 'de' && L.say && L.say.length) add += src(SAY) + '<script>GBExamSay.start(' + safe(L.say) + ')<\/script>'; /* loa đọc từng từ ở phần Ngữ âm */
     if (ui) run += 'var u=' + safe(ui) + ';GBExamLook.set(GBExamLook.norm(u));'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
@@ -99,18 +114,27 @@
   function ask() {
     document.body.innerHTML = '<style>html,body{height:100%;margin:0}body{font:16px/1.5 Be Vietnam Pro,Arial,Helvetica,sans-serif;color:#111;background:#F3F2EF;display:grid;place-items:center}form{width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#fff;padding:24px}h1{font-size:20px;margin:0 0 6px}p{margin:0 0 14px}#m{min-height:24px;color:#8A2B1E;margin:10px 0}input{width:100%;box-sizing:border-box;height:46px;font:inherit;border:1px solid #6B6F78;border-radius:0;padding:0 12px}input:focus-visible,button:focus-visible{outline:3px solid #C9922B;outline-offset:2px}button{height:44px;padding:0 24px;border:0;border-radius:0;background:#1B1D22;color:#fff;font:600 15px Be Vietnam Pro,Arial,Helvetica,sans-serif;cursor:pointer}</style><form><h1></h1><p></p><input autocomplete="off" spellcheck="false"><div id="m" role="status"></div><button></button></form>';
     box = document.querySelector('form'); inp = box.querySelector('input'); msg = box.querySelector('#m'); go = box.querySelector('button');
-    box.querySelector('h1').textContent = IC ? 'In-class' : READ ? 'Lý thuyết' : ver === 'mock' ? 'Mock test' : 'Practice'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
+    box.querySelector('h1').textContent = IC ? 'In-class' : READ || THEO ? 'Lý thuyết' : ver === 'mock' ? 'Mock test' : 'Practice'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
     inp.setAttribute('aria-label', IC ? 'Teacher code' : 'Student code'); go.textContent = 'Start'; inp.value = code || (IC ? '' : get('localStorage', 'sc'));
     box.onsubmit = function (e) { e.preventDefault(); code = inp.value.trim(); if (!code) { msg.textContent = 'Please enter the code.'; return; } open(); }; inp.focus();
   }
   function fail(e) {
-    var m = String(e && e.message || e), t = /student_not_found/.test(m) ? 'Student code not found. Please check it and try again.' : /assignment_not_found/.test(m) ? (IC || code === '0000' ? 'This lesson has not been published.' : 'This test has not been assigned to your class.') : /forbidden/.test(m) ? 'Teacher code not accepted.' : '';
+    var m = String(e && e.message || e), t = /student_not_found/.test(m) ? 'Student code not found. Please check it and try again.' : /assignment_not_found/.test(m) ? (IC || code === '0000' ? 'This lesson has not been published.' : 'This test has not been assigned to your class.') : /forbidden/.test(m) ? 'Teacher code not accepted.' : /no_theory/.test(m) ? 'Bài này chưa có lý thuyết.' : '';
     if (IC && /forbidden/.test(m)) { try { sessionStorage.removeItem('ic_code'); } catch (x) { /* bị chặn */ } }
     if (!box) ask(); msg.textContent = t || 'Could not load this test. Check your internet connection and try again.'; go.disabled = false; go.textContent = t ? 'Start' : 'Try again';
   }
   function open() {
     if (msg) { msg.textContent = 'Loading...'; go.disabled = true; }
-    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: READ ? 'practice' : ver })).then(function (R) {
+    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: READ || THEO ? 'practice' : ver }).catch(function (e) { if (!THEO || !/assignment_not_found/.test(e.message)) throw e; return rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: 'mock' }); })).then(function (R) {
+      if (THEO) {
+        if (!R.live.ly || !R.live.ly.length) throw new Error('no_theory');
+        return Promise.all([LES, SAY].map(function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ROOT + u; s.onload = ok; s.onerror = function () { no(new Error('doc')); }; document.head.append(s); }); })).then(function () {
+          var css = document.createElement('link'), me = '&s=' + encodeURIComponent(code), P = R.live.ly; css.rel = 'stylesheet'; css.href = ROOT + FMT; document.head.append(css); var url = function (i) { rs(null, '', location.pathname + '?d=' + d + me + '&p=' + i + (INSIDE ? '&in=1' : '')); }, at = P.some(function (z) { return z.i === +AT; }) && AT !== null ? +AT : P[0].i; url(at);
+          window.GBLesson.show({ title: String(R.live.title || '').replace(/ - /g, ' · '), parts: P }, { part: at, url: url, say: window.GBExamSay.play,
+            go: INSIDE ? null : function (z) { return ROOT + 'soan/de-practice.html?d=' + d + me + (z.p == null ? '' : '&p=' + z.p); },
+            memo: code === '0000' ? '' : 'gb_ly:' + code.toLowerCase(), save: code === '0000' ? null : function (x) { return rpc('student_vocab_add', { p_student_code: code, p_word: x.w, p_pos: x.p.replace(/[().]+$/, '') || '', p_ipa: x.i || null, p_meaning: x.m || null, p_definition: null, p_file_key: 'soan/de-' + d + '-practice.html' }); } });
+        });
+      }
       if (READ) {
         if (R.live.frame !== 'ly') throw new Error('frame');
         return new Promise(function (ok, no) { if (window.GBDoc) return ok(); var s = document.createElement('script'); s.src = ROOT + DOC; s.onload = ok; s.onerror = function () { no(new Error('doc')); }; document.head.append(s); }).then(function () { rs(null, '', location.pathname + '?d=' + d + '&s=' + encodeURIComponent(code)); window.GBDoc.show(R.live); });

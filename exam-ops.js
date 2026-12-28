@@ -69,7 +69,7 @@
   /* đổi dạng trong đề thi: tên phần đi theo dạng, không theo nội dung */
   function setExam(S, P, f) { setForm(S, P, f); P.nd = 'Tổng hợp'; P.kind = f === 'Đọc điền từ' ? 'Điền từ' : kindOf(P.nd, f); rename(S); }
   /* cả đề chưa gõ gì, chưa có hình, audio */
-  const empty = S => !(S.audio || []).length && S.parts.every(P => bare(P) && !(P.sheet || []).some(r => plain(r.h).replace(/\(\d+\)|_/g, '').trim()) && !(P.bank || []).some(b => plain(b[1]).trim())) && !(S.texts || []).some(T => plain(T.title).trim() || (T.pic || []).length || T.paras.some(p => plain(p.h).trim() || (p.pic || []).length));
+  const empty = S => !(S.audio || []).length && S.parts.every(P => bare(P) && !(P.ly || []).length && !(P.sheet || []).some(r => plain(r.h).replace(/\(\d+\)|_/g, '').trim()) && !(P.bank || []).some(b => plain(b[1]).trim())) && !(S.texts || []).some(T => plain(T.title).trim() || (T.pic || []).length || T.paras.some(p => plain(p.h).trim() || (p.pic || []).length));
   /* phần mới theo nội dung và dạng bài */
   function addForm(S, at, o) { const P = addPart(S, at, { kind: 'Từ vựng', n: o.n || 1 }); P.nd = o.nd; delete P.form; const n = P.qs.length; setForm(S, P, o.form); if (o.nd && !TSPEC[o.form]) setCont(S, P, o.nd); while (!/^(?:Viết đoạn|Kiến thức)$/.test(o.form) && P.qs.length > n) dropQ(S, P, P.qs[P.qs.length - 1]); rename(S); return P; }
   /* IELTS: dạng câu theo ielts.org -> kiểu ô trả lời (IE.KINDS) */
