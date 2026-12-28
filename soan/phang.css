@@ -49,3 +49,5 @@
 :is(#a#a#a#a,html).is-ie #pw .mq{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}:is(#a#a#a#a,html).is-ie #pw .mq>.stem{margin:0 0 4px!important;padding:0!important;background:none!important}:is(#a#a#a#a,html).is-ie .qn{font-variant-numeric:tabular-nums}
 /* Reading Mock: khung gốc ẩn hẳn Student's notes nên bấm nút chỉ thấy khoảng trống; cho hiện lại, có thẻ ở mép phải như các đề khác */
 @media(min-width:701px){:is(#a#a,html) body.mock #np:not([hidden]){display:flex!important}:is(#a#a,html) body.mock #npt:not([hidden]){display:block!important}}
+@media(min-width:701px){html.is-ie body.mock:not(.np-open):has(#npt) #qs{padding-right:48px}} /* chừa chỗ cho thẻ, không đè lên đáp án */
+:is(#a#a#a#a,html).is-ie :is(#qs,#pw) .ed-now .qn.ed-no{color:#8A4B08!important;background:none!important}

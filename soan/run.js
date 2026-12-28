@@ -8,7 +8,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=5', LOOK = 'exam-look.js?v=4', NOTES = 'exam-notes.js?v=1', SND = 'exam-audio.js?v=2', PIC = 'exam-pic.js?v=2', CSS = 'soan/khung.css?v=3', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=2', FOC = 'inclass-focus.js?v=10', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=5', LOOK = 'exam-look.js?v=4', NOTES = 'exam-notes.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=2', PIC = 'exam-pic.js?v=2', CSS = 'soan/khung.css?v=3', FMT = 'exam-fmt.css?v=2', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=10', DOC = 'soan/doc.js?v=2', READ = ver === 'lesson';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -85,7 +85,7 @@
     var head = swap(tpl[0], [[/<title>[^<]*<\/title>/, '<title>' + html(title) + '</title>']]).replace(/(<meta name="assignment-title" content=")[^"]*"/, function (m, a) { return a + html(title) + '"'; });
     var tail = swap(tpl[1], list); if (f !== 'writing' || !IC) tail = swap(tail, [[/(FILEKEY = |fileKey: )"ielts[^"]*"|(FILEKEY = )"[^"]*"/, function (m, a, b) { return (a || b) + safe(key); }]]);
     var ui = IC ? null : L.ui || R.ui, phone = ui && f === 'de', pos = R.pos, src = function (u) { return '<script src="' + ROOT + u + '"><\/script>'; }, add = '', run = '';
-    if (ver === 'mock') add += src(NOTES); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
+    if (ver === 'mock') add += src(NOTES); if (f === 'reading') add += src(DRAG); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
     if (ui) run += 'var u=' + safe(ui) + ';GBExamLook.set(GBExamLook.norm(u));'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
