@@ -527,17 +527,22 @@
           (c.mock.length ? c.mock : c.prac).forEach(x => String(x.q || '').split(',').forEach((y, _, all) => {
             const [q, v] = y.split(':').map(Number), k = f(q); if (!k || (k.sk === 'GS' && all.every(z => /:2$/.test(z)))) return; /* đề Global Success nộp trắng cả bài thì không tính */
             const tab = GBKinds.tabOf(k, c.t), m = tabs[tab] = tabs[tab] || {};
-            const d = m[k.t] = m[k.t] || { t: k.t, n: 0, ok: 0, no: 0, n0: 0, ok0: 0, p: {} };
-            if (new Date(x.at) < from) { d.n0++; if (v === 1) d.ok0++; return; }
+            const d = m[k.t] = m[k.t] || { t: k.t, n: 0, ok: 0, no: 0, n0: 0, ok0: 0, p: {}, q: {} };
+            if (new Date(x.at) < from) { d.n0++; if (v === 1) d.ok0++; const z = d.q[c.t] = d.q[c.t] || { t: c.t, code: x.code, at: x.at, n: 0, ok: 0, no: 0 }; z.n++; if (v === 1) z.ok++; if (v === 2) z.no++; if (x.at > z.at) z.at = x.at; return; }
             d.n++; if (v === 1) d.ok++; if (v === 2) d.no++;
             const z = d.p[c.t] = d.p[c.t] || { t: c.t, code: x.code, at: x.at, n: 0, ok: 0 }; z.n++; if (v === 1) z.ok++;
           }));
         });
-        const out = {};
+        const out = {}, old = S.kdOld = {};
         Object.keys(tabs).forEach(t => {
           const l = Object.values(tabs[t]).filter(d => d.n).map(d => ({ ...d, v: Math.round(100 * d.ok / d.n), o: d.n0 ? Math.round(100 * d.ok0 / d.n0) : null, p: Object.values(d.p).sort((x, y) => y.at.localeCompare(x.at)) })).sort((x, y) => x.v - y.v || y.n - x.n);
           if (l.length) { out[t] = l; const at = l.map(d => d.p[0].at).sort().pop(); if (at > last) { last = at; S.kdTab = t; } }
+          else { /* 14 ngày qua chưa có bài phần này: lấy đúng bài làm gần nhất, ghi kèm ngày (Bảo duyệt mẫu 28/12/2026) */
+            const pp = Object.values(tabs[t]).flatMap(d => Object.values(d.q)), new1 = pp.sort((x, y) => y.at.localeCompare(x.at))[0]; if (!new1) return;
+            out[t] = Object.values(tabs[t]).filter(d => d.q[new1.t]).map(d => { const z = d.q[new1.t]; return { t: d.t, n: z.n, ok: z.ok, no: z.no, v: Math.round(100 * z.ok / z.n), o: null, p: [z] }; }).sort((x, y) => x.v - y.v || y.n - x.n); old[t] = new1;
+          }
         });
+        if (!last) S.kdTab = Object.keys(old).sort((x, y) => old[y].at.localeCompare(old[x].at))[0] || S.kdTab;
         /* Writing, Speaking: band từng tiêu chí của bài chấm mới nhất, so với bài chấm trước */
         ['Writing', 'Speaking'].forEach(t => {
           const g = S.grades.filter(x => x.skill === t.toLowerCase() && (x.criteria || x.band != null)).sort((x, y) => String(y.graded_at).localeCompare(String(x.graded_at))); if (!g.length) return;
@@ -550,8 +555,8 @@
     /* Tổng quan chỉ hiện ba dạng yếu nhất, bấm ‹ › để đổi kỹ năng, bấm Xem tất cả thì hiện đủ mọi dạng kèm số liệu */
     function drawKinds() {
       const box = $('kind-box'); if (!box || !S.kd) return;
-      const kd = S.kd, tabs = S.kdTabs = (KD_TABS[box.dataset.prog] || []).filter(t => kd[t]); box.hidden = !tabs.length; if (box.hidden) return;
-      const cur = tabs.includes(S.kdTab) ? S.kdTab : tabs[0], l = kd[cur], isBand = l.some(d => d.band != null), asg = (S.data && S.data.assignments) || [], every = S.kdAll;
+      const kd = S.kd, tabs = KD_TABS[box.dataset.prog] || []; box.hidden = !tabs.some(t => kd[t]); if (box.hidden) return;
+      const cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]), l = kd[cur] || [], old = l.length && S.kdOld[cur], graded = /^(Writing|Speaking)$/.test(cur), isBand = l.some(d => d.band != null), asg = (S.data && S.data.assignments) || [], every = S.kdAll;
       const row = d => {
         const w = isBand ? d.band / 9 * 100 : d.v, k = d.o == null ? null : isBand ? d.band - d.o : d.v - d.o, u = isBand ? '' : '%', open = S.kdOpen === cur + '|' + d.t, tag = isBand ? 'div' : 'button', val = isBand ? 'Band ' + d.band.toFixed(1) : d.v + '%';
         const more = [isBand ? esc(d.src) : `Đúng ${d.ok}/${d.n} câu${d.no ? ', bỏ trống ' + d.no : ''}`, k == null ? '' : k > 0 ? `tăng ${k}${u}` : k < 0 ? `giảm ${-k}${u}` : ''].filter(Boolean).join(', ');
@@ -560,8 +565,8 @@
           return `<div><span><b>${esc(z.t)}</b><small>Đúng ${z.ok}/${z.n} câu</small></span>${!a ? '' : a.kind === 'homework' ? `<button type="button" class="lp-btn" data-res="${esc(a.code)}">Xem lại</button>` : href ? `<a class="lp-btn" href="${esc(href)}">Mở bài</a>` : ''}</div>`; }).join('')}</div>` : ''}</div>`;
       };
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || d.t === 'Band chung')), n = l.length + none.length;
-      box.innerHTML = `<div class="fx-hd" data-fold="kd"><h2>Cần luyện${tabs.length > 1 || KD_TABS[box.dataset.prog].length > 1 ? ': ' + esc(cur) : ''}</h2>${pager('kd', 'Phần', tabs.indexOf(cur), tabs.length)}${S.foldBtn('kd', 'Cần luyện')}</div>
-        <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}><div class="fx-rows">${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t).replace(/\//g, '/<wbr>')}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
+      box.innerHTML = `<div class="fx-hd" data-fold="kd"><h2>Cần luyện</h2>${S.foldBtn('kd', 'Cần luyện')}</div>
+        <div id="fold-kd"${S.foldOpen('kd') ? '' : ' hidden'}>${tabs.length > 1 ? `<div class="lp-progs fx-progs" role="group" aria-label="Chọn phần">${tabs.map(t => `<button type="button" data-kd-tab="${esc(t)}" aria-pressed="${t === cur}">${esc(t)}</button>`).join('')}</div>` : ''}${old ? `<p class="kd-old"><b>Bài ngày ${pad(new Date(old.at).getDate())}/${pad(new Date(old.at).getMonth() + 1)}</b>, 14 ngày qua chưa có bài mới.</p>` : ''}${l.length ? '' : `<p class="fx-none">${graded ? 'Chưa có bài được chấm.' : 'Chưa có bài.'}</p>`}<div class="fx-rows"${l.length ? '' : ' hidden'}>${(every ? l : l.slice(0, 3)).map(row).join('')}${every ? none.map(t => `<div class="fx-kd is-0"><div class="fx-kb"><b>${esc(t).replace(/\//g, '/<wbr>')}</b><i aria-hidden="true"></i><span></span><small>${isBand ? 'Chưa có bài được chấm' : old ? 'Chưa có bài' : 'Chưa có bài trong 14 ngày qua'}</small></div></div>`).join('') : ''}</div>${l.length && n > 3 ? `<button type="button" class="fx-more" data-kd-all aria-expanded="${every}">${every ? 'Chỉ xem 3 dạng' : 'Xem tất cả'}</button>` : ''}</div>`;
       icons();
     }
 
@@ -807,11 +812,11 @@
           else if (k === 'lib') { S.libGroup = hop(S.gKeys, S.gCur); S.gMenu = false; }
           else if (k === 'hist') S.histM = hop(S.histMs, S.histM);
           else if (k === 'fee') S.feeM = hop(S.feeMs, S.feeM);
-          else if (k === 'kd') { S.kdTab = hop(S.kdTabs, S.kdTabs.includes(S.kdTab) ? S.kdTab : S.kdTabs[0]); S.kdOpen = ''; }
           if (k === 'kd') drawKinds(); else renderHome();
           const f = document.querySelector(`[data-pg="${k}"][data-by="${by}"]:not(:disabled)`) || document.querySelector(`[data-pg="${k}"]:not(:disabled)`); if (f) f.focus({ preventScroll: true });
           return;
         }
+        const kt = e.target.closest('[data-kd-tab]'); if (kt) { S.kdTab = kt.dataset.kdTab; S.kdOpen = ''; S.kdAll = false; drawKinds(); const f = document.querySelector(`[data-kd-tab="${S.kdTab}"]`); if (f) f.focus({ preventScroll: true }); return; }
         if (e.target.closest('[data-kd-all]')) { S.kdAll = !S.kdAll; S.kdOpen = ''; drawKinds(); const f = document.querySelector('[data-kd-all]'); if (f) f.focus({ preventScroll: true }); return; }
         if (e.target.closest('[data-g-menu]')) { S.gMenu = !S.gMenu; renderHome(); const m = document.querySelector('.fx-menu [aria-current]'); if (m) { m.scrollIntoView({ block: 'nearest' }); m.focus({ preventScroll: true }); } else { const f = document.querySelector('[data-g-menu]'); if (f) f.focus({ preventScroll: true }); } return; }
         const fl = e.target.closest('[data-fx-lib]'); if (fl) { S.view = 'library'; renderHome(); scrollTo(0, 0); return; }
