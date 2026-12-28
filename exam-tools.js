@@ -42,7 +42,7 @@ window.GBExamTools = (() => {
   }
   /* chỗ của phần giáo viên: ngay dưới câu; câu nằm trong bảng, trong dòng chữ thì ghim ở đáy khung câu hỏi */
   function hostOf(n) { const t = document.getElementById('q' + n) || all('#qs .qn,#pw .qn').find(z => parseInt(z.textContent, 10) === n); return t && t.closest('.mq,.qi'); }
-  function place() {
+  function place() { if (down) return; /* đang kéo thì đừng dời */
     if (!T) return; const P = paneOf(), h = T.n ? hostOf(T.n) : null, flat = h && !h.closest('table,.sentr,.mrow,.flowstep') && all('.qn', h).length === 1 && (h.matches('.mq') || getComputedStyle(h).display === 'block'), to = flat ? h : P;
     all('.ed-now').forEach(z => { if (z !== h || !flat) z.classList.remove('ed-now'); }); if (flat && !h.classList.contains('ed-now')) h.classList.add('ed-now');
     if (box && to && (box.parentNode !== to || to.lastElementChild !== box)) { box.classList.toggle('fl', !flat); to.append(box); }
@@ -79,7 +79,7 @@ window.GBExamTools = (() => {
       if (e.source !== parent || !e.data || !e.data.tools) return; const was = T; T = e.data.tools; if (pick && (!was || was.m !== T.m)) picking(false); if (!tell) return; draw();
       if (T.focus) setTimeout(() => { const h = T.focus === 'para' ? all('#passage .para [data-ed],#task [data-ed]').pop() : T.focus === 'title' ? $('#passage h2[data-ed],#passage h2 [data-ed]') : T.n && (h1 => h1 && (h1.querySelector('.qt [data-ed],.stem[data-ed],.stem [data-ed],[data-ed]') || h1.querySelector('input.gap')))(hostOf(T.n)); if (h) { h.focus(); h.scrollIntoView({ block: 'nearest' }); } }, 80);
     });
-    const up = e => { if (e.type === 'blur' && e.target !== window) return; down = false; if (wait) { wait = false; setTimeout(draw, 30); } }; addEventListener('pointerdown', e => { down = !(e.target.closest && e.target.closest('.edt')); }, true); ['pointerup', 'pointercancel', 'blur'].forEach(t => addEventListener(t, up, true));
+    
     addEventListener('pointerup', e => { if (tell && !(e.target.closest && e.target.closest('.edt-f,.edt-bn'))) setTimeout(after); }, true);
     addEventListener('dragover', e => { if (tell && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); }, true);
     addEventListener('drop', e => { if (tell) files(e, e.dataTransfer); }, true);
@@ -94,5 +94,7 @@ window.GBExamTools = (() => {
       const f = e.key === 'Backspace' && e.target.closest && e.target.closest('[data-ed]'), i = f ? paraOf(e) : -1; if (i >= 0 && !f.textContent.trim() && all('#passage .para').length > 1) { e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'delpara', i }); }
     }, true);
   }
+  /* nghe ngay lúc nạp, trước khung bài: khung giữ hết sự kiện chuột trong đề */
+  const up = e => { if (!down || e.type === 'pointermove' && e.buttons) return; down = false; /* thả ngoài khung thì biết nhờ lần rê kế tiếp không còn nhấn nút */ if (wait) { wait = false; setTimeout(draw, 30); } }; addEventListener('pointerdown', e => { down = !(e.target.closest && e.target.closest('.edt')); }, true); ['pointerup', 'pointercancel', 'pointermove'].forEach(t => addEventListener(t, up, true));
   return { start };
 })();
