@@ -322,13 +322,12 @@
         const placed = new Set(items.map(x => x.code)), thisWk = mondayKey(now); let other = asg.filter(a => !placed.has(a.code) && (a.week_start ? mondayKey(dOf(a.week_start)) : thisWk) === thisWk);
         const gn = /^GS(\d+)$/.exec(pc); if (isAll && gn) { const re = new RegExp('(?:gs|ac)0?' + gn[1] + '(?!\\d)'); other = other.filter(a => re.test(String(a.page_path || '').toLowerCase())); } /* Demo: chỉ bài của khối đang xem */
         const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
-        /* Tổng quan: chỉ một Unit, Đề, bấm ‹ › để đổi, bấm tên để chọn nhanh; tối đa 4 hàng, còn lại xem ở Học liệu */
-        const full = gs.filter(g => g.list.length), gi = full.indexOf(cur), tabsOn = pcs.filter(c => cnt[c] || c === pc);
-        S.gKeys = full.map(g => g.label); S.gCur = cur.label;
+        /* Tổng quan: chỉ một Unit, Đề, bấm tên để đổi; tối đa 4 hàng, còn lại xem ở Học liệu */
+        const full = gs.filter(g => g.list.length), tabsOn = pcs.filter(c => cnt[c] || c === pc);
         lite = true;
         const rows = rowsN.flatMap(n => rowHtml(n).split(/(?=<div class="lp-row)/)).filter(Boolean); lite = false;
         if (rows.length > 4) rows.sort((a, b) => /^<div class="lp-row done/.test(a) - /^<div class="lp-row done/.test(b)); /* bài chưa làm lên trước */
-        const card = `<section class="fx-sec fx-de"><div class="fx-hd" data-fold="de"><h2>Nội dung học tuần này</h2><div class="fx-nm">${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}${pager('lib', W, gi, full.length)}${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}"${isDone(g) ? ` aria-label="${esc(titled(g.label))}, đã xong"` : ''}>${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>${foldBtn('de', 'Nội dung học tuần này')}</div>
+        const card = `<section class="fx-sec fx-de"><div class="fx-hd" data-fold="de"><h2>Nội dung học tuần này</h2><div class="fx-nm">${full.length > 1 ? `<button type="button" class="fx-pick" data-g-menu aria-expanded="${!!S.gMenu}"><span>${esc(titled(cur.label))}</span><i data-lucide="chevron-down"></i></button>` : `<span>${esc(full.length ? titled(cur.label) : P.name)}</span>`}${S.gMenu && full.length > 1 ? `<div class="fx-menu">${full.map(g => `<button type="button" data-lib-group="${esc(g.label)}" ${g === cur ? 'aria-current="true"' : ''} class="${isDone(g) ? 'ok' : ''}"${isDone(g) ? ` aria-label="${esc(titled(g.label))}, đã xong"` : ''}>${esc(titled(g.label))}</button>`).join('')}</div>` : ''}</div>${foldBtn('de', 'Nội dung học tuần này')}</div>
           <div id="fold-de"${isOpenF('de') ? '' : ' hidden'}>${tabsOn.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs fx-progs" role="tablist" aria-label="Chọn chương trình">${tabsOn.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           <div class="fx-rows">${rows.slice(0, 4).join('') || '<p class="fx-none">Chưa có bài.</p>'}</div>${rows.length > 4 ? `<button type="button" class="fx-more" data-fx-lib="${esc(pc + '|' + cur.label)}">Xem thêm ${rows.length - 4} bài</button>` : ''}</div></section>`;
         /* Trang Học liệu (Bảo chốt 27/12/2026): dãy ô số đủ mọi Đề, Unit, kì ôn thi, bấm ô nào thì bài của ô đó hiện ở dưới; ô chưa có bài thì mờ, không bấm được.
@@ -809,7 +808,6 @@
         if (pgb && !pgb.disabled) {
           const k = pgb.dataset.pg, by = Number(pgb.dataset.by), hop = (l, v) => l[l.indexOf(v) + by] || v;
           if (k === 'nextI' || k === 'todoI') S[k] = Math.max(0, S[k] + by);
-          else if (k === 'lib') { S.libGroup = hop(S.gKeys, S.gCur); S.gMenu = false; }
           else if (k === 'hist') S.histM = hop(S.histMs, S.histM);
           else if (k === 'fee') S.feeM = hop(S.feeMs, S.feeM);
           if (k === 'kd') drawKinds(); else renderHome();
