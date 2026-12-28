@@ -155,7 +155,7 @@ h2{font-size:18px}
     if (r.error) { app.innerHTML = '<div class="w"><div class="msg"><b>Không tải được dữ liệu</b>Vui lòng kiểm tra mạng và thử lại.</div></div>'; return; }
     if (r.data && r.data.error === 'parent_not_found') return askCode('Link hoặc mã không đúng, hoặc đã được đổi. Vui lòng liên hệ giáo viên.');
     if (r.data && r.data.error === 'too_many') { app.innerHTML = '<div class="w"><div class="msg"><b>Hệ thống đang bận</b>Vui lòng thử lại sau vài phút.</div></div>'; return; }
-    D = r.data; idx = 0; ni = 0; fo = {}; render();
+    D = r.data; idx = 0; ni = 0; fo = { sec1: true }; render();
   }
 
   var LAB = { present: 'Có mặt', absent: 'Vắng', late: 'Trễ', excused: 'Vắng' }, LABC = { present: 'ok', absent: 'bad', late: 'wa', excused: 'bad' };
@@ -280,8 +280,8 @@ h2{font-size:18px}
     if (!g.no) return '<div class="row"><b style="grid-column:1/3">' + esc(g.name) + '</b>' + tx + '</div>';
     return row3('<b>' + g.name + '</b>', '<small>' + g.l.map(function (x) { return c[x.state] ? '<span class="' + c[x.state] + '">' + x.part + '</span>' : x.part; }).join(', ') + '</small>', tx);
   }
-  /* Mọi phần thu gọn sẵn, lúc thu gọn giữa dải ghi ý chính, chữ đỏ khi có việc phải để ý (Bảo yêu cầu 28/12/2026); sum là [chữ, màu] */
-  var fo = {};
+  /* Lịch tuần này mở sẵn vì phụ huynh quan tâm lịch học, các phần khác thu gọn sẵn; lúc thu gọn giữa dải ghi ý chính, chữ đỏ khi có việc phải để ý (Bảo yêu cầu 28/12/2026); sum là [chữ, màu] */
+  var fo = { sec1: true };
   function fold(k, title, sum, body, foot) {
     var on = !!fo[k];
     return '<section class="' + k + '"><button type="button" class="fold" data-fold="' + k + '" aria-expanded="' + on + '"><h2>' + title + '</h2><span class="' + (sum[1] || '') + '">' + esc(sum[0]) + '</span><span class="lk">' + (on ? 'Thu gọn' : 'Xem') + '</span></button>' + (on ? body + (foot ? '<div class="ft">' + foot + '</div>' : '') : '') + '</section>';
@@ -433,7 +433,7 @@ h2{font-size:18px}
     else if (k === 'fee') openPop('Lịch sử đóng học phí', feeHistoryHtml(), 'c3');
     else if (a === 'present') openMonths(ATT[a], attListHtml(ch, a), 'c1', 'Không có buổi nào.');
     else if (a) openPop(ATT[a], monthList(attListHtml(ch, a)) || none('Không có buổi nào.'), 'c1');
-    else if (b.classList.contains('kid')) { fo = {}; ni = 0; idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
+    else if (b.classList.contains('kid')) { fo = { sec1: true }; ni = 0; idx = +b.getAttribute('data-i'); render(); window.scrollTo(0, 0); }
   });
   setInterval(function () {
     var e = app.querySelector('[data-left]'), ch = D && (D.children || [])[idx]; if (!e || !ch) return;
