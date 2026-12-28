@@ -104,17 +104,21 @@
   .gb :is(td,button)>span{font-weight:600}.gb .low{color:#B54708}.gb .miss{color:#B42318}.gb :is(td,button)>:is(.no,.due){color:#5F6B7A;font-weight:400}
   .gb .c-de{width:var(--h)}.gb .c-de.two,.gb .c-em{width:calc(var(--h)/2)}.gb .c-1{width:var(--h)}.gb .c-t{width:calc(var(--h)*2)}.gb.many .c-t{width:calc(var(--h)*2 - 92px)}.gb.many .c-t.tight{width:272px}.gb .c-k{width:92px}
   /* Học sinh (.st, 28/12/2026): mỗi em một hàng, mỗi buổi trong tuần một cột; nửa phải bắt đầu ở cột Điểm gần nhất, thẳng hàng số ở trên */
-  .st .c-n{width:max(200px,calc(410px - 44px*var(--n)))}.st .c-a{width:44px}.st .c-v{width:104px}.st .c-b{width:84px}.st .c-s{width:299px}.st .c-s.x{width:auto}.st .c-l{width:32px}
-  .st .att-sq{display:flex;align-items:center;justify-content:flex-start}.st .att-sq svg{flex:none}.st td:not(.bad)>:is(.s-w,.s-m){font-weight:400}.st .bad{color:#B42318}
-  .st .s-v{display:inline-block;min-width:76px}.st td>small{margin:0;font-size:13px;font-weight:400}.st .s-m{display:none}
+  .st .c-n{width:232px}.st .c-a{width:240px}.st .c-b{width:127px}.st .c-s{width:232px}.st .c-v{width:106px}.gb.st td:has(>.s-v){padding-right:4px}.gb.st td.h{padding-right:6px}.st .c-v.x{width:auto}.st .c-l{width:32px}
+  /* Chọn trạng thái điểm danh bằng chữ (.ap): bảng Học sinh và cửa sổ Điểm danh dùng chung (28/12/2026) */
+  .ap{display:grid;grid-template-columns:68px 48px 56px 48px}.ap>button{height:43px;padding:0;border:0;background:none;text-align:left;font:inherit;font-size:14px!important;font-weight:400!important;color:#5F6B7A!important;white-space:nowrap;cursor:pointer}.ap>button:hover{color:#16181D!important}
+  .ap>[aria-pressed=true]{font-weight:700!important;color:var(--k)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.ap>[data-a$=present]{--k:#2F8548}.ap>[data-a$=late]{--k:#B54708}.ap>[data-a$=excused]{--k:#1D5FBF}.ap>[data-a$=absent]{--k:#B42318}
+  .gb.st td.p{padding-right:0}#at-h[hidden]{display:none}#at-tabs{margin-left:0}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){gap:22px!important}html body #at-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>button{padding:0!important}#at-tabs.pd-tabs{flex:0 1 auto!important}#at-tabs>button{flex:none!important}html body #at-all:not(#_):not(#_):not(#_){margin-left:auto;padding:0!important;min-width:0!important;width:auto!important}#at-all[hidden]{display:none}
+  .st td:not(.bad)>:is(.s-w,.s-m){font-weight:400}.st .bad{color:#B42318}
+  .st .s-v{display:inline-block;min-width:72px}.st td>small{margin:0;font-size:13px;font-weight:400}.st .s-m{display:none}
   .st :is(th,td).l{padding:0;overflow:visible}.gb.st .l .icon-btn{display:flex;align-items:center;justify-content:flex-end;width:32px;min-width:0;height:43px}
   .gb-l{margin:12px 0 0;font-size:13px;color:#5F6B7A}
   .gb:not(.many) .gb-k{display:none}.it-s{display:none}
   /* điện thoại: lớp đông không đủ chỗ cho từng em, hàng chỉ ghi số em đã làm, bấm vào xem điểm từng em */
   @media(max-width:640px){
     .gb thead{display:table-header-group}.gb :is(th,td){padding-right:8px}
-    .st .s-w{display:none}.st .s-m{display:inline}.st .c-n{width:auto}.st .c-a{width:32px}.st .c-v{width:46px}.st .c-b{width:54px}.st .c-s:is(.x,:not(.x)){width:60px}.st .c-g{width:0}.st .c-l{width:28px}
-    .st :is(th,td){padding-right:4px}.st :is(th,td).g{padding:0;font-size:0}.st .s-v{min-width:0}.gb.st .l .icon-btn{width:28px}
+    .st .s-w{display:none}.st .s-m{display:inline}.st .c-n{width:auto}.st .c-a{width:184px}.st :is(.c-v,.c-v.x,.c-b){width:0}.st .c-s{width:60px}.st .c-g{width:0}.st .c-l{width:28px}
+    .st :is(th,td){padding-right:4px}.st :is(th,td):is(.g,.h){padding:0;font-size:0}.st .ap{grid-template-columns:57px 37px 44px 46px}.st .s-v{min-width:0}.gb.st .l .icon-btn{width:28px}
     .gb.many .gb-e{display:none}.gb .c-de{width:84px}.gb .c-de.two{width:60px}.gb .c-em{width:80px}.gb .c-1{width:auto}.gb:is(.many,:not(.many)) .c-t:is(.tight,:not(.tight)){width:auto}.gb:not(.many) col.gb-e{width:92px}.gb .c-k{width:72px}
     .it-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}
     .it-s>span{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#16181D}.it-s b{font-weight:600}.it-s small{margin-left:5px;font-size:12px;font-weight:400;color:#5B626E}.it-s .low{color:#B54708}.it-s .miss{color:#B42318}
@@ -233,19 +237,11 @@
 .srow{display:grid;grid-template-columns:84px 56px 140px 96px 130px 1fr 40px;align-items:center;gap:12px;padding:10px 12px}
 @media(max-width:760px){.srow{grid-template-columns:auto auto 1fr 1fr}.srow-note{grid-column:1/-2}.srow button{grid-column:4;justify-self:end}}
 
-.att-sq{width:28px;height:28px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%}
-.att-sq svg{width:22px;height:22px;display:block}
 .att-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:0;border-radius:9999px;font-size:.75rem;font-weight:700;white-space:nowrap;cursor:pointer}
 .att-btn.a0{background:#F3F2EF;color:#5F6B7A}.att-btn.a1{background:#fef3c7;color:#92400e}.att-btn.a2{background:#dcfce7;color:#166534}
 .dat-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F3F2EF}
+#dat-list .dat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dat-list .ap{grid-template-columns:57px 37px 44px 40px}
 .dat-name{flex:1;min-width:0;font-weight:600;font-size:.9375rem;color:#1B1D22}
-.dat-b{width:44px;height:44px;border-radius:9999px;border:1.5px solid #cbd5e1;background:#fff;color:#94a3b8;font-size:1.125rem;font-weight:800;cursor:pointer}
-.dat-b.on-p{background:#7dc943;border-color:#7dc943;color:#fff}.dat-b.on-l{background:#f5b942;border-color:#f5b942;color:#fff}.dat-b.on-a{background:#f44858;border-color:#f44858;color:#fff}.dat-b.on-e{background:#3b82f6;border-color:#3b82f6;color:#fff}
-.att-opt{min-height:56px;border-radius:10px;border:1.5px solid var(--t-line,#cbd5e1);background:#fff;color:var(--t-ink,#1B1D22);font-weight:800;font-size:1rem;cursor:pointer}
-#da-present[aria-pressed="true"]{background:#dcfce7;border-color:#86efac;color:#166534}
-#da-late[aria-pressed="true"]{background:#fef3c7;border-color:#fcd34d;color:#92400e}
-#da-excused[aria-pressed="true"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
-#da-absent[aria-pressed="true"]{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
 </style>
   <link rel="stylesheet" href="lms-polish.css?v=85">
   <script src="lms-mode.js?v=2"></script>
@@ -327,6 +323,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <div class="cw-h" id="wk-st"><h3 class="font-bold text-slate-900 text-base"><span>Điểm danh tuần</span></h3></div>
+      <div class="cw-h" id="at-h" hidden><div class="lp-progs pd-tabs" id="at-tabs" role="group" aria-label="Chọn buổi"></div><button type="button" class="icon-btn is-tx" id="at-all">Có mặt hết</button></div>
       <div class="overflow-x-auto">
         <table class="gb de st" id="st-list"></table>
         <p class="gb-l" id="st-note" hidden></p>
@@ -367,27 +364,12 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </form>
   </div>
 
-  <div id="dlg-att" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="da-title">
-    <div class="card" style="width:min(380px,100%)">
-      <h2 id="da-title">Điểm danh</h2>
-      <div class="text-sm text-slate-600" id="da-info"></div>
-      <input type="hidden" id="da-key">
-      <div class="grid grid-cols-2 gap-3" style="margin-top:14px">
-        <button type="button" id="da-present" class="att-opt" aria-pressed="false">✓ Có mặt</button>
-        <button type="button" id="da-late" class="att-opt" aria-pressed="false">◔ Trễ</button>
-        <button type="button" id="da-excused" class="att-opt" aria-pressed="false">P Vắng có phép</button>
-        <button type="button" id="da-absent" class="att-opt" aria-pressed="false">✕ Vắng không phép</button>
-      </div>
-      <div class="acts"><button type="button" id="da-clear" class="btn-soft">Bỏ chọn</button><button type="button" class="btn-soft" data-close>Đóng</button></div>
-    </div>
-  </div>
-
   <div id="dlg-atts" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dat-title">
     <div class="card" style="width:min(400px,100%)">
       <h2 id="dat-title">Điểm danh</h2>
       <div class="text-sm text-slate-600" id="dat-info"></div>
       <div id="dat-list" style="margin-top:10px"></div>
-      <div class="acts"><button type="button" class="btn-primary" data-close>Xong</button></div>
+      <div class="acts"><button type="button" class="btn-soft" id="dat-all">Có mặt hết</button><button type="button" class="btn-primary" data-close>Xong</button></div>
     </div>
   </div>
 
@@ -670,15 +652,23 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const p = S.students.filter(st => (S.att[s.id + '|' + st.id] || '') && S.att[s.id + '|' + st.id] !== 'absent' && S.att[s.id + '|' + st.id] !== 'excused').length, m = S.students.filter(st => S.att[s.id + '|' + st.id]).length;
       return `<button type="button" data-atts="${s.id}" class="${cls} att-btn ${m === 0 ? 'a0' : m < n ? 'a1' : 'a2'}" aria-label="Điểm danh ${sessionLabel(s)}"><i data-lucide="user-check" class="w-4 h-4"></i><span>${p}/${n}</span></button>`;
     }
+    /* Bốn chữ chọn trạng thái của một em trong một buổi: bấm là lưu, bấm lại là bỏ */
+    const ATT4 = [['present', 'Có mặt'], ['late', 'Trễ'], ['excused', 'Phép'], ['absent', 'Vắng']];
+    const pick4 = (s, st) => `<div class="ap" role="group" aria-label="Điểm danh ${esc(st.student_name)}">${ATT4.map(([k, t]) => `<button type="button" data-a="${s.id}|${st.id}|${k}" aria-pressed="${S.att[s.id + '|' + st.id] === k}">${t}</button>`).join('')}</div>`;
+    const unmarked = s => S.students.filter(st => !S.att[s.id + '|' + st.id]);
+    function onPick(e) { const b = e.target.closest('[data-a]'); if (!b) return; const [sid, st, v] = b.dataset.a.split('|'); setAtt(sid, st, S.att[sid + '|' + st] === v ? null : v); }
+    /* Có mặt hết: chỉ điền các em chưa điểm danh, không đè em đã ghi vắng, trễ */
+    async function allHere(sid) {
+      const s = S.sessions.find(x => Number(x.id) === Number(sid)), l = s ? unmarked(s) : []; if (!l.length) return;
+      l.forEach(st => { S.att[s.id + '|' + st.id] = 'present'; }); refresh();
+      const r = await S.c.from('attendance').upsert(l.map(st => ({ session_id: Number(s.id), student_id: Number(st.id), status: 'present', updated_at: new Date().toISOString() })));
+      if (r.error) { l.forEach(st => { delete S.att[s.id + '|' + st.id]; }); refresh(); fail(r.error); }
+    }
     function renderAttDlg() {
       const s = S.sessions.find(x => x.id === Number(S.attSid)); if (!s) return;
       $('dat-info').textContent = sessionLabel(s) + ' · ' + shortDate(dateOf(s.session_date)) + ' · ' + t5(s.start_time) + ' - ' + t5(s.end_time);
-      $('dat-list').innerHTML = S.students.map(st => { const v = S.att[s.id + '|' + st.id] || '';
-        return `<div class="dat-row"><span class="dat-name">${esc(st.student_name)}</span>
-          <button type="button" data-a="${st.id}|present" class="dat-b ${v === 'present' ? 'on-p' : ''}" aria-label="Có mặt: ${esc(st.student_name)}">✓</button>
-          <button type="button" data-a="${st.id}|late" class="dat-b ${v === 'late' ? 'on-l' : ''}" aria-label="Trễ: ${esc(st.student_name)}">T</button>
-          <button type="button" data-a="${st.id}|excused" class="dat-b ${v === 'excused' ? 'on-e' : ''}" aria-label="Vắng có phép: ${esc(st.student_name)}">P</button>
-          <button type="button" data-a="${st.id}|absent" class="dat-b ${v === 'absent' ? 'on-a' : ''}" aria-label="Vắng không phép: ${esc(st.student_name)}">✕</button></div>`; }).join('');
+      $('dat-list').innerHTML = S.students.map(st => `<div class="dat-row"><span class="dat-name" title="${esc(st.student_name)}">${esc(st.student_name.trim().split(/\s+/).slice(-3).join(' '))}</span>${pick4(s, st)}</div>`).join('');
+      $('dat-all').hidden = !unmarked(s).length;
     }
     /* Xếp lớp: một hộp hai thẻ. Thêm vào lớp (em chưa xếp lớp hoặc ở lớp khác), Chuyển đi (em đang ở lớp này). */
     function openArrange(tab) { openDlg('dlg-arrange'); arrangeTab(tab || 'add'); }
@@ -1339,48 +1329,34 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     /* Mục tiêu điểm đặt ở trang Học viên; lớp chưa có em nào đặt thì không có cột này */
     const hasGoal = () => S.students.some(st => goalOf(st).length);
     const goalOf = st => ['overall', 'thpt', 'dgnl', 'listening', 'reading', 'writing', 'speaking'].map(k => { const t = (S.goal || []).find(x => x.student_id === st.id && x.kind === k && x.target != null); return t && [k === 'dgnl' ? 'V-ACT' : LMS.score.KIND_LABEL[k], num(Number(t.target))]; }).filter(Boolean);
-    /* Mỗi em một hàng: tên, từng buổi trong tuần, vắng trễ 4 tuần, bài đã làm, điểm gần nhất, mục tiêu, link. Điện thoại rút gọn tên cột, ẩn tên bài và mục tiêu */
+    /* Mỗi em một hàng: tên, bốn trạng thái điểm danh của buổi đang chọn (`S.attDay`), vắng trễ 4 tuần, bài đã làm, điểm gần nhất, mục tiêu, link. Điện thoại chỉ còn tên, điểm danh, điểm, link */
     function renderStudents() {
       const box = $('st-list'), note = $('st-note');
       if (!S.students.length) { box.innerHTML = ''; note.hidden = false; note.textContent = 'Chưa có học sinh. Bấm Xếp lớp để thêm.'; return; }
       const sess = weekSessions(S.offset).filter(s => !isOff(s)), goals = hasGoal();
       note.hidden = !!sess.length; note.textContent = 'Tuần này không có buổi học.';
-      box.style.setProperty('--n', sess.length);
+      const today = ymd(new Date()), past = sess.filter(x => x.session_date <= today);
+      const day = sess.find(x => Number(x.id) === S.attDay) || past[past.length - 1] || sess[0]; S.attDay = day ? Number(day.id) : null;
+      $('at-h').hidden = !day;
+      $('at-tabs').innerHTML = sess.map(x => `<button type="button" data-day="${x.id}" class="${x === day ? 'on' : ''}" aria-pressed="${x === day}">${sessionLabel(x).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}, ${shortDate(dateOf(x.session_date))}</button>`).join('');
+      $('at-all').hidden = !day || day.session_date > today || !unmarked(day).length;
       const two = (a, b) => `<span class="s-w">${a}</span><span class="s-m">${b}</span>`;
-      box.innerHTML = `<colgroup><col class="c-n">${'<col class="c-a">'.repeat(sess.length)}<col class="c-v"><col class="c-b">${goals ? '<col class="c-s"><col class="c-g">' : '<col class="c-s x">'}<col class="c-l"></colgroup>
-        <thead><tr><th scope="col">Học sinh</th>${sess.map(x => `<th scope="col" title="${sessionLabel(x)}, ${shortDate(dateOf(x.session_date))}">${sessionLabel(x).replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</th>`).join('')}<th scope="col" title="Trong 4 tuần gần nhất, không tính vắng có phép">${two('Vắng, trễ', 'Vắng')}</th><th scope="col" title="Bài tập được giao, không tính bài cũ">${two('Bài đã làm', 'Bài')}</th><th scope="col" title="Bài nộp gần nhất, tính lần làm đầu tiên của từng part">${two('Điểm gần nhất', 'Điểm')}</th>${goals ? '<th scope="col" class="g" title="Đặt ở trang Học viên">Mục tiêu</th>' : ''}<th class="l"><span class="sr-only">Sao chép link</span></th></tr></thead>
+      box.innerHTML = `<colgroup><col class="c-n">${day ? '<col class="c-a">' : ''}<col class="c-b"><col class="c-s">${goals ? '<col class="c-v"><col class="c-g">' : '<col class="c-v x">'}<col class="c-l"></colgroup>
+        <thead><tr><th scope="col">Học sinh</th>${day ? '<th scope="col">Điểm danh</th>' : ''}<th scope="col" class="h" title="Bài tập được giao, không tính bài cũ">Bài đã làm</th><th scope="col" title="Bài nộp gần nhất, tính lần làm đầu tiên của từng part">${two('Điểm gần nhất', 'Điểm')}</th><th scope="col" class="h" title="Trong 4 tuần gần nhất, không tính vắng có phép">Vắng, trễ</th>${goals ? '<th scope="col" class="g" title="Đặt ở trang Học viên">Mục tiêu</th>' : ''}<th class="l"><span class="sr-only">Sao chép link</span></th></tr></thead>
         <tbody>` + S.students.map(st => {
-        const x = careOf(st), d = doneOf(st), g = (S.score || {})[st.id], goal = goalOf(st).map(y => y.join(' ')).join(', '), nm = esc(st.student_name), bad = x.off + x.late >= 2 ? ' class="bad"' : '';
-        const att = sess.map(s => {
-          const v = S.att[s.id + '|' + st.id] || '', cls = v === 'absent' ? 'absent' : v === 'excused' ? 'excused' : v === 'late' ? 'late' : (v ? 'present' : ''), lb = sessionLabel(s);
-          const ic = v === 'excused' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#3b82f6"/><path d="M9 17.5V6.5h3.4a2.8 2.8 0 0 1 0 5.6H9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : v === 'absent' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#f44858"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#8c1818" stroke-width="2.6" stroke-linecap="round"/></svg>'
-            : v === 'late' ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#f5b942"/><path d="M12 6.5V12l3.4 2" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : (v ? '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#7dc943"/><path d="M6.8 12.6l3.6 3.6 6.8-7" fill="none" stroke="#3f7a1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : '<svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/></svg>');
-          return `<td><button type="button" data-att="${s.id}|${st.id}" class="att-sq ${cls}" aria-label="${esc(st.student_name)}, ${lb}: ${v === 'absent' ? 'Vắng không phép' : v === 'excused' ? 'Vắng có phép' : v === 'late' ? 'Trễ' : v ? 'Có mặt' : 'Chưa điểm danh'}">${ic}</button></td>`;
-        }).join('');
-        return `<tr><th scope="row" title="${nm}"><a class="cw-nm" href="student.html?s=${encodeURIComponent(st.student_code)}">${two(nm, esc(st.student_name.trim().split(/\s+/).slice(-2).join(' ')))}</a></th>${att}
-          <td${bad}>${two(offTxt(x) || '0', x.off)}</td><td>${d && d.n ? d.k + '/' + d.n : '–'}</td>
-          <td>${g ? `<span class="s-v">${esc(g.v).replace(/^Band /, '<span class="pd-w">Band </span>')}</span><small class="s-w">${esc([g.t, g.d].filter(Boolean).join(', '))}</small>` : '–'}</td>${goals ? `<td class="g" title="${esc(goal)}">${esc(goal) || '–'}</td>` : ''}
+        const x = careOf(st), d = doneOf(st), g = (S.score || {})[st.id], goal = goalOf(st).map(y => y.join(' ')).join(', '), nm = esc(st.student_name), bad = x.off + x.late >= 2 ? ' bad' : '';
+        return `<tr><th scope="row" title="${nm}"><a class="cw-nm" href="student.html?s=${encodeURIComponent(st.student_code)}">${two(nm, esc(st.student_name.trim().split(/\s+/).slice(-2).join(' ')))}</a></th>${day ? `<td class="p">${pick4(day, st)}</td>` : ''}
+          <td class="h">${d && d.n ? d.k + '/' + d.n : '–'}</td>
+          <td>${g ? `<span class="s-v">${esc(g.v).replace(/^Band /, '<span class="pd-w">Band </span>')}</span><small class="s-w">${esc([g.t.replace(/ Mock$/, ''), g.d].filter(Boolean).join(', '))}</small>` : '–'}</td><td class="h${bad}">${offTxt(x) || '0'}</td>${goals ? `<td class="g" title="${esc(goal)}">${esc(goal) || '–'}</td>` : ''}
           <td class="l"><button type="button" class="icon-btn" data-copylink="${esc(st.student_code)}" data-name="${nm}" aria-label="Sao chép link trang ${nm}" title="Sao chép link trang học sinh"><i data-lucide="link" class="w-4 h-4"></i></button></td></tr>`;
       }).join('') + '</tbody>';
-    }
-    function openAtt(sid, stid) {
-      const se = S.sessions.find(x => Number(x.id) === Number(sid)), st = S.students.find(x => Number(x.id) === Number(stid)); if (!se || !st) return;
-      $('da-title').textContent = st.student_name;
-      $('da-info').textContent = sessionLabel(se) + ' · ' + shortDate(dateOf(se.session_date)) + ' · ' + t5(se.start_time) + ' - ' + t5(se.end_time);
-      $('da-key').value = sid + '|' + stid;
-      const v = S.att[sid + '|' + stid] || '';
-      $('da-present').setAttribute('aria-pressed', String(v === 'present')); $('da-late').setAttribute('aria-pressed', String(v === 'late')); $('da-excused').setAttribute('aria-pressed', String(v === 'excused')); $('da-absent').setAttribute('aria-pressed', String(v === 'absent'));
-      $('da-clear').style.display = v ? '' : 'none';
-      openDlg('dlg-att');
     }
     async function setAtt(sid, stid, val) {
       const key = sid + '|' + stid, prev = S.att[key] || null;
       if (prev === val) return;
       if (val) S.att[key] = val; else delete S.att[key];
-      refresh();
+      const f = document.activeElement, box = f && f.dataset.a && f.closest('[id]'), sel = f && f.dataset.a;
+      refresh(); if (box) { const b = box.querySelector(`[data-a="${sel}"]`); if (b) b.focus({ preventScroll: true }); }
       const r = val ? await S.c.from('attendance').upsert({ session_id: Number(sid), student_id: Number(stid), status: val, updated_at: new Date().toISOString() })
         : await S.c.from('attendance').delete().eq('session_id', Number(sid)).eq('student_id', Number(stid));
       if (r.error) { if (prev) S.att[key] = prev; else delete S.att[key]; refresh(); fail(r.error); }
@@ -1429,15 +1405,15 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('btn-next-week').addEventListener('click', () => { S.offset++; renderAll(); });
       $('schedule-grid').addEventListener('click', e => { const q = e.target.closest('button[data-atts]'); if (q) return openAtts(q.dataset.atts); const m = e.target.closest('button[data-mat]'); if (m) return openMat(m.dataset.mat); const b = e.target.closest('button[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
       $('edit-links').addEventListener('click', openHeroDlg); $('dlg-hero').querySelector('form').addEventListener('submit', saveHeroDlg); $('class-state').addEventListener('click', () => { [...document.querySelectorAll('#dst-opts [data-st]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === classState()))); openDlg('dlg-state'); }); $('dst-opts').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; closeDlgs(); setClassState(b.dataset.st); });
-      $('dat-list').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const [st, v] = b.dataset.a.split('|'), cur = S.att[S.attSid + '|' + st] || ''; setAtt(S.attSid, st, cur === v ? null : v); });
+      $('dat-list').addEventListener('click', onPick); $('st-list').addEventListener('click', onPick);
+      $('dat-all').addEventListener('click', () => allHere(S.attSid)); $('at-all').addEventListener('click', () => allHere(S.attDay));
+      $('at-tabs').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { S.attDay = Number(b.dataset.day); renderStudents(); icons(); $('at-tabs').querySelector('.on').focus(); } });
       $('btn-arrange').addEventListener('click', () => openArrange('add')); $('dlg-arrange').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) arrangeTab(t.dataset.tab); });
       $('dmv-list').addEventListener('change', syncMove); $('dar-move').addEventListener('submit', moveStu);
       $('dmv-all').addEventListener('change', e => { $('dmv-list').querySelectorAll('[data-mv]').forEach(i => { i.checked = e.target.checked; }); syncMove(); });
       $('dad-q').addEventListener('input', renderAddStu); $('dad-list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addStu(b.dataset.add); });
       $('btn-curweek').addEventListener('click', () => { S.offset = 0; renderAll(); });
       $('st-list').addEventListener('click', async e => { const c = e.target.closest('[data-copylink]'); if (c) { const url = new URL('hs/' + encodeURIComponent(c.dataset.copylink), location.href).href; try { await navigator.clipboard.writeText(url); toast('Đã sao chép link của ' + c.dataset.name); } catch (er) { toast('Không sao chép được. Link: ' + url); } } });
-      $('st-list').addEventListener('click', e => { const b = e.target.closest('[data-att]'); if (b) { const [a, c] = b.dataset.att.split('|'); openAtt(a, c); } });
-      ['da-present', 'da-late', 'da-excused', 'da-absent', 'da-clear'].forEach(id => $(id).addEventListener('click', e => { const [a, c] = $('da-key').value.split('|'), i = e.currentTarget.id; closeDlgs(); setAtt(a, c, i === 'da-absent' ? 'absent' : i === 'da-excused' ? 'excused' : i === 'da-late' ? 'late' : i === 'da-present' ? 'present' : null); }));
       $('session-history-list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) openMat(b.dataset.mat); else if (b.dataset.atts) openAtts(b.dataset.atts); else if (b.dataset.sid) openSessDlg(b.dataset.sid); else if ('more' in b.dataset) { S.histAll = true; renderHistory(); icons(); } });
       $('fund-stu').addEventListener('change', tickFund);
       $('fund-stu').addEventListener('click', e => { const w = e.target.closest('[data-wk]'), m = e.target.closest('[data-mem]'); const k = e.target.closest('[data-fm]'); if (k) { S.fundM = k.dataset.fm; renderFund(); } else if (e.target.closest('[data-owe]')) openOwe(e.target.closest('[data-owe]').dataset.owe); else if (w) openWeek(w.dataset.wk); else if (m) openMem(m.dataset.mem); });
