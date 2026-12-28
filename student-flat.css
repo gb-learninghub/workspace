@@ -58,7 +58,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .lp-row{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) var(--r)!important;column-gap:16px;align-items:center;min-height:60px;margin:0;padding:6px 0!important;border:0!important;border-top:1px solid #DDD9D0!important;border-radius:0;background:none!important}
 & .fx-rows>:first-child{border-top:0!important}
 & .lp-row .lp-name{grid-area:auto;font-size:16px;font-weight:600;color:#16181D;overflow-wrap:anywhere}
-& .lp-row.done .lp-name{color:#15803D}& .lp-row.done .lp-name::before{content:'✓ '}
+& .lp-row.done .lp-name{color:#15803D}
 & .lp-row .lp-bits{grid-area:auto;margin:0;font-size:14px;color:#5F6B7A;text-align:left;justify-content:flex-start}
 & .lp-row .lp-btn{grid-area:auto;justify-self:end;display:inline-flex;align-items:center;gap:4px;width:auto;min-width:0;min-height:44px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:#16181D;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
 & .lp-row .lp-btn svg{display:none}
