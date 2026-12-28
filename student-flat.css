@@ -278,3 +278,6 @@ html:root:root:root:root:root body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sk]{color:var(--sk)!important}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-row.done :is(.lp-sc,.lp-ok){color:#15803D}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-h.c-sch{color:#1D5FBF!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop .rp-h.c-hw{color:#BE3A6E!important}
+/* Tên ngắn cho điện thoại để tiêu đề vừa một hàng (Bảo chốt 28/12/2026) */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:none}
+@media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-lg{display:none}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:inline}}
