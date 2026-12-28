@@ -396,3 +396,30 @@ html body.student-dashboard-view .student-shell.student-shell-inner-tabs>.studen
 .t-dd:focus-visible{outline:2px solid #16181D;outline-offset:2px}
 .t-dd.miss small::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;background:#D9541E;vertical-align:1px}
 @media(max-width:640px){.t-dd{grid-template-columns:minmax(0,1fr);row-gap:0;padding:4px 0 8px;font-size:13px;line-height:18px}.t-dd b{font-size:15px}.t-dd small{font-size:12px}.t-dd.miss small::after{position:absolute;top:9px;left:24px;margin:0}}
+
+/* Từ điển cùng kiểu với Sổ từ vựng của học sinh (Bảo yêu cầu 28/12/2026): ô tìm chỉ có gạch dưới, hàng lọc toàn chữ, không nút icon, từ ngăn bằng vạch, hai cột cách 44px */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-bar{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px;flex:none;margin:0 0 12px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-search{flex:1 0 100%;height:44px;padding:0;margin:0 0 8px;border:0;border-bottom:1px solid #6B6F78;border-radius:0;background:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-search:focus-within{border-bottom-color:#C99A2E;box-shadow:0 1px 0 #C99A2E}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-fr{display:flex;flex:1 1 0;min-width:0;gap:24px;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-fr .vsel{height:44px!important;padding:0!important;font-size:15px!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-fr .vsel-b{font-size:15px!important;padding-right:24px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-acs{display:flex;gap:24px;flex:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-tx{height:44px;padding:0;border:0;border-radius:0;background:none;color:#16181D;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:underline 2px #A9A493;text-underline-offset:6px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-tx[data-td=add]{text-decoration-color:#E5C16B}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-tx:disabled{color:#5F6B7A;text-decoration:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-2c{column-gap:44px;border-top:1px solid #6B6F78}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-2c>.ve-col:first-child,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-2c>.ve-col:last-child{padding:0;border:0}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-row{padding:10px 0;border:0;border-bottom:1px solid #DDD9D0;border-radius:0;background:none!important}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-w{font-size:15px;font-weight:700}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-pos,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-ipa,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-mean{font-size:15px}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-tp .vp,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-mean .vp{height:auto;padding:0;background:none;font-size:15px;font-weight:600}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-au{width:44px;justify-content:flex-end;background:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-pager .td-btn{border:0;background:none;color:#16181D}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-pager .td-pg{font-size:15px;color:#5F6B7A}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-pager .td-pg input{border:0;border-bottom:1px solid #6B6F78;border-radius:0;background:none}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-none{text-align:left;padding:16px 0;font-size:15px;color:#5F6B7A}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-im{margin-right:auto}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .vsel-menu{min-width:190px;border-radius:0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .vsel-menu:not(:has(.n:not(:empty))) .n{display:none}
+@media(hover:hover){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-row.tap:hover .ve-w,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-tx:hover,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-au:hover{color:#8A6100}}
+@media(max-width:1023px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-search{flex:1 1 0;order:0;margin:0}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-acs{order:1;gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-bar{column-gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .td-fr{order:2;flex:1 0 100%;margin-top:8px}}
+@media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .td-main .ve-2c{border-top:0}}
