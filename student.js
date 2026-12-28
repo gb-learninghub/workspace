@@ -221,7 +221,7 @@
       window.__gbAsg = window.__gbAsg || {};
       const asgRow = (a, ie) => {
         window.__gbAsg[a.code] = a;
-        const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, notYet = a.is_open === false, locked = notYet;
+        const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now && (!a.attempts || (a.kind === 'homework' && a.parts_total > 1 && (a.parts_done || 0) < a.parts_total)), notYet = a.is_open === false, locked = notYet;
         const multi = a.kind === 'homework' && a.parts_total > 1, partsDone = a.parts_done || 0;
         const state = isRead(a) ? 'Để đọc' : a.attempts ? ((multi && partsDone < a.parts_total) ? 'Đang làm' : 'Đã làm') : (notYet ? 'Chưa mở' : draftOf(a) ? 'Đang làm dở' : 'Chưa làm');
         const bits = [`<span class="asg-st${a.attempts ? ' on' : ''}">${state}</span>`];
