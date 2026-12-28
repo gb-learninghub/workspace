@@ -94,12 +94,12 @@
       var hideIcon = st.hide === 'off' ? 'eye' : st.hide === 'meaning' ? 'eye-off' : 'languages';
       var focus = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-vnb-q]');
       bar.innerHTML = '<div class="vnb-tb"><label class="vnb-search"><i data-lucide="search"></i><input type="search" data-vnb-q placeholder="Tìm từ hoặc nghĩa" value="' + esc(st.q) + '" aria-label="Tìm từ"></label>' +
-        '<button type="button" class="vnb-ib' + (st.hide !== 'off' ? ' on' : '') + '" data-vnb="hide" aria-label="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra"><i data-lucide="' + hideIcon + '"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="sort" aria-label="Đổi cách sắp xếp"><i data-lucide="arrow-up-down"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="group" aria-label="Đổi cách nhóm"><i data-lucide="layers"></i></button>' +
-        '<button type="button" class="vnb-ib' + (st.panel === 'import' ? ' on' : '') + '" data-vnb="import" aria-label="Nhập danh sách từ"><i data-lucide="clipboard-paste"></i></button>' +
-        '<button type="button" class="vnb-ib" data-vnb="export" aria-label="Sao chép sổ"><i data-lucide="download"></i></button>' +
-        '<button type="button" class="vnb-ib on" data-vnb="add" aria-label="Thêm từ"><i data-lucide="plus"></i></button></div>' +
+        '<button type="button" class="vnb-ib' + (st.hide !== 'off' ? ' on' : '') + '" data-vnb="hide" aria-label="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra" title="Ẩn nghĩa hoặc ẩn từ để tự kiểm tra"><i data-lucide="' + hideIcon + '"></i></button>' +
+        '<button type="button" class="vnb-ib" data-vnb="sort" aria-label="Đổi cách sắp xếp" title="Đổi cách sắp xếp"><i data-lucide="arrow-up-down"></i></button>' +
+        '<button type="button" class="vnb-ib" data-vnb="group" aria-label="Đổi cách nhóm" title="Đổi cách nhóm"><i data-lucide="layers"></i></button>' +
+        '<button type="button" class="vnb-ib' + (st.panel === 'import' ? ' on' : '') + '" data-vnb="import" aria-label="Nhập danh sách từ" title="Nhập danh sách từ"><i data-lucide="clipboard-paste"></i></button>' +
+        '<button type="button" class="vnb-ib" data-vnb="export" aria-label="Sao chép sổ" title="Sao chép sổ"><i data-lucide="download"></i></button>' +
+        '<button type="button" class="vnb-ib on" data-vnb="add" aria-label="Thêm từ" title="Thêm từ"><i data-lucide="plus"></i></button></div>' +
         '<div class="vf vnb-chips">' + drops + chips + '</div>';
       icons();
       if (focus) { var i = bar.querySelector('[data-vnb-q]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
@@ -151,6 +151,12 @@
         if (needH) { cur.parts.push({ h: g }); cur.units++; lastG = g; }
         cur.parts.push({ x: x }); cur.units++;
       });
+      /* Ít từ, chỉ đủ một trang: máy tính chia đôi cho hai cột, không để nửa phải trống (Bảo yêu cầu 28/12/2026) */
+      if (spread() && pages.length === 1 && L.length > 1) {
+        var ps = pages[0].parts, i = Math.ceil(ps.length / 2), h = null;
+        if (ps[i - 1].h) i--;
+        if (i > 0 && i < ps.length) { if (!ps[i].h) { for (var j = i; j >= 0 && !h; j--) if (ps[j].h) h = ps[j]; } pages = [{ parts: ps.slice(0, i) }, { parts: (h ? [h] : []).concat(ps.slice(i)) }]; }
+      }
       return pages;
     }
     function pageHtml(p, no) {
