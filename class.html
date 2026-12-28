@@ -50,7 +50,8 @@
   /* Trang riêng của lớp: bốn mục ở menu (Bảo chốt 23/12/2026) */
   body:not([data-tab="tong-quan"]) main>[data-t="tong-quan"]:not(.cw-top),body:not([data-tab="bai-tap"]) main>[data-t="bai-tap"],body:not([data-tab="hoc-sinh"]) main>[data-t="hoc-sinh"],body:not([data-tab="lich-su"]) main>[data-t="lich-su"],body:not([data-tab="quy"]) main>[data-t="quy"],body:not([data-tab="diem-game"]) main>[data-t="diem-game"]{display:none!important}
   main>[data-t]{margin-top:0!important;margin-bottom:16px!important}
-  .cw-back{display:none}
+  /* mũi tên về danh sách lớp, cạnh tên lớp, mọi khổ máy (Bảo yêu cầu 28/12/2026) */
+  .cw-back{display:inline-flex;align-items:center;justify-content:flex-start;position:relative;top:-2px;width:36px;height:44px;margin:-10px 0 -10px -3px;color:inherit;vertical-align:middle}.cw-back:hover{color:#8A6100}
   .wk-nav{display:flex;margin:-12px 0;align-items:center;font-size:14px;font-weight:600;color:#16181D;font-variant-numeric:tabular-nums;white-space:nowrap}#wk-ov{display:flex;align-items:center;gap:14px}#week-indicator{min-width:104px;text-align:center}
   html body .wk-nav:not(#_):not(#_)>button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#16181D!important;cursor:pointer}
   html body .wk-nav:not(#_):not(#_)>#btn-curweek{order:-1;width:auto;margin-right:6px!important;font-size:13px!important;font-weight:700;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}html body .wk-nav:not(#_):not(#_)>#btn-curweek:disabled{display:none}
@@ -90,24 +91,25 @@
   .cw-r.now>b>span{box-shadow:inset 0 -8px #F6E3B0}
   .cw-r em{font-style:normal;font-size:13px;color:#5B626E;white-space:nowrap}
   .cw-0{margin:0;padding:16px 0;font-size:14px;color:#5B626E}
-  /* Bài tập: mỗi Đề hoặc chương trình một khung, hàng là bài, cột là học sinh (Bảo chốt 24/12/2026) */
-  .gb-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--gw)),1fr));gap:16px;align-items:start}
-  .gb-b{min-width:0;border:1px solid #E6E4DF;border-radius:6px;background:#fff}
-  .gb{width:100%;max-width:none;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;color:#1B1D22}
-  .gb :is(th,td){height:48px;padding:6px 4px;border-top:1px solid #E6E4DF;text-align:center;font-weight:400;vertical-align:middle}
-  .gb thead th{height:40px;border-top:0;background:#F7F6F3;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .gb thead th:first-child{border-radius:6px 0 0 0;font-size:15px;font-weight:700;color:#16181D}.gb thead th:last-child{border-radius:0 6px 0 0}
-  .gb :is(th,td):first-child{width:var(--gn);padding-left:14px;text-align:left}
-  .gb tbody th button{display:block;width:100%;min-height:36px;padding:0;border:0;background:none;font-size:14px;font-weight:600;line-height:1.3;text-align:left;color:inherit;cursor:pointer;overflow-wrap:anywhere}
-  .gb tbody tr:hover>*{background:#F7F6F3}.gb tbody tr:hover button{text-decoration:underline}
-  .gb small{display:block;font-size:12px;font-weight:400;color:#5B626E;white-space:nowrap}
-  .gb td>span{font-weight:600}.gb .low{color:#B54708}.gb .miss{color:#B42318;font-size:13px}.gb td>.no{color:#5F6B7A;font-weight:400}
-  .gb-l{margin:12px 0 0;font-size:13px;color:#5B626E}
-  .gb .gb-k{display:none}.it-s{display:none}
+  /* Bài tập: một bảng phẳng, mọi hàng đúng một dòng cao 44px (28/12/2026). IELTS (.gb.de): hàng là Đề, cột là kỹ năng; còn lại: hàng là bài, cột là học sinh */
+  .gb-w{--h:299px}.gb+.gb{margin-top:28px}
+  .gb{width:100%;max-width:none;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:15px;color:#16181D}
+  .gb :is(th,td){box-sizing:border-box;height:44px;padding:0 12px 0 0;border-top:1px solid #DDD9D0;text-align:left;font-weight:400;line-height:20px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gb thead th{height:40px;border-top:0;border-bottom:1px solid #6B6F78;font-size:13px;font-weight:600;color:#5F6B7A}.gb tbody tr:first-child>*{border-top:0}
+  .gb tr.sub>*{border-top:0}.gb.de tbody th[rowspan]{padding-top:12px;vertical-align:top}.gb.de tbody th{font-weight:600}
+  .gb tbody button{display:block;width:100%;height:43px;padding:0;border:0;background:none;font:inherit;font-weight:600;text-align:left;color:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gb:not(.de) tbody tr{cursor:pointer}.gb:not(.de) tbody tr:hover button,.gb.de td>button:hover>*{color:#8A6100}
+  .cw-h>div:has(>#btn-allcols[hidden]){display:none}
+  html body #cw-prog-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>button{padding:0!important}html body #cw-prog-tabs:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){gap:22px!important}
+  .gb small{margin-left:5px;font-size:12px;line-height:1;font-weight:600;color:#5F6B7A}
+  .gb :is(td,button)>span{font-weight:600}.gb .low{color:#B54708}.gb .miss{color:#B42318}.gb :is(td,button)>:is(.no,.due){color:#5F6B7A;font-weight:400}
+  .gb .c-de{width:var(--h)}.gb .c-de.two,.gb .c-em{width:calc(var(--h)/2)}.gb .c-1{width:var(--h)}.gb .c-t{width:calc(var(--h)*2)}.gb.many .c-t{width:calc(var(--h)*2 - 92px)}.gb.many .c-t.tight{width:272px}.gb .c-k{width:92px}
+  .gb-l{margin:12px 0 0;font-size:13px;color:#5F6B7A}
+  .gb:not(.many) .gb-k{display:none}.it-s{display:none}
   /* điện thoại: lớp đông không đủ chỗ cho từng em, hàng chỉ ghi số em đã làm, bấm vào xem điểm từng em */
   @media(max-width:640px){
-    .gb thead{display:table-header-group}
-    .gb.many :is(.gb-e,.gb-c){display:none}.gb.many .gb-k{display:table-cell;width:84px}.gb :is(th,td):first-child{width:auto}.gb:not(.many) .gb-e{width:92px}
+    .gb thead{display:table-header-group}.gb :is(th,td){padding-right:8px}
+    .gb.many .gb-e{display:none}.gb .c-de{width:84px}.gb .c-de.two{width:60px}.gb .c-em{width:80px}.gb .c-1{width:auto}.gb:is(.many,:not(.many)) .c-t:is(.tight,:not(.tight)){width:auto}.gb:not(.many) col.gb-e{width:92px}.gb .c-k{width:72px}
     .it-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}
     .it-s>span{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;background:#F3F2EF;font-size:14px;color:#16181D}.it-s b{font-weight:600}.it-s small{margin-left:5px;font-size:12px;font-weight:400;color:#5B626E}.it-s .low{color:#B54708}.it-s .miss{color:#B42318}
   }
@@ -157,12 +159,11 @@
     .cw-two .cw-c>:last-child{flex:1;min-height:0;overflow-y:auto;margin-right:-20px;padding:0 20px 0 0;scrollbar-width:thin}
     main>:is([data-t="bai-tap"],[data-t="lich-su"],[data-t="hoc-sinh"],[data-t="quy"],[data-t="diem-game"]){display:flex;flex-direction:column}
     main>[data-t]>:is(.cw-h,.flex){flex:none}
-    #cw-prog{display:flex;flex-direction:column;min-height:0}.gb-w{flex:0 1 auto;min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}.gb thead th{position:sticky;top:0;z-index:2}.gb-l{flex:none}
+    #cw-prog{display:flex;flex-direction:column;min-height:0}.gb-w{flex:0 1 auto;min-height:0;scrollbar-gutter:stable;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}.gb thead th{position:sticky;top:0;z-index:2}.gb-l{flex:none}
     #session-history-list,#fund-list,#gm-list,main>[data-t="hoc-sinh"]>.overflow-x-auto{min-height:0;overflow:auto;margin-right:-20px;padding-right:20px;scrollbar-width:thin}
     main>[data-t="hoc-sinh"] thead th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:inset 0 -1px #E6E4DF}
   }
-  @media(min-width:1024px){#lms-nav>a.nav-back{color:#B4B9C3!important;margin-bottom:6px!important}#lms-nav>a.nav-back .ic-t,#lms-nav>a.nav-back svg{background:none!important}}
-  @media(max-width:1023px){#lms-nav>a.nav-back{display:none!important}html body:has(>#lms-nav)>header #class-title-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important}#class-title-text{white-space:nowrap}.cw-back{display:inline-flex;align-items:center;justify-content:center;width:32px;height:44px;margin-right:2px;color:inherit;vertical-align:middle}}
+  @media(max-width:1023px){.cw-back{top:0}html body:has(>#lms-nav)>header #class-title-header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important}#class-title-text{white-space:nowrap}}
   @media(max-width:640px){html body #lms-nav[data-page="class"]{gap:0!important;justify-content:space-between!important}html body:has(>#lms-nav)>#lms-nav[data-page="class"]>a{min-width:0!important}}
   .dlg .row2{display:grid;grid-template-columns:1fr 1fr}
   .dlg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
@@ -251,12 +252,12 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col relative">
 
 <nav id="lms-nav" data-page="class" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px;width:auto;max-width:100%;display:block"></div></nav>
-  <script src="nav.js?v=7"></script><script src="lms-todo.js?v=22"></script>
+  <script src="nav.js?v=8"></script><script src="lms-todo.js?v=22"></script>
 
   <!-- NÚT KHÓA BẢO MẬT GIÁO VIÊN -->
 <header class="has-week bg-white border-b border-slate-200 sticky top-0 z-30 page-title-header">
     <div class="w-full max-w-none mx-auto px-3 sm:px-5 lg:px-7 py-3 flex items-center justify-between">
-      <h1 class="page-header-title" id="class-title-header"><a class="cw-back" href="classes.html" aria-label="Về danh sách lớp"><i data-lucide="chevron-left" class="w-5 h-5"></i></a><button type="button" id="class-title-text" aria-haspopup="dialog" title="Đổi sang lớp khác">Đang tải...</button><button type="button" id="class-state" class="state-text" aria-haspopup="dialog" aria-label="Đổi trạng thái lớp"></button></h1>
+      <h1 class="page-header-title" id="class-title-header"><a class="cw-back" href="classes.html" aria-label="Về danh sách lớp" title="Về danh sách lớp"><i data-lucide="arrow-left" class="w-6 h-6"></i></a><button type="button" id="class-title-text" aria-haspopup="dialog" title="Đổi sang lớp khác">Đang tải...</button><button type="button" id="class-state" class="state-text" aria-haspopup="dialog" aria-label="Đổi trạng thái lớp"></button></h1>
       <div class="header-tools page-header-actions flex items-center gap-2">
       <div id="hdr-actions">
         <a id="btn-meet" href="https://meet.google.com" target="_blank" rel="noopener" class="hero-btn solid" title="Vào lớp Online" aria-label="Vào lớp Online"><i data-lucide="video" class="w-4 h-4"></i></a>
@@ -318,7 +319,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       </div>
     </div>
     <section class="cw-c" data-t="bai-tap">
-      <div class="cw-h"><div style="margin-left:auto"><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div><div class="lp-progs pd-tabs" id="cw-prog-tabs" role="tablist" aria-label="Chọn chương trình" style="margin-left:0" hidden></div></div>
+      <div class="cw-h"><div class="lp-progs pd-tabs" id="cw-prog-tabs" role="tablist" aria-label="Chọn chương trình" style="margin-left:0" hidden></div><div style="margin-left:auto"><button type="button" id="btn-allcols" class="pill pb" style="display:none!important" hidden></button></div></div>
       <div id="cw-prog"><p class="cw-0">Đang tải...</p></div>
     </section>
     <div data-t="hoc-sinh" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
@@ -904,10 +905,19 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       /* Đề mới ở trên; chương trình thì nhóm có bài gần nhất ở trên */
       const no = g => /^Đề \d/.test(g.g) ? Number(g.g.slice(3)) : -1, list = Object.values(G).sort((x, y) => no(y) - no(x) || y.at.localeCompare(x.at));
       const n = S.students.length, nm = S.students.map(st => { const w = String(st.student_name).trim().split(/\s+/), l = w[w.length - 1]; return S.students.filter(y => shortName(y.student_name) === l).length > 1 ? w.slice(-2).join(' ') : l; });
-      const cell = x => `<td class="gb-e">${markHtml(x)}</td>`;
-      const info = c => (n > 3 ? `<small class="gb-c">${c.did.length}/${c.who.length} em</small>` : '') + (c.due && c.due >= new Date() ? `<small>Hạn ${shortDate(c.due)}</small>` : '');
-      $('cw-prog').innerHTML = `<div class="gb-w" style="--gn:${n > 4 ? 200 : 170}px;--gw:${(n > 4 ? 200 : 170) + n * (n > 2 ? 78 : 92)}px" tabindex="0" role="region" aria-label="Bài tập và điểm cả lớp">${list.map(g => `<div class="gb-b"><table class="gb${n > 3 ? ' many' : ''}"><thead><tr><th scope="col">${esc(g.g)}</th>${S.students.map((st, i) => `<th scope="col" class="gb-e" title="${esc(st.student_name)}">${esc(nm[i])}</th>`).join('')}<th scope="col" class="gb-k">Đã làm</th></tr></thead><tbody>${g.l.sort((x, y) => x.o - y.o).map(({ c, i, t }) => `<tr data-col="${i}"><th scope="row"><button type="button" data-col="${i}">${esc(t)}${info(c)}</button></th>${S.students.map(st => cell(c.cell[st.id])).join('')}<td class="gb-k"><span>${c.did.length}/${c.who.length}</span></td></tr>`).join('')}</tbody></table></div>`).join('')}</div><p class="gb-l">Điểm lần làm đầu. Chữ cam: đúng dưới 50%. Bấm tên bài để xem câu sai.</p>`;
+      const cell = (c, st, tag) => { const x = c && c.cell[st.id], h = x ? cellHtml(c, x) : ''; return `<td class="gb-e">${h && tag ? `<button type="button" data-col="${S.cols.indexOf(c)}" aria-label="Xem ${esc(c.t)}, ${esc(st.student_name)}">${h}</button>` : h}</td>`; };
+      /* IELTS: mỗi Đề một hàng (lớp nhiều em thì mỗi em một dòng trong Đề đó), mỗi kỹ năng một cột */
+      const SK = ['Reading', 'Listening', 'Writing', 'Speaking'], de = list.filter(g => no(g) > -1), rest = list.filter(g => no(g) < 0), D = [], used = new Set();
+      de.forEach(g => g.l.forEach(x => { const k = SK.find(y => x.t.startsWith(y)), t = g.g + x.t.slice(k.length); let d = D.find(y => y.t === t); if (!d) D.push(d = { t, by: {} }); if (d.by[k]) rest.push({ g: 'Bài khác', l: [Object.assign(x, { t: x.c.t })] }); else { d.by[k] = x.c; used.add(k); } }));
+      const sk = SK.filter(k => used.has(k)), two = n > 1;
+      const deHtml = !D.length ? '' : `<table class="gb de"><colgroup><col class="c-de${two ? ' two' : ''}">${two ? '<col class="c-em">' : ''}${sk.map((_, i) => `<col${i || sk.length !== 3 ? '' : ' class="c-1"'}>`).join('')}</colgroup><thead><tr><th scope="col">Đề</th>${two ? '<th scope="col">Học sinh</th>' : ''}${sk.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>${D.map(d => S.students.map((st, i) => `<tr${i ? ' class="sub"' : ''}>${i ? '' : `<th scope="row"${two ? ` rowspan="${n}"` : ''}>${esc(d.t)}</th>`}${two ? `<td title="${esc(st.student_name)}">${esc(nm[i])}</td>` : ''}${sk.map(k => cell(d.by[k], st, 1)).join('')}</tr>`).join('')).join('')}</tbody></table>`;
+      /* Các chương trình khác: mỗi bài một hàng, mỗi em một cột */
+      const many = n > 3, tbl = g => `<table class="gb${many ? ' many' : ''}"><colgroup><col class="c-t${n > 6 ? ' tight' : ''}">${many ? '<col class="c-k">' : ''}${S.students.map(() => '<col class="gb-e">').join('')}</colgroup><thead><tr><th scope="col">${list.length > 1 ? esc(g.g) : 'Bài'}</th><th scope="col" class="gb-k">Đã làm</th>${S.students.map((st, i) => `<th scope="col" class="gb-e" title="${esc(st.student_name)}">${esc(nm[i])}</th>`).join('')}</tr></thead><tbody>${g.l.sort((x, y) => x.o - y.o).map(({ c, i, t }) => `<tr data-col="${i}"><th scope="row"><button type="button" data-col="${i}" title="${esc(t)}">${esc(t)}</button></th><td class="gb-k">${c.did.length}/${c.who.length}</td>${S.students.map(st => cell(c, st)).join('')}</tr>`).join('')}</tbody></table>`;
+      const note = 'Điểm lần đầu. Chữ cam: dưới 50%. P: chỉ làm Practice.';
+      $('cw-prog').innerHTML = `<div class="gb-w" tabindex="0" role="region" aria-label="Bài tập và điểm cả lớp">${deHtml}${rest.map(tbl).join('')}</div><p class="gb-l">${many && !D.length ? `<span class="pd-w">${note} Bấm tên bài để xem câu sai.</span><span class="pd-n">Bấm tên bài để xem điểm từng em, câu sai.</span>` : `${note}<span class="pd-w"> Bấm ${D.length ? 'điểm' : 'tên bài'} để xem câu sai.</span>`}</p>`;
     }
+    /* Ô điểm trong bảng, luôn một dòng: chưa làm mà còn hạn thì ghi hạn */
+    const cellHtml = (c, x) => { const m = x.mock || x.prac; return m ? `<span class="${m.p != null && m.p < .5 ? 'low' : ''}">${esc(m.v).replace(/^Band /, '<span class="pd-w">Band </span>')}</span>${x.mock ? '' : '<small title="Chỉ làm Practice">P</small>'}` : x.late ? '<span class="miss">Thiếu</span>' : c.due && c.due >= new Date() && c.mock.length ? `<span class="due">Hạn ${shortDate(c.due)}</span>` : '<span class="no" aria-label="Chưa làm">–</span>'; };
     const markHtml = x => { const m = x && (x.mock || x.prac); return !x ? '' : m ? `<span class="${m.p != null && m.p < .5 ? 'low' : ''}">${esc(m.v)}</span>${x.mock ? '' : '<small>Practice</small>'}` : x.late ? '<span class="miss">Thiếu</span>' : '<span class="no" aria-label="Chưa làm">–</span>'; };
     /* Bài thuộc khung nào: [khung, tên hàng, thứ tự]. IELTS gom theo Đề, còn lại gom theo chương trình, số đề mới ở trên, bài "(cũ)" xuống dưới */
     function placeOf(c) {

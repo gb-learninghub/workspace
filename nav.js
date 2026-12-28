@@ -151,7 +151,7 @@
   var html = '';
   /* Trang của từng lớp có menu riêng: bốn mục của lớp và lối về danh sách lớp; class.html tự đổi mục theo # */
   if (page === 'class') {
-    nav.insertAdjacentHTML('beforeend', '<a href="classes.html" class="nav-back"><i data-lucide="chevron-left"></i><span>Lớp học</span></a>' +
+    nav.insertAdjacentHTML('beforeend', 
       [['tong-quan', 'Tổng quan', 'layout-dashboard'], ['bai-tap', 'Bài tập', 'library'], ['hoc-sinh', 'Học sinh', 'users'], ['lich-su', 'Lịch sử', 'history']].map(function (it, i) {
         return '<a href="#' + it[0] + '"' + (i ? '' : ' aria-current="page"') + '><i data-lucide="' + it[2] + '"></i><span>' + it[1] + '</span></a>';
       }).join(''));
