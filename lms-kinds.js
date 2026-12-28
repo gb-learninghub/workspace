@@ -2,9 +2,14 @@
    GBKinds.of({t, path}) trả hàm: số câu -> {t: dạng bài, sk: phần}; bài chưa chia được theo dạng thì trả null. */
 (function () {
   const AC = { TN: [[12, 'Điền từ'], [17, 'Sắp xếp'], [22, 'Điền câu'], [40, 'Đọc hiểu']], VA: [[35, 'Trắc nghiệm'], [40, 'Tìm lỗi sai'], [45, 'Câu đồng nghĩa'], [60, 'Đọc hiểu']] };
-  /* IELTS: tên và thứ tự dạng câu theo ielts.org (IELTS Academic, Reading 11 dạng, Listening 6 dạng) */
-  const RD = ['Multiple choice', 'True/False/Not given', 'Yes/No/Not given', 'Matching information', 'Matching headings', 'Matching features', 'Matching sentence endings', 'Sentence completion', 'Summary/note/table/flow chart completion', 'Diagram label completion', 'Short-answer questions'];
-  const LS = ['Multiple choice', 'Matching', 'Plan/map/diagram labelling', 'Form/note/table/flow chart completion', 'Sentence completion', 'Short-answer questions'];
+  /* IELTS: tên và thứ tự dạng câu theo ielts.org (IELTS Academic, Reading 11 dạng, Listening 6 dạng); riêng nhóm summary, note, table, form, flow chart tách thành từng dạng (Bảo yêu cầu 28/12/2026) */
+  const RD = ['Multiple choice', 'True/False/Not given', 'Yes/No/Not given', 'Matching information', 'Matching headings', 'Matching features', 'Matching sentence endings', 'Sentence completion', 'Summary completion', 'Note completion', 'Table completion', 'Flow chart completion', 'Diagram label completion', 'Short-answer questions'];
+  const LS = ['Multiple choice', 'Matching', 'Plan/map/diagram labelling', 'Form completion', 'Note completion', 'Table completion', 'Flow chart completion', 'Summary completion', 'Sentence completion', 'Short-answer questions'];
+  /* loại nào được nhắc trước trong lời dẫn thì theo loại đó (Complete the notes below: Crime Report Form là note); không nhắc thì theo kiểu ô của file */
+  function fillKind(k, x) {
+    const m = /flow-?\s?chart|summary|description|\bnotes?\b|\btable\b|\bform\b/i.exec(x), w = m ? m[0].toLowerCase() : k === 'form' ? 'form' : k === 'table' || k === 'cells' ? 'table' : 'note';
+    return /^flow/.test(w) ? 'Flow chart completion' : /^(summary|description)/.test(w) ? 'Summary completion' : w[0] === 'n' ? 'Note completion' : w === 'table' ? 'Table completion' : 'Form completion';
+  }
   /* x là lời dẫn của nhóm câu, k là kiểu ô trả lời trong file bài */
   function readingKind(k, x) {
     if (k === 'tfng') return /\b(views|claims)\b/i.test(x) ? RD[2] : RD[1];
@@ -13,18 +18,18 @@
     if (/\bmatch each|classify/i.test(x)) return RD[5];
     if (/phrase from the list/i.test(x) && /sentences/i.test(x)) return RD[6];
     if (k === 'mcq' || k === 'multi') return RD[0];
-    if (/label|diagram/i.test(x)) return RD[9];
-    if (/summary|notes?\b|table|flow-?\s?chart|description/i.test(x)) return RD[8];
+    if (/label|diagram/i.test(x)) return RD[12];
+    if (/summary|notes?\b|table|flow-?\s?chart|description/i.test(x)) return fillKind(k, x);
     if (/sentences?/i.test(x)) return RD[7];
-    return k === 'fill' ? RD[10] : k === 'notes' || k === 'cells' ? RD[8] : RD[5];
+    return k === 'fill' ? RD[13] : k === 'notes' || k === 'cells' ? fillKind(k, x) : RD[5];
   }
   function listeningKind(k, x, map) {
     if (k === 'mcq' || /choose (two|three|four|five) letters/i.test(x)) return LS[0];
     if (map || /\blabel\b|\b(map|plan|diagram)\b(?! ?ning)/i.test(x) && k !== 'table') return LS[2];
-    if (k === 'table' || k === 'form' || /summary|notes?\b|table|form\b|flow-?\s?chart/i.test(x)) return LS[3];
+    if (k === 'table' || k === 'form' || /summary|notes?\b|table|form\b|flow-?\s?chart/i.test(x)) return fillKind(k, x);
     if (k === 'match') return LS[1];
-    if (!x || /sentences?/i.test(x)) return LS[4];
-    return /complete|fill in/i.test(x) ? LS[3] : LS[5];
+    if (!x || /sentences?/i.test(x)) return 'Sentence completion';
+    return /complete|fill in/i.test(x) ? fillKind(k, x) : 'Short-answer questions';
   }
   /* đọc dạng câu ngay trong file bài (nhóm câu và lời dẫn), nhớ lại trên máy để lần sau khỏi tải */
   function kindsIn(h, skill) {
@@ -66,7 +71,7 @@
     const ac = /^TN THPT/.test(c.t) ? AC.TN : /^V-ACT/.test(c.t) ? AC.VA : null;
     if (ac) return q => { const x = ac.find(y => q <= y[0]); return x && { t: x[1], sk: '' }; };
     const exam = gs && /^ac\d\d\/(hk\d-de\d+\/|w\d+\/(gs|ac)\d+-hk\d-\d+-)/.test(c.path), sk = exam ? 'GS' : (/^(Reading|Listening) \d/.exec(c.t) || [])[1]; if (!sk || !(exam || /^ielts\//.test(c.path))) return null;
-    const key = 'gb_kind4:' + c.path; let o = null;
+    const key = 'gb_kind5:' + c.path; let o = null;
     try { o = JSON.parse(localStorage.getItem(key)); } catch (e) { /* đọc lại từ file */ }
     if (!o) {
       const r = await fetch(c.path); if (!r.ok) return null;
