@@ -283,3 +283,6 @@ html body .dw .sd-sayr>input:not(#_):not(#_):not(#_){width:100%;height:32px;min-
 #sd-dlg .sd-cs h3{position:sticky;top:50px;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;height:44px;margin:0;padding:0 12px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);font-size:18px;font-weight:700;white-space:nowrap}#sd-dlg .sd-cs h3 span{overflow:hidden;text-overflow:ellipsis}#sd-dlg .sd-cs h3 small{font-size:14px;font-weight:600}
 #sd-dlg .sd-cs.is-nil h3{border-bottom:1px solid #DDD9D0;background:none;color:#5F6B7A;font-size:15px;font-weight:600}#sd-dlg .sd-cs.is-nil h3 small{font-weight:400}#sd-dlg .sd-cs.is-nil+.is-nil{margin-top:-32px}
 #sd-dlg .sd-cb{padding:14px 12px;align-items:start}#sd-dlg .sd-mv{margin-top:-1px}@media(max-width:1023px){#sd-dlg .sd-mv{margin-top:-3px}}#sd-dlg .sd-cb+.sd-cb{border-top:1px solid #B9B4A8}#sd-dlg .sd-ct{font-size:15px;font-weight:700;color:#16181D}#sd-dlg .sd-pv{margin-top:6px}
+
+/* tag Lý thuyết, Bài tập ở bảng Chia file */
+#sd-dlg .sd-cn>b{display:inline-block;min-width:76px;font-weight:700;color:#B04E0F}#sd-dlg .sd-cn>b.is-ly{color:#1D5FBF}#sd-dlg .sd-cf{display:flex;gap:24px;margin:0 0 12px}

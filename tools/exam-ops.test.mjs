@@ -75,3 +75,9 @@ test('xáo đáp án: câu nào phải giữ nguyên', () => {
 });
 
 test('dán chữ chép từ PDF: nối dòng ngắt giữa câu, dòng trống mới tách đoạn', () => { const N = { paras: [{ h: '', src: false }] }, a = 'This is a long fake line copied from a file and it stops right', b = 'here in the middle of it.'; O.paste(N, 0, a + '\n' + b + '\n\nNext one.'); assert.deepEqual(J(N.paras.map(p => p.h)), [a + ' ' + b, 'Next one.']); });
+test('xếp vào phần nào thì Nội dung theo phần đó, dạng bài giữ nguyên', () => {
+  const q = o => ({ n: 1, stem: 'x ______', opts: o, key: '', ans: '' }), P = (kind, mode, o = ['a', 'b', 'c', 'd']) => ({ label: kind, kind, mode, lead: '', title: '', paras: [], qs: [q(o)] });
+  const S = { format: 'gs', parts: [P('Ngữ pháp', 'list'), P('Ngữ âm', 'list'), P('Dạng của từ', 'list', []), P('Viết câu', 'list', []), P('', 'list')] }, f = S.parts.map(O.formOf); O.assign(S, 'Từ vựng');
+  assert.deepEqual(S.parts.map(O.contOf), ['Từ vựng', 'Ngữ âm', 'Từ vựng', 'Từ vựng', 'Từ vựng']); assert.deepEqual(S.parts.map(O.formOf).slice(0, 4), f.slice(0, 4)); assert.equal(S.parts[4].kind, ''); assert.equal(S.parts[0].label, 'Từ vựng 1');
+  const T = { format: 'gs', parts: [P('Ngữ pháp', 'list')] }; O.assign(T, 'Bài tập tăng cường'); assert.equal(O.contOf(T.parts[0]), 'Ngữ pháp');
+});
