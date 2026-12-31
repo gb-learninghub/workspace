@@ -304,3 +304,7 @@ html body .dw .sd-sayr>input:not(#_):not(#_):not(#_){width:100%;height:32px;min-
 /* 31/12/2026: phần nào vào bản nào (Luyện tập, Thi thử, In-class) ở cửa sổ Đăng, Cài đặt */
 .sd-use{display:grid;grid-template-columns:minmax(0,1fr) 72px 60px;gap:0 12px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:15px;color:#16181D}.sd-use>b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sd-useh{height:36px;border-color:#6B6F78}.sd-useh>b{font-weight:700}.sd-useh>span{font-size:13px;font-weight:600;white-space:nowrap;color:#8A6100}.sd-useh>.m{color:#B45309}
 html body .dw .sd-use>.sd-tk:not(#_):not(#_):not(#_){display:flex;align-items:center;justify-content:flex-start;width:100%;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;cursor:pointer}.sd-tk:before{content:"";box-sizing:border-box;width:20px;height:20px;border:1.5px solid #5F6B7A;background:#fff}.sd-tk[aria-checked=true]:before{border-color:#067647;background:#067647 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='m5 12 5 5L19 7'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* 31/12/2026: thông báo ở trang Học liệu, màn hình soạn vuông góc như các khung khác; tab các phần của IELTS thẳng mép khung đen */
+#lms-toast#lms-toast{border-radius:0!important}
+@media(min-width:1024px){#soan#soan#soan.is-one .sd-edit>.kho-sub{margin-left:-12px!important}}

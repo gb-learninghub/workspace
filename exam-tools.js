@@ -12,6 +12,8 @@ window.GBExamTools = (() => {
     + '.edt-bn{position:fixed;z-index:90;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;max-width:94vw;box-sizing:border-box;padding:8px 16px;background:#16181D;color:#fff;font:600 14px/1.4 "Be Vietnam Pro",-apple-system,sans-serif;white-space:nowrap}.edt-bn button{all:unset;cursor:pointer;color:#E5C16B;text-decoration:underline;text-underline-offset:4px}'
     + '.edt-bn[hidden]{display:none!important}.ed-pick #passage [data-ed]{cursor:text;background:#FBF6E6}'
     + 'body:not(.edt-g) #lk button:not([data-k=lw]){display:none!important}' /* tay cầm cỡ chữ, khoảng cách, số cột đè lên chữ: chỉ hiện khi mở bảng Chỉnh giao diện */
+    + ':is(#a#a#a,html) #qs .sbar{position:static!important}' /* lúc Sửa: thanh Submit của IELTS không ghim đáy, khỏi che hàng nút dưới câu */
+    + ':is(#a#a#a,html) .lk-ed #split,:is(#a#a#a,html).lk-ed #split{background:#E6E4DF!important}:is(#a#a#a,html) .lk-ed #split:hover,:is(#a#a#a,html).lk-ed #split:hover{background:#C9922B!important}' /* vạch chia nhạt, rê chuột mới vàng */
     + '@media(max-width:700px){.edt .r{grid-template-columns:minmax(0,1fr) auto}.edt .r>b{grid-column:1/-1}}@media print{.edt{display:none}}';
   const $ = s => document.querySelector(s), all = (s, r) => [...(r || document).querySelectorAll(s)], mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   let tell = null, T = null, box = null, tail = null, pick = false, bn = null, seen = '', hot = null, typed = false, down = false, wait = false;
@@ -35,7 +37,7 @@ window.GBExamTools = (() => {
       const row = (t, ...x) => { const r = mk('div', 'r'); r.append(mk('b', '', t), ...x); box.append(r); }, x = mk('div', 'x'); x.contentEditable = 'plaintext-only'; if (x.contentEditable !== 'plaintext-only') x.contentEditable = 'true'; x.spellcheck = false; x.textContent = T.exp; x.setAttribute('role', 'textbox'); x.setAttribute('aria-multiline', 'true'); x.setAttribute('aria-label', 'Giải thích câu ' + T.no);
       x.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
       x.addEventListener('input', () => { if (!x.textContent.trim()) x.textContent = ''; T.exp = x.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); tell({ act: 'exp', n: T.n, v: T.exp }); }); x.addEventListener('blur', () => { if (box && box.dataset.late) { delete box.dataset.late; setTimeout(draw); } }); row('Giải thích', x);
-      if (T.read) { if (T.ev) row('Dẫn chứng', b1('“' + T.ev + '”', show, 'Xem dẫn chứng trong bài đọc', 'q'), b1('Bỏ', off, 'Bỏ dẫn chứng câu ' + T.no)); else row('Dẫn chứng', b1('Gắn câu trong bài đọc', () => picking(true))); }
+      if (T.read) { if (T.ev) row('Dẫn chứng', b1('“' + T.ev + '”', show, 'Xem dẫn chứng trong bài đọc', 'q'), b1('Bỏ', off, 'Bỏ dẫn chứng câu ' + T.no)); else if (pick) row('Dẫn chứng', mk('span', '', 'Bôi đen câu trong bài đọc'), b1('Thôi', () => picking(false), 'Thôi gắn dẫn chứng')); else row('Dẫn chứng', b1('Gắn câu trong bài đọc', () => picking(true))); }
       const a = mk('div', 'a'); a.append(b1(T.pics ? 'Hình (' + T.pics + ')' : 'Hình', 'pic', 'Hình của câu ' + T.no)); if (T.edit) a.append(b1('Thêm câu', 'add', 'Thêm câu sau câu ' + T.no), b1('Xóa câu', 'del', 'Xóa câu ' + T.no)); if (T.move) a.append(b1('Chuyển câu', 'move', 'Chuyển câu ' + T.no + ' sang phần khác')); if (T.up) a.append(b1('Lên', 'up', 'Dời câu ' + T.no + ' lên')); if (T.down) a.append(b1('Xuống', 'down', 'Dời câu ' + T.no + ' xuống')); if (T.optAdd) a.append(b1('Thêm lựa chọn', 'optadd')); if (T.optDel) a.append(b1('Bỏ ' + T.optDel, 'optdel')); box.append(a);
     }
     if (tail) { tail.remove(); tail = null; }
@@ -52,7 +54,7 @@ window.GBExamTools = (() => {
   }
   const show = () => { const m = marksOf()[0]; if (!m) return; look(); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, look = () => { const p = $('#passage'), v = $('.mvb[data-v="p"]'); if (p && !p.offsetParent && v) v.click(); };
   function off() { const F = new Set(); marksOf().forEach(m => { const f = m.closest('[data-ed]'); m.replaceWith(...m.childNodes); if (f) F.add(f); }); F.forEach(say); }
-  function picking(v) { pick = v; document.body.classList.toggle('ed-pick', v); bn.hidden = !v; if (v) { bn.firstChild.textContent = 'Bôi đen câu làm dẫn chứng cho câu ' + T.no; getSelection().removeAllRanges(); look(); } }
+  function picking(v) { pick = v; document.body.classList.toggle('ed-pick', v); bn.hidden = true; if (v) { bn.firstChild.textContent = 'Bôi đen câu làm dẫn chứng cho câu ' + T.no; getSelection().removeAllRanges(); look(); } draw(); /* câu và bài đọc cùng thấy thì nhắc ngay ở hàng Dẫn chứng; điện thoại, iPad dọc đang ở khung bài đọc thì mới hiện dải nhắc */ if (v) bn.hidden = !!(box && box.offsetParent); }
   /* vùng đang bôi đen, nằm trọn trong một ô chữ */
   const area = () => { const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return null; const r = s.getRangeAt(0), up = n => (n.nodeType === 1 ? n : n.parentNode).closest('[data-ed]'), f = up(r.startContainer); return f && f === up(r.endContainer) ? { f, r } : null; };
   /* nới ra cho trọn chữ, bỏ khoảng trắng hai đầu */
