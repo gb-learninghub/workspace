@@ -456,7 +456,7 @@
       const todoHtml = (() => {
         if (inCls.length) {
           const b = inCls[S.todoI], no = (/\d+/.exec(b.g || '') || [''])[0], nm = !b.sk || b.sk === 'Đề' ? b.g : (b.sk + ' ' + no).trim(), P = b.p || [];
-          const go = b.path ? LMS.withStudent(new URL(b.path + (P.length && !/-lesson\.html/.test(b.path) ? (b.path.includes('?') ? '&' : '?') + 'p=' + P[0] : ''), location.href).href, S.code) : '';
+          const go = b.path ? LMS.withStudent(new URL(b.path + (P.length && !/-lesson\.html/.test(b.path) ? (b.path.includes('?') ? '&' : '?') + 'p=' + P[0] + (/^soan\//.test(b.path) ? '&b=1' : '') : ''), location.href).href, S.code) : '';
           return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào bài</a>` : ''}</div></section>`;
         }
         const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm</span></div><div class="fx-bb"><div><b>Đã xong hết bài</b></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;

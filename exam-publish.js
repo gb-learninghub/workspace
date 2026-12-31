@@ -19,9 +19,15 @@ window.GBExamPublish = (() => {
   const fam = (doc, r) => /^(?:ie|ly)$/.test(doc.format) ? doc.format : { TN: 'tn', DGNL: 'va', TO: 'to' }[r.program] || 'gs';
   const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(fam(doc, r)) || !!no(r));
   function meta(doc, r) { const sp = doc.type === 'Speaking' && r.program === 'IE' && no(r), as = doc.format === 'ie' || sp, m = { page: 'soan/de', skill: null, ...META[sp ? 'ie' : fam(doc, r)](r, sp ? 'Speaking' : doc.skill) }; if (r.part) { m.code += '-' + (as ? r.part : slug(r.part)); if (!as) { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
+  /* Tách phần theo từng bản (Bảo yêu cầu 31/12/2026): P.skip ghi bản nào không lấy phần này (p Luyện tập, m Thi thử, i In-class). Bản đăng ghi live.use = { mock: { at: thứ tự phần, q: số câu }, practice, inclass }; không tách thì không có. Số câu giữ nguyên ở mọi bản. IELTS chưa có */
+  const VERS = [['practice', 'p'], ['mock', 'm'], ['inclass', 'i']], canSplit = doc => !/^(?:ie|ly)$/.test(doc.format) && doc.parts.filter(P => P.qs.length).length > 1, skips = (P, c) => (P.skip || '').includes(c), split = doc => canSplit(doc) && doc.parts.some(P => P.qs.length && P.skip);
+  const takes = (doc, c) => { const A = doc.parts.filter(P => P.qs.length), L = A.filter(P => !skips(P, c)); return L.length ? L : A; }, inMock = doc => split(doc) ? takes(doc, 'm') : doc.parts;
+  const useOf = (doc, B) => Object.fromEntries(VERS.map(([v, c]) => { const T = takes(doc, c), at = B.at.map((p, i) => i).filter(i => T.includes(doc.parts[B.at[i]])); return [v, { at, q: at.flatMap(i => { const [a, z] = B.passages[i].range; return Array.from({ length: z - a + 1 }, (_, k) => a + k); }) }]; }));
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
-  const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : /^Dịch /.test(P.form || '') ? 9 * P.qs.length : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
-  const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;
+  const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(inMock(doc).reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : /^Dịch /.test(P.form || '') ? 9 * P.qs.length : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
+  const full = doc => ({ tn: 50, va: 40, to: Math.max(15, Math.round(inMock(doc).reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60);
+  /* Thi thử chỉ lấy một số phần thì số phút giảm theo số câu còn lại; TOEIC đã tính theo câu sẵn */
+  const cnt = L => L.reduce((n, P) => n + P.qs.length, 0), mins = doc => doc.mins || small(doc) || (split(doc) && doc.format !== 'to' ? Math.max(5, Math.round(full(doc) * cnt(inMock(doc)) / cnt(doc.parts) / 5) * 5) : full(doc));
   /* dạng của từng câu cho khung Dạng bài cần luyện (lms-kinds.js đọc qua exam_kinds); Global Success chỉ tính đề thi */
   const GS = { 'Dạng của từ': 'Từ vựng', 'Biển báo': 'Đọc hiểu', 'Sắp xếp': 'Sắp xếp hội thoại, đoạn văn', 'Kiến thức': '', 'Viết đoạn': '', 'Dịch đoạn văn': '', 'Nghe chép': 'Nghe', 'Nói': 'Giao tiếp' };
   const EN = { 'Điền từ': 'Đọc điền từ', 'Điền câu': 'Đọc điền từ', 'Trắc nghiệm': '', 'Tìm lỗi sai': 'Ngữ pháp', 'Câu đồng nghĩa': 'Viết câu' }, sayGs = t => { const k = EN[t] == null ? t : EN[t]; return GS[k] == null ? k : GS[k]; };
@@ -53,6 +59,7 @@ window.GBExamPublish = (() => {
       live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids, r);
       if (!ie) { live.mins = mins(doc); parts.push({ id: 1, name: 'Cả bài', qids, ...(B.open.some(x => x.t !== 'dict') ? { open: B.open.filter(x => x.t !== 'dict').map(x => ({ q: x.n, kind: x.t })) } : {}) }); if (B.open.length) live.open = B.open.map(x => ({ ...x })); } else if (doc.skill === 'Listening') live.anyOrder = B.anyOrder;
     }
+    if (split(doc)) live.use = useOf(doc, B);
     if (doc.ui && doc.ui.own) live.ui = doc.ui.set;
     if (canMix(doc) && doc.mix) live.mix = mixOf(live.passages);
     /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, số lần làm Mock (0 là không giới hạn), khóa Student's notes ở Mock, có In-class hay không */
@@ -67,7 +74,7 @@ window.GBExamPublish = (() => {
   function shuffled(was, now) { const a = face(was), b = face(now), at = {}; Object.keys(a).forEach(n => { at[a[n]] = at[a[n]] || n; }); return Object.keys(b).filter(n => a[n] !== b[n] && at[b[n]] && at[b[n]] !== n).map(Number); }
   /* câu mở đã đổi chỗ, thêm, bớt: bài dịch, bản thu đã nộp sẽ lệch câu */
   const openKey = L => JSON.stringify(L.open.filter(x => x.t !== 'dict').map(x => [x.n, x.t])), moved = (a, b) => !!(a && a.open) && openKey(a) !== openKey({ open: b.open || [] });
-  const ERR = { no_voice: 'Chưa tạo được giọng đọc cho câu nghe. Kiểm tra mạng, credit ElevenLabs rồi thử lại.', stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
+  const ERR = { no_voice: 'Chưa tạo được giọng đọc cho câu nghe. Kiểm tra mạng, credit ElevenLabs rồi thử lại.', stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu hay đổi phần của bản đó được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };
   const call = async (c, f, a) => { const r = await c.rpc(f, a); if (r.error) throw r.error; return r.data; };
   /* Lý thuyết: một bài lesson để đọc, không câu hỏi, không Mock, không In-class. Làm lại được từ đầu nếu đứt mạng giữa chừng: bài đã tạo thì tìm theo đường dẫn */
@@ -80,7 +87,7 @@ window.GBExamPublish = (() => {
     if (!L.length) await ask(c.from('library_items').insert({ program: d.program, group_label: d.group_label, group_order: d.group_order, part: d.part, part_order: 0, assignment_id: a, auto_assign: false }));
     return { code: d.code || M.code, mock_id: null, practice_id: a, regraded: 0 };
   }
-  return { moved, can, canMix, mixed, meta, mins, pack, shuffled, why,
+  return { VERS, canSplit, split, skips, moved, can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: async (c, id, rev, K, regrade) => {
       if (K.live.frame === 'ly') return sendRead(c, id, rev, K); { const O = (K.live.open || []).filter(x => x.u), m = O.length ? await window.GBExamSay.lines(c, id, O.map(x => x.u)) : {}; if (O.some(x => !m[x.u])) throw new Error('no_voice'); O.forEach(x => { x.u = m[x.u]; }); } if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } if (K.live.ly) { const m = {}; window.GBLesson.words(K.live.ly).forEach(w => { m[w] = ''; }); if (Object.keys(m).length) window.GBLesson.voice(K.live.ly, await window.GBExamSay.make(c, m)); }
