@@ -401,3 +401,5 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .bt
 #soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden]){border-top:1px solid #4A4E57!important;width:100%!important;margin-top:6px;text-align:left;justify-content:flex-start}
 #soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden])~.btn-soft{border-top:0!important;margin-top:0}
 }
+/* cửa sổ hẹp, lúc Làm thử có thêm ô chọn bản (31/12/2026): ẩn chỗ nên xem cho nút Đăng còn chỗ; về Sửa là hiện lại */
+@media(min-width:1024px) and (max-width:1179px){#soan#soan#soan#soan#soan#soan.is-col .sd-hd:has([aria-label="Thao tác"]>[data-k=try][aria-pressed=true]) .sd-top>.sd-warn{display:none!important}}

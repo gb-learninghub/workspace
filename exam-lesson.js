@@ -11,7 +11,7 @@
    Trang không tự viết thêm kiến thức, chỉ xếp lại nội dung Bảo đưa vào. Sửa file này thì tăng ?v= ở library.js (SOAN), soan/run.js. */
 window.GBLesson = (function () {
   'use strict';
-  const KINDS = [['voc', 'Từ vựng'], ['gr', 'Ngữ pháp'], ['nt', 'Ghi chú']], list = x => Array.isArray(x) ? x : [], str = x => x == null ? '' : String(x);
+  const KINDS = [['voc', 'Từ vựng'], ['gr', 'Ngữ pháp'], ['nt', 'Khác']], list = x => Array.isArray(x) ? x : [], str = x => x == null ? '' : String(x);
   const esc = t => str(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), text = h => str(h).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const WORD = /^[a-z][a-z' -]{0,39}$/, spoken = w => { const t = str(w).replace(/[\u2018\u2019]/g, "'").replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); return WORD.test(t) ? t : ''; };
 
@@ -64,7 +64,7 @@ window.GBLesson = (function () {
     if (m.op === 'many') { const R = lines(m.v); if (a !== 'r' || !R.length) return null; const old = x || NEW.r(); if (!old.w) A.splice(n, 1, ...R); else A.splice(n + 1, 0, ...R); return at(n); }
     if (m.op === 'table') { const c = () => ({ h: '' }); A.splice(n + 1, 0, { tb: [[c(), c()], [c(), c()]], th: true }); return at(n + 1); }
     /* tách từ hàng này trở xuống thành mục mới, tức là một trang mới */
-    if (m.op === 'cut') { if (!x || !n || !/^[rb]$/.test(a)) return null; const base = s.t.replace(/\s+\d+$/, '') || { voc: 'Từ vựng', nt: 'Ghi chú' }[s.k], no = L.filter(z => z.t.replace(/\s+\d+$/, '') === base).length + 1; L.splice(m.s + 1, 0, { ...blank(s.k, base + ' ' + String(Math.max(2, no)).padStart(2, '0')), ...(s.n ? { n: s.n } : {}), [a]: A.splice(n) }); return { s: m.s + 1, path: ['t'] }; }
+    if (m.op === 'cut') { if (!x || !n || !/^[rb]$/.test(a)) return null; const base = s.t.replace(/\s+\d+$/, '') || { voc: 'Từ vựng', nt: 'Khác' }[s.k], no = L.filter(z => z.t.replace(/\s+\d+$/, '') === base).length + 1; L.splice(m.s + 1, 0, { ...blank(s.k, base + ' ' + String(Math.max(2, no)).padStart(2, '0')), ...(s.n ? { n: s.n } : {}), [a]: A.splice(n) }); return { s: m.s + 1, path: ['t'] }; }
     if (!x) return null; if (m.op === 'del') { A.splice(n, 1); return A.length ? at(Math.min(n, A.length - 1)) : { s: m.s, path: [] }; }
     if (m.op === 'up' || m.op === 'down') { const z = n + (m.op === 'up' ? -1 : 1); if (!A[z]) return null; [A[n], A[z]] = [A[z], A[n]]; return at(z); }
     if (m.op === 'right' && a === 'q' && x.o[m.v] != null) { x.r = m.v; return { s: m.s, path: [a, n, 'o', m.v] }; }
@@ -158,7 +158,7 @@ h3{font-size:.9375em;color:var(--h,#1D5FBF);border-bottom:1px solid #6B6F78;padd
   const box = (tag, cls, h, path, ph) => O.edit ? `<${tag} class="${cls}" contenteditable="true" spellcheck="false" role="textbox" aria-label="${esc(ph)}" data-ph="${esc(ph)}" data-p="${esc(JSON.stringify(path))}"${path[0] === 't' || path[0] === 'r' ? '' : ' data-fm="' + (/^[us]$/.test(path[0]) || path[0] === 'b' && path[2] === 'h' ? 2 : 0) + '"'}>${h}</${tag}>` : `<${tag} class="${cls}">${h}</${tag}>`;
   const imgs = x => list(x.pic).map(z => Array.isArray(z) ? z : [z.src, z.w, z.h]).filter(z => /^https?:\/\/[^"'<>\s]+$/.test(z[0])).map(z => `<img src="${esc(z[0])}" alt=""${+z[1] ? ` style="width:${+z[1]}px"` : ''}>`).join('');
   const rowAt = (a, i) => O.edit ? ` data-row="${a},${i}"` : '', more = (a, t) => O.edit ? `<button type="button" class="lk" data-op="add" data-a="${a}">${t}</button>` : '';
-  const VOC = { voc: 'Từ vựng', gr: 'Tên điểm ngữ pháp', nt: 'Ghi chú' };
+  const VOC = { voc: 'Từ vựng', gr: 'Tên điểm ngữ pháp', nt: 'Tên mục' };
   /* mỗi mục một trang; mục Từ vựng có đặt số từ thì chia tiếp thành nhiều trang */
   const nameOf = (s, P) => s.t || (O.edit ? 'Chưa đặt tên' : { voc: 'Từ vựng', gr: P.t, nt: P.t }[s.k]), pagesOf = P => list(P && P.ly).flatMap((s, si) => { const N = list(s.r).length, t = nameOf(s, P); if (!s.n || N <= s.n) return [{ si, k: s.k, t, a: 0, b: Infinity }]; return Array.from({ length: Math.ceil(N / s.n) }, (_, i) => { const a = i * s.n, b = Math.min(N, a + s.n); return { si, k: s.k, t: t + ' ' + (a + 1) + '–' + b, a, b: b === N ? Infinity : b }; }); }), pg = {};
   const pageAt = P => { const L = pagesOf(P); return pg[P.i] = Math.max(0, Math.min(pg[P.i] || 0, L.length - 1)); };
