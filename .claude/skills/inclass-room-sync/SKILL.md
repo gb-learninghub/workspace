@@ -41,6 +41,9 @@ Mọi In-class mới có câu trắc nghiệm đều phải có, mọi chương 
 - Dạng câu mới (kind mới) thì thêm vào hàm `item` trong `inclass-remote.js`, class trong remote có tiền tố `r-`.
 - Thử ở 430px với học sinh giả: mọi câu có chữ đề, có đáp án đúng, có tên em; rồi thử hai khung chung Room.
 
+## 5. Giao diện phẳng (31/12/2026)
+- Trước `</head>` nạp `../../soan/phang.css?v=N`, `../../soan/phang-ic.css?v=N` và gắn class `is-ic` (IELTS thêm `is-ie`) cho thẻ html, chép từ `ielts/de13/ielts13-reading-inclass.html`. Không đặt lại bo góc, pill, thẻ trắng trong từng file.
+
 ## Sau khi sửa
 - Chạy `node tools/check-inclass.mjs <tên đề>` trong repo: In-class phải giống hệt Practice và Mock (chữ đề, lời dẫn, bảng giải thích, nút chọn). `git push` cũng tự chạy và chặn nếu lệch; kiểm `git config core.hooksPath` ra `.githooks`, không dùng `--no-verify`, không nới bộ kiểm để cho qua.
 - Sửa `inclass-room.js` thì tăng `?v=` ở mọi file in-class gọi nó.

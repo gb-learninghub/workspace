@@ -1,0 +1,58 @@
+/* In-class dạng phẳng (Bảo yêu cầu 31/12/2026), nạp ngay sau phang.css ở khung mẫu (ac12/tn15, ielts/de13) và In-class từ Đề 12 trở đi; đề cũ hơn giữ nguyên.
+   Chỉ đổi cách vẽ, không đổi chữ. Cách chiếu 1 câu, Danh sách (inclass-focus.js), Check, Room, remote giữ nguyên. Sửa thì tăng ?v= ở mọi In-class gọi nó. */
+/* đáp án: đúng nền xanh, sai nền đỏ, còn lại chỉ một vạch dưới */
+:is(#a#a#a,html) :is(.opt,.chip,.hslot):is(.icr,.ok):not(.pic),:is(#a#a#a,html) .cb.ok{background:#E3F3E6!important;border:0!important;border-bottom:2px solid #2E7D4F!important;color:#14502E!important}
+:is(#a#a#a,html) :is(.opt,.chip,.hslot):is(.icw,.bad):not(.pic),:is(#a#a#a,html) .cb.bad{background:#FBE6E6!important;border:0!important;border-bottom:2px solid #B42B2B!important;color:#8E1F1F!important}
+:is(#a#a#a,html) .opt.pic:is(.ok,.icr){outline:2px solid #2E7D4F!important;background:#E3F3E6!important}:is(#a#a#a,html) .opt.pic:is(.bad,.icw){outline:2px solid #B42B2B!important;background:#FBE6E6!important}
+/* nút Check, Students, nút trong hộp giải thích */
+:is(#a#a#a,html) :is(.icc,.ick){background:none!important;border:0!important}:is(#a#a#a,html) :is(.icc,.ick):not(.on){color:#5F6B7A!important}:is(#a#a#a,html) :is(.icc,.ick).on{color:#1F6B3F!important}:is(#a#a#a,html) :is(.icc,.ick).on.bad{color:#B42B2B!important}
+:is(#a#a#a,html) .icst{background:none!important;border:0!important;color:#16181D!important;font-size:13px!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}:is(#a#a#a,html) .icst:is(:hover,:focus-visible){color:#8A6100!important}:is(#a#a#a,html) .icst:is(:hover,:focus-visible)::after{color:#8A6100!important}
+:is(#a#a#a,html) .icpop{border:1px solid #16181D!important;box-shadow:none!important}:is(#a#a#a,html) .icqp{border:1px solid #16181D!important;box-shadow:none!important}:is(#a#a#a,html) .icqn span{padding:0 6px 0 0!important;background:none!important;color:#16181D!important}
+:is(#a#a#a,html) .ice{background:none!important;border:0!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}:is(#a#a#a,html) .ice.on{color:#8A6100!important}
+/* danh sách học sinh: đang tính thì chữ đậm gạch vàng, không tính thì mờ */
+:is(#a#a#a,html) .gbhere .ghr{background:none!important;color:#16181D!important;text-align:left!important;padding:0 0 2px!important;border-bottom:2px solid #E0AE3E!important}:is(#a#a#a,html) .gbhere .ghr[aria-pressed=false]{color:#5F6B7A!important;border-bottom:1px solid #DDD9D0!important}
+:is(#a#a#a,html) .gbhere .ghg{gap:4px 14px!important}
+/* thanh trên, thanh dưới */
+:is(#a#a#a,html) #hd .tab.on{border-bottom-color:#E0AE3E!important}
+:is(#a#a#a,html) #hd .ib.dark{background:none!important;color:#8A6100!important}
+:is(#a#a#a,html) .icf-nav button{background:none!important;color:#16181D!important}:is(#a#a#a,html) .icf-nav .icf-m{padding:0 8px!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}:is(#a#a#a,html) .icf-nav button:is(:hover,:focus-visible,[aria-expanded=true]){color:#8A6100!important}
+:is(#a#a#a,html) :is(.icf-tn,.icf-tm){border:1px solid #16181D;box-shadow:none!important}:is(#a#a#a,html) .icf-tm button{background:none!important}
+:is(#a#a#a,html) body.icf-on #tiles .tile.icf{background:#16181D!important;color:#fff!important;border-bottom:3px solid #E0AE3E!important}
+/* câu đang chữa ở Danh sách: chỉ nền vàng nhạt, không vạch bên trái */
+:is(#a#a#a,html) body:not(.icf-one) #qs .qi.icf{box-shadow:0 0 0 10px #FBF4E1!important}
+/* nút Room (inclass-room.js): chữ gạch dưới, thanh số câu chừa chỗ để không bị đè */
+:is(#a#a#a,html) body>button[style*="z-index: 30"]{background:#fff!important;border:0!important;opacity:1!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:701px){:is(#a#a#a,html) body:has(>button[style*="z-index: 30"]) :is(#tiles,#ft){padding-left:104px!important}}
+/* Listening: khung bên phải */
+:is(#a#a#a,html) #au{background:#fff!important}:is(#a#a#a,html) #au :is(.ib,.spd){background:none!important;border:0!important;color:#16181D!important}
+/* Writing: danh sách bài, khung ghi chú, bài viết */
+:is(#a#a#a,html).is-ie .sr{border:0!important;border-bottom:1px solid #DDD9D0!important;background:none!important;color:#16181D!important;padding:8px 0!important}:is(#a#a#a,html).is-ie .sr.on{border-bottom:2px solid #E0AE3E!important}:is(#a#a#a,html).is-ie .sr.on .nm small{color:#5F6B7A!important}
+:is(#a#a#a,html).is-ie :is(.sr,.eh) .st{background:none!important;border:0!important;padding:0!important}:is(#a#a#a,html).is-ie .st.wr{color:#97390A!important}
+:is(#a#a#a,html).is-ie #slist{gap:0!important}:is(#a#a#a,html).is-ie #abar{border:1px solid #16181D!important}:is(#a#a#a,html).is-ie #pn textarea{border:1px solid #6B6F78!important}
+:is(#a#a#a,html).is-ie .ptag{letter-spacing:0!important;text-transform:none!important;font-size:15px!important}
+/* remote trên điện thoại */
+:is(#a#a#a,html) #gbr .r-o{background:none!important;border:0!important;border-bottom:1px solid #C9C5BB!important;margin:0!important;padding:10px 8px!important}
+:is(#a#a#a,html) #gbr .r-o.r-r{background:#E3F3E6!important;border-bottom:2px solid #2E7D4F!important}:is(#a#a#a,html) #gbr .r-o[aria-pressed=true]:not(.r-r){background:#F8EFCF!important;border-bottom:2px solid #16181D!important}
+:is(#a#a#a,html) #gbr .r-o .r-l{background:none!important;color:inherit!important;padding:0!important;min-width:20px!important;text-align:left!important;font-weight:800!important}
+:is(#a#a#a,html) #gbr .r-nm span{background:none!important;padding:0 8px 0 0!important;font-weight:600;color:#97390A!important}:is(#a#a#a,html) #gbr .r-o.r-r .r-nm span{color:#14502E!important}:is(#a#a#a,html) #gbr .r-nm .r-off.r-off{color:#5F6B7A!important;font-weight:400;box-shadow:none!important}
+:is(#a#a#a,html) #gbr .r-ns button{background:none!important;color:#16181D!important;border-bottom:3px solid transparent!important}:is(#a#a#a,html) #gbr .r-ns .r-ck{color:#1D6B3F!important}:is(#a#a#a,html) #gbr .r-ns .r-hot{color:#97390A!important;font-weight:800!important}:is(#a#a#a,html) #gbr .r-ns button[aria-current=true]{border-bottom-color:#E0AE3E!important;font-weight:800!important}
+:is(#a#a#a,html) #gbr :is(.r-hd,.r-st,.r-in,.r-sg,.r-ft) button:not(.r-ck,.r-ar,.r-more){background:none!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}:is(#a#a#a,html) #gbr .r-hd button{color:#fff!important}:is(#a#a#a,html) #gbr .r-hd button[aria-expanded=true]{color:#E5C16B!important}
+:is(#a#a#a,html) #gbr .r-ft :is(.r-ar,.r-ck.r-on){background:none!important}:is(#a#a#a,html) #gbr .r-ft .r-ev[aria-pressed=true]{color:#8A6100!important}
+:is(#a#a#a,html) #gbr .r-ex{background:none!important;padding:12px 0!important;border-top:1px solid #6B6F78}:is(#a#a#a,html) #gbr .r-full{background:none!important;border:0!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}
+:is(#a#a#a,html) #gbr .r-pk{gap:0 16px!important}:is(#a#a#a,html) #gbr .r-pk button{background:none!important;text-align:left!important;padding:0!important;border-bottom:1px solid #DDD9D0!important}:is(#a#a#a,html) #gbr .r-pk button[aria-pressed=true]{color:#16181D!important;font-weight:700!important;border-bottom:2px solid #E0AE3E!important}
+/* IELTS: chữ A B C D to bằng chữ đáp án, sát mép trái; tên nhóm câu chữ thường; chừa chỗ cho thẻ In-class ở mép phải */
+:is(#a#a#a,html).is-ie #qs .opt:not(.pic)>b{font-size:inherit!important;margin:0!important;text-align:left!important}
+:is(#a#a#a,html).is-ie #qs .gh,:is(#a#a#a,html).is-ie #qs .gh b{letter-spacing:0!important;text-transform:none!important;font-size:15px!important}
+@media(min-width:701px){:is(#a#a#a,html).is-ie body:not(.np-open):has(#npt) #qs{padding-right:52px!important}}
+/* khung In-class: không viền hộp, mục đang mở gạch vàng, các bước chữa bài ngăn bằng vạch */
+:is(#a#a#a,html) #sp .nt{background:#fff!important;border:0!important;border-left:1px solid #DDD9D0!important}
+:is(#a#a#a,html) .nt .ict{background:none!important;border:0!important;border-bottom:1px solid #6B6F78!important;padding-top:0!important;padding-bottom:0!important}
+:is(#a#a#a,html) .nt .ict .icb{background:none!important;border:0!important;border-bottom:3px solid transparent!important;color:#5F6B7A!important;height:40px!important;padding:0!important;margin-right:20px!important}:is(#a#a#a,html) .nt .ict .icb.on{color:#16181D!important;border-bottom-color:#E0AE3E!important}
+:is(#a#a#a,html) .stc{background:none!important;border:0!important;border-bottom:1px solid #DDD9D0!important;padding-left:0!important;padding-right:0!important}
+:is(#a#a#a,html) #np .tab,:is(#a#a#a,html) #np .nptab{background:none!important}
+:is(#a#a#a,html) .icpop .icu,:is(#a#a#a,html) .icpop button{background:none!important;border:0!important;padding-left:0!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}
+/* Danh sách: số câu là chữ, câu đang chữa không dính vào lời dẫn */
+:is(#a#a#a,html):not(.is-ie) #qs .qi:not(.icf) .qn{background:none!important;color:#16181D!important}
+:is(#a#a#a,html) body.icf-on:not(.icf-one) #qs .items{margin-top:14px!important}
+:is(#a#a#a,html) :is(.stp,.stk){background:none!important;border:0!important}
+:is(#a#a#a,html) .nph .nt.on{background:none!important;padding-left:0!important;padding-right:0!important;border-bottom:3px solid #E0AE3E!important}
