@@ -13,12 +13,12 @@ window.GBExamPublish = (() => {
     to: r => ({ code: 'to' + year() + '-' + no(r), title: 'TOEIC - Đề ' + no(r), name: 'TO · TOEIC ' + no(r), program: 'toeic' }),
     gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: r.program === 'IE' ? 'ielts' : g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
     ly: r => { const m = META.gs(r); return { ...m, page: 'soan/doc' }; },
-    ie: (r, k) => ({ code: 'IELTS' + no(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5 }[k] })
+    ie: (r, k) => ({ code: 'IELTS' + no(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5, Speaking: 7 }[k] })
   };
   /* mã, tên theo chỗ cất đề, không theo kiểu soạn: đề soạn kiểu nào cũng cất được vào mọi chương trình (28/12/2026) */
   const fam = (doc, r) => /^(?:ie|ly)$/.test(doc.format) ? doc.format : { TN: 'tn', DGNL: 'va', TO: 'to' }[r.program] || 'gs';
   const can = (doc, r) => !!META[doc.format] && doc.skill !== 'Speaking' && (/^(?:gs|ly)$/.test(fam(doc, r)) || !!no(r));
-  function meta(doc, r) { const m = { page: 'soan/de', skill: null, ...META[fam(doc, r)](r, doc.skill) }; if (r.part) { m.code += '-' + (doc.format === 'ie' ? r.part : slug(r.part)); if (doc.format !== 'ie') { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
+  function meta(doc, r) { const sp = doc.type === 'Speaking' && r.program === 'IE' && no(r), as = doc.format === 'ie' || sp, m = { page: 'soan/de', skill: null, ...META[sp ? 'ie' : fam(doc, r)](r, sp ? 'Speaking' : doc.skill) }; if (r.part) { m.code += '-' + (as ? r.part : slug(r.part)); if (!as) { m.title += ' - ' + r.part; m.name += ' ' + r.part; } m.pre = r.part + ' · '; } return m; }
   /* số phút của Mock khi chưa đặt; IELTS theo khung thật */
   const small = doc => doc.format === 'gs' && !/^(?:Đề thi|Đề cương|Bài tập)$/.test(doc.type) ? Math.min(60, Math.max(10, Math.ceil(doc.parts.reduce((n, P) => n + P.qs.length + (P.kind === 'Viết đoạn' ? 15 : /^Dịch /.test(P.form || '') ? 9 * P.qs.length : 0), 0) / 5) * 5)) : 0; /* nháp một phần (Từ vựng, Đọc...): khoảng một phút một câu */
   const mins = doc => doc.mins || small(doc) || { tn: 50, va: 40, to: Math.max(15, Math.round(doc.parts.reduce((n, P) => n + P.qs.length, 0) * 0.6 / 5) * 5) }[doc.format] || 60;

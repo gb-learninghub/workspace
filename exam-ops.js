@@ -62,7 +62,7 @@
   }
   function setCont(S, P, nd) { const f = formOf(P); P.nd = nd; P.form = f; P.kind = kindOf(nd, f); rename(S); }
   /* dạng bài hợp với từng nội dung (Bảo yêu cầu 28/12/2026); dạng ngoài danh sách vẫn chọn được ở mục Dạng khác. Nội dung không có tên ở đây (Tổng hợp) thì bày đủ */
-  const FIT = { 'Từ vựng': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Câu đồng nghĩa'], 'Ngữ pháp': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Tìm lỗi sai', 'Viết câu'], 'Ngữ âm': [ONE], 'Giao tiếp': [ONE, 'Sắp xếp'], Nghe: [ONE, MANY, 'True/False', 'Điền từ', 'Nghe chép chính tả'], 'Nói': ['Nghe và thu âm', ONE, 'Điền từ', 'Sắp xếp'], 'Đọc': ['Đọc hiểu', 'Đọc điền từ', 'Đọc điền từ, tự gõ', 'True/False', 'Điền câu'], 'Viết': ['Viết câu', 'Sắp xếp', 'Viết đoạn', 'Dịch Việt sang Anh', 'Dịch Anh sang Việt', 'Câu đồng nghĩa', ONE] };
+  const FIT = { 'Từ vựng': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Câu đồng nghĩa'], 'Ngữ pháp': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Tìm lỗi sai', 'Viết câu'], 'Ngữ âm': [ONE], 'Giao tiếp': [ONE, 'Sắp xếp', 'Nghe và thu âm'], Nghe: [ONE, MANY, 'True/False', 'Điền từ', 'Nghe chép chính tả'], 'Nói': ['Nghe và thu âm', ONE, 'Điền từ', 'Sắp xếp'], 'Đọc': ['Đọc hiểu', 'Đọc điền từ', 'Đọc điền từ, tự gõ', 'True/False', 'Điền câu'], 'Viết': ['Viết câu', 'Sắp xếp', 'Viết đoạn', 'Dịch Việt sang Anh', 'Dịch Anh sang Việt', 'Câu đồng nghĩa', ONE] };
   const fit = nd => FIT[nd] || FORMS;
   /* đề thi TN THPT (tn), V-ACT (va): [dạng, tên gọi trong đề thi đó] */
   const EXAM = { tn: [['Đọc điền từ', 'Điền từ'], ['Sắp xếp', 'Sắp xếp'], ['Điền câu', 'Điền câu'], ['Đọc hiểu', 'Đọc hiểu']], va: [[ONE, 'Trắc nghiệm'], ['Tìm lỗi sai', 'Tìm lỗi sai'], ['Câu đồng nghĩa', 'Câu đồng nghĩa'], ['Đọc hiểu', 'Đọc hiểu']] };
@@ -135,6 +135,16 @@
     if (P.form && ieKind(P.form) === P.kind) return P.form; const L = ieForms(S), i = IE.KINDS.indexOf(P.kind); if (L === IE.KINDS || i < 0) return P.kind; if (i < 2) return L[i]; const R = S.skill === 'Reading'; if (R && i < 4) return L[i];
     const g = i === 4 ? 'match' : P.sheet ? 'notes' : 'fill', f = i > 3 ? root.GBKinds.kindOf(S.skill, g, plain(P.lead)) : ''; return L.includes(f) && ieKind(f) === P.kind ? f : L.find(x => ieKind(x) === P.kind) || P.kind;
   }
+  /* IELTS Speaking (31/12/2026): soạn như đề thường, mỗi Part một phần Nghe và thu âm nên đăng, chấm được. speak: file Word đọc ra từng dòng thì xếp thành câu hỏi; Part 2 cả thẻ đề nằm ở lời dẫn cho học sinh đọc, dòng đầu là câu máy đọc */
+  const VOICE = 'Nghe và thu âm', voiced = (label, lead, Q) => ({ label, kind: kindOf('Nói', VOICE), nd: 'Nói', form: VOICE, lead, title: '', mode: 'list', paras: [], qs: Q.map(t => ({ ...mk([]), stem: t })) });
+  const order1 = D => { let n = 0; D.parts.forEach(P => P.qs.forEach(q => { q.n = ++n; })); };
+  const speaking = () => { const D = { v: 1, format: 'gs', type: 'Speaking', parts: [voiced('Part 1', '', ['', '', '', '', '']), voiced('Part 2', '', ['']), voiced('Part 3', '', ['', '', '', '', ''])], files: { de: '', key: '' }, notes: [], nokey: true }; order1(D); return D; };
+  function speak(D) {
+    if (D.format !== 'ie' || D.skill !== 'Speaking') return D; const num = h => h.replace(/^((?:<[^>]+>|\s)*)(?:\d{1,2}\s*[.)]|[•●▪–-])\s*/, '$1');
+    const parts = D.parts.map(P => { const L = P.paras.map(p => p.h).filter(h => plain(h).trim()), two = /2/.test(P.label), ask = h => /\?\W*$/.test(plain(h)) || /^\W*(?:\d{1,2}\s*[.)]\s*)?(?:tell me|describe|talk about)\b/i.test(plain(h)), i = Math.max(0, L.findIndex(h => /\bdescribe\b/i.test(plain(h))));
+      return { ...voiced(P.label, two ? L.join('<br>') : L.filter(h => !ask(h)).join('<br>'), two ? L.length ? [num(L[i])] : [] : L.filter(ask).map(num)), ...(P.pic ? { pic: P.pic } : {}), ...(P.img ? { img: P.img } : {}) }; });
+    const Z = { v: 1, format: 'gs', type: 'Speaking', parts, files: D.files || { de: '', key: '' }, notes: D.notes || [], nokey: true }; order1(Z); return Z;
+  }
   const mk = opts => ({ n: 0, stem: '', opts, key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
   const count = S => { const m = new Map(); S.parts.forEach(P => m.set(P, P.qs.map(q => [q, q.n, lab(q), lab(q) + spread(S, P, q) - 1]))); return m; };
 
@@ -185,7 +195,7 @@
   /* tên phần: hai phần cùng tên thì đánh số sau tên */
   function rename(S) {
     if (S.format === 'ly') return; /* mục lý thuyết giữ tên của đề mục */
-    if (S.format === 'ie') { if (/Reading|Listening/.test(S.skill)) IE.relabel(S.parts); return; } if (S.format === 'gs') { X.relabel(S.parts); return; }
+    if (S.format === 'ie') { if (/Reading|Listening/.test(S.skill)) IE.relabel(S.parts); return; } if (S.format === 'gs') { X.relabel(S.parts); if (S.type === 'Speaking') S.parts.forEach((P, i) => { P.label = 'Part ' + (i + 1); }); return; }
     const base = P => P.label.replace(/\s+\d+$/, ''), n = {}, k = {}; if (S.format === 'to') return; S.parts.forEach(P => { n[base(P)] = (n[base(P)] || 0) + 1; }); S.parts.forEach(P => { const l = base(P); P.label = n[l] > 1 ? l + ' ' + (k[l] = (k[l] || 0) + 1) : l; });
   }
   /* phần mới đứng sau phần at; o: { kind, n: số câu, text: câu điền } */
@@ -277,5 +287,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);
