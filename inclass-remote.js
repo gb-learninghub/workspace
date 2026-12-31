@@ -59,7 +59,7 @@
     }
     var g = m.g, i2 = m.it || [], P = D.passages[m.pi];
     if (g.kind === 'multi') { r.s = g.stem != null ? g.stem : (g.lines || []).join(' '); r.o = g.options || []; r.qs = []; for (var k = 0; k < g.n; k++) r.qs.push(g.firstq + k); return r; }
-    r.s = String(i2[1] || '');
+    r.s = String(i2[1] || ''); if (g.root && g.root[n]) r.s += ' <b>(' + String(g.root[n]).replace(/[&<>]/g, '') + ')</b>'; /* từ gốc ở bài Dạng của từ */
     if (g.kind === 'mcq') r.o = i2[2] || [];
     else if (g.kind === 'tfng') r.o = (g.tfng || D.tfng || []).map(function (x) { return [x, '']; });
     else if (g.kind === 'para') r.o = (g.letters || []).map(function (x) { var t = (g.lines || []).filter(function (l) { return new RegExp('^' + x + '\\s*[–-]').test(l); })[0]; return [x, t ? t.replace(/^\w+\s*[–-]\s*/, '') : '']; });

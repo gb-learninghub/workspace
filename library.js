@@ -230,7 +230,7 @@
         <div class="kho-ghead"><button type="button" class="kho-toggle" data-key="${esc(key)}" aria-expanded="${on}"><i data-lucide="chevron-right" class="w-4 h-4"></i><span class="kho-gname">${esc(titled(prog, g.label))}</span><span class="kho-count">${slots.length ? filled + '/' + slots.length + ' phần' : 'Chưa có bài'}</span>${on ? '' : whenOf(g.items.map(x => x.assignment_id))}${dr.some(d => !d.off) ? '<span class="tag">Nháp</span>' : ''}${dr.some(d => d.off) ? '<span class="tag">Đã gỡ</span>' : ''}</button>
         <button type="button" class="btn-soft kho-assign" data-seen="${esc(key)}"${g.items.some(x => x.assignment_id) ? '' : ' disabled'}><i data-lucide="users" class="w-4 h-4"></i><span>Đã giao</span></button>
         <button type="button" class="btn-soft kho-assign" data-assign="${esc(key)}"${g.items.length ? '' : ' disabled'}><i data-lucide="send" class="w-4 h-4"></i><span>Giao</span></button></div>
-        ${on ? `<ul class="kho-items">${[...dr.map(d => [ixn(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a>${d.off ? '' : `<button type="button" class="kho-mode kho-kill" data-kill="${d.id}" aria-label="Xóa nháp ${esc(draftName(d))}">Xóa nháp</button>`}</span>${wordBtn(d.id, draftName(d))}</li>`]), ...slots.filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ixn(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
+        ${on ? `<ul class="kho-items">${[...dr.map(d => [ixn(d.program, d.part, -1), `<li class="is-pair has-word kho-draft"><span class="kho-part">${esc(P(d.program).kind === 'unit' && d.part ? d.part : draftName(d))}</span><span class="kho-name kho-pair"><span class="tag">${d.off ? 'Đã gỡ' : 'Nháp'}</span><a class="kho-mode" style="margin:0" href="#soan=${d.id}">${d.off ? 'Mở đề' : 'Soạn tiếp'}</a>${d.off ? '' : `<button type="button" class="kho-mode kho-kill" data-kill="${d.id}" aria-label="Xóa nháp ${esc(draftName(d))}">Xóa nháp</button>`}</span>${wordBtn(d.id, draftName(d))}</li>`]), ...slots.filter(r => r.list.length || !dr.some(d => d.program === r.p && (r.modes || bareNo(d.part) === r.part))).map(r => [ixn(r.p, r.part, 999), row(g, r)])].sort((a, b) => a[0] - b[0]).map(z => z[1]).join('')}
           ${icRest(g).map(z => `<li class="is-pair"><span class="kho-part">${esc(String(z.part || '').replace(/ ?·? ?In-class$/, '') || 'In-class')}</span><span class="kho-name">${esc(cleanName(z.title))}<a class="kho-mode kho-ic" href="${esc(icHref(z.url))}" target="_blank" rel="noopener">In-class</a></span></li>`).join('')}
           <li class="is-empty"><span class="kho-part"></span><span class="kho-name"><button type="button" class="kho-add" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}">Thêm phần khác</button></span><span></span><button type="button" class="icon-btn" data-slot="${esc(JSON.stringify([g.label, g.order, '', '', g.subs[0].p]))}" aria-label="Thêm phần khác" title="Thêm phần khác"><i data-lucide="plus" class="w-4 h-4"></i></button></li></ul>` : ''}
       </section>`;
@@ -289,7 +289,7 @@
     pair = null; $('ad-modes').hidden = true;
     const f = $('ad-form'), x = id ? items.find(y => y.id === id) : null;
     f.reset(); $('ad-err').textContent = ''; f.dataset.id = x ? x.id : ''; f.dataset.asg = x && x.assignment_id ? x.assignment_id : '';
-    $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x; const sd = x && x.asg && /^soan\/.*[?&]d=(\d+)/.exec(x.asg.page_path || ''); $('ad-soan').hidden = !sd; $('ad-soan').dataset.d = sd ? sd[1] : ''; /* đề soạn ở đây thì mở lại màn hình soạn */
+    $('ad-title').textContent = x ? 'Sửa bài trong kho' : 'Thêm vào kho'; $('ad-del').hidden = !x; const sd = x && x.asg && /^soan\/.*[?&]d=(\d+)/.exec(x.asg.page_path || ''); $('ad-soan').hidden = !sd && !(pre && !/In-class$/.test(pre[2])); $('ad-soan').textContent = sd ? 'Sửa nội dung' : 'Soạn bài'; $('ad-form').classList.toggle('is-slot', !x && !!pre && !!pre[0] && !!pre[2]); $('ad-soan').dataset.d = sd ? sd[1] : ''; /* đề soạn ở đây thì mở lại màn hình soạn */
     $('ad-prog').value = x ? x.program : ((pre && pre[4]) || prog || 'IE');
     setSrc(x && x.url ? 'url' : 'asg');
     if (x) {
@@ -339,7 +339,7 @@
   }
 
   /* ---------- chương trình (thêm, sửa) ---------- */
-  function progOptions() { $('ad-prog').innerHTML = PROGRAMS.map(p => `<option value="${esc(p.code)}">${esc(p.name)}</option>`).join(''); }
+  function progOptions() { $('ad-prog').innerHTML = PROGRAMS.map(p => `<option value="${esc(p.code)}">${esc(/^GS\d+X$/.test(p.code) ? 'Extra Exercises ' + p.code.replace(/\D/g, '').padStart(2, '0') : /^GS\d+$/.test(p.code) ? tabOf(p.code) : p.name)}</option>`).join(''); }
   let pgF = null, pgBusy = 0; /* pgF: khung vừa đọc từ tài liệu; pgBusy: lượt đang đọc */
   function syncProgForm() { $('pg-units-wrap').hidden = !/^(unit|de)$/.test($('pg-kind').value) || !(pgF || $('pg-units').value); $('pg-rev-wrap').hidden = $('pg-kind').value !== 'unit'; $('pg-count-wrap').hidden = /^(topic|ex)$/.test($('pg-kind').value); }
   function openProg(code) {
@@ -671,7 +671,7 @@
     });
     $('ad-form').addEventListener('submit', saveAdd);
     $('ad-del').addEventListener('click', delAdd);
-    $('ad-soan').addEventListener('click', () => { $('dlg-add').hidden = true; location.hash = 'soan=' + $('ad-soan').dataset.d; });
+    $('ad-soan').addEventListener('click', () => { if (!$('ad-soan').dataset.d) return writeHere(); $('dlg-add').hidden = true; location.hash = 'soan=' + $('ad-soan').dataset.d; });
     $('ad-modes').addEventListener('click', pickMode);
     $('ad-prog').addEventListener('change', fillLists);
     document.querySelectorAll('[name=ad-src]').forEach(r => r.addEventListener('change', () => setSrc(r.value)));
@@ -694,7 +694,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=48', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=26', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=3', 'exam-ops.js?v=12', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-open.js?v=2', 'exam-phone.js?v=6', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=6', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=28', 'lms-kinds.js?v=10', 'exam-publish.js?v=15', 'exam-word.js?v=5', 'exam-editor.js?v=52'];
+  const SOAN = ['exam-editor.css?v=49', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=26', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=3', 'exam-ops.js?v=13', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=6', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=5', 'exam-pos.js?v=1', 'exam-tools.js?v=7', 'exam-preview-ie.js?v=7', 'exam-preview.js?v=29', 'lms-kinds.js?v=10', 'exam-publish.js?v=15', 'exam-word.js?v=6', 'exam-editor.js?v=53'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
@@ -719,6 +719,12 @@
       assign: async r => { try { await load(); openAssign(viewOf(r.program) + '|' + r.group_label); } catch (e) { LMS.toast(LMS.friendlyError(e)); } }
     });
   }
+  /* Soạn bài từ ô Chưa có bài: mở màn hình soạn gắn sẵn chương trình, Unit hay Đề, phần của ô đó */
+  let seed = null;
+  function writeHere() {
+    const p = $('ad-prog').value, g = $('ad-group').value.trim(), t = bareNo($('ad-part').value.trim().replace(/ · (?:Mock|Practice|In-class)$/, '')), no = P(p).kind === 'unit' ? 0 : +(/(\d+)$/.exec(g) || [0, 0])[1];
+    seed = { program: p, ...(t ? { type: t } : {}), ...(g ? { group: g } : {}), ...(no ? { no } : {}) }; $('dlg-add').hidden = true; location.hash = 'soan';
+  }
   async function route() {
     const m = /^#soan(?:=(\d+))?$/.exec(location.hash), my = ++turn;
     $('soan').hidden = !m; $('kho').hidden = !!m;
@@ -728,7 +734,7 @@
       renderKho(); const a = w && document.querySelector('.kho-draft a[href="#soan=' + w.id + '"]'), g = a && a.closest('.kho-group'), l = $('kho-list'); if (g && l.scrollHeight > l.clientHeight) l.scrollTop += g.getBoundingClientRect().top - l.getBoundingClientRect().top - 8; return; }
     if (inSoan && editor) { await editor.leave(); if (my !== turn) return; }
     inSoan = true;
-    try { const e = await getEditor(); if (my !== turn) return; lastId = +m[1] || 0; if (m[1]) await e.open(+m[1]); else { await loadDrafts(); if (my === turn) e.start(); } }
+    try { const e = await getEditor(); if (my !== turn) return; lastId = +m[1] || 0; const pre = seed; seed = null; if (m[1]) await e.open(+m[1]); else { await loadDrafts(); if (my === turn) e.start(pre); } }
     catch (e) { $('msg').textContent = LMS.friendlyError(e); inSoan = false; $('soan').hidden = true; $('kho').hidden = false; history.replaceState(null, '', location.pathname + location.search); }
   }
   async function boot() {

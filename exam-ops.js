@@ -58,7 +58,7 @@
       if (!many && letters(q).length > 1 || q.key && 'ABCDEFGH'.indexOf(q.key[0]) >= q.opts.length) q.key = '';
     });
     if (clear) { const need = f === 'Kiến thức' ? 0 : f === 'Viết đoạn' || /^Dịch /.test(f) ? 1 : P.qs.length > 1 ? P.qs.length : 5; while (P.qs.length > need) { const q = P.qs[P.qs.length - 1]; delete P.any; dropQ(S, P, q); } while (P.qs.length < need) addQ(S, P, P.qs.length, !opts.length); if (many) P.any = true; P.qs.forEach(q => { q.opts = opts.slice(); }); if (P.mode === 'cloze') lost(P).forEach(n => { const p = P.paras[P.paras.length - 1]; if (plain(P.paras.map(z => z.h).join('')).trim()) p.h += (p.h ? ' ' : '') + blankAt(n); }); }
-    if (many || wasWide) { renum(S, P); refer(S, was); } rename(S);
+    if (many || wasWide) { renum(S, P); refer(S, was); } rename(S); if (f === 'Điền dạng đúng của từ') lift(S);
   }
   function setCont(S, P, nd) { const f = formOf(P); P.nd = nd; P.form = f; P.kind = kindOf(nd, f); rename(S); }
   /* dạng bài hợp với từng nội dung (Bảo yêu cầu 28/12/2026); dạng ngoài danh sách vẫn chọn được ở mục Dạng khác. Nội dung không có tên ở đây (Tổng hợp) thì bày đủ */
@@ -71,6 +71,25 @@
   function assign(S, sec, L) {
     if (!CONT.includes(sec)) return; (L || S.parts).forEach(P => { const c = contOf(P); if (c === sec || c === 'Ngữ âm' || TSPEC[P.kind]) return; if (!P.kind) { P.nd = sec; return; } const f = formOf(P); P.nd = sec; P.form = f; P.kind = kindOf(sec, f); }); rename(S);
   }
+  /* từ gốc của dạng Điền dạng đúng của từ: lấy chữ trong ngoặc sát chỗ trống hoặc cuối câu, chữ in hoa đứng riêng sau dấu chấm, đưa sang q.root. Không chắc thì để yên trong câu */
+  const rooted = P => P.mode !== 'cloze' && !P.sheet && !P.bank && !P.any && P.qs.length > 0 && P.qs.every(q => !q.opts.length) && formOf(P) === 'Điền dạng đúng của từ';
+  const NOROOT = /^(?:use|using|n|v|adj|adv|noun|verb|adjective|adverb|es|s|ed|ing)$/i, TG = '((?:<[^>]+>|\\s)*)', WD = "([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,2})", ROOTS = [new RegExp('\\s*\\(' + TG + WD + TG + '\\)((?:<\\/[^>]+>)*\\s*[.?!]?\\s*(?:<\\/[^>]+>)*)$'), new RegExp('(?<=_{3,}(?:<\\/[^>]+>)*)\\s*\\(' + TG + WD + TG + '\\)()'), new RegExp('(?<=[.?!…”"](?:<\\/[^>]+>)*)\\s+' + TG + "([A-Z][A-Z'’-]{2,29})" + TG + '()$')];
+  function lift(S) {
+    if (S.format !== 'gs') return S; S.parts.filter(rooted).forEach(P => P.qs.forEach(q => { if (q.root) return; for (const re of ROOTS) { const m = re.exec(q.stem); if (!m || NOROOT.test(m[2])) continue; q.root = m[2]; q.stem = X.cleanHtml(q.stem.slice(0, m.index) + m[1].replace(/\s+/g, '') + m[3].replace(/\s+/g, '') + m[4] + q.stem.slice(m.index + m[0].length)); return; } })); return S;
+  }
+  /* tách các câu đang chọn ở phần P thành một phần mới đứng ngay sau; bài điền từ, bảng, danh sách nối thì chỗ trống dính với bài nên không tách */
+  const again = (S, was) => { let n = Math.min(...[...was.values()].flat().map(x => x[1])); S.parts.forEach(p => p.qs.forEach(q => { q.n = n++; delete q.no; })); renum(S); refer(S, was); }; /* đánh số lại liền từ trên xuống, chỗ trống và dẫn chứng đi theo */
+  const canCarve = (S, P) => S.format === 'gs' && !/cloze/.test(P.mode) && !P.bank && !P.sheet && !P.multi && P.qs.length > 0;
+  function carve(S, P, L) {
+    const was = count(S), pick = P.qs.filter(q => L.includes(q)), Z = { ...JSON.parse(JSON.stringify({ ...P, qs: [], ly: undefined, au: undefined })), qs: pick }; if (P.mode === 'read') { Z.paras = []; Z.title = ''; Z.mode = 'list'; delete Z.form; pick.forEach(q => { unmark(S, P, q.n); q.ev = ''; }); }
+    P.qs = P.qs.filter(q => !L.includes(q)); S.parts.splice(S.parts.indexOf(P) + 1, 0, Z); again(S, was); return Z;
+  }
+  /* bỏ các câu L khỏi phần P (đã chép sang nháp khác) */
+  const cut = (S, P, L) => { const Z = carve(S, P, L), was = count(S); S.parts.splice(S.parts.indexOf(Z), 1); again(S, was); };
+  /* gom các phần cùng Nội dung đứng cạnh nhau, thứ tự theo lần gặp đầu tiên */
+  function group(S) { const K = [], k = P => contOf(P) + (P.kind === 'Dạng của từ' ? '2' : ''), was = count(S); S.parts.forEach(P => { const c = contOf(P); if (!K.includes(c)) K.push(c); }); const L = S.parts.map((P, i) => [K.indexOf(contOf(P)), k(P).endsWith('2') ? 1 : 0, i, P]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(x => x[3]); if (L.every((P, i) => P === S.parts[i])) return false; S.parts = L; again(S, was); rename(S); return true; }
+  /* đưa cả phần Z vào cuối phần T đã có */
+  function join(S, Z, T) { const was = count(S); T.qs.push(...Z.qs); Z.qs = []; S.parts.splice(S.parts.indexOf(Z), 1); again(S, was); rename(S); return T; }
   function setExam(S, P, f) { setForm(S, P, f); P.nd = 'Tổng hợp'; P.kind = f === 'Đọc điền từ' ? 'Điền từ' : kindOf(P.nd, f); rename(S); }
   /* cả đề chưa gõ gì, chưa có hình, audio */
   const empty = S => !(S.audio || []).length && S.parts.every(P => bare(P) && !(P.ly || []).length && !(P.sheet || []).some(r => plain(r.h).replace(/\(\d+\)|_/g, '').trim()) && !(P.bank || []).some(b => plain(b[1]).trim())) && !(S.texts || []).some(T => plain(T.title).trim() || (T.pic || []).length || T.paras.some(p => plain(p.h).trim() || (p.pic || []).length));
@@ -201,7 +220,7 @@
     });
     return { rows, extra, none: T.map(z => z.q).filter(q => !rows.some(r => r.q === q && r.bad == null) && !(q.key || String(q.ans).trim())) };
   }
-  const giveKeys = rows => rows.filter(r => r.bad == null).forEach(r => { if (r.key) r.q.key = r.key; else r.q.ans = r.ans; r.q.clash = ''; r.q.note = ''; });
+  const giveKeys = rows => rows.forEach(r => { if (r.bad != null) { r.q.note = r.bad ? 'Key ghi “' + r.bad + '”, không khớp câu này' : 'Key có số câu mà không có đáp án'; return; } if (r.key) r.q.key = r.key; else r.q.ans = r.ans; r.q.clash = ''; r.q.note = ''; });
 
   /* ---- chép phần P của nháp S vào cuối nháp D: câu nối số tiếp theo, số ghi trong đề giữ nguyên, dẫn chứng và audio đi theo ---- */
   function attach(D, P, S) {
@@ -225,5 +244,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

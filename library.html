@@ -41,7 +41,7 @@
     .kho-group.is-blank .kho-gname{color:#64748b}.kho-assign[disabled]{opacity:.4;cursor:default}
     .kho-ghead .kho-assign{min-height:28px!important;padding:0 12px;gap:5px;font-size:12px}.kho-ghead .kho-assign svg{width:14px;height:14px}
     html:root:root:root:root body .kho-toggle>.tag{grid-column:2;justify-self:start}
-    .kho-newgroup{margin-top:4px}#kho[hidden]{display:none!important}.kho-ghead .tag,.kho-draft .tag{background:#FFF1DE;color:#8A4B08}.kho-draft .kho-name{display:flex;align-items:center;gap:8px}
+    .kho-newgroup{margin-top:4px}#kho[hidden]{display:none!important}.kho-ghead .tag,.kho-draft .tag{background:#FFF1DE;color:#8A4B08}
     .kho-addprog{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;border:1px dashed #cbd2da;background:transparent;border-radius:6px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.kho-addprog:hover{background:#E9EBEF}
     .kho-sub{display:inline-flex;gap:4px;background:#F3F2EF;border-radius:9999px;padding:4px;flex-wrap:wrap}.kho-sub button{border:0;background:transparent;border-radius:9999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#1B1D22;cursor:pointer}.kho-sub button span{color:#5F6B7A;font-weight:600;margin-left:4px}.kho-sub button[aria-selected=true]{background:#1B1D22;color:#fff}.kho-sub button[aria-selected=true] span{color:#cbd2da}
     .kho-main{min-width:0}.kho-phead{display:flex;align-items:center;gap:6px;margin:0 0 10px}#btn-soan{margin-left:auto}#btn-dang:not([hidden]){margin-left:auto}#btn-dang:not([hidden])~#btn-soan{margin-left:0}@media(max-width:640px){.kho-phead{flex-wrap:wrap}#btn-soan{width:100%}#btn-dang{flex:1}#btn-dang:not([hidden])~#btn-soan{width:auto;flex:1}}.kho-phead h3{margin:0;font-size:16px;font-weight:700;color:#1B1D22}
@@ -106,7 +106,10 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
 #kho.is-flat .kho-wrap{grid-template-columns:minmax(0,1fr)!important}#kho.is-flat :is(#kho-tabs,#btn-editprog){display:none!important}
 .kf{list-style:none;margin:0;padding:0}.kf li{display:grid;grid-template-columns:minmax(0,1fr) 80px 192px 170px;gap:0 12px;align-items:center;height:44px;border-bottom:1px solid #DDD9D0;font-size:14px;white-space:nowrap}.kf-n,.kf-n>.kho-link{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}.kf-n{font-weight:600}.kf-sm{display:none}.kf-k{color:#5F6B7A}.kf-a{display:flex;justify-content:flex-end;gap:16px}.kf-a>.kho-mode{margin:0}
 .kf-back{margin-left:16px;font-size:14px;font-weight:700;text-decoration:underline!important;text-underline-offset:4px}
-@media(max-width:640px){.kf li{grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px}.kf .kho-when,.kf-lg{display:none!important}.kf-sm{display:inline}.kf li:has(.kho-kill) .kf-k{display:none}}</style>
+@media(max-width:640px){.kf li{grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px}.kf .kho-when,.kf-lg{display:none!important}.kf-sm{display:inline}.kf li:has(.kho-kill) .kf-k{display:none}}
+/* chỗ đã biết sẵn (bấm Chưa có bài) thì khỏi hiện hai ô Thứ tự */
+#ad-form.is-slot .row2{grid-template-columns:minmax(0,1fr)}#ad-form.is-slot .row2>div+div{display:none}
+html:root:root:root:root:root body .kho-draft .kho-pair>.tag{justify-self:start;justify-content:flex-start!important}</style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col library-page">
   <nav id="lms-nav" data-page="library" aria-label="Điều hướng chính"><div class="nav-brand"><img src="logo-wordmark.png" alt="gblearninghub" style="height:24px"></div></nav>
@@ -177,6 +180,6 @@ html:root:root:root:root:root body .as-pick{border-radius:4px!important}
     <div class="acts"><button type="button" id="pg-del" class="btn-soft" hidden>Xoá chương trình</button><button type="button" id="pg-up" class="btn-soft">Tải tài liệu</button><input type="file" id="pg-file" accept=".pdf,.docx,image/*" multiple hidden><span class="sp"></span><button type="button" class="btn-soft" data-close>Hủy</button><button type="submit" class="btn-primary">Lưu</button></div>
   </form></div>
 
-  <script src="library-programs.js?v=5"></script><script src="library.js?v=129"></script>
+  <script src="library-programs.js?v=5"></script><script src="library.js?v=130"></script>
 </body>
 </html>

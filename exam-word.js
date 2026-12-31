@@ -39,7 +39,7 @@
 
   /* ---- đoạn, bảng ---- */
   const para = (x, o = {}) => '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.whole ? '<w:keepLines/>' : '') + (o.page ? '<w:pageBreakBefore/>' : '') + (o.li != null ? '<w:numPr><w:ilvl w:val="' + o.li + '"/><w:numId w:val="1"/></w:numPr>' : '')
-    + (o.tabs ? '<w:tabs>' + o.tabs.map(t => '<w:tab w:val="' + (t < 0 ? 'right" w:leader="dot' : 'left') + '" w:pos="' + Math.abs(Math.round(t)) + '"/>').join('') + '</w:tabs>' : '')
+    + (o.tabs ? '<w:tabs>' + o.tabs.map(t => t.r ? '<w:tab w:val="right" w:pos="' + t.r + '"/>' : '<w:tab w:val="' + (t < 0 ? 'right" w:leader="dot' : 'left') + '" w:pos="' + Math.abs(Math.round(t)) + '"/>').join('') + '</w:tabs>' : '')
     + '<w:spacing w:before="' + (o.top || 0) + '" w:after="' + (o.bot == null ? 60 : o.bot) + '" w:line="' + (o.tight ? 240 : o.line || 276) + '" w:lineRule="auto"/>' + (o.left || o.hang ? '<w:ind w:left="' + (o.left || 0) + '"' + (o.hang ? ' w:hanging="' + o.hang + '"' : '') + '/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + x + '</w:p>';
   /* đoạn có kiểu riêng (canh, chấm đầu dòng, đánh số, thụt lề) đè lên kiểu chung o; số đếm chạy tiếp tới khi gặp đoạn không đánh số */
   let count = {}; const RANK = 'unai', roman = n => [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((o, [v, t]) => { while (n >= v) { o += t; n -= v; } return o; }, ''), alpha = n => (n > 26 ? String.fromCharCode(96 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(97 + (n - 1) % 26);
@@ -133,7 +133,7 @@
       P.qs.forEach(q => {
         const no = (q.no || q.n) + '.'; if (bare && q.opts.length) { o += D.draw(q) + options(q.opts, H, n, run(no), 60); return; }
         const R = rows(dots(q.stem)); R.length || R.push([{ t: q.opts.length ? '' : DOT }]); const tick = q.opts.length < 4 && q.opts[0] === 'True' && /\bT(?:rue)?\s*\/\s*F(?:alse)?\W*$/i.test(plain(q.stem)), has = q.opts.length && !tick, more = has || !tick && !R.some(r => r.some(z => z.t.includes(DOT)));
-        R.forEach((r, k) => { o += para((k ? '' : run(no) + TAB) + put(r), { left: H, hang: k ? 0 : H, tabs: [H], jc: 'both', keep: more || k < R.length - 1, whole: 1, bot: more ? 20 : 60 }); });
+        R.forEach((r, k) => { o += para((k ? '' : run(no) + TAB) + put(r) + (q.root && k === R.length - 1 ? TAB + B(q.root) : ''), { left: H, hang: k ? 0 : H, tabs: q.root ? [H, { r: FULL }] : [H], jc: q.root ? 'left' : 'both', keep: more || k < R.length - 1, whole: 1, bot: more ? 20 : 60 }); });
         o += D.draw(q, { left: H, jc: 'left' }); if (has) o += options(q.opts, H, n); else if (more) o += write(q, H);
       });
     });

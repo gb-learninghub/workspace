@@ -81,3 +81,22 @@ test('xếp vào phần nào thì Nội dung theo phần đó, dạng bài giữ
   assert.deepEqual(S.parts.map(O.contOf), ['Từ vựng', 'Ngữ âm', 'Từ vựng', 'Từ vựng', 'Từ vựng']); assert.deepEqual(S.parts.map(O.formOf).slice(0, 4), f.slice(0, 4)); assert.equal(S.parts[4].kind, ''); assert.equal(S.parts[0].label, 'Từ vựng 1');
   const T = { format: 'gs', parts: [P('Ngữ pháp', 'list')] }; O.assign(T, 'Bài tập tăng cường'); assert.equal(O.contOf(T.parts[0]), 'Ngữ pháp');
 });
+
+/* từ gốc, chuyển câu, gom phần (31/12/2026) */
+const GS = (...P) => ({ format: 'gs', type: 'Từ vựng', parts: P }), W = (n, stem) => q(n, { stem, opts: [], key: '', ans: 'x' });
+const word = Q => part('Dạng của từ', 'list', Q, { kind: 'Dạng của từ', nd: 'Từ vựng', form: 'Điền dạng đúng của từ' });
+test('từ gốc: tách khỏi câu, không chắc thì để yên', () => {
+  const S = GS(word([W(1, 'She is ______. (BEAUTY)'), W(2, 'It was a ______ (danger) road.'), W(3, 'He ______ well. <b>(sing)</b>'), W(4, 'I ______ (use) it (n)'), W(5, 'No word here ______.'), W(6, 'They live ______. HAPPY')])); O.lift(S);
+  assert.deepEqual(J(S.parts[0].qs.map(z => z.root || '')), ['BEAUTY', 'danger', 'sing', '', '', 'HAPPY']);
+  assert.equal(X.plain(S.parts[0].qs[0].stem).trim(), 'She is ______.'); assert.equal(X.plain(S.parts[0].qs[1].stem), 'It was a ______ road.'); const b = JSON.stringify(S); O.lift(S); assert.equal(JSON.stringify(S), b);
+});
+test('chuyển câu: phần mới, phần đã có, bỏ hẳn; số câu liền nhau', () => {
+  const S = GS(part('Từ vựng', 'list', qs(1, 5), { kind: 'Từ vựng', nd: 'Từ vựng', form: 'Trắc nghiệm 1 đáp án' }), part('Ngữ pháp', 'list', qs(6, 7), { kind: 'Ngữ pháp', nd: 'Ngữ pháp', form: 'Trắc nghiệm 1 đáp án' }));
+  const A = S.parts[0], Z = O.carve(S, A, [A.qs[1], A.qs[3]]); assert.deepEqual(J(S.parts.map(P => P.qs.map(z => z.stem).join())), ['S1,S3,S5', 'S2,S4', 'S6,S7']); assert.deepEqual(ns(S), ['1,2,3', '4,5', '6,7']);
+  O.join(S, Z, S.parts[2]); assert.deepEqual(J(S.parts.map(P => P.qs.map(z => z.stem).join())), ['S1,S3,S5', 'S6,S7,S2,S4']); assert.deepEqual(ns(S), ['1,2,3', '4,5,6,7']);
+  O.cut(S, S.parts[0], [S.parts[0].qs[0]]); assert.deepEqual(ns(S), ['1,2', '3,4,5,6']);
+});
+test('gom phần cùng nội dung', () => {
+  const p = (l, a) => part(l, 'list', qs(a, a), { kind: l, nd: l, form: 'Trắc nghiệm 1 đáp án' }), S = GS(p('Ngữ âm', 1), p('Từ vựng', 2), p('Ngữ âm', 3), p('Từ vựng', 4));
+  assert.equal(O.group(S), true); assert.deepEqual(J(S.parts.map(P => P.nd)), ['Ngữ âm', 'Ngữ âm', 'Từ vựng', 'Từ vựng']); assert.deepEqual(ns(S), ['1', '2', '3', '4']); assert.equal(O.group(S), false);
+});
