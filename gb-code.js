@@ -2,6 +2,7 @@
    1. Mã trong ?s= dính ký tự thừa (dấu chấm, khoảng trắng, đuôi do app chat gắn thêm) thì lấy đúng 8 số rồi sửa lại địa chỉ.
    2. Trang bài xóa phần sau dấu ? khi vào bài: giữ lại ?s=mã, để tải lại trang vẫn đúng em đó, không rơi về mã của người dùng máy trước.
    3. Ô nhập mã: dán cả link hay gõ có khoảng trắng thì cũng lấy đúng mã.
+   4. Link có &p=1.2 (thứ tự phần, từ 0; trang học viên gắn khi đang giờ học): vào bài xong thì mở đúng phần đầu tiên trong đó, tải lại trang vẫn đúng. Bài ở soan/ do soan/run.js lo.
    Mã 0000 (giáo viên) không giữ trên địa chỉ. */
 (function () {
   'use strict';
@@ -14,17 +15,28 @@
     try { v = decodeURIComponent(v); } catch (e) { /* giữ nguyên */ }
     return pick(v.trim()) || pick(v.replace(/[\s\u200B-\u200F\u2060\uFEFF.\-]+/g, ''));
   }
+  var part = /[?&]p=(\d+)/.exec(location.search), soan = /\/soan\//.test(location.pathname);
   var raw = /[?&;]s=([^&#]*)/.exec(location.search), cur = raw ? clean(raw[1]) : '', old = history.replaceState;
   function put(u, c) { u.searchParams.delete('amp;s'); u.searchParams.set('s', c); return u.pathname + u.search + u.hash; }
   history.replaceState = function (a, b, u) {
     if (u != null && cur && cur !== '0000') try {
       var x = new URL(u, document.baseURI);
-      if (x.origin === location.origin && x.pathname === location.pathname && !x.searchParams.get('s')) u = put(x, cur);
+      if (x.origin === location.origin && x.pathname === location.pathname && !x.searchParams.get('s')) { if (part && !soan) x.searchParams.set('p', part[1]); u = put(x, cur); }
     } catch (e) { /* giữ nguyên */ }
     return old.call(history, a, b, u);
   };
   function fix(c) { try { old.call(history, history.state, '', put(new URL(location.href), c)); } catch (e) { /* bị chặn */ } }
   if (cur && new URLSearchParams(location.search).get('s') !== cur) fix(cur);
+
+  /* mở đúng phần: chờ qua ô nhập mã, hộp hướng dẫn (.ov) rồi bấm tab một lần */
+  if (part && !soan) {
+    var n = 0, calm = 0, timer = setInterval(function () {
+      if (++n > 6000) { clearInterval(timer); return; }
+      var T = document.querySelectorAll('.tabs .tab'); if (!T.length) T = document.querySelectorAll('#ft .tab');
+      calm = T.length && !document.querySelector('.ov') ? calm + 1 : 0; if (calm < 3) return;
+      clearInterval(timer); var b = T[+part[1]]; if (b && !b.classList.contains('on')) b.click();
+    }, 100);
+  }
 
   /* ô nhập mã: làm sạch ngay trước khi trang đọc, và nhớ mã vừa nhập lên địa chỉ */
   var BOX = /mã học (viên|sinh)|mã phụ huynh|mã 8 số|student code/i;

@@ -42,6 +42,9 @@
     /* Tên kỹ năng, chương trình cùng một màu ở mọi chỗ: gắn data-sk, màu ở cuối student-flat.css */
     const skA = n => { const m = /^(Reading|Listening|Writing|Speaking|TN THPT|V-ACT|ĐGNL)(?![\p{L}])/u.exec(String(n || '').trim()); return m ? ` data-sk="${m[1] === 'ĐGNL' ? 'V-ACT' : m[1]}"` : ''; };
     const pager = (k, what, i, n, tx) => n < 2 ? '' : `<div class="fx-pg">${[[-1, 'chevron-left', 'trước'], [1, 'chevron-right', 'sau']].map(([by, ic, t]) => `<button type="button" data-pg="${k}" data-by="${by}" aria-label="${what} ${t}" title="${what} ${t}" ${i + by < 0 || i + by >= n ? 'disabled' : ''}><i data-lucide="${ic}"></i>${tx && tx[i + by] ? `<span>${tx[i + by]}</span>` : ''}</button>`).join('')}</div>`;
+    /* buổi đang học: từ 10 phút trước tới 5 phút sau, khớp hàm student_buoi */
+    const liveS = () => { const n = new Date(), k = ymd(n), m = n.getHours() * 60 + n.getMinutes(); return ((S.data || {}).sessions || []).find(s => s.date === k && !/^(cancel|cancel_free|holiday)$/.test(s.status) && m >= toMin(s.start) - 10 && m <= toMin(s.end) + 5); };
+    async function loadBuoi(code) { if (!liveS()) { S.buoi = []; return; } try { const r = await S.c.rpc('student_buoi', { p_student_code: code }); if (!r.error && S.code === code) S.buoi = r.data || []; } catch (e) { /* mất mạng: giữ bản đang có */ } }
     const toMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
     const hm = n => { n = Math.max(0, n); return pad(Math.floor(n / 60)) + ':' + pad(n % 60); };
     function renderHome() {
@@ -446,9 +449,16 @@
       const rank = a => { const t = a.due_at ? new Date(a.due_at) : null; return t && t >= now ? 0 : a.week_start && mondayKey(dOf(a.week_start)) === mondayKey(now) ? 1 : t ? (now - t < 30 * 864e5 ? 4 : 9) : draftOf(a) ? 2 : libBox && libBox.cur.includes(a.code) ? 3 : 9; };
       const uniq = l => l.filter(a => { const k = keyOf(a), t = twin(a); if (seen[k] || (a.kind === 'lesson' && t)) return false; seen[k] = 1; return true; });
       const todos = uniq(open1.filter(a => rank(a) < 9).sort((a, b) => rank(a) - rank(b) || String(a.due_at || '').localeCompare(String(b.due_at || '')) || String(a.page_path).localeCompare(String(b.page_path))));
-      S.todoN = todos.length; S.todoI = Math.min(S.todoI, Math.max(0, todos.length - 1));
+      /* Đang giờ học: phần giáo viên chọn ở Lịch dạy đứng đầu khối này (RPC student_buoi), hết giờ thì tự về Cần làm */
+      const inCls = liveS() ? S.buoi || [] : [];
+      S.todoN = inCls.length || todos.length; S.todoI = Math.min(S.todoI, Math.max(0, S.todoN - 1));
       const nextDay = a => { const k = (a.session_dates || []).slice().sort().find(x => x >= ymd(now)); if (!k) return ''; const x = dOf(k); return `Buổi ${DAY[x.getDay()]}, ${pad(x.getDate())}/${pad(x.getMonth() + 1)}`; };
       const todoHtml = (() => {
+        if (inCls.length) {
+          const b = inCls[S.todoI], no = (/\d+/.exec(b.g || '') || [''])[0], nm = !b.sk || b.sk === 'Đề' ? b.g : (b.sk + ' ' + no).trim(), P = b.p || [];
+          const go = b.path ? LMS.withStudent(new URL(b.path + (P.length && !/-lesson\.html/.test(b.path) ? (b.path.includes('?') ? '&' : '?') + 'p=' + P[0] : ''), location.href).href, S.code) : '';
+          return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào bài</a>` : ''}</div></section>`;
+        }
         const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm</span></div><div class="fx-bb"><div><b>Đã xong hết bài</b></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || 'Chưa làm');
@@ -770,7 +780,7 @@
           const [lb, df, fu, ga, wr] = await Promise.all(['student_library', 'student_drafts', 'student_fund', 'student_game'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
           if (stale()) return;
           S.fund = fu.error ? null : fu.data; S.game = ga.error ? null : ga.data; S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
-          S.data = data;
+          S.data = data; S.buoi = []; await loadBuoi(myCode); if (stale()) return;
           S.kd = null; renderHome(); logVisit(myCode); revPopup(data); loadKinds(myCode);
         }
       } catch (e) { if (!stale()) showError(errText(e)); }
@@ -844,9 +854,13 @@
         if (calDay && !calDay.disabled) { S.calendarDate = calDay.dataset.calendarDay; renderHome(); }
       });
       window.addEventListener('hashchange', route);
-      const sig = () => { const d = S.data; if (!d) return ''; const n = new Date(), k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes());
+      const sig = () => { const d = S.data; if (!d) return ''; return (liveS() ? 'live' : '') + sig0(); };
+      const sig0 = () => { const d = S.data; const n = new Date(), k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes());
         return (d.sessions || []).map(s => (s.mode === 'online' && s.date === k && h >= hm(toMin(s.start) - 15) && h < s.end ? 1 : 0) + (s.date === k && h >= s.start ? 1 : 0) + sessState(s, n)).join(''); };
       let last = null;
+      /* đang giờ học: hỏi lại mỗi phút và lúc mở lại màn hình, Bảo đổi phần giữa giờ thì em thấy theo, khỏi tải lại trang */
+      let asked = 0; const ask = () => { if (!S.data || document.hidden || !liveS() || Date.now() - asked < 55000) return; asked = Date.now(); const was = JSON.stringify(S.buoi || []); loadBuoi(S.code).then(() => { if (JSON.stringify(S.buoi || []) === was) return; S.todoI = 0; if (S.view === 'overview' && $('btn-back').classList.contains('hidden')) renderHome(); }); };
+      setInterval(ask, 5000); document.addEventListener('visibilitychange', () => { asked = 0; ask(); });
       setInterval(() => { if (!S.data || $('btn-back').classList.contains('hidden') === false) return; const g = sig(); if (last === null) { last = g; return; } if (g !== last) { last = g; renderHome(); return; } const e = document.querySelector('[data-left]'); if (e && S.nx) { const t = leftTx(S.nx); if (e.textContent !== t) e.textContent = t; } }, 15000);
       matchMedia('(min-width:1200px)').addEventListener('change', () => { if (S.data && $('btn-back').classList.contains('hidden')) renderHome(); });
     }
