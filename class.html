@@ -1077,7 +1077,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     async function openItem(i) {
       const c = S.cols && S.cols[i]; if (!c) return; S.item = c;
-      const k = m => c.who.filter(st => c.cell[st.id][m]).length, head = [c.mock.length ? `Mock ${k('mock')}/${c.who.length} em` : '', c.prac.length ? `Practice ${k('prac')}/${c.who.length} em` : '', c.due ? 'Hạn ' + shortDate(c.due) : ''].filter(Boolean).join(' · ');
+      const k = m => c.who.filter(st => c.cell[st.id][m]).length, head = [c.mock.length ? `Test ${k('mock')}/${c.who.length} em` : '', c.prac.length ? `Practice ${k('prac')}/${c.who.length} em` : '', c.due ? 'Hạn ' + shortDate(c.due) : ''].filter(Boolean).join(' · ');
       $('dit-title').textContent = c.t;
       const draw = h => { $('dit-list').innerHTML = `<div class="cw-r"><b>${head}<small>${missTxt(c)}</small></b></div><div class="it-s">${c.did.map(st => `<span>${esc(shortName(st.student_name))}<b>${markHtml(c.cell[st.id])}</b></span>`).join('')}</div><p class="cw-g">Câu sai</p>${h}`; };
       draw('<p class="cw-0">Đang tải...</p>'); openDlg('dlg-item');

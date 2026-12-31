@@ -76,13 +76,12 @@ window.GBExamTools = (() => {
     ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'input', 'paste', 'keyup'].forEach(k => n.addEventListener(k, e => e.stopPropagation())); n.addEventListener('keydown', e => { e.stopPropagation(); if (!e.isComposing && /^(?:Enter|Escape)$/.test(e.key)) { e.preventDefault(); end(e.key === 'Enter'); } }); n.addEventListener('blur', () => end(true)); document.body.append(n, ...(u ? [u] : [])); n.focus(); n.select();
   }
   function tabName(i) { const t = tabsOf()[i], [v, auto] = (T.tabs || [])[i] || []; if (!t || v == null) return; t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); typeAt(t, { v, auto, max: 40, name: 'Tên phần' }, x => tell({ act: 'tabname', i, v: x })); }
-  /* đầu trang đề: bấm vào tên đề, đồng hồ để sửa. T.head: { nm, auto, min, amin }, min trống là đề chạy theo audio */
-  const HEAD = '#hd .brand', CLK = '#tm,#clock', headAt = e => { const t = T && T.head && e.target.closest ? e.target.closest(HEAD + ',' + CLK) : null; return t && (t.matches(HEAD) || T.head.min) ? t : null; };
+  /* đầu trang đề: bấm vào tên đề để sửa. T.head: { nm, auto }. Đồng hồ ẩn lúc Sửa, số phút chọn ở cửa sổ Đăng (Bảo yêu cầu 31/12/2026) */
+  const HEAD = '#hd .brand', headAt = e => T && T.head && e.target.closest ? e.target.closest(HEAD) : null;
   function headEdit(t) {
-    const H = T.head; if (t.matches(HEAD)) typeAt(t, { v: H.nm || H.auto, auto: H.auto, max: 80, name: 'Tên đề', w: 300, left: true }, v => tell({ act: 'headname', v }));
-    else typeAt(t, { v: String(H.min), auto: String(H.amin), max: 3, name: 'Số phút làm bài', w: 112, unit: 'phút' }, v => tell({ act: 'headmins', v }));
+    const H = T.head; typeAt(t, { v: H.nm || H.auto, auto: H.auto, max: 80, name: 'Tên đề', w: 300, left: true }, v => tell({ act: 'headname', v }));
   }
-  const headMark = () => { document.body.classList.toggle('edt-hd', !!(T && T.head)); if (T && T.head) all(HEAD + ',' + CLK).forEach(t => { if (!t.matches(HEAD) && !T.head.min) return; t.classList.add('edt-he'); t.tabIndex = 0; t.title = t.matches(HEAD) ? 'Bấm để đổi tên đề' : 'Bấm để đổi số phút'; }); };
+  const headMark = () => { document.body.classList.toggle('edt-hd', !!(T && T.head)); if (T && T.head) all(HEAD).forEach(t => { t.classList.add('edt-he'); t.tabIndex = 0; t.title = 'Bấm để đổi tên đề'; }); };
   function tabAim(x, y) { const g = tg, O = g.H.filter(t => t !== g.el), R = O.map(t => t.getBoundingClientRect()); let k = R.findIndex(r => y < r.top || (y < r.bottom && x < r.left + r.width / 2)); if (k < 0) k = O.length; g.to = k; const r = R[Math.min(k, O.length - 1)]; ln.hidden = k === g.i; ln.style.width = '3px'; ln.style.height = r.height + 'px'; ln.style.top = r.top + 'px'; ln.style.left = (k < O.length ? r.left - 3 : r.right) + 'px'; }
   function tabEnd(ok) { const g = tg; tg = null; if (!g || !g.on) return; g.el.classList.remove('ed-mv'); document.body.classList.remove('edt-dg'); ln.hidden = true; ln.style.height = ''; mute = true; setTimeout(() => { mute = false; }, 60); if (ok && g.to !== g.i) tell({ act: 'tabsort', i: g.i, to: g.to }); }
   function drags() {

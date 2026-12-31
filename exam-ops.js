@@ -305,5 +305,12 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  /* Câu trống hoàn toàn (Bảo yêu cầu 31/12/2026): không đề, không lựa chọn, không đáp án, không giải thích, không hình. Lúc đăng thì bỏ, không báo thiếu.
+     Phần có đoạn văn điền từ, bảng, khung từ, danh sách chọn thì chỉ tính khi cả phần còn trống, vì câu ở đó gắn với chỗ trống trong bài */
+  const bareIn = P => empty({ parts: [{ ...P, ly: [] }] }), void1 = q => !plain(q.stem || '').trim() && !q.key && !q.ans.trim() && !q.exp.trim() && !q.note && !q.clash && !q.root && !q.img && !(q.pic || []).length && q.opts.every(h => !plain(h).trim());
+  const blanks = S => { if (S.format === 'ie' || S.format === 'ly') return []; const all = S.parts.flatMap(P => P.qs), L = S.parts.flatMap(P => bareIn(P) ? P.qs : P.mode === 'cloze' || P.any || P.multi || P.words || P.sheet || P.bank ? [] : P.qs.filter(void1)); return L.length < all.length ? L : []; };
+  /* bài chỉ có lý thuyết: có lý thuyết, ngoài ra chưa gõ gì */
+  const lessonOnly = S => S.format !== 'ie' && S.format !== 'ly' && !S.noly && S.parts.some(P => (P.ly || []).length) && empty({ ...S, parts: S.parts.map(P => ({ ...P, ly: [] })) });
+  const dropBlanks = S => { const L = blanks(S); L.forEach(q => { const P = S.parts.find(z => z.qs.includes(q)); if (P) { if (bareIn(P)) delete P.any; dropQ(S, P, q); } }); return L.length; };
+  root.GBExamOps = { blanks, lessonOnly, dropBlanks, nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -9,7 +9,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=5', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=5', READ = ver === 'lesson', THEO = ver === 'theory';
+  var POS = 'exam-pos.js?v=2', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=5', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=5', READ = ver === 'lesson', THEO = ver === 'theory';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass', AT = Q.get('p'), INSIDE = Q.get('in') === '1';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -38,7 +38,7 @@
   /* từng khung: tên bài, dữ liệu riêng, chữ phải thay (chỉ những chỗ khung viết cứng) */
   function names(f, t, no, nm) {
     if (nm) { nm = nm.replace(/ \(/g, '\u00a0('); /* khung cắt tên ở dấu ngoặc đầu tiên */ if (f !== 'de' && ver === 'practice') return nm; t = nm; }
-    if (f === 'de') return t + ' (' + { mock: 'Mock test', practice: 'Practice', inclass: 'In-class' }[ver] + ')';
+    if (f === 'de') return t + ' (' + { mock: 'Test Mode', practice: 'Practice Mode', inclass: 'In-class' }[ver] + ')';
     if (ver === 'inclass') return t + ' (In-class)'; if (f === 'listening') return t + (ver === 'mock' ? ' (Mock Test)' : ' (Practice)');
     return ver === 'practice' ? (f === 'reading' ? 'Reading' : 'Writing') + ' Practice ' + no : t + (f === 'reading' ? ' (Mock Test)' : ' Mock');
   }
@@ -136,6 +136,7 @@
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
     add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + (IC ? '' : '<link rel="stylesheet" href="' + ROOT + FLAT + '">' + (f === 'de' ? '' : '<script>document.documentElement.classList.add("is-ie")<\/script>')) + add;
+    tail = tail.replace(/(cls: "bsub", text: )"Mock [Tt]est"/g, '$1"Test Mode"').replace(/Mock Test không có tra từ/g, 'Test Mode không có tra từ'); /* chữ hiện ra là Test Mode, mã bài vẫn là Mock (Bảo yêu cầu 31/12/2026) */
     return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">' + (W ? '<script>(' + hlMap + ')(' + safe(ALL.use.practice.at) + ',' + safe(ALL.use.inclass.at) + ')<\/script>' : '') + (f === 'de' && L.open ? src(OPEN) + '<script>GBExamOpen.start(' + safe(L.open) + ',' + safe({ mock: ver === 'mock', ic: IC, code: code, sb: SB }) + ')<\/script>' : ''); }).replace(/<\/body>|$/i, function (m) { return add + m; });
   }
 
@@ -143,7 +144,7 @@
   function ask() {
     document.body.innerHTML = '<style>html,body{height:100%;margin:0}body{font:16px/1.5 Be Vietnam Pro,Arial,Helvetica,sans-serif;color:#111;background:#F3F2EF;display:grid;place-items:center}form{width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#fff;padding:24px}h1{font-size:20px;margin:0 0 6px}p{margin:0 0 14px}#m{min-height:24px;color:#8A2B1E;margin:10px 0}input{width:100%;box-sizing:border-box;height:46px;font:inherit;border:1px solid #6B6F78;border-radius:0;padding:0 12px}input:focus-visible,button:focus-visible{outline:3px solid #C9922B;outline-offset:2px}button{height:44px;padding:0 24px;border:0;border-radius:0;background:#1B1D22;color:#fff;font:600 15px Be Vietnam Pro,Arial,Helvetica,sans-serif;cursor:pointer}</style><form><h1></h1><p></p><input autocomplete="off" spellcheck="false"><div id="m" role="status"></div><button></button></form>';
     box = document.querySelector('form'); inp = box.querySelector('input'); msg = box.querySelector('#m'); go = box.querySelector('button');
-    box.querySelector('h1').textContent = IC ? 'In-class' : READ || THEO ? 'Lý thuyết' : ver === 'mock' ? 'Mock test' : 'Practice'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
+    box.querySelector('h1').textContent = IC ? 'In-class' : READ || THEO ? 'Lý thuyết' : ver === 'mock' ? 'Test Mode' : 'Practice Mode'; box.querySelector('p').textContent = IC ? 'Enter the teacher code to open this lesson.' : 'Enter your student code to start.'; inp.type = IC ? 'password' : 'text';
     inp.setAttribute('aria-label', IC ? 'Teacher code' : 'Student code'); go.textContent = 'Start'; inp.value = code || (IC ? '' : get('localStorage', 'sc'));
     box.onsubmit = function (e) { e.preventDefault(); code = inp.value.trim(); if (!code) { msg.textContent = 'Please enter the code.'; return; } open(); }; inp.focus();
   }
@@ -160,7 +161,7 @@
         return Promise.all([LES, SAY].map(function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ROOT + u; s.onload = ok; s.onerror = function () { no(new Error('doc')); }; document.head.append(s); }); })).then(function () {
           var css = document.createElement('link'), me = '&s=' + encodeURIComponent(code), P = R.live.ly; css.rel = 'stylesheet'; css.href = ROOT + FMT; document.head.append(css); var url = function (i) { rs(null, '', location.pathname + '?d=' + d + me + '&p=' + i + (INSIDE ? '&in=1' : '')); }, at = P.some(function (z) { return z.i === +AT; }) && AT !== null ? +AT : P[0].i; url(at);
           window.GBLesson.show({ title: String(R.live.nm || R.live.title || '').replace(/ - /g, ' · '), parts: P }, { part: at, url: url, say: window.GBExamSay.play,
-            go: INSIDE ? null : function (z) { return ROOT + 'soan/de-practice.html?d=' + d + me + (z.p == null || (R.live.use && R.live.use.practice.at.indexOf(z.p) < 0) ? '' : '&p=' + z.p); },
+            go: INSIDE || R.live.only ? null : function (z) { return ROOT + 'soan/de-practice.html?d=' + d + me + (z.p == null || (R.live.use && R.live.use.practice.at.indexOf(z.p) < 0) ? '' : '&p=' + z.p); },
             memo: code === '0000' ? '' : 'gb_ly:' + code.toLowerCase(), save: code === '0000' ? null : function (x) { return rpc('student_vocab_add', { p_student_code: code, p_word: x.w, p_pos: x.p.replace(/[().]+$/, '') || '', p_ipa: x.i || null, p_meaning: x.m || null, p_definition: null, p_file_key: 'soan/de-' + d + '-practice.html' }); } });
         });
       }

@@ -110,6 +110,8 @@
   const cleanName = s => { const a = String(s || '').split(/\s+[·•|]\s+/); const m = a.length >= 3 ? a.slice(1, -1) : a.length === 2 ? a.slice(1) : a; return m.join(' ').replace(/\s+[-–—:]\s+/g, ' ').trim(); };
   const nameOf = x => x.asg ? cleanName(x.asg.assignment_name || x.asg.assignment_code) : cleanName(x.title || x.url);
   const linkOf = x => x.asg ? (x.asg.page_path ? x.asg.page_path + (x.asg.page_path.includes('?') ? '&' : '?') + 's=0000' : '') : x.url;
+  /* chữ hiện ra là Test (Bảo yêu cầu 31/12/2026); trong kho, mã bài, đường dẫn vẫn là Mock */
+  const say = t => t === 'Mock' ? 'Test' : t;
   const kindOf = x => x.asg ? (x.asg.kind === 'homework' ? 'Bài tập' : 'Bài học') : 'In-class';
   /* Khung sẵn theo cấu hình chương trình. Thứ tự: Unit/Đề NN = NN*10; Review chen trong học kì (HK1 là nửa đầu số unit) */
   const isReview = l => /^Review /.test(l);
@@ -210,8 +212,8 @@
     const own = (g, n) => { const t = n.startsWith(g.label + ' ') ? n.slice(g.label.length + 1) : n; return t || n; };
     const pairRow = (g, r) => { const M = r.modes.Mock, Q = r.modes.Practice;
       const slot = (t, o) => [g.label, g.order, o.part || r.part + ' · ' + t, o.order == null ? '' : o.order, r.p];
-      const chip = (z, t, o) => !z ? `<button type="button" class="kho-mode is-add" data-slot="${esc(JSON.stringify(slot(t, o)))}" title="Thêm ${t} cho ${esc(r.part)}">+ ${t}</button>`
-        : linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${t}">${t}</a>` : '<span></span>';
+      const chip = (z, t, o) => !z ? `<button type="button" class="kho-mode is-add" data-slot="${esc(JSON.stringify(slot(t, o)))}" title="Thêm ${say(t)} cho ${esc(r.part)}">+ ${say(t)}</button>`
+        : linkOf(z) ? `<a class="kho-mode" href="${esc(linkOf(z))}" target="_blank" rel="noopener" title="Xem trước ${say(t)}">${say(t)}</a>` : '<span></span>';
       return Array.from({ length: Math.max(M.list.length, Q.list.length) }, (_, i) => { const x = M.list[i], y = Q.list[i], nm = own(g, nameOf(x || y));
         const pair = esc(JSON.stringify([['Mock', x ? x.id : null, slot('Mock', M)], ['Practice', y ? y.id : null, slot('Practice', Q)]]));
         const edit = t => `<button type="button" class="kho-link" data-pair="${pair}" title="Sửa ${esc(nm)}">${esc(t)}</button>`;
@@ -242,7 +244,7 @@
   /* bấm một ô số: mọi file loại đó của mọi chương trình, mỗi file một hàng, không cần chọn chương trình (Bảo yêu cầu 28/12/2026) */
   function flat(all, IC, isM) {
     const L = tile === 'draft' ? drafts.filter(d => !d.off) : tile === 'ic' ? IC : tile === 'mock' ? items.filter(isM) : items, by = {}; L.forEach(x => (by[x.program] = by[x.program] || []).push(x));
-    $('kho-prog-name').innerHTML = `${{ all: 'Bài trong kho', mock: 'Mock', ic: 'In-class', draft: 'Nháp' }[tile]}<button type="button" class="kho-link kf-back">Xem theo chương trình</button>`;
+    $('kho-prog-name').innerHTML = `${{ all: 'Bài trong kho', mock: 'Test', ic: 'In-class', draft: 'Nháp' }[tile]}<button type="button" class="kho-link kf-back">Xem theo chương trình</button>`;
     const name = p => tabOf(p) === tabOf('TN') ? P(p).name : tabOf(p), brief = p => name(p).replace('Global Success ', 'GS'), end = (x, h, t) => h ? `<a class="kho-mode" href="${esc(h)}" target="_blank" rel="noopener" aria-label="Mở ${esc(t)}">Mở</a>` : '';
     const act = (x, t) => tile === 'draft' ? `<a class="kho-mode" href="#soan=${x.id}">Soạn tiếp</a><button type="button" class="kho-mode kho-kill" data-kill="${x.id}" aria-label="Xóa nháp ${esc(t)}">Xóa nháp</button>` : end(x, tile === 'ic' ? icHref(x.url) : linkOf(x), t);
     /* một danh sách liền, mỗi hàng ghi đủ chương trình, Đề hay Unit, tên bài (Bảo chọn Bộ 2, 28/12/2026) */
@@ -250,7 +252,7 @@
     const rows = all.filter(p => by[p.code]).flatMap(p => by[p.code].sort((a, b) => a.group_order - b.group_order || (a.part_order || 0) - (b.part_order || 0) || a.id - b.id));
     $('kho-list').innerHTML = rows.length ? `<ul class="kf">${rows.map(x => {
       const t = tile === 'draft' ? x.part || draftName(x) : tile === 'ic' ? cleanName(x.title) : nameOf(x).replace(x.group_label + ' ', ''), rest = [x.group_label, t].filter((v, i, l) => v && l.indexOf(v) === i).join(' · '), full = name(x.program) + ' · ' + rest, tx = `<span class="kf-lg">${esc(full)}</span><span class="kf-sm">${esc(brief(x.program) + ' · ' + rest)}</span>`, ed = tile === 'mock' || tile === 'all';
-      return `<li><span class="kf-n" title="${esc(full)}">${ed ? `<button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${tx}</button>` : tx}</span><span class="kf-k">${kindOf(x)}</span>${ed ? whenOf([x.assignment_id]) : '<span class="kho-when"></span>'}<span class="kf-a">${act(x, t)}</span></li>`; }).join('')}</ul>` : `<p class="kho-empty">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>`;
+      return `<li><span class="kf-n" title="${esc(full)}">${ed ? `<button type="button" class="kho-link" data-edit="${x.id}" title="Sửa trong kho">${tx}</button>` : tx}</span><span class="kf-k">${say(kindOf(x))}</span>${ed ? whenOf([x.assignment_id]) : '<span class="kho-when"></span>'}<span class="kf-a">${act(x, t)}</span></li>`; }).join('')}</ul>` : `<p class="kho-empty">${tile === 'draft' ? 'Không có nháp nào.' : 'Chưa có bài.'}</p>`;
     lucide.createIcons(); if (!$('kho').hidden) fitList();
   }
 
@@ -279,11 +281,11 @@
   function openPair(list, t) {
     const m = list.find(z => z[0] === t) || list.find(z => z[1]); openAdd(m[1], m[1] ? null : m[2]);
     pair = list; $('ad-modes').hidden = false;
-    $('ad-modes').innerHTML = `<span class="kho-sub" role="tablist" aria-label="Chế độ">${list.map(z => `<button type="button" role="tab" data-mode="${z[0]}" aria-selected="${z === m}">${z[1] ? '' : '+ '}${z[0]}</button>`).join('')}</span>`;
+    $('ad-modes').innerHTML = `<span class="kho-sub" role="tablist" aria-label="Chế độ">${list.map(z => `<button type="button" role="tab" data-mode="${z[0]}" aria-selected="${z === m}">${z[1] ? '' : '+ '}${say(z[0])}</button>`).join('')}</span>`;
   }
   async function pickMode(e) {
     const b = e.target.closest('[data-mode]'); if (!b || busy || b.getAttribute('aria-selected') === 'true') return;
-    if (adVals() !== was && !await LMS.confirm('Qua ' + b.dataset.mode + ' sẽ mất phần vừa sửa chưa lưu.')) return;
+    if (adVals() !== was && !await LMS.confirm('Qua ' + say(b.dataset.mode) + ' sẽ mất phần vừa sửa chưa lưu.')) return;
     openPair(pair, b.dataset.mode);
   }
   function openAdd(id, pre) {
@@ -420,7 +422,7 @@
   function skillRows(list) {
     const by = new Map(), rest = [];
     list.forEach(x => { const m = rowOf(x); if (!m) return rest.push(x); if (!by.has(m[0])) by.set(m[0], { Mock: [], Practice: [] }); by.get(m[0])[m[1]].push(x); });
-    const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => pickT(x.id, t, true, ` aria-label="${esc(k + ' ' + t)}" title="${esc(nameOf(x))}"`)).join('')}</span>`;
+    const cell = (k, t, xs) => `<span class="as-cell">${xs.map(x => pickT(x.id, say(t), true, ` aria-label="${esc(k + ' ' + say(t))}" title="${esc(nameOf(x))}"`)).join('')}</span>`;
     return [...by].map(([k, m]) => `<div class="as-skill" data-k="${esc(k)}"><span class="as-sname">${esc(k)}</span>${cell(k, 'Mock', m.Mock)}${cell(k, 'Practice', m.Practice)}</div>`).join('')
       + rest.map(x => `<div class="as-skill" data-k="${esc(nameOf(x) || x.part)}"><span class="as-sname">${esc(x.part)} <small>${esc(nameOf(x))}</small></span><span class="as-cell as-one">${pickT(x.id, 'Giao', true, ` aria-label="${esc(x.part + ' ' + nameOf(x))}"`)}</span></div>`).join('');
   }
@@ -516,11 +518,17 @@
     drawSteps(); sc.scrollTop = top;
   }
   const goStep = k => { step = k; drawRows(); };
+  /* đề đăng chỉ một chế độ thì phần Bài chỉ còn chế độ đó */
+  function wayOf(first) {
+    if (!pub || !pub.way) return; const w = pub.way(); if (!first && w === wayWas) return; const old = first ? '' : wayWas; wayWas = w;
+    pub.group.items.forEach(x => { const i = document.querySelector('#as-items input[value="' + x.id + '"]'), c = x.asg.kind === 'homework' ? 'm' : 'p', off = !!w && w !== c; if (!i) return; if (off) i.checked = false; else if (old && old !== c) i.checked = true; i.closest('.as-t').style.visibility = off ? 'hidden' : ''; });
+  }
+  let wayWas = '';
   async function openAssign(key, P1) {
-    const p = key.slice(0, key.indexOf('|')), g = P1 ? P1.group : groupOf(key); if (!g) return; pub = P1 || null; $('as-opts').replaceChildren(...pub && pub.opts ? [pub.opts] : []); document.querySelector('.as-st[data-st=cai]').hidden = !(pub && pub.opts); if (pub) pub.sum(drawSteps);
+    const p = key.slice(0, key.indexOf('|')), g = P1 ? P1.group : groupOf(key); if (!g) return; pub = P1 || null; $('as-opts').replaceChildren(...pub && pub.opts ? [pub.opts] : []); document.querySelector('.as-st[data-st=cai]').hidden = !(pub && pub.opts); if (pub) pub.sum(() => { wayOf(); drawSteps(); });
     asgGroup = g; R = {}; stus = []; excl = new Set(); ticks = new Map(); others = false; all = {}; ready = false; exp = ''; wk = ymd(monOf(new Date())); $('as-err').textContent = '';
     $('as-title').textContent = pub ? 'Đăng ' + pub.name : 'Giao ' + viewName(p) + ' · ' + titled(p, g.label);
-    $('as-items').innerHTML = skillRows(g.items); readRows(); step = pub && pub.opts ? 'cai' : listed().some(k => R[k.id].was) ? '' : 'bai'; drawRows(); $('dlg-assign').hidden = false;
+    $('as-items').innerHTML = skillRows(g.items); wayOf(true); readRows(); step = pub && pub.opts ? 'cai' : listed().some(k => R[k.id].was) ? '' : 'bai'; drawRows(); $('dlg-assign').hidden = false;
     const aids = g.items.filter(x => x.assignment_id).map(x => x.assignment_id);
     try {
       const [gv, dy, st, ex] = await Promise.all([pageAll(() => c.from('assignment_classes').select('assignment_id,class_id,week_start,due_at,open_at,session_dates').eq('is_active', true).order('assignment_id').order('class_id')), loadDays(classes.map(x => x.id)),
@@ -696,7 +704,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=60', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=27', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=5', 'exam-ops.js?v=17', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=1', 'exam-tools.js?v=13', 'exam-preview-ie.js?v=9', 'exam-preview.js?v=37', 'lms-kinds.js?v=11', 'exam-publish.js?v=23', 'exam-word.js?v=9', 'exam-editor.js?v=67'];
+  const SOAN = ['exam-editor.css?v=61', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=27', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=5', 'exam-ops.js?v=18', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=2', 'exam-tools.js?v=14', 'exam-preview-ie.js?v=10', 'exam-preview.js?v=38', 'lms-kinds.js?v=11', 'exam-publish.js?v=24', 'exam-word.js?v=9', 'exam-editor.js?v=68'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

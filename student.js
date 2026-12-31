@@ -241,11 +241,11 @@
         if (due) bits.push(`<span>Hạn <b>${pad(due.getDate())}/${pad(due.getMonth() + 1)}</b>${late ? ' <i class="asg-late">quá hạn</i>' : ''}</span>`);
         const href = a.page_path ? LMS.withStudent(new URL(a.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(a.code)}`;
         const open = locked
-          ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành Mock test hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
+          ? `<span class="icon-btn asg-lock" role="img" aria-label="Chưa mở" title="${notYet ? 'Mở sau khi hoàn thành bài thi thử hoặc trong giờ học' : 'Hoàn thành bài học trước để mở'}"><i data-lucide="lock" class="w-4 h-4"></i></span>`
           : `<a class="icon-btn" href="${esc(href)}" aria-label="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : draftOf(a) ? 'Làm tiếp' : 'Làm bài'}" title="${isRead(a) ? 'Đọc bài' : a.attempts ? 'Làm lại' : draftOf(a) ? 'Làm tiếp' : 'Làm bài'}"><i data-lucide="external-link" class="w-4 h-4"></i></a>`;
         const prev = notYet ? '' : `<button type="button" class="icon-btn" data-prev="${esc(a.code)}" aria-label="Xem nhanh" title="Xem nhanh"><i data-lucide="eye" class="w-4 h-4"></i></button>`;
         return `<div class="row asg-row${locked ? ' asg-locked' : ''}"><div class="asg-top"><div class="asg-name${typeof ie === 'string' ? ' has-ic' : ''}">${typeof ie === 'string' ? `<i data-lucide="${ie}"></i>` : ''}<span>${esc(cleanName(ie ? String(a.name || '').replace(/^\s*Tuần\s*\d+\s*[-–—:]\s*/i, '') : a.name))}</span></div>${dayTag(a.session_dates)}</div>
-          <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành Mock test hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
+          <div class="asg-line"><div class="asg-bits">${bits.join('<i class="asg-dot"></i>')}</div><div class="asg-act"><span class="asg-slot">${prev}</span><span class="asg-slot">${resBtn(a)}</span><span class="asg-slot">${open}</span></div></div>${ie ? '' : notYet ? '<div class="asg-lock-note">Mở để luyện tập sau khi hoàn thành bài thi thử hoặc trong giờ học.</div>' : locked ? '<div class="asg-lock-note">Hoàn thành bài học Writing của tuần này để mở bài tập.</div>' : ''}${!ie && multi && partsDone < a.parts_total ? '<div class="asg-lock-note">Làm đủ các phần để quy đổi band.</div>' : ''}</div>`;
       };
       /* Kho theo chương trình (library_items): một khung "Đang học" thay hai khung tuần; mỗi phần một nút tự dẫn tới bài cần làm */
       let libPc = '', lite = false;
@@ -877,7 +877,7 @@
 
 /* Thi thử chỉ khoá khi đã nộp đủ các phần; nộp dở thì vào làm tiếp được */
 /* bài Lý thuyết (soan/doc-lesson.html) chỉ để đọc: không tính xong hay chưa làm */
-function isRead(a) { return /soan\/doc-lesson\.html/.test((a && a.page_path) || ''); }
+function isRead(a) { return /soan\/(?:doc|de)-lesson\.html/.test((a && a.page_path) || ''); }
 function mockDone(a) { return !!a.attempts && !(a.parts_total > 1 && (a.parts_done || 0) < a.parts_total); }
 function mockPart(a) { return !mockDone(a) && (a.parts_done || 0) > 0 ? a.parts_done + '/' + a.parts_total : ''; }
 /* đề soạn có lý thuyết thì đường dẫn bài có ly=1 (exam-publish.js); trả link trang Lý thuyết của đề đó */

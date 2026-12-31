@@ -30,15 +30,15 @@ window.GBExamPos = (() => {
   }
   /* bấm trúng cái gì thì kéo cái đó: nút trong hàng nút, không thì cả cụm của thanh đầu trang */
   function pick(t) {
-    if (!t.closest) return null; const n = t.closest('#npt'); if (n) return { row: 'npt', el: n };
+    if (!O.edit || !t.closest) return null; const n = t.closest('#npt'); if (n) return { row: 'npt', el: n };
     for (const row of ['tools', 'mv', 'fl', 'hd']) { const b = $(ROWS[row]); if (!b || !b.contains(t) || t === b || (row === 'hd' && dev() === 'phone')) continue; const el = kids(b).find(e => e.contains(t)); if (el && base(b).filter(seen).length > 1) return { row, el, box: b }; }
     return null;
   }
   function send(row, v) { const d = dev(), q = P[d] = P[d] || {}, z = q[O.ver] = q[O.ver] || {}; z[row] = Array.isArray(v) ? weave(v, z[row] || []) : v; O.tell({ pos: { d, v: O.ver, row, val: z[row] } }); }
   function start() {
     ready = true; const mo = new MutationObserver(apply); ['#hd', '#ft'].forEach(s => { const e = $(s); if (e) mo.observe(e, { childList: true, subtree: true }); }); addEventListener('resize', apply);
-    if (!O.edit) return;
-    const st = document.createElement('style'); st.textContent = '#hd .tools>*,#hd .mv>*,#hd .tabs,#hd .fr,#ft .fl>button,#npt{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.pos-drag{position:relative;z-index:50;opacity:.9;cursor:grabbing!important;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:none!important}#npt.pos-drag{position:fixed}'; document.head.append(st);
+    edit(O.edit); if (!O.tell) return; /* trang học sinh: không kéo */
+    const st = document.createElement('style'); st.textContent = ':is(#hd .tools>*,#hd .mv>*,#hd .tabs,#hd .fr,#ft .fl>button,#npt):is(.pos-ed *){cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.pos-drag{position:relative;z-index:50;opacity:.9;cursor:grabbing!important;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:none!important}#npt.pos-drag{position:fixed}'; document.head.append(st);
     addEventListener('pointerdown', e => { mute = false; if (e.button || drag) return; const p = pick(e.target); if (p) drag = { ...p, x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; }, true);
     addEventListener('pointermove', e => {
       const g = drag; if (!g || e.pointerId !== g.id) return;
@@ -63,7 +63,9 @@ window.GBExamPos = (() => {
       const L = line(g.row, g.box), V = L.filter(seen), to = V[V.indexOf(g.el) + d]; if (!to) return; const N = L.filter(z => z !== g.el); N.splice(N.indexOf(to) + (d > 0 ? 1 : 0), 0, g.el); send(g.row, N.map(name)); apply(); e.target.focus();
     }, true);
   }
+  /* bật, tắt kéo nút: lúc Sửa, và lúc Làm thử khi đang mở Bố cục */
+  function edit(v) { O.edit = !!v; document.documentElement.classList.toggle('pos-ed', O.edit); }
   /* o: { ver, edit, tell } */
   function set(p, o) { P = norm(p); if (o) O = o; if (!ready) start(); apply(); }
-  return { norm, set, weave };
+  return { norm, set, edit, weave };
 })();
