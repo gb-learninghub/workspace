@@ -6,10 +6,10 @@
   'use strict';
   const $ = id => document.getElementById(id), esc = LMS.esc;
   /* Danh sách chương trình mặc định ở library-programs.js (dùng chung với trang học viên) */
-  const { DEFAULT_PROGRAMS, WORD, REVIEW_PARTS } = window.GBLibPrograms;
+  const { DEFAULT_PROGRAMS, WORD, REVIEW_PARTS, withTest } = window.GBLibPrograms;
   let PROGRAMS = DEFAULT_PROGRAMS;
   /* Thẻ Extra Exercises cho AC06–AC11 (AC12 có TN THPT và V-ACT); thêm nếu cấu hình chưa có */
-  const withExtra = list => list.concat([6, 7, 8, 9, 10, 11].map(n => 'GS' + n + 'X').filter(k => !list.some(p => p.code === k)).map(k => ({ code: k, name: 'AC' + k.slice(2, -1).padStart(2, '0') + ' · Extra Exercises', kind: 'ex', count: 0, parts: [] })));
+  const withExtra = list => withTest(list).concat([6, 7, 8, 9, 10, 11].map(n => 'GS' + n + 'X').filter(k => !list.some(p => p.code === k)).map(k => ({ code: k, name: 'AC' + k.slice(2, -1).padStart(2, '0') + ' · Extra Exercises', kind: 'ex', count: 0, parts: [] })));
   PROGRAMS = withExtra(PROGRAMS);
   /* Cột trái theo lớp: GSn, GSnX → ACnn; TN, DGNL → AC12; chương trình khác đứng riêng */
   const famOf = code => { const m = /^GS(\d+)X?$/.exec(code); return m ? 'AC' + m[1].padStart(2, '0') : /^(TN|DGNL)$/.test(code) ? 'AC12' : code; };

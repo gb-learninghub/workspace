@@ -269,7 +269,7 @@
         const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12 và TN (đã gộp V-ACT) */
         if (!items.length && !isAll && !clsP.length) return null;
         const LP = window.GBLibPrograms, DEF = LP.DEFAULT_PROGRAMS; /* dùng chung với trang Học liệu (library-programs.js) */
-        const ALLP = ((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
+        const ALLP = LP.withTest((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
         [6, 7, 8, 9, 10, 11].forEach(n => { if (!ALLP.some(x => x.code === 'GS' + n + 'X')) ALLP.push({ code: 'GS' + n + 'X', name: 'Extra Exercises', kind: 'ex', count: 0, parts: [] }); }); /* thẻ Extra Exercises AC06–AC11, giống trang Học liệu */
         /* AC12: V-ACT và TN THPT chung một thẻ (mã TN), mỗi Đề NN gồm cả hai loại cùng số, giống trang Học liệu; phần thành "TN THPT · Mock", "V-ACT · Mock" để mỗi loại một hàng */
         const DUO = ['TN', 'DGNL'], duoPart = (c, part) => /^(Mock|Practice)$/.test(part) ? ALLP.find(x => x.code === c).name + ' · ' + part : part;
