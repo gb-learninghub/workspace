@@ -304,10 +304,11 @@
   }
   /* key: dòng "Câu 31. B – lời giải", bảng "12.C", hoặc bảng "Câu 1 ... Câu 10" rồi "B ... C" */
   function readKey(ps) {
-    const say = {}, table = {}, wait = [];
+    const say = {}, table = {}, wait = []; let now = null;
     for (const p of ps) {
+      if (now && /^\s*(?:giải thích|lời giải|dẫn chứng|evidence)\s*:/i.test(p.t)) { now.e += (now.e ? '\n' : '') + p.t.trim().replace(/^(?:giải thích|lời giải)\s*:\s*/i, ''); continue; }
       let m = /^\s*(?:Câu|Question)\s+(\d+)\s*[.:]\s*([A-D])\b\s*[–—:.-]*\s*([\s\S]*)$/.exec(p.t);
-      if (m) { if (!(m[2] === 'A' && /\sB\.\s/.test(m[3]))) say[+m[1]] = { k: m[2], e: m[3].replace(/\s+/g, ' ').trim() }; continue; }
+      if (m) { if (!(m[2] === 'A' && /\sB\.\s/.test(m[3]))) now = say[+m[1]] = { k: m[2], e: m[3].replace(/\s+/g, ' ').trim() }; continue; }
       for (const x of p.t.split(/[\t\n]/).map(s => s.trim()).filter(Boolean)) {
         if ((m = /^(\d+)\s*[.:-]?\s*([A-D])$/.exec(x))) table[+m[1]] = m[2];
         else if ((m = /^Câu (\d+)$/.exec(x))) wait.push(+m[1]);
@@ -340,10 +341,12 @@
   const CAPS = (t, q) => { const m = /^\s*([A-H])\s*[.)]\s*([^a-zà-ỹ]{6,})$/.exec(t); return !!m && /[A-Z]{5}/.test(m[2]) && !(q && q.opts.length < 4 && 'ABCD'[q.opts.length] === m[1]); };
   const mkQ = no => ({ n: 0, no, stem: [], opts: [], key: '', ans: '', exp: '', ev: '', clash: '', note: '' });
   const hasPic = x => [x, ...x.paras].some(h => h.pic || h.img); /* phần chỉ có hình vẫn giữ, đừng bỏ hình mà không báo */
+  /* dòng "Dạng bài: Đọc hiểu" hoặc "Dạng bài: Trắc nghiệm 1 đáp án (Ngữ pháp)" Bảo ghi trong Word (có trong file Template): mở một phần mới, theo đúng dạng ghi ở đó, khỏi đoán */
+  const TAG = /^\W*dạng(?:\s+bài)?\s*:\s*(\S.*)$/i, tagOf = p => { const m = !p.tb && p.t.length < 90 && TAG.exec(p.t.normalize('NFC').trim()); return m ? m[1].trim() : ''; };
   function gsExam(ps, strict) {
-    ps = loose(ps);
+    ps = loose(ps); let want = '';
     const parts = []; let P = null, Q = null, here = null, last = 0, sect = '', heads = [], pend = [], carry = [], skipped = 0, go = false;
-    const part = () => { P = { at: here && here.at, heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; parts.push(P); Q = null; pend = []; return P; };
+    const part = () => { P = { at: here && here.at, heads: heads, sect, lead: '', title: '', mode: '', kind: '', paras: carry, qs: [] }; heads = []; carry = []; if (want) P.want = want; parts.push(P); Q = null; pend = []; return P; };
     const full = () => Q && Q.opts.length >= 2, toStem = (q, p) => { put(q, p); if (p.t.trim()) { const h = htmlOf(p, 0, undefined, allBold(p, 0)); q.stem.push(h); markStem(q, p, 0, p.t.length, h); } };
     const settle = () => { /* chữ nằm giữa hai câu: ngắn là phần mở đầu của câu sau, dài hoặc có chỗ trống là bài đọc mới */
       const t = pend.map(p => p.t).join(' '); if (!t.trim() && !pend.some(p => p.img)) { pend = []; return []; }
@@ -351,7 +354,7 @@
       const x = pend; pend = []; return x;
     };
     ps.forEach((p, i) => {
-      here = p; const t = p.t.trim(); if (JUNK.test(t) || END.test(t) || /^(?:\d{1,2}\s*[.)]\s*[_.…]{3,}\s*){3,}$/.test(t) || /^(?:[2-9]|\d\d)\s*[.)]\s*[_.…]{3,}\s+\d{1,2}\s*[.)]\s*[_.…]{3,}$/.test(t)) return; /* dòng cuối: ô ghi đáp án */
+      here = p; const t = p.t.trim(), tg = !strict && tagOf(p); if (tg) { if (pend.length && P) P.paras.push(...pend); if (heads.length && go) part(); pend = []; heads = []; P = Q = null; want = tg; last = 0; go = true; return; } if (JUNK.test(t) || END.test(t) || /^(?:\d{1,2}\s*[.)]\s*[_.…]{3,}\s*){3,}$/.test(t) || /^(?:[2-9]|\d\d)\s*[.)]\s*[_.…]{3,}\s+\d{1,2}\s*[.)]\s*[_.…]{3,}$/.test(t)) return; /* dòng cuối: ô ghi đáp án */
       if (/^\W*(?:listening script|tapescript|audio ?script|lời thoại)/i.test(t)) return;
       const next = ps[i + 1], q = LINEQ.exec(p.t), bare = !q && !strict && BAREQ.exec(p.t); let m = null, a = 0;
       if (q) m = [+q[1], q[0].length];
@@ -378,7 +381,7 @@
           if (pend.length && P) { pend.forEach(x => P.paras.push(x)); pend = []; } Q = null; return;
         }
         if (heads.length) { if (!go) { heads = []; skipped += t.length; return; } part(); }
-        if (!P) { skipped += t.length; return; }
+        if (!P && want) part(); if (!P) { skipped += t.length; return; }
         if (!Q) { P.paras.push(p); return; }
         if (full()) { pend.push(p); return; }
         if (!strict && Q.opts.length === 0 && t.length > 350) { const o = P; part(); P.kin = o; P.paras.push(p); return; }
@@ -398,7 +401,7 @@
   function finish(P) {
     const asked = P.heads.slice(-8).filter(p => asksFor(p.t)).slice(-3), near = asked.length ? P.heads.slice(Math.min(-4, P.heads.indexOf(asked[0]) - P.heads.length)) : P.heads.slice(-4), own = (asked.length ? asked : near).map(p => p.t).join(' ').trim(), all = own + (P.kin && !P.heads.length ? ' ' + P.kin.all : ''); P.all = all;
     const lines = near.filter(p => asksFor(p.t) || RANGES.test(p.t)), lead = (lines.length ? lines : near.slice(-2)).filter(p => !p.cut).map(p => htmlOf(p, 0, undefined, true)); P.lead = lead.join('<br>') || (P.kin ? P.kin.lead : '');
-    const isTF = /true.{0,14}false|\bT\b.{0,12}\bF\b|đúng.{0,8}sai/i.test(all);
+    const isTF = /^true\s*\/\s*false/i.test(P.want || '') || /true.{0,14}false|\bT\b.{0,12}\bF\b|đúng.{0,8}sai/i.test(all);
     /* bài đọc: dòng đầu ngắn là tiêu đề; chỉ có vài chữ lẻ thì nhập vào lời dẫn */
     const ph = P.paras.filter(p => p.t.trim()); let paras = ph;
     const body = ph.map(p => p.t).join(' ');
@@ -693,7 +696,7 @@
     }
     if (back) told(parts, T.say); if (own) sweep(parts);
     if (parts.skipped > 600) out.notes.push('Phần lý thuyết ở đầu file không đưa vào');
-    out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.at ? { at: P.at } : {}), ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}),
+    out.parts = parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead, title: P.title, mode: P.mode, paras: P.paras, ...(P.at ? { at: P.at } : {}), ...(P.want ? { want: P.want } : {}), ...(P.chk ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}),
       qs: P.qs.map(q => ({ n: q.n, ...(q.no !== q.n ? { no: q.no } : {}), stem: q.stem, opts: q.opts, key: q.key || '', ans: q.ans || '', exp: q.exp || '', ev: '', clash: !q.clash || q.clash === q.key ? '' : q.clash, note: q.clash ? '' : q.note || '', ...(q.img ? { img: q.img } : {}) })) }));
     return out;
   }
@@ -720,6 +723,36 @@
       if (o1 && !o1.tb && !o1.src && !p.src && !o1.img && !p.img && wrap(plain(o1.h).slice(-400), plain(p.h), true)) o1.h = glue(o1.h, p.h); else out.push(p);
     }); o.paras = out; };
     (doc.texts || []).forEach(run); doc.parts.forEach(P => { if (P.paras) run(P); P.qs.forEach(q => { q.stem = flow(q.stem, true); }); }); return doc;
+  }
+
+  /* ---- dẫn chứng ghi trong key hoặc dưới câu hỏi: "Dẫn chứng: câu chép từ bài đọc". Tìm đúng câu đó trong bài đọc rồi tô (mark data-q), như lúc bôi đen bằng tay. "..." ở giữa là bỏ bớt chữ. Không thấy trong bài thì để nguyên ở giải thích, issues() nhắc.
+     Không có dòng Dẫn chứng thì câu tiếng Anh từ 4 chữ trở lên nằm trong ngoặc kép, sau "Thông tin:" mà có đúng một chỗ trong bài cũng nhận ---- */
+  const CITE = /(?:^|[\n.;,–—(-]|\s)\s*(?:dẫn chứng|evidence)\s*:\s*([^\n]+)/i, INFO = /(?:^|\n|\s)thông tin\s*:\s*([^\n]+)/i, SPLIT = /\s*(?:\.{3,}|…|\[[.…]+\])\s*/;
+  function cite(doc) {
+    if (doc.format === 'ly') return doc; const char = /[\p{L}\p{N}]/u, low = s => s.normalize('NFC').toLowerCase();
+    /* chữ của đoạn, bỏ thẻ, dấu câu, khoảng trắng; at[i] là chỗ của chữ đó trong html */
+    const read = h => { let t = ''; const at = []; for (const m of h.matchAll(/<[^>]*>|&(?:[a-z]+|#\d+);|[\s\S]/gi)) if (m[0].length === 1 && char.test(m[0])) { t += low(m[0])[0]; at.push(m.index); } return { t, at }; }, bare = s => [...low(s)].filter(c => char.test(c)).join('');
+    const find = (R, s, once) => {
+      const B = s.split(SPLIT).map(bare).filter(Boolean); if (!B.length || B.join('').length < 6) return null; let hit = null, n = 0;
+      R.forEach((r, i) => { for (let a = r.t.indexOf(B[0]); a >= 0; a = r.t.indexOf(B[0], a + 1)) { let z = a + B[0].length; for (const b of B.slice(1)) { const k = r.t.indexOf(b, z); z = k < 0 ? -1 : k + b.length; if (z < 0) break; } if (z < 0) continue; n++; hit = hit || [i, a, z]; if (once && n > 1) return; } }); return once && n > 1 ? null : hit;
+    };
+    /* bọc từng mẩu chữ giữa các thẻ, không cắt ngang thẻ có sẵn */
+    const wrapIn = (h, a, z, n) => { let o = '', i = 0; for (const m of h.matchAll(/<[^>]*>|[^<]+/g)) { const s = m.index, e = s + m[0].length, x = Math.max(a, s), y = Math.min(z, e); if (m[0][0] === '<' || x >= y || !h.slice(x, y).trim()) o += m[0]; else o += h.slice(s, x) + '<mark data-q="' + n + '">' + h.slice(x, y) + '</mark>' + h.slice(y, e); i = e; } return o + h.slice(i); };
+    doc.parts.forEach(P => {
+      const T = doc.texts && doc.texts.length ? doc.texts[P.t] : P; if (!T || !(T.paras || []).length) return;
+      P.qs.forEach(q => {
+        if (q.ev || !q.exp) return; const m = CITE.exec(q.exp), i = !m && INFO.exec(q.exp), quoted = s => [...s.matchAll(/[“"]([^”"]{12,})[”"]/g)].map(x => x[1]), en = s => s.split(/\s*(?:=>|→|➔|⇒|\(\s*(?:=|dịch|tạm dịch)|\((?=[^()]*[ăâđêôơưạ-ỹ]))/i)[0];
+        const L = m ? [m[1], ...quoted(m[1]), en(m[1])] : [...(i ? [...quoted(i[1]), en(i[1])] : []), ...quoted(q.exp)].filter(s => s.trim().split(/\s+/).length > 3), R = T.paras.map(p => p.tb ? { t: '', at: [] } : read(p.h)); let hit = null;
+        for (const s of L) if ((hit = find(R, s, !m))) break; if (!hit) return;
+        const p = T.paras[hit[0]], r = R[hit[0]], a = r.at[hit[1]]; let z = r.at[hit[2] - 1] + 1; const more = /^[.?!]/.exec(p.h.slice(z)); if (more) z++; p.h = wrapIn(p.h, a, z, q.n); q.ev = plain([...p.h.matchAll(new RegExp('<mark data-q="' + q.n + '">([\\s\\S]*?)</mark>', 'g'))].map(x => x[1]).join('')).replace(/\s+/g, ' ').trim();
+        if (m) q.exp = (q.exp.slice(0, m.index) + (/^[.;,–—-]/.test(m[0]) ? m[0][0].replace(/[;,–—-]/, '') : '') + q.exp.slice(m.index + m[0].length)).trim();
+      });
+    }); return doc;
+  }
+  /* dòng Dạng bài chỉ dùng cho đề đọc kiểu gs; chương trình khác thì bỏ dòng đó ra khỏi đề */
+  function parse1(format, de, key, skill) {
+    const tags = de.some(p => tagOf(p)), cut = L => tags && Array.isArray(L) && format !== 'gs' && !L.marked ? Object.assign(L.filter(p => !tagOf(p)), { ...L, length: undefined }) : L;
+    const doc = cite(seal(polish(parse(format, tags && format !== 'gs' ? de.filter(p => !tagOf(p)) : de, cut(key) || key, skill)))), O = root.GBExamOps; if (O && O.tagged) O.tagged(doc); else doc.parts.forEach(P => { delete P.want; }); return doc;
   }
 
   /* ---- đoán chương trình, loại, chỗ trong kho từ tên file và mấy dòng đầu ---- */
@@ -755,11 +788,12 @@
         if (q.img) add(q.n, 'img', false, 'Có hình trong Word không lấy được, thêm tay');
         if (q.opts.some(o => !plain(o))) add(q.n, 'opts', true, 'Thiếu nội dung lựa chọn');
         const e = q.exp.trim();
+        if (!q.ev && CITE.test(e) && (doc.texts && doc.texts[P.t] || P).paras.length) add(q.n, 'exp', false, 'Không thấy câu dẫn chứng trong bài đọc');
         if (doc.format === 'gs' || doc.nokey) return; /* đề cương ít khi có giải thích từng câu */
         if (!e) add(q.n, 'exp', false, 'Chưa có giải thích'); else if (/^Đoạn \d+\.?$/.test(e) && !q.ev) add(q.n, 'exp', false, 'Giải thích chỉ ghi "' + e.replace(/\.$/, '') + '"');
       });
     });
     return L;
   }
-  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, cutAt, GVFILE, KEYFILE, parse: (...a) => seal(polish(parse(...a))), rejoin, flow, seal, holders, issues, openOf, free, said, guess, relabel, cleanHtml, plain };
+  root.GBExamImport = { kit: { tail, pairs, startOf, norm, htmlOf, plain, esc, put, HEAD, SECT, KEYTOP, FILL, asksFor, asked: ps => asks(gsExam(ps)) }, add: (f, r) => { MORE[f] = r; }, FORMATS, fmtOf: p => FORMATS[p] || 'gs', KINDS, readDocx, split, cutAt, GVFILE, KEYFILE, tagOf, cite, parse: parse1, rejoin, flow, seal, holders, issues, openOf, free, said, guess, relabel, cleanHtml, plain };
 })(typeof window === 'undefined' ? globalThis : window);

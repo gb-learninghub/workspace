@@ -200,3 +200,16 @@ test('file có hai đề, mỗi đề một bảng đáp án: không nuốt đ�
   const one = ['Choose the best answer A, B, C or D.', ...seq(1, 10, plainQ), ...solved(1, 10)], r = X.split('gs', mk([...one, 'ĐỀ SỐ 3', ...one]), 'hai-de.pdf');
   assert.ok(!r.key || r.de.length > one.length);
 });
+
+/* ---- dẫn chứng ghi trong key, dòng Dạng bài (31/12/2026) ---- */
+test('Dẫn chứng: tìm đúng câu trong bài đọc rồi tô, bỏ khỏi giải thích; không thấy thì giữ lại và nhắc', () => {
+  const RD = mk(['Read the passage and choose the best answer.', 'Fake Tom lives in a <b>small</b> town. He has two dogs, a cat and one bird.', 'Every day he walks “the dogs” near the river before breakfast.', ...[1, 2, 3, 4, 5].flatMap(n => [`Question ${n}. Fake stem ${n}?`, `A. a${n}\tB. b${n}\tC. c${n}\tD. d${n}`])]);
+  const K5 = mk(['ANSWER KEY', '1. A', 'Giải thích: vì vậy.', 'Dẫn chứng: fake tom lives in a small town', '2. B', 'Dẫn chứng: “He has two dogs ... one bird.”', '3. C', 'Dẫn chứng: This sentence is not in the text.', '4. D', "Thông tin: Every day he walks 'the dogs' near the river (Mỗi ngày...)", '5. A', 'Giải thích: không có gì.']);
+  const d = J(X.parse('gs', RD, K5)), q = n => Q(d, n), h = d.parts[0].paras.map(p => p.h).join('\n');
+  assert.equal(q(1).ev, 'Fake Tom lives in a small town.'); assert.equal(q(1).exp, 'vì vậy.'); assert.match(h, /<mark data-q="1">Fake Tom lives in a <\/mark><b><mark data-q="1">small<\/mark><\/b><mark data-q="1"> town\.<\/mark>/);
+  assert.match(q(2).ev, /^He has two dogs.*one bird\.$/); assert.equal(q(3).ev, ''); assert.match(q(3).exp, /not in the text/); assert.ok(X.issues(d).some(z => z.n === 3 && /dẫn chứng/.test(z.text) && !z.block)); assert.match(q(4).ev, /^Every day he walks/); assert.equal(q(5).ev, '');
+  assert.equal(h.replace(/<[^>]*>/g, ''), 'Fake Tom lives in a small town. He has two dogs, a cat and one bird.\nEvery day he walks “the dogs” near the river before breakfast.');
+});
+test('đề TN THPT: dòng Dẫn chứng dưới từng câu trong key cũng nhận', () => {
+  const K2 = mk(seq(1, 40, n => [`Câu ${n}. ${ans(n)} – Vì thế ${n}.`, ...(n === 23 ? ['Dẫn chứng: Some word here.'] : [])])), d = J(X.parse('tn', DE, K2)); assert.equal(Q(d, 23).ev, 'Some word here.'); assert.equal(Q(d, 23).exp, 'Vì thế 23.'); assert.equal(Q(d, 24).ev, '');
+});

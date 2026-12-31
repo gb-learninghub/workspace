@@ -34,7 +34,7 @@ window.GBExamPhone = (() => {
   }
   function show(n) {
     n = head(n);
-    const same = U.per > 0 && page(nums(), cur).includes(n); cur = n; const q = slot(n); if (!q) return; const box = $('#qs'); if (U.per > 0 && !same) { sync(); box.scrollTop = 0; return; }
+    const same = U.per > 0 && page(nums(), cur).includes(n); cur = n; const q = slot(n); if (!q) return; const box = $('#qs'); if (U.per > 0 && !same) { sync(); const f = document.body.dataset.lkLay === 'full' && !mob() && !nop() && box.querySelector('.ph-bar'); if (f) f.scrollIntoView(); else box.scrollTop = 0; return; }
     const r = q.getBoundingClientRect(), b = box.getBoundingClientRect(); if (U.per > 0 && r.top >= b.top + 48 && r.bottom <= b.bottom) return;
     box.scrollTo({ top: box.scrollTop + r.top - b.top - (U.per > 0 ? 60 : 12), behavior: 'smooth' });
   }

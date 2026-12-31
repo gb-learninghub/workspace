@@ -23,3 +23,8 @@ test('định dạng kiểu Word: màu, nền, cỡ, gạch ngang, canh, danh s�
   assert.match(t, /1\.\t?one\.\n2\.\t?two\.\n•\t?dot\.\n3\.\t?again\.\na\.\t?la\.\nb\.\t?lb\.\ni\.\t?ra\.\nii\.\t?rb\.\n4\.\t?next\.\nA\.\t?ua\./); assert.match(x, /w:line="480"/); assert.match(x, /<w:ind w:left="1080" w:hanging="360"\/>/);
 });
 test('từ gốc in sát lề phải', async () => { const S = { v: 1, format: 'gs', type: 'Bài tập', parts: [part({ kind: 'Dạng của từ', qs: [q(1, { opts: [], key: '', ans: 'beautiful', stem: 'She is ______.', root: 'BEAUTY' })] })] }, r = await W.make(S, ROW, { unit: '', pic: png }), x = xml(r); assert.match(text(r), /She is[^\n]*BEAUTY/); assert.match(x, /w:val="right" w:pos="\d+"/); order(x); shut(x); });
+
+test('Template: đủ các dạng ở ô Dạng bài, mỗi phần mở đầu bằng dòng Dạng bài', () => {
+  const r = W.template(), x = xml(r), t = text(r); order(x); shut(x.replace(/<\?.*?\?>/, '')); assert.equal(r.name, 'Template.docx'); assert.equal((t.match(/^Dạng bài: /gm) || []).length, W.MODEL.length); assert.match(t, /ANSWER KEY\n1\. B\nGiải thích: /);
+  const c2 = vm.createContext({ console }); ['exam-import.js', 'exam-ops.js'].forEach(f => vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), c2)); const has = W.MODEL.map(m => m[0].replace(/\s*\([^()]*\)$/, '')); [...c2.GBExamOps.FORMS].filter(f => f !== 'Kiến thức').forEach(f => assert.ok(has.includes(f), 'thiếu dạng ' + f));
+});

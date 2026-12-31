@@ -51,3 +51,9 @@
 @media(min-width:701px){:is(#a#a,html) body.mock #np:not([hidden]){display:flex!important}:is(#a#a,html) body.mock #npt:not([hidden]){display:block!important}}
 @media(min-width:701px){html.is-ie body.mock:not(.np-open):has(#npt) #qs{padding-right:48px}} /* chừa chỗ cho thẻ, không đè lên đáp án */
 :is(#a#a#a#a,html).is-ie :is(#qs,#pw) .ed-now .qn.ed-no{color:#8A4B08!important;background:none!important}
+/* tên đề và Mock test nằm một hàng (Bảo yêu cầu 31/12/2026); chật thì tên rút gọn bằng dấu ba chấm, hàng tab không bị đẩy */
+#hd .brand.two{display:flex!important;flex-direction:row!important;align-items:baseline;gap:10px;min-width:0;flex-shrink:9}
+#hd .brand.two>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hd .brand.two .bsub{flex:none;white-space:nowrap}
+@media(min-width:701px) and (max-width:900px){#hd .brand.two{display:none!important}}
+@media(max-width:700px){#hd .brand.two .bsub{display:none}} /* điện thoại chỉ đủ chỗ cho tên đề */

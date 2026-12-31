@@ -1,4 +1,4 @@
-/* Trình bày của đề soạn trong Học liệu: Chữ (cỡ, giãn dòng, canh), Bố cục (lề, khoảng cách câu, số cột đáp án, độ rộng bài đọc), Làm bài (số câu mỗi lần, vuốt...; chạy ở exam-phone.js).
+/* Trình bày của đề soạn trong Học liệu: Chữ (cỡ, giãn dòng, canh), Bố cục (chia đôi hay toàn trang, lề, khoảng cách câu, số cột đáp án, độ rộng bài đọc), Làm bài (số câu mỗi lần, vuốt...; chạy ở exam-phone.js).
    Riêng từng loại máy (điện thoại, iPad dọc, iPad ngang, máy tính) và riêng từng dạng bài (form): Đọc hiểu ở TN THPT hay Global Success đều theo một mẫu.
    Hai chỗ dùng: trang học sinh (soan/run.js, chỉ Mock, Practice) và khung thiết bị lúc soạn (exam-preview.js), nơi có tay cầm để kéo ngay trên đề,
    kéo chữ A B C D để đổi chỗ đáp án. Mục nào chưa chỉnh thì trang giữ nguyên như khung gốc.
@@ -9,15 +9,15 @@ window.GBExamLook = (() => {
   const DEVS = ['phone', 'pad', 'land', 'pc'], FS = [14, 15, 16, 18, 20, 22], COLS = [1, 2, 3, 4], clamp = (a, b, v) => Math.max(a, Math.min(b, v));
   /* mục chọn bằng nút: lựa chọn đầu tiên không phải lúc nào cũng là mặc định, xem DEF */
   const SEG = {
-    lh: ['Giãn dòng', [[1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8'], [2, '2']]], al: ['Canh chữ', [['left', 'Trái'], ['full', 'Đều hai lề']]], mar: ['Lề', [['s', 'Hẹp'], ['m', 'Vừa'], ['l', 'Rộng']]], opt: ['Cột đáp án', COLS.map(x => [x, String(x)])],
+    lh: ['Giãn dòng', [[1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8'], [2, '2']]], al: ['Canh chữ', [['left', 'Trái'], ['full', 'Đều hai lề']]], lay: ['Màn hình', [['half', 'Chia đôi'], ['full', 'Toàn trang']]], mar: ['Lề', [['s', 'Hẹp'], ['m', 'Vừa'], ['l', 'Rộng']]], opt: ['Cột đáp án', COLS.map(x => [x, String(x)])],
     per: ['Mỗi lần', [['all', 'Cả phần'], [1, '1 câu'], [2, '2 câu'], [5, '5 câu']]], next: ['Chọn xong', [['stay', 'Đứng yên'], ['go', 'Tự qua']]], nums: ['Hàng số', [['show', 'Hiện'], ['hide', 'Ẩn']]],
     swipe: ['Vuốt', [['off', 'Tắt'], ['q', 'Câu'], ['part', 'Phần']]], view: ['Bài đọc', [['tab', 'Hai nút'], ['split', 'Chia đôi']]]
-  }, DEF = { lh: 1.6, al: 'full', mar: 'm', per: 'all', next: 'stay', nums: 'show', swipe: 'off', view: 'tab' };
-  const inSeg = k => v => SEG[k][1].some(x => x[0] === v), only = { swipe: d => d !== 'pc', view: d => d === 'phone', lw: d => d !== 'phone' };
+  }, DEF = { lh: 1.6, al: 'full', mar: 'm', lay: 'half', per: 'all', next: 'stay', nums: 'show', swipe: 'off', view: 'tab' };
+  const inSeg = k => v => SEG[k][1].some(x => x[0] === v), only = { swipe: d => d !== 'pc', view: d => d === 'phone', lw: d => d !== 'phone', lay: d => d !== 'phone' };
   const OK = { fs: v => FS.includes(v), gap: v => Number.isInteger(v) && v >= 8 && v <= 48 && v % 4 === 0, opt: v => COLS.includes(v), lw: v => Number.isInteger(v) && v >= 30 && v <= 70 };
   Object.keys(SEG).forEach(k => { OK[k] = OK[k] || inSeg(k); }); const fits = (k, d) => !only[k] || only[k](d);
   const ITEMS = [['fs', 'Cỡ chữ', v => String(v)], ['gap', 'Khoảng cách câu', v => String(v)], ['opt', 'Cột đáp án', v => v + ' cột'], ['lw', 'Rộng bài đọc', v => v + '%']];
-  const GROUPS = [['chu', 'Kiểu chữ', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
+  const GROUPS = [['chu', 'Kiểu chữ', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['lay', 'mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
   /* dạng bài của một phần: đề Global Success theo ô Dạng bài, đề khác thì tự nhận, Bảo chọn lại được (P.fmt); IELTS theo kỹ năng */
   const FORMS = ['Điền từ', 'Điền câu', 'Đọc hiểu', 'Sắp xếp', 'Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Dạng của từ', 'Viết câu', 'Viết đoạn', 'Kiến thức'];
   const byName = t => { t = String(t || '').replace(/\s+\d+$/, ''); return t === 'Đọc điền từ' ? 'Điền từ' : FORMS.includes(t) ? t : ''; };
@@ -51,6 +51,8 @@ window.GBExamLook = (() => {
     + R + '[data-lk-al=left] #passage .pt{text-align:left!important}' + R + '[data-lk-al=full] #passage .para:not(.src) .pt{text-align:justify!important}'
     + R + '[data-lk-mar] :is(#passage,#qs,#pw,#task){padding-left:var(--lk-m)!important;padding-right:var(--lk-m)!important}' + R + '[data-lk-mar] :is(#passage,#qs,#task)>.ptag{margin-left:calc(-1*var(--lk-m))!important;margin-right:calc(-1*var(--lk-m))!important;padding-left:var(--lk-m)!important;padding-right:var(--lk-m)!important}'
     + '@media(min-width:701px){' + R + '[data-lk-mar]:not(.np-open):has(#npt) :is(#qs,#pw){padding-right:max(48px,var(--lk-m))!important}}' /* chừa chỗ cho thẻ Student's notes ở mép phải */
+    /* Toàn trang: bài đọc nằm trên, câu hỏi nối ngay dưới, cả khung #main cuộn chung */
+    + '@media(min-width:701px){' + R + '[data-lk-lay=full] #main:not(.nop){display:block!important;overflow:auto!important}' + R + '[data-lk-lay=full] #main:not(.nop) :is(#passage,#qs){display:block!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}' + R + '[data-lk-lay=full] #main:not(.nop) #passage{padding-bottom:20px!important}' + R + '[data-lk-lay=full] #main:not(.nop) #qs{border-top:1px solid #6B6F78}' + R + '[data-lk-lay=full] #main:not(.nop) #split{display:none!important}' + R + '[data-lk-lay=full] #main:not(.nop) .ph-bar{top:0!important}}'
     + [1, 2, 3, 4].map(n => R + '[data-lk-opt] .opts.lk-c' + n + '{display:grid!important;grid-template-columns:repeat(' + n + ',minmax(0,1fr))!important;column-gap:' + (n > 2 ? 8 : 12) + 'px!important}').join('') + R + '[data-lk-opt] .opts:is(.lk-c3,.lk-c4) .opt{min-width:0;gap:6px;padding-left:8px;padding-right:4px}'
     + '#lk{position:fixed;inset:0;z-index:60;pointer-events:none}#lk button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:0;border-radius:99px;background:#16181D;color:#fff;font:600 13px/1 "Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #fff;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize;transform-origin:0 0}#lk button[data-k=gap]{cursor:ns-resize}#lk button.on{background:#C9922B;color:#16181D}#lk button:focus-visible{outline:3px solid #C9922B;outline-offset:2px}#lk [hidden]{display:none!important}#lk i{position:absolute;background:rgba(201,146,43,.28)}'
     + '.lk-ed #split{background:#C9922B!important;cursor:col-resize}.lk-ed .opt>b{cursor:grab;touch-action:none}.lk-mv{position:relative;z-index:9;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.25)!important;transition:none!important}.lk-to{outline:3px solid #C98A1B!important;outline-offset:1px}';
@@ -74,10 +76,18 @@ window.GBExamLook = (() => {
       for (let i = 1; i < 5; i++) if (b.classList.contains('lk-c' + i) !== (i === c)) b.classList.toggle('lk-c' + i);
     });
   }
+  /* Toàn trang thì chỗ cuộn là #main: ai hỏi vị trí cuộn, chỗ đứng của #passage, #qs đều được trả theo #main, nên bấm số câu, đổi phần, kéo câu chạy y như lúc chia đôi */
+  const whole = () => document.body.dataset.lkLay === 'full' && innerWidth > 700 && !$('#main.nop') && $('#main');
+  function share() {
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop'); ['#passage', '#qs'].map($).filter(Boolean).forEach(e => {
+      Object.defineProperty(e, 'scrollTop', { configurable: true, get: () => d.get.call(whole() || e), set: v => d.set.call(whole() || e, v) });
+      ['scrollTo', 'getBoundingClientRect'].forEach(k => { e[k] = (...a) => Element.prototype[k].apply(whole() || e, a); });
+    });
+  }
   const MAR = { phone: [10, 16, 24], pad: [20, 32, 56], land: [20, 32, 56], pc: [20, 32, 64] };
   function apply() {
     shown = form(); const u = mine(), b = document.body.dataset, st = root.style, d = dev(), m = $('#main');
-    ['fs', 'gap', 'opt', 'lh', 'al', 'mar'].forEach(k => { const n = 'lk' + k[0].toUpperCase() + k.slice(1); if (u[k]) b[n] = u[k]; else delete b[n]; });
+    ['fs', 'gap', 'opt', 'lh', 'al', 'mar', 'lay'].forEach(k => { const n = 'lk' + k[0].toUpperCase() + k.slice(1); if (u[k]) b[n] = u[k]; else delete b[n]; });
     if (!O.tell && wrote.fs != null && st.getPropertyValue('--fs') !== wrote.fs) base.own = true; /* em vừa tự bấm A+, A− thì từ đó theo em */
     if (!base.own) { if (u.fs) st.setProperty('--fs', u.fs + 'px'); else if (base.fs) st.setProperty('--fs', base.fs); else st.removeProperty('--fs'); wrote.fs = st.getPropertyValue('--fs'); }
     st.setProperty('--lk-fq', d === 'phone' || $('#pw') ? 'var(--fs)' : 'calc(var(--fs) - 2px)'); if (u.lh) st.setProperty('--lk-lh', u.lh); if (u.mar) st.setProperty('--lk-m', MAR[d]['sml'.indexOf(u.mar)] + 'px');
@@ -91,7 +101,7 @@ window.GBExamLook = (() => {
   function set(u, o) {
     L = norm({ look: u || {} }); if (o) O = { ...O, ...o };
     if (!ready) {
-      ready = true; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); let own = null; try { own = localStorage.getItem('fs'); } catch (e) { /* bị chặn */ }
+      ready = true; share(); const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); let own = null; try { own = localStorage.getItem('fs'); } catch (e) { /* bị chặn */ }
       base = { fs: root.style.getPropertyValue('--fs'), own: !!own && !!root.style.getPropertyValue('--fs') }; /* em đã tự chỉnh cỡ chữ thì theo em; Listening không có nút đó */
       new MutationObserver(redo).observe(pane() || document.body, { childList: true, subtree: true }); addEventListener('resize', apply); if (O.tell) edit();
     }
@@ -109,7 +119,7 @@ window.GBExamLook = (() => {
     if (k === 'gap') { const A = blocks(), q = A[0], r = A[1]; if (!q) return 20; if (q.querySelector('.rn') && q.closest('#qs')) return Math.round(css(q, 'paddingTop') / .7); const y = r ? r.getBoundingClientRect().top - q.getBoundingClientRect().bottom : -1; return Math.round(y >= 0 ? y : css(q, 'marginBottom')); } if (k === 'opt') { const b = optsBox(); return b ? cols(b) : 1; }
     const a = $('#passage') || $('#task'), m = $('#main'); return a && m && seen(a) ? Math.round(a.getBoundingClientRect().width / m.getBoundingClientRect().width * 100) : 50;
   }
-  const can = k => k === 'fs' || k === 'lh' || k === 'mar' || (k === 'al' ? !!$('#passage .pt') && !$('#main.nop') : SEG[k] && k !== 'opt' ? !!window.GBExamPhone && fits(k, dev()) : (k === 'lw' ? dev() !== 'phone' && seen($('#split')) : !$('#task')));
+  const can = k => k === 'fs' || k === 'lh' || k === 'mar' || (k === 'lay' ? dev() !== 'phone' && !!$('#passage') && !$('#main.nop') : k === 'al' ? !!$('#passage .pt') && !$('#main.nop') : SEG[k] && k !== 'opt' ? !!window.GBExamPhone && fits(k, dev()) : (k === 'lw' ? dev() !== 'phone' && seen($('#split')) : !$('#task')));
   function report() { const v = {}; Object.keys(OK).forEach(k => { if (can(k)) v[k] = now(k); }); const b = optsBox(); if (b) v.real = Math.min(...all('.opts:not(.pics)', pane()).filter(e => e.querySelectorAll(':scope>.opt').length > 1 && e.getClientRects().length).map(e => { const c = cols(e); return c >= e.querySelectorAll(':scope>.opt').length ? 4 : c; })); /* số cột thật, có thể ít hơn số đã chọn; câu chỉ có 3 đáp án thì không tính là thiếu cột */ const j = JSON.stringify([dev(), form(), v]); if (j !== last) { last = j; O.tell({ look: { now: v } }); } }
   const FACE = { fs: 'Aa ⇔', gap: '⇕', opt: '⇔', lw: '⇔' }, NAME = { fs: 'Cỡ chữ', gap: 'Khoảng cách câu', opt: 'Số cột đáp án', lw: 'Độ rộng bài đọc' };
   const said = (k, v) => { let t = { fs: 'Cỡ ' + v, gap: 'Cách ' + v, opt: v + ' cột', lw: v + '%' }[k]; if (k === 'opt') { const b = optsBox(), c = b ? cols(b) : v; if (c < Math.min(v, b ? b.children.length : v)) t += ', câu dài giữ ' + c; } return t + (O.scope ? ' · ' + O.scope : ''); };
@@ -119,7 +129,7 @@ window.GBExamLook = (() => {
     /* cỡ chữ: cạnh tiêu đề bài đọc, không thấy bài đọc thì cạnh lời dẫn */
     { const b = B('fs'), h = [...all('#passage h2,#task h2'), ...all('#qs .gh,#pw .gh,#task .tp')].find(seen), box = h && h.closest('#passage,#task,#qs,#pw'), go = on && h && inView(h, box); let x = 0, y = 0; if (go) { const r = document.createRange(); r.selectNodeContents(h); const c = [...r.getClientRects()].filter(q => q.width).pop() || h.getBoundingClientRect(), p = box.getBoundingClientRect(), [w] = size(b); x = h.matches('.gh') ? p.right - w - 14 : Math.min(c.right + 10, p.right - w - 14); y = Math.max(p.top + 2, c.top + c.height / 2 - 15 * z); } seat(b, x, y, go); }
     const Q = on && can('gap') ? blocks() : [], P = pane(), i = Q.findIndex((q, j) => Q[j + 1] && inView(q, P) && Q[j + 1].getBoundingClientRect().top >= q.getBoundingClientRect().bottom - 2 && q.getBoundingClientRect().bottom < P.getBoundingClientRect().bottom - 20), band = layer.querySelector('i');
-    { const b = B('gap'), go = i >= 0 || !!(drag && drag.k === 'gap' && drag.pair); let y = 0, x = 0; if (go) { const [q1, q2] = drag && drag.k === 'gap' && drag.pair || [Q[i], Q[i + 1]], a = q1.getBoundingClientRect(), c = q2.getBoundingClientRect(), p = P.getBoundingClientRect(); y = (a.bottom + c.top) / 2 - 15 * z; x = p.left + 4; if (drag && drag.k === 'gap') { drag.pair = [q1, q2]; Object.assign(band.style, { left: a.left + 'px', width: a.width + 'px', top: a.bottom + 'px', height: Math.max(0, c.top - a.bottom) + 'px' }); } } band.hidden = !(drag && drag.k === 'gap'); seat(b, x, y, go); }
+    { const b = B('gap'), go = i >= 0 || !!(drag && drag.k === 'gap' && drag.pair); let y = 0, x = 0; if (go) { const [q1, q2] = drag && drag.k === 'gap' && drag.pair || [Q[i], Q[i + 1]], a = q1.getBoundingClientRect(), c = q2.getBoundingClientRect(), p = P.getBoundingClientRect(); y = (a.bottom + c.top) / 2 - 15 * z; x = p.right - size(b)[0] - 20; /* mép phải, khỏi đè số câu */ if (drag && drag.k === 'gap') { drag.pair = [q1, q2]; Object.assign(band.style, { left: a.left + 'px', width: a.width + 'px', top: a.bottom + 'px', height: Math.max(0, c.top - a.bottom) + 'px' }); } } band.hidden = !(drag && drag.k === 'gap'); seat(b, x, y, go); }
     { const b = B('opt'), o = on && can('opt') && !(P && P.classList.contains('single')) && (drag && drag.k === 'opt' && drag.box && drag.box.isConnected ? drag.box : optsBox()); let x = 0, y = 0; if (o) { if (drag && drag.k === 'opt') drag.box = o; const r = o.getBoundingClientRect(), p = P.getBoundingClientRect(), [w, h] = size(b); x = Math.min(r.right - w / 2, p.right - w - 6); y = clamp(p.top, p.bottom - h, r.top + r.height / 2 - h / 2); } seat(b, x, y, !!o); }
     { const b = B('lw'), s = $('#split'), go = on && can('lw') && seen(s); let x = 0, y = 0; if (go) { const r = s.getBoundingClientRect(), [w, h] = size(b); x = r.left + r.width / 2 - w / 2; y = r.top + r.height * .8 - h / 2; } seat(b, x, y, go); } /* thấp hơn giữa, khỏi đè tay cầm khoảng cách */
   }

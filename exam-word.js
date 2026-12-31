@@ -260,7 +260,42 @@
     const body = o.key ? { exam: examKey, work: workKey, ielts: ieltsKey }[k](S, N) : { exam, work, ielts, ly: theory }[k](S, N, D);
     return { b: pack(body, N, k, D.files, o.key), name: N.file + (o.key ? ' - Key' : '') + '.docx', lost: D.lost };
   }
+  /* ---- file Template: mỗi dạng bài một phần hai câu, thả lại vào Soạn tài liệu là nhận đúng từng dạng (dòng "Dạng bài: ..." đọc ở tagOf, tagged). Câu trong này là câu đặt ra để làm mẫu ----
+     [dòng Dạng bài, lời dẫn, các dòng, đáp án của từng câu]; câu bắt đầu bằng "# ", lựa chọn xếp chung dòng, cách nhau bằng tab */
+  const MODEL = [
+    ['Trắc nghiệm 1 đáp án (Ngữ pháp)', 'Choose the best answer A, B, C or D.', ['# My sister ______ the piano every evening.', 'A. play\tB. plays\tC. playing\tD. to play', '# We have lived here ______ 2015.', 'A. for\tB. in\tC. since\tD. at'], [['B', 'Chủ ngữ số ít, thì hiện tại đơn.'], ['C', 'since đi với mốc thời gian.']]],
+    ['Trắc nghiệm nhiều đáp án (Từ vựng)', 'Choose ALL the correct answers.', ['# Which of these are animals?', 'A. tiger\tB. table\tC. rabbit\tD. window'], [['A, C']]],
+    ['True/False (Đọc)', 'Read the passage and decide if the statements are True or False.', ['The town library opens at eight o\'clock every morning. Children can borrow three books at a time, but they must return them within two weeks.', '# The library opens in the afternoon.', '# Children can take three books home.'], [['False', '', 'The town library opens at eight o\'clock every morning.'], ['True', '', 'Children can borrow three books at a time']]],
+    ['Điền từ (Từ vựng)', 'Fill in each blank with ONE suitable word.', ['# A person who flies a plane is a ______.', '# We use an ______ when it rains.'], [['pilot'], ['umbrella']]],
+    ['Điền dạng đúng của từ', 'Give the correct form of the words in brackets.', ['# She sings very ______. (BEAUTY)', '# His ______ made everyone happy. (KIND)'], [['beautifully'], ['kindness']]],
+    ['Đọc điền từ', 'Read the passage and choose the best option for each blank.', ['Tom gets up early (@) ______ the morning. He walks to school (@) ______ his friends.', '#', 'A. on\tB. in\tC. at\tD. of', '#', 'A. with\tB. by\tC. from\tD. to'], [['B'], ['A']]],
+    ['Đọc điền từ, tự gõ', 'Read the passage and fill in each blank with ONE word.', ['Lan (@) ______ two brothers. They often play football (@) ______ Sunday.'], [['has'], ['on']]],
+    ['Đọc hiểu', 'Read the passage and choose the best answer.', ['A small bakery opened near the station last spring. Every morning, the owner gives free bread to people who sleep on the street.', '# When did the bakery open?', 'A. in spring\tB. in summer\tC. in autumn\tD. in winter', '# What does the owner give away?', 'A. cakes\tB. coffee\tC. bread\tD. money'], [['A', 'last spring là mùa xuân năm ngoái.', 'A small bakery opened near the station last spring.'], ['C', '', 'the owner gives free bread to people']]],
+    ['Điền câu', 'Read the passage and choose the best option for each blank.', ['Mai wants to be a doctor. (@) ______. She also visits the local hospital (@) ______.', '#', 'A. She studies biology every day\nB. She never goes to class\nC. The weather is cold today\nD. Her cat is very old', '#', 'A. that was closed in May\nB. to help the nurses\nC. because of the football match\nD. which sells fresh fruit'], [['A'], ['B']]],
+    ['Sắp xếp (Viết)', 'Choose the correct arrangement of the sentences.', ['#', 'a. Nam: I am fine, thanks.\nb. Hoa: How are you today?\nc. Hoa: Hello, Nam.', 'A. a – b – c\tB. c – b – a\tC. b – a – c\tD. c – a – b'], [['B']]],
+    ['Tìm lỗi sai (Ngữ pháp)', 'Choose the underlined part that needs correction.', ['# She <u>go</u> to <u>school</u> by <u>bus</u> every <u>day</u>.', 'A. go\tB. school\tC. bus\tD. day'], [['A', 'She đi với goes.']]],
+    ['Câu đồng nghĩa (Viết)', 'Choose the sentence closest in meaning to the original one.', ['# I started learning English five years ago.', 'A. I have learnt English for five years.\nB. I learnt English in five years.\nC. I stopped learning English five years ago.\nD. I will learn English for five years.'], [['A']]],
+    ['Viết câu', 'Rewrite the sentences without changing their meaning.', ['# Nobody in my class is taller than Minh.', '→ Minh is ______', '# It is a pity I cannot swim.', '→ I wish ______'], [['the tallest student in my class.'], ['I could swim.']]],
+    ['Viết đoạn', 'Write a paragraph (80 to 100 words) about your best friend.', ['# Write about your best friend.'], []],
+    ['Nghe chép chính tả', 'Listen and write down what you hear.', ['#', '#'], [['The train leaves at half past six.'], ['Please close the window before you go.']]],
+    ['Dịch Việt sang Anh', 'Translate into English.', ['# Mỗi sáng tôi đi bộ đến trường cùng em gái.'], [['I walk to school with my sister every morning.']]],
+    ['Dịch Anh sang Việt', 'Translate into Vietnamese.', ['# The children are planting trees in the park.'], [['Bọn trẻ đang trồng cây trong công viên.']]],
+    ['Nghe và thu âm (Nói)', 'Listen to the question and record your answer.', ['# What do you usually do at the weekend?', '# Who do you live with?'], []]
+  ];
+  function template() {
+    count = {}; let n = 0, o = para(B('Template', { s: 60 }), { bot: 80 }), k = ''; const note = t => para(run(t, { c: '555555' }), { left: 360, hang: 360, li: 0, bot: 20 });
+    o += note('Xóa phần không dùng, thay câu mẫu bằng câu của mình rồi thả file vào Soạn tài liệu.') + note('Giữ dòng nền vàng ở đầu mỗi phần: trang nhìn vào đó để xếp đúng dạng. Trong ngoặc là nội dung, bỏ trống cũng được.') + note('Số câu đánh liên tục từ đầu tới cuối file, phần cuối file cũng theo số đó.') + note('Câu dẫn chứng chép y từ bài đọc, bỏ bớt chữ ở giữa thì ghi dấu ba chấm.');
+    MODEL.forEach(([tag, lead, L, A]) => {
+      const from = n; o += para(run('Dạng bài: ' + tag, { b: 1, n: 'F8E7B0' }), { top: 240, bot: 60, keep: 1 }) + para(B(lead), { keep: 1 }); let gapNo = n;
+      L.forEach(x => {
+        if (x[0] === '#') { const t = x.slice(1).trim(); o += para(B('Question ' + ++n + '.') + (t ? run(' ') + line(t) : ''), { top: 60, keep: 1 }); return; }
+        x = x.replace(/@/g, () => ++gapNo); x.split('\n').forEach(z => { o += para(z.split('\t').map(p => { const m = /^([A-D]\.) (.*)$/.exec(p); return m ? B(m[1]) + run(' ' + m[2]) : line(p); }).join(TAB), { tabs: [2616, 5233, 7849] }); });
+      });
+      if (!L.some(x => x[0] === '#')) n = gapNo; A.forEach(([v, say, ev], i) => { k += para(B(from + i + 1 + '. ') + run(v), { top: 40, bot: 0 }) + (say ? para(run('Giải thích: ' + say), { left: 360, bot: 0 }) : '') + (ev ? para(run('Dẫn chứng: ' + ev), { left: 360, bot: 0 }) : ''); });
+    });
+    return { b: pack(o + para(B('ANSWER KEY', { s: 32 }), { page: 1, bot: 80 }) + k, { file: 'Template' }, 'work', []), name: 'Template.docx' };
+  }
   /* số câu chưa có đáp án, để báo trước khi tải Key */
   const blank = S => S.parts.reduce((n, P) => n + (X.free(P) ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
-  root.GBExamWord = { make, names, one, blank, total };
+  root.GBExamWord = { make, template, MODEL, names, one, blank, total };
 })(typeof window === 'undefined' ? globalThis : window);

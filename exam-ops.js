@@ -63,6 +63,22 @@
     if (many || wasWide) { renum(S, P); refer(S, was); } rename(S); if (f === 'Điền dạng đúng của từ') lift(S);
   }
   function setCont(S, P, nd) { const f = formOf(P); P.nd = nd; P.form = f; P.kind = kindOf(nd, f); rename(S); }
+  /* phần có dòng "Dạng bài: ..." trong Word (P.want, xem tagOf ở exam-import.js): đặt đúng dạng, đúng nội dung ghi trong ngoặc. Tên lạ, hoặc đề có lựa chọn mà ghi dạng không có lựa chọn, thì giữ dạng trang đoán và báo ở Chỗ nên xem */
+  const flat = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim(), ALIAS = { 'trac nghiem': ONE, 'chon dap an': ONE, 'nhieu dap an': MANY, 'true false not given': 'True/False', 'dung sai': 'True/False', 'dang cua tu': 'Điền dạng đúng của từ', 'word form': 'Điền dạng đúng của từ', cloze: 'Đọc điền từ', 'viet lai cau': 'Viết câu', 'chep chinh ta': 'Nghe chép chính tả', 'thu am': 'Nghe và thu âm', 'dich viet anh': 'Dịch Việt sang Anh', 'dich anh viet': 'Dịch Anh sang Việt' };
+  function tagged(S) {
+    const say = t => { S.notes = S.notes || []; if (!S.notes.includes(t)) S.notes.push(t); };
+    S.parts.forEach(P => {
+      const w = P.want; delete P.want; if (!w) return; const m = /^(.*?)\s*(?:\(([^()]*)\))?\s*\.?$/.exec(w), k = flat(m[1]), f = FORMS.find(x => flat(x) === k) || ALIAS[k], nd = m[2] && CONT.find(x => flat(x) === flat(m[2]));
+      if (!f) { say('Dạng bài "' + m[1] + '" chưa có trong danh sách, chọn lại ở ô Dạng bài'); return; } if (m[2] && !nd) say('Nội dung "' + m[2] + '" chưa có trong danh sách');
+      if (lossy(P, f)) { say('Phần ghi Dạng bài ' + f + ' mà có lựa chọn A, B, C, D, xem lại dạng'); return; }
+      if (P.kind === 'Kiến thức' && P.qs.length) P.kind = ''; const had = P.qs.map(q => [q.ans, q.opts.length, isTF(q) ? q.opts.slice() : null, q.key]);
+      /* key ghi "A, C": chữ sau dấu phẩy đang nằm ở giải thích */
+      if (f === MANY) P.qs.forEach(q => { const x = /^\s*([A-H](?:\s*(?:,|&|\+|và|and|\s)\s*[A-H])*)\s*(?:\n|$)/.exec(q.exp || ''); if (q.key && x) { q.key = [...new Set([...letters(q), ...x[1].match(/[A-H]/g)])].sort().join(' '); q.exp = q.exp.slice(x[0].length).trim(); } });
+      if (formOf(P) !== f) setForm(S, P, f); else P.form = f;
+      if (f === MANY) P.qs.forEach((q, i) => { while (q.opts.length > Math.max(3, had[i][1]) && !plain(q.opts[q.opts.length - 1]).trim()) q.opts.pop(); });
+      if (f === 'True/False') { const ng = had.some(x => /^\W*(?:NG|not given)\W*$/i.test(x[0])); P.qs.forEach((q, i) => { if (had[i][2]) { q.opts = had[i][2]; q.key = q.key || had[i][3]; } if (ng && q.opts.length === 2) q.opts.push('Not Given'); const v = /^\W*(?:(true|t|yes|đúng)|(false|f|no|sai)|(not given|ng))\W*$/i.exec(had[i][0] || ''); if (!q.key && v) q.key = v[1] ? 'A' : v[2] ? 'B' : 'C'; }); } const c = nd || (CONT.includes(contOf(P)) && fit(contOf(P)).includes(f) && contOf(P) !== 'Tổng hợp' ? contOf(P) : CONT.find(x => fit(x) !== FORMS && fit(x)[0] === f) || CONT.find(x => fit(x) !== FORMS && fit(x).includes(f)) || contOf(P)); P.nd = c; P.kind = kindOf(c, f);
+    }); rename(S); return S;
+  }
   /* dạng bài hợp với từng nội dung (Bảo yêu cầu 28/12/2026); dạng ngoài danh sách vẫn chọn được ở mục Dạng khác. Nội dung không có tên ở đây (Tổng hợp) thì bày đủ */
   const FIT = { 'Từ vựng': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Câu đồng nghĩa'], 'Ngữ pháp': [ONE, 'Điền từ', 'Điền dạng đúng của từ', 'Tìm lỗi sai', 'Viết câu'], 'Ngữ âm': [ONE], 'Giao tiếp': [ONE, 'Sắp xếp', 'Nghe và thu âm'], Nghe: [ONE, MANY, 'True/False', 'Điền từ', 'Nghe chép chính tả'], 'Nói': ['Nghe và thu âm', ONE, 'Điền từ', 'Sắp xếp'], 'Đọc': ['Đọc hiểu', 'Đọc điền từ', 'Đọc điền từ, tự gõ', 'True/False', 'Điền câu'], 'Viết': ['Viết câu', 'Sắp xếp', 'Viết đoạn', 'Dịch Việt sang Anh', 'Dịch Anh sang Việt', 'Câu đồng nghĩa', ONE] };
   const fit = nd => FIT[nd] || FORMS;
@@ -289,5 +305,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);
