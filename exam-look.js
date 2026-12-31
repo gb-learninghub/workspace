@@ -17,7 +17,7 @@ window.GBExamLook = (() => {
   const OK = { fs: v => FS.includes(v), gap: v => Number.isInteger(v) && v >= 8 && v <= 48 && v % 4 === 0, opt: v => COLS.includes(v), lw: v => Number.isInteger(v) && v >= 30 && v <= 70 };
   Object.keys(SEG).forEach(k => { OK[k] = OK[k] || inSeg(k); }); const fits = (k, d) => !only[k] || only[k](d);
   const ITEMS = [['fs', 'Cỡ chữ', v => String(v)], ['gap', 'Khoảng cách câu', v => String(v)], ['opt', 'Cột đáp án', v => v + ' cột'], ['lw', 'Rộng bài đọc', v => v + '%']];
-  const GROUPS = [['chu', 'Chữ cả phần', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
+  const GROUPS = [['chu', 'Kiểu chữ', ['fs', 'lh', 'al']], ['bo', 'Bố cục', ['mar', 'gap', 'opt', 'lw']], ['lam', 'Làm bài', ['view', 'per', 'next', 'swipe', 'nums']]];
   /* dạng bài của một phần: đề Global Success theo ô Dạng bài, đề khác thì tự nhận, Bảo chọn lại được (P.fmt); IELTS theo kỹ năng */
   const FORMS = ['Điền từ', 'Điền câu', 'Đọc hiểu', 'Sắp xếp', 'Trắc nghiệm', 'Tìm lỗi sai', 'Câu đồng nghĩa', 'Dạng của từ', 'Viết câu', 'Viết đoạn', 'Kiến thức'];
   const byName = t => { t = String(t || '').replace(/\s+\d+$/, ''); return t === 'Đọc điền từ' ? 'Điền từ' : FORMS.includes(t) ? t : ''; };

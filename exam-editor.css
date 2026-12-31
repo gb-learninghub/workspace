@@ -383,3 +383,21 @@ html.sd-col #gb-todo{display:none!important}
 @media(min-width:1024px) and (max-width:1339px){#soan#soan#soan#soan#soan#soan.is-col .sd-hd .sd-top,#soan#soan#soan#soan#soan#soan.is-col .sd-hd .sd-vbar{gap:0 12px!important}#soan#soan#soan#soan#soan#soan.is-col .sd-hd .sd-vbar .kho-sub{gap:0 11px!important}#soan#soan#soan#soan#soan#soan.is-col .sd-hd .sd-vbar{padding-right:12px}#soan#soan#soan#soan#soan#soan.is-col .sd-hd :is(.sd-bt,.sd-rd){display:none!important}}
 
 .sd-rn{height:36px;width:160px;box-sizing:border-box;padding:0 6px;border:0;border-radius:0;box-shadow:0 0 0 2px #16181D;font:600 16px 'Be Vietnam Pro',sans-serif;background:#fff}
+/* 31/12/2026 (Bảo yêu cầu): Kiểu chữ, Bố cục, Làm bài gom một hàng: mỗi mục là một ô xổ, bên phải là ô Áp dụng, trong đó có cả Hoàn tác giao diện, Về mặc định */
+@media(min-width:1024px){
+#soan#soan .is-f>.sd-ui{gap:0 28px;padding:0 3px 0 2px}
+#soan#soan#soan .is-f:has(>.sd-ui:not(.sd-wb):not([hidden]))>.sd-fbar,#soan#soan#soan.is-col .is-f>.sd-fbar:not(:has(>.btn-soft:not([hidden]))):not(:has(>.is-bad:not(:empty))){display:none}
+#soan .is-f>.sd-ui .sd-ur{gap:8px;align-items:center}
+#soan .is-f>.sd-ui .sd-ue{align-items:center;gap:0 24px}
+#soan .is-f>.sd-ui .sd-ur b{font-size:14px;line-height:36px}
+html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-ddp .kho-sub{display:grid!important;justify-items:start;gap:0!important}
+html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-ddp .kho-sub>button{height:36px!important;border:0!important}
+html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-ddp .kho-sub[hidden]{display:none!important}
+#soan#soan .is-f>.sd-ui .sd-ddp{left:-16px;right:auto;min-width:140px;z-index:60}
+#soan#soan .is-f>.sd-ui .sd-for .sd-ddp{left:auto;right:-16px;min-width:180px}
+html:root:root:root:root:root:root body #soan#soan#soan#soan .is-f>.sd-ui .sd-for .kho-sub+.kho-sub{border-top:1px solid #4A4E57!important;padding-top:6px!important;margin-top:6px!important;width:100%}
+#soan .sd-for .sd-fi{padding:6px 0 4px;font-size:13px;color:#C9CDD4}
+html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .btn-soft{height:36px!important;font-weight:600!important;text-decoration:none!important}
+#soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden]){border-top:1px solid #4A4E57!important;width:100%!important;margin-top:6px;text-align:left;justify-content:flex-start}
+#soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden])~.btn-soft{border-top:0!important;margin-top:0}
+}

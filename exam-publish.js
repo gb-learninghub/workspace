@@ -50,12 +50,12 @@ window.GBExamPublish = (() => {
   /* khung IELTS: bỏ dấu sửa của bản soạn (xem exam-preview-ie.js) */
   const bareOf = o => JSON.parse(JSON.stringify(o).replace(/\uE000\d+\uE001/g, ''));
   function pack(doc, r) {
-    if (doc.format === 'ly') { const M = meta(doc, r); return { meta: M, live: { frame: 'ly', title: M.title, parts: window.GBExamTheory.pack(doc) } }; }
+    if (doc.format === 'ly') { const M = meta(doc, r); return { meta: M, live: { frame: 'ly', title: doc.nm || M.title, parts: window.GBExamTheory.pack(doc) } }; }
     const B = V.build(doc), M = meta(doc, r), ie = doc.format === 'ie', key = {}, qids = [], A = B.passages || [], parts = [];
     A.forEach((P, i) => { const own = []; for (let n = P.range[0]; n <= P.range[1]; n++) { const k = B.key['q' + n]; if (k) { own.push('q' + n); key['q' + n] = { answer: k.a, explanation: k.e || '' }; } } qids.push(...own); if (ie) parts.push({ id: i + 1, name: (doc.skill === 'Reading' ? 'Passage ' : 'Part ') + (i + 1), qids: own }); });
     /* chọn hai, chọn ba: Reading tự xếp chữ cái theo thứ tự nên đáp án cũng vậy; Listening thì câu nào cũng nhận mọi đáp án của nhóm */
     if (ie) doc.parts.filter(P => P.multi).forEach(P => { const L = P.qs.map(q => q.key).sort(); P.qs.map(q => q.n).sort((a, b) => a - b).forEach((n, i) => { if (key['q' + n]) key['q' + n].answer = doc.skill === 'Reading' ? L[i] : L; }); });
-    const live = { frame: ie ? doc.skill.toLowerCase() : 'de', title: M.title };
+    const live = { frame: ie ? doc.skill.toLowerCase() : 'de', title: M.title, ...(doc.nm ? { nm: doc.nm } : {}) }; /* nm: tên đề tự đặt, chỉ hiện ở đầu trang bài làm; title vẫn theo chỗ cất vì trang làm bài đọc số đề ở đó */
     if (B.tasks) { live.tasks = bareOf(B.tasks); B.tasks.forEach(t => parts.push({ id: t.id, name: t.name })); }
     else {
       live.passages = ie ? bareOf(A) : A.map(P => ({ ...P, ...(P.paras ? { paras: P.paras.map(p => [p[0], raw(p[1])]) } : {}) })); live.kinds = kinds(doc, { ...B, passages: live.passages }, qids, r);
