@@ -1152,8 +1152,8 @@ window.GBExamEditor = (() => {
     const ids = r => [r.mock_id, r.practice_id].filter(Boolean), tell = async q => { const r = await q; if (r.error) throw r.error; return r.data || []; };
     async function usage(r) {
       try {
-        const [q, a] = await Promise.all([o.client.from('submissions').select('id').in('assignment_id', ids(r)).limit(1), o.client.from('assignments').select('id,is_active').in('id', ids(r))]);
-        if (!q.error) r.used = (q.data || []).length; if (!a.error) { r.off = !!(a.data || []).length && a.data.every(x => !x.is_active); if (row === r) offTag(); }
+        const [q, a, w] = await Promise.all([o.client.from('submissions').select('id').in('assignment_id', ids(r)).limit(1), o.client.from('assignments').select('id,is_active').in('id', ids(r)), S.skill === 'Writing' ? o.client.from('writing_submissions').select('id').in('assignment_id', ids(r)).limit(1) : { data: [] }]);
+        if (!q.error && !w.error) r.used = (q.data || []).length + (w.data || []).length; if (!a.error) { r.off = !!(a.data || []).length && a.data.every(x => !x.is_active); if (row === r) offTag(); }
       } catch (e) { /* server vẫn chặn lúc cập nhật */ }
     }
     const offTag = () => { if (offEl) offEl.hidden = !(row && row.off); };
@@ -1205,7 +1205,7 @@ window.GBExamEditor = (() => {
       win('Cập nhật ' + o.nameOf(row), b, [closer('Hủy'), run('Giữ điểm cũ', 'btn-soft', false), run('Chấm lại', 'btn-primary', true)]);
     }
     /* Các mục chọn của đề, dùng chung cho cửa sổ Đăng và Cài đặt: mỗi mục một hàng, đổi là lưu vào nháp; đề đã đăng thì bấm Cập nhật mới áp dụng.
-       Số phút không có ở IELTS (theo giờ thi thật); xáo đáp án chỉ mở cho đề PB.canMix; Writing không có đáp án để hiện */
+       Số phút không có ở IELTS Listening (theo audio); xáo đáp án chỉ mở cho đề PB.canMix; Writing không có đáp án để hiện */
     function options() {
       const L = [], ie = S.format === 'ie', wr = ie && S.skill === 'Writing', row1 = (t, e) => { const l = el('label', 'sd-opt'); l.append(el('b', '', t), e); L.push(l); return l; }, note = el('p', 'sd-none'), pick1 = (t, O, v, f) => { const s = el('select'); O.forEach(x => s.append(new Option(x[1], x[0]))); s.value = v; s.onchange = () => { f(s.value); changed(s); say(); if (optTell) optTell(); }; row1(t, s); return s; }, flag = (k, v) => { if (v) S[k] = v; else delete S[k]; };
       const say = () => { const n = S.parts.reduce((k, P) => k + P.qs.length, 0), m = S.mix ? PB.mixed(S) : 0; note.textContent = [S.mix && PB.canMix(S) ? 'Mock xáo ' + m + ' câu' + (n > m ? ', ' + (n - m) + ' câu giữ nguyên.' : '.') : '', row.published_at && pend() ? 'Bấm Cập nhật để áp dụng.' : ''].filter(Boolean).join(' '); note.hidden = !note.textContent; };
@@ -1213,13 +1213,13 @@ window.GBExamEditor = (() => {
       const head1 = (t, c) => { const h = el('h3', 'sd-oh ' + c, t); L.push(h); }, SEE = [['', 'Không'], ['now', 'Sau khi nộp'], ['due', 'Sau hạn làm']];
       /* phần nào vào bản nào: mỗi phần một hàng, ba ô tick; bản nào cũng phải còn ít nhất một phần */
       if (PB.canSplit(S)) {
-        const A = S.parts.filter(P => P.qs.length), NM = { p: 'Luyện tập', m: 'Thi thử', i: 'In-class' }, h = el('div', 'sd-use sd-useh'); h.append(el('b', '', 'Phần của đề'), ...PB.VERS.map(([, c]) => el('span', c, NM[c]))); L.push(h);
-        A.forEach(P => { const r = el('div', 'sd-use'), nm = el('b', '', P.label); nm.title = P.label; r.append(nm, ...PB.VERS.map(([, c]) => { const z = el('button', 'sd-tk'); z.type = 'button'; z.setAttribute('role', 'checkbox'); z.setAttribute('aria-label', P.label + ', ' + NM[c]); z.setAttribute('aria-checked', !PB.skips(P, c));
-          z.onclick = () => { const on = !PB.skips(P, c); if (on && A.filter(x => !PB.skips(x, c)).length < 2) { LMS.toast(NM[c] + ' phải còn ít nhất một phần.'); return; } const k = on ? (P.skip || '') + c : P.skip.replace(c, ''); if (k) P.skip = k; else delete P.skip; z.setAttribute('aria-checked', !on); changed(z); say(); if (optTell) optTell(); }; return z; })); L.push(r); });
+        const A = PB.units(S), NM = { p: 'Luyện tập', m: 'Thi thử', i: 'In-class' }, h = el('div', 'sd-use sd-useh'); h.append(el('b', '', 'Phần của đề'), ...PB.VERS.map(([, c]) => el('span', c, NM[c]))); L.push(h);
+        A.forEach(U => { const r = el('div', 'sd-use'), nm = el('b', '', U.label); nm.title = U.label; r.append(nm, ...PB.VERS.map(([, c]) => { const z = el('button', 'sd-tk'); z.type = 'button'; z.setAttribute('role', 'checkbox'); z.setAttribute('aria-label', U.label + ', ' + NM[c]); z.setAttribute('aria-checked', !PB.skips(U, c));
+          z.onclick = () => { const on = !PB.skips(U, c); if (on && A.filter(x => !PB.skips(x, c)).length < 2) { LMS.toast(NM[c] + ' phải còn ít nhất một phần.'); return; } U.parts.forEach(P => { const k = (P.skip || '').replace(c, '') + (on ? c : ''); if (k) P.skip = k; else delete P.skip; }); z.setAttribute('aria-checked', !on); changed(z); say(); if (optTell) optTell(); }; return z; })); L.push(r); });
       }
       if (!wr) { head1('Luyện tập', 'p'); pick1('Hiện đáp án', SEE, S.showp && S.showp !== '0' ? S.showp : '', v => { S.showp = v || '0'; }); }
       head1('Thi thử', 'm');
-      if (!ie) { const i = el('input'); i.inputMode = 'numeric'; i.maxLength = 3; i.value = PB.mins(S); i.oninput = () => { const v = parseInt(i.value, 10); if (v > 0) { S.mins = Math.min(300, v); changed(i); say(); if (optTell) optTell(); } }; i.onblur = () => { i.value = PB.mins(S); }; row1('Số phút', i); }
+      if (!ie || S.skill !== 'Listening') { const i = el('input'); i.inputMode = 'numeric'; i.maxLength = 3; i.value = PB.mins(S); i.oninput = () => { const v = parseInt(i.value, 10); if (v > 0) { S.mins = Math.min(300, v); changed(i); say(); if (optTell) optTell(); } }; i.onblur = () => { i.value = PB.mins(S); }; row1('Số phút', i); }
       if (!wr) pick1('Số lần làm', [['', '1 lần'], ['2', '2 lần'], ['3', '3 lần'], ['0', 'Không giới hạn']], S.tries || '', v => flag('tries', v));
       if (!wr) pick1('Hiện đáp án', SEE, S.show || '', v => { if (!S.showp) S.showp = '0'; flag('show', v); });
       pick1("Student's notes", [['', 'Mở'], ['1', 'Khóa']], S.lockn ? '1' : '', v => flag('lockn', !!v));
@@ -1229,7 +1229,7 @@ window.GBExamEditor = (() => {
       note.setAttribute('aria-live', 'polite'); say(); return [...L, note];
     }
     let optTell = null;
-    const optSum = f => { optTell = f || optTell; return [PB.split(S) ? 'tách phần' : '', S.format === 'ie' ? '' : PB.mins(S) + (S.tries && S.show && S.noic ? '\'' : ' phút'), S.tries ? (+S.tries ? S.tries + ' lần' : 'nhiều lần') : '', S.show || S.showp && S.showp !== '0' ? (S.tries && S.noic ? 'đáp án' : 'hiện đáp án') : '', S.noic ? 'bỏ In-class' : ''].filter(Boolean).join(', ') || 'Như mặc định'; };
+    const optSum = f => { optTell = f || optTell; return [PB.split(S) ? 'tách phần' : '', S.format === 'ie' && S.skill === 'Listening' ? '' : PB.mins(S) + (S.tries && S.show && S.noic ? '\'' : ' phút'), S.tries ? (+S.tries ? S.tries + ' lần' : 'nhiều lần') : '', S.show || S.showp && S.showp !== '0' ? (S.tries && S.noic ? 'đáp án' : 'hiện đáp án') : '', S.noic ? 'bỏ In-class' : ''].filter(Boolean).join(', ') || 'Như mặc định'; };
     const when = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
     /* fresh: vừa đăng xong lần đầu */
     async function settings(fresh) {

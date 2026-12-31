@@ -3,11 +3,11 @@
    Điểm tính vẫn là lần đầu (Supabase đánh dấu counts_for_score). Nạp ở soan/run.js, trước exam-answers.js để đang làm lại thì không xem được đáp án cũ. */
 window.GBExamRetry = (function () {
   'use strict';
-  let max = 0, parts = 1, rt = 0, last = null, done = {}, notes = {}, gone = false, btn = null, box = null, css = null;
+  let max = 0, parts = [1], rt = 0, last = null, done = {}, notes = {}, gone = false, btn = null, box = null, css = null;
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const CSS = '.xr-b,.xr-a button{all:unset;box-sizing:border-box;cursor:pointer;font:700 14px/1.4 "Be Vietnam Pro",-apple-system,sans-serif;color:inherit;white-space:nowrap;padding:6px 0;text-decoration:underline;text-decoration-color:#E5C16B;text-decoration-thickness:2px;text-underline-offset:4px}.xr-b{margin-right:12px}.xr-b:hover,.xr-a button:hover{text-decoration-thickness:4px}.xr-b:focus-visible,.xr-a button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}'
     + '.xr-o{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,24,29,.42);font-family:"Be Vietnam Pro",-apple-system,sans-serif}.xr-w{width:min(420px,100%);background:#fff;color:#16181D}.xr-h{padding:0 20px;height:52px;line-height:52px;background:#16181D;color:#fff;font-size:16px;font-weight:700}.xr-w p{margin:0;padding:16px 20px 0;font-size:15px;line-height:1.5}.xr-w p.er{color:#B42318}.xr-a{display:flex;justify-content:flex-end;gap:24px;padding:12px 20px 16px}.xr-a button{font-size:15px}';
-  const used = () => Math.min(...Array.from({ length: parts }, (_, i) => done[i + 1] || 0)); /* số lần đã nộp đủ cả bài */
+  const used = () => Math.min(...parts.map(i => done[i] || 0)); /* số lần đã nộp đủ cả bài */
   const can = () => !!last && !gone && !rt && used() > 0 && (!max || used() < max);
   function put() {
     if (!document.body) return; if (!can()) { if (btn) btn.remove(); return; }
@@ -33,7 +33,7 @@ window.GBExamRetry = (function () {
   }
   const json = (j, r) => new Response(JSON.stringify(j), { status: r ? r.status : 200, headers: { 'Content-Type': 'application/json' } });
   function start(o) {
-    max = +o.max || 0; parts = o.parts || 1;
+    max = +o.max || 0; parts = o.parts || [1]; /* mã các phần của bản này */
     window.fetch = function (u, i) {
       const k = (/rpc\/(get_progress|save_draft|submit_assignment_part)$/.exec(String(u)) || [])[1]; if (!k || !i || typeof i.body !== 'string') return F.apply(this, arguments);
       if (k === 'save_draft') { if (gone) return Promise.resolve(json({})); if (rt) { const b = JSON.parse(i.body); b.p_answers = { ...b.p_answers, rt }; i = { ...i, body: JSON.stringify(b) }; } return F.call(this, u, i); }

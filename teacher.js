@@ -33,7 +33,7 @@
       const [a0, b, c, d] = await Promise.all([
         qs(cols),
         S.c.from('week_materials').select('id,kind,skill,title,url,class_ids,sort_order,session_dates').eq('week_start', monday).order('sort_order').order('id'),
-        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,session_dates,assignments(assignment_name,assignment_code,kind,page_path,skill)').eq('week_start', monday).eq('is_active', true),
+        S.c.from('assignment_classes').select('assignment_id,class_id,due_at,session_dates,assignments(assignment_name,assignment_code,kind,page_path,skill,parts)').eq('week_start', monday).eq('is_active', true),
         S.c.from('attendance').select('session_id,student_id,sessions!inner(session_date)').gte('sessions.session_date', monday).lte('sessions.session_date', sun)
       ]);
       let a = a0;
@@ -293,7 +293,8 @@
           const tot = sumFirst(D.subs.filter(r => r.assignment_id === x.assignment_id && r.student_id === st.id)); if (tot == null) continue;
           seen.add(k);
           const row = { student_id: st.id, assignment_id: x.assignment_id, week_start: (T.monday || null), skill: skill || null, source: 'manual', score: tot, graded_at: new Date().toISOString() };
-          if (ielts && (skill === 'reading' || skill === 'listening')) row.band = toBand(tot, skill === 'reading' ? BAND_R : BAND_L);
+          const nq = (a.parts || []).reduce((n, p) => n + (p.qids || []).length, 0); /* đề tách phần chưa đủ 40 câu thì không quy ra band */
+          if (ielts && (skill === 'reading' || skill === 'listening') && (!nq || nq >= 39)) row.band = toBand(tot, skill === 'reading' ? BAND_R : BAND_L);
           rows.push(row);
         }
       }
@@ -398,7 +399,7 @@
     /* tên các phần của một file, đọc ngay trong file bài hoặc bản đăng của đề soạn */
     function icPart(f) {
       if (icWhole(f.sk)) return Promise.resolve([]); if (T.icPt[f.u]) return T.icPt[f.u];
-      const d = (/soan\/de-inclass\.html\?d=(\d+)/.exec(f.u) || [])[1], names = D => (D.passages || D.parts || D.tasks || []).filter((p, i) => !D.use || D.use.inclass.at.includes(i)).map((p, i) => f.sk === 'Reading' ? 'Passage ' + (i + 1) : String(p.label || p.name || 'Part ' + (i + 1)));
+      const d = (/soan\/de-inclass\.html\?d=(\d+)/.exec(f.u) || [])[1], names = D => (D.passages || D.parts || D.tasks || []).map((p, i) => f.sk === 'Reading' ? 'Passage ' + (i + 1) : String(p.label || p.name || 'Part ' + (i + 1))).filter((p, i) => !D.use || D.use.inclass.at.includes(i));
       return T.icPt[f.u] = (async () => {
         if (d) { const r = await S.c.from('exam_docs').select('live').eq('id', Number(d)).maybeSingle(); if (r.error) throw r.error; return names((r.data || {}).live || {}); }
         let t = f.t; if (!t) { const r = await fetch(f.u); if (!r.ok) throw new Error('Không mở được ' + f.u); t = await r.text(); }

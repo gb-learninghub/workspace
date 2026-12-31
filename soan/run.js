@@ -9,7 +9,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=1', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=3', READ = ver === 'lesson', THEO = ver === 'theory';
+  var POS = 'exam-pos.js?v=1', PHONE = 'exam-phone.js?v=6', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=5', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=4', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=3', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=3', READ = ver === 'lesson', THEO = ver === 'theory';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass', AT = Q.get('p'), INSIDE = Q.get('in') === '1';
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -58,18 +58,29 @@
       out.push(['h("span", { text: o[1] })', 'h("span", { html: o[1] })'], ['h("span", { text: parts[0] })', 'h("span", { html: parts[0] })'], ['h("span", { text: parts[1] || "" })', 'h("span", { html: parts[1] || "" })']); if (L.open) out.push(['h("input", { cls: "gap", type: "text"', 'h(window.GBExamOpen && GBExamOpen.is(n) ? "textarea" : "input", { cls: "gap", type: "text"']); if (IC) return out; if (MOCK && L.mix && L.mix.length) { D.passages = mix(P, L.mix); out.push(['h("b", { text: o[0] })', 'h("b", { text: o[2] || o[0] })']); }
       return out.concat([['LIMIT = 3000', 'LIMIT = ' + (L.mins || 50) * 60], ['50 phút', (L.mins || 50) + ' phút'], [count(T.passages) + ' câu', count(P) + ' câu'], [T.passages.length + ' phần', P.length + ' phần'], [labels(T.passages), inJs(labels(P))]]);
     }
+    var N = count(P), at = function (v) { return '(D.passages || D.parts).findIndex(function (z) { return +z.id === +' + v + '; })'; };
+    if (L.use && f !== 'writing') out.push(['var pi = x.part - 1;', 'var pi = ' + at('x.part') + '; if (pi < 0) return;']); /* khung dò phần đã nộp theo thứ tự, đề tách thì theo mã phần */
+    if (f !== 'writing' && MOCK && N < 40) out.push(['40 câu', N + ' câu'], [/h\("p", \{ text: "Band " \+ bandStr\(state\.total\.score\) \+ " \(thang [^)]*\)\." \}\),/, '']); /* chưa đủ 40 câu thì không quy ra band */
+    /* khung đếm cứng câu 1 đến 40: đề thiếu câu nào thì bỏ qua câu đó, kẻo không nộp được, báo nhầm câu chưa làm */
+    if (f !== 'writing' && N < 40) {
+      D.on = {}; P.forEach(function (p) { for (var n = p.range[0]; n <= p.range[1]; n++) D.on[n] = 1; }); D.lo = P[0].range[0]; D.hi = P[P.length - 1].range[1];
+      if (MOCK) out.push(['for (var n = 1; n <= 40; n++) if (', 'for (var n = 1; n <= 40; n++) if (D.on[n] && '], ['for (var k = 1; k <= 40; k++) (', 'for (var k = 1; k <= 40; k++) if (D.on[k]) (']);
+      if (f === 'listening') out.push(['pq.disabled = cq <= 1', 'pq.disabled = cq <= D.lo'], ['nq.disabled = cq >= 40', 'nq.disabled = cq >= D.hi'], ['var n = curQ() + d; if (n < 1 || n > 40) return;', 'var n = curQ() + d; while (n >= D.lo && n <= D.hi && !D.on[n]) n += d; if (n < D.lo || n > D.hi) return;']);
+    }
     if (f === 'reading') {
-      D.tfng = ['TRUE', 'FALSE', 'NOT GIVEN']; D.legend = []; D.passages = P; D.eloc = IC ? (R.teacher || {}).eloc || {} : {};
-      return MOCK && P.length !== 3 ? [['3 passage', P.length + ' passage'], ['Passage 1, 2 và 3', 'Passage ' + join(P.map(function (p) { return p.id; }))]] : out;
+      if (L.use) out.push(['pr(b.p_part - 1)', 'pr(' + at('b.p_part') + ')']); if (MOCK && N < 40) out.push([' + ", band " + bandStr(state.total.score)', '']);
+      if (MOCK && L.mins && (L.mins !== 60 || P.length !== 3)) out.push(['LIMIT = 3600', 'LIMIT = ' + L.mins * 60], ['60 phút', L.mins + ' phút'], ['khoảng 20 phút', 'khoảng ' + Math.round(L.mins / P.length) + ' phút']);
+      D.tfng = ['TRUE', 'FALSE', 'NOT GIVEN']; D.legend = []; D.passages = IC && L.use ? P.map(function (p) { return Object.assign({ short: 'Passage ' + p.id }, p); }) : P; /* remote gọi tên phần theo short */ D.eloc = IC ? (R.teacher || {}).eloc || {} : {};
+      return MOCK && P.length !== 3 ? out.concat([['3 passage', P.length + ' passage'], ['Passage 1, 2 và 3', 'Passage ' + join(P.map(function (p) { return p.id; }))]]) : out;
     }
     if (f === 'listening') {
       D.audioBase = ''; D.anyOrder = L.anyOrder || []; D.parts = P.map(function (p, i) { return Object.assign({}, p, { audio: 'snd:' + i }); });
-      if (MOCK) { D.audio = 'snd:all'; D.dur = P.map(function (p) { return p.snd ? p.snd[3] : 1; }); if (P.length !== 4) out.push(['4 part', P.length + ' part'], [', mỗi part 10 câu', '']); }
+      if (MOCK) { D.audio = 'snd:all'; D.dur = P.map(function (p) { return p.snd ? p.snd[3] : 1; }); if (P.length !== 4) out.push(['4 part', P.length + ' part'], [', mỗi part 10 câu', '']); if (L.use) out.push(['"Part " + (partAt(state.used) + 1)', '"Part " + D.parts[partAt(state.used)].id']); }
       out.push(['"Test 13 - Listening"', safe(L.title)]);
       if (IC) out.push(['"IELTS13-Listening-Practice"', safe(R.code)], [/var IC_SCR = \[.*\];/, 'var IC_SCR = ' + safe(P.map(function () { return '<p>Chưa có lời thoại.</p>'; })) + ';']);
       return out;
     }
-    var K = L.tasks, m = K.reduce(function (s, t) { return s + t.mins; }, 0); D.tasks = K; D.mockCode = R.code.replace(/-Practice$/, '-Mock'); if (IC) delete D.mode;
+    var K = L.tasks, m = L.mins || K.reduce(function (s, t) { return s + t.mins; }, 0); D.tasks = K; D.mockCode = R.code.replace(/-Practice$/, '-Mock'); if (IC) delete D.mode;
     return MOCK ? [['LIMIT = 2400', 'LIMIT = ' + m * 60], ['li("Viết Task 2, tối thiểu 250 từ.")', K.map(function (t) { return 'li(' + safe('Viết ' + t.name + ', tối thiểu ' + t.min + ' từ.') + ')'; }).join(', ')], ['40 phút', m + ' phút'], ['"40:00"', '"' + m + ':00"']] : out;
   }
   /* chữ đậm, nghiêng, gạch chân trong khung IELTS (khung chỉ nhận chữ thường): dòng nào khớp thì hiện lại đúng kiểu, chữ không đổi nên vị trí highlight không lệch */
@@ -95,8 +106,15 @@
   function toPart(n) { var k = 0, t = setInterval(function () { var T = document.querySelectorAll('.tabs .tab'); if (++k > 6000) clearInterval(t); if (!T.length || document.querySelector('.ov')) return; clearInterval(t); if (T[n] && !T[n].classList.contains('on')) T[n].click(); }, 100); }
   /* đề tách phần theo từng bản (live.use, exam-publish.js): chỉ giữ phần của bản này; số câu giữ nguyên */
   function only(L) {
-    var U = (L.use || {})[ver]; if (!U || !L.passages) return L; var on = function (n) { return U.q.indexOf(+n) >= 0; };
-    return Object.assign({}, L, { passages: L.passages.filter(function (p, i) { return U.at.indexOf(i) >= 0; }) }, L.open ? { open: L.open.filter(function (x) { return on(x.n); }) } : {}, L.mix ? { mix: L.mix.filter(on) } : {});
+    var U = (L.use || {})[ver]; if (!U) return L; var on = function (n) { return U.q.indexOf(+n) >= 0; }, mine = function (p, i) { return U.at.indexOf(i) >= 0; };
+    return Object.assign({}, L, L.tasks ? { tasks: L.tasks.filter(mine) } : { passages: L.passages.filter(mine) }, L.anyOrder ? { anyOrder: L.anyOrder.filter(on) } : {}, L.open ? { open: L.open.filter(function (x) { return on(x.n); }) } : {}, L.mix ? { mix: L.mix.filter(on) } : {});
+  }
+  /* Highlight hai chiều đánh theo thứ tự tab; Luyện tập và In-class lấy phần khác nhau thì phải đổi thứ tự, kẻo hiện nhầm bài đọc.
+     Chạy ở In-class: GBTach(hl) đổi từ In-class sang Luyện tập lúc gửi đi, bài của học sinh (teacher_review) đổi ngược lại lúc nhận */
+  function hlMap(pr, ic) {
+    var turn = function (o, from, to) { var z = {}; Object.keys(o || {}).forEach(function (k) { if (!/^\d+$/.test(k)) { z[k] = o[k]; return; } var j = to.indexOf(from[k]); if (j >= 0) z[j] = o[k]; }); return z; }, F = window.fetch;
+    window.GBTach = function (o) { return turn(o, ic, pr); };
+    window.fetch = function (u) { var p = F.apply(this, arguments); return /rpc\/teacher_review$/.test(String(u)) ? p.then(function (r) { return r.ok ? r.clone().json().then(function (j) { ((j && j.students) || []).forEach(function (s) { var d = s.draft; if (d) ['hl', 'qq', 'qn'].forEach(function (k) { if (d[k] && typeof d[k] === 'object') d[k] = turn(d[k], pr, ic); }); }); return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); }) : r; }) : p; };
   }
   /* thứ tự phần trong cả đề -> thứ tự tab ở trang này (-1 là bản này không có). Link từ Bài đang học (&b=1) đếm theo bản In-class */
   function tabAt(L, n) { var U = (L.use || {})[ver]; if (Q.get('b') === '1' && L.use) { n = L.use.inclass.at[n]; if (n == null) return -1; } return U ? U.at.indexOf(n) : n; }
@@ -106,8 +124,9 @@
     if (ver === 'mock' && L.tries && f !== 'writing') list = list.concat([['Đây là một lượt thi (test attempt) duy nhất và được tính điểm vào kết quả của bạn.', (+L.tries ? 'Bài này được làm ' + L.tries + ' lần' : 'Bài này được làm lại nhiều lần') + ', điểm tính ở lần đầu.']]);
     var head = swap(tpl[0], [[/<title>[^<]*<\/title>/, '<title>' + html(title) + '</title>']]).replace(/(<meta name="assignment-title" content=")[^"]*"/, function (m, a) { return a + html(title) + '"'; });
     var tail = swap(tpl[1], list); if (f !== 'writing' || !IC) tail = swap(tail, [[/(FILEKEY = |fileKey: )"ielts[^"]*"|(FILEKEY = )"[^"]*"/, function (m, a, b) { return (a || b) + safe(key); }]]);
+    var W = IC && ALL.use && f !== 'writing' && f !== 'listening' && ALL.use.practice.at.join() !== ALL.use.inclass.at.join(); if (W) tail = swap(tail, [['GBClassHl.teacher(D, function () { return state.hl; }, function () { return TQQ; }', 'GBClassHl.teacher(D, function () { return GBTach(state.hl); }, function () { return GBTach(TQQ); }']]);
     var ui = IC ? null : L.ui || R.ui, phone = ui && f === 'de', pos = R.pos, src = function (u) { return '<script src="' + ROOT + u + '"><\/script>'; }, add = '', run = '';
-    if (ver === 'mock') add += src(NOTES) + (L.lockn ? '<script>GBExamNotes.off()<\/script>' : ''); if (ver === 'mock' && L.tries && f !== 'writing') add += src(AGAIN) + '<script>GBExamRetry.start(' + safe({ max: +L.tries, parts: f === 'de' ? 1 : P.length }) + ')<\/script>'; var see = ver === 'practice' && L.showp != null ? L.showp : L.show; if (!IC && see && see !== '0') add += src(ANS) + '<script>GBExamAnswers.start(' + safe(see) + ')<\/script>'; if (f === 'reading') add += src(DRAG); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (IC && L.ly) add += '<script>(' + theory + ')(' + safe({ at: L.ly.map(function (z) { return z.p == null ? -1 : ALL.use ? ALL.use.inclass.at.indexOf(z.p) : z.p; }), i: L.ly.map(function (z) { return z.i; }), u: ROOT + 'soan/de-lesson.html?d=' + d + '&in=1&s=' + encodeURIComponent(code) }) + ')<\/script>'; if (!IC && /^\d+$/.test(AT || '') && tabAt(ALL, +AT) >= 0) add += '<script>(' + toPart + ')(' + tabAt(ALL, +AT) + ')<\/script>';
+    if (ver === 'mock') add += src(NOTES) + (L.lockn ? '<script>GBExamNotes.off()<\/script>' : ''); if (ver === 'mock' && L.tries && f !== 'writing') add += src(AGAIN) + '<script>GBExamRetry.start(' + safe({ max: +L.tries, parts: f === 'de' ? [1] : P.map(function (p) { return +p.id; }) }) + ')<\/script>'; var see = ver === 'practice' && L.showp != null ? L.showp : L.show; if (!IC && see && see !== '0') add += src(ANS) + '<script>GBExamAnswers.start(' + safe(see) + ')<\/script>'; if (f === 'reading') add += src(DRAG); if (pos) add += src(POS); if (ui) add += src(LOOK); if (phone) add += src(PHONE); if (IC && f === 'de' && /^(?:GS|TN|DGNL)\d/i.test(R.code)) add += src(FOC); /* câu đang chữa: Global Success, TN THPT, V-ACT */ if (P.some(function (p) { return p.snd; })) add += src(SND) + '<script>GBExamAudio.start(window.DATA)<\/script>'; if (IC && L.ly) add += '<script>(' + theory + ')(' + safe({ at: L.ly.map(function (z) { return z.p == null ? -1 : ALL.use ? ALL.use.inclass.at.indexOf(z.p) : z.p; }), i: L.ly.map(function (z) { return z.i; }), u: ROOT + 'soan/de-lesson.html?d=' + d + '&in=1&s=' + encodeURIComponent(code) }) + ')<\/script>'; if (!IC && /^\d+$/.test(AT || '') && tabAt(ALL, +AT) >= 0) add += '<script>(' + toPart + ')(' + tabAt(ALL, +AT) + ')<\/script>';
     if (f === 'de' && P.some(function (p) { return (p.groups || []).some(function (g) { return g.root && Object.keys(g.root).some(function (n) { return g.root[n]; }); }); })) add += src(ROOTW) + '<script>GBExamRoot.start()<\/script>'; /* ô từ gốc ở bài Dạng của từ */
     if (f === 'de' && P.some(function (p) { return p.words; })) add += src(WORDS) + '<script>GBExamWords.start()<\/script>'; /* khung từ kéo thả */
     if (L.pics) add += src(PIC) + '<script>GBExamPic.start(' + safe(L.pics) + ')<\/script>';
@@ -116,7 +135,7 @@
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
     add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + (IC ? '' : '<link rel="stylesheet" href="' + ROOT + FLAT + '">' + (f === 'de' ? '' : '<script>document.documentElement.classList.add("is-ie")<\/script>')) + add;
-    return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">' + (f === 'de' && L.open ? src(OPEN) + '<script>GBExamOpen.start(' + safe(L.open) + ',' + safe({ mock: ver === 'mock', ic: IC, code: code, sb: SB }) + ')<\/script>' : ''); }).replace(/<\/body>|$/i, function (m) { return add + m; });
+    return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">' + (W ? '<script>(' + hlMap + ')(' + safe(ALL.use.practice.at) + ',' + safe(ALL.use.inclass.at) + ')<\/script>' : '') + (f === 'de' && L.open ? src(OPEN) + '<script>GBExamOpen.start(' + safe(L.open) + ',' + safe({ mock: ver === 'mock', ic: IC, code: code, sb: SB }) + ')<\/script>' : ''); }).replace(/<\/body>|$/i, function (m) { return add + m; });
   }
 
   var box, inp, msg, go;
