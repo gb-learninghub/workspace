@@ -82,6 +82,8 @@
   }
   /* Thanh chọn của hai khung, tiêu chí chấm Writing, và phần mà một bài thuộc về */
   const TABS = { ielts: ['Reading', 'Listening', 'Writing', 'Speaking'], ac12: ['Global Success', 'TN THPT', 'V-ACT'], gs: ['Global Success'] };
+  /* lớp gắn thêm chương trình (more là mã kho: GS8, TN, DGNL, IE) thì có thêm các phần của chương trình đó */
+  const tabsFor = (pg, more) => [...new Set((TABS[pg] || []).concat((more || []).flatMap(c => /^GS/.test(c) ? TABS.gs : ({ TN: ['TN THPT'], DGNL: ['V-ACT'], IE: TABS.ielts })[c] || [])))];
   /* Speaking: bốn tiêu chí theo band descriptor của IELTS; khoá trong grades.criteria là fc, lr, gra, pr */
   const CR = { Writing: [['tr', 'Task response'], ['cc', 'Coherence and cohesion'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy']],
     Speaking: [['fc', 'Fluency and coherence'], ['lr', 'Lexical resource'], ['gra', 'Grammatical range and accuracy'], ['pr', 'Pronunciation']] };
@@ -91,5 +93,5 @@
   const names = l => l.map(x => x[1]);
   const LIST = { Reading: RD, Listening: LS, Writing: names(CR.Writing), Speaking: names(CR.Speaking),
     'Global Success': ['Nghe', 'Ngữ âm', 'Từ vựng', 'Ngữ pháp', 'Đọc điền từ', 'Đọc hiểu', 'Sắp xếp hội thoại, đoạn văn', 'Viết câu'], 'TN THPT': names(AC.TN), 'V-ACT': names(AC.VA) };
-  window.GBKinds = { of, kindOf: (sk, k, x) => sk === 'Reading' ? readingKind(k, x) : listeningKind(k, x), TABS, CR, LIST, tabOf };
+  window.GBKinds = { of, kindOf: (sk, k, x) => sk === 'Reading' ? readingKind(k, x) : listeningKind(k, x), TABS, CR, LIST, tabOf, tabsFor };
 })();

@@ -6,12 +6,13 @@ window.GBInclass = function (T, S, loadStudents, after) {
     const hhmm = t => String(t || '').slice(0, 5);
     /* In-class: file dạy trên lớp (chỉ giáo viên), gom theo chương trình và Đề/Unit; lấy từ week_materials kind slide và kho (library_items có url) */
     async function loadInclass() {
-      const [a, b, cs, cl, as, sp] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active'), S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle()]);
+      const [a, b, cs, cl, as, sp, mo] = await Promise.all([S.c.from('week_materials').select('title,url,week_start,class_ids').eq('kind', 'slide'), S.c.from('library_items').select('title,url,program,group_label,group_order,part,assignment_id'), S.c.from('class_settings').select('class_id,is_archived'), S.c.from('classes').select('id,is_active,class_code'), S.c.from('assignments').select('id,page_path,is_active'), S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle(), S.c.from('app_settings').select('value').eq('key', 'class_programs_more').maybeSingle()]);
       if (!sp.error) T.icPick = (sp.data || {}).value || {};
       for (const r of [a, b]) if (r.error) throw r.error;
       /* Lớp lưu trữ (hoặc đã tắt) không có In-class: bỏ slide chỉ giao cho lớp lưu trữ */
       const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id).concat((cl.data || []).filter(x => x.is_active === false).map(x => x.id)));
       T.icDone = {}; T.icCode = {}; (cl.data || []).forEach(x => { if (!arch.has(x.id)) T.icCode[x.id] = x.class_code; });
+      T.icMore = {}; (cl.data || []).forEach(x => { const v = !mo.error && ((mo.data || {}).value || {})[x.id]; if (Array.isArray(v)) T.icMore[String(x.class_code).toUpperCase()] = v; }); /* chương trình gắn thêm của lớp */
       const seen = {}, out = [], soanId = u => (/soan\/de-\w+\.html\?d=(\d+)/.exec(String(u || '')) || [])[1], gone = new Set((as.data || []).filter(x => x.is_active === false).map(x => soanId(x.page_path)).filter(Boolean)), lib = (b.data || []).filter(x => !(x.url && gone.has(soanId(x.url)))); /* đề soạn đã gỡ thì ẩn luôn In-class */
       a.data = (a.data || []).filter(x => !(x.class_ids || []).length || (x.class_ids || []).some(id => !arch.has(id)));
       /* Bài thuộc Đề/Unit nào: theo kho; bài cũ chưa vào kho thì suy từ đường dẫn file */
@@ -37,7 +38,10 @@ window.GBInclass = function (T, S, loadStudents, after) {
       (a.data || []).concat(b.data || []).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p) return; const k = p.prog + '|' + p.group; put(g, k, r.student_id); put(pt, k + '|' + p.sk, r.student_id); put(pt, k + '|' + p.sk + '|' + r.part, r.student_id); });
       T.icDone[key] = { n: ids.length, g: size(g), p: size(pt) }; /* p: theo từng passage, part: "IE|Đề 12|Reading|2" */
     }
-    const icProgsOf = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]] : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
+    const icMain = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]] : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
+    const icMoreOf = code => (T.icMore || {})[String(code || '').toUpperCase()] || [], icProgsOf = code => [...new Set(icMain(code).concat(icMoreOf(code).map(p => p === 'TN' || p === 'DGNL' ? 'GS12' : p)))];
+    /* lớp chỉ gắn thêm V-ACT & TN THPT thì không lấy phần Global Success 12, và ngược lại */
+    const icSubOk = (code, f) => f.prog !== 'GS12' || icMain(code).includes('GS12') || (f.sub === 'TN' ? icMoreOf(code).some(p => p === 'TN' || p === 'DGNL') : icMoreOf(code).includes('GS12'));
     /* In-class: TN THPT và V-ACT nằm chung trong AC12, thẻ con "V-ACT & TN THPT" (sub 'TN'), cạnh thẻ "Global Success" (sub 'GS'); giống trang Học liệu và trang học viên */
     const IC_SUBS = [['GS', 'Global Success'], ['TN', 'V-ACT & TN THPT']];
     function icPlace(u, x) { const p = icPlaceRaw(u, x); return p.prog === 'TN' || p.prog === 'DGNL' ? Object.assign(p, { prog: 'GS12', order: p.order + 1000, sub: 'TN' }) : p.prog === 'GS12' ? Object.assign(p, { sub: 'GS' }) : p; }
@@ -61,7 +65,7 @@ window.GBInclass = function (T, S, loadStudents, after) {
     function icSk(u, x) { const p = icPlaceRaw(String(u || ''), x); return ({ TN: 'TN THPT', DGNL: 'V-ACT' })[p.prog] || (p.prog === 'IE' ? p.skill : '') || 'Đề'; }
     const icPS = () => window.GBLibPrograms ? window.GBLibPrograms.DEFAULT_PROGRAMS : [], icName = c => (icPS().find(x => x.code === c) || { name: c }).name;
     /* Mọi Đề/Unit có In-class thuộc chương trình của lớp, mới nhất ở trên */
-    const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p).forEach(f => { (g[f.group] = g[f.group] || { prog: p, sub: f.sub, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
+    const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p && icSubOk(code, f)).forEach(f => { (g[f.group] = g[f.group] || { prog: p, sub: f.sub, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
     const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2).padStart(2, '0') : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
     const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
     const icExam = g => g.prog === 'IE' || g.prog === 'TO' || g.sub === 'TN', icWhole = sk => sk === 'TN THPT' || sk === 'V-ACT', SKS = ['Reading', 'Listening', 'Writing', 'Speaking', 'TN THPT', 'V-ACT', 'Đề'];

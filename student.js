@@ -264,7 +264,8 @@
         if (!items.length) items = guess(asg);
         else if (prog === 'ielts') { const has = new Set(items.map(x => x.group)); items = items.concat(guess(asg).filter(x => x.program === 'IE' && !has.has(x.group))); } /* Đề cũ (04 đến 08) đã giao mà chưa vào kho: vẫn bấm được ở dãy số */
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])X?$/, comm: /^GT$/ }[prog];
-        if (PRX) items = items.filter(x => PRX.test(x.program));
+        const MORE = (!isAll && L && Array.isArray(L.more) && L.more) || [], okP = c => !PRX || PRX.test(c) || MORE.includes(c); /* lớp gắn thêm chương trình (Bảo yêu cầu 31/12/2026) */
+        items = items.filter(x => okP(x.program));
         const cc = String((cls && (cls.code || cls.class_code)) || '').toUpperCase(), cm = /^AC0*(\d+)/.exec(cc);
         const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12 và TN (đã gộp V-ACT) */
         if (!items.length && !isAll && !clsP.length) return null;
@@ -279,9 +280,9 @@
         ALLP.splice(ALLP.indexOf(duo[1]), 1);
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
-        let pcs = isAll ? ALLP.map(x => x.code).filter(c => !PRX || PRX.test(c)) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+        let pcs = isAll ? ALLP.map(x => x.code).filter(okP) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         if (isAll && prog === 'gs') { const b = String(S.libProg || 'GS6').replace(/X$/, ''); pcs = [b, b + 'X']; } /* Demo khối GS: chỉ hai thẻ của khối đang xem */
-        const pc = (S.libProg && pcs.includes(S.libProg) && (!PRX || PRX.test(S.libProg))) ? S.libProg : (pcs.find(c => cnt[c] && (!PRX || PRX.test(c))) || pcs.find(c => !PRX || PRX.test(c)) || pcs[0]);
+        const pc = (S.libProg && pcs.includes(S.libProg) && okP(S.libProg)) ? S.libProg : (pcs.find(c => cnt[c] && okP(c)) || pcs.find(okP) || pcs[0]);
         libPc = pc;
         const P = ALLP.find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
         const W = LP.WORD[P.kind] || 'Nhóm';
@@ -467,7 +468,7 @@
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       const views = {
-        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && KD_TABS[prog] ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div>${foldBox}<div id="fx-fee" hidden></div>`,
+        overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && kdTabs(prog).length ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div>${foldBox}<div id="fx-fee" hidden></div>`,
         library: libBox ? libBox.page.replace('<!--old-->', () => libBox.all && !weeks.some(w => (w.lessons || []).concat(w.homeworks || []).some(x => x && (x.url || x.title))) ? '' : `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
         lessons: matHtml,
         homework: hwHtml,
@@ -526,9 +527,9 @@
     }
 
     /* ---------- Dạng bài cần luyện: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó; chỉ bài của chính em ---------- */
-    const KD_TABS = GBKinds.TABS, KD_CR = GBKinds.CR;
+    const kdTabs = pg => GBKinds.tabsFor(pg, (S.lib || {}).more), KD_CR = GBKinds.CR;
     async function loadKinds(code) {
-      if (!KD_TABS[(S.data || {}).program] && code !== '0001') return;
+      if (!kdTabs((S.data || {}).program).length && code !== '0001') return;
       try {
         const r = await S.c.rpc('student_skills', { p_student_code: code }); if (r.error) throw r.error;
         if (!S.grades || S.gCode !== code) { const g = await S.c.rpc('student_grades', { p_student_code: code }); if (S.code !== code) return; S.grades = g.error ? [] : (g.data || []); S.gCode = code; }
@@ -573,7 +574,7 @@
     /* Tổng quan chỉ hiện ba dạng yếu nhất, bấm ‹ › để đổi kỹ năng, bấm Xem tất cả thì hiện đủ mọi dạng kèm số liệu */
     function drawKinds() {
       const box = $('kind-box'); if (!box || !S.kd) return;
-      const kd = S.kd, tabs = KD_TABS[box.dataset.prog] || []; box.hidden = !tabs.some(t => kd[t]); if (box.hidden) return;
+      const kd = S.kd, tabs = kdTabs(box.dataset.prog); box.hidden = !tabs.some(t => kd[t]); if (box.hidden) return;
       const cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]), l = kd[cur] || [], old = l.length && S.kdOld[cur], graded = /^(Writing|Speaking)$/.test(cur), isBand = l.some(d => d.band != null), asg = (S.data && S.data.assignments) || [], every = S.kdAll;
       const row = d => {
         const w = isBand ? d.band / 9 * 100 : d.v, k = d.o == null ? null : isBand ? d.band - d.o : d.v - d.o, u = isBand ? '' : '%', open = S.kdOpen === cur + '|' + d.t, tag = isBand ? 'div' : 'button', val = isBand ? 'Band ' + d.band.toFixed(1) : d.v + '%';

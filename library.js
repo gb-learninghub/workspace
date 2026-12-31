@@ -84,13 +84,13 @@
     } catch (e) { docs = []; drafts = []; items = []; }
   }
   async function load() {
-    const [k, a, cl, cs, pg, , nm, gv] = await Promise.all([
+    const [k, a, cl, cs, pg, , nm, gv, mo] = await Promise.all([
       loadKho(),
       c.from('assignments').select('id,assignment_code,assignment_name,kind,page_path').eq('is_active', true).order('id', { ascending: false }),
       c.from('classes').select('id,class_code,class_name,is_active').eq('is_active', true),
       c.from('class_settings').select('class_id,is_archived'),
       c.from('app_settings').select('value').eq('key', 'library_programs').maybeSingle(),
-      loadDrafts(), loadNames(), loadGiven()
+      loadDrafts(), loadNames(), loadGiven(), c.from('app_settings').select('value').eq('key', 'class_programs_more').maybeSingle()
     ]);
     for (const r of [a, cl, cs, pg]) if (r.error) throw r.error;
     if (pg.data && Array.isArray(pg.data.value) && pg.data.value.length) PROGRAMS = withExtra(pg.data.value);
@@ -99,6 +99,7 @@
     const seen = JSON.stringify(given) === JSON.stringify(gv); given = gv;
     const arch = new Set((cs.data || []).filter(x => x.is_archived).map(x => x.class_id));
     classes = (cl.data || []).filter(x => !arch.has(x.id)).sort((x, y) => x.class_code.localeCompare(y.class_code, 'vi', { numeric: true }));
+    moreP = (!mo.error && mo.data && mo.data.value) || {};
     const now = JSON.stringify({ rows, docs, progs: pg.data && Array.isArray(pg.data.value) && pg.data.value.length ? pg.data.value : null, names }), same = now === old && seen;
     old = ''; $('kho').inert = false; try { localStorage.setItem(CK, now); } catch (e) { /* máy hết chỗ nhớ: lần sau chờ tải như thường */ }
     if (!same) renderKho();
@@ -427,6 +428,7 @@
      Lớp đang giao đã chọn và điền sẵn, không đụng vào thì bấm Lưu vẫn giữ nguyên; chỉ ghi lớp có thay đổi. Bỏ lớp đang giao là bỏ giao, có hỏi trước */
   const NTH = [[1, 'Buổi tới của lớp', true], [2, 'Buổi sau nữa'], [0, 'Chưa gắn buổi học']], OFF = ['cancel', 'holiday', 'cancel_free'];
   let stus = [], excl = new Set(), ticks = new Map(), R = {}, days = {}, step = '', others = false, all = {}, ready = false;
+  let moreP = {}; /* chương trình gắn thêm của từng lớp */
   const progsOfClass = code => { const u = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(u); return m ? ['GS' + +m[1]].concat(+m[1] === 12 ? ['TN', 'DGNL'] : []) : /^IE/.test(u) ? ['IE'] : /^TO/.test(u) ? ['TO'] : /^GT/.test(u) ? ['GT'] : []; };
   const pickedItems = () => { const on = new Set([...document.querySelectorAll('#as-items input:checked')].map(i => Number(i.value))); return asgGroup.items.filter(x => x.assignment_id && on.has(x.id)); };
   async function loadDays(ids) { /* các buổi chưa hủy của từng lớp, từ thứ Hai tuần này tới 6 tuần sau; hai buổi cùng ngày tính một */
@@ -504,7 +506,7 @@
     $('as-save').disabled = !ready || busy || !pickedItems().length || !L.length && !was; $('as-save').textContent = was ? 'Lưu' : L.length ? 'Giao ' + L.length + ' lớp, ' + n + ' em' : 'Giao';
   }
   function drawRows() {
-    const P0 = new Set(asgGroup.items.map(x => x.program)), all0 = listed(), near = k => R[k.id].was || R[k.id].on || progsOfClass(k.class_code).some(p => P0.has(p)), a = all0.filter(near), b = all0.filter(k => !near(k)), L = picked(), box = $('as-rows'), sc = $('as-steps'), top = sc.scrollTop;
+    const P0 = new Set(asgGroup.items.map(x => x.program)), all0 = listed(), near = k => R[k.id].was || R[k.id].on || progsOfClass(k.class_code).concat(moreP[k.id] || []).some(p => P0.has(p)), a = all0.filter(near), b = all0.filter(k => !near(k)), L = picked(), box = $('as-rows'), sc = $('as-steps'), top = sc.scrollTop;
     const cls = k => pickT(k.id, k.class_code, R[k.id].on);
     $('as-cls').innerHTML = `<div class="as-g">${a.concat(others ? b : []).map(cls).join('')}</div>`; $('as-more').hidden = !b.length; $('as-more').textContent = others ? 'Ẩn lớp khác' : b.length + ' lớp khác'; $('as-more').setAttribute('aria-expanded', others);
     $('as-stu').innerHTML = L.map(k => { const m = mineOf(k); return `<div class="as-sub"><b>${esc(k.class_code)}</b><span>${m.length ? m.filter(inIt).length + '/' + m.length + ' em' : 'Chưa có em nào'}</span></div><div class="as-names">${m.map(s => pickT(s.id, s.student_name, inIt(s))).join('')}</div>`; }).join('');
@@ -694,7 +696,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=58', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=27', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=4', 'exam-ops.js?v=17', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=1', 'exam-tools.js?v=13', 'exam-preview-ie.js?v=9', 'exam-preview.js?v=36', 'lms-kinds.js?v=10', 'exam-publish.js?v=23', 'exam-word.js?v=9', 'exam-editor.js?v=66'];
+  const SOAN = ['exam-editor.css?v=58', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=27', 'exam-check.js?v=2', 'exam-ielts.js?v=5', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=3', 'exam-lesson.js?v=4', 'exam-ops.js?v=17', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=3', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=1', 'exam-tools.js?v=13', 'exam-preview-ie.js?v=9', 'exam-preview.js?v=36', 'lms-kinds.js?v=11', 'exam-publish.js?v=23', 'exam-word.js?v=9', 'exam-editor.js?v=66'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {

@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap" rel="stylesheet">
   
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="lms.css?v=10">
-  <script src="lms.js?v=15"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=10"></script><script src="lms-fund.js?v=7"></script><script src="lms-game.js?v=1"></script>
+  <script src="lms.js?v=15"></script><script src="lms-dlg.js?v=3"></script><script src="lms-kinds.js?v=11"></script><script src="lms-fund.js?v=7"></script><script src="lms-game.js?v=1"></script>
 
 
 <style id="lms-full-width-responsive">
@@ -480,7 +480,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </form>
   </div>
 
-  <script src="lms-class.js?v=1"></script>
+  <script src="lms-class.js?v=2"></script>
   <div id="dlg-state" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dst-title">
     <section class="card" style="max-width:360px;width:100%">
       <h2 id="dst-title">Trạng thái lớp</h2>
@@ -581,7 +581,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
         S.c.from('assignment_classes').select('assignment_id,week_start,due_at,session_dates').eq('class_id', id).eq('is_active', true)
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', r.data.map(x => x.assignment_id)) : none]),
-        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_programs', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
+        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_programs', 'class_programs_more', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
       ]);
       [st, at, se, ss, wm, ac, ar, gm].forEach(r => { if (r.error) throw r.error; });
       S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
@@ -612,6 +612,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       $('btn-meet').href = isHttp(S.meet) ? S.meet : 'https://meet.google.com';
       { const dv = S.set.drive_url; $('btn-drive').hidden = !isHttp(dv); if (isHttp(dv)) $('btn-drive').href = dv; }
     }
+    const moreOf = () => { const v = (S.rules.class_programs_more || {})[S.cls.id]; return Array.isArray(v) ? v : []; }; /* chương trình gắn thêm */
     const classState = () => S.cls.is_active && !(S.set && S.set.is_archived) ? 'active' : 'archived';
     function openDlg(id) { const d = $(id); d.hidden = false; LMS.modal(d, { onClose: () => { d.hidden = true; } }); }
     function closeDlgs() { document.querySelectorAll('.dlg').forEach(d => { if (d._lmsModal) d._lmsModal.close(); else d.hidden = true; }); }
@@ -993,7 +994,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     /* ---------- Tiến độ theo dạng bài: tỉ lệ đúng 14 ngày qua của từng dạng, so với 6 tuần trước đó ---------- */
     /* Cách xếp câu vào dạng bài nằm ở lms-kinds.js, dùng chung với trang học viên */
-    const kindsOf = c => GBKinds.of(c, /^(ac12|gs)$/.test(LMS.score.programOf(S.cls.class_code)));
+    const kindsOf = c => GBKinds.of(c, /^(ac12|gs)$/.test(LMS.score.programOf(S.cls.class_code)) || moreOf().some(p => /^(GS|TN|DGNL)/.test(p)));
     async function skillsOf() {
       const day = 864e5, from = new Date(Date.now() - 14 * day).toISOString(), old = new Date(Date.now() - 56 * day).toISOString();
       const cols = S.cols.map((c, i) => ({ c, i })).filter(x => x.c.last && new Date(x.c.last) >= new Date(old)), kd = await Promise.all(cols.map(x => kindsOf(x.c).catch(() => null))), use = cols.map((x, j) => ({ ...x, kd: kd[j] })).filter(x => x.kd);
@@ -1012,7 +1013,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         }));
       }));
       Object.values(m).filter(d => d.now.n).map(d => ({ ...d, p: Math.round(100 * d.now.ok / d.now.n), o: d.was.n ? Math.round(100 * d.was.ok / d.was.n) : null })).sort((x, y) => x.p - y.p || y.now.n - x.now.n).forEach(d => { (out[d.tab] = out[d.tab] || []).push(d); if (d.at > last) { last = d.at; S.kdTab0 = d.tab; } });
-      if (LMS.score.programOf(S.cls.class_code) === 'ielts') await bandsOf(out);
+      if (LMS.score.programOf(S.cls.class_code) === 'ielts' || moreOf().includes('IE')) await bandsOf(out);
       return out;
     }
     /* Câu nên chữa: ưu tiên câu nhiều em cùng chọn một đáp án sai, rồi tới câu nhiều em sai */
@@ -1039,7 +1040,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       });
     }
     function drawSkills() {
-      const kd = S.kd, tabs = GBKinds.TABS[LMS.score.programOf(S.cls.class_code)] || Object.keys(kd), cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]) || tabs[0], l = kd[cur] || [], band = l.some(d => d.band != null);
+      const kd = S.kd, tabs = (t => t.length ? t : Object.keys(kd))(GBKinds.tabsFor(LMS.score.programOf(S.cls.class_code), moreOf())), cur = tabs.includes(S.kdTab) ? S.kdTab : tabs.find(t => kd[t]) || tabs[0], l = kd[cur] || [], band = l.some(d => d.band != null);
       const none = (GBKinds.LIST[cur] || []).filter(t => !l.some(d => d.t === t || (band && d.t === 'Band chung'))), mark = /^(Writing|Speaking)$/.test(cur);
       $('cw-wrong-t').textContent = mark ? 'Tiến độ bài mới nhất' : 'Tiến độ trong 02 tuần gần nhất';
       $('cw-wrong-tabs').hidden = tabs.length < 2;
@@ -1064,7 +1065,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     /* Lớp chưa chia được theo dạng (GS, TOEIC) thì hiện câu nhiều em sai. Chỉ lấy bài nộp trong 14 ngày gần đây; không có thì ẩn cả khung */
     async function renderWrong() {
       if (!S.cols) return;
-      try { const o = await skillsOf(); const pg = LMS.score.programOf(S.cls.class_code); if (Object.keys(o).length || (pg !== 'gs' && GBKinds.TABS[pg])) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
+      try { const o = await skillsOf(); const pg = LMS.score.programOf(S.cls.class_code); if (Object.keys(o).length || (pg !== 'gs' && GBKinds.TABS[pg]) || moreOf().some(c => /^(TN|DGNL|IE)$/.test(c))) { S.kd = o; if (!S.kdTab) S.kdTab = S.kdTab0; drawSkills(); $('cw-wrong-box').hidden = false; return; } } catch (e) { /* không lấy được theo dạng thì hiện câu sai như dưới */ }
       $('cw-wrong-tabs').hidden = true; foldSum('skill', '');
       const from = new Date(Date.now() - 14 * 864e5), done = S.cols.map((c, i) => ({ c, i, k: c.did.filter(st => { const x = c.cell[st.id].mock || c.cell[st.id].prac; return x.p != null; }).length })).filter(x => x.k && new Date(x.c.last) >= from).sort((x, y) => y.c.last.localeCompare(x.c.last)), t = done.find(x => x.k > 1) || done[0];
       $('cw-wrong-box').hidden = !t; if (!t) return;
