@@ -1211,9 +1211,9 @@ window.GBExamEditor = (() => {
       const say = () => { const n = S.parts.reduce((k, P) => k + P.qs.length, 0), m = S.mix ? PB.mixed(S) : 0; note.textContent = [S.mix && PB.canMix(S) ? 'Mock xáo ' + m + ' câu' + (n > m ? ', ' + (n - m) + ' câu giữ nguyên.' : '.') : '', row.published_at && pend() ? 'Bấm Cập nhật để áp dụng.' : ''].filter(Boolean).join(' '); note.hidden = !note.textContent; };
       /* chia theo chế độ (Bảo yêu cầu 31/12/2026): mục nào của Luyện tập, Thi thử, Lý thuyết, In-class nằm dưới tên chế độ đó */
       const head1 = (t, c) => { const h = el('h3', 'sd-oh ' + c, t); L.push(h); }, SEE = [['', 'Không'], ['now', 'Sau khi nộp'], ['due', 'Sau hạn làm']];
-      /* phần nào vào bản nào: mỗi phần một hàng, ba ô tick; bản nào cũng phải còn ít nhất một phần */
+      /* phần nào vào bản nào: mỗi phần một hàng, hai ô tick, In-class luôn đủ phần; bản nào cũng phải còn ít nhất một phần */
       if (PB.canSplit(S)) {
-        const A = PB.units(S), NM = { p: 'Luyện tập', m: 'Thi thử', i: 'In-class' }, h = el('div', 'sd-use sd-useh'); h.append(el('b', '', 'Phần của đề'), ...PB.VERS.map(([, c]) => el('span', c, NM[c]))); L.push(h);
+        const A = PB.units(S), NM = { p: 'Luyện tập', m: 'Thi thử' }, h = el('div', 'sd-use sd-useh'); h.append(el('b', '', 'Phần của đề'), ...PB.VERS.map(([, c]) => el('span', c, NM[c]))); L.push(h);
         A.forEach(U => { const r = el('div', 'sd-use'), nm = el('b', '', U.label); nm.title = U.label; r.append(nm, ...PB.VERS.map(([, c]) => { const z = el('button', 'sd-tk'); z.type = 'button'; z.setAttribute('role', 'checkbox'); z.setAttribute('aria-label', U.label + ', ' + NM[c]); z.setAttribute('aria-checked', !PB.skips(U, c));
           z.onclick = () => { const on = !PB.skips(U, c); if (on && A.filter(x => !PB.skips(x, c)).length < 2) { LMS.toast(NM[c] + ' phải còn ít nhất một phần.'); return; } U.parts.forEach(P => { const k = (P.skip || '').replace(c, '') + (on ? c : ''); if (k) P.skip = k; else delete P.skip; }); z.setAttribute('aria-checked', !on); changed(z); say(); if (optTell) optTell(); }; return z; })); L.push(r); });
       }

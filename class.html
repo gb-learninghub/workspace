@@ -81,7 +81,7 @@
   .cw-nm{color:inherit;text-decoration:none}.cw-nm:hover{color:#8A6100}
   .cw-c{min-width:0;padding:20px;border-radius:10px;background:#fff;box-shadow:var(--card-shadow)}
   .cw-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
-  :is(#dic-list,#dit-list)>.cw-r:first-child{border-top:0}
+  #dit-list>.cw-r:first-child{border-top:0}
   .cw-h>div{display:flex;gap:6px}
   .cw-r{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;border-top:1px solid #E6E4DF;color:#16181D;font-size:15px}
   .cw-h+*>.cw-r:first-child{border-top:0}
@@ -377,7 +377,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
 
   <div id="dlg-pick" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dpk-title"><div class="card"><h2 id="dpk-title">Đổi lớp</h2><div id="dpk-list" class="cw-cls"></div></div></div>
   <div id="dlg-item" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dit-title"><div class="card"><h2 id="dit-title"></h2><div id="dit-list"></div></div></div>
-  <div id="dlg-ic" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dic-title"><div class="card"><h2 id="dic-title">Mở In-class</h2><div id="dic-list"></div></div></div>
   <div id="dlg-care" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dcr-title"><div class="card"><h2 id="dcr-title"></h2><div id="dcr-list"></div></div></div>
   <div id="dlg-sess" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dss-title">
     <form class="card" novalidate>
@@ -1112,16 +1111,6 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       openDlg('dlg-care');
     }
 
-    /* ---------- In-class của chương trình lớp ---------- */
-    function openIc() {
-      const c = S.cls.class_code.toUpperCase(), m = /^AC0*(\d+)/.exec(c), P = m ? ['GS' + m[1]].concat(m[1] === '12' ? ['TN', 'DGNL'] : []) : [{ IE: 'IE', TO: 'TO', GT: 'GT' }[c.slice(0, 2)]];
-      const seen = new Set(), rows = (S.libUrl || []).filter(x => P.includes(x.program)).map(x => ({ t: x.group_label, s: x.title || '', u: x.url, o: (x.group_order || 0) + (m && /^(TN|DGNL)$/.test(x.program) ? 1000 : 0) }))
-        .concat(Object.values(S.shared).flatMap(w => (w.slides || []).map(x => ({ t: x.title, s: '', u: x.url, o: -1 }))))
-        .filter(x => { let k; try { k = new URL(x.u, location.href); } catch (e) { return false; } if (!/^https?:$/.test(k.protocol) || seen.has(k.pathname)) return false; seen.add(k.pathname); x.u = k.href + (k.search ? '&' : '?') + 's=0000'; return true; }).sort((a, b) => b.o - a.o);
-      $('dic-list').innerHTML = rows.map(x => `<div class="cw-r"><b>${esc(x.t)}${x.s && !x.s.includes(x.t) ? `<small>${esc(x.s)}</small>` : ''}</b><a class="pill pb" href="${esc(x.u)}" target="_blank" rel="noopener">Mở</a></div>`).join('') || `<p class="cw-0">${S.libUrl ? 'Chưa có file In-class cho lớp này.' : 'Đang tải, thử lại sau vài giây.'}</p>`;
-      openDlg('dlg-ic');
-    }
-
     /* ---------- Quỹ lớp: chỉ lớp được tick Có quỹ lớp ở trang Lớp học ---------- */
     const vnd = n => LMS.money(n), dots = v => { const n = Number(String(v).replace(/\D/g, '')); return n ? n.toLocaleString('vi-VN') : ''; };
     function fundTab() {
@@ -1464,7 +1453,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       setFold(); ['cw-one', 'fund-list', 'gm-box'].forEach(id => $(id).addEventListener('click', onFold));
       showTab(); window.addEventListener('hashchange', showTab);
       $('class-title-text').addEventListener('click', () => { if (S.cls) openPick(); });
-      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return openIc(); if (e.target.closest('[data-cls]')) return openClassDlg(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
+      $('cw-hero').addEventListener('click', e => { const q = e.target.closest('[data-atts]'); if (q) return openAtts(q.dataset.atts); if (e.target.closest('[data-ic]')) return window.open('inclass.html?c=' + S.cls.id, '_blank'); if (e.target.closest('[data-cls]')) return openClassDlg(); const b = e.target.closest('[data-sid]'); if (b) openSessDlg(b.dataset.sid); });
       $('cw-care').addEventListener('click', e => { if (e.target.closest('[data-more]')) { S.careAll = !S.careAll; renderCare(); $('cw-care').querySelector('[data-more]').focus(); return; } const b = e.target.closest('[data-care]'); if (b) return openCare(b.dataset.care); const h = e.target.closest('[data-hot]'); if (h) openItem(S.cols.findIndex(c => c.ids.includes(S.hot[h.dataset.hot].aid))); });
       $('cw-wrong').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) openSkill(b); });
       $('cw-wrong-tabs').addEventListener('click', e => { const b = e.target.closest('[data-kd-tab]'); if (!b) return; S.kdTab = b.dataset.kdTab; drawSkills(); const x = $('cw-wrong-tabs').querySelector('.on'); if (x) x.focus({ preventScroll: true }); });
