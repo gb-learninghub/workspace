@@ -55,5 +55,7 @@
 #hd .brand.two{display:flex!important;flex-direction:row!important;align-items:baseline;gap:10px;min-width:0;flex-shrink:9}
 #hd .brand.two>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hd .brand.two .bsub{flex:none;white-space:nowrap}
+/* tên chỉ giữ chỗ 160px lúc xét xuống hàng, còn chỗ mới nở ra hết tên: đề nhiều phần thì tên rút gọn, thanh đầu trang vẫn một hàng */
+@media(min-width:901px){#hd .brand.two{flex:1 1 160px;max-width:max-content}}
 @media(min-width:701px) and (max-width:900px){#hd .brand.two{display:none!important}}
 @media(max-width:700px){#hd .brand.two .bsub{display:none}} /* điện thoại chỉ đủ chỗ cho tên đề */

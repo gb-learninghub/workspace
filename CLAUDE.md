@@ -250,7 +250,7 @@ Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targe
 
 ## Cách làm việc
 
-- (31/12/2026) Chạy bộ kiểm trên cloud (Linux): đặt `CHROME` tới Chromium kèm `--no-sandbox`, `LANG=C.UTF-8` (thiếu thì không mở được file tên có dấu), cài font Be Vietnam Pro. Trên Linux có năm bài hỏng sẵn kể cả với bản đang chạy: `--nut` (thanh đầu trang 116px), `--scan`, `--trong` (bảng chọn trong cột trái), `SOAN_PART=reading` (ô kéo lệch 1px), `check-hw` (cắt chữ Bài tập tăng cường); `check-lop` lúc đạt lúc không. Gặp thì chạy cùng bài đó trên bản `origin/main` để so, hỏng khác đi mới là lỗi mới.
+- (31/12/2026) Chạy bộ kiểm trên cloud (Linux): đặt `CHROME` tới Chromium kèm `--no-sandbox`, `LANG=C.UTF-8` (thiếu thì không mở được file tên có dấu), cài font Be Vietnam Pro. Trên Linux có bốn bài hỏng sẵn kể cả với bản đang chạy: `--scan`, `--trong` (bảng chọn trong cột trái), `SOAN_PART=reading` (ô kéo lệch 1px), `check-hw` (cắt chữ Bài tập tăng cường); `check-lop` lúc đạt lúc không. Gặp thì chạy cùng bài đó trên bản `origin/main` để so, hỏng khác đi mới là lỗi mới. Hỏng giống nhau vẫn phải so từng con số đo: 31/12/2026 bài `--nut` hỏng ở cả hai bản nên bị bỏ qua, mà bản mới có lỗi thật (tên đề đẩy thanh đầu trang xuống hàng).
 - Sửa nhỏ, giữ nguyên phần đang chạy tốt. Không tạo file hay bản phụ không cần.
 - Sau khi sửa: chạy eslint `no-undef` cho file js đã đổi, rồi báo rõ phần nào chưa kiểm trên trình duyệt thật. Không nói đã kiểm khi chưa kiểm.
 - Cuối mỗi việc, liệt kê file đã đổi và tăng `?v=` nào.
