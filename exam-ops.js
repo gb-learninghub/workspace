@@ -29,6 +29,8 @@
     if (P.mode === 'cloze') return k === 'Điền câu' ? k : text ? 'Đọc điền từ, tự gõ' : 'Đọc điền từ'; if (P.mode === 'read') return 'Đọc hiểu'; const n = k + ' ' + P.label; if (/lỗi/i.test(n)) return 'Tìm lỗi sai'; if (/đồng nghĩa/i.test(n)) return 'Câu đồng nghĩa';
     return text ? k === 'Dạng của từ' ? 'Điền dạng đúng của từ' : k === 'Viết câu' ? k : 'Điền từ' : P.qs.length && P.qs.every(isTF) ? 'True/False' : ONE;
   };
+  /* tên hiện ra của phần: P.nm là tên Bảo tự đặt; P.label vẫn là tên tự sinh vì cách làm, thống kê nhận dạng theo nó */
+  const nameOf = P => P.nm || P.label;
   /* tên phần: nội dung đứng tên, trừ dạng tự nó đã nói rõ nội dung */
   const kindOf = (nd, f) => f === 'Nghe chép chính tả' ? 'Nghe chép' : /^Dịch /.test(f) ? 'Dịch đoạn văn' : f === 'Nghe và thu âm' ? 'Nói' : TSPEC[f] || f === 'Viết đoạn' || f === 'Kiến thức' ? f : f === 'Điền dạng đúng của từ' && (!nd || nd === 'Từ vựng') ? 'Dạng của từ' : nd === 'Đọc' ? /^Đọc điền từ/.test(f) ? 'Đọc điền từ' : f === 'Sắp xếp' ? f : 'Đọc hiểu' : nd === 'Viết' ? f === 'Sắp xếp' ? f : 'Viết câu' : nd && nd !== 'Tổng hợp' ? nd : f === ONE || f === MANY || f === 'True/False' ? 'Trắc nghiệm' : f.replace(/, tự gõ$/, '');
   const wide = P => !!P.any && !P.bank, letters = q => q.key ? q.key.split(' ') : [], width = (P, q) => wide(P) ? Math.max(2, letters(q).length) : 1;
@@ -114,7 +116,7 @@
   const again = (S, was) => { let n = Math.min(...[...was.values()].flat().map(x => x[1])); S.parts.forEach(p => p.qs.forEach(q => { q.n = n++; delete q.no; })); renum(S); refer(S, was); }; /* đánh số lại liền từ trên xuống, chỗ trống và dẫn chứng đi theo */
   const canCarve = (S, P) => S.format === 'gs' && !/cloze/.test(P.mode) && !P.bank && !P.sheet && !P.multi && P.qs.length > 0;
   function carve(S, P, L) {
-    const was = count(S), pick = P.qs.filter(q => L.includes(q)), Z = { ...JSON.parse(JSON.stringify({ ...P, qs: [], ly: undefined, au: undefined })), qs: pick }; if (P.mode === 'read') { Z.paras = []; Z.title = ''; Z.mode = 'list'; delete Z.form; pick.forEach(q => { unmark(S, P, q.n); q.ev = ''; }); }
+    const was = count(S), pick = P.qs.filter(q => L.includes(q)), Z = { ...JSON.parse(JSON.stringify({ ...P, qs: [], ly: undefined, au: undefined, nm: undefined })), qs: pick }; if (P.mode === 'read') { Z.paras = []; Z.title = ''; Z.mode = 'list'; delete Z.form; pick.forEach(q => { unmark(S, P, q.n); q.ev = ''; }); }
     P.qs = P.qs.filter(q => !L.includes(q)); S.parts.splice(S.parts.indexOf(P) + 1, 0, Z); again(S, was); return Z;
   }
   /* bỏ các câu L khỏi phần P (đã chép sang nháp khác) */
@@ -287,5 +289,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

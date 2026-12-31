@@ -37,7 +37,7 @@ window.GBLesson = (function () {
   /* bản cho học sinh: bỏ ô trống; at: số thứ tự tab của từng phần ở trang Practice */
   function pack(parts, at) {
     const pic = x => list(x.pic).filter(z => z.src).map(z => [z.src, z.w, z.h]), withPic = (o, x) => { const L = pic(x); if (L.length) o.pic = L; return o; }, has = x => text(x.h) || pic(x).length;
-    return parts.map((P, i) => ({ i, ...(at && at[i] != null ? { p: at[i] } : {}), t: P.label, ly: list(P.ly).map(s => {
+    return parts.map((P, i) => ({ i, ...(at && at[i] != null ? { p: at[i] } : {}), t: P.nm || P.label, ly: list(P.ly).map(s => {
       const o = { k: s.k, t: s.t }; if (s.r && s.n) o.n = s.n; if (s.r) o.r = s.r.filter(x => x.w.trim()).map(x => ({ ...x }));
       if (s.k === 'gr') Object.assign(o, { f: s.f.filter(x => text(x.h)), u: text(s.u) ? s.u : '', s: text(s.s) ? s.s : '', x: s.x.filter(has).map(x => withPic({ h: x.h, v: text(x.v) ? x.v : '' }, x)), e: s.e.filter(x => text(x.a) || text(x.b)) });
       if (s.b) o.b = s.b.filter(x => x.tb ? x.tb.length : has(x)).map(x => x.tb ? { tb: x.tb.map(r => r.map(c => withPic({ h: c.h }, c))), ...(x.th ? { th: true } : {}) } : withPic({ h: x.h }, x));

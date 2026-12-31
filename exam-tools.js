@@ -14,6 +14,7 @@ window.GBExamTools = (() => {
     + 'body:not(.edt-g) #lk button:not([data-k=lw]){display:none!important}' /* tay cầm cỡ chữ, khoảng cách, số cột đè lên chữ: chỉ hiện khi mở bảng Chỉnh giao diện */
     + ':is(#a#a#a,html) #qs .sbar{position:static!important}' /* lúc Sửa: thanh Submit của IELTS không ghim đáy, khỏi che hàng nút dưới câu */
     + ':is(#a#a#a,html) .lk-ed #split,:is(#a#a#a,html).lk-ed #split{background:#E6E4DF!important}:is(#a#a#a,html) .lk-ed #split:hover,:is(#a#a#a,html).lk-ed #split:hover{background:#C9922B!important}' /* vạch chia nhạt, rê chuột mới vàng */
+    + '.edt-gp,.edt-ln{position:fixed;z-index:40;box-sizing:border-box}.edt-gp{width:18px;height:28px;cursor:grab;touch-action:none;padding:5px;background:radial-gradient(circle,#8A8F98 1.2px,transparent 1.7px) 0 0/4px 6px content-box content-box}.edt-gp:hover,.edt-dg .edt-gp{background-image:radial-gradient(circle,#8A6100 1.4px,transparent 1.9px)}.edt-gp[hidden],.edt-ln[hidden]{display:none}.edt-ln{height:3px;background:#C9922B;pointer-events:none}.ed-gr .qn{cursor:grab}.edt-dg,.edt-dg *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}.edt-dg .ed-mv{opacity:.45}'
     + '@media(max-width:700px){.edt .r{grid-template-columns:minmax(0,1fr) auto}.edt .r>b{grid-column:1/-1}}@media print{.edt{display:none}}';
   const $ = s => document.querySelector(s), all = (s, r) => [...(r || document).querySelectorAll(s)], mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   let tell = null, T = null, box = null, tail = null, pick = false, bn = null, seen = '', hot = null, typed = false, down = false, wait = false;
@@ -50,7 +51,21 @@ window.GBExamTools = (() => {
     if (!T) return; notes(); const P = paneOf(), h = T.n ? hostOf(T.n) : null, flat = h && !h.closest('table,.sentr,.mrow,.flowstep') && all('.qn', h).length === 1 && (h.matches('.mq') || getComputedStyle(h).display === 'block'), to = flat ? h : P;
     all('.ed-now').forEach(z => { if (z !== h || !flat) z.classList.remove('ed-now'); }); if (flat && !h.classList.contains('ed-now')) h.classList.add('ed-now');
     if (box && to && (box.parentNode !== to || to.lastElementChild !== box)) { box.classList.toggle('fl', !flat); to.append(box); }
-    const p = text(); if (tail && p && (tail.parentNode !== p || p.lastElementChild !== tail)) p.append(tail);
+    const p = text(); if (tail && p && (tail.parentNode !== p || p.lastElementChild !== tail)) p.append(tail); seat();
+  }
+  /* ---- kéo câu đổi vị trí: tay cầm chấm ở lề trái câu đang rê hoặc đang chọn, hoặc nắm ngay số câu. T.mv: các dãy câu đổi chỗ được cho nhau (cùng một phần) ---- */
+  let gp = null, ln = null, hv = null, dg = null, mute = false; const HOST = '.mq,.qi', nIn = h => { const t = h && h.querySelector('.qn'); return t ? parseInt(/^q\d/.test(t.id) ? t.id.slice(1) : t.textContent, 10) || 0 : 0; }, rowOf = n => n && T && (T.mv || []).find(L => L.includes(n)), seen1 = L => { const H = L.map(n => ({ n, h: hostOf(n) })).filter(x => x.h && x.h.offsetParent); return new Set(H.map(x => x.h)).size === H.length ? H : []; };
+  const canMv = h => { const n = nIn(h), L = rowOf(n); return L && seen1(L).some(x => x.h === h) ? n : 0; };
+  function seat() {
+    if (!gp) return; const h = dg && dg.on ? dg.h : hv && hv.isConnected ? hv : T && T.n ? hostOf(T.n) : null, P = paneOf(), ok = !!h && !!P && canMv(h); gp.hidden = !ok; all('.ed-gr').forEach(z => { if (z !== h || !ok) z.classList.remove('ed-gr'); }); if (!ok) return; if (!h.classList.contains('ed-gr')) h.classList.add('ed-gr');
+    const q = h.querySelector('.qn').getBoundingClientRect(), p = P.getBoundingClientRect(), y = q.top + q.height / 2 - 14; gp.style.left = Math.max(p.left, q.left - 25) + 'px'; gp.style.top = y + 'px'; if (y < p.top - 6 || y > p.bottom - 22) gp.hidden = true;
+  }
+  function aim() { const O = dg.H.filter(x => x.h !== dg.h), k = O.findIndex(x => { const r = x.h.getBoundingClientRect(); return dg.y < r.top + r.height / 2; }), at = k < 0 ? O.length : k, z = O[Math.min(at, O.length - 1)].h.getBoundingClientRect(); dg.to = k < 0 ? dg.L.filter(n => n !== dg.n).indexOf(O[O.length - 1].n) + 1 : dg.L.filter(n => n !== dg.n).indexOf(O[k].n); ln.hidden = dg.to === dg.L.indexOf(dg.n); ln.style.left = z.left + 'px'; ln.style.width = z.width + 'px'; ln.style.top = (k < 0 ? z.bottom : z.top) - 2 + 'px'; seat(); }
+  function lift() { dg.on = true; hv = null; dg.h.classList.add('ed-mv'); document.body.classList.add('edt-dg'); getSelection().removeAllRanges(); const P = paneOf(); dg.roll = setInterval(() => { const r = P.getBoundingClientRect(), v = dg.y < r.top + 50 ? -12 : dg.y > r.bottom - 50 ? 12 : 0; if (v) { P.scrollTop += v; aim(); } }, 16); aim(); }
+  function land(ok) { const g = dg; dg = null; if (!g) return; clearInterval(g.roll); if (!g.on) return; g.h.classList.remove('ed-mv'); document.body.classList.remove('edt-dg'); ln.hidden = true; mute = true; setTimeout(() => { mute = false; }, 60); seat(); if (ok && g.to !== g.L.indexOf(g.n)) tell({ act: 'sort', n: g.n, to: g.to }); }
+  const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  function drags() {
+    gp = mk('div', 'edt-gp'); gp.title = 'Kéo để đổi vị trí câu'; gp.setAttribute('aria-hidden', 'true'); gp.hidden = true; ln = mk('div', 'edt-ln'); ln.hidden = true; document.body.append(gp, ln); let raf = 0; const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; seat(); }); }; addEventListener('scroll', soon, true); addEventListener('resize', soon);
   }
   const show = () => { const m = marksOf()[0]; if (!m) return; look(); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, look = () => { const p = $('#passage'), v = $('.mvb[data-v="p"]'); if (p && !p.offsetParent && v) v.click(); };
   function off() { const F = new Set(); marksOf().forEach(m => { const f = m.closest('[data-ed]'); m.replaceWith(...m.childNodes); if (f) F.add(f); }); F.forEach(say); }
@@ -76,7 +91,7 @@ window.GBExamTools = (() => {
     tell = t; const st = mk('style', '', CSS); hot = mk('style'); document.head.append(st, hot);
     bn = mk('div', 'edt-bn'); bn.setAttribute('role', 'status'); bn.append(mk('span'), b1('Thôi', () => picking(false))); bn.hidden = true;
 document.body.append(bn);
-    new MutationObserver(place).observe(document.body, { childList: true, subtree: true }); draw();
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true }); drags(); draw();
   }
   if (window.parent !== window) {
     addEventListener('selectionchange', () => { if (tell && !due) due = setTimeout(report, 60); }, true); addEventListener('scroll', () => { if (tell && !due && !getSelection().isCollapsed) due = setTimeout(report, 60); }, true);
@@ -103,5 +118,11 @@ document.body.append(bn);
   }
   /* nghe ngay lúc nạp, trước khung bài: khung giữ hết sự kiện chuột trong đề */
   const up = e => { if (!down || e.type === 'pointermove' && e.buttons) return; down = false; /* thả ngoài khung thì biết nhờ lần rê kế tiếp không còn nhấn nút */ if (wait) { wait = false; setTimeout(draw, 30); } }; addEventListener('pointerdown', e => { down = !(e.target.closest && e.target.closest('.edt')); }, true); ['pointerup', 'pointercancel', 'pointermove'].forEach(t => addEventListener(t, up, true));
+  addEventListener('pointerdown', e => { if (!tell || !gp || e.button || !e.target.closest) return; const g = e.target === gp, h = g ? (hv && hv.isConnected ? hv : hostOf(T.n)) : e.target.closest('.qn') && e.target.closest(HOST), n = h && canMv(h); if (!n) return; const L = rowOf(n); dg = { n, h, L, H: seen1(L), x0: e.clientX, y0: e.clientY, y: e.clientY, id: e.pointerId, el: e.target }; if (g) stop(e); }, true);
+  addEventListener('pointermove', e => {
+    if (dg) { if (e.pointerId !== dg.id) return; if (!e.buttons) { land(false); return; } dg.y = e.clientY; if (!dg.on) { if (Math.hypot(e.clientX - dg.x0, e.clientY - dg.y0) < 5) return; try { dg.el.setPointerCapture(dg.id); } catch (x) { /* con trỏ đã thả */ } lift(); } else aim(); stop(e); return; }
+    if (!gp || e.buttons || e.target === gp || !e.target.closest) return; const h = e.target.closest(HOST); if (h && h !== hv && canMv(h)) { hv = h; seat(); }
+  }, true);
+  addEventListener('pointerup', e => { if (dg && dg.on) stop(e); land(true); }, true); addEventListener('pointercancel', () => land(false), true); addEventListener('click', e => { if (mute) stop(e); }, true); addEventListener('keydown', e => { if (dg && dg.on && e.key === 'Escape') { stop(e); land(false); } }, true);
   return { start };
 })();
