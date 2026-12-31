@@ -401,5 +401,3 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .bt
 #soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden]){border-top:1px solid #4A4E57!important;width:100%!important;margin-top:6px;text-align:left;justify-content:flex-start}
 #soan#soan#soan .sd-for .sd-ddp>.btn-soft:not([hidden])~.btn-soft{border-top:0!important;margin-top:0}
 }
-/* nút tải file Word mẫu, ngay dưới ô thả file */
-#sd-dlg .sd-tpl{justify-self:start;align-self:flex-start;margin-top:8px}
