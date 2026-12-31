@@ -77,6 +77,39 @@
   function lift(S) {
     if (S.format !== 'gs') return S; S.parts.filter(rooted).forEach(P => P.qs.forEach(q => { if (q.root) return; for (const re of ROOTS) { const m = re.exec(q.stem); if (!m || NOROOT.test(m[2])) continue; q.root = m[2]; q.stem = X.cleanHtml(q.stem.slice(0, m.index) + m[1].replace(/\s+/g, '') + m[3].replace(/\s+/g, '') + m[4] + q.stem.slice(m.index + m[0].length)); return; } })); return S;
   }
+  /* ---- khung từ kéo thả (exam-words.js): phần điền chữ của mọi chương trình trừ IELTS ---- */
+  const canWords = (S, P) => S.format !== 'ie' && S.format !== 'ly' && P.qs.length > 0 && P.qs.every(q => !q.opts.length) && !X.free(P) && !X.openOf(P) && !rooted(P);
+  /* tìm khung từ có sẵn trong lời dẫn, đoạn văn: danh sách "a. ..." khớp đáp án (bài nối), hoặc dòng nhiều từ rời chứa phần lớn đáp án. sure: chỉ nhận khi khớp đáp án. Lấy xong thì bỏ dòng đó khỏi đề */
+  const tidyW = t => plain(t).replace(/\u00a0/g, ' ').trim(), sameW = t => tidyW(t).toLowerCase().replace(/[.,;:!?]+$/, '');
+  /* Word ngăn từ bằng tab, bằng khoảng trắng nên đọc vào thành một dòng liền: chỉ tách khi mọi đáp án đều có trong dòng; cụm nhiều chữ nhận theo đáp án, chữ còn lại mỗi chữ một từ */
+  function loose(t, A) {
+    if (A.length < 2 || t.length > 260 || /[.,;:!?_()]/.test(t)) return null; const out = []; let low = ' ' + t.toLowerCase().replace(/\s+/g, ' ') + ' '; const raw = ' ' + t.replace(/\s+/g, ' ') + ' ';
+    for (const a of [...new Set(A)].sort((x, y) => y.length - x.length)) { const i = low.indexOf(' ' + a + ' '); if (i < 0) return null; out.push([i, raw.slice(i + 1, i + 1 + a.length)]); low = low.slice(0, i + 1) + '\u0001'.repeat(a.length) + low.slice(i + 1 + a.length); }
+    for (const m of low.matchAll(/[^\s\u0001]+/g)) out.push([m.index, raw.slice(m.index, m.index + m[0].length)]); return out.length > A.length * 2 + 2 ? null : out.sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  }
+  function takeWords(S, P, sure) {
+    if (P.words || !canWords(S, P)) return false; const A = P.qs.flatMap(q => q.ans.split(/\s+\/\s+/).slice(0, 1).map(sameW)).filter(Boolean), src = [];
+    P.lead.split(/<br\s*\/?>/).forEach((h, i) => src.push({ h, i, lead: true })); P.paras.forEach((p, i) => { if (!p.src && !/_{3}|\(\d+\)/.test(plain(p.h)) && !(p.pic || []).length) p.h.split(/<br\s*\/?>/).forEach(h => src.push({ h, i, p })); });
+    const drop = L => { const lead = new Set(L.filter(x => x.lead).map(x => x.i)); if (lead.size) P.lead = X.cleanHtml(P.lead.split(/<br\s*\/?>/).filter((h, i) => !lead.has(i)).join('<br>')); const by = new Map(); L.filter(x => x.p).forEach(x => by.set(x.p, (by.get(x.p) || []).concat(x.h))); by.forEach((H, p) => { p.h = p.h.split(/<br\s*\/?>/).filter(h => !H.includes(h)).join('<br>'); }); P.paras = P.paras.filter(p => !by.has(p) || tidyW(p.h)); if (!P.paras.length && P.mode === 'read') P.mode = 'list'; };
+    const lab1 = src.map(x => [x, /^([A-Za-z]|[ivx]{1,4}|\d{1,2})\s*[.)]\s*(\S.*)$/.exec(tidyW(x.h))]).filter(x => x[1]), names = lab1.map(x => x[1][1].toLowerCase());
+    if (lab1.length > 2 && new Set(names).size === names.length && (A.length ? A.every(a => names.includes(a)) : !sure)) { P.words = lab1.map(x => [x[1][1], x[1][2].trim()]); drop(lab1.map(x => x[0])); return true; }
+    for (const x of src) {
+      const t = plain(x.h).replace(/\u00a0/g, ' ').trim(); let L = [/\t+/, /\s*[|•–/;]\s*/, /\s{3,}/, /\s*,\s*/].map(r => t.split(r).map(w => w.trim()).filter(Boolean)).sort((a, b) => b.length - a.length).find(l => l.length > 2 && l.every(w => w.split(/\s+/).length < 6 && w.length < 45)); if (!L) L = loose(t, A); if (!L) continue;
+      const hit = A.filter(a => L.some(w => sameW(w) === a)).length; if (A.length ? hit < Math.max(2, Math.ceil(A.length * .6)) : sure || L.length < Math.min(4, P.qs.length)) continue; P.words = L.map(w => ['', w.replace(/[.,;]+$/, '')]); drop([x]); return true;
+    } return false;
+  }
+  /* ---- đổi nhãn một mục trong danh sách nối: nhãn đã có ở mục khác thì hai mục đổi nhãn cho nhau, đáp án đi theo nội dung ---- */
+  function relabel(P, from, to) {
+    to = String(to || '').trim().replace(/[.)]+$/, ''); if (!P.bank || !/^[A-Za-z0-9]{1,5}$/.test(to) || to === from) return false; const a = P.bank.find(b => b[0] === from), b = P.bank.find(z => z[0] === to); if (!a) return false; a[0] = to; if (b) b[0] = from;
+    const turn = k => k === from ? to : k === to && b ? from : k; P.qs.forEach(q => { if (q.key) q.key = q.key.split(' ').map(turn).join(' '); if (q.clash) q.clash = turn(q.clash); }); return true;
+  }
+  /* ---- bảng có chỗ trống (P.sheet, ô là { h, c: [bảng, hàng, cột] }): thêm, xóa hàng, cột. Hàng, cột có câu hỏi thì không xóa ---- */
+  const HOLE = /\(\d+\)\s*_{2,}|_{3,}/, sizeT = (P, t) => { const L = P.sheet.filter(r => r.c && r.c[0] === t); return [Math.max(...L.map(r => r.c[1])) + 1, Math.max(...L.map(r => r.c[2])) + 1]; };
+  function gridAdd(P, t, d, at) { /* d: 1 hàng, 2 cột; thêm ngay sau vị trí at */
+    const [R, C] = sizeT(P, t); if (d === 2 && C >= 12) return false; P.sheet.forEach(r => { if (r.c && r.c[0] === t && r.c[d] > at) r.c[d]++; }); const N = Array.from({ length: d === 1 ? C : R }, (_, i) => ({ h: '', c: d === 1 ? [t, at + 1, i] : [t, i, at + 1] }));
+    const own = P.sheet.filter(r => r.c && r.c[0] === t).concat(N).sort((a, b) => a.c[1] - b.c[1] || a.c[2] - b.c[2]), first = P.sheet.findIndex(r => r.c && r.c[0] === t); P.sheet = P.sheet.filter(r => !(r.c && r.c[0] === t)); P.sheet.splice(first, 0, ...own); return true;
+  }
+  function gridDel(P, t, d, at) { const L = P.sheet.filter(r => r.c && r.c[0] === t && r.c[d] === at); if (!L.length || sizeT(P, t)[d - 1] < 2 || L.some(r => HOLE.test(plain(r.h)))) return false; P.sheet = P.sheet.filter(r => !L.includes(r)); P.sheet.forEach(r => { if (r.c && r.c[0] === t && r.c[d] > at) r.c[d]--; }); return true; }
   /* tách các câu đang chọn ở phần P thành một phần mới đứng ngay sau; bài điền từ, bảng, danh sách nối thì chỗ trống dính với bài nên không tách */
   const again = (S, was) => { let n = Math.min(...[...was.values()].flat().map(x => x[1])); S.parts.forEach(p => p.qs.forEach(q => { q.n = n++; delete q.no; })); renum(S); refer(S, was); }; /* đánh số lại liền từ trên xuống, chỗ trống và dẫn chứng đi theo */
   const canCarve = (S, P) => S.format === 'gs' && !/cloze/.test(P.mode) && !P.bank && !P.sheet && !P.multi && P.qs.length > 0;
@@ -89,7 +122,7 @@
   /* gom các phần cùng Nội dung đứng cạnh nhau, thứ tự theo lần gặp đầu tiên */
   function group(S) { const K = [], k = P => contOf(P) + (P.kind === 'Dạng của từ' ? '2' : ''), was = count(S); S.parts.forEach(P => { const c = contOf(P); if (!K.includes(c)) K.push(c); }); const L = S.parts.map((P, i) => [K.indexOf(contOf(P)), k(P).endsWith('2') ? 1 : 0, i, P]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(x => x[3]); if (L.every((P, i) => P === S.parts[i])) return false; S.parts = L; again(S, was); rename(S); return true; }
   /* đưa cả phần Z vào cuối phần T đã có */
-  function join(S, Z, T) { const was = count(S); T.qs.push(...Z.qs); Z.qs = []; S.parts.splice(S.parts.indexOf(Z), 1); again(S, was); rename(S); return T; }
+  function join(S, Z, T) { const was = count(S); if (Z.words) T.words = (T.words || []).concat(Z.words.filter(w => !(T.words || []).some(x => x[0] === w[0] && x[1] === w[1]))); T.qs.push(...Z.qs); Z.qs = []; S.parts.splice(S.parts.indexOf(Z), 1); again(S, was); rename(S); return T; }
   function setExam(S, P, f) { setForm(S, P, f); P.nd = 'Tổng hợp'; P.kind = f === 'Đọc điền từ' ? 'Điền từ' : kindOf(P.nd, f); rename(S); }
   /* cả đề chưa gõ gì, chưa có hình, audio */
   const empty = S => !(S.audio || []).length && S.parts.every(P => bare(P) && !(P.ly || []).length && !(P.sheet || []).some(r => plain(r.h).replace(/\(\d+\)|_/g, '').trim()) && !(P.bank || []).some(b => plain(b[1]).trim())) && !(S.texts || []).some(T => plain(T.title).trim() || (T.pic || []).length || T.paras.some(p => plain(p.h).trim() || (p.pic || []).length));
@@ -244,5 +277,5 @@
       quiet(S) { now = snap(S); }, undo: () => go(past, next), redo: () => go(next, past), get can() { return [past.length, next.length]; }
     };
   }
-  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, setForm, setCont, assign, rooted, lift, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

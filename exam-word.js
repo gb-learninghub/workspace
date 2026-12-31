@@ -128,7 +128,7 @@
   function work(S, N, D) {
     let o = top(N) + who(); const H = 510;
     S.parts.forEach((P, i) => {
-      o += told(P, i) + D.draw(P) + passage(P, D, P.title); const O = P.qs.filter(q => q.opts.length), bare = O.length && P.qs.every(noStem), n = O.length ? Math.min(...O.map(q => colsOf(q.opts, FULL - H))) : 0;
+      o += told(P, i) + (P.words && P.words.length ? table([FULL], [[para(P.words.map(x => (x[0] ? B(x[0] + '. ') : '') + run(x[1])).join(run('     ')), { jc: 'center', top: 60, bot: 60 })]], { line: '6B6F78' }) + para('', { bot: 40 }) : '') + D.draw(P) + passage(P, D, P.title); const O = P.qs.filter(q => q.opts.length), bare = O.length && P.qs.every(noStem), n = O.length ? Math.min(...O.map(q => colsOf(q.opts, FULL - H))) : 0;
       if (P.kind === 'Viết đoạn' && !/^Dịch /.test(P.form || '') || !P.qs.length && /viết/i.test(P.kind)) { P.qs.forEach(q => { if (!noStem(q)) o += rows(q.stem).map(r => para(put(r), { jc: 'both' })).join(''); o += D.draw(q); }); o += write({ ans: '', stem: '' }, 0, 14); return; }
       P.qs.forEach(q => {
         const no = (q.no || q.n) + '.'; if (bare && q.opts.length) { o += D.draw(q) + options(q.opts, H, n, run(no), 60); return; }

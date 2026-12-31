@@ -100,3 +100,20 @@ test('gom phần cùng nội dung', () => {
   const p = (l, a) => part(l, 'list', qs(a, a), { kind: l, nd: l, form: 'Trắc nghiệm 1 đáp án' }), S = GS(p('Ngữ âm', 1), p('Từ vựng', 2), p('Ngữ âm', 3), p('Từ vựng', 4));
   assert.equal(O.group(S), true); assert.deepEqual(J(S.parts.map(P => P.nd)), ['Ngữ âm', 'Ngữ âm', 'Từ vựng', 'Từ vựng']); assert.deepEqual(ns(S), ['1', '2', '3', '4']); assert.equal(O.group(S), false);
 });
+
+/* khung từ, nhãn nối, bảng (31/12/2026) */
+test('khung từ: lấy từ lời dẫn, từ đoạn; không khớp đáp án thì để yên', () => {
+  const w = (n, a) => ({ ...W(n, 'Fake ______ here.'), ans: a }), fill = (lead, Q, o) => part('Từ vựng', 'list', Q, { kind: 'Từ vựng', nd: 'Từ vựng', form: 'Điền từ', lead, ...o });
+  const A = fill('Fill in each blank.<br>alpha – beta – gamma – delta', [w(1, 'beta'), w(2, 'alpha'), w(3, 'delta')]), S = GS(A); assert.equal(O.takeWords(S, A, true), true); assert.deepEqual(J(A.words.map(x => x[1])), ['alpha', 'beta', 'gamma', 'delta']); assert.equal(X.plain(A.lead).trim(), 'Fill in each blank.');
+  const B = fill('Match.', [w(1, 'c'), w(2, 'a')], { paras: ['c. to eat', 'a. to run', 'b. to swim'].map(h => ({ h, src: false })) }); assert.equal(O.takeWords(GS(B), B, true), true); assert.deepEqual(J(B.words), [['c', 'to eat'], ['a', 'to run'], ['b', 'to swim']]); assert.equal(B.paras.length, 0);
+  const C = fill('Choose red, green, or blue words.', [w(1, 'x'), w(2, 'y')]), was = JSON.stringify(C); assert.equal(O.takeWords(GS(C), C, true), false); assert.equal(JSON.stringify(C), was);
+  const E = fill('Read.<br>look after give up polite', [w(1, 'give up'), w(2, 'look after')]); assert.equal(O.takeWords(GS(E), E, true), true); assert.deepEqual(J(E.words.map(x => x[1])), ['look after', 'give up', 'polite']);
+  const D = fill('one – two – three', [w(1, ''), w(2, '')]); assert.equal(O.takeWords(GS(D), D, true), false); assert.equal(O.takeWords(GS(D), D), true);
+});
+test('đổi nhãn nối: đáp án theo nội dung, trùng nhãn thì đổi cho nhau', () => {
+  const P = { bank: [['A', 'x'], ['B', 'y'], ['C', 'z']], qs: [{ key: 'A' }, { key: 'C' }] }; assert.equal(O.relabel(P, 'A', 'F'), true); assert.equal(P.qs[0].key, 'F'); assert.equal(O.relabel(P, 'F', 'C'), true); assert.deepEqual(J(P.bank.map(b => b[0])), ['C', 'B', 'F']); assert.deepEqual(J(P.qs.map(z => z.key)), ['C', 'F']); assert.equal(O.relabel(P, 'B', 'a b'), false); assert.equal(O.relabel(P, 'B', ''), false);
+});
+test('bảng: thêm, xóa hàng cột; ô có câu hỏi thì không xóa', () => {
+  const c = (r, k, h) => ({ h, c: [0, r, k] }), P = { sheet: [{ h: 'Title' }, c(0, 0, 'a'), c(0, 1, 'b'), c(1, 0, 'c'), c(1, 1, '(1) ______'), { h: 'end' }] }; O.gridAdd(P, 0, 1, 0); assert.deepEqual(J(P.sheet.map(r => r.h)), ['Title', 'a', 'b', '', '', 'c', '(1) ______', 'end']); O.gridAdd(P, 0, 2, 1); assert.equal(P.sheet.filter(r => r.c).length, 9);
+  assert.equal(O.gridDel(P, 0, 1, 2), false); assert.equal(O.gridDel(P, 0, 2, 1), false); assert.equal(O.gridDel(P, 0, 1, 1), true); assert.equal(O.gridDel(P, 0, 2, 2), true); assert.deepEqual(J(P.sheet.filter(r => r.c).map(r => r.c.join(''))), ['000', '001', '010', '011']);
+});

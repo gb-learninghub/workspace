@@ -298,3 +298,6 @@ html body .dw .sd-sayr>input:not(#_):not(#_):not(#_){width:100%;height:32px;min-
 #sd-dlg .sd-ord{cursor:grab}
 #sd-dlg .sd-ord>button:not(#_):not(#_){border:0!important;background:none!important;padding:0!important;text-decoration:underline;text-underline-offset:4px;text-align:left;justify-content:flex-start}#sd-dlg .sd-pop:has(.sd-ord)>.sd-none{margin:12px 0 8px}
 #sd-dlg .sd-lgt{white-space:pre}@media(max-width:640px){#sd-dlg .sd-lgt{display:none}}
+.sd-oh{margin:16px 0 0;padding-bottom:4px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700}.sd-oh:first-child{margin-top:0}.sd-oh.p{color:#8A6100}.sd-oh.m{color:#B45309}.sd-oh.l{color:#1D5FBF}.sd-oh.i{color:#0F766E}
+.sd-bank .sd-o:has(>input){grid-template-columns:56px minmax(0,1fr) auto}#soan .sd-bank .sd-o>input{min-width:0;height:36px;padding:0 10px;border:1px solid #DDD9D0;border-radius:0;background:#fff;font:inherit}.sd-bl[contenteditable=true],.sd-bk [contenteditable=true],.sd-o>button[contenteditable=true]{outline:2px solid #C98A1B;user-select:text;-webkit-user-select:text;cursor:text}
+.sd-sheet td.k{border:0;background:none;white-space:nowrap;vertical-align:middle}.sd-sheet td.k .sd-lk{margin-right:12px}

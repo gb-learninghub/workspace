@@ -145,9 +145,12 @@ window.GBExamPreviewIe = (() => {
     }
     if (E) {
       const t0 = Date.now(); Date.now = () => t0; let was = 0; const inside = e => e.target.closest && e.target.closest(ROOT) && !e.target.closest('.sbar,.edt'), at = n => { if (n && (n !== was || cfg.tools)) { was = n; tell({ q: n, hit: cfg.tools }); } };
+      /* bấm đúp vào nhãn (A, B, i, ii...) là đổi nhãn ngay trên nút; bấm đầu của lần bấm đúp có chọn đáp án thì trả lại đáp án cũ */
+      let lab = null, key0 = '', hit0 = 0; const labOf = e => { const b = e.target.closest('.hchip b,.lst b,.cb,.chip'); return b && !b.matches('.wide') && !cfg.tf[num(b)] && b.textContent.trim().length < 6 ? b : null; };
+      const naming = b => { const from = b.textContent.trim(), n = num(b), back = key0; lab = b; b.contentEditable = 'true'; b.focus(); getSelection().selectAllChildren(b); const end = ok => { if (lab !== b) return; lab = null; const v = b.textContent.trim(); b.contentEditable = 'false'; b.textContent = from; if (ok && v && v !== from) tell({ ed: { k: 'lab', n, from, h: v, back } }); else if (back !== String(K[n] || '') && !(cfg.group[n] || [])[1] && b.matches('.cb,.chip') && back) { K[n] = back; marks(); tell({ ed: { k: 'key', n, h: back } }); } }; b._end = end; b.onblur = () => end(true); };
       const type = e => { const g = e.target.closest('input.gap'), f = e.target.closest('[data-ed]'); if (g) { const n = num(g); K[n] = g.value; marks(); grow(g); tell({ ed: { k: 'ans', n, h: g.value } }); return; } if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; cfg.refs[f._ed].h = f.innerHTML; tell({ ed: { k: 'text', id: f._ed, h: f.innerHTML, f: e.inputType === 'formatSet' } }); };
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchend', 'keydown', 'keyup', 'input', 'paste', 'drop', 'dragstart', 'contextmenu'].forEach(t => addEventListener(t, e => {
-        if (!inside(e) || (window.GBExamLook && window.GBExamLook.hit(e, num))) return; e.stopImmediatePropagation(); const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
+        if (!inside(e) || (window.GBExamLook && window.GBExamLook.hit(e, num))) return; e.stopImmediatePropagation(); if (lab && lab.contains(e.target)) { if (t === 'keydown' && /^(Enter|Escape)$/.test(e.key)) { e.preventDefault(); lab._end(e.key === 'Enter'); } else if (t === 'paste' || t === 'drop') e.preventDefault(); return; } if (t === 'dblclick') { const b = labOf(e); if (b) { e.preventDefault(); naming(b); return; } } if (t === 'pointerdown') { const n = num(e.target); if (Date.now() - hit0 > 600) key0 = String(K[n] || ''); hit0 = Date.now(); } const f = e.target.closest('[data-ed]'), o = e.target.closest('.opt,.chip,.cb');
         if (t === 'pointerdown') at(num(e.target)); else if (t === 'input') type(e); else if (t === 'drop' || t === 'dragstart') e.preventDefault();
         else if (t === 'paste' && f) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')); }
         else if (t === 'keydown' && e.key === 'Enter' && f) { e.preventDefault(); if (f.closest('#passage .para')) document.execCommand('insertLineBreak'); }
@@ -173,6 +176,7 @@ window.GBExamPreviewIe = (() => {
     const h = X.cleanHtml(String(e.h || '')).replace(/&nbsp;/g, ' ');
     if (e.k === 'text') { const r = B.refs.list[e.id]; if (!r || !S.parts.includes(r.P)) return null; r.h = h; r.set(h); return { P: r.P, q: r.q, k: r.q === 0 ? 'para' : 'text' }; }
     const q = B.refs.q[e.n], P = q && S.parts.find(p => p.qs.includes(q)); if (!P) return null; const L = String(e.h);
+    if (e.k === 'lab') { if (!P.multi) q.key = String(e.back || ''); return window.GBExamOps.relabel(P, String(e.from), L) ? { P, q, k: 'lab' } : null; }
     if (e.k === 'ans') { if (P.bank || q.opts.length) return null; q.ans = L.trim(); q.note = ''; return { P, q, k: 'ans' }; }
     if (e.k !== 'key' || !(P.bank ? P.bank.some(b => b[0] === L) : L8.slice(0, q.opts.length).includes(L) && L.length === 1)) return null;
     if (P.multi) { const u = P.qs.find(z => z.key === L), f = P.qs.find(z => !z.key); if (u) u.key = ''; else if (f) { f.key = L; f.note = ''; } else return null; }
