@@ -68,7 +68,7 @@ window.GBExamTools = (() => {
     const z = area(); if (pick) { if (z && z.f.closest('#passage .para')) wrap(z); return; }
   }
   /* báo cho thanh định dạng: chữ đang đứng, đang bôi đen có kiểu gì */
-  let due = 0; const F = window.GBExamFmt, report = () => { due = 0; if (!tell) return; const v = F.state(), j = JSON.stringify(v); if (j !== seen) { seen = j; tell({ sel: v }); } }, format = (k, v) => { if (!F.act(k, v)) return; typed = false; /* Cmd Z ngay sau đó là hoàn tác của màn hình soạn */ report(); };
+  let due = 0; const F = window.GBExamFmt, report = () => { due = 0; if (!tell) return; const v = F.state(), g = getSelection(), c = v && g.rangeCount && !g.isCollapsed ? g.getRangeAt(0).getBoundingClientRect() : null, at2 = c && c.width ? [c.left, c.top, c.right, c.bottom].map(Math.round) : null, j = JSON.stringify([v, at2]); if (j !== seen) { seen = j; tell({ sel: v, at2 }); } }, format = (k, v) => { if (!F.act(k, v)) return; typed = false; /* Cmd Z ngay sau đó là hoàn tác của màn hình soạn */ report(); };
   const paraOf = e => { const p = e.target.closest && e.target.closest('#passage .para'); return p ? all('#passage .para').indexOf(p) : -1; }, numAt = e => { const q = e.target.closest && e.target.closest('.qi,.mq'), t = q && q.querySelector('.qn'); return t ? parseInt(t.id ? t.id.slice(1) : t.textContent, 10) || 0 : 0; };
   const files = (e, D) => { const f = D ? [...D.files] : []; if (!f.length) return false; e.preventDefault(); e.stopImmediatePropagation(); tell({ act: 'files', n: numAt(e), i: paraOf(e), files: f }); return true; };
 
@@ -79,7 +79,7 @@ document.body.append(bn);
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true }); draw();
   }
   if (window.parent !== window) {
-    addEventListener('selectionchange', () => { if (tell && !due) due = setTimeout(report, 60); }, true);
+    addEventListener('selectionchange', () => { if (tell && !due) due = setTimeout(report, 60); }, true); addEventListener('scroll', () => { if (tell && !due && !getSelection().isCollapsed) due = setTimeout(report, 60); }, true);
     addEventListener('message', e => {
       if (e.source === parent && e.data && e.data.fmt && tell) { format(e.data.fmt[0], e.data.fmt[1]); return; } if (e.source !== parent || !e.data || !e.data.tools) return; const was = T; T = e.data.tools; if (pick && (!was || was.m !== T.m)) picking(false); if (!tell) return; draw();
       if (T.focus) setTimeout(() => { const h = T.focus === 'para' ? all('#passage .para [data-ed],#task [data-ed]').pop() : T.focus === 'title' ? $('#passage h2[data-ed],#passage h2 [data-ed]') : T.n && (h1 => h1 && (h1.querySelector('.qt [data-ed],.stem[data-ed],.stem [data-ed],[data-ed]') || h1.querySelector('input.gap')))(hostOf(T.n)); if (h) { h.focus(); h.scrollIntoView({ block: 'nearest' }); } }, 80);

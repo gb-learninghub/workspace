@@ -106,6 +106,7 @@ window.GBExamPreviewIe = (() => {
     window.fetch = u => { const f = /rpc\/(\w+)/.exec(String(u)); return Promise.resolve(new Response(JSON.stringify(f && RE[f[1]] || {}), { status: 200, headers: { 'Content-Type': 'application/json' } })); };
     window.WebSocket = function () { this.readyState = 3; this.send = this.close = this.addEventListener = this.removeEventListener = () => {}; }; window.WebSocket.OPEN = 1; history.replaceState = () => {};
     if (!cfg.snd) HTMLMediaElement.prototype.play = () => new Promise(() => {}); /* đề chưa có audio: không báo lỗi tải */
+    else if (cfg.edit) { const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return navigator.userActivation && !navigator.userActivation.isActive ? new Promise(() => {}) : P.call(this); }; } /* lúc Sửa không tự phát, khỏi hiện hộp Tiếp tục nghe che đề */
     if (!cfg.snd) addEventListener('error', e => { if (e.target instanceof HTMLMediaElement) e.stopImmediatePropagation(); }, true);
     const tell = m => parent.postMessage({ gbxem: cfg.id, ...m }, '*'), $ = s => document.querySelector(s), ROOT = '#passage,#qs,#pw,#task', all = (s, r) => [...(r || document).querySelectorAll(s)];
     const tab = () => all('.tabs .tab,#ft .tab') /* Listening: nút Part nằm ở chân trang */, cur = () => Math.max(0, tab().findIndex(b => b.classList.contains('on') || b.parentNode.matches('.pcap'))), E = !!cfg.edit, K = cfg.keys;

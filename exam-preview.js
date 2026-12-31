@@ -170,14 +170,20 @@ window.GBExamPreview = (() => {
       const f = mk('iframe'), D = lesOf(); f.title = 'Lý thuyết'; f._refs = { q: {}, parts: {} }; f._b = {}; f._les = act; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden';
       f.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '"><script src="' + document.querySelector('script[src*="exam-fmt.js"]').src + '"></script><script src="' + document.querySelector('script[src*="exam-lesson.js"]').src + '"></script></head><body><script>GBLesson.show(' + safe({ title: o.title(), parts: D.parts }) + ',{id:' + my + ',part:' + D.part + ',edit:' + (act === 'fix') + ',go:function(){return "#"}})</script></body></html>'; next = f; box.append(f); fit(); kill = setTimeout(() => swap(f), 8000);
     }
+    /* cột phần: thanh định dạng nổi sát chữ đang bôi đen, đề không bị đẩy xuống */
+    function float(f, r) {
+      const b = fmt.node; if (!(o.col && o.col())) { b.classList.remove('is-at'); b.style.left = b.style.top = ''; return; } b.classList.toggle('is-at', !!r); if (!r) return;
+      const k = scale(), N = node.getBoundingClientRect(), F = f.getBoundingClientRect(), S0 = stage.getBoundingClientRect(), x = F.left - N.left + r[0] * k, y = F.top - N.top + r[1] * k, e = F.top - N.top + r[3] * k, h = b.offsetHeight, lo = S0.top - N.top, up = y - h - 8; if (e < lo || y > N.height) { b.classList.remove('is-at'); return; }
+      b.style.left = Math.max(4, Math.min(x, N.width - b.offsetWidth - 4)) + 'px'; b.style.top = Math.max(lo, up >= lo ? up : Math.min(e + 8, N.height - h - 4)) + 'px';
+    }
     const say = t => { msg.textContent = t; msg.hidden = !t; box.hidden = !!t && !live && !next; };
-    function swap(f) { if (f !== next) return; clearTimeout(kill); if (live) live.remove(); live = f; next = null; fmt.show(null); stale = false; f.style.visibility = ''; say(''); paintWho(); live.contentWindow.postMessage({ look: lookOf() }, '*'); }
+    function swap(f) { if (f !== next) return; fmt.node.classList.remove('is-at'); clearTimeout(kill); if (live) live.remove(); live = f; next = null; fmt.show(null); stale = false; f.style.visibility = ''; say(''); paintWho(); live.contentWindow.postMessage({ look: lookOf() }, '*'); }
     addEventListener('message', e => {
       const m = e.data; if (!m || !m.gbxem || !on) return; const f = [live, next].find(z => z && z.contentWindow === e.source); if (!f || +f.dataset.id !== m.gbxem) return;
       if (m.ready) { swap(f); part(want); if (pend) { const p = pend; pend = null; ask(...p); } else tools(); } if (m.bad) node.dataset.bad = m.bad;
       if (m.act && f === live && !stale) { if (m.act === 'exp') settle(); o.onAct(m.act, f._refs.q[m.n] || null, m); }
       if (m.q && (m.hit || Date.now() - led > 700) && f === live && !stale && f._refs.q[m.q]) { const i = o.onAsk(f._refs.q[m.q]); if (i != null) want = i; }
-      if (m.sel !== undefined && f === live) fmt.show(m.sel);
+      if (m.sel !== undefined && f === live) { fmt.show(m.sel); float(f, m.at2); }
       if (m.pos && f === live) moved(m.pos); if (m.look && (f === live || m.look.now)) looked(m.look);
       if (m.swap && f === live && !stale && f._refs.q[m.swap.n]) o.onSwap(f._refs.q[m.swap.n], m.swap.a, m.swap.b);
       if (m.ed && f === live && !stale) { if (f._b.ie) takeIe(f, m.ed); else take(f._refs, m.ed); }
@@ -244,7 +250,7 @@ window.GBExamPreview = (() => {
     fbar.append(info);
     /* ba nhóm nằm chung hàng với Dạng bài, đầu thanh thiết bị; hàng đó chật quá thì về hàng riêng trên đề */
     function home() {
-      if (!strip() || groups.hidden || !bar.offsetParent) return; const w = bar.parentNode, over = () => { const x = bar.getBoundingClientRect().left; return x < w.getBoundingClientRect().left || [...w.querySelectorAll('.sd-ptl .sd-ka>*')].some(e => e.offsetParent && e.getBoundingClientRect().right > x - 8); }, was = groups.parentNode, f = document.activeElement;
+      if (!strip() || groups.hidden || !bar.offsetParent) return; if (o.col && o.col()) { if (groups.parentNode !== bar) bar.prepend(groups); return; } const w = bar.parentNode, over = () => { const x = bar.getBoundingClientRect().left; return x < w.getBoundingClientRect().left || [...w.querySelectorAll('.sd-ptl .sd-ka>*')].some(e => e.offsetParent && e.getBoundingClientRect().right > x - 8); }, was = groups.parentNode, f = document.activeElement;
       const tb = w.querySelector('.sd-edit>.kho-sub'), kd = w.querySelector('.sd-ptl .sd-kind'); if (tb && tb.offsetParent && kd) { if (was !== kd) kd.append(groups); } /* IELTS: hàng trên là tab các phần nên nằm cuối hàng Dạng bài */ else { if (was !== bar) bar.prepend(groups); if (over()) fbar.prepend(groups); } if (groups.parentNode !== was && groups.contains(f)) f.focus();
     }
     function place() {
