@@ -13,6 +13,8 @@
   /* tiêu đề cột của bảng từ, bảng ngữ pháp */
   const COL = /^\W*(?:(?:new )?words?(?: ?\/ ?phrases?)?|phrases?|vocabulary|từ(?: mới| vựng)?|(?:cụm )?từ|meanings?|nghĩa(?: tiếng việt)?|pronunciations?|transcriptions?|phiên âm|phát âm|part of speech|type|từ loại|loại từ|pictures?|hình(?: ảnh)?|examples?|ví dụ|structures?|cấu trúc|forms?|công thức|usages?|uses?|cách (?:dùng|sử dụng)|ghi chú|lưu ý|notes?|dấu hiệu(?: nhận biết)?|khẳng định|phủ định|nghi vấn|affirmative|negative|interrogative|positive)\W*$/i;
   const EX = /^\W*(?:[ivx\d]+\s*[.)]\s*)?(?:(?:ex(?:ercise)?|bt|bài(?: tập)?|task|activity|question|câu|test)\s*\.?\s*\d+|(?:phần|part)?\s*[ivx\d]*\W*(?:bài tập|exercises?|practice|luyện tập|vận dụng|homework|kiểm tra)(?![\p{L}]))/iu;
+  /* phần giảng phát âm: đề mục Pronunciation, Phát âm, Ngữ âm, rồi các dòng mở đầu bằng ký hiệu âm */
+  const PHON = /^\W*(?:[ivx\d]+\s*[.)]\s*)?(?:pronunciation|phonetics|phát âm|ngữ âm)\W*$/iu, SOUND = /^\W{0,3}(?:(?:âm|đuôi|đọc(?: là)?|phát âm(?: là)?)\s+)?\/[^/\s]{1,6}\/\s*(?:$|[:=(–-]|(?:khi|sau|nếu)\s)/iu, sounds = P => P.paras.filter(p => !p.tb && SOUND.test(plain(p.h).trim())).length > 1 || P.paras.some(p => p.tb && p.tb[0].length > 1 && p.tb[0].every(c => SOUND.test(plain(c.h).trim())));
   const isKey = t => t.length < 90 && K.KEYTOP.test(t) && !/có đáp án|kèm đáp án|không/i.test(t);
   const isAsk = t => /^\s*(?:câu|question)\s*\d+\s*[.:)]/i.test(t) || /^\s*[A-D]\s*[.)].*\s[B-D]\s*[.)]/.test(t) || K.FILL.test(t) || (K.asksFor(t) && t.length < 420 && !/^\W*\p{Lu}[\p{L}. ]{0,14}:/u.test(t));
   const NUMB = /^\s*(?:[IVX]+|\d{1,2})\s*[.):–-]+\s*(?=\S)/, bold = p => { const s = p.t.split('').map((c, i) => /\s/.test(c) || p.s[i].includes('b')); return s.length > 0 && s.every(Boolean); }, caps = t => /\p{Lu}/u.test(t) && t === t.toUpperCase();
@@ -55,7 +57,7 @@
       }
       const p = x.p, t = p.t.trim(), n = SP.unitOf(t); if (n) { if (n !== u) { u = n; P = null; sc = ''; on = !!all; base = null; inner = false; } head = []; if (t.replace(/^\W*unit\s*\d+/i, '').length < 70) return; }
       if (!t && p.img) { if (on) take(K.put({ h: '', src: false }, p), x.own); return; }
-      const h = SP.headOf(t);
+      const h = SP.headOf(t); if (PHON.test(t) && t.length < 60) { if (inner) u = base; inner = false; base = u; sc = 'Ngữ âm'; P = null; head = []; on = true; return; }
       if (THEORY.test(t) && t.length < 90) { on = true; P = null; head = []; return; }
       if (h) { if (inner) u = base; inner = false; base = u; const ok = !h.extra && /^(?:Từ vựng|Ngữ pháp)$/.test(h.sc) && !/bài tập|exercise|practice|luyện tập/i.test(t); sc = ok ? h.sc : ''; P = null; head = []; on = ok || (!!all && !h.extra); return; }
       if (isKey(t) || EX.test(t) || (t.length < 420 && isAsk(t) && !TELL.test(t))) { on = false; head = []; return; }
@@ -66,7 +68,8 @@
       take(K.put({ h: K.htmlOf(p), src: false }, p), x.own);
     });
     /* mục quá ít chữ là đề mục trống; mục chỉ có chữ mà không có bảng hay dòng giảng nào thì chưa chắc là lý thuyết */
-    const good = out.filter(z => weigh(z) >= (all ? 1 : z.label === LY ? 150 : z.label === z.sc ? 30 : 8)), sure = good.some(z => z.paras.some(p => p.th || TELL.test(plain(p.h)))) || (good.length && ps.some(p => THEORY.test(p.t) && p.t.length < 90) && good.reduce((n, z) => n + weigh(z), 0) > 200);
+    out.forEach(z => { if (z.sc === 'Ngữ âm' && !sounds(z)) { if (z.label === z.sc) z.label = 'Từ vựng'; z.sc = 'Từ vựng'; } }); /* không có ký hiệu âm thì như cũ, đi chung Từ vựng */
+    const good = out.filter(z => weigh(z) >= (all ? 1 : z.label === LY ? 150 : z.label === z.sc ? 30 : 8)), sure = good.some(z => z.sc === 'Ngữ âm' && sounds(z) || z.paras.some(p => p.th || TELL.test(plain(p.h)))) || (good.length && ps.some(p => THEORY.test(p.t) && p.t.length < 90) && good.reduce((n, z) => n + weigh(z), 0) > 200);
     return sure || all ? good : [];
   }
   const pick = ps => { const some = X.split('gs', ps).de ? read(ps) : read(ps, true); return some.length ? some : read(ps, true); };

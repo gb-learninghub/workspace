@@ -481,7 +481,7 @@ window.GBExamEditor = (() => {
       /* bài chưa rõ Unit, chưa rõ phần thì đoán theo khung; không chắc thì để như cũ */
       let byFr = 0; if (fr) { const loose = !at.sure && !plan.blocks.some(b => b.u), say = h => plain(h || ''); B.filter(b => !b.ly).forEach(b => { const Q = b.part.qs; let hit = false; if (loose) { const n = FR.unitOf(fr, [b.part.lead, ...b.part.paras.map(p => p.h), ...Q.flatMap(q => [q.stem, ...q.opts, q.ans])].map(say).join('\n')), g = 'Unit ' + pad(n); if (n && L.some(z => z[0] === g)) { b.u = g; hit = true; } } if (!b.sec && Q.length) { const s = FR.partOf(fr, say(b.part.lead), Q.map(q => say(q.ans || q.opts['ABCDEFGH'.indexOf(q.key)] || ''))); if (P.includes(s)) { b.sec = s; if (!b.part.kind && SP.DEF[s]) b.part.kind = SP.DEF[s]; hit = true; } } if (hit) byFr++; }); }
       /* lý thuyết nằm ngay trong từng phần (Bảo yêu cầu 28/12/2026), cạnh bài tập, mỗi mục có tag; chỉ khi Bảo chọn Lý thuyết riêng thì mới ở khối Lý thuyết */
-      const kindLy = b => lyKind(b.sc, (b.lk = b.lk || lyFrom(b.part))[0]); B.filter(b => b.ly && b.sec === LY).forEach(b => { const w = kindLy(b), snd = /phát âm|ngữ âm|phonetic|pronunciation|phụ âm|nguyên âm|trọng âm|consonant|vowel|stress|\/[^/\s]{1,8}\//i.test(b.part.label); b.sec = [w, snd ? 'Ngữ âm' : '', snd ? 'Từ vựng' : 'Ngữ pháp', P[0]].find(x => x && P.includes(x)); });
+      const kindLy = b => lyKind(b.sc, (b.lk = b.lk || lyFrom(b.part))[0]); B.filter(b => b.ly && b.sec === LY).forEach(b => { const w = kindLy(b), snd = w === 'Ngữ âm' || /phát âm|ngữ âm|phonetic|pronunciation|phụ âm|nguyên âm|trọng âm|consonant|vowel|stress|\/[^/\s]{1,8}\//i.test(b.part.label); b.sec = [w === 'Giao tiếp' ? 'Nói' : w, snd ? 'Ngữ âm' : '', snd ? 'Từ vựng' : 'Ngữ pháp', P[0]].find(x => x && P.includes(x)); });
       /* mục lý thuyết gắn vào bài nào của Unit: cùng phần, đúng nội dung trước; phần đó chưa có bài tập thì vào bài có cùng nội dung ở phần khác. Unit không có bài tập nào thì thành bài Lý thuyết riêng */
       const live = z => !z.ly && z.sec && !(z.twin && !size(z)), home = b => { if (!b.ly || !b.sec || b.sec === LY) return null; const E = B.filter(z => live(z) && z.u === b.u), w = kindLy(b) || b.sec, fit = z => OP.contOf(z.part) === w; return E.find(z => z.sec === b.sec && fit(z)) || E.find(z => z.sec === b.sec) || E.find(fit) || E[0] || null; };
       let only = ''; /* đang lọc: ly, bt hoặc hết */
@@ -1008,12 +1008,12 @@ window.GBExamEditor = (() => {
     }
     function lyList(title, G) {
       const b = el('div', 'sd-lyl'), P = S.parts[cur]; if (!G.length) b.append(el('p', 'sd-none', 'Không thấy lý thuyết nào.'));
-      G.forEach(g => { const r = el('div', 'sd-lyr'), t = btn('sd-lk', 'Lấy', () => { if (!S || !S.parts.includes(P)) return; t.disabled = true; t.textContent = 'Đã lấy'; lyTake(P, g.sec); }); t.setAttribute('aria-label', 'Lấy ' + g.name); r.append(el('b', '', g.name), el('span', '', g.from), el('span', '', LS.KINDS.find(k => k[0] === g.sec.k)[1]), t); b.append(r); }); win(title, b, [closer('Xong')]);
+      G.forEach(g => { const r = el('div', 'sd-lyr'), t = btn('sd-lk', 'Lấy', () => { if (!S || !S.parts.includes(P)) return; t.disabled = true; t.textContent = 'Đã lấy'; lyTake(P, g.sec); }); t.setAttribute('aria-label', 'Lấy ' + g.name); r.append(el('b', '', g.name), el('span', '', g.from), el('span', '', LS.aim(g.sec) || LS.KINDS.find(k => k[0] === g.sec.k)[1]), t); b.append(r); }); win(title, b, [closer('Xong')]);
     }
     /* một mục lý thuyết đọc từ Word (TH.read) thành một hay nhiều mục của chế độ Lý thuyết; hình còn chờ tải thì giữ nguyên */
     const lyFrom = part => LS.many(part.label, part.paras).map(sec => ({ ...sec, ...LS.clean([sec], clean)[0], ...(sec.b ? { b: sec.b } : {}) }));
     /* phần nên nhận mục lý thuyết: đúng Từ vựng, Ngữ pháp */
-    const lyKind = (sc, sec) => sc || ({ voc: 'Từ vựng', gr: 'Ngữ pháp' })[sec.k] || '';
+    const lyKind = (sc, sec) => sc || ({ voc: 'Từ vựng', gr: 'Ngữ pháp', ph: 'Ngữ âm' })[sec.k] || LS.aim(sec);
     /* đọc đề, thấy phần lý thuyết trong file thì gắn vào chế độ Lý thuyết của phần cùng nội dung, không có thì phần đầu. Bỏ phần lý thuyết ra mà mất câu nào thì đọc như cũ */
     function parseLy(fmt, de, key, type) {
       const doc = OP.speak(X.parse(fmt, de, key, type)); if (fmt !== 'gs') return doc; const t = TH.blocks(de); if (!t.list.length) return doc;
@@ -1034,7 +1034,10 @@ window.GBExamEditor = (() => {
     }
     function lyBar(P) {
       const bar = el('div', 'sd-kind sd-lyb'), a = el('div', 'sd-ka'), l = el('label', 'sd-fc'), k = el('select'), L = list(P.ly); lySec = Math.max(0, Math.min(lySec, L.length - 1)); const s = L[lySec], act = (t, f) => btn('btn-soft sd-mini', t, f);
-      if (!s) k.append(new Option('Chọn mẫu', '')); k.append(...LS.KINDS.map(x => new Option(x[1], x[0]))); k.value = s ? s.k : ''; l.append(el('b', '', 'Mẫu:'), k); bar.append(l, a);
+      if (!s) k.append(new Option('Chọn mẫu', '')); k.append(...LS.KINDS.map(x => new Option(x[1], x[0]))); k.value = s ? s.k : ''; l.append(el('b', '', 'Mẫu:'), k); bar.append(l);
+      /* mục Khác thuộc kỹ năng nào: tự nhận theo tên, tiêu đề, phần đang chứa; nhận sai thì chọn lại */
+      if (s && s.k === 'nt') { const w = el('label', 'sd-fc'), g = el('select'), auto = LS.aim({ ...s, c: '' }, P); g.append(new Option('Tự nhận: ' + (auto || 'Khác'), ''), ...LS.SK.map(x => new Option(x, x)), new Option('Khác', '-')); g.value = s.c || ''; g.onchange = () => { if (g.value) s.c = g.value; else delete s.c; lySaid(null, { s: lySec, path: [] }); }; w.append(el('b', '', 'Kỹ năng:'), g); bar.append(w); }
+      bar.append(a);
       k.onchange = async () => {
         if (!s) { lyAct({ op: 'new', p: cur, s: -1, v: k.value }); return; } let N = [LS.blank(k.value, s.t)]; if (!lyBlank(s)) { const z = s.b ? lyFrom({ label: s.t, paras: s.b }) : []; if (z.length && z.every(x => x.k === k.value)) N = z; else if (!await LMS.confirm('Đổi mẫu sẽ bỏ nội dung đã gõ ở mục này. Bấm Hoàn tác để lấy lại.', { ok: 'Đổi' })) { k.value = s.k; return; } }
         N[N.length - 1].q = s.q; const i = L.indexOf(s); if (i < 0) return; L.splice(i, 1, ...N); lySaid(null, { s: i, path: ['t'] });

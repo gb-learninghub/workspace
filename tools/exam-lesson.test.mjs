@@ -21,3 +21,19 @@ test('tách, gộp mục, số từ mỗi trang', () => {
   assert.deepEqual(A({ op: 'cut', s: 0, path: ['r', 1] }), { s: 1, path: ['t'] }); assert.deepEqual(p.ly.map(s => [s.t, s.r.map(x => x.w).join('')]), [['Từ vựng', 'a'], ['Từ vựng 02', 'bc']]); assert.equal(A({ op: 'cut', s: 0, path: ['r', 0] }), null);
   A({ op: 'join', s: 1, path: [] }); assert.equal(p.ly.length, 1); assert.equal(p.ly[0].r.map(x => x.w).join(''), 'abc'); A({ op: 'n', s: 0, v: 20, path: [] }); assert.equal(p.ly[0].n, 20); A({ op: 'n', s: 0, v: 0, path: [] }); assert.equal('n' in p.ly[0], false);
 });
+test('Phát âm: mỗi ký hiệu âm một cột, có dấu hiệu, cách đọc, từ ví dụ; lưu ý không mất', () => {
+  const G = plain(L.many('Phonetics', [P('<b>Fake endings</b>'), P('/t/: sau âm vô thanh. Ví dụ: faked, stopt'), P('Cách đọc: bật hơi nhẹ'), P('/ɪd/: sau âm /t/, /d/'), P('wanted /ˈwɒntɪd/, needed'), P('Lưu ý: naked đọc /ɪd/')])); assert.equal(G.length, 1); const g = G[0];
+  assert.deepEqual([g.k, g.t, g.a.map(x => x.h).join(), g.a[0].d, g.a[0].c, g.a[0].w.map(w => w.w).join(), g.a[1].d, g.a[1].w[0].i, g.l], ['ph', 'Fake endings', '/t/,/ɪd/', 'sau âm vô thanh', 'bật hơi nhẹ', 'faked,stopt', 'sau âm /t/, /d/', '/ˈwɒntɪd/', 'Lưu ý: naked đọc /ɪd/']);
+  const K = L.pack([{ label: 'a', ly: L.clean(G, id) }]); assert.deepEqual(plain(L.words(K)), ['faked', 'stopt', 'wanted', 'needed']); L.voice(K, { wanted: 'https://x/a.mp3' }); assert.equal(K[0].ly[0].a[1].w[0].a, 'https://x/a.mp3'); assert.ok(!/"(key|ans|exp|answer|explanation|eloc|ev|keys)" ?:/.test(JSON.stringify(K)));
+  const T = plain(L.many('Phát âm', [{ tb: [row('/ɪ/', '/iː/'), row('ship', 'sheep'), row('sit', 'seat')] }])); assert.deepEqual([T[0].k, T[0].a[1].w.map(w => w.w).join()], ['ph', 'sheep,seat']);
+  assert.equal(L.many('a', [P('Fake note /t/ here.'), P('Another /d/ note.')])[0].k, 'nt');
+});
+test('Phát âm: thêm, xóa, dời, dán từ; mẫu trống thì học sinh không thấy', () => {
+  const p = { ly: [L.blank('ph', '')] }, A = m => plain(L.apply(p, m, id, id)), a = () => p.ly[0].a; assert.equal(L.pack([{ label: 'a', ly: p.ly }]).length, 0);
+  A({ op: 'text', s: 0, path: ['a', 0, 'h'], v: '/t/' }); A({ op: 'text', s: 0, path: ['a', 0, 'w', 1, 'w'], v: 'fak<b>ed</b>' }); assert.equal(a()[0].w[1].w, 'fak<b>ed</b>'); assert.deepEqual(A({ op: 'wup', s: 0, path: ['a', 0, 'w', 1] }), { s: 0, path: ['a', 0, 'w', 0, 'w'] }); assert.deepEqual(A({ op: 'w+', s: 0, path: ['a', 0, 'w', 0] }).path, ['a', 0, 'w', 1, 'w']); A({ op: 'w-', s: 0, path: ['a', 0, 'w', 1] });
+  A({ op: 'wmany', s: 0, path: ['a', 1, 'w', 0], v: 'one /wʌn/, two\nthree' }); assert.deepEqual(plain(a()[1].w.map(w => w.w + w.i)), ['one/wʌn/', 'two', 'three']); A({ op: 'del', s: 0, path: ['a', 2] }); assert.equal(a().length, 2); assert.equal(L.pack([{ label: 'a', ly: p.ly }])[0].ly[0].a[0].w[0].w, 'fak<b>ed</b>');
+});
+test('mẫu Khác: tự nhận kỹ năng theo tên, tiêu đề, phần; Bảo chọn thì theo Bảo', () => {
+  const s = (t, ...b) => ({ ...L.blank('nt', t), b: b.map(P) }); assert.equal(L.aim(s('Reading tips')), 'Đọc'); assert.equal(L.aim(s('Cách viết email')), 'Viết'); assert.equal(L.aim(s('', '<b>Kỹ năng nghe</b>', 'x')), 'Nghe'); assert.equal(L.aim(s('Fake'), { nd: 'Nói' }), 'Nói'); assert.equal(L.aim(s('Fake'), { nd: 'Từ vựng' }), ''); assert.equal(L.aim({ ...s('Reading'), c: 'Viết' }), 'Viết'); assert.equal(L.aim({ ...s('Reading'), c: '-' }), '');
+  assert.equal(L.pack([{ label: 'a', ly: L.clean([s('Reading tips', 'x')], id) }])[0].ly[0].c, 'Đọc'); const p = { ly: [s('a', 'Fake <i>head</i>')] }; L.apply(p, { op: 'head', s: 0, path: ['b', 0] }, id, id); assert.equal(p.ly[0].b[0].h, '<b>Fake head</b>'); L.apply(p, { op: 'head', s: 0, path: ['b', 0] }, id, id); assert.equal(p.ly[0].b[0].h, 'Fake head');
+});

@@ -170,7 +170,7 @@ window.GBExamPreview = (() => {
     }
     /* chế độ Lý thuyết: trang do exam-lesson.js vẽ; đang mở sẵn thì chỉ gửi nháp mới, không mở lại khung */
     const les = () => ver === 'lesson', lesson = at => { if (live && live._les) live.contentWindow.postMessage({ lesson: { ...lesOf(), at } }, '*'); };
-    const lesOf = () => { const S = o.doc(); return { part: want, parts: act === 'fix' ? S.parts.map((P, i) => ({ i, t: P.label, ly: P.ly || [] })) : window.GBLesson.pack(S.parts) }; };
+    const lesOf = () => { const S = o.doc(); return { part: want, parts: act === 'fix' ? S.parts.map((P, i) => ({ i, t: window.GBExamOps.nameOf(P), nd: window.GBExamOps.contOf(P), ly: P.ly || [] })) : window.GBLesson.pack(S.parts) }; };
     function loadLesson(S, my) {
       at = of = S.parts.map((_, i) => i); if (!at.length) { drop(); say('Đề chưa có phần nào.'); return; } if (live && live._les === act && !next) { stale = false; lesson(); return; } if (next) next.remove(); if (!live) say('Đang mở…');
       const f = mk('iframe'), D = lesOf(); f.title = 'Lý thuyết'; f._refs = { q: {}, parts: {} }; f._b = {}; f._les = act; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden';
