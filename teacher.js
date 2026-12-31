@@ -21,7 +21,7 @@
     const S = { c: null };
 
     /* ---------- Giáo viên: lịch dạy theo ngày (teacher.html/YYYY-MM-DD) ---------- */
-    const T = { cache: new Map(), icPick: {}, allStu: null, authed: false, nextAt: 0, subOpen: new Set(), matOpen: new Set(), icMenu: '', subShut: (() => { try { return !!localStorage.getItem('gb_sub_shut'); } catch (e) { return false; } })(), dayClosed: new Set(), dayOpenM: new Set(), pick: null, slotOpen: new Set(), on: false, bound: false, view: 'day', monday: '', date: '', openFor: '', open: new Set(), sess: [], mats: [], asg: [], next: null, sub: null, stu: {}, icDone: {}, libPos: {}, icBusy: new Set() };
+    const T = { cache: new Map(), icPick: {}, allStu: null, authed: false, nextAt: 0, subOpen: new Set(), matOpen: new Set(), icMenu: '', icSel: '', icDe: {}, icL: {}, icPt: {}, subShut: (() => { try { return !!localStorage.getItem('gb_sub_shut'); } catch (e) { return false; } })(), dayClosed: new Set(), dayOpenM: new Set(), pick: null, slotOpen: new Set(), on: false, bound: false, view: 'day', monday: '', date: '', openFor: '', open: new Set(), sess: [], mats: [], asg: [], next: null, sub: null, stu: {}, icDone: {}, libPos: {}, icBusy: new Set() };
     const addDays = (k, n) => { const d = dOf(k); d.setDate(d.getDate() + n); return ymd(d); };
     const hhmm = t => String(t || '').slice(0, 5);
     const safeUrl = u => /^\s*javascript:/i.test(u || '') ? '#' : (u || '#');
@@ -315,8 +315,8 @@
       const seen = {}, out = [], soanId = u => (/soan\/de-\w+\.html\?d=(\d+)/.exec(String(u || '')) || [])[1], gone = new Set((as.data || []).filter(x => x.is_active === false).map(x => soanId(x.page_path)).filter(Boolean)), lib = (b.data || []).filter(x => !(x.url && gone.has(soanId(x.url)))); /* đề soạn đã gỡ thì ẩn luôn In-class */
       a.data = (a.data || []).filter(x => !(x.class_ids || []).length || (x.class_ids || []).some(id => !arch.has(id)));
       /* Bài thuộc Đề/Unit nào: theo kho; bài cũ chưa vào kho thì suy từ đường dẫn file */
-      T.libPos = {}; (as.data || []).forEach(x => { const p = icPlace(String(x.page_path || ''), {}); if (p.prog !== 'Khác') T.libPos[x.id] = { prog: p.prog, group: p.group }; });
-      lib.forEach(x => { if (x.assignment_id) { const p = icPlace('', x); T.libPos[x.assignment_id] = { prog: p.prog, group: p.group }; } });
+      T.libPos = {}; (as.data || []).forEach(x => { const p = icPlace(String(x.page_path || ''), {}); if (p.prog !== 'Khác') T.libPos[x.id] = { prog: p.prog, group: p.group, sk: icSk(x.page_path, {}) }; });
+      lib.forEach(x => { if (x.assignment_id) { const p = icPlace('', x); T.libPos[x.assignment_id] = { prog: p.prog, group: p.group, sk: icSk('', x) }; } });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
       /* Đề soạn trong Học liệu, cùng Đề NN thì mở chung một trang có tab (soan/gop-inclass.html): IELTS theo kỹ năng, AC12 gồm TN THPT và V-ACT (chỉ Đề thi, đề cương và bài tập để riêng) */
       const by = {}; out.forEach(x => { const d = soanId(x.url), k = !d ? '' : x.prog === 'IE' ? x.skill.toLowerCase() : x.part === 'In-class' ? { TN: 'tn', DGNL: 'dgnl' }[x.program] : ''; if (k) (by[x.prog + x.group] = by[x.prog + x.group] || {})[k] = { d, x }; });
@@ -328,10 +328,11 @@
     /* Số học sinh của lớp đã làm bài (Mock hoặc Practice) thuộc từng Đề/Unit trong kho: để chọn đề dạy chưa ai làm */
     async function loadIcDone(cid) {
       const stu = (await loadStudents()).filter(x => x.class_id === cid), ids = stu.map(x => x.id), key = String(cid);
-      if (!ids.length) { T.icDone[key] = { n: 0, g: {} }; return; }
-      const [a, b] = await Promise.all([S.c.from('submissions').select('assignment_id,student_id').in('student_id', ids), S.c.from('writing_submissions').select('assignment_id,student_id').in('student_id', ids)]);
-      const g = {}; (a.data || []).concat(b.data || []).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p) return; const k = p.prog + '|' + p.group; (g[k] = g[k] || new Set()).add(r.student_id); });
-      T.icDone[key] = { n: ids.length, g: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.size])) };
+      if (!ids.length) { T.icDone[key] = { n: 0, g: {}, p: {} }; return; }
+      const [a, b] = await Promise.all([S.c.from('submissions').select('assignment_id,student_id,part').in('student_id', ids), S.c.from('writing_submissions').select('assignment_id,student_id,part').in('student_id', ids)]);
+      const g = {}, pt = {}, put = (o, k, id) => (o[k] = o[k] || new Set()).add(id), size = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.size]));
+      (a.data || []).concat(b.data || []).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p) return; const k = p.prog + '|' + p.group; put(g, k, r.student_id); put(pt, k + '|' + p.sk, r.student_id); put(pt, k + '|' + p.sk + '|' + r.part, r.student_id); });
+      T.icDone[key] = { n: ids.length, g: size(g), p: size(pt) }; /* p: theo từng passage, part: "IE|Đề 12|Reading|2" */
     }
     const icProgsOf = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]] : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
     /* In-class: TN THPT và V-ACT nằm chung trong AC12, thẻ con "V-ACT & TN THPT" (sub 'TN'), cạnh thẻ "Global Success" (sub 'GS'); giống trang Học liệu và trang học viên */
@@ -353,6 +354,8 @@
       if (/\/gt\//.test(t)) { m = /gt0*\d+-0*(\d+)/.exec(t); return { prog: 'GT', group: m ? 'Chủ đề ' + p2(m[1]) : 'Chủ đề', order: m ? +m[1] * 10 : 999, skill }; }
       return { prog: 'Khác', group: 'Khác', order: 0, skill };
     }
+    /* tên cột của bài trong phần Chọn phần: Reading, Listening..., TN THPT, V-ACT, còn lại là Đề */
+    function icSk(u, x) { const p = icPlaceRaw(String(u || ''), x); return ({ TN: 'TN THPT', DGNL: 'V-ACT' })[p.prog] || (p.prog === 'IE' ? p.skill : '') || 'Đề'; }
     /* In-class trong Lịch dạy */
     const icPS = () => window.GBLibPrograms ? window.GBLibPrograms.DEFAULT_PROGRAMS : [], icName = c => (icPS().find(x => x.code === c) || { name: c }).name;
     const dShort = d => { const n = dOf(d).getDay(); return n ? 'Thứ ' + (n + 1) : 'Chủ nhật'; };
@@ -372,7 +375,80 @@
     const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2).padStart(2, '0') : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
     const icSlot = el => [...el.querySelectorAll('.t-row[data-sid]')].map(r => T.sess.find(x => x.id === Number(r.dataset.sid))).filter(Boolean);
     const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-    const icPicked = l => (T.icPick[icSlotKey(l)] || []).filter(t => T.ic.some(x => icKey(x.url) === t.u));
+    const icPicked = l => (T.icPick[icSlotKey(l)] || []).filter(t => t.sk || T.ic.some(x => icKey(x.url) === t.u));
+    /* Chọn phần cho chương trình luyện đề (Bảo yêu cầu 31/12/2026): IELTS, TOEIC chọn từng passage, part; TN THPT, V-ACT lấy cả đề.
+       Mục đã chọn nằm chung khoá ic_buoi: { u: file In-class của đúng kỹ năng, n: tên, p: [thứ tự tab, từ 0], sk, g: Đề NN, pr: chương trình, c: [mã lớp] }; mở bằng soan/gop-inclass.html?p= */
+    const icExam = g => g.prog === 'IE' || g.prog === 'TO' || g.sub === 'TN', icWhole = sk => sk === 'TN THPT' || sk === 'V-ACT', SKS = ['Reading', 'Listening', 'Writing', 'Speaking', 'TN THPT', 'V-ACT', 'Đề'];
+    /* file In-class từng kỹ năng của một Đề: tách từ trang gộp (cả trang gộp viết tay lẫn đề soạn trong Học liệu) */
+    function icLeaf(g) {
+      const k = g.prog + '|' + g.label; if (T.icL[k]) return T.icL[k];
+      const NM = { reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking', tn: 'TN THPT', dgnl: 'V-ACT' };
+      return T.icL[k] = Promise.all(g.list.map(async f => {
+        const u = icKey(f.url); if (!u) return [];
+        if (/gop-inclass\.html\?/.test(u)) return [...new URLSearchParams(u.split('?')[1])].filter(x => NM[x[0]]).map(x => ({ sk: NM[x[0]], u: 'soan/de-inclass.html?d=' + x[1] }));
+        if (/de-inclass\.html\?/.test(u)) return [{ sk: icSk(f.url, f), u }];
+        const r = await fetch(u); if (!r.ok) throw new Error('Không mở được ' + u);
+        const t = await r.text(), m = /FILES = \{([^}]*)\}/.exec(t); if (!m) return [{ sk: icSk(f.url, f), u, t }];
+        return [...m[1].matchAll(/(\w+): '([^']+)'/g)].map(x => ({ sk: NM[x[1]] || x[1], u: icKey(new URL(x[2], new URL(u, new URL('.', location.href)))) }));
+      })).then(a => a.flat().sort((x, y) => SKS.indexOf(x.sk) - SKS.indexOf(y.sk)), e => { delete T.icL[k]; throw e; });
+    }
+    /* tên các phần của một file, đọc ngay trong file bài hoặc bản đăng của đề soạn */
+    function icPart(f) {
+      if (icWhole(f.sk)) return Promise.resolve([]); if (T.icPt[f.u]) return T.icPt[f.u];
+      const d = (/soan\/de-inclass\.html\?d=(\d+)/.exec(f.u) || [])[1], names = D => (D.passages || D.parts || D.tasks || []).map((p, i) => f.sk === 'Reading' ? 'Passage ' + (i + 1) : String(p.label || p.name || 'Part ' + (i + 1)));
+      return T.icPt[f.u] = (async () => {
+        if (d) { const r = await S.c.from('exam_docs').select('live').eq('id', Number(d)).maybeSingle(); if (r.error) throw r.error; return names((r.data || {}).live || {}); }
+        let t = f.t; if (!t) { const r = await fetch(f.u); if (!r.ok) throw new Error('Không mở được ' + f.u); t = await r.text(); }
+        const a = t.indexOf('window.DATA='); return a < 0 ? [] : names(JSON.parse(t.slice(a + 12, t.indexOf('</script>', a)).trim().replace(/;$/, '')));
+      })().catch(e => { delete T.icPt[f.u]; throw e; });
+    }
+    const icNo = (sk, nm, i) => (/(\d+)/.exec(nm) || [0, i + 1])[1], icGroups = (l, p) => { const s = l.find(z => icProgsOf((z.classes || {}).class_code).includes(p)); return s ? icPacks((s.classes || {}).class_code).filter(g => g.prog === p && icExam(g)) : []; };
+    const icCls = (l, p) => [...new Set(l.filter(s => icProgsOf((s.classes || {}).class_code).includes(p)).map(s => s.class_id))];
+    /* số em đã làm một phần, tính trên các lớp cùng chương trình trong buổi */
+    function icNum(l, p, k) { const D = icCls(l, p).map(c => T.icDone[String(c)]); return D.some(d => !d) ? null : { n: D.reduce((t, d) => t + ((d.p || {})[k] || 0), 0), all: D.reduce((t, d) => t + d.n, 0) }; }
+    async function icSelLoad(l, p) { const g = icGroups(l, p).find(x => x.label === T.icDe[T.icSel]); if (!g) return; const L = await icLeaf(g), N = await Promise.all(L.map(icPart)); L.forEach((f, i) => { f.pt = N[i]; }); T.icShow = Object.assign({}, T.icShow, { [p + '|' + g.label]: L }); }
+    function icSelHtml(l, p, key, many) {
+      const G = icGroups(l, p), lab = T.icDe[key], g = G.find(x => x.label === lab), L = (T.icShow || {})[p + '|' + lab], on = icPicked(l);
+      const top = `<div class="t-sel-r"><b>Đề</b><select class="t-sel-de" data-icde aria-label="Chọn đề">${G.map(x => `<option${x.label === lab ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${g ? `<a class="t-sel-all" href="${esc(safeUrl(g.list[0].url) + (g.list[0].url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener">Mở cả đề</a>` : ''}</div>`;
+      if (T.icSelErr) return `<div class="t-sel" data-p="${esc(p)}">${top}<p class="t-none">Không tải được các phần của đề. Chọn lại đề để thử lại.</p></div>`;
+      if (!L) return `<div class="t-sel" data-p="${esc(p)}">${top}<p class="t-none">Đang tải...</p></div>`;
+      return `<div class="t-sel" data-p="${esc(p)}">${top}${L.map((f, fi) => {
+        const cur = on.find(t => t.u === f.u), base = p + '|' + lab + '|' + f.sk, cnt = k => { const c = icNum(l, p, k); return c && c.all ? `<i title="${c.n} trên ${c.all} em đã làm">${c.n}/${c.all}</i>` : ''; };
+        const b = (nm, i, k) => { const o = cur && (i < 0 || (cur.p || []).includes(i)), m = /^(?:Passage|Part) (\d+)$/.exec(nm); return `<button type="button" data-t="icpart" data-f="${fi}" data-i="${i}" aria-pressed="${!!o}" title="${esc(nm)}" aria-label="${esc(f.sk + ' ' + nm)}"><span>${m ? `<u>${nm.split(' ')[0]} </u><s aria-hidden="true">P</s>${m[1]}` : esc(nm)}</span>${cnt(k)}</button>`; };
+        return `<div class="t-sel-r"><b>${f.sk === 'Đề' ? 'Phần' : esc(f.sk)}</b><div class="t-sel-p" style="--n:${Math.max(4, Math.min(6, f.pt.length))}">${f.pt.length ? f.pt.map((nm, i) => b(nm, i, p === 'IE' ? base + '|' + icNo(f.sk, nm, i) : base)).join('') : b('Cả đề', -1, base)}</div><button type="button" class="t-sel-auto" data-t="icauto" data-f="${fi}" title="${/Writing|Speaking/.test(f.sk) ? 'Lấy bài các em đã làm nhiều nhất' : 'Lấy bài các em chưa làm'}" aria-label="Chọn giúp ${esc(f.sk)}">Chọn giúp</button></div>`;
+      }).join('')}</div>`;
+    }
+    const icEntry = (l, p, lab, f, P) => { const sh = P.map(i => f.pt[i]).filter(Boolean), one = sh.every(x => /^(Passage|Part|Task) \d+$/.test(x)) && sh.length > 1 ? sh[0].split(' ')[0] + ' ' + sh.map(x => x.split(' ')[1]).join(', ') : sh.join(', '); return { u: f.u, n: [icProgsIn(l).length > 1 ? icShort(p) : '', lab, f.sk === 'Đề' ? '' : f.sk, one].filter(Boolean).join(' · '), p: P, sk: f.sk, g: lab, pr: p, c: icCls(l, p) }; };
+    function icPart1(el, b) {
+      const l = icSlot(el), p = b.closest('.t-sel').dataset.p, lab = T.icDe[T.icSel], f = T.icShow[p + '|' + lab][+b.dataset.f], i = +b.dataset.i, L = icPicked(l), cur = L.find(t => t.u === f.u);
+      const P = i < 0 ? [] : [...new Set(cur && (cur.p || []).includes(i) ? cur.p.filter(x => x !== i) : ((cur || {}).p || []).concat(i))].sort((a, z) => a - z), off = i < 0 ? !!cur : !P.length;
+      return icPickSave(l, off ? L.filter(t => t.u !== f.u) : cur ? L.map(t => t.u === f.u ? icEntry(l, p, lab, f, P) : t) : L.concat(icEntry(l, p, lab, f, P)), `[data-t="icpart"][data-f="${b.dataset.f}"][data-i="${b.dataset.i}"]`);
+    }
+    /* Chọn giúp: Reading 1 passage, Listening 2 part liền nhau, TN THPT, V-ACT cả đề, lấy bài ít em làm nhất và lớp chưa dạy; Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất */
+    async function icAuto(el, b) {
+      const l = icSlot(el), key = T.icSel, p = b.closest('.t-sel').dataset.p, sk = T.icShow[p + '|' + T.icDe[key]][+b.dataset.f].sk, done = /Writing|Speaking/.test(sk), cls = icCls(l, p), slot = icSlotKey(l);
+      const mine = Object.entries(T.icPick).flatMap(([k, v]) => v.filter(t => t.sk === sk && t.pr === p && (k === slot || (t.c || []).some(c => cls.includes(c)))));
+      const used = (lab, i) => mine.some(t => t.g === lab && (i < 0 || (t.p || []).includes(i)));
+      const all = (await Promise.all(icGroups(l, p).filter(g => !/cũ/.test(g.label)).map(async g => { const f = (await icLeaf(g)).find(x => x.sk === sk); return f && { g, f }; }))).filter(Boolean);
+      const at = (lab, i) => (icNum(l, p, p + '|' + lab + '|' + sk + (i < 0 || p !== 'IE' ? '' : '|' + (i + 1))) || { n: 0 }).n, C = [];
+      for (const x of all) {
+        const lab = x.g.label;
+        if (icWhole(sk) || sk === 'Đề' || done) C.push({ x, P: icWhole(sk) ? [] : null, n: at(lab, -1), u: used(lab, -1) });
+        else if (sk === 'Listening') [[0, 1], [2, 3]].forEach(P => C.push({ x, P, n: at(lab, P[0]) + at(lab, P[1]), u: P.some(i => used(lab, i)) }));
+        else [0, 1, 2].forEach(i => C.push({ x, P: [i], n: at(lab, i), u: used(lab, i) }));
+      }
+      let R = C.filter(c => !c.u); if (!R.length) R = C; if (done) R = R.filter(c => c.n);
+      if (!R.length) { LMS.toast(done ? 'Các em chưa nộp bài ' + sk + ' nào' : 'Chưa có đề nào để chọn'); return; }
+      const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best);
+      const c = done ? R[0] : R[Math.floor(Math.random() * R.length)], f = c.x.f; f.pt = await icPart(f); /* icGroups xếp đề mới nhất ở trên */
+      const P = (c.P || f.pt.map((_, i) => i).slice(0, done ? 9 : 1)).filter(i => i < f.pt.length); if (T.icSel !== key) return;
+      T.icDe[key] = c.x.g.label; await icSelLoad(l, p);
+      await icPickSave(l, icPicked(l).filter(t => !(t.sk === sk && t.pr === p)).concat(icEntry(l, p, c.x.g.label, f, P)), `[aria-label="Chọn giúp ${sk}"]`);
+    }
+    async function icSelOpen(el, k, p, lab) {
+      const l = icSlot(el); T.icSel = k; T.icSelErr = false; if (lab) T.icDe[k] = lab; icDayPaint(l[0].class_id);
+      try { await icSelLoad(l, p); } catch (e) { T.icSelErr = true; } if (T.icSel === k) icDayPaint(l[0].class_id);
+    }
     /* Mỗi chương trình một hàng: bài nên mở (giao cho buổi, giao tuần này, bài mới nhất các em đã làm, không có thì bài mới nhất) kèm nút Bài khác xổ danh sách để mở hoặc gộp (Bảo yêu cầu 28/12/2026) */
     function icPanel(l, many, given) {
       const inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group)), on = new Set(icPicked(l).map(t => t.u));
@@ -386,6 +462,7 @@
           const best = items.find(x => x.at === 'Buổi này') || items.find(x => x.at) || items.find(x => x.n) || items[0], open = T.icMenu === key;
           const a = (x, c) => `<a class="${c}" href="${esc(safeUrl(x.f.url) + (x.f.url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener" title="Mở In-class ${esc(x.nm)}">${esc(x.nm)}</a>`, st = x => `<span class="t-ic-st">${x.at ? `<em>${x.at}</em>` : ''}${x.count ? `<i>${x.count}</i>` : ''}</span>`;
           const add = x => { const u = icKey(x.f.url), nm = (many ? icShort(p) + ' · ' : '') + x.nm; return u ? `<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(u)}" data-n="${esc(nm)}" aria-pressed="${on.has(u)}" aria-label="${esc((on.has(u) ? 'Bỏ ' : 'Gộp ') + nm)}">${on.has(u) ? 'Bỏ' : 'Gộp'}</button>` : ''; };
+          if (icExam(L[0])) { const sel = T.icSel === key; if (!T.icDe[key]) T.icDe[key] = L.some(g => g.label === best.nm.split(' · ')[0]) ? best.nm.split(' · ')[0] : L[0].label; return `<div class="t-ic-r">${lb}${a(best, 't-ic-go1')}${st(best)}<button type="button" class="t-ic-more" data-t="icsel" data-k="${esc(key)}" data-p="${esc(p)}" aria-expanded="${sel}">${sel ? 'Thu gọn' : 'Chọn phần'}</button></div>${sel ? icSelHtml(l, p, key, many) : ''}`; }
           return `<div class="t-ic-r">${lb}${a(best, 't-ic-go1')}${st(best)}${items.length > 1 ? `<button type="button" class="t-ic-more" data-t="icmenu" data-k="${esc(key)}" aria-expanded="${open}">Bài khác<i data-lucide="chevron-down"></i></button>` : ''}${open ? `<ul class="t-ic-menu">${items.map(x => `<li>${a(x, '')}${st(x)}${add(x)}</li>`).join('')}</ul>` : ''}</div>`; };
         /* AC12: hai nhóm, mỗi nhóm một hàng */
         const subs = IC_SUBS.map(([k, n]) => [n, packs.filter(g => g.sub === k)]).filter(x => x[1].length);
@@ -395,13 +472,17 @@
     }
     function icPickBar(l) {
       const L = icPicked(l); if (!L.length) return '';
-      const name = hhmm(l[0].start_time), url = L.length < 2 ? L[0].u : 'soan/gop-inclass.html?name=' + encodeURIComponent('Buổi ' + name) + L.map(t => '&t=' + encodeURIComponent(t.u) + '&l=' + encodeURIComponent(t.n)).join('');
-      return `<div class="t-ic-mine t-ic-bar"><span>Gộp</span>${L.map(t => `<span class="t-ic-one">${esc(t.n)}<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></span>`).join('')}<a class="btn-primary t-ic-go" href="${esc(url + (url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener">${L.length < 2 ? 'Mở In-class' : 'Mở chung ' + L.length + ' bài'}</a></div>`;
+      const name = hhmm(l[0].start_time), url = L.length < 2 && !L[0].sk ? L[0].u : 'soan/gop-inclass.html?name=' + encodeURIComponent('Buổi ' + name) + L.map(t => '&t=' + encodeURIComponent(t.u) + '&l=' + encodeURIComponent(t.n) + '&p=' + (t.p || []).join('.')).join('');
+      return `<div class="t-ic-bar"><div class="t-ic-bh"><b>Buổi này dạy</b><a class="t-ic-go" href="${esc(url + (url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener">${L.length < 2 ? 'Mở In-class' : 'Mở chung ' + L.length + ' bài'}</a></div>${L.map(t => `<div class="t-ic-one"><span title="${esc(t.n)}">${esc(t.n)}</span><button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></div>`).join('')}</div>`;
     }
     async function icPickSet(el, u, n) {
-      const l = icSlot(el), k = icSlotKey(l), was = T.icPick[k] || [], now = was.some(t => t.u === u) ? was.filter(t => t.u !== u) : icPicked(l).concat({ u, n });
+      const l = icSlot(el), was = icPicked(l), p = icPickSave(l, was.some(t => t.u === u) ? was.filter(t => t.u !== u) : was.concat({ u, n }));
+      const bt = [...el.querySelectorAll('.t-ic-pick [data-t="icpick"]')].find(b => b.dataset.u === u); if (bt) bt.focus({ preventScroll: true }); await p;
+    }
+    async function icPickSave(l, now, focus) {
+      const k = icSlotKey(l), was = T.icPick[k] || [];
       T.icPick = Object.assign({}, T.icPick, { [k]: now }); icDayPaint(l[0].class_id);
-      const bt = [...el.querySelectorAll('.t-ic-pick [data-t="icpick"]')].find(b => b.dataset.u === u); if (bt) bt.focus({ preventScroll: true });
+      if (focus) { const bt = document.querySelector('.t-sel ' + focus); if (bt) bt.focus({ preventScroll: true }); }
       /* Lưu lần lượt; đọc bản mới nhất trước khi ghi để không đè buổi khác, bỏ buổi cũ hơn 60 ngày */
       T.icPickP = (T.icPickP || Promise.resolve()).then(async () => {
         const r = await S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle(); if (r.error) throw r.error;
@@ -436,7 +517,7 @@
       if (T.icErr) return;
       new Set([...$('app').querySelectorAll('.t-slot')].filter(c => c.querySelector('.t-body:not([hidden])')).flatMap(c => icSlot(c).map(s => s.class_id))).forEach(cid => {
         if (T.icDone[String(cid)] || T.icBusy.has(cid)) return; T.icBusy.add(cid);
-        loadIcDone(cid).catch(() => { T.icDone[String(cid)] = { n: 0, g: {} }; }).then(() => { T.icBusy.delete(cid); if (T.view === 'day') icDayPaint(cid); });
+        loadIcDone(cid).catch(() => { T.icDone[String(cid)] = { n: 0, g: {}, p: {} }; }).then(() => { T.icBusy.delete(cid); if (T.view === 'day') icDayPaint(cid); });
       });
     }
     function tSubView() {
@@ -682,6 +763,7 @@
       if (T.bound) return; T.bound = true;
       const app = $('app'), shut = () => { if (T.icMenu) { T.icMenu = ''; if (T.view === 'day') icDayPaint(); } };
       document.addEventListener('click', e => { if (T.icMenu && !e.target.closest('.t-ic-menu,.t-ic-more,.t-ic-bar')) shut(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+      app.addEventListener('change', e => { if (e.target.matches('[data-icde]')) icSelOpen(e.target.closest('.t-slot'), T.icSel, e.target.closest('.t-sel').dataset.p, e.target.value).then(() => { const x = app.querySelector('[data-icde]'); if (x) x.focus({ preventScroll: true }); }); });
       app.addEventListener('click', async e => {
         if (!T.on) return;
         const sx = e.target.closest('.t-sub-head, .t-bar');
@@ -702,6 +784,9 @@
           else if (k === 'matfold') { const id = Number(b.dataset.sid), on = !T.matOpen.has(id); on ? T.matOpen.add(id) : T.matOpen.delete(id); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Thu gọn' : 'Xem'; b.closest('.t-old').querySelector('.t-old-l').hidden = !on; }
           else if (k === 'icmenu') { T.icMenu = T.icMenu === b.dataset.k ? '' : b.dataset.k; icDayPaint(); const x = [...app.querySelectorAll('[data-t="icmenu"]')].find(z => z.dataset.k === b.dataset.k); if (x) { x.focus({ preventScroll: true }); const m = x.parentNode.querySelector('.t-ic-menu'); if (m) m.scrollIntoView({ block: 'nearest' }); } }
           else if (k === 'subfold') { T.subShut = !T.subShut; try { localStorage.setItem('gb_sub_shut', T.subShut ? '1' : ''); } catch (x) {} drawTeacher(); const x = app.querySelector('[data-t="subfold"]'); if (x) x.focus({ preventScroll: true }); }
+          else if (k === 'icsel') { const el = b.closest('.t-slot'), key = b.dataset.k; if (T.icSel === key) { T.icSel = ''; icDayPaint(); } else await icSelOpen(el, key, b.dataset.p); const x = [...app.querySelectorAll('[data-t="icsel"]')].find(z => z.dataset.k === key); if (x) x.focus({ preventScroll: true }); }
+          else if (k === 'icpart') await icPart1(b.closest('.t-slot'), b);
+          else if (k === 'icauto') { b.disabled = true; try { await icAuto(b.closest('.t-slot'), b); } finally { b.disabled = false; } }
           else if (k === 'icpick') await icPickSet(b.closest('.t-slot'), b.dataset.u, b.dataset.n);
           else if (k === 'tile') { T.tile = T.view === 'day' && T.tile === b.dataset.k ? '' : b.dataset.k; T.view = 'day'; drawTeacher(); window.scrollTo(0, 0); }
           else if (k === 'view') { T.tile = ''; T.view = b.dataset.view; if (T.view === 'submissions') { drawTeacher(); await Promise.all([loadSubs(), loadWait()]); } drawTeacher(); window.scrollTo(0, 0); }

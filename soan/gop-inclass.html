@@ -19,17 +19,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:Be Vi
 <div id="wrap"></div>
 <script>
 /* In-class chung của một đề soạn trong Học liệu, teacher.js tự ghép link: IELTS ?n=14&reading=<mã>&listening=<mã>&writing=<mã>&s=0000, AC12 ?n=16&tn=<mã>&dgnl=<mã>&s=0000.
-   Gộp theo buổi (nút Gộp ở Lịch dạy, icPickBar trong teacher.js): ?name=<tên>&t=<đường dẫn file>&l=<tên tab>&t=...&l=...&s=0000; chỉ nhận file .html của chính trang mình.
+   Gộp theo buổi (nút Gộp ở Lịch dạy, icPickBar trong teacher.js): ?name=<tên>&t=<đường dẫn file>&l=<tên tab>&p=<phần chọn cho buổi, 0.2 là phần 1 và 3, trống là cả bài>&t=...&l=...&p=...&s=0000; chỉ nhận file .html của chính trang mình.
    Mỗi tab là một iframe mở soan/de-inclass.html, chỉ nạp khi bấm lần đầu và giữ nguyên khi đổi tab (room, Check, highlight của từng tab vẫn riêng). */
 (function () {
   var Q = new URLSearchParams(location.search), bar = document.getElementById('bar'), wrap = document.getElementById('wrap'), frames = {}, tabs = {}, s = Q.get('s');
   var NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', tn: 'TN THPT', dgnl: 'V-ACT' }, L = Object.keys(NAME).filter(function (k) { return /^\d+$/.test(Q.get(k) || ''); }), name = (Q.get('tn') || Q.get('dgnl') ? 'AC12 ' : 'IELTS Test ') + (/^\d+$/.test(Q.get('n') || '') ? Q.get('n') : '') + ' · In-class';
-  var SRC = {}, T = Q.getAll('t'), LB = Q.getAll('l');
-  if (T.length) { L = []; name = (Q.get('name') || '') + ' · In-class'; T.forEach(function (t, i) { var u; try { u = new URL(t, new URL('../', location.href)); } catch (e) { return; } if (u.origin !== location.origin || !/\.html$/.test(u.pathname)) return; if (s) u.searchParams.set('s', s); var k = 'p' + (i + 1); L.push(k); NAME[k] = LB[i] || 'Phần ' + (i + 1); SRC[k] = u.href; }); }
+  var SRC = {}, PICK = {}, T = Q.getAll('t'), LB = Q.getAll('l'), PT = Q.getAll('p');
+  if (T.length) { L = []; name = (Q.get('name') || '') + ' · In-class'; T.forEach(function (t, i) { var u; try { u = new URL(t, new URL('../', location.href)); } catch (e) { return; } if (u.origin !== location.origin || !/\.html$/.test(u.pathname)) return; if (s) u.searchParams.set('s', s); var k = 'p' + (i + 1); L.push(k); NAME[k] = LB[i] || 'Phần ' + (i + 1); SRC[k] = u.href; PICK[k] = /^\d+(\.\d+)*$/.test(PT[i] || '') ? PT[i].split('.').map(Number) : []; }); }
   bar.querySelector('b').textContent = document.title = name;
+  /* Phần đã chọn cho buổi (Chọn phần ở Lịch dạy): mở đúng phần đó, các phần khác mờ đi nhưng vẫn bấm được để dạy thêm.
+     Chờ Room báo trạng thái trước; máy khác đang ở một phần đã chọn thì theo máy đó. Bấm vào trang rồi thì thôi không tự chuyển nữa. */
+  function part(f, P) {
+    if (!P.length) return;
+    f.addEventListener('load', function () {
+      var n = 0, seen = 0, stop = false, t = setInterval(function () {
+        var d; try { d = f.contentDocument; } catch (e) { clearInterval(t); return; }
+        if (++n > 400 || stop) { clearInterval(t); return; }
+        var box = d && [].slice.call(d.querySelectorAll('.tabs')).concat([].slice.call(d.querySelectorAll('#ft .seq'))).filter(function (b) { return b.querySelector('.tab'); })[0], L = box ? [].slice.call(box.querySelectorAll('.tab')) : [];
+        if (!L.length || d.querySelector('.ov')) return;
+        if (!seen) d.addEventListener('pointerdown', function () { stop = true; }, true);
+        var want = P.filter(function (i) { return i < L.length; }); if (!want.length) { clearInterval(t); return; }
+        if (!seen) setInterval(dim, 500); dim();
+        function dim() { [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), function (b) { var i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b); b.style.opacity = want.indexOf(i) < 0 ? '.45' : ''; }); }
+        if (++seen < 8) return; if (seen > 45) { clearInterval(t); return; }
+        var at = L.findIndex(function (b) { return b.classList.contains('on'); }); if (at < 0) at = L.findIndex(function (b) { return b.closest('.pcap'); });
+        if (want.indexOf(at) < 0) L[want[0]].click();
+      }, 150);
+    });
+  }
   function show(k) {
     if (L.indexOf(k) < 0) k = L[0]; if (!k) return;
-    if (!frames[k]) { var f = document.createElement('iframe'); f.title = NAME[k]; f.src = SRC[k] || 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; wrap.appendChild(f); frames[k] = f; }
+    if (!frames[k]) { var f = document.createElement('iframe'); f.title = NAME[k]; f.src = SRC[k] || 'de-inclass.html?d=' + Q.get(k) + (s ? '&s=' + encodeURIComponent(s) : ''); f.allow = 'autoplay; clipboard-write; fullscreen'; part(f, PICK[k] || []); wrap.appendChild(f); frames[k] = f; }
     L.forEach(function (x) { if (frames[x]) frames[x].classList.toggle('on', x === k); tabs[x].setAttribute('aria-selected', x === k); });
     if (location.hash.slice(1) !== k) history.replaceState(null, '', location.search + '#' + k);
   }
