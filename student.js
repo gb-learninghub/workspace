@@ -298,7 +298,9 @@
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
         let pcs = isAll ? ALLP.map(x => x.code).filter(okP) : clsP.length ? clsP.concat([...new Set(ALLP.map(x => x.code).concat(Object.keys(cnt)))].filter(c => cnt[c] && !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         if (isAll && prog === 'gs') { const b = String(S.libProg || 'GS6').replace(/X$/, ''); pcs = [b, b + 'X']; } /* Demo khối GS: chỉ hai thẻ của khối đang xem */
-        const pc = (S.libProg && pcs.includes(S.libProg) && okP(S.libProg)) ? S.libProg : (pcs.find(c => cnt[c] && okP(c)) || pcs.find(okP) || pcs[0]);
+        /* Kho đề TN THPT, V-ACT, TOEIC, IELTS đã có ô Gợi ý làm tiếp nên Tổng quan không lặp ở Nội dung học tuần này (Bảo yêu cầu 01/01/2027) */
+        const inPool = c => /^(TN|DGNL|TO|IE)$/.test(c), own = S.view === 'overview' ? pcs.filter(c => cnt[c] && okP(c) && !inPool(c)) : [];
+        const pc = own.length ? (own.includes(S.libProg) ? S.libProg : own[0]) : (S.libProg && pcs.includes(S.libProg) && okP(S.libProg)) ? S.libProg : (pcs.find(c => cnt[c] && okP(c)) || pcs.find(okP) || pcs[0]);
         libPc = pc;
         const P = ALLP.find(x => x.code === pc) || { code: pc, name: pc, kind: 'topic', count: 0, parts: [] };
         const W = LP.WORD[P.kind] || 'Nhóm';
@@ -351,11 +353,11 @@
         const gn = /^GS(\d+)$/.exec(pc); if (isAll && gn) { const re = new RegExp('(?:gs|ac)0?' + gn[1] + '(?!\\d)'); other = other.filter(a => re.test(String(a.page_path || '').toLowerCase())); } /* Demo: chỉ bài của khối đang xem */
         const otherHtml = other.length ? `<div class="lp-other"><div class="lp-other-h">Bài khác tuần này</div>${other.map(a => asgRow(a)).join('')}</div>` : '';
         /* Tổng quan: luôn là Unit, Đề của tuần này, ghi cạnh tiêu đề, không có chỗ chọn bài khác (Bảo yêu cầu 28/12/2026); tối đa 4 hàng, còn lại xem ở Học liệu */
-        const full = gs.filter(g => g.list.length), tabsOn = pcs.filter(c => cnt[c] || c === pc);
+        const full = gs.filter(g => g.list.length), tabsOn = pcs.filter(c => (cnt[c] || c === pc) && !inPool(c));
         lite = true;
         const rows = rowsN.flatMap(n => rowHtml(n).split(/(?=<div class="lp-row)/)).filter(Boolean); lite = false;
         if (rows.length > 4) rows.sort((a, b) => /^<div class="lp-row done/.test(a) - /^<div class="lp-row done/.test(b)); /* bài chưa làm lên trước */
-        const card = `<section class="fx-sec fx-de"><div class="fx-hd" data-fold="de"><h2><span class="fx-lg">Nội dung học tuần này: <b>${esc(full.length ? titled(cur.label) : P.name)}</b></span><span class="fx-sm">Bài học tuần này: <b>${esc(full.length ? cur.label : P.name)}</b></span></h2>${foldBtn('de', 'Nội dung học tuần này')}</div>
+        const card = inPool(pc) ? '' : `<section class="fx-sec fx-de"><div class="fx-hd" data-fold="de"><h2><span class="fx-lg">Nội dung học tuần này: <b>${esc(full.length ? titled(cur.label) : P.name)}</b></span><span class="fx-sm">Bài học tuần này: <b>${esc(full.length ? cur.label : P.name)}</b></span></h2>${foldBtn('de', 'Nội dung học tuần này')}</div>
           <div id="fold-de"${isOpenF('de') ? '' : ' hidden'}>${tabsOn.length > 1 && (!isAll || prog === 'ac12' || prog === 'gs') ? `<div class="lp-progs fx-progs" role="tablist" aria-label="Chọn chương trình">${tabsOn.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           <div class="fx-rows">${rows.slice(0, 4).join('') || '<p class="fx-none">Chưa có bài.</p>'}</div>${rows.length > 4 ? `<button type="button" class="fx-more" data-fx-lib="${esc(pc + '|' + cur.label)}">Xem thêm ${rows.length - 4} bài</button>` : ''}</div></section>`;
         /* Trang Học liệu (Bảo chốt 27/12/2026): dãy ô số đủ mọi Đề, Unit, kì ôn thi, bấm ô nào thì bài của ô đó hiện ở dưới; ô chưa có bài thì mờ, không bấm được.
@@ -369,7 +371,7 @@
           ${gs.length > 1 ? numNav(gs) : ''}
           ${full.length ? `<div class="fx-hd lb-hd"><h2>${esc(titled(cur.label))}</h2>${cs.length ? `<span class="${okN === cs.length ? 'ok' : ''}">${okN === cs.length ? 'Đã xong' : `Xong ${okN}/${cs.length} bài`}</span>` : ''}</div><div class="fx-rows">${rowsOf(cur).filter(x => cur.list.some(y => base(y.part) === x)).map(x => rowHtml(x)).join('')}</div>` : other.length ? '' : '<p class="fx-none">Chưa có bài.</p>'}${otherHtml}<!--old--></section></div>`;
         /* Ô Bài kế tiếp ở Tổng quan (Bảo yêu cầu 01/01/2027), chỉ cho kho đề TN THPT, V-ACT, TOEIC, IELTS; lớp khác giữ ô Cần làm: gom bài của mọi đề, mọi chương trình; bản Mock và Practice cùng phần tính là một bài */
-        const nx = {}; items.forEach(x => { const a = byCode[x.code], n = base(x.part); if (!/^(TN|DGNL|TO|IE)$/.test(x.program) || isRead(a) || n === 'Lý thuyết' || n === 'In-class') return; const k = [x.program, x.group, n === P.name ? '' : n, n === 'Đề cương' ? x.code : ''].join('|'); (nx[k] = nx[k] || { pc: x.program, sk: n, g: x.group, go: x.group_order, po: x.part_order, l: [] }).l.push(a); });
+        const nx = {}; items.forEach(x => { const a = byCode[x.code], n = base(x.part); if (!inPool(x.program) || isRead(a) || n === 'Lý thuyết' || n === 'In-class') return; const k = [x.program, x.group, n === P.name ? '' : n, n === 'Đề cương' ? x.code : ''].join('|'); (nx[k] = nx[k] || { pc: x.program, sk: n, g: x.group, go: x.group_order, po: x.part_order, l: [] }).l.push(a); });
         const next = Object.values(nx).map(x => ({ ...x, ok: rowOk(x.l) })).sort((a, b) => a.go - b.go || pcs.indexOf(a.pc) - pcs.indexOf(b.pc) || a.po - b.po);
         const np = pcs.filter(c => next.some(x => x.pc === c));
         const nextTabs = np.map(c => [c, pName(c), x => x.pc === c]);
