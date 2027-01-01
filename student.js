@@ -368,7 +368,13 @@
         const page = `<div class="student-lib-page"><section class="card lb-box">${tabsP.length > 1 ? `<div class="lp-progs" role="tablist" aria-label="Chọn chương trình">${tabsP.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           ${gs.length > 1 ? numNav(gs) : ''}
           ${full.length ? `<div class="fx-hd lb-hd"><h2>${esc(titled(cur.label))}</h2>${cs.length ? `<span class="${okN === cs.length ? 'ok' : ''}">${okN === cs.length ? 'Đã xong' : `Xong ${okN}/${cs.length} bài`}</span>` : ''}</div><div class="fx-rows">${rowsOf(cur).filter(x => cur.list.some(y => base(y.part) === x)).map(x => rowHtml(x)).join('')}</div>` : other.length ? '' : '<p class="fx-none">Chưa có bài.</p>'}${otherHtml}<!--old--></section></div>`;
-        return { card, page, cur: (pc === 'TN' || pc === 'DGNL' ? items.filter(x => (x.program === 'TN' || x.program === 'DGNL') && x.group === cur.label) : cur.list).map(x => x.code), /* Cần làm vẫn gom TN THPT và V-ACT cùng số đề */ all: asg.every(a => placed.has(a.code)) };
+        /* Ô Bài kế tiếp ở Tổng quan (Bảo yêu cầu 01/01/2027), chỉ cho kho đề TN THPT, V-ACT, TOEIC, IELTS; lớp khác giữ ô Cần làm: gom bài của mọi đề, mọi chương trình; bản Mock và Practice cùng phần tính là một bài */
+        const nx = {}; items.forEach(x => { const a = byCode[x.code], n = base(x.part); if (!/^(TN|DGNL|TO|IE)$/.test(x.program) || isRead(a) || n === 'Lý thuyết' || n === 'In-class') return; const k = [x.program, x.group, n === P.name ? '' : n, n === 'Đề cương' ? x.code : ''].join('|'); (nx[k] = nx[k] || { pc: x.program, sk: n, go: x.group_order, po: x.part_order, l: [] }).l.push(a); });
+        const next = Object.values(nx).map(x => ({ ...x, ok: rowOk(x.l) })).sort((a, b) => a.go - b.go || pcs.indexOf(a.pc) - pcs.indexOf(b.pc) || a.po - b.po);
+        const np = pcs.filter(c => next.some(x => x.pc === c));
+        /* hàng chọn: từ hai chương trình thì chọn chương trình, chỉ có IELTS thì chọn kỹ năng, còn lại không cần */
+        const nextTabs = np.length > 1 ? np.map(c => [c, pName(c), x => x.pc === c]) : np[0] === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'].filter(k => next.some(x => x.sk === k)).map(k => [k, k, x => x.sk === k]) : [];
+        return { card, page, next, nextTabs, cur: (pc === 'TN' || pc === 'DGNL' ? items.filter(x => (x.program === 'TN' || x.program === 'DGNL') && x.group === cur.label) : cur.list).map(x => x.code), /* Cần làm vẫn gom TN THPT và V-ACT cùng số đề */ all: asg.every(a => placed.has(a.code)) };
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -463,9 +469,11 @@
       /* Cần làm: bài còn hạn (gần nhất trước), bài đang làm dở, rồi mới tới bài quá hạn trong 30 ngày */
       const keyOf = a => LMS.paperPath(a.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, ''), seen = {};
       const open1 = asg.filter(a => a.page_path && a.is_open !== false && !isRead(a) && !mockDone(a)), twin = a => asg.find(x => x !== a && x.page_path && x.kind !== a.kind && keyOf(x) === keyOf(a));
-      const rank = a => { const t = a.due_at ? new Date(a.due_at) : null; return t && t >= now ? 0 : draftOf(a) ? 1 : t && !a.class_done && now - t < 30 * 864e5 ? 2 : 9; }; /* đề test không có hạn, em chủ động làm ở Học liệu nên không nhắc ở đây (Bảo yêu cầu 01/01/2027) */
+      const rank = a => { const t = a.due_at ? new Date(a.due_at) : null; return t && t >= now ? 0 : draftOf(a) && !a.class_done ? 1 : t && !a.class_done && now - t < 30 * 864e5 ? 2 : 9; }; /* đề test không có hạn, em chủ động làm ở Học liệu nên không nhắc ở đây (Bảo yêu cầu 01/01/2027) */
       const uniq = l => l.filter(a => { const k = keyOf(a), t = twin(a); if (seen[k] || (a.kind === 'lesson' && t)) return false; seen[k] = 1; return true; });
-      const todos = uniq(open1.filter(a => rank(a) < 9).sort((a, b) => rank(a) - rank(b) || String(a.due_at || '').localeCompare(String(b.due_at || '')) || String(a.page_path).localeCompare(String(b.page_path))));
+      const nTabs = (libBox && libBox.nextTabs) || [], nTab = nTabs.find(x => x[0] === S.todoF), nAll = ((libBox && libBox.next) || []).filter(x => !nTab || nTab[2](x)), nIn = new Set(nAll.flatMap(x => x.l.map(a => a.code))), nOk = nAll.filter(x => x.ok).length;
+      /* bài có hạn, đang làm dở đứng đầu; sau đó là bài chưa làm trong kho, đề nhỏ trước */
+      const todos = uniq(open1.filter(a => rank(a) < 9 && (!nTab || nIn.has(a.code))).sort((a, b) => rank(a) - rank(b) || String(a.due_at || '').localeCompare(String(b.due_at || '')) || String(a.page_path).localeCompare(String(b.page_path))).concat(nAll.filter(x => !x.ok).map(x => x.l.find(a => a.kind !== 'lesson' && !mockDone(a)) || x.l.find(a => !a.attempts)).filter(a => a && a.is_open !== false && a.page_path)));
       /* Đang giờ học: phần giáo viên chọn ở Lịch dạy đứng đầu khối này (RPC student_buoi), hết giờ thì tự về Cần làm */
       const inCls = liveS() ? S.buoi || [] : [];
       S.todoN = inCls.length || todos.length; S.todoI = Math.min(S.todoI, Math.max(0, S.todoN - 1));
@@ -476,12 +484,13 @@
           const go = b.path ? LMS.withStudent(new URL(b.path + (P.length && !/-lesson\.html/.test(b.path) ? (b.path.includes('?') ? '&' : '?') + 'p=' + P[0] + (/^soan\//.test(b.path) ? '&b=1' : '') : ''), location.href).href, S.code) : '';
           return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào bài</a>` : ''}</div></section>`;
         }
-        const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm</span></div><div class="fx-bb"><div><b>Không có bài phải nộp</b><p>Tự chọn đề để luyện ở Học liệu</p></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
+        const hd = nAll.length ? `Đã xong <b>${nOk}/${nAll.length}</b> bài` : `Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}`, lab = nAll.length ? 'Bài kế tiếp' : 'Cần làm', tabs = nTabs.length > 1 ? `<div class="fx-tf" role="group" aria-label="Chọn loại bài">${[['', 'Tất cả']].concat(nTabs).map(([k, t]) => `<button type="button" data-todo-f="${esc(k)}" aria-pressed="${k === (nTab ? nTab[0] : '')}">${esc(t)}</button>`).join('')}</div>` : '';
+        const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo${tabs ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh"><span>${hd}</span></div>${tabs}<div class="fx-bb"><div><b>${nAll.length ? 'Đã làm hết bài' : 'Không có bài phải nộp'}</b><p>${nAll.length ? 'Chọn đề bất kỳ để làm lại' : 'Tự chọn đề để luyện ở Học liệu'}</p></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
-        const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || 'Chưa làm');
+        const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || (S.todoI || !nAll.length ? 'Chưa làm' : 'Bài kế tiếp'));
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
         if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), pLock: pLock(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
-        return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
+        return `<section class="fx-box fx-todo${tabs ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh"><span>${hd}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div>${tabs}<div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       /* lý thuyết em bấm Lưu bài: chỉ giữ số đề, mở ra là bản mới nhất */
       const lySaved = (S.saved || []).length ? fold('lysave', 'Lý thuyết đã lưu', `${S.saved.length} bài`, false, S.saved.map(x => `<div class="fx-lr"><span>${esc(String(x.t || 'Bài ' + x.d).replace(/ - /g, ' · '))}</span><a class="fx-link" href="soan/de-lesson.html?d=${Number(x.d)}&s=${encodeURIComponent(S.code)}">Mở</a></div>`).join('')) : '';
@@ -778,7 +787,7 @@
       parts[0] = GBCode.clean(parts[0]) || parts[0];
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
-      if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.nextI = S.todoI = 0; S.histM = S.feeM = ''; S.kdAll = false; S.libGroup = null; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
+      if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.nextI = S.todoI = 0; S.todoF = ''; S.histM = S.feeM = ''; S.kdAll = false; S.libGroup = null; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
       const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
@@ -839,6 +848,7 @@
         const nav = e.target.closest('[data-student-view]');
         if (nav && nav.dataset.studentView === 'tuition') { openInfo('fee'); return; }
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
+        const tf = e.target.closest('[data-todo-f]'); if (tf) { S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector(`[data-todo-f="${S.todoF}"]`); if (f) f.focus({ preventScroll: true }); return; }
         const pgb = e.target.closest('[data-pg]');
         if (pgb && !pgb.disabled) {
           const k = pgb.dataset.pg, by = Number(pgb.dataset.by), hop = (l, v) => l[l.indexOf(v) + by] || v;
@@ -863,7 +873,7 @@
       $('app').addEventListener('click', e => {
         const lw = e.target.closest('[data-lib-wk]');
         if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
-        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.nextI = S.todoI = 0; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
+        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.nextI = S.todoI = 0; S.todoF = ''; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
         const kb = e.target.closest('[data-kd]'); if (kb) { const k = kb.dataset.kd; S.kdOpen = S.kdOpen === k ? '' : k; drawKinds(); const x = [...document.querySelectorAll('[data-kd]')].find(y => y.dataset.kd === k); if (x) x.focus({ preventScroll: true }); return; }
         const mp = e.target.closest('[data-mode-pick]'); if (mp) { modePick(window.__gbMode[mp.dataset.modePick]); return; }
         const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); const f = document.querySelector('.lb-no[aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
