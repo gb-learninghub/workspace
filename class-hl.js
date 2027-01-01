@@ -14,7 +14,7 @@
     st.textContent = "mark.shl{color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       "mark.shl[data-n]::before{content:attr(data-n);font-size:12px;line-height:1;font-weight:700;color:#fff;background:#555;border-radius:6px;padding:1px 5px;margin:0 3px 0 0;vertical-align:super;white-space:nowrap;font-style:normal}" +
       "mark.shl.tch[data-n]::before{background:#1f6fb2}" +
-      "#hd .tools .shleg{float:none;margin:0 0 0 8px;align-items:center}.ptag>.shleg{height:20px;align-items:center;flex-wrap:nowrap}.shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:2px 4px;margin:0;border-radius:6px;font:inherit;color:inherit;letter-spacing:0;text-transform:none;cursor:pointer}.shlc:hover{background:rgba(0,0,0,.06)}.shlc.off{opacity:.45;text-decoration:line-through}.shlc.off i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #999}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
+      "#hd .tools .shleg{float:none;margin:0 0 0 8px;align-items:center}.is-ie #hd .tools>.shleg:first-child{flex-wrap:nowrap;margin:0 12px 0 0}#hd .shgom{height:44px;padding:0 2px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#16181D;white-space:nowrap;cursor:pointer;text-decoration:underline;text-decoration-color:#E0AE3E;text-decoration-thickness:2px;text-underline-offset:6px}.shmenu{position:fixed;z-index:70;display:block;min-width:200px;max-width:320px;max-height:60vh;overflow-y:auto;background:#fff;border:1px solid #16181D}.shmenu[hidden]{display:none}#hd:has(.shgom[aria-expanded=true]){position:relative;z-index:60}@media(min-width:701px) and (max-width:900px){.is-ie #hd .tools:has(>.shleg)>.who2,.shgom>span{display:none}.is-ie #hd .tools>.shleg:first-child{margin-right:4px}}.shmenu .shlc{display:flex;width:100%;height:44px;padding:0 12px;font-size:14px;border-bottom:1px solid #DDD9D0}.shmenu .shlc:last-child{border-bottom:0}.ptag>.shleg{height:20px;align-items:center;flex-wrap:nowrap}.shleg{float:right;display:inline-flex;flex-wrap:wrap;gap:6px 12px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#333}.shlc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:2px 4px;margin:0;border-radius:6px;font:inherit;color:inherit;letter-spacing:0;text-transform:none;cursor:pointer}.shlc:hover{background:rgba(0,0,0,.06)}.shlc.off{opacity:.45;text-decoration:line-through}.shlc.off i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #999}.shlc i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}" +
       ".shtip{position:fixed;z-index:80;display:none;pointer-events:none;background:#111;color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;white-space:nowrap}";
     document.head.appendChild(st);
   })();
@@ -86,19 +86,37 @@
       sig = k; want = qPaint(root, nodesFn, L, named === undefined ? L.length > 1 : named);
     }, 700);
   }
-  /* chú thích màu ở dải tiêu đề: items = [[tên, màu]] */
+  /* chú thích màu: items = [[tên, màu, đang tắt, mã]]. IELTS giao diện cứng không còn hàng Reading passage, Questions nên chú thích nằm đầu cụm nút ở thanh trên;
+     quá 3 tên hoặc thanh trên chật thì gom vào nút Màu highlight, bấm mới xổ tên (Bảo chốt 01/01/2027) */
+  var LG = null, lgOpen = false;
   function legend(tag, items, onToggle) {
+    var up = document.documentElement.classList.contains("is-ie") && document.querySelector('link[href*="phang.css"]') ? document.querySelector("#hd .tools") : null; if (up) tag = up;
+    LG = [tag, items, onToggle];
     var old = document.querySelector(".shleg"), k = JSON.stringify(items);
-    if (old && old.parentNode === tag && old._k === k) return;
+    if (old && old.parentNode === tag && old._k === k && old._w === innerWidth) return;
+    var foc = old && old.contains(document.activeElement) ? document.activeElement.textContent : null;
     if (old) old.remove(); if (!tag || !items.length) return;
-    var w = document.createElement("span"); w.className = "shleg"; w._k = k;
+    var w = document.createElement("span"); w.className = "shleg"; w._k = k; w._w = innerWidth;
     items.forEach(function (x) {
       var c = document.createElement("button"); c.type = "button"; c.className = "shlc" + (x[2] ? " off" : ""); c.title = x[2] ? "Hiện highlight của " + x[0] : "Ẩn highlight của " + x[0]; c.setAttribute("aria-pressed", x[2] ? "false" : "true");
       var d = document.createElement("i"); d.style.background = x[1]; c.appendChild(d); c.appendChild(document.createTextNode(x[0]));
       c.addEventListener("click", function (e) { e.stopPropagation(); if (onToggle) onToggle(x[3]); }); w.appendChild(c);
     });
-    tag.appendChild(w);
+    if (!up) { tag.appendChild(w); return; }
+    var hd = document.getElementById("hd"); tag.insertBefore(w, tag.firstChild);
+    var nm = hd.querySelector(".brand>span") || hd.querySelector(".brand"), a = tag.getBoundingClientRect(), t = hd.querySelector(".tabs"), b = t && t.getBoundingClientRect();
+    if (items.length > 3 || hd.scrollWidth > hd.clientWidth + 1 || hd.offsetHeight > 62 || (nm && nm.scrollWidth > nm.clientWidth + 1) || (b && b.right > a.left - 12)) {
+      var m = document.createElement("span"); m.className = "shmenu"; while (w.firstChild) m.appendChild(w.firstChild);
+      var g = document.createElement("button"); g.type = "button"; g.className = "shgom"; g.innerHTML = "Màu<span> highlight</span>"; g.setAttribute("aria-label", "Màu highlight"); w.appendChild(g); w.appendChild(m);
+      var put = function () { m.hidden = !lgOpen; g.setAttribute("aria-expanded", lgOpen ? "true" : "false"); if (lgOpen) { var r = g.getBoundingClientRect(); m.style.top = hd.getBoundingClientRect().bottom + "px"; m.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - m.offsetWidth - 8)) + "px"; } };
+      g.addEventListener("click", function (e) { e.stopPropagation(); lgOpen = !lgOpen; put(); }); w._put = put; put();
+    }
+    if (foc) [].some.call(w.querySelectorAll("button"), function (x) { if (x.textContent === foc) { x.focus({ preventScroll: true }); return true; } return false; });
   }
+  function lgShut() { var w = document.querySelector(".shleg"); lgOpen = false; if (w && w._put) w._put(); }
+  document.addEventListener("pointerdown", function (e) { if (lgOpen && !(e.target.closest && e.target.closest(".shleg"))) lgShut(); });
+  document.addEventListener("keydown", function (e) { if (lgOpen && e.key === "Escape") { lgShut(); var g = document.querySelector(".shgom"); if (g) g.focus(); } });
+  window.addEventListener("resize", function () { if (LG) legend(LG[0], LG[1], LG[2]); });
   /* rê chuột vào vùng tô thì hiện tên ngay (không đợi tooltip của trình duyệt) */
   (function () {
     var tip = null;
