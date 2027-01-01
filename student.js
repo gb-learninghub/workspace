@@ -894,6 +894,7 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt mp-mk" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
   /* đang làm dở Thi thử thì khóa lý thuyết tới khi nộp xong */
   const ly = lyHref(m.prac) || lyHref(m.mock), lock = !m.mDone && (m.mDraft || m.mPart), theo = !ly ? '' : lock ? '<div class="mp-opt off" aria-disabled="true"><b>Lý thuyết</b><span>Nộp bài thi thử xong sẽ mở lại</span></div>' : `<a class="mp-opt mp-ly" href="${e(ly)}"><b>Lý thuyết</b><span>Từ vựng, công thức, ví dụ của bài này</span></a>`;
+  if (m.mock && !m.mDone && !prac && !theo) { location.href = m.mock; return; } /* chỉ còn Thi thử thì vào thẳng, khỏi hỏi */
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
 ${m.mDraft ? mock + prac + theo : theo + prac + (m.mock ? mock : '')}
 <button type="button" class="mp-x">Đóng</button></div>`;
