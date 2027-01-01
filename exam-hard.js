@@ -75,9 +75,9 @@
   }
   /* cấu trúc gợi ý: bảng ba cột trong một mục mẫu Khác; mục AI chưa xem thì nối thêm hàng */
   const HEAD = ['Cấu trúc', 'Dùng để', 'Ví dụ'], esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  function forms(P, B, k) {
+  function forms(P, B, k, own) {
     const all = new Set(P.ly.filter(s => s.k === 'nt').flatMap(s => list(s.b)).filter(x => x.tb).flatMap(x => x.tb.map(r => low(text(r[0] && r[0].h))))), F = B.filter(x => !all.has(low(x[0])) && all.add(low(x[0]))).map(x => x.map((t, i) => ({ h: i ? esc(t) : '<b>' + esc(t) + '</b>' }))); if (!F.length) return 0;
-    const s = P.ly.find(x => x.k === 'nt' && x.ai), T = s && list(s.b).find(x => x.tb); if (T) T.tb.push(...F); else P.ly.push({ k: 'nt', t: 'Cấu trúc gợi ý', ai: 1, c: k === 'writing' ? 'Viết' : 'Nói', b: [{ tb: [HEAD.map(h => ({ h })), ...F], th: true }], q: [] }); return F.length;
+    const s = P.ly.find(x => x.k === 'nt' && (x.ai || x.t === PAT)), T = s && list(s.b).find(x => x.tb); if (T) { T.tb.push(...F); if (!own) s.ai = 1; } else P.ly.push({ k: 'nt', t: PAT, ...(own ? {} : { ai: 1 }), c: k === 'writing' ? 'Viết' : 'Nói', b: [{ tb: [HEAD.map(h => ({ h })), ...F], th: true }], q: [] }); return F.length;
   }
   /* Gom trùng (Bảo yêu cầu 01/01/2027): cụm chứa một từ đã có trong bảng (economic perspective, perspective) không thành hàng riêng mà vào collocation của từ đó, tối đa tám cụm; từ đơn đã nằm trong một cụm ở bảng thì bỏ. Cụm động từ, thành ngữ giữ riêng */
   const SMALL = new Set('about above after again against along among around away back before behind below between beyond down during from into near over that their them there this through under upon what when where which with within without your'.split(' '));
@@ -89,13 +89,37 @@
       const t = one.get(k), L = String(t.co || '').split('\n').filter(z => z.trim()); if (L.length < 8 && !L.some(z => low(z).includes(low(x.w)))) t.co = [...L, x.w + ' - ' + x.m].join('\n'); return false;
     });
   }
+  /* Writing, Speaking (Bảo yêu cầu 01/01/2027): lấy gợi ý từ Từ điển trước, không tốn tiền; chỉ khi bấm Nhờ AI thêm mới gọi AI. Đoán chủ đề theo chữ trong đề bài; từ có sẵn trong đề, từ cùng chủ đề, từ học sinh đã lưu vào sổ được ưu tiên */
+  const KEYS = { Agriculture: 'farm|crop|agricultur|harvest|livestock', Business: 'business|compan|customer|consumer|advertis|brand|market|product|shop|store|compet', Economics: 'econom|money|income|price|cost|tax|spend|spent|salar|financ|trade|wealth|afford', Education: 'school|universit|student|teach|learn|educat|stud|exam|course|class|librar|read|book|skill', Energy: 'energ|electric|fuel|power|oil|solar', Environment: 'environment|pollut|climate|recycl|waste|plastic|rubbish|carbon|emission|global warming|resource|planet', Everyday: 'home|house|flat|apartment|room|daily|routine|housework|furniture|accommodation|neighbou?r', Food: 'food|eat|meal|cook|restaurant|diet|dish|fruit|vegetable|drink', Health: 'health|disease|illness|doctor|hospital|medic|exercise|obes|stress|sleep|diet|fitness|smok', Law: 'law|crime|criminal|prison|polic|punish|illegal|legal|rule', Media: 'media|news|television|tv|film|movie|music|advertis|celebrit|famous|magazine|internet', Nature: 'nature|natural|animal|wildlife|plant|forest|species|river|sea|ocean|weather|tree|zoo', People: 'person|friend|famil|parent|child|personalit|admire|relative', Places: 'place|city|cities|town|countryside|village|building|urban|rural|hometown|area|park', Science: 'scien|research|experiment|space|discover|laborator', Society: 'societ|communit|cultur|tradition|government|population|poverty|immigra|generation|festival|equal|gender|volunteer', Technology: 'technolog|computer|phone|internet|online|robot|digital|machine|software|app|device|artificial', Transport: 'transport|traffic|car|bus|train|road|vehicle|bicycle|bike|commut|cycl|drive|driving|airport|flight', Travel: 'travel|touris|trip|holiday|visit|journey|tourist|hotel|abroad', Work: 'work|job|career|employ|office|colleague|boss|retire|worker|staff' };
+  const topicsOf = t => Object.entries(KEYS).map(([k, r]) => [k, new Set((low(t).match(new RegExp('\\b(?:' + r + ')', 'g')) || [])).size]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  /* chữ đề nào cũng có, trùng thì không nói lên gì */
+  const DULL = new Set('people some many think believe agree disagree extent opinion discuss give reason example should could would because other than most more much make made what does like when show shows chart graph table below percentage number problem cause solution describe know time best important good different country countries world years year'.split(' ').map(stem));
+  const PICK = 10, PAT = 'Cấu trúc gợi ý', VT = 'Từ vựng chủ đề';
+  async function bank(client, R, L) {
+    const rows = []; let extra = ',vocab_student(count)';
+    for (let i = 0; i < 20000; i += 1000) {
+      let r = await client.from('vocab_bank').select('id,word,pos,ipa,meaning_vi,example,level,topic,collocations' + extra).eq('meaning_status', 'approved').not('meaning_vi', 'is', null).order('id').range(i, i + 999); if (r.error && extra) { extra = ''; i -= 1000; continue; }
+      if (r.error) throw new Error('hard_net'); rows.push(...r.data); if (r.data.length < 1000) break;
+    }
+    /* cấu trúc: mục đã xem ở các đề khác, cùng Task hoặc Part, đề mới sửa gần nhất trước */
+    let old = []; try { const r = await client.from('exam_docs').select('id,parts:draft->parts').eq('program', R.program).eq('part', R.part).neq('id', R.id).order('updated_at', { ascending: false }).limit(12); old = list(r.data); } catch (e) { /* không có thì thôi */ }
+    const taken = new Set();
+    return L.map(z => {
+      const T = topicsOf(z.t), inQ = new Set(low(z.t).split(/[^a-z']+/).filter(w => w.length > 3 && !SMALL.has(w)).map(stem)), skip = new Set(z.skip.map(low));
+      const r = rows.filter(b => !/[()/]|\b[ab]\b/.test(b.word) && !/^A[12]$/.test(b.level || '') && !skip.has(low(b.word)) && !taken.has(low(b.word))).map(b => { const W = parts(b.word), hit = W.length && W.every(w => inQ.has(w)), at = T.indexOf(b.topic); const core = T[0] && new RegExp('\\b(?:' + KEYS[T[0]] + ')').test(low(b.word)) ? 1.5 : 0, near = new Set(parts(b.example).filter(w => inQ.has(w) && !DULL.has(w) && !W.includes(w))).size, key = T[0] ? Math.min(2, new Set((low(b.example).replace(low(b.word), '').match(new RegExp('\\b(?:' + KEYS[T[0]] + ')', 'g')) || [])).size) : 0; return { b, at, n: (hit ? 5 : 0) + (at < 0 ? 0 : 3 - at) + Math.min(near, 2) * 1.5 + core + key * .5 + (list(b.vocab_student)[0] && b.vocab_student[0].count ? .75 : 0), ok: hit || at >= 0 || near > 1 && b.topic !== 'General' }; }).filter(x => x.ok).sort((a, c) => c.n - a.n || a.b.id - c.b.id)
+        .filter(x => !taken.has(low(x.b.word)) && taken.add(low(x.b.word))).filter((x => y => y.at !== 1 || x++ < 4)(0)).slice(0, PICK).map(({ b }) => ({ w: b.word, p: posOf(b.pos), i: b.ipa || '', m: b.meaning_vi, e: b.example || '', ...(LV.includes(b.level) ? { lv: b.level } : {}), ...(b.collocations ? { co: b.collocations } : {}), ...(b.topic ? { tp: b.topic } : {}) }));
+      const s = old.flatMap(d => list(d.parts)).filter(P => P.label === z.label).flatMap(P => list(P.ly)).find(s => s.k === 'nt' && !s.ai && s.t === PAT && list(s.b).some(x => x.tb)), B = s ? s.b.find(x => x.tb).tb.slice(1, 9).map(c => [0, 1, 2].map(i => text(c[i] && c[i].h).trim())).filter(c => c[0]) : [];
+      return { ...z, r, b: B, own: 1 };
+    });
+  }
+  const tipped = P => list(P.ly).some(s => s.k === 'voc' && (s.ai || s.t === VT) || s.k === 'nt' && (s.ai || s.t === PAT));
   /* phần có thể đã đổi chỗ trong lúc chờ: tìm theo đúng bài đọc đó; bài đọc đã xóa hay thay thì bỏ kết quả. Mục AI cũ chưa xem thì nối thêm vào */
   function put(S, L) {
     let n = 0; L.forEach(z => {
       const at = z.all ? z.i : S.parts.findIndex((x, i) => src(S, i) === z.t), h = at >= 0 ? at : S.parts[z.i] && ready(S, z.i) && near(src(S, z.i), z.t) ? z.i : -1, P = h < 0 ? null : S.parts[home(S, h)], topic = TOPIC.test(z.k); if (!P) return;
       const old = new Set(have(S)), r = gather(z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))), vocs(S).flatMap(s => s.r)); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
-      if (topic) n += forms(P, list(z.b), z.k); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
-      const s = P.ly.find(x => x.k === 'voc' && (x.ai || !topic && x.t === NAME)); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && x.ai) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? 'Từ vựng chủ đề' : NAME, ai: 1, r, q: [] }); }
+      if (topic) n += forms(P, list(z.b), z.k, z.own); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
+      const s = P.ly.find(x => x.k === 'voc' && (x.ai || x.t === (topic ? VT : NAME))); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; if (!z.own) s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && (x.ai || x.t === PAT)) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? VT : NAME, ...(z.own ? {} : { ai: 1 }), r, q: [] }); }
     }); return n;
   }
   /* vừa sửa vài chữ thì vẫn là bài đó */
@@ -115,5 +139,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, gather, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);

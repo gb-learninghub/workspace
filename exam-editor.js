@@ -1071,21 +1071,23 @@ window.GBExamEditor = (() => {
     const hardBar = id => { if (row && row.id === id && S) drawPart(); };
     /* đang gõ thì chờ ngừng tay rồi mới vẽ lại trang */
     const hardShow = R => { if (row !== R || !S || !view) return; if (Date.now() - typed < 3000) setTimeout(() => hardShow(R), 1000); else view.touch(true); };
-    function hardRun(R, L) {
-      const id = R.id; hardOn.set(id, 1); hardBar(id);
-      hardQ = hardQ.then(async () => { let got = [], bad = null; try { if (L.length) got = await HD.ask(o.client, R.program, L); } catch (e) { bad = e; } await hardPut(id, got, bad); }).catch(() => { /* nháp đã xóa hay mất mạng */ }).finally(() => { hardOn.delete(id); hardBar(id); });
+    function hardRun(R, L, own) {
+      const id = R.id; hardOn.set(id, own ? 2 : 1); hardBar(id);
+      hardQ = hardQ.then(async () => { let got = [], bad = null; try { if (L.length) got = own ? await HD.bank(o.client, R, L) : await HD.ask(o.client, R.program, L); } catch (e) { bad = e; } await hardPut(id, got, bad, own); }).catch(() => { /* nháp đã xóa hay mất mạng */ }).finally(() => { hardOn.delete(id); hardBar(id); });
     }
-    async function hardPut(id, got, bad) {
+    async function hardPut(id, got, bad, own) {
       const here = () => !!S && !!row && row.id === id, live = () => { const n = HD.put(S, got); saveRow(); if (n) hist.note(S); else hist.quiet(S); steps(); head(); if (n) hardShow(row); return n; };
       let n = 0; if (here()) n = live(); else { const r = await store.open(id); if (here()) n = live(); else { const D = scrub(r.doc); n = HD.put(D, got); store.save(id, D); await store.flush(); } }
-      if (here()) LMS.toast(bad ? HD.say(bad) : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
+      if (here()) LMS.toast(bad ? HD.say(bad) : own ? (n ? 'Đã lấy ' + n + ' gợi ý từ Từ điển và các đề trước.' : 'Từ điển chưa có từ nào hợp đề này.') + ' Cần thêm thì bấm Nhờ AI thêm.' : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
     }
+    /* Writing, Speaking: lượt đầu lấy trong Từ điển, sau đó nút thành Nhờ AI thêm */
+    const hardTry = new Set(), hardAsk = P => HD.tipped(P) || row && hardTry.has(row.id + '.' + S.parts.indexOf(P));
     /* nút chỉ ở Lý thuyết */
-    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? 'Đang lấy gợi ý…' : 'Đang quét từ vựng…' : tp ? 'Lấy gợi ý' : got ? 'Quét thêm' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
+    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang nhờ AI…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Nhờ AI thêm' : 'Lấy gợi ý' : got ? 'Quét thêm' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
     async function hardNow() {
       const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
       if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
-      if (!L.length) { LMS.toast(/^(?:writing|speaking)$/.test(k) ? 'Phần này chưa có đề bài để gợi ý.' : 'Phần này chưa có chữ để tìm từ khó.'); return; } hardRun(R, L);
+      if (!L.length) { LMS.toast(/^(?:writing|speaking)$/.test(k) ? 'Phần này chưa có đề bài để gợi ý.' : 'Phần này chưa có chữ để tìm từ khó.'); return; } const own = /^(?:writing|speaking)$/.test(k) && !hardAsk(S.parts[cur]); if (own) hardTry.add(R.id + '.' + cur); hardRun(R, L, own);
     }
     /* lời thoại của một Part Listening (S.scr): đọc từ file Word hoặc dán tay */
     function talkSet(t, v) { const A = Array.from({ length: Math.max(list(S.scr).length, t + 1) }, (_, i) => list(S.scr)[i] || ''); A[t] = v.trim().slice(0, 12000); if (A.some(Boolean)) S.scr = A; else delete S.scr; saveRow(); hist.note(S); steps(); drawPart(); }
