@@ -80,6 +80,9 @@
       const by = new Map();
       (r.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!by.has(k)) by.set(k, { ...w, parts: [] }); by.get(k).parts.push(w.part); });
       T.wait = [...by.values()];
+      const v = await S.c.from('writing_revisions').select('submitted_at,writing_submissions(assignment_id,student_id,assignments(assignment_name),students(student_name,is_active,classes(class_code,class_name)))').is('seen_at', null).order('submitted_at', { ascending: false }), vb = new Map();
+      (v.data || []).forEach(x => { const w = x.writing_submissions, st = (w && w.students) || {}; if (!w || !st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; const k = w.assignment_id + '|' + w.student_id; if (!vb.has(k)) vb.set(k, { ...w, at: x.submitted_at }); });
+      T.rev = [...vb.values()];
       const o = await S.c.from('open_answers').select('assignment_id,student_id,q,kind,submitted_at,assignments(assignment_name),students(student_name,is_active,classes(class_code,class_name))').is('reviewed_at', null).not('submitted_at', 'is', null).order('submitted_at', { ascending: false }), ob = new Map();
       (o.data || []).forEach(w => { const st = w.students || {}, k = w.assignment_id + '|' + w.student_id; if (!st.is_active || /^00\./.test((st.classes || {}).class_code || '')) return; if (!ob.has(k)) ob.set(k, { ...w, L: [] }); ob.get(k).L.push(w.kind); });
       T.owait = [...ob.values()]; const nw = waitN();
@@ -94,7 +97,14 @@
       if (!(r.data || []).length) throw new Error('Không tìm thấy bài viết của học viên.');
     }
     async function afterWriting() { if (window.GBTodo) GBTodo.refresh(); await Promise.all([loadWait(), T.sub ? loadSubs() : null]).catch(() => {}); if (T.view === 'submissions') drawTeacher(); }
-    function waitHtml() {
+    const revOf = w => { const v = w.writing_revisions; return (Array.isArray(v) ? v[0] : v) || null; };
+    /* Bản revise em vừa nộp: chỉ để xem, không bắt buộc chấm lại nên không tính vào số bài chờ chấm */
+    function revHtml() {
+      const L = T.rev || []; if (!L.length) return '';
+      return `<section class="card t-wait"><h2>Bản revise mới<span class="tag bg-slate-100 text-slate-600">${L.length} bài</span></h2>${L.map(w => { const st = w.students, c = st.classes || {}, at = new Date(w.at); return `<div class="t-wait-r"><div><b>${esc(st.student_name)}</b><span>${esc(c.class_name || c.class_code || '')} · ${esc(String((w.assignments || {}).assignment_name || '').replace(/^IE · | · Mock test$/g, ''))} · nộp ${pad(at.getDate())}/${pad(at.getMonth() + 1)}</span></div><button type="button" class="btn-soft t-wait-go" data-t="grade" data-aid="${w.assignment_id}" data-stid="${w.student_id}">Xem</button></div>`; }).join('')}</section>`;
+    }
+    function waitHtml() { return waitMain() + revHtml(); }
+    function waitMain() {
       const L = T.wait || [], O = T.owait || [], open = !O.length ? '' : `<section class="card t-wait"><h2>Bài dịch, thu âm chờ chấm<span class="tag bg-slate-100 text-slate-600">${O.length} bài</span></h2>${O.map(w => { const st = w.students, c = st.classes || {}, at = new Date(w.submitted_at), v = w.L.filter(k => k === 'voice').length, t = w.L.length - v;
         return `<div class="t-wait-r"><div><b>${esc(st.student_name)}</b><span>${esc(c.class_name || c.class_code || '')} · ${esc(String((w.assignments || {}).assignment_name || '').replace(/ · (?:Mock|Practice) test$/, ''))} · ${[v ? v + ' bản thu' : '', t ? t + ' bài viết' : ''].filter(Boolean).join(', ')} · nộp ${pad(at.getDate())}/${pad(at.getMonth() + 1)}</span></div><button type="button" class="btn-soft t-wait-go" data-t="open-mark" style="margin-left:0!important;padding-left:0!important" data-aid="${w.assignment_id}" data-stid="${w.student_id}">Chấm</button></div>`; }).join('')}</section>`;
       if (!L.length) return open;
@@ -214,13 +224,15 @@
       const prog = /^IE/i.test(code) ? 'ielts' : /^AC12/i.test(code) ? 'ac12' : /^TO/i.test(code) ? 'toeic' : 'gs';
       const skill = /writing/.test(nm) ? 'writing' : /speaking/.test(nm) ? 'speaking' : /listening/.test(nm) ? 'listening' : /reading/.test(nm) ? 'reading' : (a.skill || '');
       const tot0 = sumFirst(D.subs.filter(r => r.assignment_id === aid && r.student_id === stid)), first = tot0 != null ? { score: tot0 } : null;
-      const [old, ws] = await Promise.all([S.c.from('grades').select('*').eq('student_id', stid).eq('assignment_id', aid).maybeSingle(), S.c.from('writing_submissions').select('part,body,word_count,reviewed_at,band,feedback').eq('student_id', stid).eq('assignment_id', aid).order('part')]);
+      const [old, ws] = await Promise.all([S.c.from('grades').select('*').eq('student_id', stid).eq('assignment_id', aid).maybeSingle(), S.c.from('writing_submissions').select('id,part,body,word_count,reviewed_at,band,feedback,writing_revisions(id,body,word_count,submitted_at,seen_at)').eq('student_id', stid).eq('assignment_id', aid).order('part')]);
       const W = (ws && ws.data) || [], inClass = W.length > 0 && W.every(w => w.reviewed_at && w.band == null && !w.feedback);
+      const nr = W.map(revOf).filter(v => v && !v.seen_at).map(v => v.id); /* mở ra xem là hết ở khung Bản revise mới */
+      if (nr.length) S.c.from('writing_revisions').update({ seen_at: new Date().toISOString() }).in('id', nr).then(z => { if (!z.error) afterWriting(); });
       const g = (old && old.data) || {}, cr = g.criteria || {};
       const inp = grInp;
       let body = '';
       if (prog === 'ielts' && skill === 'writing') {
-        body = W.map(w => `<div class="gr-essay"><b>Task ${esc(w.part)} · ${w.word_count || 0} từ</b><div tabindex="0" role="region" aria-label="Bài viết Task ${esc(w.part)}">${esc(w.body || '')}</div></div>`).join('') + bandForm(CRIT.writing, cr, g.band);
+        body = W.map(w => `<div class="gr-essay"><b>Task ${esc(w.part)} · ${w.word_count || 0} từ</b><div tabindex="0" role="region" aria-label="Bài viết Task ${esc(w.part)}">${esc(w.body || '')}</div></div>${revOf(w) ? `<div class="gr-essay"><b>Task ${esc(w.part)}, bản revise · ${revOf(w).word_count || 0} từ</b><div tabindex="0" role="region" aria-label="Bản revise Task ${esc(w.part)}">${esc(revOf(w).body)}</div></div>` : ''}`).join('') + bandForm(CRIT.writing, cr, g.band);
       } else if (prog === 'ielts' && skill === 'speaking') {
         body = bandForm(CRIT.speaking, cr, g.band);
       } else if (prog === 'ielts') {

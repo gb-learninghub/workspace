@@ -198,6 +198,24 @@
           if (window.lucide) window.lucide.createIcons();
         };
         const head = (t, sub) => `<div class="res-head"><b>${esc(t)}</b><button type="button" data-res-close class="icon-btn" aria-label="Đóng" title="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button></div>${sub ? `<div style="font-size:13px;color:#5F6B7A;margin-bottom:10px">${sub}</div>` : ''}`;
+        /* Ô viết bản revise: mở sẵn bài gốc để sửa, viết dở nhớ trên máy (gb_rv:<mã>:<bài>:<Task>) tới khi nộp */
+        const wrRevise = (code, WR) => document.querySelectorAll('#res-modal [data-rv]').forEach(b => { b.onclick = () => {
+          const part = +b.dataset.rv, w = WR.find(x => +x.part === part), key = `gb_rv:${S.code}:${code}:${part}`, box = b.parentNode, old = (() => { try { return localStorage.getItem(key); } catch (_) { return null; } })();
+          box.innerHTML = `<textarea rows="12" maxlength="20000" aria-label="Bản revise Task ${part}" spellcheck="false"></textarea><div class="wr-rb"><span></span><button type="button" class="lk">Nộp bản revise</button></div><p role="status" hidden></p>`;
+          const t = box.querySelector('textarea'), go = box.querySelector('button'), n = box.querySelector('.wr-rb span'), er = box.querySelector('p'), say = x => { er.hidden = !x; er.textContent = x; };
+          const words = () => { const k = t.value.trim(); return k ? k.split(/\s+/).length : 0; }, count = () => { n.textContent = words() + ' từ'; };
+          let sure = false; const reset = () => { sure = false; go.textContent = 'Nộp bản revise'; };
+          t.value = old || w.body || ''; count(); t.focus({ preventScroll: true }); t.setSelectionRange(0, 0);
+          t.oninput = () => { count(); reset(); say(''); try { localStorage.setItem(key, t.value); } catch (_) { } };
+          go.onclick = async () => {
+            if (!words()) { say('Em chưa viết gì.'); return; } if (t.value.trim() === String(w.body || '').trim()) { say('Bài chưa khác bản đầu, em sửa rồi hãy nộp.'); return; }
+            if (!sure) { sure = true; go.textContent = 'Xác nhận nộp'; say('Chỉ nộp được một lần. Bấm Xác nhận nộp để gửi.'); return; }
+            go.disabled = true; const r = await S.c.rpc('submit_writing_revision', { p_student_code: S.code, p_assignment_code: code, p_part: part, p_text: t.value });
+            if (r.error && !/already_submitted/.test(r.error.message)) { go.disabled = false; reset(); say(/not_reviewed/.test(r.error.message) ? 'Giáo viên chưa chấm xong bài này.' : 'Chưa nộp được, bài vẫn còn trên máy. Kiểm tra mạng rồi thử lại.'); return; }
+            try { localStorage.removeItem(key); } catch (_) { }
+            box.outerHTML = r.error ? '<div class="wr-no">Bài này đã nộp bản revise rồi.</div>' : `<details class="rs-d wr-b" open><summary>Đã nộp bản revise, ${esc(r.data.word_count)} từ</summary><div>${esc(t.value)}</div></details>`;
+          };
+        }; });
         /* Cửa sổ Xem lại chỉ ghi số câu đúng của từng phần (Bảo chốt 26/12/2026): không ghi câu nào đúng, câu nào sai, không đáp án, giải thích */
         document.addEventListener('click', async ev => {
           const b = ev.target.closest('[data-res]'); if (!b) return;
@@ -218,15 +236,17 @@
             /* Hai Task chấm chung một nhận xét thì chỉ hiện một lần ở trên */
             const WR = x.writing || [], one = WR.length > 1 && WR.every(w => w.reviewed && w.band === WR[0].band && w.feedback === WR[0].feedback);
             const note = w => !w.reviewed ? '<div class="wr-no">Giáo viên chưa chấm bài này.</div>' : w.band == null && !w.feedback ? '<div class="wr-no">Giáo viên đã sửa bài này trên lớp.</div>' : `<div class="wr-nx">${w.band != null ? `<b>Band ${esc(Number(w.band))}</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}</div>`;
+            /* Revise (Bảo yêu cầu 01/01/2027): giáo viên sửa rồi thì em nộp thêm đúng một bản, bài gốc và band giữ nguyên (bảng writing_revisions) */
+            const revise = w => !w.reviewed ? '' : w.revision ? `<details class="rs-d wr-b"><summary>Bản revise, ${esc(w.revision.word_count || 0)} từ, nộp ${gm(w.revision.at)}</summary><div>${esc(w.revision.body || '')}</div></details>` : `<div class="wr-rv"><button type="button" class="lk" data-rv="${esc(w.part)}">Revise</button></div>`;
             if (one) h += note(WR[0]);
             WR.forEach(w => {
-              h += `<h3 class="rs-p">Task ${esc(w.part)}<span>${esc(w.word_count || 0)} từ${w.late ? ', nộp trễ' : ''}</span></h3>${one ? '' : note(w)}<details class="rs-d wr-b"><summary>Bài viết của bạn</summary><div>${esc(w.body || '')}</div></details>`;
+              h += `<h3 class="rs-p">Task ${esc(w.part)}<span>${esc(w.word_count || 0)} từ${w.late ? ', nộp trễ' : ''}</span></h3>${one ? '' : note(w)}<details class="rs-d wr-b"><summary>Bài viết của bạn</summary><div>${esc(w.body || '')}</div></details>${revise(w)}`;
             });
             wrSee(code, WR);
             /* câu giáo viên chấm của đề soạn: dịch, viết đoạn, thu âm */
             OP.forEach(w => { h += `<h3 class="rs-p">Câu ${esc(w.q)}<span>${w.kind === 'voice' ? 'Bài nói ' + Math.floor((w.secs || 0) / 60) + ':' + pad((w.secs || 0) % 60) : 'Bài viết'}</span></h3>${!w.done ? '<div class="wr-no">Giáo viên chưa chấm câu này.</div>' : `<div class="wr-nx">${w.score != null ? `<b>${esc(Number(w.score))}/10</b>` : ''}${w.feedback ? `<div>${esc(w.feedback)}</div>` : ''}${w.score == null && !w.feedback ? '<div>Giáo viên đã xem bài này.</div>' : ''}</div>`}${w.kind === 'voice' && !w.transcript ? '' : `<details class="rs-d wr-b"><summary>${w.kind === 'voice' ? 'Lời em nói, máy chép lại' : 'Bài viết của bạn'}</summary><div>${esc((w.kind === 'voice' ? w.transcript : w.body) || '')}</div></details>`}`; });
             if (!(x.locked ? as.first_score != null : (x.parts || []).length) && !WR.length && !OP.length) h += '<div style="font-size:14px;color:#5F6B7A">Chưa có bài nộp.</div>';
-            showRes(h);
+            showRes(h); wrRevise(code, WR);
           } catch (e) { showRes(head('Kết quả', 'Không tải được kết quả. Thử lại sau.')); }
         });
       }
