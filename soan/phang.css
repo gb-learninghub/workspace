@@ -1,5 +1,5 @@
 /* Trang làm bài dạng phẳng (Bảo yêu cầu 28/12/2026): Mock, Practice của mọi đề soạn trong Học liệu, kể cả IELTS (html.is-ie). Không bo góc, không hộp, không bóng: đáp án, câu hỏi ngăn bằng vạch, đang chọn thì nền vàng nhạt.
-   In-class nạp thêm phang-ic.css (từ Đề 12), file đề cũ hơn không dùng file này. Chỉ đổi cách vẽ, không đổi chữ. run.js và exam-preview.js cùng nạp: sửa thì tăng ?v= ở cả hai chỗ. */
+   In-class nạp thêm phang-ic.css (từ Đề 12). Mock, Practice IELTS 11, 12, 13 cũng nạp; file đề cũ hơn không dùng file này. Chỉ đổi cách vẽ, không đổi chữ. run.js và exam-preview.js cùng nạp: sửa thì tăng ?v= ở cả hai chỗ. */
 :is(#a#a#a#a,html) :is(*,*::before,*::after){border-radius:0!important}
 :is(#a#a,html){--ac:#16181D;--acl:#F3F2EF;--cream:#fff;--cl:#DDD9D0;--line:#DDD9D0;--soft:#F3F2EF;--panel:#F3F2EF;--on:#F8EFCF;--mut:#5F6B7A}
 /* đáp án */

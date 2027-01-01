@@ -3,6 +3,7 @@
    2. Trang bài xóa phần sau dấu ? khi vào bài: giữ lại ?s=mã, để tải lại trang vẫn đúng em đó, không rơi về mã của người dùng máy trước.
    3. Ô nhập mã: dán cả link hay gõ có khoảng trắng thì cũng lấy đúng mã.
    4. Link có &p=1.2 (thứ tự phần, từ 0; trang học viên gắn khi đang giờ học): vào bài xong thì mở đúng phần đầu tiên trong đó, tải lại trang vẫn đúng. Bài ở soan/ do soan/run.js lo.
+   5. Trong giờ học, bài Practice chỉ mở các phần giáo viên chọn cho buổi (RPC student_buoi), phần khác ẩn, lỡ sang thì tự về; hết giờ thì mở lại đủ phần.
    Mã 0000 (giáo viên) không giữ trên địa chỉ. */
 (function () {
   'use strict';
@@ -50,5 +51,35 @@
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) read(); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') read(); }, true);
+  /* khóa theo phần của buổi: chỉ ở Practice, hỏi lại mỗi phút nên giáo viên đổi bài giữa giờ thì trang em đổi theo; mất mạng thì giữ như đang có */
+  if (/-practice\.html$/.test(location.pathname)) (function () {
+    var W = null, asked = 0, who = '', doc = (/[?&]d=(\d+)/.exec(location.search) || [])[1];
+    function mine(p) { p = String(p || ''); return soan ? /^soan\/de-practice\.html/.test(p) && (/[?&]d=(\d+)/.exec(p) || [])[1] === doc : !!p && decodeURIComponent(location.pathname).slice(-p.length - 1) === '/' + p.split('?')[0]; }
+    /* đề chưa giao cho lớp thì server không trả đường dẫn: nhận theo số đề, kỹ năng trong tên file IELTS */
+    function same(x) { var m = /\/ielts(\d+)-(reading|listening|writing)-practice\.html$/.exec(location.pathname); return x.path ? mine(x.path) : !!m && +m[1] === +(/\d+/.exec(x.g || '') || [0])[0] && m[2] === String(x.sk || '').toLowerCase(); }
+    function ask() {
+      var sb = (window.DATA || {}).sb; if (!sb || !cur || cur === '0000' || (who === cur && Date.now() - asked < 60000)) return; asked = Date.now(); if (who !== cur) W = null; who = cur;
+      fetch(sb.url + '/rest/v1/rpc/student_buoi', { method: 'POST', headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_student_code: cur }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (L) {
+          if (!Array.isArray(L)) return; var M = L.filter(function (x) { return same(x); }), P = [];
+          /* có mục chọn cả đề thì không khóa */
+          if (M.length && M.every(function (x) { return (x.p || []).length; })) M.forEach(function (x) { x.p.forEach(function (i) { i = soan && window.GBPart ? window.GBPart(+i) : +i; if (i >= 0 && P.indexOf(i) < 0) P.push(i); }); });
+          W = P.length ? P : null; hold();
+        }).catch(function () { /* mất mạng */ });
+    }
+    function show(b, on) { var o = on ? '' : 'none'; if (b.style.display === o) return; if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); }
+    /* phần không có ở trang này thì coi như không khóa, kẻo ẩn hết */
+    function hold() {
+      var A = W;      var B = [].slice.call(document.querySelectorAll('.tabs, #ft .seq')).filter(function (b) { return b.querySelector('.tab'); }); if (!B.length) return;
+      if (A && !A.some(function (i) { return i < B[0].querySelectorAll('.tab').length; })) A = null;
+      B.forEach(function (b) { [].forEach.call(b.querySelectorAll('.tab'), function (t, i) { show(t, !A || A.indexOf(i) >= 0); }); });
+      var T = [].slice.call(B[0].querySelectorAll('.tab')), G = document.querySelectorAll('#tiles .tg'); if (G.length === T.length) [].forEach.call(G, function (g, i) { show(g, !A || A.indexOf(i) >= 0); });
+      if (!A) return; if (A.length === 1) [].forEach.call(document.querySelectorAll('.ov button'), function (b) { if (/^(Passage tiếp theo|Next part|Phần tiếp theo)$/.test(b.textContent.trim())) show(b, false); });
+      if (document.querySelector('.ov')) return;
+      var ok = A.filter(function (i) { return i < T.length; }), at = T.findIndex(function (b) { return b.classList.contains('on'); }); if (at < 0) at = T.findIndex(function (b) { return b.closest('.pcap'); });
+      if (at >= 0 && ok.length && ok.indexOf(at) < 0) T[ok.reduce(function (a, i) { return Math.abs(i - at) < Math.abs(a - at) ? i : a; })].click();
+    }
+    setInterval(function () { ask(); hold(); }, 250);
+  })();
   window.GBCode = { clean: clean };
 })();

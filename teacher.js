@@ -353,7 +353,7 @@
       try { await icSelLoad(l, p); } catch (e) { T.icSelErr = true; } if (T.icSel === k) icDayPaint(l[0].class_id);
     }
     /* Mỗi chương trình một hàng: bài nên mở (giao cho buổi, giao tuần này, bài mới nhất các em đã làm, không có thì bài mới nhất) kèm nút Bài khác xổ danh sách để mở hoặc gộp (Bảo yêu cầu 28/12/2026) */
-    function icPanel(l, many, given) {
+    function icPanel(l, many, given, more) {
       const inLib = new Set(Object.values(T.libPos).map(p => p.prog + '|' + p.group)), on = new Set(icPicked(l).map(t => t.u));
       const html = icProgsIn(l).map(p => {
         const ss = l.filter(s => icProgsOf((s.classes || {}).class_code).includes(p)), code = (ss[0].classes || {}).class_code, ds = [...new Set(ss.map(s => s.class_id))].map(c => T.icDone[String(c)]), wait = ds.some(d => !d), tot = wait ? 0 : ds.reduce((t, d) => t + d.n, 0);
@@ -365,8 +365,8 @@
           const best = (items.find(x => x.f.ly && x.at) || items.find(x => x.f.ly)) || items.find(x => x.at === 'Buổi này') || items.find(x => x.at) || items.find(x => x.n) || items[0], open = T.icMenu === key;
           const a = (x, c) => `<a class="${c}" href="${esc(safeUrl(x.f.url) + (x.f.url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener" title="Mở In-class ${esc(x.nm)}">${esc(x.nm)}</a>`, st = x => `<span class="t-ic-st">${x.at ? `<em>${x.at}</em>` : ''}${x.count ? `<i>${x.count}</i>` : ''}</span>`;
           const add = x => { const u = icKey(x.f.url), nm = (many ? icShort(p) + ' · ' : '') + x.nm; return u ? `<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(u)}" data-n="${esc(nm)}" aria-pressed="${on.has(u)}" aria-label="${esc((on.has(u) ? 'Bỏ ' : 'Gộp ') + nm)}">${on.has(u) ? 'Bỏ' : 'Gộp'}</button>` : ''; };
-          const has = icPicked(l).some(t => t.pr ? t.pr === p && (!L[0].sub || (L[0].sub === 'TN') === icWhole(t.sk)) : items.some(x => icKey(x.f.url) === t.u)); /* đã chọn bài thì chỉ hiện bài đã chọn */
-          if (icExam(L[0])) { const sel = T.icSel === key; if (!T.icDe[key]) T.icDe[key] = L.some(g => g.label === best.nm.split(' · ')[0]) ? best.nm.split(' · ')[0] : L[0].label; return `<div class="t-ic-r">${has ? '<b class="t-ic-lb">Chọn thêm</b>' : lb + a(best, 't-ic-go1') + st(best)}<button type="button" class="t-ic-more" data-t="icsel" data-k="${esc(key)}" data-p="${esc(p)}" aria-expanded="${sel}">${sel ? 'Thu gọn' : 'Chọn phần'}</button></div>${sel ? icSelHtml(l, p, key, many) : ''}`; }
+          const mine = t => t.pr ? t.pr === p && (!L[0].sub || (L[0].sub === 'TN') === icWhole(t.sk)) : items.some(x => icKey(x.f.url) === t.u), has = icPicked(l).some(mine); /* đã chọn bài thì chỉ hiện bài đã chọn, nút Chọn phần lên hàng của bài đó (more, xem icPickBar) */
+          if (icExam(L[0])) { const sel = T.icSel === key; if (!T.icDe[key]) T.icDe[key] = L.some(g => g.label === best.nm.split(' · ')[0]) ? best.nm.split(' · ')[0] : L[0].label; const bt = `<button type="button" class="t-ic-more" data-t="icsel" data-k="${esc(key)}" data-p="${esc(p)}" aria-expanded="${sel}">${sel ? 'Thu gọn' : 'Chọn phần'}</button>`; if (has) more.push([mine, bt]); return `${has ? '' : `<div class="t-ic-r">${lb + a(best, 't-ic-go1') + st(best)}${bt}</div>`}${sel ? icSelHtml(l, p, key, many) : ''}`; }
           return `<div class="t-ic-r">${has ? '<b class="t-ic-lb">Chọn thêm</b>' : lb + a(best, 't-ic-go1' + (best.f.ly ? ' is-ly' : '')) + (best.f.ly ? '' : st(best))}${items.length > 1 ? `<button type="button" class="t-ic-more" data-t="icmenu" data-k="${esc(key)}" aria-expanded="${open}">Bài khác<i data-lucide="chevron-down"></i></button>` : ''}${open ? `<ul class="t-ic-menu">${items.map(x => `<li>${a(x, '')}${st(x)}${add(x)}</li>`).join('')}</ul>` : ''}</div>`; };
         /* AC12: hai nhóm, mỗi nhóm một hàng */
         const subs = IC_SUBS.map(([k, n]) => [n, packs.filter(g => g.sub === k)]).filter(x => x[1].length);
@@ -375,9 +375,10 @@
       return `<div class="t-ic-pick">${html}</div>`;
     }
     /* Trang In-class theo lớp (inclass.html): các phần của buổi, phần đã dạy, thêm phần ngay trong trang; các lớp học cùng giờ chung một trang */
-    function icPickBar(l) {
-      const L = icPicked(l), p = icExams(l)[0], K = p ? icSkills(p) : [], sk = p && icSkOf(l, p);
-      return `<div class="t-ic-bar${p ? ' has-rd' : ''}"><div class="t-ic-bh"><b>Buổi này dạy</b>${p ? `${K.length > 1 ? `<select class="t-sel-de" data-icsk="${p}" aria-label="Kỹ năng của buổi">${K.map(x => `<option${x === sk ? ' selected' : ''}>${x}</option>`).join('')}</select>` : `<span>${L.length ? 'Đã chọn ' + L.length : 'Chưa chọn'}</span>`}<button type="button" class="t-ic-rd" data-t="icrandom">${L.some(t => t.rd) ? 'Đổi bài' : 'Ngẫu nhiên'}</button>` : `<span>${L.length ? 'Đã chọn ' + L.length : 'Chưa chọn'}</span>`}<a class="t-ic-go" href="inclass.html?b=${encodeURIComponent(icSlotKey(l))}" target="_blank" rel="noopener">Mở In-class</a></div>${L.map(t => `<div class="t-ic-one"><span title="${esc(t.n)}">${esc(t.n)}</span><button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></div>`).join('')}</div>`;
+    /* Hàng đầu: kỹ năng, Mở In-class. Mỗi bài đã chọn một hàng: tên, Đổi bài, Chọn phần, Bỏ (Bảo yêu cầu 01/01/2027) */
+    function icPickBar(l, more) {
+      const rdAt = Math.max(0, icPicked(l).findIndex(t => t.rd)), L = icPicked(l), p = icExams(l)[0], K = p ? icSkills(p) : [], sk = p && icSkOf(l, p), rd = `<button type="button" class="t-ic-rd" data-t="icrandom">${L.some(t => t.rd) ? 'Đổi bài' : 'Ngẫu nhiên'}</button>`;
+      return `<div class="t-ic-bar${p ? ' has-rd' : ''}"><div class="t-ic-bh"><b>Buổi này dạy</b>${p ? `${K.length > 1 ? `<select class="t-sel-de" data-icsk="${p}" aria-label="Kỹ năng của buổi">${K.map(x => `<option${x === sk ? ' selected' : ''}>${x}</option>`).join('')}</select>` : `<span>${L.length ? 'Đã chọn ' + L.length : 'Chưa chọn'}</span>`}` : `<span>${L.length ? 'Đã chọn ' + L.length : 'Chưa chọn'}</span>`}<a class="t-ic-go" href="inclass.html?b=${encodeURIComponent(icSlotKey(l))}" target="_blank" rel="noopener">Mở In-class</a></div>${p && !L.length ? `<div class="t-ic-one is-no"><p>Chưa chọn bài</p><div class="t-ic-act">${rd}</div></div>` : ''}${L.map((t, i) => `<div class="t-ic-one"><span title="${esc(t.n)}">${esc(t.n)}</span><div class="t-ic-act">${p && i === rdAt ? rd : ''}${more.filter(x => L.findIndex(x[0]) === i).map(x => x[1]).join('')}<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></div></div>`).join('')}</div>`;
     }
     async function icPickSet(el, u, n) {
       const l = icSlot(el), was = icPicked(l), p = icPickSave(l, was.some(t => t.u === u) ? was.filter(t => t.u !== u) : was.concat(icFile(l, u, n)));
@@ -435,7 +436,7 @@
       const lb = f => f.prog === 'Khác' || mine.some(z => z !== f && z.prog === f.prog && z.group === f.group) ? f.title : (many ? icShort(f.prog) + ' · ' : '') + f.group;
       /* Bài giao tuần này đã có ô bên dưới thì chỉ ghi nhãn ở ô đó, không lặp thêm một hàng */
       const shown = new Set(l.flatMap(s => icPacks((s.classes || {}).class_code)).flatMap(g => g.list.map(f => f.url))), given = new Map(mine.map(f => [f.url, f.at])), rest = mine.filter(f => !shown.has(f.url));
-      return icPickBar(l) + (rest.length ? `<div class="t-ic-mine"><span>${rest.every(f => f.at) ? 'Buổi này' : 'Giao tuần này'}</span><div class="t-ic-files">${rest.map(f => link(f, lb(f))).join('')}</div></div>` : '') + (packs ? icPanel(l, many, given) : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
+      const more = [], panel = packs ? icPanel(l, many, given, more) : ''; return icPickBar(l, more) + (rest.length ? `<div class="t-ic-mine"><span>${rest.every(f => f.at) ? 'Buổi này' : 'Giao tuần này'}</span><div class="t-ic-files">${rest.map(f => link(f, lb(f))).join('')}</div></div>` : '') + (packs ? panel : mine.length ? '' : '<p class="t-none">Chương trình của lớp chưa có file In-class.</p>');
     }
     function icDayPaint(cid) {
       $('app').querySelectorAll('.t-slot').forEach(c => { const l = icSlot(c); if (!l.length || (cid != null && !l.some(s => s.class_id === cid))) return; c.querySelector('.t-ic-box').innerHTML = icDayBox(l); });
