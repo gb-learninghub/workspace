@@ -351,6 +351,12 @@
       { f: 'Part 1', L: ['! PART 1', '* Your home town', '1. Where is your home town?', '2. What do you like about it?'], K: [] },
       { f: 'Part 2', L: ['! PART 2', 'Describe a meal you enjoyed recently.', 'You should say:', 'what you ate', 'who you were with', 'where you had it', 'and explain why you enjoyed it.'], K: [] },
       { f: 'Part 3', L: ['! PART 3', '* Food and family', '1. Why do some families eat together less often now?', '2. Should children learn to cook at school?'], K: [] }
+    ] },
+    ly: { name: 'Lý thuyết', note: ['Xóa mục không dùng, thay nội dung mẫu bằng của mình. Cần thêm mục thì chép cả mục, kể cả dòng vàng.', 'Giữ dòng nền vàng: trang nhìn vào đó để biết kiểu mục. Trong ngoặc là tên mục, học sinh sẽ thấy tên này.', 'Muốn gắn vào bài tập hay đề thi thì dán các mục này lên đầu file đó, trên dòng nền vàng đầu tiên. IELTS chưa dùng được.', 'Đề thi TN THPT, V-ACT, TOEIC dùng hai mục Từ vựng và Ngữ pháp.'], parts: [
+      { f: 'Từ vựng', L: ['! Lý thuyết: Từ vựng (Nấu ăn)', [['Từ', 'Từ loại', 'Phiên âm', 'Nghĩa', 'Ví dụ'], ['recipe', 'n', '/ˈresəpi/', 'công thức nấu ăn', 'This recipe needs two eggs.'], ['delicious', 'adj', '/dɪˈlɪʃəs/', 'ngon', 'The soup is delicious.']]], K: [] },
+      { f: 'Ngữ pháp', L: ['! Lý thuyết: Ngữ pháp (Present perfect)', '* Công thức', 'Khẳng định: S + have/has + V3/ed', 'Phủ định: S + have/has + not + V3/ed', 'Câu hỏi: Have/Has + S + V3/ed?', '* Cách dùng', 'Việc bắt đầu trong quá khứ và còn kéo dài tới hiện tại.', '* Dấu hiệu nhận biết', 'since, for, already, yet, just', '* Ví dụ', 'She has lived here since 2015. (Cô ấy sống ở đây từ năm 2015.)', 'Have you finished your homework yet? (Em làm xong bài tập chưa?)', '* Lỗi hay gặp', 'She has went home. → She has gone home.'], K: [] },
+      { f: 'Phát âm', L: ['! Lý thuyết: Phát âm (Đuôi -ed)', '/t/: sau âm vô thanh, trừ /t/', 'Ví dụ: worked /wɜːkt/, stopped /stɒpt/', '/ɪd/: sau âm /t/ và /d/', 'Ví dụ: wanted /ˈwɒntɪd/, needed /ˈniːdɪd/', '/d/: sau nguyên âm và các âm hữu thanh còn lại', 'Ví dụ: played /pleɪd/, opened /ˈəʊpənd/', 'Lưu ý: xét theo âm cuối, không xét theo chữ cái cuối.'], K: [] },
+      { f: 'Khác', L: ['! Lý thuyết: Khác (Viết email cho bạn)', '* Mở đầu', 'Chào bằng Hi hoặc Dear, rồi tới tên người nhận.', '* Kết thúc', 'Ghi Best wishes hoặc See you soon, xuống dòng rồi ký tên.'], K: [] }
     ] }
   };
   /* set: 'gs' hoặc tên ở SHEETS; nd, forms xem modelOf; TOEIC cũng chọn được từng Part bằng forms */
@@ -375,6 +381,7 @@
     P.forEach(p => {
       if (p.t) o += para(run(p.f + ': ' + p.t, { b: 1, n: YEL }), { top: 240, bot: 60, keep: 1 });
       p.L.forEach(x => {
+        if (Array.isArray(x)) { const w = [1800, 1100, 1900, 2400], n = w.reduce((a, b) => a + b, 0); o += table([...w, FULL - n], x.map((r, i) => r.map(z => para(run(z, i ? {} : { b: 1 }), { bot: 0 }))), { line: 'BFBFBF', head: 1, pad: 50 }) + gap(60); return; }
         const c = /^[!*^~] /.test(x) ? x[0] : '', t = c ? x.slice(2) : x; if (c === '!') { o += para(run(t, { b: 1, n: YEL }), { top: p.t ? 60 : 240, bot: 60, keep: 1 }); return; }
         if (c === '*') { o += para(B(t), { keep: 1 }); return; } if (c === '^') { o += para(B(t), { jc: 'center', keep: 1 }); return; } if (c === '~') { o += para(line(t)); return; }
         t.split('\n').forEach(z => { const q = /^((?:Question )?\d{1,3}\.)(?: (.*))?$/.exec(z); o += q ? para(B(q[1]) + (q[2] ? run(' ') + line(q[2]) : ''), { top: 60, keep: 1 }) : para(opts(z), TB); });

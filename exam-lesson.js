@@ -130,15 +130,16 @@ window.GBLesson = (function () {
     const C = H.map((m, i) => p.tb.slice(1).flatMap(r => str((r[i] || {}).h).split(/<br\s*\/?>/).filter(text).map(h => wordsOf(text(h))))); if (C.some(L => !L.length || L.some(w => !w))) return null; return { ...blank('ph', label), a: H.map((m, i) => ({ ...NEW.a(), h: m[1], w: C[i].flat() })) };
   }
   /* chỉ xếp vào mẫu khi chắc: không chắc thì để nguyên ở Ghi chú, không bỏ chữ nào */
-  function from(label, paras) {
+  /* sure: file ghi rõ "Lý thuyết: Ngữ pháp" thì luôn xếp vào mẫu Ngữ pháp */
+  function from(label, paras, sure) {
     const L = list(paras).filter(p => p.tb || text(p.h) || list(p.pic).length || p.img), copy = p => ({ ...(p.tb ? { tb: p.tb.map(r => r.map(c => ({ ...c }))), ...(p.th ? { th: true } : {}) } : { h: p.h }), ...(list(p.pic).length ? { pic: p.pic } : {}) }), note = { ...blank('nt', label), b: L.map(copy) }, pic = L.some(p => list(p.pic).length || p.img);
     if (pic || !L.length) return note; const T = L.filter(p => p.tb);
     if (T.length) return note;
-    const W = L.map(p => LINE.exec(text(p.h))); if (L.length > 2 && W.every(m => m && !isForm(m[0]) && m[1].split(' ').length < 6)) return { ...blank('voc', label), r: lines(L.map(p => text(p.h)).join('\n')) };
-    if (!L.some(p => isForm(text(p.h)))) return note; const g = { ...blank('gr', label), f: [], x: [], e: [] }, add = (k, h) => { g[k] += (g[k] ? '<br>' : '') + h; }; let on = 'u';
+    const W = L.map(p => LINE.exec(text(p.h))); if (!sure && L.length > 2 && W.every(m => m && !isForm(m[0]) && m[1].split(' ').length < 6)) return { ...blank('voc', label), r: lines(L.map(p => text(p.h)).join('\n')) };
+    if (!sure && !L.some(p => isForm(text(p.h)))) return note; const g = { ...blank('gr', label), f: [], x: [], e: [] }, add = (k, h) => { g[k] += (g[k] ? '<br>' : '') + h; }; let on = 'u';
     for (const p of L.flatMap(p => p.h.split('<br>').map(h => ({ h }))).filter(p => text(p.h))) {
       const H = HEADS.find(x => x[1].test(text(p.h))); if (H) { on = H[0]; continue; } const lead = /^\s*(cách dùng|cách sử dụng|dấu hiệu(?: nhận biết)?)\s*:\s*/i.exec(p.h); if (lead) { on = /^c/i.test(lead[1]) ? 'u' : 's'; p.h = p.h.slice(lead[0].length); if (!text(p.h)) continue; } const t = text(p.h);
-      if (on === 'e') return note; if (isForm(t) && !EXAM.test(t)) { const m = /^\W*?(\([+?\-\u2013]\)|[^:+]{2,28}?)\s*:\s*(.+)$/.exec(t) || /^(\([+?\-\u2013]\))\s*(.+)$/.exec(t), nm = m && { '(+)': 'Khẳng định', '(-)': 'Phủ định', '(\u2013)': 'Phủ định', '(?)': 'Câu hỏi' }[m[1]]; g.f.push(m ? { l: esc(nm || m[1].trim()), h: esc(m[2]) } : { l: '', h: p.h }); continue; }
+      if (on === 'e') { if (!sure) return note; const c = /^\W*?(?:sai\s*:\s*)?(.+?)\s*(?:→|->|=>)\s*(?:đúng\s*:\s*)?(.+)$/i.exec(t); g.e.push(c ? { a: esc(c[1]), b: esc(c[2]) } : { a: p.h, b: '' }); continue; } if ((isForm(t) || sure && on === 'f') && !EXAM.test(t)) { const m = /^\W*?(\([+?\-\u2013]\)|[^:+]{2,28}?)\s*:\s*(.+)$/.exec(t) || /^(\([+?\-\u2013]\))\s*(.+)$/.exec(t), nm = m && { '(+)': 'Khẳng định', '(-)': 'Phủ định', '(\u2013)': 'Phủ định', '(?)': 'Câu hỏi' }[m[1]]; g.f.push(m ? { l: esc(nm || m[1].trim()), h: esc(m[2]) } : { l: '', h: p.h }); continue; }
       if (on === 'x' || EXAM.test(t)) { const old = g.x[g.x.length - 1]; if (old && !old.v && /^\(.*[\u00c0-\u1ef9].*\)\s*\.?$/.test(t)) { old.v = p.h.replace(/^((?:<[^>]*>)*)\(/, '$1').replace(/\)(\s*\.?(?:<[^>]*>)*)$/, ''); continue; } const raw = p.h.replace(EXAM, '').replace(/^((?:<[^>]*>)*)\s*[-\u2013\u2022]\s+/, '$1'), m = /^(.*?[.!?])\s*[([](.*[\u00c0-\u1ef9].*)[)\]]\s*\.?$/.exec(raw); g.x.push(m ? { h: m[1], v: m[2] } : { h: raw, v: '' }); continue; }
       if (on === 'f') { g.f.push({ l: '', h: p.h }); continue; } add(on === 's' ? 's' : 'u', p.h);
     }
@@ -153,6 +154,11 @@ window.GBLesson = (function () {
     W.forEach(p => { if (!isHead(p.h)) { S[S.length - 1][1].push(p); return; } const z = S[S.length - 1]; if (S.length > 1 && !z[1].length) { lead.push(z[0]); S.pop(); } S.push([p.h, []]); });
     if (!S[0][1].length) S.shift(); const G = S.map(([t, P], i) => { const g = from(calm(text(t)), P); if (!i && lead.length && g.k === 'gr') g.u = lead.join('<br>') + (g.u ? '<br>' + g.u : ''); return g; });
     if (S.length > 1 && S.every(z => z[1].length) && G.every(g => g.k === 'gr')) return G; const one = from(label, W); return [one.k === 'nt' ? from(label, L) : one];
+  }
+  /* mục có ghi rõ kiểu trong file (exam-theory.js, readTagged) */
+  function make(k, label, paras) {
+    const pic = list(paras).some(p => list(p.pic).length || p.img || p.tb && !boxed(p)); if (k === 'gr' && !pic) return [from(label, open(list(paras)), true)];
+    if (k === 'nt') return [{ ...blank('nt', label), b: list(paras).map(p => ({ ...(p.tb ? { tb: p.tb.map(r => r.map(c => ({ ...c }))), ...(p.th ? { th: true } : {}) } : { h: p.h }), ...(list(p.pic).length ? { pic: p.pic } : {}) })) }]; return many(label, paras);
   }
   function many(label, paras) {
     const L = list(paras).filter(p => p.tb || text(p.h) || list(p.pic).length || p.img), out = [], V = L.map(p => p.tb ? vocOf(p) : null), PT = L.map(p => phonTb(label, p)); let run = []; const flush = () => { if (run.length) out.push(...gram(label, run)); run = []; }; if (!L.length) return [from(label, paras)];
@@ -309,5 +315,5 @@ h3{font-size:.9375em;color:var(--h,#1D5FBF);border-bottom:1px solid #6B6F78;padd
     const st = document.createElement('style'); st.textContent = CSS + (O.edit ? ECSS : ''); document.head.append(st); document.title = d.title + ' · Lý thuyết'; document.body.replaceChildren(); document.body.classList.toggle('in', !!O.inside); root = document.body; size(+store.get('gb_ly_fs') || (innerWidth >= 1800 ? 22 : innerWidth >= 1600 ? 20 : 16)); wire(); draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!O.edit) draw(1); }); tell({ ready: 1 });
   }
-  return { KINDS, SK: Object.keys(SK), aim, blank, clean, pack, words, voice, spoken, apply, from, many, lines, okQ, text, show };
+  return { KINDS, SK: Object.keys(SK), aim, blank, clean, pack, words, voice, spoken, apply, from, many, make, lines, okQ, text, show };
 })();

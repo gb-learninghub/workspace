@@ -43,8 +43,24 @@
   const cell = c => c.reduce((o, p) => K.put(o, p), { h: c.map(p => K.htmlOf(p)).filter(Boolean).join('<br>') });
   const weigh = P => P.paras.reduce((n, p) => n + (p.tb ? 200 : plain(p.h).length + (p.img || p.pic ? 60 : 0)), 0);
 
+  /* file theo Template: "Lý thuyết: Ngữ pháp (Present simple)" mở một mục, ghi rõ kiểu và tên nên không phải đoán; mục kéo dài tới dòng mốc kế tiếp, tới câu hỏi hoặc phần đáp án */
+  const LYT = /^\s*lý thuyết\s*:\s*(từ vựng|ngữ pháp|phát âm|khác)\s*(?:\((.+)\))?\s*$/i, lyTag = p => p.tb ? null : LYT.exec(p.t.normalize('NFC')), KIND = { 'từ vựng': ['voc', 'Từ vựng'], 'ngữ pháp': ['gr', 'Ngữ pháp'], 'phát âm': ['ph', 'Ngữ âm'], 'khác': ['nt', ''] };
+  const OVER = /^\W*(?:part [1-7]\s*[:–-]|part [1-4]\s*$|reading passage|writing task|(?:questions?|câu)\s*\d+|(?:read|mark) the (?:following|letter)|(?:answer )?keys?\W*$|(?:bảng )?đáp án\W*$)/i, tagged = ps => ps.some(lyTag);
+  function readTagged(ps) {
+    const out = []; let u = 0, P = null;
+    items(ps).forEach(x => {
+      if (!x.rows) {
+        const p = x.p, t = p.t.trim(), m = lyTag(x.own[0]), n = !m && (!P || bold(p)) && SP.unitOf(t); if (n) { u = n; P = null; return; }
+        if (m) { const [lk, sc] = KIND[m[1].toLowerCase()]; P = { u, sc, lk, label: (m[2] || '').trim() || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), paras: [], used: [x.own[0]] }; out.push(P); return; }
+        if (P && (X.tagOf(p) || OVER.test(t) || EX.test(t) && bold(p))) P = null; if (!P) return; P.used.push(...x.own); if (t || p.img) P.paras.push(K.put({ h: t ? K.htmlOf(p) : '', src: false }, p)); return;
+      }
+      if (P) { P.used.push(...x.own); if (x.rows.some(full)) P.paras.push(table(x.rows, titled(x.rows.find(full)))); }
+    });
+    return out.filter(z => weigh(z));
+  }
   /* all: file Bảo đã chọn là Lý thuyết mà không có câu hỏi nào thì lấy hết, trừ đoạn bài tập */
   function read(ps, all) {
+    if (tagged(ps)) return readTagged(ps);
     const I = items(ps), out = []; let u = 0, sc = '', on = !!all, P = null, head = [], base = null, inner = false; /* base: Unit lúc mở đề mục; inner: Unit đổi từ trong bảng của đề mục đó, sang đề mục khác thì trả về base */
     /* đề mục đứng ở i có dẫn vào phần giảng không: xem vài dòng kế tiếp, gặp bài tập trước thì thôi */
     const leads = i => { for (let j = i + 1; j < I.length && j < i + 7; j++) { const x = I[j]; if (x.rows) return titled(x.rows.find(r => full(r) > 1) || []); const t = x.p.t.trim(); if (TELL.test(t)) return true; if (EX.test(t) || isAsk(t) || isKey(t)) return false; } return false; };
@@ -76,8 +92,13 @@
   /* chữ hoa hết thì đổi về chữ thường cho dễ đọc trên tab */
   const nice = s => { s = s.replace(/\s+/g, ' ').trim(); if (caps(s) && s.length > 5) s = s[0] + s.slice(1).toLowerCase(); return s.length > 60 ? s.slice(0, 58).replace(/\s+\S*$/, '') + '…' : s; };
   const unitName = u => u ? 'Unit ' + pad(u) : '';
-  const partOf = (z, many) => ({ label: (many && z.u ? 'Unit ' + z.u + ' · ' : '') + nice(z.label), kind: '', lead: '', title: '', mode: 'read', paras: z.paras, qs: [], ...(z.img ? { img: true } : {}) });
+  const partOf = (z, many) => ({ label: (many && z.u ? 'Unit ' + z.u + ' · ' : '') + nice(z.label), kind: '', lead: '', title: '', mode: 'read', ...(z.lk ? { lk: z.lk } : {}), paras: z.paras, qs: [], ...(z.img ? { img: true } : {}) });
   const doc = parts => ({ v: 1, format: 'ly', type: LY, parts, files: { de: '', key: '' }, notes: [] });
+  /* cắt đề và đáp án khi có phần lý thuyết ghi rõ: bỏ lý thuyết ra rồi mới cắt, không thì công thức, ví dụ bị hiểu là câu hỏi; lý thuyết trả lại vào đầu phần đề */
+  const split0 = X.split; X.split = (f, ps, name) => {
+    if (f === 'ly' || !ps || !tagged(ps)) return split0(f, ps, name); const gone = new Set(readTagged(ps).flatMap(z => z.used)), rest = Object.assign(ps.filter(p => !gone.has(p)), { marked: ps.marked, gv: ps.gv }), r = split0(f, rest, name); if (!r || !r.de) return r;
+    return { ...r, de: Object.assign([...ps.filter(p => gone.has(p)), ...r.de], { marked: r.de.marked, gv: r.de.gv }) };
+  };
   X.add('ly', {
     split: ps => ({ de: pick(ps).length ? ps : null, key: null }),
     parse(de) { const L = pick(de); if (!L.length) throw new Error('ly_empty'); const many = new Set(L.map(z => z.u)).size > 1; return doc(L.map(z => partOf(z, many))); },
@@ -102,5 +123,5 @@
     const pics = h => (h.pic || []).filter(x => x.src).map(x => [x.src, x.w, x.h]), h = s => X.cleanHtml(s).replace(/<\/?mark[^>]*>/g, '');
     return S.parts.map(P => ({ t: P.label, b: P.paras.filter(p => p.tb || plain(p.h) || pics(p).length).map(p => p.tb ? ['t', p.th ? 1 : 0, p.tb.map(r => r.map(c => [h(c.h), pics(c)]))] : ['p', h(p.h), pics(p)]) }));
   }
-  root.GBExamTheory = { LY, blocks, docs, read, pick, partOf, doc, unitName, pack };
+  root.GBExamTheory = { LY, tagged, blocks, docs, read, pick, partOf, doc, unitName, pack };
 })(typeof window === 'undefined' ? globalThis : window);

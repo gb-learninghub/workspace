@@ -27,3 +27,11 @@ test('tách: mỗi Unit một nháp Lý thuyết, bài tập vẫn đủ và kh�
   const D = T.docs(B.list, { de: 'x' }); assert.deepEqual(plain(D.map(d => [d.u, d.sec, d.doc.format, d.doc.parts.length])), [['Unit 04', 'Lý thuyết', 'ly', 3], ['Unit 05', 'Lý thuyết', 'ly', 3]]);
 });
 test('file không có đề mục, không có câu hỏi: Bảo chọn Lý thuyết thì lấy hết', () => { const L = [p('Mệnh đề giả là một mệnh đề không có thật.'), p('Ta bỏ đại từ rồi đổi động từ thành dạng khác.')]; assert.equal(T.read(L).length, 0); assert.equal(X.parse('ly', L, null).parts[0].paras.length, 2); assert.throws(() => X.parse('ly', [p('')], null), /ly_empty/); });
+
+/* Template Lý thuyết (Bảo yêu cầu 01/01/2027): dòng mốc ghi rõ kiểu, đề thi cũng nhận */
+const LYT = () => [p('*Lý thuyết: Từ vựng (Fake food)*'), ...tb([['Từ', 'Từ loại', 'Nghĩa'], ['fakeword', 'n', 'từ giả']]), ...['*Lý thuyết: Ngữ pháp (Fake tense)*', '*Công thức*', 'Câu hỏi: Have + S + V3?', '*Ví dụ*', '1. She has faked. (Cô ấy giả vờ.)', '*Lỗi hay gặp*', 'She have faked. → She has faked.'].map(p)];
+test('mốc Lý thuyết: lấy đúng kiểu, tên mục; đề thi và đáp án y nguyên', () => {
+  const de = ['Read the following advertisement and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 1 to 2.', 'Fake (1) ______ and (2) ______ here.', 'Question 1. A. a\tB. b\tC. c\tD. d', 'Question 2. A. a\tB. b\tC. c\tD. d', 'ANSWER KEY', 'Câu 1. B', 'Câu 2. C'].map(p);
+  for (const f of ['gs', 'tn', 'va', 'to']) { const A = X.split(f, de, 'x'), B = X.split(f, [p('*Fake title*'), ...LYT(), ...de], 'x'); if (!A.de) continue; const t = T.blocks(B.de); assert.deepEqual(plain(t.list.map(b => [b.part.lk, b.sc, b.part.label])), [['voc', 'Từ vựng', 'Fake food'], ['gr', 'Ngữ pháp', 'Fake tense']]); assert.deepEqual(plain(t.rest.map(x => x.t).slice(-A.de.length)), plain(A.de.map(x => x.t))); assert.deepEqual(plain((B.key || []).map(x => x.t)), plain((A.key || []).map(x => x.t))); }
+  assert.equal(T.tagged(de), false); assert.equal(T.read(LYT()).length, 2);
+});

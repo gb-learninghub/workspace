@@ -30,11 +30,12 @@ test('Template: đủ các dạng ở ô Dạng bài, mỗi phần mở đầu b
 });
 test('Template từng chương trình: XML đúng, đủ phần, đủ đáp án, TOEIC chọn được từng Part', () => {
   const c2 = vm.createContext({ console, TextEncoder, Uint8Array }); ['exam-import.js', 'exam-ops.js', 'exam-fmt.js', 'exam-word.js'].forEach(f => vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), c2)); const T = c2.GBExamWord, name = (s, o) => { const r = T.template(s, o), x = xml(r); order(x); shut(x.replace(/<\?.*?\?>/, '')); return r.name; };
-  assert.deepEqual(Object.keys(T.SHEETS).map(s => name(s)), ['Template - TN THPT.docx', 'Template - V-ACT.docx', 'Template - TOEIC.docx', 'Template - IELTS Reading.docx', 'Template - IELTS Listening.docx', 'Template - IELTS Writing.docx', 'Template - IELTS Speaking.docx']);
+  assert.deepEqual(Object.keys(T.SHEETS).map(s => name(s)), ['Template - TN THPT.docx', 'Template - V-ACT.docx', 'Template - TOEIC.docx', 'Template - IELTS Reading.docx', 'Template - IELTS Listening.docx', 'Template - IELTS Writing.docx', 'Template - IELTS Speaking.docx', 'Template - Lý thuyết.docx']);
+  T.formsOf('ly').forEach(f => assert.match(text(T.template('ly', { forms: [f] })), new RegExp('Lý thuyết: ' + f + ' \\(')));
   T.formsOf('to').forEach(f => { assert.equal(name('to', { forms: [f] }), 'Template - TOEIC ' + f + '.docx'); assert.equal((text(T.template('to', { forms: [f] })).match(/^Part \d: [A-Z]/gm) || []).length, 1); });
   ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết'].forEach(nd => { assert.equal(name('gs', { nd }), 'Template - ' + nd + '.docx'); assert.deepEqual([...T.formsOf('gs', nd)], [...c2.GBExamOps.fit(nd)]); });
   /* không mất chữ nào của câu mẫu, kể cả dòng mở đầu bằng "A young teacher" */
-  for (const [s, S] of Object.entries(T.SHEETS)) { const tight = z => z.replace(/&amp;/g, '&').replace(/\s+/g, ''), t = tight(text(T.template(s))); for (const p of S.parts) for (const x of p.L) for (const z of x.replace(/^[!*^~] /, '').split('\n')) assert.ok(t.includes(tight(z.replace(/<[^>]+>/g, ''))), s + ': ' + z); }
+  for (const [s, S] of Object.entries(T.SHEETS)) { const tight = z => z.replace(/&amp;/g, '&').replace(/\s+/g, ''), t = tight(text(T.template(s))); for (const p of S.parts) for (const x of p.L.flat(3)) for (const z of x.replace(/^[!*^~] /, '').split('\n')) assert.ok(t.includes(tight(z.replace(/<[^>]+>/g, ''))), s + ': ' + z); }
   /* số câu trong đề khớp số câu trong key */
   for (const [s, S] of Object.entries(T.SHEETS)) for (const p of S.parts) { const all = p.L.join('\n'), seen = new Set([...all.matchAll(/^(?:Question )?(\d{1,3})\.(?: |$)/gm), ...all.matchAll(/\((\d+)\) ______/g)].map(m => +m[1])); if (p.K.length && p.f !== 'Chọn nhiều đáp án') assert.deepEqual([...seen].sort((a, b) => a - b), [...p.K.map(k => k[0])], s + ' ' + p.f); }
 });
