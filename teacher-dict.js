@@ -10,7 +10,7 @@
   var key = function (s) { return norm(s).toLowerCase(); };
   var toast = function (m) { if (w.LMS && LMS.toast) LMS.toast(m); };
   var V = w.GBVocab;
-  var COLS = 'id,word,pos,kind,ipa,meaning_vi,meaning_status,definition_en,example,note,word_forms,topic,level,updated_at';
+  var COLS = 'id,word,pos,kind,ipa,meaning_vi,meaning_status,definition_en,example,note,word_forms,collocations,topic,level,updated_at';
   /* Danh sách chỉ tải cột nhẹ (từ, loại từ, nghĩa, chủ đề...). Phiên âm, định nghĩa, ví dụ, ghi chú chỉ tải khi mở từ (ensureFull). */
   var LIGHT = 'id,word,pos,kind,meaning_vi,meaning_status,word_forms,topic,level';
   var HEAVY = 'id,ipa,definition_en,example,note,updated_at';
@@ -218,7 +218,7 @@
     if (S.editing) return '<div class="td vm-fl"><div class="vm-hd"><div class="vm-w">' + esc(b.word) + '</div></div>' + editor(b, true) + '</div>';
     var sg = suggested(b);
     return '<div class="td">' + V.fullHtml({ word: b.word, pos: b.pos, ipa: b.ipa, topic: b.topic, au: 'data-td="say" data-id="' + b.id + '"',
-      mean: sg ? esc(sg) : draft(b) ? esc(draft(b)) + ' ' + V.pill('chờ duyệt', 'warn') : V.pill('chưa có nghĩa', 'warn'), def: b.definition_en, ex: b.example,
+      mean: sg ? esc(sg) : draft(b) ? esc(draft(b)) + ' ' + V.pill('chờ duyệt', 'warn') : V.pill('chưa có nghĩa', 'warn'), def: b.definition_en, ex: b.example, co: V.collHtml(b.collocations),
       forms: V.formsHtml(b.word_forms, function (f) { var y = V.findForm(S.bank, f, function (z) { return z.word; }, function (z) { return z.pos; }); return y && y.id !== b.id ? { attr: 'data-td="open" data-id="' + y.id + '"', meaning: suggested(y) } : null; },
         V.wordFamily(b, S.bank, function (z) { return z.word; }, function (z) { return z.pos; }).map(function (y) { return { w: y.word, p: V.posShort(y.pos), m: suggested(y), attr: 'data-td="open" data-id="' + y.id + '"' }; })),
       note: b.note, meta: b.level ? 'Cấp độ ' + esc(b.level) : '', actions: (draft(b) ? '<button type="button" class="pri" data-td="approve" data-id="' + b.id + '"><i data-lucide="check"></i>Duyệt nghĩa</button>' : '') + '<button type="button" class="del" data-td="del" data-id="' + b.id + '"><i data-lucide="trash-2"></i>Xóa từ</button>', edit: 'data-td="edit" data-id="' + b.id + '" aria-label="Sửa từ" title="Sửa"' }) + ownHtml(b) + '</div>';
@@ -255,7 +255,7 @@
     var dl = '<datalist id="td-tp">' + topicCounts().list.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
     var F = field('word', 'Từ', b.word, 'Ví dụ: thrive') + '<label class="td-ck"><input type="checkbox" data-in="proper"' + (b.word && b.word !== b.word.toLowerCase() ? ' checked' : '') + '> Là tên riêng (giữ chữ hoa)</label><div class="td-hint" data-hint></div>' + posPicker(b.pos) + field('ipa', 'Phiên âm', b.ipa, '/θraɪv/') +
       field('meaning', 'Nghĩa đề xuất', suggested(b) || draft(b), 'Nghĩa tiếng Việt') + field('def', 'Định nghĩa', b.definition_en, '') +
-      field('ex', 'Ví dụ', b.example, '') + field('note', 'Ghi chú', b.note, 'Ví dụ: be expected to do sth') + area('forms', 'Word form', b.word_forms, 'thriving (adj) - thịnh vượng&#10;thrivingly (adv) - một cách thịnh vượng') + field('topic', 'Chủ đề', b.topic, 'Ví dụ: Environment', 'td-tp');
+      field('ex', 'Ví dụ', b.example, '') + field('note', 'Ghi chú', b.note, 'Ví dụ: be expected to do sth') + area('forms', 'Word form', b.word_forms, 'thriving (adj) - thịnh vượng&#10;thrivingly (adv) - một cách thịnh vượng') + area('co', 'Collocation', b.collocations, 'tackle a problem - giải quyết vấn đề&#10;tackle an issue - xử lý một vấn đề') + field('topic', 'Chủ đề', b.topic, 'Ví dụ: Environment', 'td-tp');
     var A = '<div class="td-err" data-err></div><div class="td-acts">' + (isNew ? '<button type="button" class="td-btn td-im" data-td="imp-pick">Nhập file</button><button type="button" class="td-btn" data-td="add-cancel">Hủy</button><button type="button" class="td-btn pri" data-td="create">Thêm từ</button>'
         : '<button type="button" class="td-btn" data-td="close">Hủy</button><button type="button" class="td-btn pri" data-td="save" data-id="' + b.id + '">Lưu</button>') + '</div>';
     var own = isNew ? '' : ownHtml(b), tag = '<div class="td-ed' + (form ? ' td-ed-form' : '') + '" data-ed="' + (isNew ? 'new' : b.id) + '">' + dl;
@@ -276,7 +276,7 @@
   }
   function patchOf(v) {
     var wd = V.lower(v.word, v.proper);
-    return { word: wd, pos: V.posShort(v.pos).slice(0, 20), topic: v.topic ? v.topic.slice(0, 60) : null, ipa: v.ipa || null, meaning_vi: v.meaning || null, meaning_status: v.meaning ? 'approved' : 'empty', definition_en: v.def || null, example: v.ex || null, note: v.note ? v.note.slice(0, 400) : null, word_forms: v.forms ? v.forms.slice(0, 400) : null };
+    return { word: wd, pos: V.posShort(v.pos).slice(0, 20), topic: v.topic ? v.topic.slice(0, 60) : null, ipa: v.ipa || null, meaning_vi: v.meaning || null, meaning_status: v.meaning ? 'approved' : 'empty', definition_en: v.def || null, example: v.ex || null, note: v.note ? v.note.slice(0, 400) : null, word_forms: v.forms ? v.forms.slice(0, 400) : null, collocations: v.co ? v.co.slice(0, 800) : null };
   }
   function busy(btn, on, txt) { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t0 = btn.textContent; btn.textContent = txt || 'Đang lưu...'; } else if (btn.dataset.t0) btn.textContent = btn.dataset.t0; }
   function updateBank(id, patch) {

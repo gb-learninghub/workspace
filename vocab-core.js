@@ -187,7 +187,7 @@
   function topicPill(t) { var c = topicColor(t); return '<span class="vp" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(norm(t)) + '</span>'; }
   /* dòng 2: nghĩa tiếng Việt bên trái, pill chủ đề bên phải (ngay dưới nút nghe). Chưa có chủ đề thì để trống. */
   function entryRow2(meanHtml, topic) { return '<div class="ve-row2"><div class="ve-mean">' + meanHtml + '</div>' + (norm(topic) ? '<span class="ve-tp" title="' + esc(norm(topic)) + '">' + topicPill(topic) + '</span>' : '') + '</div>'; }
-  /* Bản đầy đủ của một từ trong pop up. o: word, pos, ipa, topic, au (thuộc tính nút nghe), edit (thuộc tính nút sửa, đặt cạnh nút nghe), mean (html), def, ex, forms (html từ formsHtml), note, meta (html), extra (html), actions (html) */
+  /* Bản đầy đủ của một từ trong pop up. o: word, pos, ipa, topic, au (thuộc tính nút nghe), edit (thuộc tính nút sửa, đặt cạnh nút nghe), mean (html), def, ex, forms (html từ formsHtml), co (html từ collHtml), note, meta (html), extra (html), actions (html) */
   function fullHtml(o) {
     var s = posShort(o.pos);
     return '<div class="vm-head"><span class="vm-w">' + esc(vword(o.word, o.pos)) + '</span><span class="vm-tools">' + (o.edit ? '<button type="button" class="ve-au" ' + o.edit + '>Sửa</button>' : '') +
@@ -197,8 +197,14 @@
       (o.def ? '<div class="vm-sec"><span class="ve-lb">Định nghĩa</span>' + esc(o.def) + '</div>' : '') +
       (o.ex ? '<div class="vm-sec"><span class="ve-lb">Ví dụ</span><i>' + esc(o.ex) + '</i></div>' : '') +
       (o.forms ? '<div class="vm-sec"><span class="ve-lb">Word form</span>' + o.forms + '</div>' : '') +
+      (o.co ? '<div class="vm-sec"><span class="ve-lb">Collocation</span>' + o.co + '</div>' : '') +
       (o.note ? '<div class="vm-sec"><span class="ve-lb">Ghi chú</span>' + esc(o.note) + '</div>' : '') +
       (o.meta ? '<div class="vm-meta">' + o.meta + '</div>' : '') + (o.extra || '') + (o.actions ? '<div class="vm-act">' + o.actions + '</div>' : '');
+  }
+  /* Collocation: mỗi dòng một cụm, viết "tackle a problem - giải quyết vấn đề" */
+  function collHtml(text) {
+    var L = String(text == null ? '' : text).split(/\r?\n/).map(norm).filter(Boolean); if (!L.length) return '';
+    return '<div class="vm-forms">' + L.map(function (z) { var m = /^(.+?)(?:\s+[-–—=]\s+|:\s+)(.+)$/.exec(z); return '<div class="vm-f"><span class="fw">' + esc(m ? m[1] : z) + '</span>' + (m ? '<span class="fm">' + esc(m[2]) + '</span>' : '') + '</div>'; }).join('') + '</div>';
   }
   /* Word form: mỗi dòng một dạng, viết "thriving (adj) - thịnh vượng". Nhận cả kiểu cũ ngăn bằng · hoặc ; */
   function parseForms(text) {
@@ -356,5 +362,5 @@
 
   w.GBVocab = { vword: vword, lower: lower, spell: spell, norm: norm, key: key, esc: esc, dict: dict, speak: speak, api: api, parseList: parseList, rpcClient: rpcClient, POS: POS,
     posShort: posShort, posPill: posPill, pill: pill, POS_LIST: POS_LIST, uiCss: uiCss,
-    entryTop: entryTop, entryRow2: entryRow2, topicPill: topicPill, fullHtml: fullHtml, parseForms: parseForms, formsHtml: formsHtml, findForm: findForm, wordFamily: wordFamily, modal: modal, closeModal: closeModal, modalOpen: function () { return M; }, select: select, filterOpts: filterOpts, match: match };
+    entryTop: entryTop, entryRow2: entryRow2, topicPill: topicPill, fullHtml: fullHtml, parseForms: parseForms, formsHtml: formsHtml, collHtml: collHtml, findForm: findForm, wordFamily: wordFamily, modal: modal, closeModal: closeModal, modalOpen: function () { return M; }, select: select, filterOpts: filterOpts, match: match };
 })(window);

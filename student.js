@@ -16,9 +16,7 @@
     const isHttp = u => /^https?:\/\//i.test(u || '');
     const tmr = s => (matchMedia('(min-width:1200px)').matches && s.end) ? s.start + ' – ' + s.end : s.start;
     const sessState = (s, n) => { const k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes()); if (s.date < k || (s.date === k && h >= s.end)) return 'past'; if (s.date === k && h >= s.start) return 'live'; return 'soon'; };
-    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: new URLSearchParams(location.search).get('v') === 'vocab' ? 'vocab' : 'overview', nextI: 0, todoI: 0, histM: '', feeM: '', kdAll: false, tuitionHistory: null, tuitionHistoryLoading: false };
-    /* link Sổ từ vựng ở trang Lý thuyết có &v=vocab: mở thẳng tab đó một lần, tải lại trang thì về Tổng quan như thường */
-    if (S.view === 'vocab') try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* bị chặn */ }
+    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: 'overview', nextI: 0, todoI: 0, histM: '', feeM: '', kdAll: false, tuitionHistory: null, tuitionHistoryLoading: false };
 
     function mondayKey(d) { const dow = d.getDay() === 0 ? 6 : d.getDay() - 1; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow)); }
     function errText(e) {
@@ -471,9 +469,11 @@
         if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), pLock: pLock(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
+      /* lý thuyết em bấm Lưu bài: chỉ giữ số đề, mở ra là bản mới nhất */
+      const lySaved = (S.saved || []).length ? fold('lysave', 'Lý thuyết đã lưu', `${S.saved.length} bài`, false, S.saved.map(x => `<div class="fx-lr"><span>${esc(String(x.t || 'Bài ' + x.d).replace(/ - /g, ' · '))}</span><a class="fx-link" href="soan/de-lesson.html?d=${Number(x.d)}&s=${encodeURIComponent(S.code)}">Mở</a></div>`).join('')) : '';
       const views = {
         overview: `<div class="fx-two">${nextHtml}${todoHtml}</div>${monthNums}<div class="fx-two fx-low">${libBox ? libBox.card : matWeekHtml + hwWeekHtml}${libBox && kdTabs(prog).length ? `<section class="fx-sec fx-kind" id="kind-box" data-prog="${prog}"${S.kd ? ' hidden' : ''}><div class="fx-hd"><h2>Cần luyện</h2></div></section>` : ''}</div>${foldBox}<div id="fx-fee" hidden></div>`,
-        library: libBox ? libBox.page.replace('<!--old-->', () => libBox.all && !weeks.some(w => (w.lessons || []).concat(w.homeworks || []).some(x => x && (x.url || x.title))) ? '' : `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`) : '',
+        library: libBox ? libBox.page.replace('<!--old-->', () => lySaved + (libBox.all && !weeks.some(w => (w.lessons || []).concat(w.homeworks || []).some(x => x && (x.url || x.title))) ? '' : `<details class="lb-old"><summary>Bài theo tuần (cũ)</summary>${matHtml}${hwHtml}</details>`)) : lySaved,
         lessons: matHtml,
         homework: hwHtml,
         vocab: '<section class="card g-vocab"><div id="vocab-root"></div></section>',
@@ -782,9 +782,9 @@
           if (r.error) throw r.error;
           const data = r.data; data.month_info = mi.error ? null : mi.data;
           $('app').innerHTML = `<div class="card text-center" style="font-size:16px;padding:28px 16px">Xin chào <strong>${esc(data.student_name)}</strong>, đang mở trang của em…</div>`;
-          const [lb, df, fu, ga, wr] = await Promise.all(['student_library', 'student_drafts', 'student_fund', 'student_game'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
+          const [lb, df, fu, ga, sl, wr] = await Promise.all(['student_library', 'student_drafts', 'student_fund', 'student_game', 'student_lessons'].map(f => Promise.resolve(S.c.rpc(f, { p_student_code: myCode })).catch(() => ({ error: 1 }))).concat(loadWr(myCode, data)));
           if (stale()) return;
-          S.fund = fu.error ? null : fu.data; S.game = ga.error ? null : ga.data; S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
+          S.saved = sl.error ? [] : sl.data || []; S.fund = fu.error ? null : fu.data; S.game = ga.error ? null : ga.data; S.lib = lb.error ? null : lb.data; S.wr = wr; S.drafts = {}; ((!df.error && df.data) || []).forEach(x => { S.drafts[x.code] = x; });
           S.data = data; S.buoi = []; await loadBuoi(myCode); if (stale()) return;
           S.kd = null; renderHome(); logVisit(myCode); revPopup(data); loadKinds(myCode);
         }

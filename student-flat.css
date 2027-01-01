@@ -91,7 +91,7 @@ html body:not(#_):not(#_):not(#_):not(#_) #app#app{
 & .fx-fold>.fx-hd,& .fx-lr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) var(--r);column-gap:16px;align-items:baseline}
 & .fx-fold>.fx-hd{align-content:center;cursor:pointer}& .fx-fold>.fx-hd>span{font-size:14px;color:#5F6B7A}& .fx-fold>.fx-hd:hover h2{color:#8A6100}
 & .fx-lr{align-content:center;min-height:48px;padding:6px 0;border-top:1px solid #DDD9D0;font-size:15px}& .fx-lr:first-child,& .fx-fold h3+.fx-lr{border-top:0}
-& .fx-lr>span{overflow-wrap:anywhere}& .fx-lr>b{grid-column:2/4;font-weight:600;font-variant-numeric:tabular-nums}& .fx-lr.me>span{font-weight:700}
+& .fx-lr>span{overflow-wrap:anywhere}& .fx-lr>b{grid-column:2/4;font-weight:600;font-variant-numeric:tabular-nums}& .fx-lr.me>span{font-weight:700}& .fx-lr>.fx-link{justify-self:end}& #fold-lysave>.fx-lr>span{grid-column:1/3}& .fx-fold:has(>#fold-lysave){margin-top:28px}
 & .fx-fold>.fx-hd>span.neg,& .fx-lr.neg>b{color:#B42318;font-weight:600}
 & .fx-fold h3{margin:14px 0 0;padding:0 0 8px;border-bottom:1px solid #6B6F78;font-size:15px;font-weight:700;color:#16181D}
 /* Học phí còn thiếu: một hàng cuối Tổng quan */
