@@ -114,6 +114,9 @@
   function colorOf(name) { var h = 0, t = String(name || ""); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
   function hasAny(H) { return !!H && Object.keys(H).some(function (i) { return /^\d+$/.test(i) && (H[i] || []).length; }); }
 
+  /* In-class báo mình đang mở bằng presence {ic: 1}; Practice chỉ hiện kết quả Check khi In-class đang mở (mất kết nối dưới 2 phút vẫn tính là mở) */
+  var icNow = false, icOff = 0;
+  function icOpen() { return icNow || Date.now() - icOff < 120000; }
   function client(D, cb) {
     function go() {
       try {
@@ -122,7 +125,7 @@
         (function sub() {
           var ch = cli.channel("ichl-" + D.code, { config: { broadcast: { self: false }, presence: { key: Math.random().toString(36).slice(2), enabled: true } } });
           ch.on("broadcast", { event: "hl" }, function (p) { if (p && p.payload) cb.recv(p.payload); });
-          ch.on("presence", { event: "sync" }, function () { if (!cb.presence) return; var st = ch.presenceState(), L = []; Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (m) { L.push(m); }); }); cb.presence(L); });
+          ch.on("presence", { event: "sync" }, function () { var st = ch.presenceState(), L = [], ic = false; Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (m) { if (m && m.ic) ic = true; else L.push(m); }); }); if (icNow && !ic) icOff = Date.now(); icNow = ic; if (cb.presence) cb.presence(L); });
           ch.subscribe(function (s) {
             if (s === "SUBSCRIBED") cb.ready(ch);
             else if ((s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") && tries++ < 20) setTimeout(function () { try { cli.removeChannel(ch); } catch (e) { } sub(); }, 3000);
@@ -140,7 +143,7 @@
     var ch = null, last = "", ts = 0;
     function snap() { if (opt.off && opt.off()) return { hl: {}, qq: {}, cls: [] }; var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return { hl: o, qq: getQ ? getQ() : {}, cls: getCls ? getCls() : [] }; }
     function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, v: 2, hl: (JSON.parse(last || "{}").hl) || {}, qq: (JSON.parse(last || "{}").qq) || {}, cls: (JSON.parse(last || "{}").cls) || [] } }); } catch (e) { } }
-    client(D, { ready: function (c) { ch = c; send(); }, recv: function (m) { if (m.t === "hello") send(); }, presence: opt.presence });
+    client(D, { ready: function (c) { ch = c; try { c.track({ ic: 1 }); } catch (e) { } send(); }, recv: function (m) { if (m.t === "hello") send(); }, presence: opt.presence });
     setInterval(function () { var k = JSON.stringify(snap()); if (k !== last) { last = k; ts = Date.now(); send(); } }, 600);
     setInterval(send, 10000);
   }
@@ -210,9 +213,9 @@
   })();
 
   /* ---- Practice trong giờ học: câu giáo viên vừa Check thì tô như In-class, em làm đúng thì xanh, sai thì đỏ, không hiện đáp án đúng (Bảo chốt 01/01/2027) ----
-     Chỉ câu đã Check, trong 3 giờ từ lúc Check; sau đó còn dấu đúng, sai như cũ. Chỉ gắn class và thuộc tính, không thêm thẻ, kẻo trang vẽ lại liên tục. */
+     Chỉ hiện khi em mở bài cùng lúc In-class đang mở, chỉ câu Check trong ngày; In-class đóng thì hết màu, hết dấu đúng sai. Chỉ gắn class và thuộc tính, không thêm thẻ, kẻo trang vẽ lại liên tục. */
   if (/-practice\.html$/.test(location.pathname)) (function () {
-    var NET = window.fetch, C = {}, LIVE = 3 * 36e5, st = document.createElement('style');
+    var NET = window.fetch, C = {}, day = function (t) { return Math.floor((t + 7 * 36e5) / 864e5); }, st = document.createElement('style');
     st.textContent = ':is(#a#a#a#a#a,html) .gbk-ok{background:#E3F3E6!important;border-color:#2E7D4F!important;color:#14502E!important}:is(#a#a#a#a#a,html) .gbk-no{background:#FBE6E6!important;border-color:#B42B2B!important;color:#8E1F1F!important}' +
       ':is(#a#a#a#a#a#a,.gbk-p) :is(.gbk-ok,.gbk-no):not(.pic){border:0!important;border-bottom:2px solid #2E7D4F!important}:is(#a#a#a#a#a#a,.gbk-p) .gbk-no:not(.pic){border-bottom-color:#B42B2B!important}' +
       ':is(#a#a#a#a,html) .opt.pic.gbk-ok{outline:2px solid #2E7D4F!important}:is(#a#a#a#a,html) .opt.pic.gbk-no{outline:2px solid #B42B2B!important}';
@@ -224,8 +227,9 @@
           var N = {}, M = window.GBMarks ? window.GBMarks() : {};
           L = (L || []).filter(function (x) {
             var g = String(x.given || '').split(' | '), t = g.length === 3 ? +g[2] : 0;
+            if (!icOpen() || day(t) !== day(Date.now())) return false;
             if (Object.keys(M).some(function (i) { var m = M[i]; return m.q && !m.k && x.q >= m.q[0] && x.q <= m.q[1] && t < (m.t || 0); })) return false;
-            if (t && Date.now() - t < LIVE) N[x.q] = { g: g[0], a: g[1], ok: x.correct }; if (t) x.given = g[0]; return true;
+            N[x.q] = { g: g[0], a: g[1], ok: x.correct }; x.given = g[0]; return true;
           });
           C = N; setTimeout(paint2, 0); return new Response(JSON.stringify(L), { status: 200, headers: { 'Content-Type': 'application/json' } });
         }) : r;
