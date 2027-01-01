@@ -88,8 +88,11 @@
   $('np-list').addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (!b || b.disabled) return; const i = b.dataset.np, on = b.getAttribute('aria-checked') !== 'true'; PL[i].c.forEach(x => more[on ? 'add' : 'delete'](x)); drawProg(); $('np-list').querySelector(`[data-np="${i}"]`).focus(); });
   ['new-fee', 'new-month', 'new-week'].forEach(i => $(i).addEventListener('input', sync));
   /* Nhóm lớp ở danh sách Lớp học và cửa sổ Đổi lớp (Bảo chốt 01/01/2027): theo mã lớp, không theo chương trình vì một lớp học được nhiều chương trình; mã lớp không nói được thì theo chương trình chính */
-  const GROUPS = [['Trung Học Cơ Sở', '#1D5FBF'], ['Trung Học Phổ Thông', '#B91C1C'], ['Luyện Thi IELTS', '#0F766E'], ['Luyện Thi TOEIC', '#C2410C'], ['Giao Tiếp', '#56700F'], ['Lớp khác', '#5F6B7A']];
-  const groupOf = (code, program) => { const b = baseOf(code)[0] || '', g = /^GS(\d+)$/.exec(b); return g ? (+g[1] < 10 ? 'Trung Học Cơ Sở' : 'Trung Học Phổ Thông') : ({ IE: 'Luyện Thi IELTS', TO: 'Luyện Thi TOEIC', GT: 'Giao Tiếp' })[b] || ({ ac12: 'Trung Học Phổ Thông', ielts: 'Luyện Thi IELTS', toeic: 'Luyện Thi TOEIC', comm: 'Giao Tiếp' })[program] || 'Lớp khác'; };
+  const GROUPS = [['Global Success THCS', '#1D5FBF'], ['Global Success THPT', '#B91C1C'], ['Luyện Thi IELTS', '#0F766E'], ['Luyện Thi TOEIC', '#C2410C'], ['Giao Tiếp', '#56700F'], ['Lớp khác', '#5F6B7A']];
+  const groupOf = (code, program) => { const b = baseOf(code)[0] || '', g = /^GS(\d+)$/.exec(b); return g ? (+g[1] < 10 ? 'Global Success THCS' : 'Global Success THPT') : ({ IE: 'Luyện Thi IELTS', TO: 'Luyện Thi TOEIC', GT: 'Giao Tiếp' })[b] || ({ ac12: 'Global Success THPT', ielts: 'Luyện Thi IELTS', toeic: 'Luyện Thi TOEIC', comm: 'Giao Tiếp' })[program] || 'Lớp khác'; };
   const groups = l => GROUPS.map(([t, color]) => ({ t, color, list: l.filter(x => groupOf(x.class_code, x.program) === t) })).filter(g => g.list.length);
-  window.GBClass = { open, groups };
+  /* chương trình học thêm ngoài chương trình của nhóm, ghi cạnh mã lớp ở danh sách Lớp học (Bảo chốt 01/01/2027): AC12 có sẵn TN THPT, V-ACT; lớp khác lấy theo ô tick ở Sửa lớp */
+  const PC = { TN: '#BE3A6E', DGNL: '#0E7490', IE: '#0F766E', TO: '#C2410C', GT: '#56700F' };
+  const extras = (code, more) => { const l = baseOf(code).concat(Array.isArray(more) ? more : []); return PL.filter(p => l.slice(1).some(x => p.c.includes(x) && x !== l[0])).map(p => ({ t: p.t.replace('Global Success', 'GS'), s: p.c[0] === 'TN' ? 'TN' : p.t.replace('Global Success', 'GS'), color: PC[p.c[0]] || '#1D5FBF' })); };
+  window.GBClass = { open, groups, extras };
 })();
