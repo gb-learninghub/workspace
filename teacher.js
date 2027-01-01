@@ -375,7 +375,7 @@
     /* Trang In-class theo lớp (inclass.html): các phần của buổi, phần đã dạy, thêm phần ngay trong trang; các lớp học cùng giờ chung một trang */
     function icPickBar(l) {
       const L = icPicked(l);
-      return `<div class="t-ic-bar"><div class="t-ic-bh"><b>Buổi này dạy</b><a class="t-ic-go" href="inclass.html?b=${encodeURIComponent(icSlotKey(l))}" target="_blank" rel="noopener">Mở In-class</a></div>${L.map(t => `<div class="t-ic-one"><span title="${esc(t.n)}">${esc(t.n)}</span><button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></div>`).join('')}</div>`;
+      return `<div class="t-ic-bar"><div class="t-ic-bh"><b>Buổi này dạy</b><span>${L.length ? 'Đã chọn ' + L.length : 'Chưa chọn'}</span><a class="t-ic-go" href="inclass.html?b=${encodeURIComponent(icSlotKey(l))}" target="_blank" rel="noopener">Mở In-class</a></div>${L.map(t => `<div class="t-ic-one"><span title="${esc(t.n)}">${esc(t.n)}</span><button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(t.u)}" data-n="${esc(t.n)}" aria-pressed="true" aria-label="${esc('Bỏ ' + t.n)}">Bỏ</button></div>`).join('')}</div>`;
     }
     async function icPickSet(el, u, n) {
       const l = icSlot(el), was = icPicked(l), p = icPickSave(l, was.some(t => t.u === u) ? was.filter(t => t.u !== u) : was.concat(icFile(l, u, n)));
@@ -515,7 +515,7 @@
         const first = g.s[0], same = g.s.every(x => x.status === first.status);
         const label = hhmm(first.start_time) + (first.end_time ? ' – ' + hhmm(first.end_time) : '');
         const mUp = g.s.every(x => x.mode === first.mode);
-        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}" data-day="${first.session_date}"><div class="t-slot-head"><div class="t-time">${label}</div><select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><span class="t-live" hidden></span><span class="t-miss" hidden></span>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu trạng thái, ghi chú">Lưu</button></div>${g.s.map(tRow).join('')}<div class="t-day-ic t-ic-slot"><div class="t-ic-box">${icDayBox(g.s)}</div></div></section>`;
+        return `<section class="card t-slot${mUp ? ' mode-up' : ''}${T.slotOpen.has(g.key) ? ' is-open' : ''}" data-key="${g.key}" data-day="${first.session_date}"><div class="t-slot-head"><div class="t-time">${label}</div><select class="field t-status" data-st="${same ? first.status : 'mixed'}" data-f="status" data-sids="${g.s.map(x => x.id).join(',')}" aria-label="Trạng thái buổi">${same ? '' : '<option value="" selected disabled>Nhiều trạng thái</option>'}${Object.keys(STATUS).map(k => `<option value="${k}" ${same && k === first.status ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select><span class="t-live" hidden></span><span class="t-miss" hidden></span>${mUp ? `<span class="tag t-mode-head">${first.mode === 'online' ? 'Online' : 'Trực tiếp'}</span>` : ''}<button type="button" class="t-fold" data-t="slot" aria-expanded="${g.s.some(x => T.open.has(x.id))}">${g.s.some(x => T.open.has(x.id)) ? 'Thu gọn' : 'Xem'}</button><button type="button" class="btn-primary t-save-btn" data-t="sess-save" aria-label="Lưu buổi học" title="Lưu trạng thái, ghi chú">Lưu</button></div>${g.s.map(tRow).join('')}<div class="t-day-ic t-ic-slot"><div class="t-ic-box">${icDayBox(g.s)}</div></div></section>`;
       }).join('');
     }
     /* ---- Lịch dạy theo giờ thật (Bảo yêu cầu 26/12/2026): hôm nay thì buổi đang học hoặc sắp tới nằm trên cùng và tô vàng, buổi đã qua xuống dưới;
@@ -557,6 +557,7 @@
         x.l.forEach(s => { const b = x.el.querySelector('.t-att[data-sid="' + s.id + '"]'); if (b) put(b, window.GBTodo && GBTodo.has && GBTodo.has(s.id) ? (tMiss(s, now) === 'Chưa cập nhật' ? 'Cập nhật' : 'Điểm danh') : ''); });
       });
       if (T.tile) return;
+      tAuto(slots, go.filter(x => x.from <= now).concat(top || []));
       const f = document.activeElement; if (f && box.contains(f) && /^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName)) return; /* đang gõ thì khoan dời thẻ */
       const rest = slots.filter(x => !go.includes(x)).sort(byTime), day = T.date === today && go.length;
       let h = box.querySelector('.t-past-h');
@@ -564,9 +565,17 @@
       const want = [...(day ? go.map(x => x.el).concat(h || [], rest.map(x => x.el)) : slots.slice().sort(byTime).map(x => x.el))].filter(Boolean);
       const have = [...box.children].filter(e => want.includes(e)); if (have.length !== want.length || want.some((e, i) => e !== have[i])) { const other = [...box.children].filter(e => !want.includes(e)); want.forEach(e => box.appendChild(e)); if (slots.length) other.forEach(e => box.appendChild(e)); }
     }
+    /* buổi đang học (chưa tới giờ thì buổi sắp tới gần nhất) tự xổ ra, các buổi khác thu gọn (Bảo yêu cầu 01/01/2027). Chỉ làm một lần khi đổi buổi,
+       nên Bảo tự bấm Xem, Thu gọn thì giữ nguyên; buổi có ghi chú chưa lưu thì không tự thu */
+    const tDirty = el => [...el.querySelectorAll('.t-slot [data-f="note"]')].some(x => x.value !== x.defaultValue || x === document.activeElement);
+    function tAuto(slots, want) {
+      const key = T.date + '|' + [...new Set(want.map(x => x.el.dataset.key))].join(); if (T.autoFor === key) return; T.autoFor = key;
+      slots.forEach(x => { const on = want.includes(x); if (!on && (!want.length || tDirty(x.el))) return; x.el.querySelectorAll('.t-row').forEach(w => { if (w.querySelector('.t-body').hidden === on) tToggle(w.dataset.sid); }); });
+    }
+    function tFold(el) { const rows = [...el.querySelectorAll('.t-row')], anyOpen = rows.some(w => !w.querySelector('.t-body').hidden); rows.forEach(w => { if (!w.querySelector('.t-body').hidden === anyOpen) tToggle(w.dataset.sid); }); }
     let liveDay = ymd(new Date());
     function tTick() {
-      if (!T.on || T.loading || !T.authed || document.hidden) return; const now = new Date(), today = ymd(now), idle = !document.querySelector('.t-body:not([hidden]), .t-modal');
+      if (!T.on || T.loading || !T.authed || document.hidden) return; const now = new Date(), today = ymd(now), idle = !document.querySelector('.t-modal') && !tDirty($('app'));
       if (today !== liveDay) { const was = liveDay; liveDay = today; if (T.date === was && idle && T.view === 'day') { location.hash = '#' + today; return; } }
       if (T.next && tAt(T.next.s, true) <= now && Date.now() - T.nextAt > 15000) { loadNext().then(() => { if (idle) drawTeacher(); else tLive(); }); return; }
       tLive();
@@ -616,7 +625,7 @@
       const days = Array.from({ length: 7 }, (_, i) => addDays(M, i)), mon = dOf(M), sun = dOf(days[6]);
       const cnt = k => T.sess.filter(s => s.session_date === k).length;
       const list = T.sess.filter(s => s.session_date === T.date);
-      if (T.openFor !== T.date) { T.openFor = T.date; T.open = new Set(); T.slotOpen = new Set(); }
+      if (T.openFor !== T.date) { T.openFor = T.date; T.autoFor = ''; T.open = new Set(); T.slotOpen = new Set(); }
       const wk = Math.floor((mon - BASE_MONDAY) / 6048e5) + 1;
       const range = `${pad(mon.getDate())}/${pad(mon.getMonth() + 1)} – ${pad(sun.getDate())}/${pad(sun.getMonth() + 1)}`;
       /* thanh tuần nằm ngay trên dãy ngày (Lịch dạy), trên danh sách (Bài nộp); Từ điển không có (Bảo yêu cầu 27/12/2026) */
@@ -685,7 +694,8 @@
     function tToggle(sid) {
       const card = $('app').querySelector('.t-row[data-sid="' + sid + '"]'); if (!card) return;
       const body = card.querySelector('.t-body'), btn = card.querySelector('.t-row-head'), open = body.hidden;
-      body.hidden = !open; btn.setAttribute('aria-expanded', String(open)); open ? T.open.add(Number(sid)) : T.open.delete(Number(sid)); icDayLoad();
+      body.hidden = !open; btn.setAttribute('aria-expanded', String(open)); open ? T.open.add(Number(sid)) : T.open.delete(Number(sid));
+      const el = card.closest('.t-slot'), bt = el.querySelector('.t-fold'), any = !!el.querySelector('.t-body:not([hidden])'); bt.textContent = any ? 'Thu gọn' : 'Xem'; bt.setAttribute('aria-expanded', String(any)); icDayLoad();
     }
     function bindTeacher() {
       if (T.bound) return; T.bound = true;
@@ -702,7 +712,7 @@
         const dh = e.target.closest('.t-dayc-head');
         if (dh) { const c = dh.closest('.t-dayc'), body = c.querySelector('.t-dayc-body'), open = body.hidden; body.hidden = !open; dh.setAttribute('aria-expanded', String(open)); open ? (T.dayClosed.delete(c.dataset.dkey), T.dayOpenM.add(c.dataset.dkey)) : (T.dayClosed.add(c.dataset.dkey), T.dayOpenM.delete(c.dataset.dkey)); return; }
         const sh = e.target.closest('.t-slot-head');
-        if (sh && !e.target.closest('select, a, input, textarea, button')) { const rows = [...sh.closest('.t-slot').querySelectorAll('.t-row')], anyOpen = rows.some(r => !r.querySelector('.t-body').hidden); rows.forEach(r => { const open = !r.querySelector('.t-body').hidden; if (open === anyOpen) tToggle(r.dataset.sid); }); return; }
+        if (sh && !e.target.closest('select, a, input, textarea, button')) { tFold(sh.closest('.t-slot')); return; }
         const head = e.target.closest('.t-row-head');
         if (head && !e.target.closest('select, a, input, textarea, [data-t]:not([data-t="toggle"])')) { tToggle(head.closest('.t-row').dataset.sid); return; }
         const b = e.target.closest('[data-t]'); if (!b || b.tagName === 'FORM' || b.tagName === 'INPUT') return;
@@ -710,6 +720,7 @@
         if (T.loading && k !== 'go') return; /* đang tải lần đầu: chỉ cho bấm menu chuyển trang */
         try {
           if (k === 'toggle') tToggle(b.dataset.sid);
+          else if (k === 'slot') tFold(b.closest('.t-slot'));
           else if (k === 'roster') tRoster(Number(b.dataset.cid), Number(b.dataset.sid));
           else if (k === 'att') GBTodo.edit(Number(b.dataset.sid));
           else if (k === 'matfold') { const id = Number(b.dataset.sid), on = !T.matOpen.has(id); on ? T.matOpen.add(id) : T.matOpen.delete(id); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Thu gọn' : 'Xem'; b.closest('.t-old').querySelector('.t-old-l').hidden = !on; }
@@ -735,9 +746,9 @@
           else if (k === 'today') { location.hash = '#' + ymd(new Date()); }
           else if (k === 'sess-save') {
             for (const row of b.closest('.t-slot').querySelectorAll('.t-row')) {
-              const id = Number(row.dataset.sid), patch = { note: row.querySelector('[data-f="note"]').value.trim() || null };
+              const id = Number(row.dataset.sid), patch = { note: row.querySelector('[data-f="note"]').value.trim() || null }, sent = row.querySelector('[data-f="note"]').value;
               const r = await S.c.from('sessions').update(patch).eq('id', id); if (r.error) throw r.error;
-              const x = T.sess.find(y => y.id === id); if (x) Object.assign(x, patch);
+              const x = T.sess.find(y => y.id === id); if (x) Object.assign(x, patch); row.querySelector('[data-f="note"]').defaultValue = sent;
             }
             LMS.toast('Đã lưu buổi học');
           }

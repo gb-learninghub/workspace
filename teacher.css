@@ -467,3 +467,50 @@ html:root body .t-sel select.t-sel-de:not(#_):not(#_){width:auto;max-width:100%;
 .t-hw-u{font-size:14px;font-weight:600;color:#16181D}.t-hw-s .t-sel-r{grid-template-columns:calc(100%/7*2) minmax(0,1fr) 84px}.t-hw-s .t-sel-r>*{min-width:0;overflow:hidden;text-overflow:ellipsis}.t-hw-st{color:#5F6B7A}.t-hw-st.on{color:#067647;font-weight:600}.t-hw-no{color:#5F6B7A}.t-hw-no span{grid-column:2/-1}
 .t-ic-r a.is-ly{grid-column:2/4;justify-self:start;max-width:100%;box-sizing:border-box}
 @media(max-width:640px){.t-hw .t-ic-r,.t-hw-s .t-sel-r{grid-template-columns:128px minmax(0,1fr) 72px}.t-hw .t-ic-r{grid-template-columns:128px auto minmax(0,1fr) auto}.t-hw .t-ic-st{padding-left:12px}}
+/* Lịch dạy thẳng cột (Bảo yêu cầu 01/01/2027): mọi hàng trong một buổi cao 44px, chung một bộ cột. Máy tính theo bảy cột của dãy ngày (giờ, trạng thái, còn lại | tên, số em | nhãn, đề...), điện thoại 128px, 106px, phần còn lại; nút sát mép phải */
+@media(min-width:641px){.t-slot{--g1:calc(100%/7);--g2:calc(200%/7)}}@media(max-width:640px){.t-slot{--g2:128px;--g3:106px}}
+html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app{
+& .t-slot-head{display:grid!important;grid-template-columns:var(--g1) var(--g1) var(--g1) minmax(0,1fr) auto auto;gap:0!important;align-items:center;height:44px;min-height:44px}
+& .t-slot-head>*{grid-row:1}
+& .t-slot-head .t-time{grid-column:1;width:auto!important;justify-self:start}
+& .t-slot-head .t-status{grid-column:2;width:auto!important;justify-self:start;font-size:14px!important}
+& .t-slot-head :is(.t-live,.t-miss){grid-column:3;width:auto!important;font-size:14px!important}
+& .t-slot-head .t-mode-head{grid-column:4;width:auto!important;font-size:14px!important;font-weight:500!important;color:#5F6B7A!important;display:inline-flex!important;height:24px!important;align-items:center!important;margin:0!important}
+& .t-fields textarea.field:not(:focus){border-bottom-color:transparent!important}
+& .t-past-h{padding-left:0!important;margin-left:0!important}
+& .t-slot-head .t-fold{grid-column:5;height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .t-slot-head .t-fold:hover{color:#8A6100}& .t-slot-head .t-fold:focus-visible{outline:2px solid #16181D;outline-offset:-2px}
+& .t-slot-head .t-save-btn{grid-column:6;margin:0 0 0 20px!important}
+& .t-row-head{display:grid!important;grid-template-columns:var(--g2) var(--g1) auto minmax(0,1fr)!important;gap:0!important;align-items:center!important;height:44px}
+& .t-row:has(>.t-body:not([hidden]))>.t-row-head{grid-template-columns:50% 25% auto minmax(0,1fr)!important}
+& .t-row-head>.t-sum{display:contents!important}
+& .t-row-head>.t-cname{grid-row:1;grid-column:1;width:auto!important;padding-right:12px;overflow:hidden;text-overflow:ellipsis}
+& .t-row-head .t-sum>*{grid-row:1;grid-column:3!important;justify-self:start;margin:0!important;font-size:14px!important}
+& .t-row-head .t-sum>[data-t=roster]{grid-column:2!important}
+& .t-slot:not(.mode-up) .t-row-head .t-mode{margin-right:12px!important}& .t-slot:not(.mode-up) .t-row-head .t-att{grid-column:4!important}
+& .t-slot.mode-up .t-row-head .t-mode{display:none!important}
+& .t-slot:has(.t-body:not([hidden])) .t-row{border-top:1px solid #DDD9D0!important}
+& .t-body:not([hidden]){gap:0 20px;min-height:44px}
+& .t-fields>label.t-wide{font-size:14px!important}& .t-body .btn-soft{height:44px!important;font-size:14px!important}
+& .t-old>.t-ic-r,& .t-ic-pick>.t-ic-r,& .t-hw>.t-ic-r,& .t-ic-mine{border-top:1px solid #DDD9D0}
+& .t-ic-r{height:44px;grid-template-columns:var(--g2) var(--g1) var(--g1) minmax(0,1fr) auto}
+& .t-ic-r>*{grid-row:1}& .t-ic-r>.t-ic-more{grid-column:5;font-size:14px;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .t-ic-r>.t-ic-st{display:contents;font-size:14px}& .t-ic-r>.t-ic-st>em{grid-column:3}& .t-ic-r>.t-ic-st>i{grid-column:4}
+& .t-ic-r>.t-ic-menu{grid-row:auto}
+& .t-ic-r>a.is-ly{grid-column:2/5}
+& .t-ic-bar{margin:0}& .t-ic-bar>div{display:grid;grid-template-columns:var(--g2) minmax(0,1fr) auto;gap:0;border-top:1px solid #DDD9D0;border-bottom:0;font-size:14px}
+& .t-ic-bh b{font-size:14px;font-weight:600}& .t-ic-bh span{color:#5F6B7A}& .t-ic-one span{grid-column:2;padding-right:12px}
+& .t-ic-one .t-ic-join{grid-column:3;font-size:14px;font-weight:700;color:#16181D;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
+& .t-sel{border-top:0;margin:0}& .t-sel .t-sel-r{grid-template-columns:var(--g2) minmax(0,1fr) 84px;border-top:1px solid #DDD9D0;border-bottom:0}& .t-sel-r>b{padding-left:0}
+& .t-sel select.t-sel-de{font-size:16px}
+}
+@media(min-width:641px){.t-sel-p[style*="--n:4"]{grid-template-columns:repeat(4,calc((100% + 84px)/5))!important}}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app{
+& .t-slot-head{grid-template-columns:var(--g2) var(--g3) minmax(0,1fr) auto}
+& .t-slot-head :is(.t-status,.t-live,.t-miss,.t-mode-head){font-size:13px!important}& .t-slot-head .t-mode-head{grid-column:3}& .t-slot-head:has(.t-live:not([hidden]),.t-miss:not([hidden])) .t-mode-head{display:none!important}
+& .t-slot-head .t-fold,& .t-slot-head .t-save-btn{grid-column:4}& .t-slot:has(.t-body:not([hidden])) .t-fold{display:none}
+& .t-row-head,& .t-row:has(>.t-body:not([hidden]))>.t-row-head{grid-template-columns:var(--g2) var(--g3) auto minmax(0,1fr)!important}
+& .t-fields>label.t-wide{gap:0!important}& .t-fields>label.t-wide>span{width:var(--g2)}
+& .t-ic-r{grid-template-columns:var(--g2) var(--g3) minmax(0,1fr) auto}& .t-ic-r>.t-ic-more{grid-column:4}& .t-ic-r>.t-ic-st>:is(em,i){grid-column:3;font-size:13px}& .t-ic-r>a.is-ly{grid-column:2/4}& .t-ic-r>.t-ic-lb{padding-right:4px}& .t-hw .t-ic-st{padding:0}
+& .t-sel .t-sel-r{grid-template-columns:var(--g2) minmax(0,1fr) 72px}& .t-sel-p u{display:none}& .t-sel-p s{display:inline}& .t-sel-p:is([style*="--n:5"],[style*="--n:6"]){display:flex;gap:16px;margin-right:12px;overflow-x:auto;scrollbar-width:none}& .t-sel-p:is([style*="--n:5"],[style*="--n:6"]) button{flex:none}
+}}
