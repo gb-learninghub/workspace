@@ -68,7 +68,7 @@
   function tagged(S) {
     const say = t => { S.notes = S.notes || []; if (!S.notes.includes(t)) S.notes.push(t); };
     S.parts.forEach(P => {
-      const w = P.want; delete P.want; if (!w) return; const m = /^(.*?)\s*(?:\(([^()]*)\))?\s*\.?$/.exec(w), k = flat(m[1]), f = FORMS.find(x => flat(x) === k) || ALIAS[k], nd = m[2] && CONT.find(x => flat(x) === flat(m[2]));
+      const w = P.want; delete P.want; if (!w) return; if (TSPEC[w]) { P.form = P.kind = w; P.nd = skillAt(w); return; } /* TOEIC: mỗi Part một dạng */ const m = /^(.*?)\s*(?:\(([^()]*)\))?\s*\.?$/.exec(w), k = flat(m[1]), f = FORMS.find(x => flat(x) === k) || ALIAS[k], nd = m[2] && CONT.find(x => flat(x) === flat(m[2]));
       if (!f) { say('Dạng bài "' + m[1] + '" chưa có trong danh sách, chọn lại ở ô Dạng bài'); return; } if (m[2] && !nd) say('Nội dung "' + m[2] + '" chưa có trong danh sách');
       if (lossy(P, f)) { say('Phần ghi Dạng bài ' + f + ' mà có lựa chọn A, B, C, D, xem lại dạng'); return; }
       if (P.kind === 'Kiến thức' && P.qs.length) P.kind = ''; const had = P.qs.map(q => [q.ans, q.opts.length, isTF(q) ? q.opts.slice() : null, q.key]);

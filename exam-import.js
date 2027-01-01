@@ -598,18 +598,21 @@
     return K;
   }
   const toSize = K => Object.values(K).filter(k => k.k).length, toStd = (ps, P) => { const q = P.flatMap(x => x.qs); return q.length >= 5 && (q[0].n > 30 || q[q.length - 1].n > 100 || ps.some(p => /^\W*Part [1-7]\s*[·:–-]\s*(?:Photographs|Question|Conversations|Talks|Incomplete|Text Completion)/i.test(p.t))); };
-  const only = (ps, P) => toStd(ps, P) && gsExam(ps).reduce((n, x) => n + x.qs.length, 0) <= P.reduce((n, x) => n + x.qs.length, 0) * 1.2; /* file trộn bài tập từ vựng, ngữ pháp thì đừng bỏ sót phần đó */
+  /* file theo Template, có dòng "Part 5: Incomplete Sentences": một Part vài câu cũng nhận, và chỉ đếm câu ở phần đề, không đếm phần đáp án */
+  const PARTLINE = /^\W*Part [1-7]\s*[·:–-]\s*(?:Photographs|Question\W+Response|Conversations|Talks|Incomplete Sentences|Text Completion|Reading Comprehension)\W*$/i, named = ps => ps.some(p => !p.tb && PARTLINE.test(p.t)), least = ps => named(ps) ? 1 : 5;
+  const asked0 = ps => { if (!named(ps)) return ps; const i = ps.findIndex((p, k) => k && !p.tb && p.t.trim().length < 90 && KEYTOP.test(p.t.trim()) && toSize(toKey(ps.slice(k)))); return i < 0 ? ps : ps.slice(0, i); };
+  const only = (ps, P) => (toStd(ps, P) || named(ps) && P.some(x => x.qs.length)) && gsExam(asked0(ps)).reduce((n, x) => n + x.qs.length, 0) <= P.reduce((n, x) => n + x.qs.length, 0) * 1.2; /* file trộn bài tập từ vựng, ngữ pháp thì đừng bỏ sót phần đó */
   const TOEIC = {
     split(ps, name) {
-      if (KEYFILE.test(String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, ''))) return { de: null, key: toSize(toKey(ps)) >= 5 ? ps : split('gs', ps, name).key };
+      if (KEYFILE.test(String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, ''))) return { de: null, key: toSize(toKey(ps)) >= 5 ? ps : split('gs', ps, name).key }; const few = least(ps);
       const P = toExam(ps); if (!only(ps, P)) return split('gs', ps, name);
-      const n = P.reduce((k, x) => k + x.qs.length, 0); for (let i = 0; i < ps.length; i++) { const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t)) continue; const A = toExam(ps.slice(0, i)).reduce((k, x) => k + x.qs.length, 0); if (A >= n * 0.9 && toSize(toKey(ps.slice(i))) >= 5) return { de: ps.slice(0, i), key: ps.slice(i) }; }
+      const n = P.reduce((k, x) => k + x.qs.length, 0); for (let i = 0; i < ps.length; i++) { const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t)) continue; const A = toExam(ps.slice(0, i)).reduce((k, x) => k + x.qs.length, 0); if (A >= n * 0.9 && toSize(toKey(ps.slice(i))) >= few) return { de: ps.slice(0, i), key: ps.slice(i) }; }
       return { de: ps, key: null };
     },
     parse(de, key) {
       const P = toExam(de); if (!only(de, P)) return parse('gs', de, key);
       const out = { v: 1, format: 'gs', parts: P, files: { de: '', key: '' }, notes: [] }, by = key && key.marked, K = key && !by ? toKey(key) : {}; if (key && !by && !toSize(K)) throw new Error('key_empty'); if (by) { const from = key[0] === de[0] ? P : toExam(key); useMarks(from, false); if (from !== P) carry(P, from); P.flatMap(x => x.qs).forEach(q => { if (q.key) K[q.n] = { k: q.key, e: [] }; }); } if (!toSize(K)) out.nokey = true;
-      out.parts = P.map(x => ({ label: x.label, kind: x.kind, lead: x.lead, title: '', mode: x.mode, paras: x.paras, ...(x.img ? { img: x.img } : {}), qs: x.qs.map(q => { const k = K[q.n] || { k: '', e: [] }, bad = k.k && 'ABCD'.indexOf(k.k) >= q.opts.length; return { n: q.n, stem: q.stem, opts: q.opts, key: bad ? '' : k.k, ans: '', exp: k.e.join('\n'), ev: '', clash: '', note: bad ? 'Key ghi ' + k.k + ', đề không có lựa chọn này' : '', ...(q.img ? { img: q.img } : {}) }; }) }));
+      const byPart = named(de); out.parts = P.map(x => ({ label: x.label, kind: x.kind, ...(byPart ? { want: /^Part [1-7]/.exec(x.lead)[0] } : {}), lead: x.lead, title: '', mode: x.mode, paras: x.paras, ...(x.img ? { img: x.img } : {}), qs: x.qs.map(q => { const k = K[q.n] || { k: '', e: [] }, bad = k.k && 'ABCD'.indexOf(k.k) >= q.opts.length; return { n: q.n, stem: q.stem, opts: q.opts, key: bad ? '' : k.k, ans: '', exp: k.e.join('\n'), ev: '', clash: '', note: bad ? 'Key ghi ' + k.k + ', đề không có lựa chọn này' : '', ...(q.img ? { img: q.img } : {}) }; }) }));
       return out;
     }
   };
@@ -654,18 +657,18 @@
   function split0(format, ps, name) {
     if (MORE[format]) return MORE[format].split(ps, name);
     if (format !== 'tn') {
-      const N = String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, ''), good = x => keyList(x).filter(e => e.v).length >= 5, read = x => { try { return READERS[format].exam(x); } catch (e) { return []; } };
+      const N = String(name || '').normalize('NFC').replace(/\.(?:docx|pdf)$/i, ''), few = ps.some(p => tagOf(p)) ? 1 : 5, /* file theo Template ghi rõ dạng nên ít câu cũng nhận */ good = x => keyList(x).filter(e => e.v).length >= few, read = x => { try { return READERS[format].exam(x); } catch (e) { return []; } };
       if (KEYFILE.test(N)) return { de: null, key: good(ps) ? ps : null };
       const total = read(ps), n = total.reduce((k, P) => k + P.qs.length, 0);
       for (let i = 0; i < ps.length; i++) {
-        const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t) || /có đáp án|kèm đáp án|không/i.test(t)) continue;
-        const a = ps.slice(0, i), b = ps.slice(i), A = read(a), na = A.reduce((k, P) => k + P.qs.length, 0); if (na < 5) continue;
+        const t = ps[i].t.trim(); if (t.length > 90 || !KEYTOP.test(t) || /có đáp án|kèm đáp án|không/i.test(t) || tagOf(ps[i])) continue; /* "Dạng bài: Trắc nghiệm 1 đáp án" không phải đầu phần đáp án */
+        const a = ps.slice(0, i), b = ps.slice(i), A = read(a), na = A.reduce((k, P) => k + P.qs.length, 0); if (na < few) continue;
         const G = grid(b), more = G.n >= Math.max(5, na * 0.6) && detail(b.slice(G.at)); /* có bảng đáp án phủ gần hết đề và lời giải từng câu ở dưới; sau đó còn một bảng nữa là file nhiều đề, không cắt ở đây */
         if (more && more.length >= G.n * 0.5 && !b.some((p, k) => k > G.at && p.t.length < 90 && KEYTOP.test(p.t) && grid(b.slice(k)).n >= 5)) { b.grid = G.at; return { de: a, key: b }; }
         const nb = format === 'va' ? 0 : asks(read(b)); if (nb <= Math.max(2, asks(A) * 0.1) && good(b)) return { de: a, key: b };
       }
       const z = format === 'va' ? 0 : tail(ps); if (z && read(ps.slice(0, z)).reduce((k, P) => k + P.qs.length, 0) > 4) { const a = ps.slice(0, z), key = ps.slice(z); key.from = startOf(a, key); return { de: a, key: key.from < 0 ? null : key }; }
-      const shown = asks(total), de = n >= 3 && (shown >= 3 || total.some(P => P.kind && P.qs.length >= 3));
+      const shown = asks(total), de = few < 5 && n > 0 || n >= 3 && (shown >= 3 || total.some(P => P.kind && P.qs.length >= 3));
       return { de: de ? ps : null, key: !de && good(ps) ? ps : null };
     }
     let n = 0, last = -1;
