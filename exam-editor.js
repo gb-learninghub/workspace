@@ -391,7 +391,7 @@ window.GBExamEditor = (() => {
       if (w.p && !has(w.p)) Object.assign(w, { p: '', u: 0, sure: false, doubt: 'Trang nhận ra chương trình chưa có trong Học liệu.' });
       /* đang mở chương trình không theo lớp mà chỉ đoán được theo từ thì không tự đổi chương trình */
       if (!only && w.p && w.by.join() === 'từ trong bài' && !framed(o.defaultProgram())) Object.assign(w, { p: '', u: 0 });
-      g.program = w.p; g.type = /^(?:TN|DGNL)$/.test(w.p) ? /đề cương/i.test(x.file.name.normalize('NFC')) ? 'Bài tập' : 'Đề thi' : g.sort; if (w.u) g.group = 'Unit ' + pad(w.u); g.seen = w; return g;
+      g.program = w.p; g.type = /^(?:TN|DGNL)$/.test(w.p) ? /đề cương/i.test(x.file.name.normalize('NFC')) ? 'Bài tập' : 'Đề thi' : g.sort; if (w.u) g.group = 'Unit ' + pad(w.u); g.seen = w; g.no = 0; /* bỏ số trong tên file: ô Số luôn là số kế tiếp trong kho và nháp (nextNo), Bảo yêu cầu 01/01/2027 */ return g;
     }
     /* đề và key thả cùng nhau: theo file nào nhận ra chắc, đề xét trước */
     const bestOf = L => { const D = [...L].sort((a, b) => !!readAs(b, X.fmtOf(b.g.program || 'GS9')).de - !!readAs(a, X.fmtOf(a.g.program || 'GS9')).de); return { ...(D.find(x => x.g.seen.sure) || D[0]).g }; };

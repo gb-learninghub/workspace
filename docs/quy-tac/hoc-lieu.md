@@ -27,6 +27,7 @@
   - Đề 01 đến 10: file `ielts04` đến `ielts13`, mã `IELTS04` đến `IELTS13` (trừ 3). Đề 01 đến 05 trong kho để `auto_assign` là false.
   - Đề 11: nháp Reading `d=139`. Đề 12: Speaking `d=126` (mã `IELTS01`), Reading `d=140` (mã `IELTS15`).
   - Chỗ đọc số từ tên file trừ 3 cho số 04 đến 13: `guess`, `suggestFor`, `icPlaceRaw`, `deIe` (`index-lib.js`), `same` (`gb-code.js`). Đề soạn mới số 01 đến 15 có mã thêm chữ b (`maIe` trong `exam-publish.js`).
+- (Bảo yêu cầu 01/01/2027) Tải file lên soạn thì trang tự đánh số kế tiếp, tính cả kho và nháp, bỏ số ghi trong tên file (`seek` trong `exam-editor.js`, `nextNo` trong `library.js`). IELTS đếm riêng từng kỹ năng; Global Success đếm trong từng Unit, từng loại. Sửa tay ô Số vẫn được; bản đã lưu (.json) và ô Chưa có bài giữ số của nó.
 - SQL: `docs/superpowers/sql/2027-01-01-doi-so-de-ac12.sql`, `2027-01-01-doi-so-de-ielts.sql`.
 
 ## Khuôn tên bài (chốt 12/2026)
