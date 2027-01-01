@@ -161,7 +161,7 @@
     var ch = null, last = "", ts = 0;
     function snap() { if (opt.off && opt.off()) return { hl: {}, qq: {}, cls: [] }; var o = {}, H = get() || {}; Object.keys(H).forEach(function (p) { if (/^\d+$/.test(p) && hasAny(H[p])) o[p] = H[p]; }); return { hl: o, qq: getQ ? getQ() : {}, cls: getCls ? getCls() : [] }; }
     function send() { if (!ch) return; try { ch.send({ type: "broadcast", event: "hl", payload: { t: "hl", ts: ts, v: 2, hl: (JSON.parse(last || "{}").hl) || {}, qq: (JSON.parse(last || "{}").qq) || {}, cls: (JSON.parse(last || "{}").cls) || [] } }); } catch (e) { } }
-    client(D, { ready: function (c) { ch = c; xs = null; say(); send(); }, recv: function (m) { if (m.t === "hello") send(); }, presence: opt.presence });
+    client(D, { ready: function (c) { ch = c; ckSay = function () { try { ch.send({ type: "broadcast", event: "hl", payload: { t: "ck" } }); } catch (e) { } }; xs = null; say(); send(); }, recv: function (m) { if (m.t === "hello") send(); }, presence: opt.presence });
     setInterval(function () { var k = JSON.stringify(snap()); if (k !== last) { last = k; ts = Date.now(); send(); } }, 600);
     /* báo đang mở, kèm các phần đã bấm Xong (GBXong do inclass.html gắn): máy em tắt màu các phần đó */
     var xs = null; function say() { var k = JSON.stringify(window.GBXong || []); if (!ch || k === xs) return; xs = k; try { ch.track({ ic: 1, x: JSON.parse(k) }); } catch (e) { } }
@@ -181,6 +181,7 @@
       presence: onPeers,
       ready: function (c) { chs = c; tracked = ""; track(); try { c.send({ type: "broadcast", event: "hl", payload: { t: "hello" } }); } catch (e) { } },
       recv: function (m) {
+        if (m.t === "ck") { clearTimeout(ckT); ckT = setTimeout(function () { if (ckGet) ckGet(); }, 200); return; }
         if (m.t !== "hl" || !m.hl || m.ts < ts) return; ts = m.ts;
         var hl = m.hl, qq = m.qq || {}, c = myCls ? myCls() : "";
         if (m.cls && m.cls.length && c && m.cls.indexOf(c) < 0) { hl = {}; qq = {}; }
@@ -188,6 +189,31 @@
       }
     });
   }
+
+  /* ---- In-class: câu đã Check thì em chọn lại là tự chấm lại, không cần bấm Check lần nữa; đếm em trả lời lần thứ mấy, chỉ remote điện thoại hiện (Bảo chốt 01/01/2027) ----
+     go(sent, k, q, v, now, need): có gửi kết quả câu q cho em k không; sent nhớ câu trả lời đã gửi. now: câu chọn một đáp án thì chấm ngay, câu điền thì chờ em gõ xong (chữ đứng yên 1,8 giây).
+     need: số chữ phải chọn đủ mới tính một lần. Các máy cùng mở bài báo nhau số lần qua Room (không gửi câu trả lời, tên em), nhớ trên máy trong ngày. */
+  window.GBLan = (function () {
+    var L = null, W = {}, ver = 0;
+    function hash(t) { var h = 5381, i; t = String(t).toLowerCase().trim(); for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+    function day() { return Math.floor((Date.now() + 7 * 36e5) / 864e5); }
+    function key() { return 'gblan_' + ((window.DATA || {}).code || location.pathname); }
+    function all() { if (!L) { try { var o = JSON.parse(localStorage.getItem(key()) || 'null'); L = o && o.d === day() && o.L || {}; } catch (e) { L = {}; } } return L; }
+    function keep() { ver++; try { localStorage.setItem(key(), JSON.stringify({ d: day(), L: L })); } catch (e) { } }
+    function tell(o) { if (window.GBRoom && GBRoom.send) GBRoom.send({ t: 'lan', v: o }); }
+    function add(k, q, v) { var i = q + '|' + hash(k), x = all()[i], h = hash(v), o = {}; if (x && x[1] === h) return; L[i] = [x ? x[0] + 1 : 1, h]; keep(); o[i] = L[i]; tell(o); }
+    function done(q) { var X = window.GBXong || [], m = window.GBIC && GBIC.q && GBIC.q[q]; return X.indexOf(-1) >= 0 || !!m && X.indexOf(m.pi) >= 0; }
+    function go(sent, k, q, v, now, need) {
+      v = String(v == null ? '' : v).trim(); var w = q + '|' + k, first = sent[k] === undefined; if (sent[k] === v) { delete W[w]; return false; } if (!first && done(q)) return false;
+      if (!first && !now && v) { if (!W[w] || W[w][0] !== v) { W[w] = [v, Date.now()]; return false; } if (Date.now() - W[w][1] < 1800) return false; }
+      delete W[w]; sent[k] = v; if (v && (!need || v.split(' ').length >= need)) add(k, q, v); return true;
+    }
+    function take(o) { var n = 0; Object.keys(o || {}).slice(0, 3000).forEach(function (i) { var x = o[i], y = all()[i]; if (!/^\d+\|\w+$/.test(i) || !Array.isArray(x) || !(x[0] > 0 && x[0] < 1000)) return; if (!y || x[0] > y[0]) { L[i] = [Math.floor(x[0]), String(x[1]).slice(0, 10)]; n = 1; } }); if (n) keep(); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && window.GBRoom && GBRoom.send) GBRoom.send({ t: 'lan?' }); });
+    return { go: go, take: take, tell: function () { if (Object.keys(all()).length) tell(L); }, ver: function () { return ver; }, n: function (q, k) { var x = all()[q + '|' + hash(k)]; return x ? x[0] : 0; } };
+  })();
+  /* vừa gửi kết quả thì báo trang Practice lấy liền, khỏi chờ lượt 5 giây */
+  var ckSay = null, ckGet = null, ckT = 0;
 
   window.GBClassHl = { colorOf: colorOf, legend: legend, paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
 
@@ -219,7 +245,7 @@
       try { var b = JSON.parse(o.body); (b.p_results || []).forEach(function (r) { var g = String(r.given || '').split(' | '); r.given = g[0].slice(0, 300) + ' | ' + (g[1] || '').slice(0, 170) + ' | ' + Date.now(); }); return Object.assign({}, o, { body: JSON.stringify(b) }); } catch (e) { return o; }
     }
     window.fetch = function (u, o) {
-      if (/rpc\/teacher_check_release$/.test(String(u))) return NET.call(this, u, stamp(o));
+      if (/rpc\/teacher_check_release$/.test(String(u))) return NET.call(this, u, stamp(o)).then(function (r) { if (r.ok && ckSay) ckSay(); return r; });
       var p = NET.apply(this, arguments); if (!/rpc\/teacher_review$/.test(String(u))) return p;
       return p.then(function (r) { return r.ok ? r.clone().json().then(function (j) { var h = has; has = false; ((j && j.students) || []).forEach(one); if (h !== has) tell(); return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); }) : r; });
     };
@@ -241,8 +267,8 @@
       ':is(#a#a#a#a#a#a,.gbk-p) :is(.gbk-ok,.gbk-no):not(.pic){border:0!important;border-bottom:2px solid #2E7D4F!important}:is(#a#a#a#a#a#a,.gbk-p) .gbk-no:not(.pic){border-bottom-color:#B42B2B!important}' +
       ':is(#a#a#a#a,html) .opt.pic.gbk-ok{outline:2px solid #2E7D4F!important}:is(#a#a#a#a,html) .opt.pic.gbk-no{outline:2px solid #B42B2B!important}';
     document.head.appendChild(st);
-    window.fetch = function (u) {
-      var p = NET.apply(this, arguments); if (!/rpc\/student_checks$/.test(String(u))) return p;
+    window.fetch = function (u, o) {
+      var p = NET.apply(this, arguments); if (!/rpc\/student_checks$/.test(String(u))) return p; ckGet = function () { window.fetch(u, o).catch(function () { }); };
       return p.then(function (r) {
         return r.ok ? r.clone().json().then(function (L) {
           var N = {}, M = window.GBMarks ? window.GBMarks() : {};

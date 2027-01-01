@@ -269,7 +269,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}#passage,#qs{padding-right:16px!important}}
 </style>
 <script src="../../save-submit.js?v=2"></script>
-<script src="../../class-hl.js?v=16"></script>
+<script src="../../class-hl.js?v=17"></script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1373,7 +1373,7 @@ body.np-open #tiles .tg{padding:3px 2px}
   var icRel = {};
   function icRelease(n) {
     var m = QMAP[n]; if (!m || !IC.code || !IC.ok) return;
-    var q = m.g.kind === "multi" ? m.g.firstq : n; var sent = icRel[q] || (icRel[q] = {}), rs = IC.rows.filter(function (s) { return isLive(s) && !sent[sKey(s)]; }); if (!rs.length) return; rs.forEach(function (s) { sent[sKey(s)] = 1; });
+    var q = m.g.kind === "multi" ? m.g.firstq : n; var sent = icRel[q] || (icRel[q] = {}), rs = IC.rows.filter(function (s) { return isLive(s) && GBLan.go(sent, sKey(s), q, showVal(stuAns(s, n)), /^(mcq|tfng|para|head)$/.test(m.g.kind) && !m.g.any, m.g.kind === "multi" ? m.g.n : 1); }); if (!rs.length) return; 
     var items = rs.map(function (s) { var v = stuAns(s, n), txt = showVal(v); return { student_name: s.student_name, class_code: s.class_code, given: txt, correct: txt ? stuOk(n, v) : null }; });
     rpcNet("teacher_check_release", { p_teacher_code: IC.code, p_assignment_code: D.code, p_q: q, p_results: items }).catch(function () { rs.forEach(function (s) { delete sent[sKey(s)]; }); });
   }

@@ -174,7 +174,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
 .icnb:hover:after{content:attr(data-names);position:absolute;right:0;bottom:calc(100% + 6px);z-index:60;white-space:pre;text-align:left;font-weight:600;font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:#111;color:#fff;pointer-events:none}.cb{position:relative}.cb .icnb{position:absolute;top:-9px;right:-9px;z-index:2;cursor:default;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 6px;border-radius:10px;background:#111;color:#fff}.cb .icnb:before{content:attr(data-c)}
 </style>
 <script src="../../save-submit.js?v=2"></script><script src="../../gap-fit.js?v=3"></script>
-<script src="../../class-hl.js?v=16"></script><script src="../../inclass-here.js?v=21"></script>
+<script src="../../class-hl.js?v=17"></script><script src="../../inclass-here.js?v=21"></script>
 </head>
 <body>
 <div id="app">
@@ -473,8 +473,7 @@ ul.intro li{margin:0 0 5px;line-height:1.45;font-size:14px}
   /* feedback chỉ gửi cho em đang mở Practice; em vào sau thì được gửi bù (icFlush) */
   function icRelease(n) {
     if (!LK || !LK["q" + n]) return;
-    var sent = icRel[n] || (icRel[n] = {}), rs = (ic.all || []).filter(function (x) { return icLive(x) && !sent[x.name + "|" + x.cls]; }); if (!rs.length) return;
-    rs.forEach(function (x) { sent[x.name + "|" + x.cls] = 1; });
+    var sent = icRel[n] || (icRel[n] = {}), rs = (ic.all || []).filter(function (x) { return icLive(x) && GBLan.go(sent, x.name + "|" + x.cls, n, x.ans(QMAP[n].pi)["q" + n], /^(mcq|match)$/.test(D.parts[QMAP[n].pi].blocks[QMAP[n].bi].kind)); }); if (!rs.length) return;
     var pi = QMAP[n].pi, items = rs.map(function (x) { var g = x.ans(pi)["q" + n] || ""; return { student_name: x.name, class_code: x.cls, given: g, correct: g === "" ? null : icOk(n, g) }; });
     fetch(D.sb.url + "/rest/v1/rpc/teacher_check_release", { method: "POST", headers: { "Content-Type": "application/json", apikey: D.sb.key }, body: JSON.stringify({ p_teacher_code: ic.pw || "0000", p_assignment_code: "IELTS07-Listening", p_q: n, p_results: items }) })
       .then(function (r) { if (!r.ok) throw new Error("x"); }).catch(function () { rs.forEach(function (x) { delete sent[x.name + "|" + x.cls]; }); });

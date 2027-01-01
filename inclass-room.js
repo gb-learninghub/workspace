@@ -28,8 +28,9 @@
   function recv(m) {
     if (!m || m.src === ME) return;
     if (m.id) { if (SEEN[m.id]) return; SEEN[m.id] = 1; var ks = Object.keys(SEEN); if (ks.length > 300) delete SEEN[ks[0]]; }
-    if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); sc().forEach(function (x, k) { sendSc(k); }); if (window.GBOld && GBOld.on()) send({ t: "old", v: true }); return; }
+    if (m.t === "hello") { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); sc().forEach(function (x, k) { sendSc(k); }); if (window.GBOld && GBOld.on()) send({ t: "old", v: true }); if (window.GBLan) GBLan.tell(); return; }
     if (m.t === "old") { if (window.GBOld) GBOld.set(m.v === true, true); return; } /* nút Xem bài cũ (class-hl.js) */
+    if (m.t === "lan" || m.t === "lan?") { if (window.GBLan) { if (m.t === "lan") GBLan.take(m.v); else GBLan.tell(); } return; } /* em trả lời lần thứ mấy (class-hl.js) */
     if (m.t === "tab") { var tb = tabs()[m.i]; if (tb && tb.getAttribute("aria-selected") !== "true") tb.click(); return; }
     if (m.t === "say" || m.t === "said") { if (window.GBRoom.on) window.GBRoom.on(m); return; }
     if (m.t === "sc") { scL[m.k] = scMsgs[m.k] = m; applySc(m.k); return; }
