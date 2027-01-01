@@ -260,8 +260,8 @@ h2{font-size:18px}
     var d = due ? 'Hạn ' + pad(due.getDate()) + '/' + pad(due.getMonth() + 1) + ' ' + pad(due.getHours()) + ':' + pad(due.getMinutes()) : 'Chưa đặt hạn';
     return row3('<b>' + esc(hwName(x.name)) + '</b>', '<small>' + esc(d) + '</small>', st(s[0], s[1]));
   }
-  /* Bài kho tự giao mà giáo viên chưa bấm Giao (không tuần, không hạn): nằm ở mục Bài luyện thêm, không ghi Chưa nộp (Bảo chốt 28/12/2026) */
-  function isExtra(x) { return !x.week_start && !x.due_at; }
+  /* Bài không có hạn (đề test, bài kho): em chủ động làm, nằm ở mục Bài luyện thêm, không ghi Chưa nộp (Bảo yêu cầu 01/01/2027) */
+  function isExtra(x) { return !x.due_at; }
   function given(ch) { return (ch.homework || []).filter(function (x) { return !isExtra(x); }); }
   /* gom theo bộ đề (Bảo yêu cầu 28/12/2026): Đề 15 gồm TN THPT, ĐGNL; Đề 13 gồm Reading, Listening, Writing; bài không thuộc đề nào thì một hàng riêng ở cuối */
   var PART = ['Reading', 'Listening', 'Writing', 'Speaking', 'TN THPT', 'ĐGNL', 'V-ACT'];
@@ -271,16 +271,18 @@ h2{font-size:18px}
       var nm = hwName(x.name).normalize('NFC'), m = nm.match(/^(Reading|Listening|Writing|Speaking|TN THPT|ĐGNL|V-ACT)(?: V-ACT)? (\d+)$/), k = m && +m[2];
       if (!m) { rest.push({ name: nm, l: [x] }); return; }
       if (!by[k]) sets.push(by[k] = { no: k, name: 'Đề ' + pad(k), l: [] });
-      by[k].l.push({ part: m[1], state: x.state });
+      by[k].l.push(Object.assign({}, x, { part: m[1] }));
     });
     sets.forEach(function (g) { g.l.sort(function (a, b) { return PART.indexOf(a.part) - PART.indexOf(b.part); }); });
     return sets.sort(function (a, b) { return b.no - a.no; }).concat(rest);
   }
   function extraN(g) { return g.l.filter(function (x) { return x.state === 'done'; }).length; }
   function extraRow(g) {
-    var n = extraN(g), c = { done: 'ok', partial: 'wa' }, tx = st(n + '/' + g.l.length, n === g.l.length ? 'ok' : n || g.l.some(function (x) { return x.state === 'partial'; }) ? 'wa' : '');
+    var n = extraN(g), c = { done: 'ok', partial: 'wa' }, has = function (f) { return g.l.some(f); };
+    var tx = n ? st(n + '/' + g.l.length, n === g.l.length ? 'ok' : 'wa') : has(function (x) { return x.state === 'partial'; }) ? st('0/' + g.l.length, 'wa') : st('0/' + g.l.length, 'mu');
+    var fixed = has(function (x) { return x.class_done; }) ? ' <small>đã sửa</small>' : ''; /* đề lớp đã sửa: ghi cạnh số đề để hàng trên điện thoại không bị xuống dòng */
     if (!g.no) return '<div class="row"><b style="grid-column:1/3">' + esc(g.name) + '</b>' + tx + '</div>';
-    return row3('<b>' + g.name + '</b>', '<small>' + g.l.map(function (x) { return c[x.state] ? '<span class="' + c[x.state] + '">' + x.part + '</span>' : x.part; }).join(', ') + '</small>', tx);
+    return row3('<b>' + g.name + '</b>' + fixed, '<small>' + g.l.map(function (x) { return c[x.state] ? '<span class="' + c[x.state] + '">' + x.part + '</span>' : x.part; }).join(', ') + '</small>', tx);
   }
   /* Lịch tuần này mở sẵn vì phụ huynh quan tâm lịch học, các phần khác thu gọn sẵn; lúc thu gọn giữa dải ghi ý chính, chữ đỏ khi có việc phải để ý (Bảo yêu cầu 28/12/2026); sum là [chữ, màu] */
   var fo = { sec1: true };
@@ -304,8 +306,8 @@ h2{font-size:18px}
     return ['Còn ' + n + ' bài' + (due ? ', hạn ' + dm(due) : '')];
   }
   function extraHtml(ch) {
-    var l = extras(ch), n = 0, all = 0; l.forEach(function (g) { n += extraN(g); all += g.l.length; });
-    return l.length ? fold('sec3', 'Bài luyện thêm', ['Đã làm ' + n + '/' + all], l.map(extraRow).join('')) : '';
+    var l = extras(ch), n = 0, at = ''; l.forEach(function (g) { n += extraN(g); g.l.forEach(function (x) { if (x.last_at && x.last_at > at) at = x.last_at; }); });
+    return l.length ? fold('sec3', 'Bài luyện thêm', [n ? n + ' bài' + (at ? ', gần nhất ' + dm(new Date(at)) : '') : 'Chưa làm bài nào'], l.map(extraRow).join('')) : '';
   }
   function hwNow(ch) { var w = weekRange()[0]; return given(ch).filter(function (x) { return hwWeek(x) >= w || x.state !== 'done'; }); }
   /* Tối đa 3 bài: quá hạn, bài có hạn chưa xong, đang làm, chưa nộp, đã nộp, bài "(cũ)" sau cùng (Bảo chốt 27/12/2026); còn lại xem ở cửa sổ */
@@ -437,7 +439,7 @@ h2{font-size:18px}
       (nx ? '<div class="r"><div><div class="n">' + esc(nx.start || '') + '</div><p>' + esc(nx.date === today ? 'Hôm nay, ' + dm(pd(nx.date)) : dayLabel(nx.date)) + '</p></div><em>' + modeTx(nx) + '</em></div>' : '<div class="n none">Chưa có lịch</div>') + '</section>' +
       (fee.up ? fee.html : '') + '</div>' + nums +
       '<div class="low">' + fold('sec1', 'Lịch tuần này', weekSum(ch), weekHtml(ch), popBtn('hist', 'Lịch sử buổi học')) +
-      fold('sec2', 'Bài tập về nhà', hwSum(ch), homeworkHtml(ch), (more > 0 ? popBtn('hwall', '... thêm ' + more + ' bài') : '') + popBtn('hw', 'Lịch sử bài tập')) + extraHtml(ch) + (fee.up ? '' : fee.html) + '</div></div>';
+      (given(ch).length ? fold('sec2', 'Bài tập về nhà', hwSum(ch), homeworkHtml(ch), (more > 0 ? popBtn('hwall', '... thêm ' + more + ' bài') : '') + popBtn('hw', 'Lịch sử bài tập')) : '') + extraHtml(ch) + (fee.up ? '' : fee.html) + '</div></div>';
     document.title = 'Parent Portal';
   }
   app.addEventListener('click', function (e) {
