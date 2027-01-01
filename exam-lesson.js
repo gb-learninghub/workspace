@@ -4,6 +4,7 @@
      gr  Ngữ pháp f: [{ l, h }] công thức, u cách dùng, s dấu hiệu, x: [{ h, v nghĩa, pic }] ví dụ, e: [{ a sai, b đúng }]
      ph  Phát âm  a: [{ h ký hiệu, d dấu hiệu, c cách đọc, w: [{ w từ, <b> là chữ tô màu, i phiên âm }] }], l lưu ý (Bảo duyệt mẫu 31/12/2026)
      nt  Khác     b: [{ h, pic } | { tb: [[{ h, pic }]], th }], c kỹ năng (SK; trống là tự nhận bằng aim, '-' là không thuộc kỹ năng nào); dòng đậm cả hàng là tiêu đề, các tiêu đề xếp thành cột
+     ai (voc) 1 là từ AI gợi ý, Bảo chưa bấm Đã xem (exam-hard.js); không có trong bản đăng
      n (voc) số từ mỗi trang, trống là hết trong một trang
      q: [{ s câu, o: [lựa chọn], r số thứ tự đáp án đúng, w vì sao }] kiểm nhanh, không tính điểm
    Bản đăng: live.ly = [{ i: số thứ tự phần trong nháp, p: tab của phần đó ở trang Practice, t: tên phần, ly: [mục] }], ô trống đã bỏ, từ có link giọng đọc ở a.
@@ -31,7 +32,7 @@ window.GBLesson = (function () {
   function clean(L, fix, pics) {
     const h = x => fix(str(x)).replace(/&nbsp;/g, ' '), P = x => pics ? pics(x) : {}, row = f => x => f(x || {}), t = x => str(x).slice(0, 400);
     return list(L).filter(s => s && LISTS[s.k]).slice(0, 30).map(s => ({
-      k: s.k, t: t(s.t), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}),
+      k: s.k, t: t(s.t), ...(s.k === 'voc' && s.ai ? { ai: 1 } : {}), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}),
       ...(s.k === 'voc' ? { r: list(s.r).slice(0, 300).map(row(x => ({ w: t(x.w), p: t(x.p), i: t(x.i), m: t(x.m), e: t(x.e) }))) } : {}),
       ...(s.k === 'gr' ? { f: list(s.f).slice(0, 40).map(row(x => ({ l: h(x.l), h: h(x.h) }))), u: h(s.u), s: h(s.s), x: list(s.x).slice(0, 100).map(row(x => ({ h: h(x.h), v: h(x.v), ...P(x) }))), e: list(s.e).slice(0, 60).map(row(x => ({ a: h(x.a), b: h(x.b) }))) } : {}),
       ...(s.k === 'ph' ? { a: list(s.a).slice(0, 12).map(row(x => ({ h: t(x.h), d: h(x.d), c: h(x.c), w: list(x.w).slice(0, 60).map(row(w => ({ w: h(w.w), i: t(w.i) }))) }))), l: h(s.l) } : {}),
