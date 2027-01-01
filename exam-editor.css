@@ -381,7 +381,12 @@ html.sd-col #gb-todo{display:none!important}
 #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-3>.sd-dd{grid-area:1/3}
 #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-3 .sd-ddb{font-size:13px;font-weight:700}
 #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-3 .sd-ddp{left:auto;right:-4px;min-width:150px}
-#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-lyb .sd-ka{grid-template-columns:minmax(0,1fr)}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-lyb .sd-ka{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-ly>.sd-row{grid-column:1/-1}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-ly .sd-ddb{font-size:13px;font-weight:700}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-ly .sd-ddp{left:auto;right:-4px;width:224px}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-air{display:flex;justify-content:space-between;align-items:center;height:36px;width:100%}
+html:root:root:root:root:root:root body #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-air>.btn-soft{font-size:13px!important}
 #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-au{display:flex!important;flex-wrap:wrap!important;gap:4px 12px!important;padding:8px 0 0!important;border:0!important;background:none!important;width:auto!important;font-size:13px}
 #soan#soan#soan#soan#soan#soan.is-col .sd-ptl .sd-au audio{width:100%}
 #soan#soan#soan#soan#soan#soan.is-col .sd-view{grid-column:2!important;grid-row:1!important;margin:0!important;padding:12px 12px 0;position:relative;gap:0;height:100%;box-sizing:border-box}
@@ -417,6 +422,6 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .bt
 @media(max-width:1023px){html:root body #soan#soan .sd-kh.sd-kh{display:none!important}}
 .sd-stage{position:relative}.sd-dev:not([hidden])+.sd-none:not([hidden]){position:absolute;top:24px;left:0;right:0;text-align:center}
 /* mục Từ khó do AI gợi ý, chưa bấm Đã xem (01/01/2027) */
-.sd-ai{margin:0;font-size:13px;font-weight:600;color:#8A4B08;white-space:nowrap}
+.sd-air{display:flex;align-items:center;gap:16px}.sd-key{margin-left:8px;font-size:12px;font-weight:400;color:inherit;opacity:.75}#soan#soan#soan .is-ly .sd-off{opacity:.75}.sd-ai{margin:0;font-size:13px;font-weight:600;color:#8A4B08;white-space:nowrap}
 /* IELTS ở Lý thuyết: mỗi bài đọc, Part một hàng */
 #soan#soan#soan#soan#soan#soan.is-col .sd-edit>.kho-sub>button[role=tab][hidden]{display:none!important}

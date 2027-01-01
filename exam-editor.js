@@ -666,6 +666,8 @@ window.GBExamEditor = (() => {
     /* file thả hoặc dán vào đề đang mở: audio, hình thì thêm ngay; Word, PDF, bản đã lưu thì mở cửa sổ Đổi file */
     function takeFiles(f, t) {
       const doc = f.filter(x => /\.(docx|pdf|json)$/i.test(x.name));
+      /* đang ở Lý thuyết: dán, thả file là lấy lý thuyết trong file, không đổi file đề (Bảo yêu cầu 01/01/2027) */
+      if (doc.length && inLy()) { const w = doc.find(x => !/\.json$/i.test(x.name)); if (w) lyWord(w); else LMS.toast('Lý thuyết chỉ nhận file Word, PDF.'); return; }
       if (doc.length) { if (row.published_at && /^(?:ie|ly)$/.test(S.format)) { LMS.toast('Đề đã đăng, không đổi file được.'); return; } start(row.published_at ? 'add' : !!row.id, !row.id); intake(f.filter(x => doc.includes(x) || isAu(x))); }
       else if (f.some(isAu)) addAudio(f); else if (!f.some(isPic)) LMS.toast('Chỉ nhận file Word, PDF, mp3, m4a và hình.'); else if (S.parts[cur]) addPics(placeOf(t), f);
     }
@@ -1029,11 +1031,11 @@ window.GBExamEditor = (() => {
     const lyHold = (P, m) => { const s = P.ly[m.s], [a, i, b, y, z] = m.path, x = s && s[a] && s[a][i]; return !x || !/[xb]/.test(a) ? null : x.tb ? b === 'tb' && x.tb[y] ? x.tb[y][z] : null : x; };
     function lyAct(m) {
       const P = S.parts[m.p]; if (!P) return; if (LS.home(S, cur) !== m.p) { cur = m.p; draw(); } if (m.op === 'sec') { if (lySec !== m.s) { lySec = m.s; drawPart(); } return; }
-      if (m.op === 'pic' || m.op === 'files') { const h = lyHold(P, m); if (!h) return; if (m.op === 'files') addPics(h, [...m.files]); else pop('Hình', () => [dan(h)]); return; }
+      if (m.op === 'files' && [...m.files].some(x => /\.(docx|pdf)$/i.test(x.name))) { takeFiles([...m.files]); return; } if (m.op === 'pic' || m.op === 'files') { const h = lyHold(P, m); if (!h) return; if (m.op === 'files') addPics(h, [...m.files]); else pop('Hình', () => [dan(h)]); return; }
       const r = LS.apply(P, m.op === 'new' && m.v === 'voc' ? { ...m, t: 'Từ vựng' } : m, clean, plain); if (r) lySaid(m.op === 'text' ? 'ly' + m.p + m.s + m.path.join() : null, m.op === 'text' ? null : r);
     }
     const lyBlank = s => !LS.pack([{ label: '', ly: [s] }]).length && !X.holders({ parts: [{ ly: [s] }] }).some(h => list(h.pic).length);
-    /* mục lấy từ Word hoặc bài khác: hình tải lên lại cho bài này, bài kia xóa thì vẫn còn */
+    /* mục lấy từ Word: hình tải lên lại cho bài này */
     async function lyTake(P, s) {
       const A = []; X.holders({ parts: [{ ly: [s] }] }).forEach(h => { if (list(h.pic).length) h.pic = h.pic.map(x => { const z = { src: '', w: x.w || 0, h: x.h || 0 }; A.push([z, x]); return z; }); });
       P.ly = list(P.ly); if (P.ly.length && lyBlank(P.ly[P.ly.length - 1])) P.ly.pop(); P.ly.push(s); if (A.length) await Promise.all(A.map(async ([z, x]) => { try { from.set(z, x.f || await (await fetch(x.src)).blob()); } catch (e) { /* không tải được: hình hiện Tải lại, Xóa */ } }));
@@ -1064,10 +1066,6 @@ window.GBExamEditor = (() => {
     function lyShow(ps) {
       const n = unitNo(row.group_label), G = TH.pick(ps).flatMap(z => { const p = X.seal({ parts: [TH.partOf(z)] }).parts[0]; return lyFrom(p).map(sec => ({ u: z.u, lost: !!p.img, name: sec.t || p.label, from: z.u ? 'Unit ' + String(z.u).padStart(2, '0') : '', sec })); }).sort((a, b) => (b.u === n) - (a.u === n)); lyList('Lý thuyết trong file', G); if (G.some(g => g.lost)) LMS.toast('Có hình trong Word không lấy được, thêm tay.');
     }
-    async function lyOther() {
-      const my = seq, r = await o.client.from('exam_docs').select('id,group_label,group_order,part,format,draft').eq('program', row.program).order('group_order'); if (my !== seq) return; if (r.error) { LMS.toast(err(r.error)); return; }
-      const G = list(r.data).filter(d => d.id !== row.id && d.draft).flatMap(d => { const D = scrub(d.draft); return D.parts.flatMap(P => (D.format === 'ly' ? LS.many(P.label, P.paras) : list(P.ly).filter(s => !lyBlank(s))).map(sec => ({ g: d.group_label, name: sec.t || P.label, from: d.group_label + (d.part ? ' · ' + d.part : ''), sec }))); }).sort((a, b) => (b.g === row.group_label) - (a.g === row.group_label)); lyList('Lấy từ bài khác', G);
-    }
     /* ---- từ khó trong bài đọc (exam-hard.js): chỉ chạy khi Bảo bấm, mỗi lượt một bài, bấm nữa thì lấy thêm (Bảo yêu cầu 01/01/2027); rời màn hình soạn lúc đang chờ thì vẫn ghi vào đúng nháp */
     const hardBar = id => { if (row && row.id === id && S) drawPart(); };
     /* đang gõ thì chờ ngừng tay rồi mới vẽ lại trang */
@@ -1081,8 +1079,8 @@ window.GBExamEditor = (() => {
       let n = 0; if (here()) n = live(); else { const r = await store.open(id); if (here()) n = live(); else { const D = scrub(r.doc); n = HD.put(D, got); store.save(id, D); await store.flush(); } }
       if (here()) LMS.toast(bad ? HD.say(bad) : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
     }
-    /* nút ở cả Bài tập (bấm thì sang Lý thuyết) và Lý thuyết */
-    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? 'Đang lấy gợi ý…' : 'Đang quét từ vựng…' : tp ? 'Lấy gợi ý' : got ? 'Quét thêm từ vựng' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
+    /* nút chỉ ở Lý thuyết */
+    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? 'Đang lấy gợi ý…' : 'Đang quét từ vựng…' : tp ? 'Lấy gợi ý' : got ? 'Quét thêm' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
     async function hardNow() {
       const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
       if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
@@ -1104,10 +1102,13 @@ window.GBExamEditor = (() => {
         if (!s) { lyAct({ op: 'new', p: S.parts.indexOf(P), s: -1, v: k.value }); return; } let N = [LS.blank(k.value, s.t)]; if (!lyBlank(s)) { const z = s.b ? lyFrom({ label: s.t, paras: s.b }) : []; if (z.length && z.every(x => x.k === k.value)) N = z; else if (!await LMS.confirm('Đổi mẫu sẽ bỏ nội dung đã gõ ở mục này. Bấm Hoàn tác để lấy lại.', { ok: 'Đổi' })) { k.value = s.k; return; } }
         N[N.length - 1].q = s.q; const i = L.indexOf(s); if (i < 0) return; L.splice(i, 1, ...N); lySaid(null, { s: i, path: ['t'] });
       };
-      const wf = el('label', 'btn-soft sd-mini sd-file', 'Lấy từ Word'), fi = el('input'); fi.type = 'file'; fi.accept = '.docx,.pdf'; fi.setAttribute('aria-label', 'Lấy từ Word'); fi.onchange = () => { lyWord(fi.files[0]); fi.value = ''; }; wf.append(fi); a.append(wf, act('Lấy từ bài khác', lyOther)); { a.append(hardBtn(P)); if (HD.kind(S) === 'listen') a.append(act(list(S.scr)[P.t || 0] ? 'Lời thoại' : 'Thêm lời thoại', () => talkBox(P.t || 0))); } if (s && s.ai) { bar.insertBefore(el('p', 'sd-ai', 'AI gợi ý, chưa xem'), a); const b = act('Đã xem', async () => { const R = row; b.disabled = true; let n = 0; if (s.r) try { n = await HD.save(o.client, s.r); } catch (e) { b.disabled = false; LMS.toast('Chưa lưu được vào Từ điển, bấm Đã xem lại.'); return; } if (row !== R || !S) return; const Z = S.parts.find(z => list(z.ly).includes(s)); if (!Z) return; delete s.ai; if (Z === lyPart() && inLy()) lySaid(null, { s: Z.ly.indexOf(s), path: [] }); else { saveRow(); hist.note(S); steps(); head(); } if (s.r) LMS.toast(n ? 'Đã lưu ' + n + ' từ mới vào Từ điển.' : 'Các từ này đã có trong Từ điển.'); }); a.prepend(b); }
+/* bố cục gọn (Bảo chọn 01/01/2027): Đã xem cùng hàng với nhãn AI, rồi Quét và Thêm; việc ít dùng nằm trong menu Thêm */
+      a.classList.add('is-ly'); const fi = el('input'), L2 = []; fi.type = 'file'; fi.accept = '.docx,.pdf'; fi.hidden = true; fi.setAttribute('aria-label', 'Lấy từ Word'); fi.onchange = () => { lyWord(fi.files[0]); fi.value = ''; }; const wb = act('Từ Word', () => fi.click()); wb.title = 'Chép file rồi bấm Cmd V trên trang cũng được'; wb.append(el('small', 'sd-key', 'hoặc Cmd V')); L2.push(wb);
+      if (HD.kind(S) === 'listen') L2.push(act(list(S.scr)[P.t || 0] ? 'Lời thoại' : 'Thêm lời thoại', () => talkBox(P.t || 0))); if (s && s.ai) { const h = el('div', 'sd-air'); h.append(el('p', 'sd-ai', 'AI gợi ý, chưa xem')); bar.insertBefore(h, a); const b = act('Đã xem', async () => { const R = row; b.disabled = true; let n = 0; if (s.r) try { n = await HD.save(o.client, s.r); } catch (e) { b.disabled = false; LMS.toast('Chưa lưu được vào Từ điển, bấm Đã xem lại.'); return; } if (row !== R || !S) return; const Z = S.parts.find(z => list(z.ly).includes(s)); if (!Z) return; delete s.ai; if (Z === lyPart() && inLy()) lySaid(null, { s: Z.ly.indexOf(s), path: [] }); else { saveRow(); hist.note(S); steps(); head(); } if (s.r) LMS.toast(n ? 'Đã lưu ' + n + ' từ mới vào Từ điển.' : 'Các từ này đã có trong Từ điển.'); }); h.append(b); }
       /* mục đang là bảng, chữ trơn mà đọc ra được từ vựng, công thức: một nút là vào mẫu có màu, có loa */
-      if (s && s.k === 'nt' && !lyBlank(s)) { const z = lyFrom({ label: s.t, paras: s.b }); if (z.every(x => x.k !== 'nt')) a.prepend(act('Xếp vào mẫu', () => { const i = L.indexOf(s); if (i < 0) return; z[z.length - 1].q = s.q; L.splice(i, 1, ...z); lySaid(null, { s: i, path: [] }); })); }
-      if (s) a.append(act('Thêm câu kiểm nhanh', () => lyAct({ op: 'add', p: S.parts.indexOf(P), s: lySec, path: ['q', null] })), act('Thêm mục', () => lyAct({ op: 'new', p: S.parts.indexOf(P), s: L.length - 1, v: s.k })), act(L.length > 1 ? 'Bỏ mục này' : 'Bỏ lý thuyết', async () => { if (!lyBlank(s) && !await LMS.confirm('Bỏ ' + (s.t || 'mục này') + '? Bấm Hoàn tác để lấy lại.', { ok: 'Bỏ' })) return; const i = L.indexOf(s); if (i < 0) return; L.splice(i, 1); if (!L.length) delete P.ly; lySaid(null, { s: Math.max(0, i - 1), path: [] }); }));
+      if (s && s.k === 'nt' && !lyBlank(s)) { const z = lyFrom({ label: s.t, paras: s.b }); if (z.every(x => x.k !== 'nt')) { const xb = act('Xếp vào mẫu', () => { const i = L.indexOf(s); if (i < 0) return; z[z.length - 1].q = s.q; L.splice(i, 1, ...z); lySaid(null, { s: i, path: [] }); }); xb.classList.add('sd-row'); a.append(xb); } }
+      if (s) L2.push(act('Câu kiểm nhanh', () => lyAct({ op: 'add', p: S.parts.indexOf(P), s: lySec, path: ['q', null] })), act('Mục mới', () => lyAct({ op: 'new', p: S.parts.indexOf(P), s: L.length - 1, v: s.k })), act(L.length > 1 ? 'Bỏ mục này' : 'Bỏ lý thuyết', async () => { if (!lyBlank(s) && !await LMS.confirm('Bỏ ' + (s.t || 'mục này') + '? Bấm Hoàn tác để lấy lại.', { ok: 'Bỏ' })) return; const i = L.indexOf(s); if (i < 0) return; L.splice(i, 1); if (!L.length) delete P.ly; lySaid(null, { s: Math.max(0, i - 1), path: [] }); }));
+      if (s) L2[L2.length - 1].classList.add('sd-off'); const d = view.dd('Thêm', ...L2); d.firstChild.addEventListener('click', () => { if (d.classList.contains('is-on')) d.lastChild.scrollIntoView({ block: 'nearest' }); }); a.append(hardBtn(P), d, fi);
       return bar;
     }
     function drawPart() {

@@ -306,9 +306,10 @@ h3{font-size:.9375em;color:var(--h,#1D5FBF);border-bottom:1px solid #6B6F78;padd
     root.addEventListener('focusin', at); root.addEventListener('pointerdown', at);
     const pathOf = f => ({ p: now, s: +f.closest('section').dataset.s, path: JSON.parse(f.dataset.p) });
     root.addEventListener('input', e => { const f = e.target.closest('[data-p]'); if (!f) return; if (!f.textContent.trim() && !f.querySelector('br + *')) f.innerHTML = ''; tell({ act: 'ly', op: 'text', ...pathOf(f), v: f.innerHTML }); });
-    root.addEventListener('drop', e => e.preventDefault());
+    const docs = (D, t) => { const L = [...D.files], n = L.map(x => x.name.normalize('NFC').trim()); return L.some(x => /\.(docx|pdf)$/i.test(x.name)) && str(t).split(/[\r\n]+/).filter(x => x.trim()).every(x => n.includes(x.normalize('NFC').trim().split(/[\\/]/).pop())) ? L : null; }, send = files => tell({ act: 'ly', op: 'files', p: now, s: 0, path: [], files }); /* chép file từ Finder thì kèm chữ là tên file */
+    root.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }); root.addEventListener('drop', e => { e.preventDefault(); const L = docs(e.dataTransfer, ''); if (L) send(L); });
     root.addEventListener('paste', e => {
-      const f = e.target.closest('[data-p]'), files = [...e.clipboardData.files], t = e.clipboardData.getData('text/plain'); e.preventDefault(); if (!f) return; const m = pathOf(f);
+      const f = e.target.closest('[data-p]'), files = [...e.clipboardData.files], t = e.clipboardData.getData('text/plain'); e.preventDefault(); const W = docs(e.clipboardData, t); if (W) { send(W); return; } if (!f) return; const m = pathOf(f);
       if (files.length && !t.trim()) { tell({ act: 'ly', op: 'files', ...m, files }); return; } if (m.path[0] === 'r' && /\n/.test(t.trim())) { tell({ act: 'ly', op: 'many', p: m.p, s: m.s, path: m.path.slice(0, 2), v: t.trim() }); return; }
       if (m.path[0] === 'a' && m.path[2] === 'w' && m.path[4] === 'w' && (/\n/.test(t.trim()) || /[,;/]/.test(t))) { tell({ act: 'ly', op: 'wmany', p: m.p, s: m.s, path: m.path.slice(0, 4), v: t.trim() }); return; }
       if (/^[usl]$/.test(m.path[0]) || m.path[0] === 'a' && /^[dc]$/.test(m.path[2])) t.trim().split(/\r?\n/).forEach((z, i) => { if (i) document.execCommand('insertLineBreak'); document.execCommand('insertText', false, z); }); else document.execCommand('insertText', false, t.replace(/\s*\n\s*/g, ' '));
