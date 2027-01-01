@@ -87,5 +87,9 @@
   $('new-code').addEventListener('input', drawProg); $('new-program').addEventListener('click', () => openProg($('np-list').hidden));
   $('np-list').addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (!b || b.disabled) return; const i = b.dataset.np, on = b.getAttribute('aria-checked') !== 'true'; PL[i].c.forEach(x => more[on ? 'add' : 'delete'](x)); drawProg(); $('np-list').querySelector(`[data-np="${i}"]`).focus(); });
   ['new-fee', 'new-month', 'new-week'].forEach(i => $(i).addEventListener('input', sync));
-  window.GBClass = { open };
+  /* Nhóm lớp ở danh sách Lớp học và cửa sổ Đổi lớp (Bảo chốt 01/01/2027): theo mã lớp, không theo chương trình vì một lớp học được nhiều chương trình; mã lớp không nói được thì theo chương trình chính */
+  const GROUPS = [['THCS', '#1D5FBF'], ['THPT', '#B91C1C'], ['IELTS', '#0F766E'], ['TOEIC', '#C2410C'], ['Giao tiếp', '#56700F'], ['Lớp khác', '#5F6B7A']];
+  const groupOf = (code, program) => { const b = baseOf(code)[0] || '', g = /^GS(\d+)$/.exec(b); return g ? (+g[1] < 10 ? 'THCS' : 'THPT') : ({ IE: 'IELTS', TO: 'TOEIC', GT: 'Giao tiếp' })[b] || ({ ac12: 'THPT', ielts: 'IELTS', toeic: 'TOEIC', comm: 'Giao tiếp' })[program] || 'Lớp khác'; };
+  const groups = l => GROUPS.map(([t, color]) => ({ t, color, list: l.filter(x => groupOf(x.class_code, x.program) === t) })).filter(g => g.list.length);
+  window.GBClass = { open, groups };
 })();

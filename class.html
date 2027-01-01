@@ -480,7 +480,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     </form>
   </div>
 
-  <script src="lms-class.js?v=3"></script>
+  <script src="lms-class.js?v=4"></script>
   <div id="dlg-state" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dst-title">
     <section class="card" style="max-width:360px;width:100%">
       <h2 id="dst-title">Trạng thái lớp</h2>
@@ -1351,8 +1351,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
     }
     function openPick() {
       const l = S.allClasses.filter(c => c.id === S.cls.id || c.is_active && !/^00\./.test(c.class_code)).sort((a, b) => a.class_code.localeCompare(b.class_code, 'vi', { numeric: true }));
-      const G = [['Global Success', '#1D5FBF', /^AC(?!12)/i], ['V-ACT & TN THPT', '#B91C1C', /^AC12/i], ['IELTS', '#0F766E', /^IE/i], ['TOEIC', '#C2410C', /^TO/i], ['Giao tiếp', '#56700F', /^G/i], ['Lớp khác', '#5F6B7A', /./]], of = c => G.find(g => g[2].test(c.class_code));
-      $('dpk-list').innerHTML = G.map(g => [g, l.filter(c => of(c) === g)]).filter(x => x[1].length).map(([g, x]) => `<h3 style="color:${g[1]}">${g[0].replace('&', '&amp;')}</h3><div>${x.map(c => `<a href="class.html?class=${encodeURIComponent(c.class_code)}#${document.body.dataset.tab}"${c.id === S.cls.id ? ' aria-current="true"' : ''}>${esc(c.class_code)}</a>`).join('')}</div>`).join('');
+      $('dpk-list').innerHTML = GBClass.groups(l).map(g => `<h3 style="color:${g.color}">${g.t}</h3><div>${g.list.map(c => `<a href="class.html?class=${encodeURIComponent(c.class_code)}#${document.body.dataset.tab}"${c.id === S.cls.id ? ' aria-current="true"' : ''}>${esc(c.class_code)}</a>`).join('')}</div>`).join('');
       openDlg('dlg-pick');
     }
     function openSessDlg(sid) {
