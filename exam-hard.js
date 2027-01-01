@@ -56,9 +56,18 @@
       G.forEach((x, k) => fill(x, r.data.more[k]));
     } return hit.size;
   }
+  /* IELTS: mỗi từ ba câu ví dụ từ dễ tới khó, mỗi dòng một câu (Bảo yêu cầu 01/01/2027). Điền cho hàng chưa đủ ba; câu ngắn có sẵn giữ làm câu đầu. Trả về số hàng có thêm */
+  const exs = t => String(t || '').split('\n').map(z => z.trim()).filter(Boolean), lackEx = x => !!String(x.w || '').trim() && exs(x.e).length < 3;
+  async function examples(client, rows, done) {
+    const T = list(rows).filter(lackEx); let n = 0; for (let i = 0; i < T.length; i += 12) {
+      if (done) done(i, T.length); const G = T.slice(i, i + 12), keep = G.map(x => exs(x.e).filter(z => words(z) <= 14)), r = await client.functions.invoke('vocab-hard', { body: { kind: 'examples', words: G.map((x, k) => ({ w: String(x.w).slice(0, 80), p: x.p || '', m: String(x.m || '').slice(0, 120), have: keep[k].join(' ').slice(0, 300) })) } });
+      if (r.error || !r.data || !Array.isArray(r.data.examples)) { if (n) break; let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } throw new Error('hard_' + (code || 'net')); }
+      G.forEach((x, k) => { const E = exs(r.data.examples[k]); if (E.length < 3) return; x.e = [...keep[k], ...E.slice(keep[k].length)].slice(0, 3).join('\n'); n++; });
+    } return n;
+  }
   async function ask(client, program, L) {
     const out = []; for (let n = 0; n < L.length; n += 3) {
-      const G = L.slice(n, n + 3), done = out.flatMap(z => z.r.map(x => low(x.w))), r = await client.functions.invoke('vocab-hard', { body: { level: level(program), max: MAX, ...(G[0].k && G[0].k !== 'read' ? { kind: G[0].k } : {}), texts: G.map(z => ({ t: z.t.slice(0, 12000), skip: [...z.skip, ...done].slice(-200), ...(TOPIC.test(z.k) ? { label: z.label } : {}) })) } });
+      const G = L.slice(n, n + 3), done = out.flatMap(z => z.r.map(x => low(x.w))), r = await client.functions.invoke('vocab-hard', { body: { level: level(program), max: MAX, ...(program === 'IE' ? { ex: 3 } : {}), ...(G[0].k && G[0].k !== 'read' ? { kind: G[0].k } : {}), texts: G.map(z => ({ t: z.t.slice(0, 12000), skip: [...z.skip, ...done].slice(-200), ...(TOPIC.test(z.k) ? { label: z.label } : {}) })) } });
       if (r.error || !r.data || !Array.isArray(r.data.items)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } if (out.length) break; throw new Error('hard_' + (code || 'net')); }
       G.forEach((z, k) => out.push({ i: z.i, t: z.t, k: z.k, all: z.all, b: list(list(r.data.forms)[k]).map(x => [x.f, x.v, x.e].map(y => String(y || ''))).filter(x => x[0]), r: list(r.data.items[k]).map(x => ({ w: String(x.w || ''), p: String(x.p || ''), i: String(x.i || ''), m: String(x.m || ''), e: String(x.e || '') || (z.k && z.k !== 'read' ? '' : sentence(z.t, x.f)), ...(LV.includes(x.lv) ? { lv: x.lv } : {}), ...(x.co ? { co: String(x.co) } : {}), ...(x.tp ? { tp: String(x.tp) } : {}) })).filter(x => x.w && x.m) }));
     }
@@ -84,7 +93,7 @@
   /* lưu vào Từ điển: từ chưa có thì thêm, có mà trống nghĩa thì điền ô trống; đã có nghĩa (cùng loại từ) thì giữ nguyên */
   const POS = { noun: 'n', verb: 'v', adjective: 'adj', adverb: 'adv', preposition: 'prep', conjunction: 'conj', 'phrasal verb': 'v.phr', 'noun phrase': 'n.phr', 'verb phrase': 'v.phr', 'adjective phrase': 'phrase', 'linking phrase': 'phrase' }, posOf = p => POS[low(p)] || low(p).slice(0, 20);
   async function save(client, rows) {
-    const seen = new Set(), R = list(rows).map(x => ({ w: String(x.w || '').replace(/\s+/g, ' ').trim(), p: posOf(x.p), i: String(x.i || '').trim(), m: String(x.m || '').trim(), e: text(x.e).replace(/\s+/g, ' ').trim(), lv: LV.includes(x.lv) ? x.lv : null, co: String(x.co || '').trim().slice(0, 800), tp: String(x.tp || '').trim() })).filter(x => x.w && x.w.length <= 80 && x.m && !seen.has(x.w.toLowerCase() + '|' + x.p) && seen.add(x.w.toLowerCase() + '|' + x.p));
+    const seen = new Set(), R = list(rows).map(x => ({ w: String(x.w || '').replace(/\s+/g, ' ').trim(), p: posOf(x.p), i: String(x.i || '').trim(), m: String(x.m || '').trim(), e: exs(x.e).map(z => text(z).replace(/\s+/g, ' ').trim()).join('\n'), lv: LV.includes(x.lv) ? x.lv : null, co: String(x.co || '').trim().slice(0, 800), tp: String(x.tp || '').trim() })).filter(x => x.w && x.w.length <= 80 && x.m && !seen.has(x.w.toLowerCase() + '|' + x.p) && seen.add(x.w.toLowerCase() + '|' + x.p));
     const ok = r => { if (r.error) throw r.error; return r.data; }, old = []; let n = 0; if (!R.length) return 0;
     const K = [...new Set(R.map(x => x.w.toLowerCase()))]; for (let i = 0; i < K.length; i += 50) old.push(...ok(await client.from('vocab_bank').select('id,word_key,pos,ipa,meaning_vi,example,level,topic,collocations').in('word_key', K.slice(i, i + 50))));
     const rest = (b, x) => ({ ...(b.level || !x.lv ? {} : { level: x.lv }), ...(b.topic || !x.tp ? {} : { topic: x.tp }), ...(b.collocations || !x.co ? {} : { collocations: x.co }) });
@@ -96,5 +105,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);

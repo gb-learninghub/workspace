@@ -87,3 +87,14 @@ test('collocation, chủ đề: 3 đến 5 cụm, bỏ cụm trùng, chủ đề
   let asked; const cl = { from: () => ({ select: () => ({ in: async () => ({ data: [{ word_key: 'rise', pos: 'v', topic: 'Economics', collocations: 'rise sharply - tăng mạnh' }] }) }) }), functions: { invoke: async (n, o) => { asked = o.body; return { data: { more: [{ co: 'a b - c', tp: 'Law' }, { tp: 'Food' }] } }; } } };
   const R = [{ w: 'rise', p: 'v', m: 'tăng' }, { w: 'curb', p: 'v', m: 'x', tp: 'Media' }, { w: 'carry out', m: 'y' }, { w: 'ok', co: 'z', tp: 'Law' }]; assert.equal(await H.more(cl, R), 3); assert.deepEqual(R.map(x => [x.co || '', x.tp]), [['rise sharply - tăng mạnh', 'Economics'], ['a b - c', 'Media'], ['', 'Food'], ['z', 'Law']]); assert.deepEqual(plain(asked.words.map(x => x.w)), ['curb', 'carry out']);
 });
+test('IELTS: mỗi từ ba câu ví dụ, mỗi dòng một câu; điền bù giữ câu ngắn có sẵn làm câu đầu, câu dài thì thay', async () => {
+  teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ n: 0, e: ['One a.', 'Two  b.', 'Three c.', 'Four.'] }, { n: 1, e: 'Chỉ một câu.' }] }); 
+  const [s, r] = await call({ kind: 'examples', words: [{ w: 'tackle', m: 'giải quyết' }, { w: 'curb', m: 'x' }] }); assert.equal(s, 200); assert.equal(r.examples[0], 'One a.\nTwo b.\nThree c.'); assert.equal(r.examples[1], 'Chỉ một câu.'); assert.match(sent[0][1].messages[0].content, /exactly three different English example sentences/);
+  const bodies = [], cl = { functions: { invoke: async (n, o) => { bodies.push(o.body); return { data: { examples: (o.body.words || []).map(() => 'E1.\nE2.\nE3.'), items: [[]] } }; } } }, long = 'This sentence has far more than fourteen words in it because it was copied from the reading passage itself.';
+  const R = [{ w: 'a', m: 'x', e: 'Short one here.' }, { w: 'b', m: 'x', e: long }, { w: 'c', m: 'x', e: '1\n2\n3' }]; assert.equal(await H.examples(cl, R), 2); assert.deepEqual(R.map(x => x.e), ['Short one here.\nE2.\nE3.', 'E1.\nE2.\nE3.', '1\n2\n3']);
+  await H.ask(cl, 'IE', [{ i: 0, t: 'a b c', k: 'read', skip: [] }]); await H.ask(cl, 'GS11', [{ i: 0, t: 'a b c', k: 'read', skip: [] }]); assert.deepEqual(bodies.slice(1).map(b => b.ex), [3, undefined]);
+});
+test('hàm: chữ đơn không mang loại từ của cụm, lời dặn đòi nghĩa gốc trước', async () => {
+  teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ f: 'credible', w: 'credible', lv: 'C1', pos: 'n.phr', vi: 'đáng tin' }] }] });
+  const [s, r] = await call({ texts: [{ t: T1 }] }); assert.equal(s, 200); assert.equal(r.items[0][0].p, 'n'); assert.match(sent[0][1].messages[0].content, /core dictionary meaning/);
+});

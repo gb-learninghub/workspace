@@ -51,3 +51,6 @@ test('collocation: gõ mỗi dòng một cụm, xóa trống thì bỏ, tách c�
   const Z = { ly: L.clean([{ k: 'voc', t: '', r: [{ w: 'a' }] }], id) }; L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'co'], v: 'well-known fact - sự thật<br>do it: làm &amp; xong<br>' }, id, id); assert.equal(Z.ly[0].r[0].co, 'well-known fact - sự thật\ndo it: làm & xong'); assert.deepEqual(plain(L.colls(Z.ly[0].r[0].co)), [{ c: 'well-known fact', m: 'sự thật' }, { c: 'do it', m: 'làm & xong' }]); assert.equal(L.colls('a b\n'.repeat(9)).length, 5);
   L.apply(Z, { op: 'tp', s: 0, path: ['r', 0], v: 'Law' }, id, id); assert.equal(L.clean(plain(Z.ly), id)[0].r[0].tp, 'Law'); L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'co'], v: '' }, id, id); assert.ok(!('co' in Z.ly[0].r[0]));
 });
+test('ví dụ nhiều câu: xuống dòng giữ nguyên, dòng trống bỏ', () => {
+  const Z = { ly: L.clean([{ k: 'voc', t: '', r: [{ w: 'a' }] }], id) }; L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'e'], v: 'Câu  một.<br><br>Câu hai.<br>' }, id, id); assert.equal(Z.ly[0].r[0].e, 'Câu một.\nCâu hai.'); assert.equal(L.clean(plain(Z.ly), id)[0].r[0].e, 'Câu một.\nCâu hai.');
+});

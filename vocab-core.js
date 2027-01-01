@@ -195,7 +195,7 @@
       '<div class="vm-line">' + (s ? '<span class="ve-pos">(' + esc(s) + ')</span>' : '') + (o.ipa ? '<span class="ve-ipa">' + esc(o.ipa) + '</span>' : '') + (norm(o.topic) ? topicPill(o.topic) : '') + '</div>' +
       '<div class="vm-mean">' + o.mean + '</div>' +
       (o.def ? '<div class="vm-sec"><span class="ve-lb">Định nghĩa</span>' + esc(o.def) + '</div>' : '') +
-      (o.ex ? '<div class="vm-sec"><span class="ve-lb">Ví dụ</span><i>' + esc(o.ex) + '</i></div>' : '') +
+      (o.ex ? '<div class="vm-sec"><span class="ve-lb">Ví dụ</span>' + String(o.ex).split('\n').filter(Boolean).map(function (z) { return '<i style="display:block">' + esc(z) + '</i>'; }).join('') + '</div>' : '') +
       (o.forms ? '<div class="vm-sec"><span class="ve-lb">Word form</span>' + o.forms + '</div>' : '') +
       (o.co ? '<div class="vm-sec"><span class="ve-lb">Collocation</span>' + o.co + '</div>' : '') +
       (o.note ? '<div class="vm-sec"><span class="ve-lb">Ghi chú</span>' + esc(o.note) + '</div>' : '') +
