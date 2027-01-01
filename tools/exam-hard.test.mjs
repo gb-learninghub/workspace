@@ -18,6 +18,13 @@ test('gắn đúng phần dù đã đổi chỗ, không trùng từ, quét lại
   S.parts[1].paras = [{ h: 'Another text. ' + 'Completely different words appear now. '.repeat(20) }]; assert.equal(H.put(S, [{ i: 1, t: T1, r: [r('story')] }]), 0);
 });
 
+test('lưu Từ điển: không đè nghĩa đã có, khác loại từ thì thêm, lỗi thì báo', async () => {
+  const W = [], B = [{ id: 1, word_key: 'set up', pos: 'phrasal verb', meaning_vi: 'lập' }, { id: 2, word_key: 'book', pos: 'noun', meaning_vi: 'sách' }]; let err = null;
+  const client = { from: () => ({ select: () => ({ in: async () => ({ data: B, error: err }) }), insert: async r => { W.push(r); return {}; }, update: p => ({ eq: async (k, id) => { W.push([id, p]); return {}; } }) }) };
+  assert.equal(await H.save(client, [{ w: 'Set up', p: 'v.phr', m: 'x' }, { w: 'book', p: 'v', m: 'đặt chỗ', e: 'Book a &amp; b.' }, { w: 'book', p: 'v', m: 'y' }, { w: 'empty', p: 'n', m: '' }]), 1); assert.deepEqual(plain(W), [{ word: 'book', pos: 'v', kind: 'word', ipa: null, meaning_vi: 'đặt chỗ', meaning_status: 'approved', example: 'Book a & b.' }]);
+  err = new Error('x'); await assert.rejects(H.save(client, [{ w: 'a', m: 'b' }]));
+});
+
 /* hàm vocab-hard */
 let handler, teacher = true, sent = [], reply, keys; const bank = [{ id: 7, word: 'fabricate', pos: 'verb', ipa: '/f/', meaning_vi: 'bịa đặt' }, { id: 8, word: 'bank', pos: 'n', ipa: '/b/', meaning_vi: 'ngân hàng' }];
 globalThis.__db = { createClient: () => ({ rpc: async () => ({ data: teacher }), from: () => { const a = {}; for (const k of ['select', 'eq', 'not', 'order']) a[k] = () => a; a.range = async () => ({ data: bank }); return a; } }) };

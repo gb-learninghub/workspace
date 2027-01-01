@@ -1,6 +1,6 @@
 /* Từ khó trong bài đọc cho chế độ Lý thuyết (Bảo duyệt 01/01/2027). GBExamHard, exam-editor.js gọi; AI chạy ở hàm vocab-hard trên Supabase.
    Nháp mới tạo từ file có S.hard = 1 là chờ quét; quét xong (kể cả lỗi) thì bỏ. Mục AI tạo có ai: 1 trong P.ly, bấm Đã xem thì bỏ.
-   auto(S): các phần tự quét [{ i, t, skip }]; one(S, i): phần đang mở, không có bài đọc thì cả đề; ask(client, program, L) → [{ i, t, r: [hàng từ] }]; put(S, L) gắn vào đúng phần, trả số từ.
+   auto(S): các phần tự quét [{ i, t, skip }]; one(S, i): phần đang mở, không có bài đọc thì cả đề; ask(client, program, L) → [{ i, t, r: [hàng từ] }]; put(S, L) gắn vào đúng phần, trả số từ; save(client, hàng từ): lưu vào Từ điển (vocab_bank) lúc bấm Đã xem, trả số từ đã lưu.
    Thử: node --test tools/exam-hard.test.mjs. Sửa thì tăng ?v= ở SOAN trong library.js. */
 (function (root) {
   'use strict';
@@ -45,6 +45,19 @@
   }
   /* vừa sửa vài chữ thì vẫn là bài đó */
   const near = (a, b) => { const A = new Set(low(a).split(' ')), B = low(b).split(' '); return B.filter(w => A.has(w)).length >= B.length * 0.8; };
+  /* lưu vào Từ điển: từ chưa có thì thêm, có mà trống nghĩa thì điền ô trống; đã có nghĩa (cùng loại từ) thì giữ nguyên */
+  const POS = { noun: 'n', verb: 'v', adjective: 'adj', adverb: 'adv', preposition: 'prep', conjunction: 'conj', 'phrasal verb': 'v.phr', 'noun phrase': 'n.phr', 'verb phrase': 'v.phr', 'adjective phrase': 'phrase', 'linking phrase': 'phrase' }, posOf = p => POS[low(p)] || low(p).slice(0, 20);
+  async function save(client, rows) {
+    const seen = new Set(), R = list(rows).map(x => ({ w: String(x.w || '').replace(/\s+/g, ' ').trim(), p: posOf(x.p), i: String(x.i || '').trim(), m: String(x.m || '').trim(), e: text(x.e).replace(/\s+/g, ' ').trim() })).filter(x => x.w && x.w.length <= 80 && x.m && !seen.has(x.w.toLowerCase() + '|' + x.p) && seen.add(x.w.toLowerCase() + '|' + x.p));
+    const ok = r => { if (r.error) throw r.error; return r.data; }, old = []; let n = 0; if (!R.length) return 0;
+    const K = [...new Set(R.map(x => x.w.toLowerCase()))]; for (let i = 0; i < K.length; i += 50) old.push(...ok(await client.from('vocab_bank').select('id,word_key,pos,ipa,meaning_vi,example').in('word_key', K.slice(i, i + 50))));
+    for (const x of R) {
+      const same = old.filter(b => b.word_key === x.w.toLowerCase()), b = same.find(z => posOf(z.pos) === x.p) || same.find(z => !z.pos || !x.p);
+      if (b) { if (String(b.meaning_vi || '').trim()) continue; ok(await client.from('vocab_bank').update({ meaning_vi: x.m, meaning_status: 'approved', ...(b.ipa || !x.i ? {} : { ipa: x.i }), ...(b.example || !x.e ? {} : { example: x.e }), ...(b.pos || !x.p ? {} : { pos: x.p }) }).eq('id', b.id)); b.meaning_vi = x.m; n++; continue; }
+      const r = await client.from('vocab_bank').insert({ word: x.w, pos: x.p, kind: x.p === 'idiom' ? 'idiom' : /\s/.test(x.w) ? 'phrase' : 'word', ipa: x.i || null, meaning_vi: x.m, meaning_status: 'approved', example: x.e || null }); if (r.error && r.error.code === '23505') continue; ok(r); n++;
+    }
+    return n;
+  }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được từ khó.', hard_busy: 'AI hết lượt, chưa lấy được từ khó. Lát nữa bấm Lấy từ khó ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được từ khó. Bấm Lấy từ khó ở Lý thuyết để thử lại.';
-  root.GBExamHard = { auto, one, ask, put, say, level, sentence, asked };
+  root.GBExamHard = { auto, one, ask, put, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);
