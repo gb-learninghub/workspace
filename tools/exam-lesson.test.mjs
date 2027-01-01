@@ -47,8 +47,8 @@ test('CEFR: chọn được, mức lạ thì bỏ, đọc được cột CEFR tr
   L.apply(Z, { op: 'lv', s: 0, path: ['r', 1], v: 'C2' }, id, id); L.apply(Z, { op: 'lv', s: 0, path: ['r', 0], v: '' }, id, id); assert.deepEqual(plain(Z.ly[0].r.map(x => x.lv || '')), ['', 'C2']);
   const G = plain(L.many('Từ vựng', [{ th: true, tb: [row('STT', 'TỪ VỰNG', 'TỪ LOẠI', 'CEFR', 'NGHĨA'), row('1', 'fakea', 'n', 'b2', 'giả a'), row('2', 'fakeb', 'n', '?', 'giả b')] }])); assert.deepEqual(G[0].r.map(x => x.lv || ''), ['B2', '']);
 });
-test('collocation: gõ mỗi dòng một cụm, xóa trống thì bỏ, tách cụm và nghĩa, tối đa năm', () => {
-  const Z = { ly: L.clean([{ k: 'voc', t: '', r: [{ w: 'a' }] }], id) }; L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'co'], v: 'well-known fact - sự thật<br>do it: làm &amp; xong<br>' }, id, id); assert.equal(Z.ly[0].r[0].co, 'well-known fact - sự thật\ndo it: làm & xong'); assert.deepEqual(plain(L.colls(Z.ly[0].r[0].co)), [{ c: 'well-known fact', m: 'sự thật' }, { c: 'do it', m: 'làm & xong' }]); assert.equal(L.colls('a b\n'.repeat(9)).length, 5);
+test('collocation: gõ mỗi dòng một cụm, xóa trống thì bỏ, tách cụm và nghĩa, tối đa tám', () => {
+  const Z = { ly: L.clean([{ k: 'voc', t: '', r: [{ w: 'a' }] }], id) }; L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'co'], v: 'well-known fact - sự thật<br>do it: làm &amp; xong<br>' }, id, id); assert.equal(Z.ly[0].r[0].co, 'well-known fact - sự thật\ndo it: làm & xong'); assert.deepEqual(plain(L.colls(Z.ly[0].r[0].co)), [{ c: 'well-known fact', m: 'sự thật' }, { c: 'do it', m: 'làm & xong' }]); assert.equal(L.colls('a b\n'.repeat(9)).length, 8);
   L.apply(Z, { op: 'tp', s: 0, path: ['r', 0], v: 'Law' }, id, id); assert.equal(L.clean(plain(Z.ly), id)[0].r[0].tp, 'Law'); L.apply(Z, { op: 'text', s: 0, path: ['r', 0, 'co'], v: '' }, id, id); assert.ok(!('co' in Z.ly[0].r[0]));
 });
 test('ví dụ nhiều câu: xuống dòng giữ nguyên, dòng trống bỏ', () => {

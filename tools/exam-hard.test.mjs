@@ -80,10 +80,10 @@ test('CEFR: hàm trả đúng thứ tự, mức lạ thì để trống; Từ đ
   let asked; const cl = { from: () => ({ select: () => ({ in: async () => ({ data: [{ word_key: 'rise', pos: 'v', level: 'A2' }, { word_key: 'curb', pos: '', level: null }] }) }) }), functions: { invoke: async (n, o) => { asked = o.body; return { data: { levels: ['C1', ''] } }; } } };
   const R = [{ w: 'Rise', p: 'verb', m: 'tăng' }, { w: 'curb', p: 'v', m: 'kiềm chế' }, { w: 'old', p: 'adj', m: 'cũ', lv: 'A1' }, { w: 'zzz', p: '', m: '' }]; assert.equal(await H.levels(cl, R), 2); assert.deepEqual(R.map(x => x.lv || ''), ['A2', 'C1', 'A1', '']); assert.deepEqual(plain(asked.words.map(x => x.w)), ['curb', 'zzz']);
 });
-test('collocation, chủ đề: 3 đến 5 cụm, bỏ cụm trùng, chủ đề lạ thì bỏ, từ vốn là cụm thì không gắn; Từ điển trước, AI sau', async () => {
-  teacher = true; keys = { OPENAI_API_KEY: 'k' }; const C = ['tackle a problem', 'Tackle a problem', 'tackle an issue', 'tackle', 'tackle crime', 'tackle poverty', 'tackle climate change', 'tackle a task'].map(c => ({ c, vi: 'nghĩa' }));
+test('collocation, chủ đề: 5 đến 8 cụm, bỏ cụm trùng, chủ đề lạ thì bỏ, từ vốn là cụm thì không gắn; Từ điển trước, AI sau', async () => {
+  teacher = true; keys = { OPENAI_API_KEY: 'k' }; const C = ['tackle a problem', 'Tackle a problem', 'tackle an issue', 'tackle', 'tackle crime', 'tackle poverty', 'tackle climate change', 'tackle a task', 'tackle head-on', 'tackle it well', 'tackle too many'].map(c => ({ c, vi: 'nghĩa' }));
   reply = () => say({ items: [{ n: 0, co: C, tp: 'society' }, { n: 1, co: C, tp: 'Lạ' }] }); const [s, r] = await call({ kind: 'more', words: [{ w: 'tackle', m: 'giải quyết' }, { w: 'carry out', m: 'x' }] }); assert.equal(s, 200);
-  assert.deepEqual(r.more[0].co.split('\n').map(x => x.split(' - ')[0]), ['tackle a problem', 'tackle an issue', 'tackle crime', 'tackle poverty', 'tackle climate change']); assert.equal(r.more[0].tp, 'Society'); assert.deepEqual(r.more[1], {}); assert.match(sent[0][1].messages[0].content, /3 to 5 most common collocations/);
+  assert.deepEqual(r.more[0].co.split('\n').map(x => x.split(' - ')[0]), ['tackle a problem', 'tackle an issue', 'tackle crime', 'tackle poverty', 'tackle climate change', 'tackle a task', 'tackle head-on', 'tackle it well']); assert.equal(r.more[0].tp, 'Society'); assert.deepEqual(r.more[1], {}); assert.match(sent[0][1].messages[0].content, /5 to 8 common collocations[\s\S]*Mix the patterns/);
   let asked; const cl = { from: () => ({ select: () => ({ in: async () => ({ data: [{ word_key: 'rise', pos: 'v', topic: 'Economics', collocations: 'rise sharply - tăng mạnh' }] }) }) }), functions: { invoke: async (n, o) => { asked = o.body; return { data: { more: [{ co: 'a b - c', tp: 'Law' }, { tp: 'Food' }] } }; } } };
   const R = [{ w: 'rise', p: 'v', m: 'tăng' }, { w: 'curb', p: 'v', m: 'x', tp: 'Media' }, { w: 'carry out', m: 'y' }, { w: 'ok', co: 'z', tp: 'Law' }]; assert.equal(await H.more(cl, R), 3); assert.deepEqual(R.map(x => [x.co || '', x.tp]), [['rise sharply - tăng mạnh', 'Economics'], ['a b - c', 'Media'], ['', 'Food'], ['z', 'Law']]); assert.deepEqual(plain(asked.words.map(x => x.w)), ['curb', 'carry out']);
 });
@@ -98,9 +98,9 @@ test('hàm: chữ đơn không mang loại từ của cụm, lời dặn đòi n
   teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ f: 'credible', w: 'credible', lv: 'C1', pos: 'n.phr', vi: 'đáng tin' }] }] });
   const [s, r] = await call({ texts: [{ t: T1 }] }); assert.equal(s, 200); assert.equal(r.items[0][0].p, 'n'); assert.match(sent[0][1].messages[0].content, /core dictionary meaning/);
 });
-test('không quét dư: cụm vào collocation của từ, cụm động từ giữ riêng, không quá năm cụm', () => {
+test('không quét dư: cụm vào collocation của từ, cụm động từ giữ riêng, không quá tám cụm', () => {
   const R = L => L.map(([w, p, co]) => ({ w, p, m: 'nghĩa ' + w, ...(co ? { co } : {}) })), names = L => plain(L.map(x => x.w));
   const A = R([['economic perspective', 'n.phr'], ['perspective', 'n'], ['urgent measures', 'n.phr'], ['measure', 'n', 'take measures - x'], ['opt for', 'v.phr'], ['global warming', 'n.phr']]); const g = H.gather(A, []);
   assert.deepEqual(names(g), ['perspective', 'measure', 'opt for', 'global warming']); assert.equal(g[0].co, 'economic perspective - nghĩa economic perspective'); assert.equal(g[1].co, 'take measures - x\nurgent measures - nghĩa urgent measures');
-  const old = R([['glacier', 'n', 'a\nb\nc\nd\ne'], ['carbon dioxide', 'n.phr']]); assert.deepEqual(names(H.gather(R([['melt glacier', 'n.phr'], ['carbon', 'n'], ['tackle', 'v']]), old)), ['tackle']); assert.equal(old[0].co, 'a\nb\nc\nd\ne');
+  const old = R([['glacier', 'n', 'a\nb\nc\nd\ne\nf\ng\nh'], ['carbon dioxide', 'n.phr']]); assert.deepEqual(names(H.gather(R([['melt glacier', 'n.phr'], ['carbon', 'n'], ['tackle', 'v']]), old)), ['tackle']); assert.equal(old[0].co, 'a\nb\nc\nd\ne\nf\ng\nh');
 });

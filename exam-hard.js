@@ -79,14 +79,14 @@
     const all = new Set(P.ly.filter(s => s.k === 'nt').flatMap(s => list(s.b)).filter(x => x.tb).flatMap(x => x.tb.map(r => low(text(r[0] && r[0].h))))), F = B.filter(x => !all.has(low(x[0])) && all.add(low(x[0]))).map(x => x.map((t, i) => ({ h: i ? esc(t) : '<b>' + esc(t) + '</b>' }))); if (!F.length) return 0;
     const s = P.ly.find(x => x.k === 'nt' && x.ai), T = s && list(s.b).find(x => x.tb); if (T) T.tb.push(...F); else P.ly.push({ k: 'nt', t: 'Cấu trúc gợi ý', ai: 1, c: k === 'writing' ? 'Viết' : 'Nói', b: [{ tb: [HEAD.map(h => ({ h })), ...F], th: true }], q: [] }); return F.length;
   }
-  /* Gom trùng (Bảo yêu cầu 01/01/2027): cụm chứa một từ đã có trong bảng (economic perspective, perspective) không thành hàng riêng mà vào collocation của từ đó, tối đa năm cụm; từ đơn đã nằm trong một cụm ở bảng thì bỏ. Cụm động từ, thành ngữ giữ riêng */
+  /* Gom trùng (Bảo yêu cầu 01/01/2027): cụm chứa một từ đã có trong bảng (economic perspective, perspective) không thành hàng riêng mà vào collocation của từ đó, tối đa tám cụm; từ đơn đã nằm trong một cụm ở bảng thì bỏ. Cụm động từ, thành ngữ giữ riêng */
   const SMALL = new Set('about above after again against along among around away back before behind below between beyond down during from into near over that their them there this through under upon what when where which with within without your'.split(' '));
   const stem = w => low(w).replace(/(?:ing|ied|ies|es|ed|s)$/, '').replace(/[ey]$/, ''), parts = w => low(w).split(/[^a-z']+/).filter(z => z.length > 3 && !SMALL.has(z)).map(stem), multi = x => /\s/.test(String(x.w).trim()), loose = x => multi(x) && !/^(?:v\.phr|idiom)$/.test(posOf(x.p));
   function gather(rows, old) {
     const one = new Map(), had = new Set(old.filter(loose).flatMap(x => parts(x.w))); [...old, ...rows].filter(x => String(x.w || '').trim() && !multi(x)).forEach(x => { const k = stem(x.w); if (!one.has(k)) one.set(k, x); });
     return rows.filter(x => {
       if (!multi(x)) return !had.has(stem(x.w)); if (!loose(x)) return true; const k = parts(x.w).reverse().find(z => one.has(z) && !(had.has(z) && rows.includes(one.get(z)))); if (!k) return true;
-      const t = one.get(k), L = String(t.co || '').split('\n').filter(z => z.trim()); if (L.length < 5 && !L.some(z => low(z).includes(low(x.w)))) t.co = [...L, x.w + ' - ' + x.m].join('\n'); return false;
+      const t = one.get(k), L = String(t.co || '').split('\n').filter(z => z.trim()); if (L.length < 8 && !L.some(z => low(z).includes(low(x.w)))) t.co = [...L, x.w + ' - ' + x.m].join('\n'); return false;
     });
   }
   /* phần có thể đã đổi chỗ trong lúc chờ: tìm theo đúng bài đọc đó; bài đọc đã xóa hay thay thì bỏ kết quả. Mục AI cũ chưa xem thì nối thêm vào */
