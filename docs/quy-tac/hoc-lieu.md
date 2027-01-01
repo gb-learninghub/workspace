@@ -16,14 +16,18 @@
 - (28/12/2026) Danh sách trong Học liệu: các phần xếp theo số (Từ vựng, Từ vựng 02; `ixn`), tên bài không lặp lại chữ Unit hay tên phần đã ghi ở cột trái (`own`, `no-nm`); cột chương trình và tên bài thẳng mép khung đen, tên Đề (khối `<style>` cuối `<head>` của `library.html`).
 - Đăng ký file mới vẫn ở Học liệu theo tuần (cũ) `index.html#lib`, rồi thêm vào kho ở `library.html`. Đề cũ của TN THPT, V-ACT đã vào kho (mục Số đề); bài cũ của chương trình khác chưa vào, Bảo quyết sau.
 
-## Số đề TN THPT và V-ACT (Bảo chốt 01/01/2027)
+## Số đề TN THPT, V-ACT và IELTS (Bảo chốt 01/01/2027)
 
 - Đếm từ 01 theo thời gian. Chỉ số hiện ra là đổi; mã bài, đường dẫn, tên file giữ số cũ, không được đổi theo:
   - Đề 01 đến 04: file tuần `ac12/w11` đến `w14` (`tncu`, `dgnlcu`, trước ghi 11 đến 14 (cũ)). Trong kho để `auto_assign` là false, không tự giao thêm.
   - Đề 05 đến 10: thư mục `tn10` đến `tn15`, `dgnl10` đến `dgnl15`, mã `2627-10` đến `2627-15`.
   - V-ACT Đề 11: đề soạn `d=141`, mã `dgnl2627-01`.
 - Chỗ nào đọc số từ tên file thì trừ 5 cho số 10 đến 15 (`guess` trong `student.js`, `suggestFor` trong `library.js`, `icPlaceRaw` trong `lms-ic.js`, `deNo` trong `index-lib.js`). Đề soạn mới mang số 10 đến 15 của năm học 2627 có mã thêm chữ b (`ma` trong `exam-publish.js`) để không trùng mã cũ. Đề mới nên soạn trong Học liệu; file HTML mới không đặt tên `ac12-tn-11` đến `15`, `ac12-dgnl-11` đến `15` vì đã có file.
-- IELTS giữ nguyên số. SQL: `docs/superpowers/sql/2027-01-01-doi-so-de-ac12.sql`.
+- IELTS cũng đếm từ 01 theo thời gian, cùng nguyên tắc trên:
+  - Đề 01 đến 10: file `ielts04` đến `ielts13`, mã `IELTS04` đến `IELTS13` (trừ 3). Đề 01 đến 05 trong kho để `auto_assign` là false.
+  - Đề 11: nháp Reading `d=139`. Đề 12: Speaking `d=126` (mã `IELTS01`), Reading `d=140` (mã `IELTS15`).
+  - Chỗ đọc số từ tên file trừ 3 cho số 04 đến 13: `guess`, `suggestFor`, `icPlaceRaw`, `deIe` (`index-lib.js`), `same` (`gb-code.js`). Đề soạn mới số 01 đến 15 có mã thêm chữ b (`maIe` trong `exam-publish.js`).
+- SQL: `docs/superpowers/sql/2027-01-01-doi-so-de-ac12.sql`, `2027-01-01-doi-so-de-ielts.sql`.
 
 ## Khuôn tên bài (chốt 12/2026)
 

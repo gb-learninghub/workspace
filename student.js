@@ -256,7 +256,7 @@
         let items = ((L && L.items) || []).filter(x => byCode[x.code]);
         const guess = l => l.map(a => { /* kho chưa có bài thì dựng vị trí tạm từ đường dẫn file (Unit/Đề trong tên file) */
           const t = String(a.page_path || '').toLowerCase(), o = a.kind === 'homework' ? 1 : 2, G = (pc, w, n) => ({ code: a.code, program: pc, group: w + ' ' + pad(+n), group_order: +n * 10, part_order: o }); let m;
-          if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(t))) return Object.assign(G('IE', 'Đề', m[1]), { part: m[2][0].toUpperCase() + m[2].slice(1) + ' · ' + (o === 1 ? 'Mock' : 'Practice') });
+          if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(t))) return Object.assign(G('IE', 'Đề', +m[1] >= 4 && +m[1] <= 13 ? m[1] - 3 : m[1]), { part: m[2][0].toUpperCase() + m[2].slice(1) + ' · ' + (o === 1 ? 'Mock' : 'Practice') }); /* file ielts04 đến ielts13 nay là Đề 01 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
           if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return Object.assign(G(m[1].toUpperCase(), 'Đề', +m[2] >= 10 && +m[2] <= 15 ? m[2] - 5 : m[2]), { part: o === 1 ? 'Mock' : 'Practice' }); /* file tn10 đến tn15, dgnl10 đến dgnl15 nay là Đề 05 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
           if ((m = /toeic(?:-hk1-)?0*(\d+)/.exec(t))) return Object.assign(G('TO', 'Đề', m[1]), { part: o === 1 ? 'Mock' : 'Practice' });
           if ((m = /gs(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(t.replace(/gs0(\d)/, 'gs$1')))) { const k = [['vocab', 'Từ vựng'], ['grammar', 'Ngữ pháp'], ['listen', 'Nghe'], ['speak', 'Nói'], ['read', 'Đọc'], ['writ', 'Viết']].find(z => t.includes(z[0])); return Object.assign(G('GS' + m[1], 'Unit', m[2]), { part: k ? k[1] : 'Bài tập tăng cường' }); }
@@ -264,7 +264,7 @@
           if ((m = /gt0*\d+-0*(\d+)/.exec(t))) return Object.assign(G('GT', 'Chủ đề', m[1]), { part: 'Bài học' });
           return null; }).filter(Boolean);
         if (!items.length) items = guess(asg);
-        else if (prog === 'ielts') { const has = new Set(items.map(x => x.group)); items = items.concat(guess(asg).filter(x => x.program === 'IE' && !has.has(x.group))); } /* Đề cũ (04 đến 08) đã giao mà chưa vào kho: vẫn bấm được ở dãy số */
+        else if (prog === 'ielts') { const has = new Set(items.map(x => x.group)); items = items.concat(guess(asg).filter(x => x.program === 'IE' && !has.has(x.group))); } /* đề đã giao mà chưa vào kho: vẫn bấm được ở dãy số */
         const PRX = { ielts: /^IE$/, toeic: /^TO$/, ac12: /^(TN|DGNL|GS12)$/, gs: /^GS([6-9]|1[01])X?$/, comm: /^GT$/ }[prog];
         const MORE = (!isAll && L && Array.isArray(L.more) && L.more) || [], okP = c => !PRX || PRX.test(c) || MORE.includes(c); /* lớp gắn thêm chương trình (Bảo yêu cầu 31/12/2026) */
         items = items.filter(x => okP(x.program));

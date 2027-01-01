@@ -77,7 +77,7 @@
     if (f === 'listening') {
       D.audioBase = ''; D.anyOrder = L.anyOrder || []; D.parts = P.map(function (p, i) { return Object.assign({}, p, { audio: 'snd:' + i }); });
       if (MOCK) { D.audio = 'snd:all'; D.dur = P.map(function (p) { return p.snd ? p.snd[3] : 1; }); if (P.length !== 4) out.push(['4 part', P.length + ' part'], [', mỗi part 10 câu', '']); if (L.use) out.push(['"Part " + (partAt(state.used) + 1)', '"Part " + D.parts[partAt(state.used)].id']); }
-      out.push(['"Test 13 - Listening"', safe(L.nm || L.title)]);
+      out.push([/"Test \d+ - Listening"/, safe(L.nm || L.title)]);
       if (IC) out.push(['"IELTS13-Listening-Practice"', safe(R.code)], [/var IC_SCR = \[.*\];/, 'var IC_SCR = ' + safe(P.map(function () { return '<p>Chưa có lời thoại.</p>'; })) + ';']);
       return out;
     }

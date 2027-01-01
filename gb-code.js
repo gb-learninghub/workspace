@@ -73,8 +73,8 @@
   if (/-practice\.html$/.test(location.pathname)) (function () {
     var W = null, asked = 0, who = '', doc = (/[?&]d=(\d+)/.exec(location.search) || [])[1];
     function mine(p) { p = String(p || ''); return soan ? /^soan\/de-practice\.html/.test(p) && (/[?&]d=(\d+)/.exec(p) || [])[1] === doc : !!p && decodeURIComponent(location.pathname).slice(-p.length - 1) === '/' + p.split('?')[0]; }
-    /* đề chưa giao cho lớp thì server không trả đường dẫn: nhận theo số đề, kỹ năng trong tên file IELTS */
-    function same(x) { var m = /\/ielts(\d+)-(reading|listening|writing)-practice\.html$/.exec(location.pathname); return x.path ? mine(x.path) : !!m && +m[1] === +(/\d+/.exec(x.g || '') || [0])[0] && m[2] === String(x.sk || '').toLowerCase(); }
+    /* đề chưa giao cho lớp thì server không trả đường dẫn: nhận theo số đề, kỹ năng trong tên file IELTS. File ielts04 đến ielts13 nay là Đề 01 đến 10 */
+    function same(x) { var m = /\/ielts(\d+)-(reading|listening|writing)-practice\.html$/.exec(location.pathname); return x.path ? mine(x.path) : !!m && (+m[1] >= 4 && +m[1] <= 13 ? m[1] - 3 : +m[1]) === +(/\d+/.exec(x.g || '') || [0])[0] && m[2] === String(x.sk || '').toLowerCase(); }
     /* ---- mở trống ---- */
     var NET = window.fetch, R = [], B0 = null, B1 = null, M = null, CU = null, PT = [], REQ = null, stop = false, busy = false, job = null;
     function today() { var d = new Date(Date.now() + 7 * 36e5); return d.toISOString().slice(0, 10); }

@@ -9,13 +9,15 @@ window.GBExamPublish = (() => {
   const no = r => (/(\d+)$/.exec(r.group_label) || [, ''])[1], tail = r => r.part ? ' · ' + r.part : '';
   /* mã 2627-10 đến 15 của TN THPT, V-ACT đã dùng cho đề nay mang số 05 đến 10, nên đề mới số đó thêm chữ b */
   const ma = r => no(r) + (year() === '2627' && +no(r) >= 10 && +no(r) <= 15 ? 'b' : '');
+  /* IELTS: số 01 đến 15 đều đã có mã cũ (file ielts04 đến 13, đề soạn 01, 15), nên đề mới các số đó thêm chữ b */
+  const maIe = r => no(r) + (+no(r) <= 15 ? 'b' : '');
   const META = {
     tn: r => ({ code: 'tn' + year() + '-' + ma(r), title: 'TN THPT - Đề ' + no(r), name: 'AC12 · TN THPT ' + no(r), program: 'ac12', skill: 'thpt' }),
     va: r => ({ code: 'dgnl' + year() + '-' + ma(r), title: 'V-ACT - Đề ' + no(r), name: 'AC12 · ĐGNL ' + no(r), program: 'ac12', skill: 'dgnl' }),
     to: r => ({ code: 'to' + year() + '-' + no(r), title: 'TOEIC - Đề ' + no(r), name: 'TO · TOEIC ' + no(r), program: 'toeic' }),
     gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: r.program === 'IE' ? 'ielts' : g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
     ly: r => { const m = META.gs(r); return { ...m, page: 'soan/doc' }; },
-    ie: (r, k) => ({ code: 'IELTS' + no(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5, Speaking: 7 }[k] })
+    ie: (r, k) => ({ code: 'IELTS' + maIe(r), title: 'Test ' + no(r) + ' - ' + k, name: 'IE · ' + k + ' ' + no(r), program: 'ielts', skill: k === 'Reading' ? null : k.toLowerCase(), ord: { Reading: 1, Listening: 3, Writing: 5, Speaking: 7 }[k] })
   };
   /* mã, tên theo chỗ cất đề, không theo kiểu soạn: đề soạn kiểu nào cũng cất được vào mọi chương trình (28/12/2026) */
   const fam = (doc, r) => /^(?:ie|ly)$/.test(doc.format) ? doc.format : { TN: 'tn', DGNL: 'va', TO: 'to' }[r.program] || 'gs';

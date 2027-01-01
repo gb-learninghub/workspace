@@ -12,6 +12,7 @@ function setDir(f) {
 }
 /* file ac12-tn-10 đến 15, ac12-dgnl-10 đến 15 nay là Đề 05 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
 const deNo = n => String(+n >= 10 && +n <= 15 ? n - 5 : +n).padStart(2, '0');
+const deIe = n => String(+n >= 4 && +n <= 13 ? n - 3 : +n).padStart(2, '0'); /* file ielts04 đến ielts13 nay là Đề 01 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
 window.GBL_LIB = function (ctx) {
       'use strict';
       const { $, BASE_MONDAY, NOW_WEEK, classLabel, closeDlgs, esc, icons, natural, openDlg, pad, refresh, render, st, weekDates, ymd } = ctx;
@@ -195,7 +196,7 @@ window.GBL_LIB = function (ctx) {
         /* Tên gọn trong bảng Học liệu: "Kỹ năng + số", không ghi chương trình/tuần/năm. IELTS: Reading 08. TOEIC: Reading T13. AC12: TN THPT T13, ĐGNL T13. GS: Grammar 01 · Unit 05 */
         const wkOf = m => { const x = /\/w(\d+)\//i.exec(String((m && (m.page || m.url || m.path)) || '')); return x ? Number(x[1]) : (m && m.week_start ? weekNoOf(toMon(m.week_start)) : 0); };
         const dispName = (t, g, m) => {
-          let q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); if (q) return q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1];
+          let q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); if (q) return q[2][0].toUpperCase() + q[2].slice(1) + ' ' + deIe(q[1]);
           q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' ' + deNo(q[2]);
           if (/^toeic\d+$/.test(g)) { const k = /listening|reading/i.exec(t); const w = wkOf(m); if (k && w) return k[0][0].toUpperCase() + k[0].slice(1).toLowerCase() + ' T' + w; }
           q = /^gs\d+-w\d+-unit(\d+)-grammar$/.exec(g); if (q) { const n = /ngữ pháp\s*(\d+)/i.exec(t); return 'Grammar ' + (n ? n[1] + ' · ' : '· ') + 'Unit ' + q[1]; }
@@ -484,7 +485,7 @@ window.GBL_LIB = function (ctx) {
         const titleMeta = /<meta\b[^>]*name=[\"']assignment-title[\"'][^>]*content=[\"']([^\"']*)[\"']/i.exec(text);
         /* Tên mặc định IELTS: IELTS08-Reading-Practice thành "Reading Practice 08", IELTS08-Writing-Mock thành "Writing Mock Test 08". Thẻ assignment-title nếu có thì được ưu tiên */
         const dm2 = /^IELTS(\d+)-(Reading|Listening|Writing|Speaking)-(Mock|Practice)$/i.exec(code);
-        const codeName = dm2 ? dm2[2][0].toUpperCase() + dm2[2].slice(1).toLowerCase() + ' ' + (/^mock$/i.test(dm2[3]) ? 'Mock Test' : 'Practice') + ' ' + dm2[1] : '';
+        const codeName = dm2 ? dm2[2][0].toUpperCase() + dm2[2].slice(1).toLowerCase() + ' ' + (/^mock$/i.test(dm2[3]) ? 'Mock Test' : 'Practice') + ' ' + deIe(dm2[1]) : '';
         const name = String((titleMeta && titleMeta[1]) || codeName || D.title || code).trim();
         const isListen = /listening/i.test(code + ' ' + name);
         const P = D.passages || D.parts || D.sections || [];
@@ -539,7 +540,7 @@ window.GBL_LIB = function (ctx) {
           const f = page_path.split('/').pop().toLowerCase().replace(/\.html?$/, ''), tm = /-(mock|practice|lesson)$/.exec(f), stem = tm ? f.slice(0, -tm[0].length) : f;
           const typ = tm ? { mock: 'Mock test', practice: 'Practice test', lesson: 'Lesson' }[tm[1]] : '', de = n => 'Đề ' + String(n || 1).padStart(2, '0');
           let q, a = null;
-          if ((q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(stem))) a = ['IE', q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1]];
+          if ((q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(stem))) a = ['IE', q[2][0].toUpperCase() + q[2].slice(1) + ' ' + deIe(q[1])];
           else if ((q = /^toeic-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['TO', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
           else if ((q = /^ac12-(tn|dgnl)-(\d+)$/.exec(stem))) a = ['AC12', (q[1] === 'tn' ? 'TN THPT ' : 'ĐGNL ') + deNo(q[2])];
           else if ((q = /^ac12-ck(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['AC12', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];

@@ -260,8 +260,9 @@
   function suggestFor(s) {
     s = String(s || '').toLowerCase(); let m;
     const mpi = /-mock\b|mock/.test(s) ? 'Mock' : /-practice\b|practice/.test(s) ? 'Practice' : /inclass|in-class/.test(s) ? 'In-class' : '';
-    if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: mpi === 'In-class' ? 'In-class' : m[2][0].toUpperCase() + m[2].slice(1) + (mpi ? ' · ' + mpi : '') };
-    if ((m = /ielts0*(\d+)\D*(?:inclass|in-class)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: 'In-class' };
+    const ie = x => +x >= 4 && +x <= 13 ? x - 3 : +x; /* file ielts04 đến ielts13 nay là Đề 01 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
+    if ((m = /ielts0*(\d+)-(reading|listening|writing|speaking)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(ie(m[1])), group_order: ie(m[1]) * 10, part: mpi === 'In-class' ? 'In-class' : m[2][0].toUpperCase() + m[2].slice(1) + (mpi ? ' · ' + mpi : '') };
+    if ((m = /ielts0*(\d+)\D*(?:inclass|in-class)/.exec(s))) return { program: 'IE', group_label: 'Đề ' + pad(ie(m[1])), group_order: ie(m[1]) * 10, part: 'In-class' };
     if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(s))) { const n = +m[2] >= 10 && +m[2] <= 15 ? m[2] - 5 : +m[2]; return { program: m[1].toUpperCase(), group_label: 'Đề ' + pad(n), group_order: n * 10, part: mpi }; } /* file tn10 đến tn15, dgnl10 đến dgnl15 nay là Đề 05 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
     if ((m = /toeic0*(\d+)/.exec(s))) return { program: 'TO', group_label: 'Đề ' + pad(m[1]), group_order: +m[1] * 10, part: mpi };
     if ((m = /gs(6|7|8|9|10|11|12)\D*u(?:nit)?0*(\d+)/.exec(s))) return { program: 'GS' + m[1], group_label: 'Unit ' + pad(m[2]), group_order: +m[2] * 10, part: '' };
@@ -649,7 +650,7 @@
     document.documentElement.style.setProperty('--kho-top', Math.round(l.getBoundingClientRect().top + window.scrollY + below) + 'px');
   }
   /* ---------- Soạn tài liệu (#soan: đề trống, tải tài liệu lên ngay bên trong; #soan=<id>: soạn nháp) ---------- */
-  const SOAN = ['exam-editor.css?v=66', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=29', 'exam-check.js?v=2', 'exam-ielts.js?v=6', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=5', 'exam-lesson.js?v=17', 'exam-hard.js?v=11', 'exam-ops.js?v=21', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=4', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=3', 'exam-spot.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=2', 'exam-tools.js?v=15', 'exam-preview-ie.js?v=11', 'exam-preview.js?v=46', 'lms-kinds.js?v=11', 'exam-publish.js?v=28', 'exam-word.js?v=12', 'exam-editor.js?v=86'];
+  const SOAN = ['exam-editor.css?v=66', 'exam-fmt.css?v=3', 'exam-fmt.js?v=5', 'exam-import.js?v=29', 'exam-check.js?v=2', 'exam-ielts.js?v=6', 'exam-pdf.js?v=3', 'exam-ocr.js?v=1', 'exam-split.js?v=6', 'exam-frame.js?v=2', 'exam-theory.js?v=5', 'exam-lesson.js?v=17', 'exam-hard.js?v=11', 'exam-ops.js?v=21', 'exam-store.js?v=5', 'exam-audio.js?v=3', 'exam-pic.js?v=4', 'exam-say.js?v=2', 'exam-root.js?v=1', 'exam-words.js?v=3', 'exam-spot.js?v=1', 'exam-same.js?v=1', 'exam-open.js?v=2', 'exam-phone.js?v=7', 'exam-notes.js?v=2', 'exam-drag.js?v=1', 'exam-look.js?v=7', 'exam-pos.js?v=2', 'exam-tools.js?v=15', 'exam-preview-ie.js?v=11', 'exam-preview.js?v=47', 'lms-kinds.js?v=11', 'exam-publish.js?v=29', 'exam-word.js?v=12', 'exam-editor.js?v=86'];
   let editor = null, inSoan = false, turn = 0, lastId = 0;
   const addFile = u => new Promise((ok, no) => { const css = /\.css/.test(u), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = u; } else { e.src = u; e.async = false; } e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Không tải được Soạn tài liệu. Kiểm tra mạng rồi thử lại.')); }; document.head.append(e); });
   async function getEditor() {
