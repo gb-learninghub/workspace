@@ -117,3 +117,13 @@ test('bảng: thêm, xóa hàng cột; ô có câu hỏi thì không xóa', () =
   const c = (r, k, h) => ({ h, c: [0, r, k] }), P = { sheet: [{ h: 'Title' }, c(0, 0, 'a'), c(0, 1, 'b'), c(1, 0, 'c'), c(1, 1, '(1) ______'), { h: 'end' }] }; O.gridAdd(P, 0, 1, 0); assert.deepEqual(J(P.sheet.map(r => r.h)), ['Title', 'a', 'b', '', '', 'c', '(1) ______', 'end']); O.gridAdd(P, 0, 2, 1); assert.equal(P.sheet.filter(r => r.c).length, 9);
   assert.equal(O.gridDel(P, 0, 1, 2), false); assert.equal(O.gridDel(P, 0, 2, 1), false); assert.equal(O.gridDel(P, 0, 1, 1), true); assert.equal(O.gridDel(P, 0, 2, 2), true); assert.deepEqual(J(P.sheet.filter(r => r.c).map(r => r.c.join(''))), ['000', '001', '010', '011']);
 });
+test('ô trên hình: thêm, đổi số, bỏ ô, xóa hình, gõ từ hay kéo thả', () => {
+  const w = (n, ans) => q(n, { stem: '', opts: [], key: '', ans, exp: '' }), P = part('Từ vựng', 'list', [w(1, 'net'), w(2, 'Court')], { pic: [{ src: 'a' }, { src: 'b' }] }), S = { format: 'gs', parts: [P] }, at = (i, x) => ({ i, x, y: 10, w: 20, h: 10, c: 1 });
+  assert.equal(O.canSpot(S, P), true); assert.equal(O.canSpot(S, { ...P, bank: [['A', 'x']] }), false); assert.equal(O.canSpot(S, { ...P, qs: qs(1, 2) }), false); assert.equal(O.canSpot({ ...S, skill: 'Writing' }, P), false); assert.equal(O.spotPics(P).length, 2);
+  assert.deepEqual(J(O.normSpot({ i: 0, x: 95, y: -4, w: 20, h: 1, c: 1 })), { i: 0, x: 80, y: 0, w: 20, h: 2, c: 1 }); assert.equal(O.normSpot('x'), null);
+  assert.equal(O.spotAdd(S, P, at(0, 1)).n, 1); assert.equal(O.spotAdd(S, P, at(1, 2)).n, 2); assert.equal(O.spotAdd(S, P, at(1, 3)).n, 3); assert.equal(P.qs.length, 3);
+  O.spotTurn(P.qs[0], P.qs[1]); assert.deepEqual(J(P.qs.map(z => [z.ans, z.spot.x])), [['Court', 2], ['net', 1], ['', 3]]);
+  O.spotDrag(S, P, true); assert.deepEqual(J(P.words.map(x => x[1])), ['Court', 'net']); O.spotDrag(S, P, false); assert.equal(P.words, undefined);
+  O.spotGone(P, 0); assert.deepEqual(J(P.qs.map(z => z.spot ? z.spot.i : -1)), [0, -1, 0]);
+  P.qs[2].stem = 'The ______ is here.'; O.spotDel(S, P, P.qs[2]); assert.equal(P.qs.length, 3); O.spotDel(S, P, P.qs[0]); assert.deepEqual(J(P.qs.map(z => [z.n, z.ans])), [[1, 'net'], [2, '']]);
+});

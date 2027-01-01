@@ -30,7 +30,7 @@ dekey||exam-editor|--dekey
 trong||exam-editor|--trong
 J
 for p in rd ls wr; do echo "ielts-$p|IE_PART=$p|exam-editor|--ielts"; done >>$L/jobs
-for p in gs wr rd ls; do echo "hinh-$p|HINH_PART=$p|exam-editor|--hinh"; done >>$L/jobs
+for p in gs wr rd ls o; do echo "hinh-$p|HINH_PART=$p|exam-editor|--hinh"; done >>$L/jobs
 for p in tn gs ie go; do echo "them-$p|THEM_PART=$p|exam-editor|--them"; done >>$L/jobs
 for p in tn rd ls wr; do echo "keo-$p|KEO_PART=$p|exam-editor|--keo"; done >>$L/jobs
 for p in tn va gs to rd ls wr; do echo "gom-$p|GOM_PART=$p|exam-editor|--gom"; done >>$L/jobs

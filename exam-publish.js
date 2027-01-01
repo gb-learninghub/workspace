@@ -72,7 +72,7 @@ window.GBExamPublish = (() => {
     /* chọn ở cửa sổ Đăng: xem đáp án sau khi nộp, số lần làm Mock (0 là không giới hạn), khóa Student's notes ở Mock, có In-class hay không */
     if (doc.show && !B.tasks) live.show = doc.show; if (doc.showp && !B.tasks && (doc.show || doc.showp !== '0')) live.showp = doc.showp; /* showp: ở Luyện tập, '0' là không */ if (doc.tries && !B.tasks) live.tries = doc.tries; if (doc.lockn) live.lockn = true;
     (live.passages || []).forEach(P => { if (P.words) { P.words = P.words.filter(w => w[1].trim() || w[0].trim()); if (!P.words.length) delete P.words; } if (P.sets) P.sets = P.sets.map(z => ({ ...(z.r ? { r: 1 } : {}), n: z.n, w: z.w.filter(w => w[1].trim() || w[0].trim()) })).filter(z => z.w.length); }); if (!doc.noly) { const ly = window.GBLesson.packDoc(doc, B.of); if (ly.length) live.ly = ly; } /* chế độ Lý thuyết, xem exam-lesson.js */
-    if (B.pics.length) live.pics = B.pics; if (B.say && B.say.length) live.say = B.say; /* send đổi phiên âm thành link giọng đọc, xem exam-say.js */
+    if (B.pics.length) live.pics = B.pics.map(x => x[6] && !x[6].length ? x.slice(0, 5) : x); if (B.say && B.say.length) live.say = B.say; /* send đổi phiên âm thành link giọng đọc, xem exam-say.js */
     { const R = {}; (ie ? B.refs.list : B.text.parts.map(p => ({ h: p.title }))).forEach(x => { const t = X.plain(x.h).replace(/\s+/g, ' ').trim(); if (t.length > 1 && /<(?:[bius]>|f-)/.test(x.h)) R[t] = x.h.replace(/<\/?mark[^>]*>/g, '').replace(/<br\s*\/?>/g, ' '); }); if (Object.keys(R).length) live.rich = R; }
     return { meta: M, live, teacher: { eloc: B.eloc || {}, ...(B.open && B.open.length ? { open: Object.fromEntries(B.open.map(x => { const q = B.refs.q[x.n], P = doc.parts.find(z => z.qs.includes(q)); return [x.n, { t: x.t, f: P.form || P.kind, stem: X.plain(q.stem.replace(/<br\s*\/?>/g, '\n')), s: q.ans }]; })) } : {}) }, key, parts, noic: !!doc.noic, way: doc.way || '' };
   }
@@ -81,7 +81,7 @@ window.GBExamPublish = (() => {
   function shuffled(was, now) { const a = face(was), b = face(now), at = {}; Object.keys(a).forEach(n => { at[a[n]] = at[a[n]] || n; }); return Object.keys(b).filter(n => a[n] !== b[n] && at[b[n]] && at[b[n]] !== n).map(Number); }
   /* câu mở đã đổi chỗ, thêm, bớt: bài dịch, bản thu đã nộp sẽ lệch câu */
   const openKey = L => JSON.stringify(L.open.filter(x => x.t !== 'dict').map(x => [x.n, x.t])), moved = (a, b) => !!(a && a.open) && openKey(a) !== openKey({ open: b.open || [] });
-  const ERR = { no_voice: 'Chưa tạo được giọng đọc cho câu nghe. Kiểm tra mạng, credit ElevenLabs rồi thử lại.', stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu hay đổi phần của bản đó được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
+  const ERR = { no_cover: 'Chưa che được chữ gốc trên hình. Kiểm tra mạng rồi bấm lại.', no_voice: 'Chưa tạo được giọng đọc cho câu nghe. Kiểm tra mạng, credit ElevenLabs rồi thử lại.', stale: 'Đề vừa được lưu ở máy khác. Tải lại trang rồi thử lại.', slot_taken: 'Chỗ này trong kho đã có bài. Bấm tên đề để đổi số.', count_changed: 'Đã có em nộp bài nên không thêm, bớt câu hay đổi phần của bản đó được.', missing_key: 'Còn câu chưa có đáp án.', bad_numbers: 'Có hai câu trùng số.', forbidden: 'Cần đăng nhập lại.', no_questions: 'Đề chưa có câu hỏi nào.' };
   const why = e => { const k = Object.keys(ERR).find(x => String(e && e.message).includes(x)); return k ? ERR[k] : null; };
   const call = async (c, f, a) => { const r = await c.rpc(f, a); if (r.error) throw r.error; return r.data; };
   /* Lý thuyết: một bài lesson để đọc, không câu hỏi, không Mock, không In-class. Làm lại được từ đầu nếu đứt mạng giữa chừng: bài đã tạo thì tìm theo đường dẫn */
@@ -94,11 +94,18 @@ window.GBExamPublish = (() => {
     if (!L.length) await ask(c.from('library_items').insert({ program: d.program, group_label: d.group_label, group_order: d.group_order, part, part_order: 0, assignment_id: a, auto_assign: false }));
     return { code: d.code || M.code, mock_id: null, practice_id: a, regraded: 0 };
   }
+  /* hình có ô che chữ gốc: tải lên một bản sao đã vẽ trắng chỗ đó, bản đăng chỉ dùng bản sao, học sinh mở riêng hình ra cũng không thấy chữ gốc. Tên file tính từ nội dung nên Cập nhật lại không đẻ thêm file */
+  async function hide(c, id, L) {
+    const B = c.storage.from('audio'); for (const x of L || []) for (const [i, p] of (x[6] ? x[4] : []).entries()) {
+      const sp = x[6].filter(s => s[1] === i && s[6]).map(s => s.slice(2, 6)); if (!sp.length) continue; const k = p[0] + JSON.stringify(sp); let h = 5381, j = 52711; for (let n = 0; n < k.length; n++) { h = Math.imul(h, 33) ^ k.charCodeAt(n); j = Math.imul(j, 31) ^ k.charCodeAt(n); }
+      try { const f = await fetch(p[0]); if (!f.ok) throw new Error('http'); const z = await window.GBExamPic.bake(await f.blob(), sp), path = 'soan/' + id + '/o' + (h >>> 0).toString(36) + (j >>> 0).toString(36) + '.' + z.ext, r = await B.upload(path, z.blob, { contentType: z.blob.type, cacheControl: '31536000' }); if (r.error && !/exist|duplicate/i.test(r.error.message + r.error.error)) throw r.error; p[0] = B.getPublicUrl(path).data.publicUrl; } catch (e) { throw new Error('no_cover'); }
+    }
+  }
   return { VERS, only, units, canSplit, split, skips, moved, can, canMix, mixed, meta, mins, pack, shuffled, why,
     preview: (c, id, K) => call(c, 'exam_regrade_preview', { p_id: id, p_key: K.key }),
     send: async (c, id, rev, K, regrade) => {
       if (K.live.frame === 'ly') return sendRead(c, id, rev, K); const voices = async () => { if (!K.live.ly) return; const m = {}; window.GBLesson.words(K.live.ly).forEach(w => { m[w] = ''; }); if (Object.keys(m).length) window.GBLesson.voice(K.live.ly, await window.GBExamSay.make(c, m)); }; if (K.live.only) { await voices(); return sendRead(c, id, rev, K); } { const O = (K.live.open || []).filter(x => x.u), m = O.length ? await window.GBExamSay.lines(c, id, O.map(x => x.u)) : {}; if (O.some(x => !m[x.u])) throw new Error('no_voice'); O.forEach(x => { x.u = m[x.u]; }); } if (K.live.say) { const n = await window.GBExamSay.fill(c, K.live.say); if (n) setTimeout(() => window.LMS.toast('Còn ' + n + ' từ chưa tạo được giọng đọc, tạm dùng giọng của máy. Bấm Cập nhật để thử lại.'), 3500); } await voices();
-      const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
+      await hide(c, id, K.live.pics); const r = await call(c, 'exam_publish', { p_id: id, p_rev: rev, p_meta: K.meta, p_live: K.live, p_teacher: K.teacher, p_key: K.key, p_parts: K.parts, p_regrade: regrade });
       /* đường dẫn có ly=1 là bài có lý thuyết: trang học sinh nhìn vào đó để hiện chế độ Lý thuyết */
       for (const [a, v] of [[r.mock_id, 'mock'], [r.practice_id, 'practice']]) { const x = await c.from('assignments').update({ page_path: K.meta.page + '-' + v + '.html?d=' + id + (K.live.ly ? '&ly=1' : '') }).eq('id', a); if (x.error) r.lyoff = true; }
       /* trước đây chỉ đăng lý thuyết, nay đã có câu: bài đọc cũ thành Practice, đổi mã và chỗ trong kho theo */

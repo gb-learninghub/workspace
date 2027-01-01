@@ -35,7 +35,7 @@ window.GBExamWords = (function () {
       c.addEventListener('pointerdown', function (e) { if (e.button) return; off(); d = { x: e.clientX, y: e.clientY }; try { c.setPointerCapture(e.pointerId); } catch (x) { /* trình duyệt cũ */ } });
       c.addEventListener('pointermove', function (e) {
         if (!d) return; if (!d.g) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; var r = c.getBoundingClientRect(); d.g = document.createElement('span'); d.g.className = 'gbwg'; d.g.textContent = (w[0] ? w[0] + '  ' : '') + w[1]; d.g.style.cssText = 'padding:8px 12px;background:#16181D;color:#fff;font:600 15px/1.4 "Be Vietnam Pro",Arial,sans-serif;max-width:' + Math.max(120, r.width) + 'px'; document.body.append(d.g); }
-        e.preventDefault(); d.g.style.left = e.clientX + 10 + 'px'; d.g.style.top = e.clientY - 44 + 'px'; var t = document.elementFromPoint(e.clientX, e.clientY), g = t && (t.closest('.gap') || (S.n ? near(t, e) : (t.closest('.qi') || t).querySelector('.gap'))); if (g && (g.disabled || gaps(S).indexOf(g) < 0)) g = null; if (g !== d.on) { if (d.on) d.on.classList.remove('gbwo'); if (g) g.classList.add('gbwo'); d.on = g; }
+        e.preventDefault(); d.g.style.left = e.clientX + 10 + 'px'; d.g.style.top = e.clientY - 44 + 'px'; var t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('.gbox'), g = z && window.GBExamSpot ? window.GBExamSpot.gap(z) : t && (t.closest('.gap') || (S.n ? near(t, e) : (t.closest('.qi') || t).querySelector('.gap'))); if (g && (g.disabled || gaps(S).indexOf(g) < 0)) g = null; if (g !== d.on) { if (d.on) d.on.classList.remove('gbwo'); if (g) g.classList.add('gbwo'); d.on = g; }
       });
       c.addEventListener('pointerup', function () { var g = d && d.g, t = d && d.on; off(); if (g) { c._skip = true; setTimeout(function () { c._skip = false; }, 60); if (t) give(w, t, S); } }); c.addEventListener('pointercancel', off);
       c.addEventListener('click', function () { if (!c._skip) give(w, null, S); }); return c;
@@ -67,7 +67,7 @@ window.GBExamWords = (function () {
       var no = document.querySelector('#qs .qn[id]'), n = no && +no.id.slice(1), p = n && P.filter(function (z) { return n >= z.range[0] && n <= z.range[1]; })[0], old = document.querySelector('#qs .gbwb'); if (old && old._p === p) { if (!E) paint(); return; } if (old) old.remove(); if (!p) return;
       var it = document.querySelector('#qs .qi'), at = it.closest('.items') || it, w = bar(p); at.before(w); if (!E) paint();
     }
-    if (!E) { document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(':is(#qs,#pw) .gap')) last = e.target; }); document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('.gap')) paint(); }); }
+    if (!E) { document.addEventListener('gbaim', function (e) { last = e.detail; }); /* bấm số trên hình (exam-spot.js) là chọn ô đó cho từ bấm kế tiếp */ document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(':is(#qs,#pw) .gap')) last = e.target; }); document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('.gap')) paint(); }); }
     var k = 0, t = setInterval(function () { var q = document.querySelector(B.length ? '#qs,#pw' : '#qs'); if (!q) { if (++k > 6000) clearInterval(t); return; } clearInterval(t); new MutationObserver(go).observe(B.length ? document.body : q, { childList: true, subtree: true }); go(); }, 40);
   }
   return { start: start };
