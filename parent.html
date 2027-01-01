@@ -280,9 +280,9 @@ h2{font-size:18px}
   function extraRow(g) {
     var n = extraN(g), c = { done: 'ok', partial: 'wa' }, has = function (f) { return g.l.some(f); };
     var tx = n ? st(n + '/' + g.l.length, n === g.l.length ? 'ok' : 'wa') : has(function (x) { return x.state === 'partial'; }) ? st('0/' + g.l.length, 'wa') : st('0/' + g.l.length, 'mu');
-    var fixed = has(function (x) { return x.class_done; }) ? ' <small>đã sửa</small>' : ''; /* đề lớp đã sửa: ghi cạnh số đề để hàng trên điện thoại không bị xuống dòng */
+    var fixed = has(function (x) { return x.class_done; }) ? ' <span style="font-weight:400;color:#5F6B7A">đã sửa</span>' : ''; /* đề lớp đã sửa: ghi cạnh số đề để hàng trên điện thoại không bị xuống dòng */
     if (!g.no) return '<div class="row"><b style="grid-column:1/3">' + esc(g.name) + '</b>' + tx + '</div>';
-    return row3('<b>' + g.name + '</b>' + fixed, '<small>' + g.l.map(function (x) { return c[x.state] ? '<span class="' + c[x.state] + '">' + x.part + '</span>' : x.part; }).join(', ') + '</small>', tx);
+    return row3('<b>' + g.name + fixed + '</b>', '<small>' + g.l.map(function (x) { return c[x.state] ? '<span class="' + c[x.state] + '">' + x.part + '</span>' : x.part; }).join(', ') + '</small>', tx);
   }
   /* Lịch tuần này mở sẵn vì phụ huynh quan tâm lịch học, các phần khác thu gọn sẵn; lúc thu gọn giữa dải ghi ý chính, chữ đỏ khi có việc phải để ý (Bảo yêu cầu 28/12/2026); sum là [chữ, màu] */
   var fo = { sec1: true };
