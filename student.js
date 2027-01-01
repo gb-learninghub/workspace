@@ -487,8 +487,12 @@
           return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào bài</a>` : ''}</div></section>`;
         }
         const pool = nAll.length > 0, lab = pool ? 'Bài kế tiếp' : 'Cần làm', pg = pager('todoI', 'Bài', S.todoI, todos.length);
-        const hd = !pool ? `<span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>` : `${nTabs.length > 1 ? `<div class="fx-tf" role="group" aria-label="Chọn chương trình">${nTabs.map(([k, t]) => `<button type="button" data-todo-f="${esc(k)}" aria-pressed="${k === nTab[0]}">${esc(t)}</button>`).join('')}</div>` : `<span>${esc(nTabs[0] ? nTabs[0][1] : '')}</span>`}<span class="fx-ok"><i class="fx-w">Đã xong </i><b>${nOk}/${nAll.length}</b> bài</span>`;
-        const a = todos[pool ? 0 : S.todoI]; if (!a) return `<section class="fx-box fx-todo${pool ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh">${hd}</div><div class="fx-bb"><div><b>${nAll.length ? 'Đã làm hết bài' : 'Không có bài phải nộp'}</b><p>${nAll.length ? 'Chọn đề bất kỳ để làm lại' : 'Tự chọn đề để luyện ở Học liệu'}</p></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
+        /* bấm IELTS thì xổ ra từng kỹ năng kèm đề kế tiếp (Bảo yêu cầu 01/01/2027); kỹ năng làm hết thì ghi Đã xong, muốn làm lại thì vào Học liệu */
+        const skL = pool && nTab[0] === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'].map(k => { const l = nAll.filter(x => x.sk === k), c = new Set(l.flatMap(x => x.l.map(a => a.code))); return { k, n: l.length, ok: l.filter(x => x.ok).length, a: todos.find(a => c.has(a.code)) }; }).filter(x => x.n) : [];
+        const a = pool ? (skL.find(x => x.k === S.todoS && x.a) || { a: todos[0] }).a : todos[S.todoI];
+        const skM = S.todoM && skL.length ? `<div class="fx-menu" role="group" aria-label="Chọn kỹ năng">${skL.map(x => `<button type="button" data-todo-s="${x.k}"${x.a ? '' : ' disabled'}${x.a && x.a === a ? ' aria-current="true"' : ''}><span${skA(x.k)}>${esc(x.a ? shortName(x.a) : x.k)}</span><i>${x.a ? `${x.ok}/${x.n} bài` : 'Đã xong'}</i></button>`).join('')}</div>` : '';
+        const hd = !pool ? `<span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>` : `${nTabs.length > 1 || skL.length ? `<div class="fx-tf" role="group" aria-label="Chọn chương trình">${nTabs.map(([k, t]) => k === 'IE' ? `<div class="fx-tw"><button type="button" data-todo-f="IE" aria-pressed="${k === nTab[0]}" aria-expanded="${!!skM}">${esc(t)}<i data-lucide="chevron-down"></i></button>${skM}</div>` : `<button type="button" data-todo-f="${esc(k)}" aria-pressed="${k === nTab[0]}">${esc(t)}</button>`).join('')}</div>` : `<span>${esc(nTabs[0] ? nTabs[0][1] : '')}</span>`}<span class="fx-ok"><i class="fx-w">Đã xong </i><b>${nOk}/${nAll.length}</b> bài</span>`;
+        if (!a) return `<section class="fx-box fx-todo${pool ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh">${hd}</div><div class="fx-bb"><div><b>${nAll.length ? 'Đã làm hết bài' : 'Không có bài phải nộp'}</b><p>${nAll.length ? 'Chọn đề bất kỳ để làm lại' : 'Tự chọn đề để luyện ở Học liệu'}</p></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || (pool ? 'Bài kế tiếp' : 'Chưa làm'));
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
@@ -790,7 +794,7 @@
       parts[0] = GBCode.clean(parts[0]) || parts[0];
       const nextCode = (parts[0] || '').trim();
       if (nextCode === 'teacher' || nextCode === '0000') { location.replace('teacher.html' + (parts[1] ? '#' + parts[1] : '')); return; }
-      if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.nextI = S.todoI = 0; S.todoF = ''; S.histM = S.feeM = ''; S.kdAll = false; S.libGroup = null; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
+      if (S.code && nextCode && S.code !== nextCode) { S.data = null; todoPopShown = false; S.view = 'overview'; S.nextI = S.todoI = 0; S.todoF = S.todoS = ''; S.todoM = false; S.histM = S.feeM = ''; S.kdAll = false; S.libGroup = null; S.tuitionHistory = null; S.tuitionHistoryLoading = false; S.materialWeek = ''; S.materialWeeks = []; S.calendarMonth = ''; S.calendarDate = ''; S.calWeek = ''; }
       S.code = nextCode;
       if (!S.code) return showError('Thiếu mã học viên. Mở lại link giáo viên đã gửi.');
       const myCode = S.code, myHash = location.hash; /* kết quả về chậm của mã/bài khác thì bỏ, không vẽ đè */
@@ -852,7 +856,8 @@
         if (nav && nav.dataset.studentView === 'tuition') { openInfo('fee'); return; }
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
         const tl = e.target.closest('[data-todo-lib]'); if (tl) { S.libProg = tl.dataset.todoLib; S.libGroup = null; S.view = 'library'; renderHome(); scrollTo(0, 0); return; }
-        const tf = e.target.closest('[data-todo-f]'); if (tf) { S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector('.fx-tf [aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
+        const ts = e.target.closest('[data-todo-s]'); if (ts) { S.todoS = ts.dataset.todoS; S.todoF = 'IE'; S.todoM = false; renderHome(); const f = document.querySelector('[data-todo-f="IE"]'); if (f) f.focus({ preventScroll: true }); return; }
+        const tf = e.target.closest('[data-todo-f]'); if (tf) { const ie = tf.dataset.todoF === 'IE'; S.todoM = ie && !S.todoM; if (!ie) S.todoS = ''; S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector('.fx-tf [aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
         const pgb = e.target.closest('[data-pg]');
         if (pgb && !pgb.disabled) {
           const k = pgb.dataset.pg, by = Number(pgb.dataset.by), hop = (l, v) => l[l.indexOf(v) + by] || v;
@@ -872,12 +877,15 @@
         if (o && !o.disabled) { const box = o.closest('.qbox'); box.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b === o ? 'true' : 'false')); S.answers[box.dataset.q] = o.dataset.o; return; }
         if (e.target.closest('#btn-submit')) submit();
       });
+      const todoShut = back => { if (!S.todoM) return; S.todoM = false; const m = document.querySelector('.fx-tw .fx-menu'), b = document.querySelector('.fx-tw>button'); if (m) m.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); if (back) b.focus({ preventScroll: true }); } };
+      document.addEventListener('click', e => { if (!e.target.closest('.fx-tw') && e.target.isConnected) todoShut(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') todoShut(true); });
       $('app').addEventListener('input', e => { const i = e.target.closest('[data-fill]'); if (i) S.answers[i.closest('.qbox').dataset.q] = i.value; });
       $('app').addEventListener('keydown', e => { const h = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-lib-wk]'); if (h) { e.preventDefault(); h.click(); } });
       $('app').addEventListener('click', e => {
         const lw = e.target.closest('[data-lib-wk]');
         if (lw) { const body = lw.nextElementSibling, open = body.hidden; body.hidden = !open; lw.setAttribute('aria-expanded', String(open)); open ? S.libOpen.add(lw.dataset.libWk) : S.libOpen.delete(lw.dataset.libWk); return; }
-        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.nextI = S.todoI = 0; S.todoF = ''; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
+        const lpr = e.target.closest('[data-lib-prog]'); if (lpr) { const c = lpr.dataset.libProg; S.libProg = c; S.libGroup = null; S.nextI = S.todoI = 0; S.todoF = S.todoS = ''; S.todoM = false; S.demoProg = c === 'IE' ? 'ielts' : c === 'TO' ? 'toeic' : /^(TN|DGNL|GS12)$/.test(c) ? 'ac12' : c === 'GT' ? 'comm' : 'gs'; renderHome(); return; }
         const kb = e.target.closest('[data-kd]'); if (kb) { const k = kb.dataset.kd; S.kdOpen = S.kdOpen === k ? '' : k; drawKinds(); const x = [...document.querySelectorAll('[data-kd]')].find(y => y.dataset.kd === k); if (x) x.focus({ preventScroll: true }); return; }
         const mp = e.target.closest('[data-mode-pick]'); if (mp) { modePick(window.__gbMode[mp.dataset.modePick]); return; }
         const lg = e.target.closest('[data-lib-group]'); if (lg) { S.libGroup = lg.dataset.libGroup; renderHome(); const f = document.querySelector('.lb-no[aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
