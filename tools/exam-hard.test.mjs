@@ -5,9 +5,9 @@ const fill = 'The quiet farmers walk to the river every day and they talk about 
 const part = (mode, t, qs = []) => ({ label: mode, mode, title: '', paras: t ? [{ h: t }] : [], qs }), q = stem => ({ stem, opts: ['one', 'two'] });
 const doc = (...parts) => ({ format: 'gs', parts }), auto = S => S.parts.flatMap((P, i) => H.ready(S, i) ? H.one(S, i).filter(z => z.i === i) : []); /* bấm lần lượt từng phần có bài */
 
-test('chỉ phần có bài đọc đủ dài; mỗi lượt một bài, tối đa 10 từ, bấm nữa thì gửi kèm từ đã có', async () => {
+test('chỉ phần có bài đọc đủ dài; mỗi lượt một bài, tối đa 15 từ, bấm nữa thì gửi kèm từ đã có', async () => {
   const S = doc(part('list', '', [q('x')]), part('read', T1), part('cloze', T2), part('read', 'Too short.')); assert.deepEqual(plain(auto(S).map(z => z.i)), [1, 2]); assert.equal(H.ready({ ...S, format: 'ly' }, 1), false); assert.equal(H.auto, undefined);
-  let b; const cl = { functions: { invoke: async (n, o) => { b = o.body; return { data: { items: [[{ f: 'credible', w: 'credible', p: 'adj', m: 'đáng tin' }]] } }; } } }; H.put(S, await H.ask(cl, 'GS9', H.one(S, 1))); assert.deepEqual([b.texts.length, b.max], [1, 10]);
+  let b; const cl = { functions: { invoke: async (n, o) => { b = o.body; return { data: { items: [[{ f: 'credible', w: 'credible', p: 'adj', m: 'đáng tin' }]] } }; } } }; H.put(S, await H.ask(cl, 'GS9', H.one(S, 1))); assert.deepEqual([b.texts.length, b.max], [1, 15]);
   delete S.parts[1].ly[0].ai; await H.ask(cl, 'GS9', H.one(S, 1)); assert.ok(b.texts[0].skip.includes('credible')); H.put(S, [{ ...H.one(S, 1)[0], r: [{ w: 'hardly', m: 'x', p: '', i: '', e: '' }] }]); assert.deepEqual(plain(S.parts[1].ly.map(s => [s.r.length, s.ai])), [[2, 1]]); /* nối vào mục cũ, nhắc xem lại */
 });
 test('bỏ từ đang được hỏi nghĩa', () => { assert.deepEqual(plain(auto(doc(part('read', T1, [q('The word “credible” in paragraph 1 is closest in meaning to ____.'), q('The word <b>hardly</b> is OPPOSITE in meaning to'), q('What did “Tom Lee” do?')])))[0].skip), ['credible', 'hardly']); });
@@ -84,8 +84,8 @@ test('collocation, chủ đề: 5 đến 8 cụm, bỏ cụm trùng, chủ đề
   teacher = true; keys = { OPENAI_API_KEY: 'k' }; const C = ['tackle a problem', 'Tackle a problem', 'tackle an issue', 'tackle', 'tackle crime', 'tackle poverty', 'tackle climate change', 'tackle a task', 'tackle head-on', 'tackle it well', 'tackle too many'].map(c => ({ c, vi: 'nghĩa' }));
   reply = () => say({ items: [{ n: 0, co: C, tp: 'society' }, { n: 1, co: C, tp: 'Lạ' }] }); const [s, r] = await call({ kind: 'more', words: [{ w: 'tackle', m: 'giải quyết' }, { w: 'carry out', m: 'x' }] }); assert.equal(s, 200);
   assert.deepEqual(r.more[0].co.split('\n').map(x => x.split(' - ')[0]), ['tackle a problem', 'tackle an issue', 'tackle crime', 'tackle poverty', 'tackle climate change', 'tackle a task', 'tackle head-on', 'tackle it well']); assert.equal(r.more[0].tp, 'Society'); assert.deepEqual(r.more[1], {}); assert.match(sent[0][1].messages[0].content, /5 to 8 common collocations[\s\S]*Mix the patterns/);
-  let asked; const cl = { from: () => ({ select: () => ({ in: async () => ({ data: [{ word_key: 'rise', pos: 'v', topic: 'Economics', collocations: 'rise sharply - tăng mạnh' }] }) }) }), functions: { invoke: async (n, o) => { asked = o.body; return { data: { more: [{ co: 'a b - c', tp: 'Law' }, { tp: 'Food' }] } }; } } };
-  const R = [{ w: 'rise', p: 'v', m: 'tăng' }, { w: 'curb', p: 'v', m: 'x', tp: 'Media' }, { w: 'carry out', m: 'y' }, { w: 'ok', co: 'z', tp: 'Law' }]; assert.equal(await H.more(cl, R), 3); assert.deepEqual(R.map(x => [x.co || '', x.tp]), [['rise sharply - tăng mạnh', 'Economics'], ['a b - c', 'Media'], ['', 'Food'], ['z', 'Law']]); assert.deepEqual(plain(asked.words.map(x => x.w)), ['curb', 'carry out']);
+  let asked; const cl = { from: () => ({ select: () => ({ in: async () => ({ data: [{ word_key: 'rise', pos: 'v', topic: 'Economics', collocations: 'rise sharply - tăng mạnh', word_forms: 'rise (n) - sự tăng' }] }) }) }), functions: { invoke: async (n, o) => { asked = o.body; return { data: { more: [{ co: 'a b - c', tp: 'Law' }, { tp: 'Food' }] } }; } } };
+  const R = [{ w: 'rise', p: 'v', m: 'tăng' }, { w: 'curb', p: 'v', m: 'x', tp: 'Media' }, { w: 'carry out', m: 'y' }, { w: 'ok', co: 'z', tp: 'Law', wf: 'okay (adj) - ổn' }]; assert.equal(await H.more(cl, R), 3); assert.deepEqual(R.map(x => [x.co || '', x.tp]), [['rise sharply - tăng mạnh', 'Economics'], ['a b - c', 'Media'], ['', 'Food'], ['z', 'Law']]); assert.deepEqual(plain(asked.words.map(x => x.w)), ['curb', 'carry out']);
 });
 test('IELTS: mỗi từ ba câu ví dụ, mỗi dòng một câu; điền bù giữ câu ngắn có sẵn làm câu đầu, câu dài thì thay', async () => {
   teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ n: 0, e: ['One a.', 'Two  b.', 'Three c.', 'Four.'] }, { n: 1, e: 'Chỉ một câu.' }] }); 
@@ -111,4 +111,31 @@ test('Writing, Speaking: lấy từ Từ điển theo chủ đề, cấu trúc t
   assert.deepEqual(plain(got[0].r.map(x => x.w)), ['traffic', 'commuter', 'layover']); assert.equal(H.tipped(S.parts[0]), false); assert.equal(H.put(S, got), 4); assert.equal(H.tipped(S.parts[0]), true);
   assert.deepEqual(plain(S.parts[0].ly.map(s => [s.t, s.ai || 0, s.r ? s.r.length : s.b[0].tb.length])), [['Từ vựng chủ đề', 0, 3], ['Cấu trúc gợi ý', 0, 2]]);
   H.put(S, [{ ...H.one(S, 0)[0], r: [{ w: 'congestion', m: 'tắc nghẽn', p: 'n', i: '', e: '' }], b: [['While ..., ...', 'x', 'y']] }]); assert.deepEqual(plain(S.parts[0].ly.map(s => [s.t, s.ai, s.r ? s.r.length : s.b[0].tb.length])), [['Từ vựng chủ đề', 1, 4], ['Cấu trúc gợi ý', 1, 3]]);
+});
+test('cùng gốc khác từ loại thì gom một hàng, từ gặp trước là từ chính; không đoán theo đuôi chữ', () => {
+  const r = (w, p, wf) => ({ w, p, m: 'nghĩa ' + w, ...(wf ? { wf } : {}) }), g = H.gather([r('pollute', 'v', 'pollution (n) - sự ô nhiễm'), r('pollution', 'n', 'pollutant (n) - chất gây ô nhiễm'), r('general', 'adj'), r('generate', 'v'), r('well-being', 'n', 'well (adv) - tốt')], []);
+  assert.deepEqual(plain(g.map(x => x.w)), ['pollute', 'general', 'generate', 'well-being']); assert.equal(g[0].wf, 'pollution (n) - sự ô nhiễm\npollutant (n) - chất gây ô nhiễm'); assert.deepEqual(plain(H.fam(g[3])), ['well']);
+  const old = [r('economy', 'n')]; assert.equal(H.gather([r('economic', 'adj', 'economy (n) - nền kinh tế')], old).length, 0); assert.equal(old[0].wf, 'economic (adj) - nghĩa economic');
+});
+test('Word form không lộ từ đang bị hỏi; đã có trong Word form thì lượt sau không lấy nữa', async () => {
+  const S = doc(part('read', T1, [q('The word “credibility” is closest in meaning to')])); let b; const cl = { functions: { invoke: async (n, o) => { b = o.body; return { data: { items: [[{ f: 'hardly', w: 'hardly', m: 'x', p: 'adv', wf: 'credibility (n) - x\nhard (adj) - khó' }]] } }; } } };
+  H.put(S, await H.ask(cl, 'GS9', H.one(S, 0))); assert.equal(S.parts[0].ly[0].r[0].wf, 'hard (adj) - khó'); await H.ask(cl, 'GS9', H.one(S, 0)); assert.deepEqual([...b.texts[0].skip].sort(), ['credibility', 'hard', 'hardly']);
+});
+test('TN THPT, V-ACT: một lần quét hết các bài đọc, chung một lý thuyết ở phần đầu, đúng thứ tự bài', async () => {
+  const long = T2 + fill.repeat(4), S = { ...doc(part('list', '', [q('The word “smog” is closest in meaning to')]), part('read', T1), part('cloze', long), part('read', T1.replace('fabricated', 'invented')), part('read', T1.replace('fabricated', 'dubious'))), format: 'tn' }, L = H.one(S, 3);
+  assert.deepEqual(plain(L.map(z => [z.i, z.max])), [[1, 8], [2, 12], [3, 8], [4, 8]]); assert.ok(L.every(z => z.skip.includes('smog'))); const sent = []; let k = 0;
+  const cl = { functions: { invoke: async (n, o) => { sent.push(o.body.texts); return { data: { items: o.body.texts.map(() => [{ f: 'x', w: 'word' + 'abcd'[k++], m: 'y' }]) } }; } } }, got = await H.ask(cl, 'TN', L); assert.deepEqual(plain(sent.map(t => t.map(z => z.max))), [[8, 12, 8], [8]]); assert.ok(sent[1][0].skip.includes('worda'));
+  assert.equal(H.put(S, got), 4); assert.deepEqual(plain(S.parts.map(P => (P.ly || []).map(s => s.r.map(x => x.w).join()).join('|'))), ['worda,wordb,wordc,wordd', '', '', '', '']); assert.deepEqual(plain(ctx.GBLesson.packDoc(S).map(z => [z.i, z.t])), [[0, 'Toàn đề']]);
+  let n = 0; const half = await H.ask({ functions: { invoke: async (a, o) => n++ ? { error: {} } : { data: { items: o.body.texts.map(() => []) } } } }, 'TN', L); assert.deepEqual([half.length, half.cut], [3, 1]);
+});
+test('TN THPT: lý thuyết nằm rải ở nhiều phần thì dồn về phần đầu, không mất từ, mục cùng tên nhập một', () => {
+  const v = (t, ...w) => ({ k: 'voc', t, r: w.map(x => w1(x)), q: [] }), S = { ...doc(part('read', T1), part('read', T2), part('read', T1)), format: 'va' }; S.parts[1].ly = [v('Từ khó', 'a1', 'b1')]; S.parts[2].ly = [v('Từ khó', 'B1', 'c1'), { k: 'gr', t: 'Thì', q: [] }];
+  ctx.GBLesson.unite(S); assert.deepEqual(plain(S.parts.map(P => (P.ly || []).map(s => s.t + (s.r || []).map(x => x.w).join()))), [['Từ khóa1,b1,c1', 'Thì'], [], []]); assert.equal(ctx.GBLesson.mate(S, S.parts[0]), S.parts[1]);
+  const G = doc(part('read', T1), part('read', T2)); G.parts[1].ly = [v('x', 'a1')]; ctx.GBLesson.unite(G); assert.equal(G.parts[0].ly, undefined);
+});
+test('hàm: Word form kèm từng từ, bỏ dạng trùng và loại từ lạ, số từ theo từng bài; Từ điển có sẵn thì dùng', async () => {
+  teacher = true; keys = { OPENAI_API_KEY: 'k' }; bank[0].word_forms = 'fabrication (n) - sự bịa đặt'; const wf = [{ w: 'credibility', pos: 'noun', vi: 'sự đáng tin' }, { w: 'credible', pos: 'adj', vi: 'x' }, { w: 'two words', pos: 'n', vi: 'x' }, { w: 'zz', pos: 'prep', vi: 'x' }, { w: 'credibly', pos: 'adv', vi: '' }];
+  reply = () => say({ items: [{ p: 0, words: [{ f: 'fabricated', w: 'fabricate', lv: 'C1', b: 7, wf }, { f: 'credible', w: 'credible', lv: 'C1', pos: 'adj', vi: 'đáng tin', wf }, { f: 'hardly', w: 'hardly', lv: 'B2', pos: 'adv', vi: 'x' }] }] });
+  const [, r] = await call({ level: 'B1', max: 10, texts: [{ t: T1, max: 2 }] }); assert.deepEqual(r.items[0].map(x => x.wf), ['fabrication (n) - sự bịa đặt', 'credibility (n) - sự đáng tin']); assert.equal(JSON.parse(sent[0][1].messages[1].content).passages[0].max, 2); assert.match(sent[0][1].messages[0].content, /word family/); delete bank[0].word_forms;
+  reply = () => say({ items: [{ n: 0, wf }] }); const [, m] = await call({ kind: 'more', words: [{ w: 'credible', p: 'adj', m: 'x' }] }); assert.equal(m.more[0].wf, 'credibility (n) - sự đáng tin');
 });
