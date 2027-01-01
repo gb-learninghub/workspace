@@ -20,6 +20,7 @@ nhieu-bo|NHIEU_PART=bo|exam-editor|--nhieu
 nhieu-tu|NHIEU_PART=tu|exam-editor|--nhieu
 ly||exam-editor|--ly
 hoc||exam-editor|--hoc
+tukho||exam-editor|--tukho
 loat||exam-editor|--loat
 dekey||exam-editor|--dekey
 trong||exam-editor|--trong
