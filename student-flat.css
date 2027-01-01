@@ -1,5 +1,5 @@
 /* Trang học viên dạng gọn (Bảo chốt 27/12/2026). Nạp sau cùng ở student.html.
-   Tổng quan chỉ bốn khối: Buổi học tới, Cần làm, Đề đang học, Cần luyện; mỗi khối có nút ‹ › để xem thêm.
+   Tổng quan chỉ bốn khối: Buổi học tới, Cần làm, Đề đang học, Điểm cần cải thiện; mỗi khối có nút ‹ › để xem thêm.
    Nội dung nằm phẳng trên nền, ngăn bằng vạch mảnh, không hộp trắng, không icon trang trí.
    :not(#_) và #app#app chỉ để thắng các quy tắc cũ. */
 html body:not(#_):not(#_):not(#_):not(#_) #app#app{
@@ -259,7 +259,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#a
 /* Bài theo tuần (cũ): số tuần và ngày cách nhau, không icon ở tiêu đề (28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-old .student-week-preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-old h2>:is(svg,i){display:none!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lb-old .week-dates{margin-left:8px}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-due{white-space:nowrap}
-/* Tổng quan một cột cho mọi lớp (Bảo yêu cầu 28/12/2026): Cần luyện nằm dưới Nội dung học tuần này, cùng bộ ba cột */
+/* Tổng quan một cột cho mọi lớp (Bảo yêu cầu 28/12/2026): Điểm cần cải thiện nằm dưới Nội dung học tuần này, cùng bộ ba cột */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-two.fx-low{grid-template-columns:minmax(0,1fr);row-gap:24px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb>span:not(.sr){text-align:right}@media(min-width:641px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box>.fx-hd,html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) var(--r);column-gap:16px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box>.fx-hd>.fx-pg{justify-self:start}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb:has(.sr)>i{grid-column:2/-1}}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-progs{display:flex;flex-wrap:nowrap;margin:8px 0 4px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-progs>button{font-size:15px!important}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .kd-old{margin:0;padding:10px 0;font-size:15px;color:#5F6B7A}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .kd-old b{font-weight:600;color:#8A4B00}
 /* Bài quá hạn chữ đỏ, bài xong chữ xanh lá (Bảo yêu cầu 28/12/2026) */
@@ -273,7 +273,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#a
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop [data-rp-tui] .tag{text-decoration:none!important}
 /* Nút chọn kỹ năng, chương trình: chữ luôn có màu riêng của từng mục, mục đang xem đậm hơn và có gạch dưới (Bảo yêu cầu 28/12/2026) */
 html:root:root:root:root:root body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-progs:not(.demo-prog)>button{color:var(--gl)!important}
-/* Tên kỹ năng, chương trình cùng một màu ở mọi chỗ, khớp nút chọn ở Cần luyện (Bảo yêu cầu 28/12/2026). Đã xong, quá hạn thể hiện ở dòng điểm, dòng hạn: xanh lá, đỏ */
+/* Tên kỹ năng, chương trình cùng một màu ở mọi chỗ, khớp nút chọn ở Điểm cần cải thiện (Bảo yêu cầu 28/12/2026). Đã xong, quá hạn thể hiện ở dòng điểm, dòng hạn: xanh lá, đỏ */
 [data-sk=Reading]{--sk:#1D5FBF}[data-sk=Listening]{--sk:#0F766E}[data-sk=Writing]{--sk:#C2410C}[data-sk=Speaking],[data-sk="TN THPT"]{--sk:#BE3A6E}[data-sk="V-ACT"]{--sk:#0E7490}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sk]{color:var(--sk)!important}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .lp-row.done :is(.lp-sc,.lp-ok){color:#15803D}
@@ -281,7 +281,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #rev-p
 /* Tên ngắn cho điện thoại để tiêu đề vừa một hàng (Bảo chốt 28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:none}
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-lg{display:none}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-sm{display:inline}}
-/* Cần luyện lúc Xem tất cả: hàng thấp hơn, mỗi dạng một hàng (Bảo yêu cầu 28/12/2026) */
+/* Điểm cần cải thiện lúc Xem tất cả: hàng thấp hơn, mỗi dạng một hàng (Bảo yêu cầu 28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-rows.all .fx-kb{min-height:48px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .kd-src{margin:0;padding:10px 0 0;font-size:15px;color:#5F6B7A}
 /* Điện thoại: tên dạng bài luôn một dòng, cột tên rộng hơn, dài quá thì ... (Bảo yêu cầu 28/12/2026) */
 @media(max-width:640px){html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb{grid-template-columns:232px minmax(0,1fr) 62px;column-gap:12px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb:has(.sr){grid-template-columns:232px minmax(0,1fr)}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-kb>span{white-space:nowrap}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-rows:not(:has(button)) .fx-kb{grid-template-columns:250px minmax(0,1fr) 68px;column-gap:10px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app #kind-box .fx-rows:not(:has(button)) .fx-kb:has(.sr){grid-template-columns:250px minmax(0,1fr)}}
