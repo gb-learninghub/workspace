@@ -583,7 +583,7 @@ window.GBExamEditor = (() => {
       if (S.ocr) S.parts.forEach((P, part) => { const n = left(P).length; if (n) L.push({ part, field: 'ocr', block: false, text: n + ' chữ nhận từ hình chưa chắc, đang tô cam' }); });
       if (S.format === 'ly') { S.parts.forEach((P, part) => { if (X.holders({ parts: [P] }).some(noPic)) L.push({ part, field: 'pic', block: true, text: 'Có hình chưa tải lên, tải lại hoặc xóa' }); }); return L; }
       S.parts.forEach((P, i) => { const n = noPic(P) + P.paras.reduce((k, p) => k + noPic(p), 0) + (S.texts && S.parts.findIndex(z => z.t === P.t) === i ? [passage(P), ...passage(P).paras].reduce((k, p) => k + (p === P ? 0 : noPic(p)), 0) : 0); if (n) L.push({ part: i, field: 'pic', block: true, text: 'Có hình chưa tải lên, tải lại hoặc xóa' }); P.qs.forEach(q => { if (noPic(q)) L.push({ part: i, n: q.n, field: 'pic', block: true, text: 'Có hình chưa tải lên, tải lại hoặc xóa' }); }); });
-      S.parts.forEach((P, part) => list(P.ly).forEach(s => { const add = (block, text) => L.push({ part, field: 'ly', block, text }), n = X.holders({ parts: [{ ly: [s] }] }).some(noPic), bad = s.q.filter(q => (plain(q.s) || q.o.some(plain)) && !LS.okQ(q)).length; if (s.ai) add(false, s.r ? s.r.length + ' từ AI gợi ý, chưa xem' : 'Cấu trúc AI gợi ý, chưa xem'); if (n) add(true, 'Lý thuyết có hình chưa tải lên, tải lại hoặc xóa'); if (bad) add(false, bad + ' câu kiểm nhanh chưa đủ hoặc chưa chọn đáp án, học sinh không thấy'); }));
+      S.parts.forEach((P, part) => list(P.ly).forEach(s => { const add = (block, text) => L.push({ part, field: 'ly', block, text }), n = X.holders({ parts: [{ ly: [s] }] }).some(noPic), bad = s.q.filter(q => (plain(q.s) || q.o.some(plain)) && !LS.okQ(q)).length; if (s.ai) add(false, s.r ? s.r.length + ' từ AI gợi ý, chưa xem' : (s.k === 'gr' ? 'Ngữ pháp' : 'Cấu trúc') + ' AI gợi ý, chưa xem'); if (n) add(true, 'Lý thuyết có hình chưa tải lên, tải lại hoặc xóa'); if (bad) add(false, bad + ' câu kiểm nhanh chưa đủ hoặc chưa chọn đáp án, học sinh không thấy'); }));
       return L;
     }
     const LS = window.GBLesson, noPic = h => list(h.pic).filter(x => !x.src).length;
@@ -1075,15 +1075,21 @@ window.GBExamEditor = (() => {
       const id = R.id; hardOn.set(id, own ? 2 : 1); hardBar(id);
       hardQ = hardQ.then(async () => { let got = [], bad = null; try { if (L.length) got = own ? await HD.bank(o.client, R, L) : await HD.ask(o.client, R.program, L); } catch (e) { bad = e; } await hardPut(id, got, bad, own); }).catch(() => { /* nháp đã xóa hay mất mạng */ }).finally(() => { hardOn.delete(id); hardBar(id); });
     }
-    async function hardPut(id, got, bad, own) {
-      const here = () => !!S && !!row && row.id === id, live = () => { const n = HD.put(S, got); saveRow(); if (n) hist.note(S); else hist.quiet(S); steps(); head(); if (n) hardShow(row); return n; };
-      let n = 0; if (here()) n = live(); else { const r = await store.open(id); if (here()) n = live(); else { const D = scrub(r.doc); n = HD.put(D, got); store.save(id, D); await store.flush(); } }
-      if (here()) LMS.toast(bad ? HD.say(bad) : got.cut ? 'Đã thêm ' + n + ' từ, còn ' + got.cut + ' bài chưa quét được. Lát nữa bấm Quét thêm.' : own ? (n ? 'Đã lấy ' + n + ' gợi ý từ Từ điển và các đề trước.' : 'Từ điển chưa có từ nào hợp đề này.') + ' Cần thêm thì bấm Bổ sung.' : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
+    /* quét ngữ pháp: nút riêng, xếp hàng chung với quét từ vựng */
+    const gramBtn = () => { const on = row && hardOn.has(row.id), h = btn('btn-soft sd-mini sd-row', on && hardOn.get(row.id) === 3 ? 'Đang quét ngữ pháp…' : 'Quét ngữ pháp', () => gramNow()); h.disabled = !!on; return h; };
+    async function gramNow() {
+      const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const z = HD.gram(S, cur), id = R.id; if (!z) { if (HD.kind(S) === 'listen') talkBox(lyPart().t || 0, 3); else LMS.toast('Phần này chưa có chữ để quét ngữ pháp.'); return; }
+      hardOn.set(id, 3); hardBar(id); hardQ = hardQ.then(async () => { let got = [], bad = null; try { got = await HD.askGram(o.client, R.program, z); } catch (e) { bad = e; } await hardPut(id, got, bad, false, true); }).catch(() => { /* nháp đã xóa hay mất mạng */ }).finally(() => { hardOn.delete(id); hardBar(id); });
+    }
+    async function hardPut(id, got, bad, own, gr) {
+      const put = D => bad && gr ? 0 : gr ? HD.putGram(D, got) : HD.put(D, got), here = () => !!S && !!row && row.id === id, live = () => { const n = put(S); saveRow(); if (n) hist.note(S); else hist.quiet(S); steps(); head(); if (n) hardShow(row); return n; };
+      let n = 0; if (here()) n = live(); else { const r = await store.open(id); if (here()) n = live(); else { const D = scrub(r.doc); n = put(D); store.save(id, D); await store.flush(); } }
+      if (here()) LMS.toast(bad ? HD.say(bad) : gr ? n ? 'Đã thêm ' + n + ' điểm ngữ pháp vào Lý thuyết, xem kỹ trước khi đăng.' : 'Không còn điểm ngữ pháp nào mới để thêm.' : got.cut ? 'Đã thêm ' + n + ' từ, còn ' + got.cut + ' bài chưa quét được. Lát nữa bấm Quét thêm.' : own ? (n ? 'Đã lấy ' + n + ' gợi ý từ Từ điển và các đề trước.' : 'Từ điển chưa có từ nào hợp đề này.') + ' Cần thêm thì bấm Bổ sung.' : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
     }
     /* Writing, Speaking: lượt đầu lấy trong Từ điển, sau đó nút thành Bổ sung */
     const hardTry = new Set(), hardAsk = P => HD.tipped(P) || row && hardTry.has(row.id + '.' + S.parts.indexOf(P));
     /* nút chỉ ở Lý thuyết */
-    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => HD.mine(s)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang bổ sung…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Bổ sung' : 'Lấy gợi ý' : got ? 'Quét thêm' : LS.whole(S) ? 'Quét toàn đề' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
+    const hardBtn = P => { const on = row && hardOn.has(row.id) && hardOn.get(row.id) !== 3, tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => HD.mine(s)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang bổ sung…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Bổ sung' : 'Lấy gợi ý' : got ? 'Quét thêm' : LS.whole(S) ? 'Quét toàn đề' : 'Quét từ vựng', () => hardNow()); h.disabled = !!row && hardOn.has(row.id); return h; };
     async function hardNow() {
       const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
       if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
@@ -1092,8 +1098,8 @@ window.GBExamEditor = (() => {
     /* lời thoại của một Part Listening (S.scr): đọc từ file Word hoặc dán tay */
     function talkSet(t, v) { const A = Array.from({ length: Math.max(list(S.scr).length, t + 1) }, (_, i) => list(S.scr)[i] || ''); A[t] = v.trim().slice(0, 12000); if (A.some(Boolean)) S.scr = A; else delete S.scr; saveRow(); hist.note(S); steps(); drawPart(); }
     function talkBox(t, run) {
-      const R = row, f = el('div', 'sd-new'), ta = el('textarea', 'sd-ta'), say = el('p', 'sd-none', run ? 'Part này chưa có lời thoại. Dán lời thoại để quét từ vựng.' : 'Học sinh không thấy lời thoại này.'); ta.rows = 12; ta.placeholder = 'Dán lời thoại của Part ' + (t + 1); ta.setAttribute('aria-label', 'Lời thoại'); ta.spellcheck = false; ta.value = list(S.scr)[t] || ''; say.setAttribute('aria-live', 'polite'); f.append(ta);
-      f.append(say); win('Lời thoại Part ' + (t + 1), f, [closer('Hủy'), btn('btn-primary', run ? 'Dùng và quét từ vựng' : 'Dùng', () => { if (row !== R || !S) return; const go = run && ta.value.trim(); talkSet(t, ta.value); closeWin(); if (go) hardNow(); })]); ta.focus();
+      const R = row, f = el('div', 'sd-new'), ta = el('textarea', 'sd-ta'), say = el('p', 'sd-none', run ? 'Part này chưa có lời thoại. Dán lời thoại để quét ' + (run === 3 ? 'ngữ pháp.' : 'từ vựng.') : 'Học sinh không thấy lời thoại này.'); ta.rows = 12; ta.placeholder = 'Dán lời thoại của Part ' + (t + 1); ta.setAttribute('aria-label', 'Lời thoại'); ta.spellcheck = false; ta.value = list(S.scr)[t] || ''; say.setAttribute('aria-live', 'polite'); f.append(ta);
+      f.append(say); win('Lời thoại Part ' + (t + 1), f, [closer('Hủy'), btn('btn-primary', run ? 'Dùng và quét ' + (run === 3 ? 'ngữ pháp' : 'từ vựng') : 'Dùng', () => { if (row !== R || !S) return; const go = run && ta.value.trim(); talkSet(t, ta.value); closeWin(); if (go) { if (run === 3) gramNow(); else hardNow(); } })]); ta.focus();
     }
     function lyBar(P) {
       const bar = el('div', 'sd-kind sd-lyb'), a = el('div', 'sd-ka'), l = el('label', 'sd-fc'), k = el('select'), L = list(P.ly); lySec = Math.max(0, Math.min(lySec, L.length - 1)); const s = L[lySec], act = (t, f) => btn('btn-soft sd-mini', t, f);
@@ -1127,7 +1133,7 @@ window.GBExamEditor = (() => {
       }));
       if (LS.words(LS.pack(S.parts)).length) L2.push(act('Tạo giọng đọc', () => allSay(null, true)));
       if (s) L2.push(act('Câu kiểm nhanh', () => lyAct({ op: 'add', p: S.parts.indexOf(P), s: lySec, path: ['q', null] })), act('Mục mới', () => lyAct({ op: 'new', p: S.parts.indexOf(P), s: L.length - 1, v: s.k })), act(L.length > 1 ? 'Bỏ mục này' : 'Bỏ lý thuyết', async () => { if (!lyBlank(s) && !await LMS.confirm('Bỏ ' + (s.t || 'mục này') + '? Bấm Hoàn tác để lấy lại.', { ok: 'Bỏ' })) return; const i = L.indexOf(s); if (i < 0) return; L.splice(i, 1); if (!L.length) delete P.ly; lySaid(null, { s: Math.max(0, i - 1), path: [] }); }));
-      if (s) L2[L2.length - 1].classList.add('sd-off'); const d = view.dd('Thêm', ...L2); d.firstChild.addEventListener('click', () => { if (d.classList.contains('is-on')) d.lastChild.scrollIntoView({ block: 'nearest' }); }); a.append(hardBtn(P), d, fi);
+      if (s) L2[L2.length - 1].classList.add('sd-off'); const d = view.dd('Thêm', ...L2); d.firstChild.addEventListener('click', () => { if (d.classList.contains('is-on')) d.lastChild.scrollIntoView({ block: 'nearest' }); }); a.append(hardBtn(P), d, fi); if (HD.gramOn(S)) a.append(gramBtn());
       return bar;
     }
     function drawPart() {

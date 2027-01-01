@@ -154,3 +154,33 @@ test('ba mục: Từ vựng, Phrasal verb, Collocation; bảng cũ tự tách, m
   /* mục Từ vựng tự soạn: không đụng, mục AI mang tên Từ khó */
   const M = doc(part('read', T1)); M.parts[0].ly = [{ k: 'voc', t: 'Từ vựng', r: [w('smoke', 'n'), w('set up', 'v.phr')], q: [] }]; go(M, w('hazard', 'n'), w('give up', 'v.phr')); go(M, w('smog', 'n')); assert.deepEqual(view(M), [['Từ vựng', 0, 'smoke,set up'], ['Từ khó', 1, 'hazard,smog'], ['Phrasal verb', 1, 'give up']]);
 });
+
+/* ---- Ngữ pháp ---- */
+const point = (t, x = [], o = {}) => ({ t, f: [{ l: 'Chủ động', h: 'N + **V-ing**' }], u: 'Dùng khi <rút> gọn.\nÝ hai.', s: 'Sau danh từ.', x, e: [{ a: 'The man **live** here.', b: 'The man **living** here.' }], ...o });
+test('Ngữ pháp: một bài ba điểm, cả đề TN năm điểm một lần gọi, phần không có bài đọc thì quét câu của phần đó', async () => {
+  const S = doc(part('read', T1), part('list', '', ['She ______ to school every day since she was six.', 'If I ______ you, I would accept the offer.'].map(q)), part('list', '', [q('x')])); S.parts[0].ly = [{ k: 'gr', t: 'Thì', q: [] }];
+  const a = H.gram(S, 0), b = H.gram(S, 1); assert.deepEqual([a.i, a.max, a.quote, plain(a.skip)], [0, 3, true, ['Thì']]); assert.deepEqual([b.i, b.own, b.quote], [1, true, false]); assert.match(b.t, /since she was six/); assert.ok(!b.t.includes('fabricated')); assert.equal(H.gram(S, 2), null);
+  const W = { ...doc(part('read', T1), part('list', '', [q('Mẫu')]), part('cloze', T2)), format: 'tn' }, w = H.gram(W, 1); assert.deepEqual([w.i, w.max, w.all], [0, 5, true]); assert.ok(w.t.includes('fabricated') && w.t.includes('Smog')); let n = 0, body; const cl = { functions: { invoke: async (f, o) => { n++; body = [f, o.body]; return { data: { points: [point('Câu bị động')] } }; } } };
+  const got = await H.askGram(cl, 'TN', w); assert.equal(n, 1); assert.deepEqual([body[0], body[1].level, body[1].max, body[1].quote], ['grammar-hard', 'B2', 5, 1]); assert.equal(H.putGram(W, got), 1); assert.equal(W.parts[0].ly[0].t, 'Câu bị động'); assert.equal(W.parts[0].ly[0].ai, 1);
+  assert.equal(H.gramOn({ format: 'ie', skill: 'Writing', parts: [] }), false); assert.equal(H.gram({ format: 'ie', skill: 'Listening', parts: [part('list', '', [q('x')])] }, 0), null);
+  const I = { format: 'ie', skill: 'Listening', scr: [fill], parts: [part('list', '', [q('x')])] }; assert.equal(H.gram(I, 0).quote, false);
+});
+test('Ngữ pháp: chữ đậm đúng thẻ, thẻ lạ thành chữ; ví dụ lộ đáp án bị bỏ; nối sau mục Ngữ pháp, không trùng tên', async () => {
+  const S = doc(part('read', T1, [{ stem: 'The story is ____ .', opts: [], ans: 'fabricated' }, q('She ______ to school every day.')])), z = H.gram(S, 0);
+  const P = [point('Câu bị động', [{ h: 'The **fabricated** story was hardly credible.', v: 'x' }, { h: 'The quiet farmers **walk** to the river every day and they talk about the weather.', v: 'trích được' }, { h: 'She **goes** to school every day.', v: 'x' }, { h: 'He (1) ___ it.', v: 'x' }, { h: 'My bike **was** repaired.', v: 'mới' }])], cl = { functions: { invoke: async () => ({ data: { points: P } }) } };
+  const g = await H.askGram(cl, 'GS9', z), s = plain(g.g[0]); assert.deepEqual(s.x.map(x => x.v), ['trích được', 'mới']); assert.equal(s.f[0].h, 'N + <b>V-ing</b>'); assert.equal(s.u, 'Dùng khi &lt;rút&gt; gọn.<br>Ý hai.'); assert.equal(s.e[0].b, 'The man <b>living</b> here.');
+  /* không được trích (lời thoại, câu hỏi) thì câu có trong bài cũng bỏ */
+  assert.deepEqual(plain((await H.askGram(cl, 'GS9', { ...z, quote: false })).g[0].x.map(x => x.v)), ['mới']);
+  S.parts[0].ly = [{ k: 'voc', t: 'Từ vựng', r: [], q: [] }, { k: 'gr', t: 'Thì', q: [] }, { k: 'nt', t: 'Mẹo', b: [], q: [] }]; assert.equal(H.putGram(S, g), 1); assert.equal(H.putGram(S, g), 0); assert.deepEqual(plain(S.parts[0].ly.map(x => x.t)), ['Từ vựng', 'Thì', 'Câu bị động', 'Mẹo']);
+  assert.equal(plain(ctx.GBLesson.clean(S.parts[0].ly, x => x))[2].ai, 1); S.parts[0].ly = ctx.GBLesson.clean(S.parts[0].ly, x => x); assert.ok(!/"ai"/.test(JSON.stringify(ctx.GBLesson.packDoc(S)))); S.parts[0].paras = [{ h: 'Completely different words. '.repeat(20) }]; assert.equal(H.putGram(S, { ...g, g: [{ ...g.g[0], t: 'Khác' }] }), 0);
+  await assert.rejects(H.askGram({ functions: { invoke: async () => ({ error: { context: new Response('{"error":"busy"}') } }) } }, 'GS9', z), /hard_busy/);
+});
+test('Hàm grammar-hard: chỉ giáo viên, lọc điểm đã có, điểm thiếu công thức, không quá số điểm', async () => {
+  const was = handler, old = globalThis.fetch, k0 = keys.OPENAI_API_KEY, db0 = globalThis.__db; keys.OPENAI_API_KEY = 'k'; let teacher = true, sent; globalThis.__db = { createClient: () => ({ rpc: async () => ({ data: teacher }) }) };
+  try {
+    await import('data:text/javascript,' + encodeURIComponent(stripTypeScriptTypes(read('supabase/functions/grammar-hard/index.ts')).replace(/^import .*$/m, 'const { createClient } = globalThis.__db;'))); const fn = handler, raw = (t, o) => ({ t, f: [{ l: '', h: 'S + V' }], u: ['một', 'hai'], s: ['dấu'], x: [{ en: 'I **am** here.', vi: 'Tôi ở đây.' }], e: [{ a: 'x', b: 'x' }, { a: 'I is.', b: 'I am.' }], ...o });
+    globalThis.fetch = async (u, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ points: [raw('thì hiện tại'), raw('Bị động'), raw('Thiếu', { f: [] }), raw('bị động'), raw('Đảo ngữ'), raw('So sánh')] }) } }] })); };
+    const go = b => fn(new Request('http://x', { method: 'POST', body: JSON.stringify(b) })), r = await (await go({ text: 'A text.', level: 'B2', max: 2, skip: ['Thì hiện tại'], quote: 1 })).json(); assert.deepEqual(r.points.map(p => p.t), ['Bị động', 'Đảo ngữ']); assert.deepEqual([r.points[0].u, r.points[0].x[0].h, r.points[0].e.length], ['một\nhai', 'I **am** here.', 1]); assert.match(sent.messages[0].content, /copied word for word/);
+    await go({ text: 'A text.' }); assert.match(sent.messages[0].content, /Never copy, complete or paraphrase/); assert.equal((await go({ text: ' ' })).status, 400); teacher = false; assert.equal((await go({ text: 'A' })).status, 403);
+  } finally { handler = was; globalThis.fetch = old; globalThis.__db = db0; if (k0 === undefined) delete keys.OPENAI_API_KEY; else keys.OPENAI_API_KEY = k0; }
+});
