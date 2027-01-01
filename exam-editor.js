@@ -1078,12 +1078,12 @@ window.GBExamEditor = (() => {
     async function hardPut(id, got, bad, own) {
       const here = () => !!S && !!row && row.id === id, live = () => { const n = HD.put(S, got); saveRow(); if (n) hist.note(S); else hist.quiet(S); steps(); head(); if (n) hardShow(row); return n; };
       let n = 0; if (here()) n = live(); else { const r = await store.open(id); if (here()) n = live(); else { const D = scrub(r.doc); n = HD.put(D, got); store.save(id, D); await store.flush(); } }
-      if (here()) LMS.toast(bad ? HD.say(bad) : own ? (n ? 'Đã lấy ' + n + ' gợi ý từ Từ điển và các đề trước.' : 'Từ điển chưa có từ nào hợp đề này.') + ' Cần thêm thì bấm Nhờ AI thêm.' : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
+      if (here()) LMS.toast(bad ? HD.say(bad) : own ? (n ? 'Đã lấy ' + n + ' gợi ý từ Từ điển và các đề trước.' : 'Từ điển chưa có từ nào hợp đề này.') + ' Cần thêm thì bấm Bổ sung.' : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : 'Bài không còn từ khó nào mới để thêm.');
     }
-    /* Writing, Speaking: lượt đầu lấy trong Từ điển, sau đó nút thành Nhờ AI thêm */
+    /* Writing, Speaking: lượt đầu lấy trong Từ điển, sau đó nút thành Bổ sung */
     const hardTry = new Set(), hardAsk = P => HD.tipped(P) || row && hardTry.has(row.id + '.' + S.parts.indexOf(P));
     /* nút chỉ ở Lý thuyết */
-    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang nhờ AI…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Nhờ AI thêm' : 'Lấy gợi ý' : got ? 'Quét thêm' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
+    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang bổ sung…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Bổ sung' : 'Lấy gợi ý' : got ? 'Quét thêm' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
     async function hardNow() {
       const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
       if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
