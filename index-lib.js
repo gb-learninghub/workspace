@@ -10,6 +10,8 @@ function setDir(f) {
   if ((m = /^(?:gt|topic)[\s_-]*0*(\d+)/.exec(t))) return 'gt/topic' + p2(m[1]);
   return '';
 }
+/* file ac12-tn-10 đến 15, ac12-dgnl-10 đến 15 nay là Đề 05 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
+const deNo = n => String(+n >= 10 && +n <= 15 ? n - 5 : +n).padStart(2, '0');
 window.GBL_LIB = function (ctx) {
       'use strict';
       const { $, BASE_MONDAY, NOW_WEEK, classLabel, closeDlgs, esc, icons, natural, openDlg, pad, refresh, render, st, weekDates, ymd } = ctx;
@@ -194,7 +196,7 @@ window.GBL_LIB = function (ctx) {
         const wkOf = m => { const x = /\/w(\d+)\//i.exec(String((m && (m.page || m.url || m.path)) || '')); return x ? Number(x[1]) : (m && m.week_start ? weekNoOf(toMon(m.week_start)) : 0); };
         const dispName = (t, g, m) => {
           let q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(g); if (q) return q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1];
-          q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' ' + q[2];
+          q = /^ac12-(tn|dgnl)-(\d+)$/.exec(g); if (q) return (q[1] === 'tn' ? 'TN THPT' : 'ĐGNL') + ' ' + deNo(q[2]);
           if (/^toeic\d+$/.test(g)) { const k = /listening|reading/i.exec(t); const w = wkOf(m); if (k && w) return k[0][0].toUpperCase() + k[0].slice(1).toLowerCase() + ' T' + w; }
           q = /^gs\d+-w\d+-unit(\d+)-grammar$/.exec(g); if (q) { const n = /ngữ pháp\s*(\d+)/i.exec(t); return 'Grammar ' + (n ? n[1] + ' · ' : '· ') + 'Unit ' + q[1]; }
           return baseName(t);
@@ -539,7 +541,7 @@ window.GBL_LIB = function (ctx) {
           let q, a = null;
           if ((q = /^ielts(\d+)-(reading|listening|writing|speaking)$/.exec(stem))) a = ['IE', q[2][0].toUpperCase() + q[2].slice(1) + ' ' + q[1]];
           else if ((q = /^toeic-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['TO', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
-          else if ((q = /^ac12-(tn|dgnl)-(\d+)$/.exec(stem))) a = ['AC12', (q[1] === 'tn' ? 'TN THPT ' : 'ĐGNL ') + q[2]];
+          else if ((q = /^ac12-(tn|dgnl)-(\d+)$/.exec(stem))) a = ['AC12', (q[1] === 'tn' ? 'TN THPT ' : 'ĐGNL ') + deNo(q[2])];
           else if ((q = /^ac12-ck(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['AC12', 'Ôn tập HK' + q[1] + ' ' + de(q[2])];
           else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-revision(?:-(\d+))?$/.exec(stem))) a = ['GS' + Number(q[1]), 'Đề cương HK' + q[2] + ' ' + String(q[3] || 1).padStart(2, '0')];
           else if ((q = /^(?:gs|ac)(\d{2})-hk(\d)-\d+(?:-(\d+))?$/.exec(stem))) a = ['GS' + Number(q[1]), 'Ôn tập HK' + q[2] + ' ' + de(q[3])];

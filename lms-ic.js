@@ -89,8 +89,8 @@ window.GBInclass = function (T, S, loadStudents, after) {
       const skill = sk ? sk[0].toUpperCase() + sk.slice(1) : '';
       if (x.program && x.group_label) return { prog: x.program, group: x.group_label, order: x.group_order || 0, skill };
       if ((m = /ielts0*(\d+)/.exec(t))) return { prog: 'IE', group: 'Đề ' + p2(m[1]), order: +m[1] * 10, skill };
-      if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) return { prog: m[1].toUpperCase(), group: 'Đề ' + p2(m[2]), order: +m[2] * 10, skill };
-      if ((m = /ac12-0*(\d+)-cu-inclass/.exec(t))) return { prog: 'TN', group: 'Đề ' + p2(m[1]) + ' (cũ)', order: +m[1] * 10 - 1, skill };
+      if ((m = /ac12-(tn|dgnl)-0*(\d+)/.exec(t))) { const n = +m[2] >= 10 && +m[2] <= 15 ? m[2] - 5 : +m[2]; return { prog: m[1].toUpperCase(), group: 'Đề ' + p2(n), order: n * 10, skill }; } /* file tn10 đến tn15, dgnl10 đến dgnl15 nay là Đề 05 đến 10 (docs/quy-tac/hoc-lieu.md, mục Số đề) */
+      if ((m = /ac12-0*(\d+)-cu-inclass/.exec(t))) return { prog: 'TN', group: 'Đề ' + p2(m[1] - 10), order: (m[1] - 10) * 10, skill }; /* file cũ 11 đến 14 nay là Đề 01 đến 04 */
       if (/ac12-ck1/.test(t)) return { prog: 'GS12', group: 'Review Cuối kì 1', order: 55, skill };
       if ((m = /toeic-hk1-\d+(?:-0*(\d+))?/.exec(t))) return { prog: 'TO', group: 'Ôn tập HK1', order: 900, skill: 'Đề ' + p2(m[1] || 1) };
       if ((m = /toeic0*(\d+)/.exec(t))) return { prog: 'TO', group: 'Đề ' + p2(m[1]), order: +m[1] * 10, skill };

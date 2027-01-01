@@ -14,7 +14,16 @@
 - (Bảo yêu cầu 01/01/2027) **Giao bài không gắn buổi.** Buổi nào học phần nào chọn ở Lịch dạy (Ngẫu nhiên, Chọn phần), cửa sổ Giao, Đăng, Đăng nhiều nháp không còn chọn buổi. Bài mới giao để trống `session_dates`, `week_start` là thứ Hai tuần này, hẹn giờ mở thì là tuần mở (`weekOf` trong `library.js`), nhờ đó trang học viên, phụ huynh vẫn ghi là bài giao trong tuần. Bài đã gắn buổi từ trước giữ nguyên dữ liệu.
 - (Bảo yêu cầu 28/12/2026) Học liệu trên máy tính: số phần (0/7 phần) đứng cạnh nút Đã giao, thẳng một cột; nhãn Nháp, Đã gỡ sát tên Unit, Đề; điện thoại số phần nằm dưới tên.
 - (28/12/2026) Danh sách trong Học liệu: các phần xếp theo số (Từ vựng, Từ vựng 02; `ixn`), tên bài không lặp lại chữ Unit hay tên phần đã ghi ở cột trái (`own`, `no-nm`); cột chương trình và tên bài thẳng mép khung đen, tên Đề (khối `<style>` cuối `<head>` của `library.html`).
-- Đăng ký file mới vẫn ở Học liệu theo tuần (cũ) `index.html#lib`, rồi thêm vào kho ở `library.html`. Bài cũ chưa đưa vào kho, Bảo quyết sau.
+- Đăng ký file mới vẫn ở Học liệu theo tuần (cũ) `index.html#lib`, rồi thêm vào kho ở `library.html`. Đề cũ của TN THPT, V-ACT đã vào kho (mục Số đề); bài cũ của chương trình khác chưa vào, Bảo quyết sau.
+
+## Số đề TN THPT và V-ACT (Bảo chốt 01/01/2027)
+
+- Đếm từ 01 theo thời gian. Chỉ số hiện ra là đổi; mã bài, đường dẫn, tên file giữ số cũ, không được đổi theo:
+  - Đề 01 đến 04: file tuần `ac12/w11` đến `w14` (`tncu`, `dgnlcu`, trước ghi 11 đến 14 (cũ)). Trong kho để `auto_assign` là false, không tự giao thêm.
+  - Đề 05 đến 10: thư mục `tn10` đến `tn15`, `dgnl10` đến `dgnl15`, mã `2627-10` đến `2627-15`.
+  - V-ACT Đề 11: đề soạn `d=141`, mã `dgnl2627-01`.
+- Chỗ nào đọc số từ tên file thì trừ 5 cho số 10 đến 15 (`guess` trong `student.js`, `suggestFor` trong `library.js`, `icPlaceRaw` trong `lms-ic.js`, `deNo` trong `index-lib.js`). Đề soạn mới mang số 10 đến 15 của năm học 2627 có mã thêm chữ b (`ma` trong `exam-publish.js`) để không trùng mã cũ. Đề mới nên soạn trong Học liệu; file HTML mới không đặt tên `ac12-tn-11` đến `15`, `ac12-dgnl-11` đến `15` vì đã có file.
+- IELTS giữ nguyên số. SQL: `docs/superpowers/sql/2027-01-01-doi-so-de-ac12.sql`.
 
 ## Khuôn tên bài (chốt 12/2026)
 

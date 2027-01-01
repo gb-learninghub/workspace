@@ -7,9 +7,11 @@ window.GBExamPublish = (() => {
   /* mã, tên theo khuôn các đề đang chạy; part (Đề cương, Bài tập) thì thêm vào sau */
   const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
   const no = r => (/(\d+)$/.exec(r.group_label) || [, ''])[1], tail = r => r.part ? ' · ' + r.part : '';
+  /* mã 2627-10 đến 15 của TN THPT, V-ACT đã dùng cho đề nay mang số 05 đến 10, nên đề mới số đó thêm chữ b */
+  const ma = r => no(r) + (year() === '2627' && +no(r) >= 10 && +no(r) <= 15 ? 'b' : '');
   const META = {
-    tn: r => ({ code: 'tn' + year() + '-' + no(r), title: 'TN THPT - Đề ' + no(r), name: 'AC12 · TN THPT ' + no(r), program: 'ac12', skill: 'thpt' }),
-    va: r => ({ code: 'dgnl' + year() + '-' + no(r), title: 'V-ACT - Đề ' + no(r), name: 'AC12 · ĐGNL ' + no(r), program: 'ac12', skill: 'dgnl' }),
+    tn: r => ({ code: 'tn' + year() + '-' + ma(r), title: 'TN THPT - Đề ' + no(r), name: 'AC12 · TN THPT ' + no(r), program: 'ac12', skill: 'thpt' }),
+    va: r => ({ code: 'dgnl' + year() + '-' + ma(r), title: 'V-ACT - Đề ' + no(r), name: 'AC12 · ĐGNL ' + no(r), program: 'ac12', skill: 'dgnl' }),
     to: r => ({ code: 'to' + year() + '-' + no(r), title: 'TOEIC - Đề ' + no(r), name: 'TO · TOEIC ' + no(r), program: 'toeic' }),
     gs: r => { const g = /^GS(\d+)/.exec(r.program), p = g ? 'GS' + g[1] : r.program; return { code: (r.program + '-' + year() + '-' + slug(r.group_label)).slice(0, 38).replace(/-$/, ''), title: p + ' - ' + r.group_label, name: p + ' · ' + r.group_label, program: r.program === 'IE' ? 'ielts' : g ? 'ac' + pad(g[1]) : r.program.toLowerCase() }; },
     ly: r => { const m = META.gs(r); return { ...m, page: 'soan/doc' }; },
