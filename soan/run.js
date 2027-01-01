@@ -9,7 +9,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=2', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=6', LYC = 'soan/ly.css?v=1', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=7', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=9', READ = ver === 'lesson', THEO = ver === 'theory';
+  var POS = 'exam-pos.js?v=2', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', WORDS = 'exam-words.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=3', SAY = 'exam-say.js?v=2', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=3', CSS = 'soan/khung.css?v=6', LYC = 'soan/ly.css?v=1', NGHE = 'soan/nghe', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=7', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=9', READ = ver === 'lesson', THEO = ver === 'theory';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass', AT = Q.get('p'), INSIDE = (/^[12]$/.exec(Q.get('in')) || [''])[0] /* mở trong trang bài: 1 In-class, 2 Practice */;
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -94,29 +94,29 @@
   }
   /* Practice, In-class: tab Lý thuyết đứng trước bài tập 1 (kiểu ở ly.css), mở ngay dưới hàng tab, bấm tab bài tập là về. Nút không mang class tab vì khung đánh số phần theo .tab */
   function theory(o) {
-    var k = 0, t = setInterval(function () {
-      var box = document.querySelector('.tabs') || document.querySelector('#ft'), hd = document.querySelector('#hd'); if (!box || !hd || !box.querySelector('.tab')) { if (++k > 400) clearInterval(t); return; } clearInterval(t);
-      var b = document.createElement('button'), w = null, f = null, was = -1, R = document.documentElement, tabs = function () { return [].slice.call(box.querySelectorAll('.tab')); };
-      b.type = 'button'; b.id = 'gbly'; b.className = 'gbt'; b.textContent = 'Lý thuyết'; var low = box.id === 'ft', tl = hd.querySelector('.tools'); if (low) { b.classList.add('top'); hd.insertBefore(b, tl && tl.parentNode === hd ? tl : null); } else box.prepend(b); /* khung Listening: các Part nằm ở thanh dưới và vẽ lại mỗi lần đổi Part, nên nút đứng ở thanh trên, thanh dưới vẫn bấm được */
-      var fit = function () { if (w) w.style.top = Math.max(0, hd.getBoundingClientRect().bottom) + 'px'; if (w && low) w.style.bottom = Math.max(0, innerHeight - box.getBoundingClientRect().top) + 'px'; };
+    var TB = '.tab,.gbp' /* gbp: tab Part của khung Listening, nghe.js */, k = 0, t = setInterval(function () {
+      var box = document.querySelector('.tabs'), hd = document.querySelector('#hd'); if (!box || !hd || !box.querySelector(TB)) { if (++k > 400) clearInterval(t); return; } clearInterval(t);
+      var b = document.createElement('button'), w = null, f = null, was = -1, R = document.documentElement, tabs = function () { return [].slice.call(box.querySelectorAll(TB)); };
+      b.type = 'button'; b.id = 'gbly'; b.className = 'gbt'; b.textContent = 'Lý thuyết'; box.prepend(b);
+      var fit = function () { if (w) w.style.top = Math.max(0, hd.getBoundingClientRect().bottom) + 'px'; };
       var shut = function () { if (!w || w.hidden) return; w.hidden = true; b.classList.remove('on'); R.classList.remove('ly-on'); };
       var show = function () {
         var n = tabs().findIndex(function (x) { return x.classList.contains('on'); }), j = Math.max(0, o.at.indexOf(n));
         if (!w) {
-          w = document.createElement('div'); w.id = 'gblyw'; f = document.createElement('iframe'); f.title = 'Lý thuyết'; w.append(f); document.body.append(w); var ro = new ResizeObserver(fit); ro.observe(hd); if (low) ro.observe(box); addEventListener('resize', fit);
+          w = document.createElement('div'); w.id = 'gblyw'; f = document.createElement('iframe'); f.title = 'Lý thuyết'; w.append(f); document.body.append(w); new ResizeObserver(fit).observe(hd);
           /* nút Luyện tập trong trang lý thuyết: về đúng phần đó, không mở lại bài */
           f.onload = function () { var D = f.contentDocument; if (!D) return; D.addEventListener('click', function (e) { var a = e.target.closest('.ft a'), p, i; if (!a) return; e.preventDefault(); p = new URL(a.href).searchParams.get('p'); i = p == null ? -1 : o.at[o.p.indexOf(+p)]; shut(); if (tabs()[i]) tabs()[i].click(); }, true); D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); b.focus(); } }); };
         }
         if (j !== was) { was = j; f.src = o.u + '&p=' + o.i[j]; } w.hidden = false; b.classList.add('on'); R.classList.add('ly-on'); fit(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       };
-      b.onclick = function () { if (!w || w.hidden) show(); else if (low) shut(); }; box.addEventListener('click', function (e) { if (e.target.closest(low ? 'button' : '.tab')) shut(); }, true);
+      b.onclick = function () { if (!w || w.hidden) show(); }; box.addEventListener('click', function (e) { if (e.target.closest(TB)) shut(); }, true);
       /* A−, A+ của trang bài chỉnh luôn chữ lý thuyết khi đang mở */
       hd.addEventListener('click', function (e) { var z = e.target.closest('.fsb'), x = z && w && !w.hidden && f.contentDocument && f.contentDocument.querySelector('[data-do=fs][data-v="' + (/\+/.test(z.textContent) ? 1 : -1) + '"]'); if (x) { e.stopPropagation(); x.click(); } }, true);
       addEventListener('keydown', function (e) { if (w && !w.hidden && e.key === 'Escape') { e.stopImmediatePropagation(); shut(); } }, true);
     }, 40);
   }
   /* từ trang Lý thuyết bấm Luyện tập: vào bài thì mở đúng phần đó */
-  function toPart(n) { var k = 0, t = setInterval(function () { var T = document.querySelectorAll('.tabs .tab'); if (!T.length) T = document.querySelectorAll('#ft .tab'); if (++k > 6000) clearInterval(t); if (!T.length || document.querySelector('.ov')) return; clearInterval(t); if (T[n] && !T[n].classList.contains('on')) T[n].click(); }, 100); }
+  function toPart(n) { var k = 0, t = setInterval(function () { var T = document.querySelectorAll('.tabs .tab,.tabs .gbp'); if (++k > 6000) clearInterval(t); if (!T.length || document.querySelector('.ov')) return; clearInterval(t); if (T[n] && !T[n].classList.contains('on')) T[n].click(); }, 100); }
   /* đề tách phần theo từng bản (live.use, exam-publish.js): chỉ giữ phần của bản này; số câu giữ nguyên */
   function only(L) {
     var U = (L.use || {})[ver]; if (!U) return L; var on = function (n) { return U.q.indexOf(+n) >= 0; }, mine = function (p, i) { return U.at.indexOf(i) >= 0; };
@@ -148,7 +148,7 @@
     if (ui) run += 'var u=' + safe(ui) + ';GBExamLook.set(GBExamLook.norm(u));'; if (pos) run += 'GBExamPos.set(' + safe(pos) + ',{ver:"' + ver + '",edit:false,tell:function(){}});';
     if (run) add += '<script>(function(){var k=0,t=setInterval(function(){if(!document.querySelector(".tabs .tab,#ft .tab"))return++k>400&&clearInterval(t);clearInterval(t);' + run + '},40)})()<\/script>';
     if (L.rich) add += '<script>(' + rich + ')(' + safe(L.rich) + ')<\/script>'; if (f === 'de' && count(P) > 60) add += '<script>document.body.classList.add("many")<\/script>';
-    add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + (IC ? '' : '<link rel="stylesheet" href="' + ROOT + FLAT + '">' + (f === 'de' ? '' : '<script>document.documentElement.classList.add("is-ie")<\/script>')) + add;
+    add = '<link rel="stylesheet" href="' + ROOT + FMT + '">' + (f === 'de' ? '<link rel="stylesheet" href="' + ROOT + CSS + '">' + (IC ? '<script>document.documentElement.classList.add("is-ic")<\/script>' : '') : f === 'listening' ? '<link rel="stylesheet" href="' + ROOT + NGHE + '.css?v=1">' + src(NGHE + '.js?v=1') + '<style>@media(max-width:640px){#pw .mrow:not(.multi)>.qi{white-space:normal!important}}</style>' : '') + (IC ? '' : '<link rel="stylesheet" href="' + ROOT + FLAT + '">' + (f === 'de' ? '' : '<script>document.documentElement.classList.add("is-ie")<\/script>')) + add;
     tail = tail.replace(/(cls: "bsub", text: )"Mock [Tt]est"/g, '$1"Test Mode"').replace(/Mock Test không có tra từ/g, 'Test Mode không có tra từ'); /* chữ hiện ra là Test Mode, mã bài vẫn là Mock (Bảo yêu cầu 31/12/2026) */
     return (head + 'window.DATA=' + safe(D) + ';' + tail).replace(/<head[^>]*>/i, function (m) { return m + '<base href="' + ROOT + FRAME[f] + '">' + (W ? '<script>(' + hlMap + ')(' + safe(ALL.use.practice.at) + ',' + safe(ALL.use.inclass.at) + ')<\/script>' : '') + (f === 'de' && L.open ? src(OPEN) + '<script>GBExamOpen.start(' + safe(L.open) + ',' + safe({ mock: ver === 'mock', ic: IC, code: code, sb: SB }) + ')<\/script>' : ''); }).replace(/<\/body>|$/i, function (m) { return add + m; });
   }
