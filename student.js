@@ -372,9 +372,9 @@
         const nx = {}; items.forEach(x => { const a = byCode[x.code], n = base(x.part); if (!/^(TN|DGNL|TO|IE)$/.test(x.program) || isRead(a) || n === 'Lý thuyết' || n === 'In-class') return; const k = [x.program, x.group, n === P.name ? '' : n, n === 'Đề cương' ? x.code : ''].join('|'); (nx[k] = nx[k] || { pc: x.program, sk: n, go: x.group_order, po: x.part_order, l: [] }).l.push(a); });
         const next = Object.values(nx).map(x => ({ ...x, ok: rowOk(x.l) })).sort((a, b) => a.go - b.go || pcs.indexOf(a.pc) - pcs.indexOf(b.pc) || a.po - b.po);
         const np = pcs.filter(c => next.some(x => x.pc === c));
-        /* hàng chọn: từ hai chương trình thì chọn chương trình, chỉ có IELTS thì chọn kỹ năng, còn lại không cần */
-        const nextTabs = np.length > 1 || np[0] === 'TO' || np[0] === 'TN' || np[0] === 'DGNL' ? np.map(c => [c, pName(c), x => x.pc === c]) : np[0] === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'].filter(k => next.some(x => x.sk === k)).map(k => [k, k, x => x.sk === k]) : [];
-        return { card, page, next, nextTabs, cur: (pc === 'TN' || pc === 'DGNL' ? items.filter(x => (x.program === 'TN' || x.program === 'DGNL') && x.group === cur.label) : cur.list).map(x => x.code), /* Cần làm vẫn gom TN THPT và V-ACT cùng số đề */ all: asg.every(a => placed.has(a.code)) };
+        /* hàng chọn: các chương trình; bấm IELTS thì hàng này đổi thành kỹ năng (lớp chỉ có IELTS thì hiện kỹ năng luôn) */
+        const nextTabs = np.map(c => [c, pName(c), x => x.pc === c]), nextSk = ['Reading', 'Listening', 'Writing', 'Speaking'].filter(k => next.some(x => x.pc === 'IE' && x.sk === k)).map(k => ['IE/' + k, k, x => x.pc === 'IE' && x.sk === k]);
+        return { card, page, next, nextTabs, nextSk, cur: (pc === 'TN' || pc === 'DGNL' ? items.filter(x => (x.program === 'TN' || x.program === 'DGNL') && x.group === cur.label) : cur.list).map(x => x.code), /* Cần làm vẫn gom TN THPT và V-ACT cùng số đề */ all: asg.every(a => placed.has(a.code)) };
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};
@@ -471,9 +471,9 @@
       const open1 = asg.filter(a => a.page_path && a.is_open !== false && !isRead(a) && !mockDone(a)), twin = a => asg.find(x => x !== a && x.page_path && x.kind !== a.kind && keyOf(x) === keyOf(a));
       const rank = a => { const t = a.due_at ? new Date(a.due_at) : null; return t && t >= now ? 0 : draftOf(a) && !a.class_done ? 1 : t && !a.class_done && now - t < 30 * 864e5 ? 2 : 9; }; /* đề test không có hạn, em chủ động làm ở Học liệu nên không nhắc ở đây (Bảo yêu cầu 01/01/2027) */
       const uniq = l => l.filter(a => { const k = keyOf(a), t = twin(a); if (seen[k] || (a.kind === 'lesson' && t)) return false; seen[k] = 1; return true; });
-      const nTabs = (libBox && libBox.nextTabs) || [], nUp = a => a && a.is_open !== false && a.page_path, nDue = x => x.l.some(a => nUp(a) && !isRead(a) && !mockDone(a) && rank(a) < 9), nL = (libBox && libBox.next) || [],
+      const nProg = (libBox && libBox.nextTabs) || [], inSk = nProg.length === 1 ? nProg[0][0] === 'IE' : /^IE\//.test(S.todoF || ''), nTabs = inSk ? libBox.nextSk : nProg, nUp = a => a && a.is_open !== false && a.page_path, nDue = x => x.l.some(a => nUp(a) && !isRead(a) && !mockDone(a) && rank(a) < 9), nL = (libBox && libBox.next) || [],
         /* mở trang: mục có bài gấp (còn hạn, làm dở) trước; nhiều chương trình thì chương trình của lớp còn bài chưa làm; kỹ năng thì kỹ năng có đề nhỏ nhất chưa làm */
-        nFirst = nL.find(nDue) || (/^(Reading|Listening|Writing|Speaking)$/.test((nTabs[0] || [''])[0]) ? nL.find(x => !x.ok) : nTabs.map(t => nL.find(x => !x.ok && t[2](x))).find(Boolean)),
+        nFirst = nL.find(x => nDue(x) && nTabs.some(t => t[2](x))) || (inSk ? nL.find(x => x.pc === 'IE' && !x.ok) : nTabs.map(t => nL.find(x => !x.ok && t[2](x))).find(Boolean)),
         nTab = nTabs.find(x => x[0] === S.todoF) || (nFirst && nTabs.find(x => x[2](nFirst))) || nTabs[0], nPool = new Set(nL.flatMap(x => x.l.map(a => a.code))), nAll = nL.filter(x => !nTab || nTab[2](x)), nIn = new Set(nAll.flatMap(x => x.l.map(a => a.code))), nOk = nAll.filter(x => x.ok).length;
       /* bài có hạn, đang làm dở đứng đầu; sau đó là bài chưa làm trong kho, đề nhỏ trước */
       const todos = uniq(open1.filter(a => rank(a) < 9 && (!nPool.has(a.code) || nIn.has(a.code))).sort((a, b) => rank(a) - rank(b) || String(a.due_at || '').localeCompare(String(b.due_at || '')) || String(a.page_path).localeCompare(String(b.page_path))).concat(nAll.filter(x => !x.ok).map(x => x.l.find(a => a.kind !== 'lesson' && !mockDone(a)) || x.l.find(a => !a.attempts)).filter(a => a && a.is_open !== false && a.page_path)));
@@ -488,7 +488,7 @@
           return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào bài</a>` : ''}</div></section>`;
         }
         const pool = nAll.length > 0, lab = pool ? 'Bài kế tiếp' : 'Cần làm', pg = pager('todoI', 'Bài', S.todoI, todos.length);
-        const hd = !pool ? `<span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>` : `${nTabs.length > 1 ? `<div class="fx-tf" role="group" aria-label="Chọn loại bài">${nTabs.map(([k, t]) => `<button type="button" data-todo-f="${esc(k)}" aria-pressed="${k === nTab[0]}">${esc(t)}</button>`).join('')}</div>` : `<span>${esc(nTabs[0] ? nTabs[0][1] : '')}</span>`}<span class="fx-ok"><i class="fx-w">Đã xong </i><b>${nOk}/${nAll.length}</b> bài</span>`;
+        const hd = !pool ? `<span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>` : `${nTabs.length > 1 || (inSk && nProg.length > 1) ? `<div class="fx-tf" role="group" aria-label="${inSk ? 'Chọn kỹ năng' : 'Chọn chương trình'}">${inSk && nProg.length > 1 ? '<button type="button" class="fx-tb" data-todo-f="IE" aria-label="Về chọn chương trình" title="Về chọn chương trình"><i data-lucide="arrow-left"></i>IELTS</button>' : ''}${nTabs.map(([k, t]) => `<button type="button" data-todo-f="${k === 'IE' ? 'IE/' : esc(k)}" aria-pressed="${k === nTab[0]}"${k === 'IE' ? ' title="Chọn kỹ năng IELTS"' : ''}>${esc(t)}</button>`).join('')}</div>` : `<span>${esc(nTabs[0] ? nTabs[0][1] : '')}</span>`}<span class="fx-ok"><i class="fx-w">Đã xong </i><b>${nOk}/${nAll.length}</b> bài</span>`;
         const a = todos[S.todoI]; if (!a) return `<section class="fx-box fx-todo${pool ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh">${hd}</div><div class="fx-bb"><div><b>${nAll.length ? 'Đã làm hết bài' : 'Không có bài phải nộp'}</b><p>${nAll.length ? 'Chọn đề bất kỳ để làm lại' : 'Tự chọn đề để luyện ở Học liệu'}</p></div>${libBox ? '<button type="button" class="fx-btn" data-student-view="library">Học liệu</button>' : ''}</div></section>`;
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || (S.todoI || !nAll.length ? 'Chưa làm' : 'Bài kế tiếp'));
@@ -852,7 +852,7 @@
         const nav = e.target.closest('[data-student-view]');
         if (nav && nav.dataset.studentView === 'tuition') { openInfo('fee'); return; }
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
-        const tf = e.target.closest('[data-todo-f]'); if (tf) { S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector(`[data-todo-f="${S.todoF}"]`); if (f) f.focus({ preventScroll: true }); return; }
+        const tf = e.target.closest('[data-todo-f]'); if (tf) { S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector('.fx-tf [aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
         const pgb = e.target.closest('[data-pg]');
         if (pgb && !pgb.disabled) {
           const k = pgb.dataset.pg, by = Number(pgb.dataset.by), hop = (l, v) => l[l.indexOf(v) + by] || v;
