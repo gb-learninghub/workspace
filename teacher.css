@@ -545,3 +545,5 @@ html:root body #app .t-sel-p button.is-old:not(#_):not(#_){color:#5F6B7A}html:ro
 @media(max-width:640px){html:root body #app .t-sel-p button.is-old:not(#_):not(#_) i,html:root body #app .t-sel-p .is-mot em{display:none}}
 /* phần chỉ vài em đã học: không gạch ngang, ghi số em */
 html:root body #app .t-sel-p button.is-mot:not(#_):not(#_) i{color:#8A6100;font-weight:600;white-space:nowrap}html:root body #app .t-sel-p .is-mot em{font-style:normal}
+/* điện thoại: hàng Chọn phần chạy hết bề ngang, chia đúng số passage, part của đề */
+@media(max-width:640px){html:root body #app .t-sel-r>.t-sel-p:not(#_):not(#_){grid-column:2/-1;margin-right:0}html:root body #app .t-sel-p:has(>:nth-child(3):last-child):not(#_):not(#_){grid-template-columns:repeat(3,minmax(0,1fr))}}
