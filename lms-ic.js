@@ -30,11 +30,30 @@ window.GBInclass = function (T, S, loadStudents, after) {
     }
     /* Bài đã học: phần đã chọn ở các buổi khác của lớp, bỏ buổi hủy, nghỉ, dời. T.icOk: "ngày|giờ" -> các lớp có học buổi đó; buổi chọn sau lúc tải (không có trong T.icKnow) thì tính theo lớp ghi trong mục */
     async function icPastLoad() {
-      const K = Object.keys(T.icPick), days = [...new Set(K.map(k => k.slice(0, 10)))].sort().slice(-300), ok = {}, N = [];
+      const K = Object.keys(T.icPick), days = [...new Set(K.map(k => k.slice(0, 10)))].sort().slice(-300), ok = {}, ses = {}, N = [];
       for (let i = 0; i < days.length; i += 50) N.push(days.slice(i, i + 50));
-      (await Promise.all(N.map(d => S.c.from('sessions').select('class_id,session_date,start_time,status').in('session_date', d)))).forEach(r => { if (r.error) throw r.error; (r.data || []).forEach(s => { const k = s.session_date + '|' + hhmm(s.start_time); if (T.icPick[k] && !['cancel', 'cancel_free', 'holiday'].includes(s.status)) (ok[k] = ok[k] || []).push(s.class_id); }); });
-      T.icKnow = new Set(K); T.icOk = ok;
+      (await Promise.all(N.map(d => S.c.from('sessions').select('id,class_id,session_date,start_time,status').in('session_date', d)))).forEach(r => { if (r.error) throw r.error; (r.data || []).forEach(s => { const k = s.session_date + '|' + hhmm(s.start_time); if (T.icPick[k] && !['cancel', 'cancel_free', 'holiday'].includes(s.status)) { (ok[k] = ok[k] || []).push(s.class_id); (ses[k] = ses[k] || []).push({ id: s.id, c: s.class_id }); } }); });
+      /* điểm danh các buổi đó, để biết từng em đã học phần nào; không tải được thì tính theo lớp như khi chưa điểm danh */
+      const I = Object.values(ses).flat().map(x => x.id), A = [], att = {}; for (let i = 0; i < I.length; i += 30) A.push(I.slice(i, i + 30));
+      const [ros, ra] = await Promise.all([Promise.resolve(loadStudents()).catch(() => []), Promise.all(A.map(d => S.c.from('attendance').select('session_id,student_id,status').in('session_id', d))).catch(() => [])]);
+      ra.forEach(r => (r.error ? [] : r.data || []).forEach(a => { (att[a.session_id] = att[a.session_id] || {})[a.student_id] = a.status === 'present' || a.status === 'late'; }));
+      T.icRos = ros; T.icSes = ses; T.icAtt = att; T.icKnow = new Set(K); T.icOk = ok;
     }
+    /* Từng em đã học phần nào (Bảo yêu cầu 01/01/2027): trang hiện theo lớp, nhưng chọn bài thì xét từng em. Em có mặt hoặc trễ ở buổi đã dạy phần đó là đã học,
+       kể cả buổi ở lớp khác; em vắng là chưa; buổi chưa điểm danh thì tính cả lớp. Trả { all: số em, of(lọc) -> null hoặc { d: ngày gần nhất, who: các em đã học, het: cả lớp đã học } } */
+    function icHoc(l, p) {
+      const C = icCls(l, p), R = (T.icRos || []).filter(s => C.includes(s.class_id)), slot = icSlotKey(l);
+      const co = (k, t, s) => {
+        if (!t.c && !(T.ic || []).some(f => f.prog === p && icKey(f.url) === t.u)) return false;
+        if (!T.icSes || !T.icKnow.has(k)) return !t.c || t.c.includes(s.class_id);
+        return (T.icSes[k] || []).some(x => (!t.c || t.c.includes(x.c)) && (T.icAtt[x.id] ? T.icAtt[x.id][s.id] === true : x.c === s.class_id));
+      };
+      const H = !R.length ? icPast(l).map(t => Object.assign(t, { w: [] })) : Object.keys(T.icPick).filter(k => k !== slot).sort().reverse().flatMap(k => T.icPick[k].map(t => Object.assign({}, t, { d: k.slice(0, 10), k })).filter(icXong).map(t => Object.assign(t, { w: R.filter(s => co(k, t, s)) })).filter(t => t.w.length));
+      return { all: R.length, of: f => { const L = H.filter(f), who = [...new Set(L.flatMap(t => t.w))]; return L.length ? { d: L[0].d, who, het: who.length === R.length } : null; } };
+    }
+    const icCo = (u, i) => t => t.u === u && (i < 0 || !(t.p || []).length || t.p.includes(i)), icTen = W => W.slice(0, 3).map(s => String(s.student_name || '').trim().split(/\s+/).slice(-2).join(' ')).join(', ') + (W.length > 3 ? ' và ' + (W.length - 3) + ' em nữa' : '');
+    /* câu báo khi phần vừa chọn có vài em đã học rồi; không em nào hoặc cả lớp thì rỗng */
+    function icTrung(l, E) { const W = new Set(); let all = 0; E.filter(t => t.pr).forEach(t => { const H = icHoc(l, t.pr); all = Math.max(all, H.all); ((t.p || []).length ? t.p : [-1]).forEach(i => { const h = H.of(icCo(t.u, i)); if (h) h.who.forEach(s => W.add(s)); }); }); return W.size && W.size < all ? icTen([...W]) + ' đã học phần này' : ''; }
     /* Từ 02/01/2027 phần của buổi chỉ tính là đã học khi bấm Xong phần này ở trang In-class (x: 1); buổi trước ngày đó chưa có nút nên tính hết */
     const icXong = t => !!t.x || t.d < '2027-01-02', icPast = l => icAll(l).filter(icXong);
     /* phần đã chọn ở buổi trước mà chưa chốt Xong, sau đó cũng chưa dạy xong; mới nhất đứng đầu */
@@ -137,15 +156,15 @@ window.GBInclass = function (T, S, loadStudents, after) {
       const old = icPast(l).find(t => t.k < slot && ok(t) && /Reading|Listening/.test(t.sk));
       return p === 'IE' && old && old.sk === 'Reading' ? 'Listening' : K[0];
     }
-    /* Bài ngẫu nhiên của một kỹ năng, trả danh sách mục: Reading một passage; Listening hai part của hai đề khác nhau (1 với 2, hoặc 3 với 4); TN THPT, V-ACT cả đề; lấy phần lớp chưa học, ít em làm nhất. Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất.
-       Học hết rồi thì lấy lại bài học lâu nhất, và đánh dấu T.icLai để trang báo */
+    /* Bài ngẫu nhiên của một kỹ năng, trả danh sách mục: Reading một passage; Listening hai part của hai đề khác nhau (1 với 2, hoặc 3 với 4); TN THPT, V-ACT cả đề; lấy phần chưa em nào học, ít em làm nhất. Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất.
+       Phần nào cũng có em học rồi thì lấy phần ít em trùng nhất, rồi tới bài học lâu nhất, và đánh dấu T.icLai ('it': còn em chưa học, 'het': cả lớp đã học) để trang báo */
     async function icFind(l, p, sk) {
-      const done = /Writing|Speaking/.test(sk), slot = icSlotKey(l), hit = (t, lab, i) => t.sk === sk && t.pr === p && t.g === lab && (i < 0 || !(t.p || []).length || t.p.includes(i)), past = icPast(l), now = T.icPick[slot] || [];
-      /* u: '' là chưa học, 'z' là đang chọn ở buổi này, còn lại là ngày học gần nhất */
-      const used = (lab, i) => now.some(t => hit(t, lab, i)) ? 'z' : (past.find(t => hit(t, lab, i)) || { d: '' }).d;
+      const done = /Writing|Speaking/.test(sk), slot = icSlotKey(l), hit = (t, lab, i) => t.sk === sk && t.pr === p && t.g === lab && (i < 0 || !(t.p || []).length || t.p.includes(i)), H = icHoc(l, p), now = T.icPick[slot] || [];
+      /* u: '' là chưa em nào học, 'z' là đang chọn ở buổi này, còn lại là số em đã học (ba chữ số) kèm ngày gần nhất */
+      const used = (lab, i) => now.some(t => hit(t, lab, i)) ? 'z' : (h => h ? String(h.who.length || 1).padStart(3, '0') + h.d : '')(H.of(t => hit(t, lab, i)));
       const all = (await Promise.all(icGroups(l, p).filter(g => !/cũ/.test(g.label)).map(async g => { const f = (await icLeaf(g)).find(x => x.sk === sk); return f && { lab: g.label, f }; }))).filter(Boolean);
       const at = (lab, i) => (icNum(l, p, p + '|' + lab + '|' + sk + (i < 0 || p !== 'IE' ? '' : '|' + (i + 1))) || { n: 0 }).n;
-      const pick = C => { if (done) C = C.filter(c => c.n); if (!C.length) return null; let R = C.filter(c => !c.u); if (!R.length) { const d = C.map(c => c.u).sort()[0]; R = C.filter(c => c.u === d); if (d !== 'z') T.icLai = true; } const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best); return done ? R[0] : R[Math.floor(Math.random() * R.length)]; }; /* icGroups xếp đề mới nhất ở trên */
+      const pick = C => { if (done) C = C.filter(c => c.n); if (!C.length) return null; let R = C.filter(c => !c.u); if (!R.length) { const d = C.map(c => c.u).sort()[0]; R = C.filter(c => c.u === d); if (d !== 'z') T.icLai = +d.slice(0, 3) < H.all ? 'it' : 'het'; } const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best); return done ? R[0] : R[Math.floor(Math.random() * R.length)]; }; /* icGroups xếp đề mới nhất ở trên */
       const one = c => icEntry(l, p, c.x.lab, c.x.f, c.P);
       if (sk !== 'Reading' && sk !== 'Listening') {
         const c = pick(all.map(x => ({ x, n: at(x.lab, -1), u: used(x.lab, -1) }))); if (!c) return [];
@@ -174,5 +193,5 @@ window.GBInclass = function (T, S, loadStudents, after) {
       };
       return T.icPickP = (T.icPickP || Promise.resolve()).catch(() => {}).then(go);
     }
-    return { loadInclass, icPast, icDo, icTit, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
+    return { loadInclass, icPastLoad, icPast, icHoc, icCo, icTen, icTrung, icDo, icTit, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
 };

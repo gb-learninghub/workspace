@@ -542,4 +542,6 @@ html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_
 html:root body #app :is(.t-mk,.t-mk>button)[hidden]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
 /* phần lớp đã học ở bảng Chọn phần */
 html:root body #app .t-sel-p button.is-old:not(#_):not(#_){color:#5F6B7A}html:root body #app .t-sel-p button.is-old:not(#_):not(#_) span{text-decoration:line-through}
-@media(max-width:640px){html:root body #app .t-sel-p button.is-old:not(#_):not(#_) i{display:none}}
+@media(max-width:640px){html:root body #app .t-sel-p button.is-old:not(#_):not(#_) i,html:root body #app .t-sel-p .is-mot em{display:none}}
+/* phần chỉ vài em đã học: không gạch ngang, ghi số em */
+html:root body #app .t-sel-p button.is-mot:not(#_):not(#_) i{color:#8A6100;font-weight:600;white-space:nowrap}html:root body #app .t-sel-p .is-mot em{font-style:normal}
