@@ -4,7 +4,7 @@
      gr  Ngữ pháp f: [{ l, h }] công thức, u cách dùng, s dấu hiệu, x: [{ h, v nghĩa, pic }] ví dụ, e: [{ a sai, b đúng }]
      ph  Phát âm  a: [{ h ký hiệu, d dấu hiệu, c cách đọc, w: [{ w từ, <b> là chữ tô màu, i phiên âm }] }], l lưu ý (Bảo duyệt mẫu 31/12/2026)
      nt  Khác     b: [{ h, pic } | { tb: [[{ h, pic }]], th }], c kỹ năng (SK; trống là tự nhận bằng aim, '-' là không thuộc kỹ năng nào); dòng đậm cả hàng là tiêu đề, các tiêu đề xếp thành cột
-     ai (voc) 1 là từ AI gợi ý, Bảo chưa bấm Đã xem (exam-hard.js); không có trong bản đăng
+     ai (voc, nt) 1 là mục AI gợi ý, Bảo chưa bấm Đã xem (exam-hard.js); không có trong bản đăng
      n (voc) số từ mỗi trang, trống là hết trong một trang
      q: [{ s câu, o: [lựa chọn], r số thứ tự đáp án đúng, w vì sao }] kiểm nhanh, không tính điểm
    Bản đăng: live.ly = [{ i: số thứ tự phần trong nháp, p: tab của phần đó ở trang Practice, t: tên phần, ly: [mục] }], ô trống đã bỏ, từ có link giọng đọc ở a.
@@ -32,7 +32,7 @@ window.GBLesson = (function () {
   function clean(L, fix, pics) {
     const h = x => fix(str(x)).replace(/&nbsp;/g, ' '), P = x => pics ? pics(x) : {}, row = f => x => f(x || {}), t = x => str(x).slice(0, 400);
     return list(L).filter(s => s && LISTS[s.k]).slice(0, 30).map(s => ({
-      k: s.k, t: t(s.t), ...(s.k === 'voc' && s.ai ? { ai: 1 } : {}), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}),
+      k: s.k, t: t(s.t), ...(/^(?:voc|nt)$/.test(s.k) && s.ai ? { ai: 1 } : {}), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}),
       ...(s.k === 'voc' ? { r: list(s.r).slice(0, 300).map(row(x => ({ w: t(x.w), p: t(x.p), i: t(x.i), m: t(x.m), e: t(x.e) }))) } : {}),
       ...(s.k === 'gr' ? { f: list(s.f).slice(0, 40).map(row(x => ({ l: h(x.l), h: h(x.h) }))), u: h(s.u), s: h(s.s), x: list(s.x).slice(0, 100).map(row(x => ({ h: h(x.h), v: h(x.v), ...P(x) }))), e: list(s.e).slice(0, 60).map(row(x => ({ a: h(x.a), b: h(x.b) }))) } : {}),
       ...(s.k === 'ph' ? { a: list(s.a).slice(0, 12).map(row(x => ({ h: t(x.h), d: h(x.d), c: h(x.c), w: list(x.w).slice(0, 60).map(row(w => ({ w: h(w.w), i: t(w.i) }))) }))), l: h(s.l) } : {}),
@@ -53,6 +53,11 @@ window.GBLesson = (function () {
       o.q = s.q.filter(okQ).map(q => { const right = q.o[q.r], L = q.o.filter(text); return { s: q.s, o: L, r: L.indexOf(right), w: text(q.w) ? q.w : '' }; }); return o;
     }).filter(o => list(o.r).length || list(o.f).length || o.u || o.s || list(o.x).length || list(o.e).length || list(o.b).length || list(o.a).length || o.l || o.q.length) })).filter(z => z.ly.length);
   }
+  /* IELTS Reading, Listening: nhiều nhóm câu chung một bài đọc hay Part nên chung một lý thuyết, nằm ở nhóm đầu tiên có lý thuyết, chưa có thì nhóm đầu của bài đó. home: phần i dùng lý thuyết của phần nào; nameAt: tên phần trong Lý thuyết; packDoc: pack cho cả đề */
+  const shared = S => !!S && S.format === 'ie' && /^(?:Reading|Listening)$/.test(S.skill);
+  const home = (S, i) => { const P = S.parts[i]; if (!P || !shared(S)) return i; const L = S.parts.map((z, k) => k).filter(k => (S.parts[k].t || 0) === (P.t || 0)), h = L.find(k => list(S.parts[k].ly).length); return h == null ? L[0] : h; };
+  const nameAt = (S, i) => { const P = S.parts[i]; return shared(S) ? (S.skill === 'Reading' ? 'Passage ' : 'Part ') + ((P.t || 0) + 1) : P.nm || P.label; };
+  const packDoc = (S, at) => pack(S.parts.map((P, i) => ({ ...P, nm: nameAt(S, i) })), at);
   /* bảng ở Ghi chú mà có cột từ và cột nghĩa thì cột từ cũng có loa; trả về số thứ tự cột từ, -1 là không phải */
   const wordCol = x => { if (!x.tb || !x.th) return -1; const H = x.tb[0].map(c => text(c.h).replace(/[:.]$/, '')), is = (h, k) => COLS.find(c => c[0] === k)[1].test(h); return H.some(h => is(h, 'm')) ? H.findIndex(h => is(h, 'w')) : -1; };
   const cellWord = h => spoken(text(h).replace(/^\d+[.)]\s*/, ''));
@@ -309,5 +314,5 @@ h3{font-size:.9375em;color:var(--h,#1D5FBF);border-bottom:1px solid #6B6F78;padd
     const st = document.createElement('style'); st.textContent = CSS + (O.edit ? ECSS : ''); document.head.append(st); document.title = d.title + ' · Lý thuyết'; document.body.replaceChildren(); document.body.classList.toggle('in', !!O.inside); root = document.body; size(+store.get('gb_ly_fs') || (innerWidth >= 1800 ? 22 : innerWidth >= 1600 ? 20 : 16)); wire(); draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!O.edit) draw(1); }); tell({ ready: 1 });
   }
-  return { KINDS, SK: Object.keys(SK), aim, blank, clean, pack, words, voice, spoken, apply, from, many, lines, okQ, text, show };
+  return { KINDS, SK: Object.keys(SK), aim, blank, clean, pack, packDoc, home, nameAt, words, voice, spoken, apply, from, many, lines, okQ, text, show };
 })();

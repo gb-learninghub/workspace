@@ -1,17 +1,17 @@
 /* Chạy: node --test tools/exam-hard.test.mjs   (dữ liệu giả; hàm Supabase chạy với AI giả, không gọi ra ngoài) */
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import { stripTypeScriptTypes } from 'node:module';
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx = vm.createContext({ console }); vm.runInContext(read('exam-hard.js'), ctx); const H = ctx.GBExamHard, plain = x => JSON.parse(JSON.stringify(x));
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx = vm.createContext({ console }); ctx.window = ctx; vm.runInContext(read('exam-lesson.js'), ctx); vm.runInContext(read('exam-hard.js'), ctx); const H = ctx.GBExamHard, plain = x => JSON.parse(JSON.stringify(x));
 const fill = 'The quiet farmers walk to the river every day and they talk about the weather. '.repeat(5), T1 = 'The fabricated story was hardly credible. ' + fill, T2 = 'They set up a (1) ______ to curb pollution. Smog is a hazard. ' + fill;
 const part = (mode, t, qs = []) => ({ label: mode, mode, title: '', paras: t ? [{ h: t }] : [], qs }), q = stem => ({ stem, opts: ['one', 'two'] });
 const doc = (...parts) => ({ format: 'gs', parts });
 
-test('tự quét: chỉ phần có bài đọc đủ dài, không IELTS, không khi đã có bảng từ', () => {
+test('tự quét: chỉ phần có bài đọc đủ dài, không khi đã có bảng từ', () => {
   const S = doc(part('list', '', [q('x')]), part('read', T1), part('cloze', T2), part('read', 'Too short.')); assert.deepEqual(plain(H.auto(S).map(z => z.i)), [1, 2]);
-  assert.equal(H.auto({ ...S, format: 'ie' }).length, 0); S.parts[0].ly = [{ k: 'voc', r: [{ w: 'hobby' }] }]; assert.equal(H.auto(S).length, 0);
+  assert.equal(H.auto({ ...S, format: 'ly' }).length, 0); S.parts[0].ly = [{ k: 'voc', r: [{ w: 'hobby' }] }]; assert.equal(H.auto(S).length, 0);
 });
 test('bỏ từ đang được hỏi nghĩa', () => { assert.deepEqual(plain(H.auto(doc(part('read', T1, [q('The word “credible” in paragraph 1 is closest in meaning to ____.'), q('The word <b>hardly</b> is OPPOSITE in meaning to'), q('What did “Tom Lee” do?')])))[0].skip), ['credible', 'hardly']); });
 test('ví dụ là câu trong bài; câu còn chỗ trống thì bỏ', () => { assert.equal(H.sentence(T1, 'fabricated'), 'The fabricated story was hardly credible.'); assert.equal(H.sentence(T2, 'curb'), ''); assert.equal(H.sentence(T2, 'hazard'), 'Smog is a hazard.'); assert.equal(H.sentence('Dr. Lee paid $3.5 million for it. Fine.', 'paid'), 'Dr. Lee paid $3.5 million for it.'); });
-test('mức theo chương trình', () => assert.deepEqual(['GS7', 'GS10', 'GS12', 'TN', 'TO', 'GT'].map(H.level), ['A2', 'B1', 'B2', 'B2', 'B1', 'B1']));
+test('mức theo chương trình', () => assert.deepEqual(['GS7', 'GS10', 'GS12', 'TN', 'IE', 'TO', 'GT'].map(H.level), ['A2', 'B1', 'B2', 'B2', 'B2', 'B1', 'B1']));
 test('gắn đúng phần dù đã đổi chỗ, không trùng từ, quét lại thì nối vào mục chưa xem', () => {
   const S = doc(part('read', T1), part('cloze', T2)), L = H.auto(S), r = w => ({ w, p: '', i: '', m: 'x', e: '' }); S.parts.reverse(); assert.equal(H.put(S, L.map((z, i) => ({ ...z, r: [r(i ? 'curb' : 'credible'), r('hazard')] }))), 3);
   assert.deepEqual(plain(S.parts.map(P => P.ly[0].r.map(x => x.w))), [['curb'], ['credible', 'hazard']]); assert.equal(S.parts[0].ly[0].ai, 1); assert.equal(H.put(S, [{ i: 0, t: T2, r: [r('Curb'), r('smog')] }]), 1); assert.equal(S.parts[0].ly.length, 1);
@@ -23,6 +23,23 @@ test('lưu Từ điển: không đè nghĩa đã có, khác loại từ thì th�
   const client = { from: () => ({ select: () => ({ in: async () => ({ data: B, error: err }) }), insert: async r => { W.push(r); return {}; }, update: p => ({ eq: async (k, id) => { W.push([id, p]); return {}; } }) }) };
   assert.equal(await H.save(client, [{ w: 'Set up', p: 'v.phr', m: 'x' }, { w: 'book', p: 'v', m: 'đặt chỗ', e: 'Book a &amp; b.' }, { w: 'book', p: 'v', m: 'y' }, { w: 'empty', p: 'n', m: '' }]), 1); assert.deepEqual(plain(W), [{ word: 'book', pos: 'v', kind: 'word', ipa: null, meaning_vi: 'đặt chỗ', meaning_status: 'approved', example: 'Book a & b.' }]);
   err = new Error('x'); await assert.rejects(H.save(client, [{ w: 'a', m: 'b' }]));
+});
+
+const ie = (skill, parts, more) => ({ format: 'ie', skill, texts: [], parts, ...more }), grp = (t, qs = []) => ({ label: 'P', mode: 'read', title: '', paras: [], t, qs }), w1 = (w, e = '') => ({ w, p: '', i: '', m: 'x', e });
+test('IELTS Reading: mỗi passage một lần quét, gắn ở nhóm đầu, bỏ từ là đáp án phải điền', () => {
+  const S = ie('Reading', [grp(0), grp(0, [{ stem: '', opts: [], ans: 'River / rivers' }]), grp(1)], { texts: [{ title: 'A', paras: [{ h: T1 }] }, { title: 'B', paras: [{ h: T2 }] }] }), L = H.auto(S); assert.deepEqual(plain(L.map(z => [z.i, z.k])), [[0, 'read'], [2, 'read']]); assert.ok(L[0].skip.includes('river'));
+  assert.equal(H.one(S, 1)[0].i, 0); S.parts.splice(0, 0, S.parts.pop()); assert.equal(H.put(S, L.map((z, i) => ({ ...z, r: [w1(i ? 'curb' : 'credible')] }))), 2); assert.deepEqual(plain(S.parts.map(P => (P.ly || []).map(s => s.r[0].w).join())), ['curb', 'credible', '']);
+  assert.deepEqual(plain(ctx.GBLesson.packDoc(S).map(z => [z.i, z.t])), [[0, 'Passage 2'], [1, 'Passage 1']]); assert.equal(ctx.GBLesson.home(S, 2), 1);
+});
+test('IELTS Listening: quét lời thoại, chưa có lời thoại thì thôi; ví dụ không lấy từ lời thoại', async () => {
+  const S = ie('Listening', [grp(0), grp(1)], { scr: [T1] }), L = H.auto(S); assert.deepEqual(plain(L.map(z => [z.i, z.k])), [[0, 'listen']]); assert.equal(H.one(S, 1).length, 0); let b;
+  const r = await H.ask({ functions: { invoke: async (n, o) => { b = o.body; return { data: { items: [[{ f: 'credible', w: 'credible', p: 'adj', m: 'đáng tin', e: 'Her excuse sounded credible.' }]] } }; } } }, 'IE', L); assert.deepEqual([b.kind, b.level], ['listen', 'B2']); assert.equal(r[0].r[0].e, 'Her excuse sounded credible.');
+});
+test('Writing, Speaking: từ vựng chủ đề và bảng cấu trúc; lấy lại thì nối hàng, không trùng', () => {
+  const S = ie('Writing', [{ label: 'Task 2', mode: 'read', title: '', paras: [{ h: 'Some people think children should learn to cook at school.' }], qs: [] }]), [J] = H.auto(S); assert.equal(J.k, 'writing'); const B = [['It is often argued that S + V', 'nêu ý kiến', 'It is often argued that <b>…']];
+  assert.equal(H.put(S, [{ ...J, r: [w1('nutrition', 'Good nutrition matters.')], b: B }]), 2); assert.deepEqual(plain(S.parts[0].ly.map(s => [s.k, s.t, s.ai])), [['voc', 'Từ vựng chủ đề', 1], ['nt', 'Cấu trúc gợi ý', 1]]); assert.equal(S.parts[0].ly[1].b[0].tb[1][2].h, 'It is often argued that &lt;b&gt;…');
+  assert.equal(H.put(S, [{ ...J, r: [w1('nutrition')], b: [...B, ['While S + V, S + V', 'nhượng bộ', 'x']] }]), 1); assert.equal(S.parts[0].ly[1].b[0].tb.length, 3); assert.equal(H.auto(S).length, 0);
+  assert.equal(H.auto({ format: 'gs', type: 'Speaking', parts: [{ label: 'Part 1', lead: 'Home town', paras: [], qs: [{ stem: 'Where is your home town?' }] }, { label: 'Part 2', lead: '', paras: [], qs: [{ stem: '' }] }] }).map(z => z.k + z.i).join(), 'speaking0');
 });
 
 /* hàm vocab-hard */
@@ -40,4 +57,9 @@ test('hàm: từ có sẵn lấy nghĩa Từ điển, bỏ từ bịa, từ dễ
 test('hàm: hãng đầu lỗi thì sang hãng sau; hết lượt, thiếu khóa, không phải giáo viên', async () => {
   keys = { OPENAI_API_KEY: 'k', GROQ_API_KEY: 'g' }; reply = u => /openai\.com/.test(u) ? new Response('no', { status: 401 }) : say({ items: [] }); let r = await call({ texts: [{ t: T1 }] }); assert.equal(r[0], 200); assert.match(r[1].model, /^groq/); assert.equal(sent.length, 2);
   reply = () => new Response('slow', { status: 429 }); r = await call({ texts: [{ t: T1 }] }); assert.equal(r[1].error, 'busy'); keys = {}; r = await call({ texts: [{ t: T1 }] }); assert.equal(r[1].error, 'no_key'); teacher = false; r = await call({ texts: [{ t: T1 }] }); assert.equal(r[0], 403); assert.equal(sent.length, 0); teacher = true;
+});
+test('hàm: Writing trả từ và cấu trúc, Listening có câu ví dụ riêng', async () => {
+  teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ w: 'Nutrition', lv: 'B2', pos: 'noun', ipa: '/n/', vi: 'dinh dưỡng', e: 'Nutrition matters.' }, { w: 'cook', pos: 'verb', vi: 'nấu' }], forms: [{ f: 'It is often argued that S + V', vi: 'nêu ý kiến', e: 'x' }, { f: '', vi: 'y' }] }] });
+  const [s, r] = await call({ kind: 'writing', level: 'B2', texts: [{ t: 'Children should learn to cook.', label: 'Task 2', skip: ['cook'] }] }); assert.equal(s, 200); assert.deepEqual(r.items, [[{ w: 'nutrition', p: 'n', i: '/n/', m: 'dinh dưỡng', e: 'Nutrition matters.' }]]); assert.deepEqual(r.forms, [[{ f: 'It is often argued that S + V', v: 'nêu ý kiến', e: 'x' }]]); assert.match(sent[0][1].messages[0].content, /IELTS Writing/); assert.equal(JSON.parse(sent[0][1].messages[1].content).tasks[0].part, 'Task 2');
+  reply = () => say({ items: [{ p: 0, words: [{ f: 'fabricated', w: 'fabricate', lv: 'C1', b: 7, e: 'He fabricated an excuse.' }] }] }); const [, z] = await call({ kind: 'listen', level: 'B2', texts: [{ t: T1, skip: [] }] }); assert.equal(z.items[0][0].e, 'He fabricated an excuse.'); assert.match(sent[0][1].messages[0].content, /Never copy or paraphrase/);
 });

@@ -21,6 +21,10 @@ nhieu-tu|NHIEU_PART=tu|exam-editor|--nhieu
 ly||exam-editor|--ly
 hoc||exam-editor|--hoc
 tukho||exam-editor|--tukho
+lyie-doc|LI=rd|exam-editor|--lyie
+lyie-nghe|LI=ls|exam-editor|--lyie
+lyie-viet|LI=wr|exam-editor|--lyie
+lyie-noi|LI=sp|exam-editor|--lyie
 loat||exam-editor|--loat
 dekey||exam-editor|--dekey
 trong||exam-editor|--trong

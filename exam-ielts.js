@@ -165,6 +165,16 @@
     }
     return K;
   }
+  /* lời thoại Listening nằm trong file đề hay key: từ dòng Audioscript tới dòng đáp án, chia theo Part. Trả { rest: file đã bỏ lời thoại, scr: [lời thoại từng Part] } */
+  const SCR = /^\W*(?:(?:part|section)\s+\w+\W*)?(?:audio ?scripts?|tape ?scripts?|transcripts?|(?:listening|recording) scripts?|lời thoại)\b/i, NTH = { one: 1, two: 2, three: 3, four: 4, i: 1, ii: 2, iii: 3, iv: 4 }, nth = s => +s || NTH[s.toLowerCase()] || 0;
+  function scripts(ps) {
+    const rest = [], scr = []; let on = false, n = 0;
+    (ps || []).forEach(p => {
+      const t = p.t.trim(), short = t.length < 70; if (short && SCR.test(t)) { on = true; const m = /(?:part|section)\s+([1-4]|one|two|three|four|I{1,3}|IV)\b/i.exec(t); n = m ? nth(m[1]) : n || 1; return; }
+      if (on && short && /answer key|answer sheet|đáp án|^\W*(?:answers?|keys?)\W*$/i.test(t)) on = false; if (!on) { rest.push(p); return; }
+      const m = short && TOP.exec(t); if (m) { n = nth(m[1]); return; } if (t) scr[n - 1] = (scr[n - 1] ? scr[n - 1] + '\n' : '') + t;
+    }); return { rest, scr: Array.from(scr, x => x || '') };
+  }
   const norm = s => plain(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
   const labels = P => P.bank ? P.bank.map(b => b[0]) : null;
   function give(P, K) {
@@ -191,7 +201,8 @@
       const n = count(E), asked = E.parts.some(P => P.sheet || P.bank || P.qs.some(q => q.stem || q.opts.length)); return { de: n >= 3 && asked ? ps : null, key: n < 3 && size(keyOf(ps)) >= 5 ? ps : null };
     },
     parse(de, key, want) {
-      const E = exam(de, SKILLS.includes(want) ? want : ''), out = { v: 1, format: 'ie', skill: E.skill, texts: E.texts, parts: [], files: { de: '', key: '' }, notes: [] }, prose = /Writing|Speaking/.test(E.skill); if (!E.parts.length) throw new Error('de_empty');
+      let E = exam(de, SKILLS.includes(want) ? want : ''), scr = []; if (E.skill === 'Listening') { const a = scripts(de), b = scripts(key); scr = a.scr.some(Boolean) ? a.scr : b.scr; if (a.scr.some(Boolean)) { const Z = exam(a.rest, 'Listening'); if (count(Z) >= count(E)) E = Z; } }
+      const out = { v: 1, format: 'ie', skill: E.skill, texts: E.texts, parts: [], files: { de: '', key: '' }, notes: [], ...(scr.some(Boolean) ? { scr } : {}) }, prose = /Writing|Speaking/.test(E.skill); if (!E.parts.length) throw new Error('de_empty');
       if (!prose) { if (key) { const K = keyOf(key); if (!size(K)) throw new Error('key_empty'); E.parts.forEach(P => give(P, K)); } else out.nokey = true; }
       out.parts = E.parts.map(P => ({ label: P.label, kind: P.kind, lead: P.lead || '', title: '', mode: prose || E.skill === 'Reading' ? 'read' : 'list', paras: P.paras || [], ...(P.t != null ? { t: P.t } : {}), ...(P.bank ? { bank: P.bank } : {}), ...(P.bankTitle ? { bankTitle: P.bankTitle } : {}), ...(P.multi ? { multi: true } : {}), ...(P.any ? { any: true } : {}), ...(P.sheet ? { sheet: P.sheet } : {}), ...(P.miss ? { miss: P.miss } : {}), ...(P.twice ? { chk: true } : {}), ...(P.img ? { img: P.img } : {}), qs: P.qs }));
       return out;
@@ -219,5 +230,5 @@
       const tf = k === 2 ? TF : k === 3 ? YN : null; P.qs.forEach(q => { const was = q.opts.length === 3 && /^(?:true|yes)$/i.test(plain(q.opts[0])); q.opts = tf ? tf.slice() : k === 0 ? (q.opts.length > 1 && !was ? q.opts : ['', '', '', '']) : []; if (!(tf && was) || k === 5) q.key = ''; q.note = ''; });
     }
   };
-  X.FORMATS.IE = 'ie'; X.add('ie', R); root.GBExamIelts = { ...R, exam, keyOf };
+  X.FORMATS.IE = 'ie'; X.add('ie', R); root.GBExamIelts = { ...R, exam, keyOf, scripts };
 })(typeof window === 'undefined' ? globalThis : window);
