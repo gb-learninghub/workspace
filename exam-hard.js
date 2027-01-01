@@ -26,17 +26,17 @@
     if (off(S) || !S.parts[i]) return []; i = home(S, i); if (ready(S, i)) return [job(S, i, src(S, i))]; if (S.format === 'ie' || TOPIC.test(kind(S))) return [];
     const t = whole(S); return words(t) ? [{ ...job(S, i, t), all: true, skip: [...new Set([...have(S), ...S.parts.flatMap(asked)])] }] : [];
   }
-  /* ví dụ là chính câu trong bài có từ đó; câu còn chỗ trống thì để trống ô ví dụ */
+  /* ví dụ do AI viết (Bảo yêu cầu 01/01/2027); AI quên thì bài đọc lấy câu trong bài nếu câu đó ngắn, còn chỗ trống thì để trống */
   const ABBR = /(?:^|\s|\()(?:Dr|Mr|Mrs|Ms|Prof|St|vs|etc|e\.g|i\.e|No|[A-Z])\.$/;
   function sentence(t, f) {
     const k = low(f), L = t.split(/\n+/).flatMap(p => p.match(/(?:[^.!?]|[.!?](?![\s"'\u201d\u2019)]|$))+(?:[.!?]+["'\u201d\u2019)]*)?/g) || []).map(s => s.replace(/\s+/g, ' ').trim()).reduce((o, s) => { if (o.length && ABBR.test(o[o.length - 1])) o[o.length - 1] += ' ' + s; else o.push(s); return o; }, []), s = L.find(x => low(x).includes(k) && !/_{2,}|\(\d+\)|\.{4,}|\u2026{2,}/.test(x));
-    return s && s.length <= 320 && words(s) > words(f) + 1 ? s : '';
+    return s && words(s) <= 20 && words(s) > words(f) + 1 ? s.replace(/^[A-Z][.)]\s+(?=[A-Z"'\u201c\u2018])/, '') : '';
   }
   async function ask(client, program, L) {
     const out = []; for (let n = 0; n < L.length; n += 3) {
       const G = L.slice(n, n + 3), done = out.flatMap(z => z.r.map(x => low(x.w))), r = await client.functions.invoke('vocab-hard', { body: { level: level(program), max: MAX, ...(G[0].k && G[0].k !== 'read' ? { kind: G[0].k } : {}), texts: G.map(z => ({ t: z.t.slice(0, 12000), skip: [...z.skip, ...done].slice(-200), ...(TOPIC.test(z.k) ? { label: z.label } : {}) })) } });
       if (r.error || !r.data || !Array.isArray(r.data.items)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } if (out.length) break; throw new Error('hard_' + (code || 'net')); }
-      G.forEach((z, k) => out.push({ i: z.i, t: z.t, k: z.k, all: z.all, b: list(list(r.data.forms)[k]).map(x => [x.f, x.v, x.e].map(y => String(y || ''))).filter(x => x[0]), r: list(r.data.items[k]).map(x => ({ w: String(x.w || ''), p: String(x.p || ''), i: String(x.i || ''), m: String(x.m || ''), e: z.k && z.k !== 'read' ? String(x.e || '') : sentence(z.t, x.f) })).filter(x => x.w && x.m) }));
+      G.forEach((z, k) => out.push({ i: z.i, t: z.t, k: z.k, all: z.all, b: list(list(r.data.forms)[k]).map(x => [x.f, x.v, x.e].map(y => String(y || ''))).filter(x => x[0]), r: list(r.data.items[k]).map(x => ({ w: String(x.w || ''), p: String(x.p || ''), i: String(x.i || ''), m: String(x.m || ''), e: String(x.e || '') || (z.k && z.k !== 'read' ? '' : sentence(z.t, x.f)) })).filter(x => x.w && x.m) }));
     }
     return out;
   }

@@ -11,6 +11,11 @@ test('chỉ phần có bài đọc đủ dài; mỗi lượt một bài, tối �
   delete S.parts[1].ly[0].ai; await H.ask(cl, 'GS9', H.one(S, 1)); assert.ok(b.texts[0].skip.includes('credible')); H.put(S, [{ ...H.one(S, 1)[0], r: [{ w: 'hardly', m: 'x', p: '', i: '', e: '' }] }]); assert.deepEqual(plain(S.parts[1].ly.map(s => [s.r.length, s.ai])), [[2, 1]]); /* nối vào mục cũ, nhắc xem lại */
 });
 test('bỏ từ đang được hỏi nghĩa', () => { assert.deepEqual(plain(auto(doc(part('read', T1, [q('The word “credible” in paragraph 1 is closest in meaning to ____.'), q('The word <b>hardly</b> is OPPOSITE in meaning to'), q('What did “Tom Lee” do?')])))[0].skip), ['credible', 'hardly']); });
+test('bài đọc: ví dụ của AI đứng trước, thiếu thì lấy câu ngắn trong bài, bỏ chữ A. đầu đoạn', async () => {
+  const S = doc(part('read', T1)), cl = { functions: { invoke: async () => ({ data: { items: [[{ f: 'fabricated', w: 'fabricate', m: 'x', e: 'He fabricated a funny story.' }, { f: 'credible', w: 'credible', m: 'y' }]] } }) } }, r = await H.ask(cl, 'GS9', H.one(S, 0));
+  assert.deepEqual(plain(r[0].r.map(x => x.e)), ['He fabricated a funny story.', 'The fabricated story was hardly credible.']);
+  assert.equal(H.sentence('A. The plan was acclaimed by all.', 'acclaimed'), 'The plan was acclaimed by all.'); assert.equal(H.sentence('The ' + 'very '.repeat(20) + 'acclaimed plan won.', 'acclaimed'), '');
+});
 test('ví dụ là câu trong bài; câu còn chỗ trống thì bỏ', () => { assert.equal(H.sentence(T1, 'fabricated'), 'The fabricated story was hardly credible.'); assert.equal(H.sentence(T2, 'curb'), ''); assert.equal(H.sentence(T2, 'hazard'), 'Smog is a hazard.'); assert.equal(H.sentence('Dr. Lee paid $3.5 million for it. Fine.', 'paid'), 'Dr. Lee paid $3.5 million for it.'); });
 test('mức theo chương trình', () => assert.deepEqual(['GS7', 'GS10', 'GS12', 'TN', 'IE', 'TO', 'GT'].map(H.level), ['A2', 'B1', 'B2', 'B2', 'B2', 'B1', 'B1']));
 test('gắn đúng phần dù đã đổi chỗ, không trùng từ, quét lại thì nối vào mục chưa xem', () => {
@@ -51,8 +56,8 @@ await import('data:text/javascript,' + encodeURIComponent(stripTypeScriptTypes(r
 globalThis.fetch = async (u, o) => { sent.push([String(u), JSON.parse(o.body)]); return reply(String(u)); };
 const call = async body => { sent = []; const r = await handler(new Request('http://x', { method: 'POST', body: JSON.stringify(body) })); return [r.status, await r.json()]; }, say = o => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o) } }] }));
 test('hàm: từ có sẵn lấy nghĩa Từ điển, bỏ từ bịa, từ dễ, từ cấm', async () => {
-  keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ f: 'credible', w: 'credible', lv: 'C1', pos: 'adjective', ipa: '/k/', vi: 'đáng tin' }, { f: 'fabricated', w: 'fabricate', lv: 'C1', b: 7 }, { f: 'zorble', w: 'zorble', lv: 'C2', pos: 'n', ipa: '/z/', vi: 'x' }, { f: 'river', w: 'river', lv: 'A1', pos: 'n', ipa: '/r/', vi: 'sông' }, { f: 'hardly', w: 'hardly', lv: 'B2', pos: 'adv', ipa: '/h/', vi: 'hầu như không' }] }] });
-  const [s, r] = await call({ level: 'B1', texts: [{ t: T1, skip: ['Hardly'] }] }); assert.equal(s, 200); assert.deepEqual(r.items, [[{ f: 'fabricated', w: 'fabricate', p: 'v', i: '/f/', m: 'bịa đặt', own: 1 }, { f: 'credible', w: 'credible', p: 'adj', i: '/k/', m: 'đáng tin' }]]);
+  keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ f: 'credible', w: 'credible', lv: 'C1', pos: 'adjective', ipa: '/k/', vi: 'đáng tin' }, { f: 'fabricated', w: 'fabricate', lv: 'C1', b: 7, e: 'He fabricated a funny story.' }, { f: 'zorble', w: 'zorble', lv: 'C2', pos: 'n', ipa: '/z/', vi: 'x' }, { f: 'river', w: 'river', lv: 'A1', pos: 'n', ipa: '/r/', vi: 'sông' }, { f: 'hardly', w: 'hardly', lv: 'B2', pos: 'adv', ipa: '/h/', vi: 'hầu như không' }] }] });
+  const [s, r] = await call({ level: 'B1', texts: [{ t: T1, skip: ['Hardly'] }] }); assert.equal(s, 200); assert.deepEqual(r.items, [[{ f: 'fabricated', w: 'fabricate', p: 'v', i: '/f/', m: 'bịa đặt', e: 'He fabricated a funny story.', own: 1 }, { f: 'credible', w: 'credible', p: 'adj', i: '/k/', m: 'đáng tin', e: '' }]]);
   assert.deepEqual(JSON.parse(sent[0][1].messages[1].content).passages[0].known.map(x => x.b), [7]);
 });
 test('hàm: hãng đầu lỗi thì sang hãng sau; hết lượt, thiếu khóa, không phải giáo viên', async () => {
