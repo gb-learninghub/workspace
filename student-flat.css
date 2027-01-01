@@ -295,7 +295,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) #rev-pop#rev-pop .rp-mon{width:auto!important}
 /* hộp chọn chế độ: Lý thuyết xanh dương, Luyện tập vàng, Thi thử cam (Bảo duyệt mẫu 28/12/2026) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-ly b{text-decoration-color:#1D5FBF}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mp-mk b{text-decoration-color:#C2570C}
-/* ô Gợi ý làm tiếp: chọn chương trình, một bài, tiến độ, Đổi đề (khung .fx-pk) */
+/* ô Gợi ý làm tiếp: chọn chương trình, một bài, tiến độ, Chọn đề khác (khung .fx-pk) */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .has-tf{position:relative;height:180px;padding:10px 26px 16px}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .has-tf .fx-bb p{margin:0;font-weight:500}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .has-tf .fx-bb b{line-height:1.3}
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-tf{display:flex;gap:22px}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-tf button{min-height:44px;padding:0;border:0;background:none;color:#5B4A1E;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app#app .fx-tf button[aria-pressed=true]{color:#16181D;font-weight:700;text-decoration:underline 2px #16181D;text-underline-offset:6px}
