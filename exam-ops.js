@@ -106,11 +106,20 @@
     for (const m of low.matchAll(/[^\s\u0001]+/g)) out.push([m.index, raw.slice(m.index, m.index + m[0].length)]); return out.length > A.length * 2 + 2 ? null : out.sort((x, y) => x[0] - y[0]).map(x => x[1]);
   }
   function takeWords(S, P, sure) {
-    if (P.words || !canWords(S, P)) return false; const A = P.qs.flatMap(q => q.ans.split(/\s+\/\s+/).slice(0, 1).map(sameW)).filter(Boolean), src = [];
+    const ie = S.format === 'ie' && P.kind === 'Điền từ'; if (P.words || !ie && !canWords(S, P)) return false; const A = P.qs.flatMap(q => q.ans.split(/\s+\/\s+/).slice(0, 1).map(sameW)).filter(Boolean), src = [];
     P.lead.split(/<br\s*\/?>/).forEach((h, i) => src.push({ h, i, lead: true })); P.paras.forEach((p, i) => { if (!p.src && !/_{3}|\(\d+\)/.test(plain(p.h)) && !(p.pic || []).length) p.h.split(/<br\s*\/?>/).forEach(h => src.push({ h, i, p })); });
     const drop = L => { const lead = new Set(L.filter(x => x.lead).map(x => x.i)); if (lead.size) P.lead = X.cleanHtml(P.lead.split(/<br\s*\/?>/).filter((h, i) => !lead.has(i)).join('<br>')); const by = new Map(); L.filter(x => x.p).forEach(x => by.set(x.p, (by.get(x.p) || []).concat(x.h))); by.forEach((H, p) => { p.h = p.h.split(/<br\s*\/?>/).filter(h => !H.includes(h)).join('<br>'); }); P.paras = P.paras.filter(p => !by.has(p) || tidyW(p.h)); if (!P.paras.length && P.mode === 'read') P.mode = 'list'; };
     const lab1 = src.map(x => [x, /^([A-Za-z]|[ivx]{1,4}|\d{1,2})\s*[.)]\s*(\S.*)$/.exec(tidyW(x.h))]).filter(x => x[1]), names = lab1.map(x => x[1][1].toLowerCase());
     if (lab1.length > 2 && new Set(names).size === names.length && (A.length ? A.every(a => names.includes(a)) : !sure)) { P.words = lab1.map(x => [x[1][1], x[1][2].trim()]); drop(lab1.map(x => x[0])); return true; }
+    /* IELTS: khung từ là một bảng không có chỗ trống, hoặc một dòng trong khung ghi chú */
+    if (ie && P.sheet) {
+      const gap = r => /\(\d+\) _{3}/.test(r.h), cutW = h => tidyW(h).split(/\t+|\s*[|•;/]\s*|\s+[–-]\s+|\s{3,}|\s*,\s*/).map(w => w.trim()).filter(Boolean), ids = [...new Set(P.sheet.filter(r => r.c).map(r => r.c[0]))];
+      for (const G of [...ids.map(k => P.sheet.filter(r => r.c && r.c[0] === k)), ...P.sheet.filter(r => !r.c).map(r => [r])]) {
+        if (G.some(gap)) continue; let L = G.flatMap(r => cutW(r.h)); if (G.length === 1 && L.length < 3) L = loose(tidyW(G[0].h), A) || L; if (L.length < 3 || L.some(w => w.split(/\s+/).length > 5)) continue;
+        const n = A.filter(a => L.some(w => sameW(w) === a)).length; if (A.length ? n < Math.max(2, Math.ceil(A.length * .6)) : sure || L.length < Math.min(4, P.qs.length)) continue;
+        P.words = L.map(w => ['', w.replace(/[.,;]+$/, '')]); P.sheet = P.sheet.filter(r => !G.includes(r)); return true;
+      }
+    }
     for (const x of src) {
       const t = plain(x.h).replace(/\u00a0/g, ' ').trim(); let L = [/\t+/, /\s*[|•–/;]\s*/, /\s{3,}/, /\s*,\s*/].map(r => t.split(r).map(w => w.trim()).filter(Boolean)).sort((a, b) => b.length - a.length).find(l => l.length > 2 && l.every(w => w.split(/\s+/).length < 6 && w.length < 45)); if (!L) L = loose(t, A); if (!L) continue;
       const hit = A.filter(a => L.some(w => sameW(w) === a)).length; if (A.length ? hit < Math.max(2, Math.ceil(A.length * .6)) : sure || L.length < Math.min(4, P.qs.length)) continue; P.words = L.map(w => ['', w.replace(/[.,;]+$/, '')]); drop([x]); return true;
@@ -147,9 +156,16 @@
   /* phần mới theo nội dung và dạng bài */
   function addForm(S, at, o) { const P = addPart(S, at, { kind: 'Từ vựng', n: o.n || 1 }); P.nd = o.nd; delete P.form; const n = P.qs.length; setForm(S, P, o.form); if (o.nd && !TSPEC[o.form]) setCont(S, P, o.nd); while (!/^(?:Viết đoạn|Kiến thức)$/.test(o.form) && P.qs.length > n) dropQ(S, P, P.qs[P.qs.length - 1]); rename(S); return P; }
   /* IELTS: dạng câu theo ielts.org -> kiểu ô trả lời (IE.KINDS) */
-  const IMANY = 'Multiple choice, nhiều đáp án', ieForms = S => { const K = root.GBKinds, L = K && K.LIST[S.skill]; return L && /Reading|Listening/.test(S.skill) ? [L[0], IMANY, ...L.slice(1)] : IE.KINDS; };
+  const IMANY = 'Multiple choice, nhiều đáp án', IWORDS = 'Completion, chọn từ cho sẵn', ieForms = S => { const K = root.GBKinds, L = K && K.LIST[S.skill]; return L && /Reading|Listening/.test(S.skill) ? [L[0], IMANY, ...L.slice(1), IWORDS] : IE.KINDS; };
+  /* Completion, chọn từ cho sẵn (Bảo yêu cầu 01/01/2027): từ nằm ở P.words, có nhãn A, B, C thì đáp án là nhãn, không thì là chữ. Danh sách nối của bài có chỗ trống (file có A, B, C trong khung) cũng là dạng này, chọn lại dạng thì giữ từ và đáp án */
+  const ieBox = P => !!P.words || !!P.sheet && !P.multi && (P.bank || []).length > 0 && P.bank.every(b => plain(b[1]).trim());
+  function ieWords(S, P) {
+    if (P.words) return; if (ieBox(P)) { P.words = P.bank.map(b => [b[0], plain(b[1]).trim()]); delete P.bank; delete P.bankTitle; P.kind = 'Điền từ'; P.qs.forEach(q => { q.ans = q.key; q.key = ''; q.note = ''; }); }
+    else { if (P.kind !== 'Điền từ') IE.retype(P, 'Điền từ'); if (!takeWords(S, P)) P.words = ['', '', ''].map(() => ['', '']); } P.form = IWORDS;
+  }
   const ieKind = f => IE.KINDS.includes(f) ? f : IE.KINDS[f === IMANY ? 1 : /^Multiple/.test(f) ? 0 : /^True/.test(f) ? 2 : /^Yes/.test(f) ? 3 : /^Matching|^Plan/.test(f) ? 4 : 5];
   function ieForm(S, P) {
+    if (ieBox(P)) return IWORDS; if (P.form === IWORDS) delete P.form;
     if (P.form && ieKind(P.form) === P.kind) return P.form; const L = ieForms(S), i = IE.KINDS.indexOf(P.kind); if (L === IE.KINDS || i < 0) return P.kind; if (i < 2) return L[i]; const R = S.skill === 'Reading'; if (R && i < 4) return L[i];
     const g = i === 4 ? 'match' : P.sheet ? 'notes' : 'fill', f = i > 3 ? root.GBKinds.kindOf(S.skill, g, plain(P.lead)) : ''; return L.includes(f) && ieKind(f) === P.kind ? f : L.find(x => ieKind(x) === P.kind) || P.kind;
   }
@@ -312,5 +328,5 @@
   /* bài chỉ có lý thuyết: có lý thuyết, ngoài ra chưa gõ gì */
   const lessonOnly = S => S.format !== 'ie' && S.format !== 'ly' && !S.noly && S.parts.some(P => (P.ly || []).length) && empty({ ...S, parts: S.parts.map(P => ({ ...P, ly: [] })) });
   const dropBlanks = S => { const L = blanks(S); L.forEach(q => { const P = S.parts.find(z => z.qs.includes(q)); if (P) { if (bareIn(P)) delete P.any; dropQ(S, P, q); } }); return L.length; };
-  root.GBExamOps = { blanks, lessonOnly, dropBlanks, nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { blanks, lessonOnly, dropBlanks, nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, ieWords, IWORDS, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

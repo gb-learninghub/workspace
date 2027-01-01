@@ -81,11 +81,12 @@ window.GBExamPreviewIe = (() => {
     }
     const ts = [...new Set(S.parts.filter(P => P.qs.length).map(P => P.t || 0))].sort((a, b) => a - b);
     if (S.skill === 'Listening') B.anyOrder = S.parts.filter(P => P.multi).flatMap(P => P.qs.map(q => q.n));
+    const sets = L => { const W = L.filter(([P]) => P.words).map(([P, i]) => ({ n: P.qs.map(q => q.n), w: P.words.map(w => [w[0], w[1]]), p: i, ...(/more than once|any (?:letter|word)/i.test(P.lead) ? { r: 1 } : {}) })); return W.length ? { sets: W } : {}; }; /* khung từ, xem exam-words.js */
     B.passages = ts.map((t, k) => {
       const mine = S.parts.map((P, i) => [P, i]).filter(([P]) => P.qs.length && (P.t || 0) === t); at.push(mine[0][1]); mine.forEach(([, i]) => { of[i] = k; }); const ns = mine.flatMap(([P]) => P.qs.map(q => q.n)), R = [Math.min(...ns), Math.max(...ns)];
-      if (S.skill === 'Listening') return { id: k + 1, label: 'Part ' + (t + 1), range: R, blocks: mine.flatMap(([P, i]) => listening(P, 'g' + i)), audio: '' };
+      if (S.skill === 'Listening') return { id: k + 1, label: 'Part ' + (t + 1), range: R, blocks: mine.flatMap(([P, i]) => listening(P, 'g' + i)), audio: '', ...sets(mine) };
       const T = S.texts[t] || { title: '', paras: [] }; T.paras.forEach((p, i) => { for (const z of p.h.matchAll(/<mark data-q="(\d+)">([\s\S]*?)<\/mark>/g)) (eloc[z[1]] = eloc[z[1]] || []).push([i, bare(z[2])]); });
-      return { id: k + 1, title: m(T.title, h => { T.title = h; }, 'Gõ tiêu đề', mine[0][0]), paras: T.paras.map(p => { const c = p.src ? null : /^([A-Z])\. (?=\S)/.exec(p.h), body = c ? p.h.slice(c[0].length) : p.h; return [p.src ? 's' : c ? c[1] : '', m(body, h => { p.h = (c ? c[0] : '') + h; }, 'Đoạn trống', mine[0][0], 0)]; }), range: R, groups: mine.flatMap(([P]) => reading(P)) };
+      return { id: k + 1, title: m(T.title, h => { T.title = h; }, 'Gõ tiêu đề', mine[0][0]), paras: T.paras.map(p => { const c = p.src ? null : /^([A-Z])\. (?=\S)/.exec(p.h), body = c ? p.h.slice(c[0].length) : p.h; return [p.src ? 's' : c ? c[1] : '', m(body, h => { p.h = (c ? c[0] : '') + h; }, 'Đoạn trống', mine[0][0], 0)]; }), range: R, groups: mine.flatMap(([P]) => reading(P)), ...sets(mine) };
     });
     /* cắt audio khi đã đủ các Part: chỗ kết thúc của Part này là chỗ bắt đầu của Part sau */
     if (S.skill === 'Listening') window.GBExamAudio.cut(S, at).forEach((x, i) => { if (x) B.passages[i].snd = x; });
