@@ -269,20 +269,14 @@
         const MORE = (!isAll && L && Array.isArray(L.more) && L.more) || [], okP = c => !PRX || PRX.test(c) || MORE.includes(c); /* lớp gắn thêm chương trình (Bảo yêu cầu 31/12/2026) */
         items = items.filter(x => okP(x.program));
         const cc = String((cls && (cls.code || cls.class_code)) || '').toUpperCase(), cm = /^AC0*(\d+)/.exec(cc);
-        const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12 và TN (đã gộp V-ACT) */
+        const clsP = isAll ? [] : cm ? (+cm[1] === 12 ? ['GS12', 'TN', 'DGNL'] : ['GS' + +cm[1], 'GS' + +cm[1] + 'X']) : /^IE/.test(cc) ? ['IE'] : /^TO/.test(cc) ? ['TO'] : /^GT/.test(cc) ? ['GT'] : []; /* chương trình theo mã lớp: ACNN → GSNN, AC12 gồm GS12, TN, DGNL, mỗi chương trình một thẻ */
         if (!items.length && !isAll && !clsP.length) return null;
         const LP = window.GBLibPrograms, DEF = LP.DEFAULT_PROGRAMS; /* dùng chung với trang Học liệu (library-programs.js) */
         const ALLP = LP.withTest((L && Array.isArray(L.programs)) ? L.programs : []).concat(DEF).filter((x, i, a) => a.findIndex(y => y.code === x.code) === i);
         [6, 7, 8, 9, 10, 11].forEach(n => { if (!ALLP.some(x => x.code === 'GS' + n + 'X')) ALLP.push({ code: 'GS' + n + 'X', name: 'Extra Exercises', kind: 'ex', count: 0, parts: [] }); }); /* thẻ Extra Exercises AC06–AC11, giống trang Học liệu */
-        /* AC12: V-ACT và TN THPT chung một thẻ (mã TN), mỗi Đề NN gồm cả hai loại cùng số, giống trang Học liệu; phần thành "TN THPT · Mock", "V-ACT · Mock" để mỗi loại một hàng */
-        const DUO = ['TN', 'DGNL'], duoPart = (c, part) => /^(Mock|Practice)$/.test(part) ? ALLP.find(x => x.code === c).name + ' · ' + part : part;
-        items = items.map(x => DUO.includes(x.program) ? Object.assign({}, x, { program: 'TN', part: duoPart(x.program, x.part) }) : x);
-        const duo = DUO.map(c => ALLP.find(x => x.code === c));
-        ALLP.splice(ALLP.indexOf(duo[0]), 1, Object.assign({}, duo[0], { name: 'V-ACT & TN THPT', count: Math.max(...duo.map(x => Number(x.count) || 0)), parts: duo.flatMap(x => (x.parts || []).map(t => duoPart(x.code, t))), titles: Object.assign({}, duo[1].titles, duo[0].titles) }));
-        ALLP.splice(ALLP.indexOf(duo[1]), 1);
         const cnt = {}; items.forEach(x => { cnt[x.program] = (cnt[x.program] || 0) + 1; });
         /* Student Demo: hiện mọi chương trình (chọn chương trình thì cả trang đổi theo khối đó); lớp thật: chỉ chương trình có bài */
-        let pcs = isAll ? ALLP.map(x => x.code).filter(okP) : clsP.length ? clsP.concat(Object.keys(cnt).filter(c => !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+        let pcs = isAll ? ALLP.map(x => x.code).filter(okP) : clsP.length ? clsP.concat([...new Set(ALLP.map(x => x.code).concat(Object.keys(cnt)))].filter(c => cnt[c] && !clsP.includes(c))) : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
         if (isAll && prog === 'gs') { const b = String(S.libProg || 'GS6').replace(/X$/, ''); pcs = [b, b + 'X']; } /* Demo khối GS: chỉ hai thẻ của khối đang xem */
         const pc = (S.libProg && pcs.includes(S.libProg) && okP(S.libProg)) ? S.libProg : (pcs.find(c => cnt[c] && okP(c)) || pcs.find(okP) || pcs[0]);
         libPc = pc;
@@ -303,7 +297,7 @@
         const rowsOf = g => { const out = g.list.some(x => base(x.part) === 'Lý thuyết') ? ['Lý thuyết'] : [], dp = /^Review/.test(g.label) ? LP.REVIEW_PARTS : (P.parts || []).map(base); dp.concat(g.list.map(x => base(x.part))).forEach(n => { if (n && n !== 'In-class' && !out.includes(n)) out.push(n); }); return out; };
         const rowsN = rowsOf(cur);
         /* Hàng mang tên chương trình (TN THPT, V-ACT, TOEIC) thì kèm số đề, giống trang Học liệu: "TN THPT 13" */
-        const numbered = (n, g) => { const m = /^Đề 0*(\d+)$/.exec(g.label); return m && (pc === 'TN' ? duo.some(x => x.name === n) : P.name === n) ? n + ' ' + pad(+m[1]) : n; };
+        const numbered = (n, g) => { const m = /^Đề 0*(\d+)$/.exec(g.label); return m && P.name === n ? n + ' ' + pad(+m[1]) : n; };
         const rowHtml = (n, g = cur, only) => {
           const nm = numbered(n, g);
           let list = g.list.filter(x => base(x.part) === n).sort((a, b) => a.part_order - b.part_order).map(x => byCode[x.code]);
@@ -354,7 +348,7 @@
         const page = `<div class="student-lib-page"><section class="card lb-box">${tabsP.length > 1 ? `<div class="lp-progs" role="tablist" aria-label="Chọn chương trình">${tabsP.map(c => `<button type="button" role="tab" aria-selected="${c === pc}" class="${c === pc ? 'on' : ''}" data-lib-prog="${esc(c)}">${esc(pName(c))}</button>`).join('')}</div>` : ''}
           ${gs.length > 1 ? numNav(gs) : ''}
           ${full.length ? `<div class="fx-hd lb-hd"><h2>${esc(titled(cur.label))}</h2>${cs.length ? `<span class="${okN === cs.length ? 'ok' : ''}">${okN === cs.length ? 'Đã xong' : `Xong ${okN}/${cs.length} bài`}</span>` : ''}</div><div class="fx-rows">${rowsOf(cur).filter(x => cur.list.some(y => base(y.part) === x)).map(x => rowHtml(x)).join('')}</div>` : other.length ? '' : '<p class="fx-none">Chưa có bài.</p>'}${otherHtml}<!--old--></section></div>`;
-        return { card, page, cur: cur.list.map(x => x.code), all: asg.every(a => placed.has(a.code)) };
+        return { card, page, cur: (pc === 'TN' || pc === 'DGNL' ? items.filter(x => (x.program === 'TN' || x.program === 'DGNL') && x.group === cur.label) : cur.list).map(x => x.code), /* Cần làm vẫn gom TN THPT và V-ACT cùng số đề */ all: asg.every(a => placed.has(a.code)) };
       })();
       const wkOf = a => a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now);
       const materialMap = {};

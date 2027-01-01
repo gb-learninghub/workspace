@@ -19,9 +19,11 @@ window.GBInclass = function (T, S, loadStudents, after) {
       T.libPos = {}; (as.data || []).forEach(x => { const p = icPlace(String(x.page_path || ''), {}); if (p.prog !== 'Khác') T.libPos[x.id] = { prog: p.prog, group: p.group, sk: icSk(x.page_path, {}) }; });
       lib.forEach(x => { if (x.assignment_id) { const p = icPlace('', x); T.libPos[x.assignment_id] = { prog: p.prog, group: p.group, sk: icSk('', x) }; } });
       lib.filter(x => x.url).concat(a.data || []).forEach(x => { const u = String(x.url || ''); if (!u || seen[u]) return; seen[u] = 1; out.push(Object.assign({}, x, icPlace(u, x))); });
-      /* Đề soạn trong Học liệu, cùng Đề NN thì mở chung một trang có tab (soan/gop-inclass.html): IELTS theo kỹ năng, AC12 gồm TN THPT và V-ACT (chỉ Đề thi, đề cương và bài tập để riêng) */
-      const by = {}; out.forEach(x => { const d = soanId(x.url), k = !d ? '' : x.prog === 'IE' ? x.skill.toLowerCase() : x.part === 'In-class' ? { TN: 'tn', DGNL: 'dgnl' }[x.program] : ''; if (k) (by[x.prog + x.group] = by[x.prog + x.group] || {})[k] = { d, x }; });
-      Object.values(by).forEach(g => { const L = ['reading', 'listening', 'writing', 'tn', 'dgnl'].filter(k => g[k]); if (L.length < 2) return; const f = g[L[0]].x, no = (/(\d+)$/.exec(f.group) || ['', ''])[1]; out.splice(out.indexOf(f), 1, Object.assign({}, f, { url: f.url.replace(/de-inclass\.html.*$/, '') + 'gop-inclass.html?n=' + no + L.map(k => '&' + k + '=' + g[k].d).join(''), title: g.tn ? 'AC12 ' + no + ' - In-class (TN THPT, V-ACT)' : 'Test ' + no + ' - In-class', part: '', skill: '' })); L.slice(1).forEach(k => out.splice(out.indexOf(g[k].x), 1)); });
+      /* Đề soạn trong Học liệu, cùng Đề NN thì mở chung một trang có tab (soan/gop-inclass.html): IELTS theo kỹ năng */
+      const by = {}; out.forEach(x => { const d = soanId(x.url), k = d && x.prog === 'IE' ? x.skill.toLowerCase() : ''; if (k) (by[x.prog + x.group] = by[x.prog + x.group] || {})[k] = { d, x }; });
+      Object.values(by).forEach(g => { const L = ['reading', 'listening', 'writing'].filter(k => g[k]); if (L.length < 2) return; const f = g[L[0]].x, no = (/(\d+)$/.exec(f.group) || ['', ''])[1]; out.splice(out.indexOf(f), 1, Object.assign({}, f, { url: f.url.replace(/de-inclass\.html.*$/, '') + 'gop-inclass.html?n=' + no + L.map(k => '&' + k + '=' + g[k].d).join(''), title: 'Test ' + no + ' - In-class', part: '', skill: '' })); L.slice(1).forEach(k => out.splice(out.indexOf(g[k].x), 1)); });
+      /* Trang In-class chung TN THPT, V-ACT (ac12-NN-inclass) xếp ở TN: mỗi chương trình một mục, mở đúng tab của mình */
+      out.filter(x => x.prog === 'TN' && /\/ac12-\d+(?:-cu)?-inclass\.html/.test(x.url)).forEach(x => { x.tab = 'tn'; if (!out.some(z => z.prog === 'DGNL' && z.group === x.group)) out.push(Object.assign({}, x, { prog: 'DGNL', tab: 'dgnl' })); });
       /* Global Success dạy bằng phiếu in: In-class là trang Lý thuyết của đề (Bảo yêu cầu 31/12/2026), đứng trước; In-class bài tập cũ vẫn ở Bài khác */
       const lyT = {}; (as.data || []).forEach(x => { const d = /[?&]ly=1/.test(x.page_path || '') && x.is_active !== false && soanId(x.page_path); if (d) lyT[x.id] = d; });
       const put1 = {}; lib.forEach(x => { const d = x.assignment_id && lyT[x.assignment_id]; if (!d || !/^GS\d+$/.test(x.program) || put1[d]) return; put1[d] = 1; const pt = String(x.part || '').replace(/ · (Mock|Practice)$/, ''); out.push(Object.assign({}, x, { url: new URL('soan/de-lesson.html?d=' + d, new URL('.', location.href)).href, title: 'Lý thuyết' }, icPlace('', x), { ly: 1, skill: '', part: 'Lý thuyết ' + pt })); });
@@ -76,14 +78,11 @@ window.GBInclass = function (T, S, loadStudents, after) {
       (a.data || []).concat(b.data || []).forEach(r => { const p = T.libPos[r.assignment_id]; if (!p) return; const k = p.prog + '|' + p.group; put(g, k, r.student_id); put(pt, k + '|' + p.sk, r.student_id); put(pt, k + '|' + p.sk + '|' + r.part, r.student_id); });
       T.icDone[key] = { n: ids.length, g: size(g), p: size(pt) }; /* p: theo từng passage, part: "IE|Đề 12|Reading|2" */
     }
-    const icMain = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]] : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
-    const icMoreOf = code => (T.icMore || {})[String(code || '').toUpperCase()] || [], icProgsOf = code => [...new Set(icMain(code).concat(icMoreOf(code).map(p => p === 'TN' || p === 'DGNL' ? 'GS12' : p)))];
-    /* lớp chỉ gắn thêm V-ACT & TN THPT thì không lấy phần Global Success 12, và ngược lại */
-    const icSubOk = (code, f) => f.prog !== 'GS12' || icMain(code).includes('GS12') || (f.sub === 'TN' ? icMoreOf(code).some(p => p === 'TN' || p === 'DGNL') : icMoreOf(code).includes('GS12'));
-    /* In-class: TN THPT và V-ACT nằm chung trong AC12, thẻ con "V-ACT & TN THPT" (sub 'TN'), cạnh thẻ "Global Success" (sub 'GS'); giống trang Học liệu và trang học viên */
-    const IC_SUBS = [['GS', 'Global Success'], ['TN', 'V-ACT & TN THPT']];
-    function icPlace(u, x) { const p = icPlaceRaw(u, x); return p.prog === 'TN' || p.prog === 'DGNL' ? Object.assign(p, { prog: 'GS12', order: p.order + 1000, sub: 'TN' }) : p.prog === 'GS12' ? Object.assign(p, { sub: 'GS' }) : p; }
-    function icPlaceRaw(u, x) {
+    const icMain = code => { const c = String(code || '').toUpperCase(), m = /^AC0*(\d+)/.exec(c); return m ? ['GS' + +m[1]].concat(+m[1] === 12 ? ['TN', 'DGNL'] : []) : /^IE/.test(c) ? ['IE'] : /^TO/.test(c) ? ['TO'] : /^GT/.test(c) ? ['GT'] : []; };
+    const icMoreOf = code => (T.icMore || {})[String(code || '').toUpperCase()] || [], icProgsOf = code => [...new Set(icMain(code).concat(icMoreOf(code)))];
+    /* TN THPT, V-ACT là hai chương trình riêng (Bảo yêu cầu 01/01/2027), nhưng mỗi buổi chỉ dạy một trong hai (icExams) */
+    const icDuo = p => p === 'TN' || p === 'DGNL';
+    function icPlace(u, x) {
       const t = decodeURIComponent(u).toLowerCase(), p2 = n => String(+n).padStart(2, '0'); let m;
       const sk = (/(reading|listening|writing|speaking)/.exec(t) || /^(reading|listening|writing|speaking) · /.exec(String(x.part || '').toLowerCase()) || [])[1]; /* đề soạn trong Học liệu: link giống nhau, kỹ năng ghi ở part */
       const skill = sk ? sk[0].toUpperCase() + sk.slice(1) : '';
@@ -100,13 +99,15 @@ window.GBInclass = function (T, S, loadStudents, after) {
       return { prog: 'Khác', group: 'Khác', order: 0, skill };
     }
     /* tên cột của bài trong phần Chọn phần: Reading, Listening..., TN THPT, V-ACT, còn lại là Đề */
-    function icSk(u, x) { const p = icPlaceRaw(String(u || ''), x); return ({ TN: 'TN THPT', DGNL: 'V-ACT' })[p.prog] || (p.prog === 'IE' ? p.skill : '') || 'Đề'; }
+    function icSk(u, x) { const p = icPlace(String(u || ''), x); return ({ TN: 'TN THPT', DGNL: 'V-ACT' })[p.prog] || (p.prog === 'IE' ? p.skill : '') || 'Đề'; }
     const icPS = () => window.GBLibPrograms ? window.GBLibPrograms.DEFAULT_PROGRAMS : [], icName = c => (icPS().find(x => x.code === c) || { name: c }).name;
     /* Mọi Đề/Unit có In-class thuộc chương trình của lớp, mới nhất ở trên */
-    const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p && icSubOk(code, f)).forEach(f => { (g[f.group] = g[f.group] || { prog: p, sub: f.sub, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
+    const icPacks = code => icProgsOf(code).flatMap(p => { const g = {}; (T.ic || []).filter(f => f.prog === p).forEach(f => { (g[f.group] = g[f.group] || { prog: p, label: f.group, order: f.order, list: [] }).list.push(f); }); return Object.values(g).sort((a, b) => b.order - a.order); });
     const icShort = p => /^GS\d+$/.test(p) ? 'Lớp ' + p.slice(2).padStart(2, '0') : icName(p), icSlotKey = l => l[0].session_date + '|' + hhmm(l[0].start_time);
-    const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-    const icExam = g => g.prog === 'IE' || g.prog === 'TO' || g.sub === 'TN', icWhole = sk => sk === 'TN THPT' || sk === 'V-ACT', SKS = ['Reading', 'Listening', 'Writing', 'Speaking', 'TN THPT', 'V-ACT', 'Đề'];
+    const icProgsIn = l => [...new Set(l.flatMap(s => icProgsOf((s.classes || {}).class_code)))].sort((a, b) => (/^GS/.test(b) - /^GS/.test(a)) || (icDuo(b) - icDuo(a)) || (icDuo(a) ? b.localeCompare(a) : a.localeCompare(b, 'vi', { numeric: true })));
+    /* buổi có nhiều khối hay không: Global Success 12, TN THPT, V-ACT tính là một, tên bài khỏi kèm tên khối */
+    const icMany = l => new Set(icProgsIn(l).map(p => icDuo(p) ? 'GS12' : p)).size > 1;
+    const icExam = g => g.prog === 'IE' || g.prog === 'TO' || icDuo(g.prog), icWhole = sk => sk === 'TN THPT' || sk === 'V-ACT', SKS = ['Reading', 'Listening', 'Writing', 'Speaking', 'TN THPT', 'V-ACT', 'Đề'];
     /* file In-class từng kỹ năng của một Đề: tách từ trang gộp (cả trang gộp viết tay lẫn đề soạn trong Học liệu) */
     function icLeaf(g) {
       const k = g.prog + '|' + g.label; if (T.icL[k]) return T.icL[k];
@@ -118,7 +119,7 @@ window.GBInclass = function (T, S, loadStudents, after) {
         const r = await fetch(u); if (!r.ok) throw new Error('Không mở được ' + u);
         const t = await r.text(), m = /FILES = \{([^}]*)\}/.exec(t); if (!m) return [{ sk: icSk(f.url, f), u, t }];
         return [...m[1].matchAll(/(\w+): '([^']+)'/g)].map(x => ({ sk: NM[x[1]] || x[1], u: icKey(new URL(x[2], new URL(u, new URL('.', location.href)))) }));
-      })).then(a => a.flat().sort((x, y) => SKS.indexOf(x.sk) - SKS.indexOf(y.sk)), e => { delete T.icL[k]; throw e; });
+      })).then(a => a.flat().sort((x, y) => SKS.indexOf(x.sk) - SKS.indexOf(y.sk)).filter(x => !icDuo(g.prog) || x.sk === icSkills(g.prog)[0]), e => { delete T.icL[k]; throw e; });
     }
     /* tên các phần của một file, đọc ngay trong file bài hoặc bản đăng của đề soạn */
     function icPart(f) {
@@ -144,14 +145,20 @@ window.GBInclass = function (T, S, loadStudents, after) {
     const icCls = (l, p) => [...new Set(l.filter(s => icProgsOf((s.classes || {}).class_code).includes(p)).map(s => s.class_id))];
     /* số em đã làm một phần, tính trên các lớp cùng chương trình trong buổi */
     function icNum(l, p, k) { const D = icCls(l, p).map(c => T.icDone[String(c)]); return D.some(d => !d) ? null : { n: D.reduce((t, d) => t + ((d.p || {})[k] || 0), 0), all: D.reduce((t, d) => t + d.n, 0) }; }
-    const icEntry = (l, p, lab, f, P) => { const sh = P.map(i => f.pt[i]).filter(Boolean), one = sh.every(x => /^(Passage|Part|Task) \d+$/.test(x)) && sh.length > 1 ? sh[0].split(' ')[0] + ' ' + sh.map(x => x.split(' ')[1]).join(', ') : sh.join(', '); return { u: f.u, n: [icProgsIn(l).length > 1 ? icShort(p) : '', lab, f.sk === 'Đề' ? '' : f.sk, one].filter(Boolean).join(' · '), p: P, sk: f.sk, g: lab, pr: p, c: icCls(l, p) }; };
+    const icEntry = (l, p, lab, f, P) => { const sh = P.map(i => f.pt[i]).filter(Boolean), one = sh.every(x => /^(Passage|Part|Task) \d+$/.test(x)) && sh.length > 1 ? sh[0].split(' ')[0] + ' ' + sh.map(x => x.split(' ')[1]).join(', ') : sh.join(', '); return { u: f.u, n: [icMany(l) && !icDuo(p) ? icShort(p) : '', lab, f.sk === 'Đề' ? '' : f.sk, one].filter(Boolean).join(' · '), p: P, sk: f.sk, g: lab, pr: p, c: icCls(l, p) }; };
     /* cả một file (Global Success, bài không chia phần) */
     const icFile = (l, u, n) => { const f = (T.ic || []).find(x => icKey(x.url) === u), pr = f && f.prog; return pr && icCls(l, pr).length ? { u, n, pr, c: icCls(l, pr) } : { u, n }; };
     /* Mỗi buổi dạy một kỹ năng (Bảo chốt 01/01/2027): theo ô chọn, rồi phần đã chọn của buổi, không có thì đổi lượt Reading, Listening so với buổi trước */
-    const icSkills = p => p === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'] : p === 'TO' ? ['Đề'] : ['TN THPT', 'V-ACT'], icExams = l => icProgsIn(l).filter(p => icGroups(l, p).length), icCanRd = l => icExams(l).length > 0;
+    const icSkills = p => p === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'] : p === 'TO' ? ['Đề'] : [p === 'DGNL' ? 'V-ACT' : 'TN THPT'], icExAll = l => icProgsIn(l).filter(p => icGroups(l, p).length), icCanRd = l => icExams(l).length > 0;
     const SKK = 'gb_ic_sk'; try { T.icSkSel = JSON.parse(localStorage.getItem(SKK)) || {}; } catch (e) { T.icSkSel = {}; }
-    function icSkPut(l, p, v) { const day = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); T.icSkSel = Object.assign(Object.fromEntries(Object.entries(T.icSkSel).filter(x => x[0] >= day)), { [icSlotKey(l) + '|' + p]: v }); try { localStorage.setItem(SKK, JSON.stringify(T.icSkSel)); } catch (e) { /* máy chặn lưu thì chỉ nhớ trong lúc mở trang */ } }
+    /* TN THPT hay V-ACT cho buổi này: theo ô chọn, rồi phần đã chọn của buổi, không có thì TN THPT. icExams chỉ trả một trong hai */
+    const icDuoOf = l => { const D = icExAll(l).filter(icDuo), set = (T.icSkSel || {})[icSlotKey(l) + '|TN'], now = (T.icPick[icSlotKey(l)] || []).find(t => D.includes(t.pr)); return D.find(p => icSkills(p)[0] === set) || (now && now.pr) || D[0]; };
+    function icExams(l) { const d = icDuoOf(l); return icExAll(l).filter(p => !icDuo(p) || p === d); }
+    /* các mục của ô chọn kỹ năng ở hàng Buổi này dạy */
+    const icBarSk = (l, p) => icDuo(p) ? icExAll(l).filter(icDuo).map(x => icSkills(x)[0]) : icSkills(p);
+    function icSkPut(l, p, v) { const day = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); T.icSkSel = Object.assign(Object.fromEntries(Object.entries(T.icSkSel).filter(x => x[0] >= day)), { [icSlotKey(l) + '|' + (icDuo(p) ? 'TN' : p)]: v }); try { localStorage.setItem(SKK, JSON.stringify(T.icSkSel)); } catch (e) { /* máy chặn lưu thì chỉ nhớ trong lúc mở trang */ } }
     function icSkOf(l, p) {
+      if (icDuo(p)) return icSkills(p)[0];
       const K = icSkills(p), slot = icSlotKey(l), ok = t => t.pr === p && K.includes(t.sk), set = (T.icSkSel || {})[slot + '|' + p], now = (T.icPick[slot] || []).find(ok); if (set) return set; if (now) return now.sk;
       const old = icPast(l).find(t => t.k < slot && ok(t) && /Reading|Listening/.test(t.sk));
       return p === 'IE' && old && old.sk === 'Reading' ? 'Listening' : K[0];
@@ -193,5 +200,5 @@ window.GBInclass = function (T, S, loadStudents, after) {
       };
       return T.icPickP = (T.icPickP || Promise.resolve()).catch(() => {}).then(go);
     }
-    return { loadInclass, icPastLoad, icPast, icHoc, icCo, icTen, icTrung, icDo, icTit, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
+    return { loadInclass, icPastLoad, icPast, icHoc, icCo, icTen, icTrung, icDo, icTit, icKey, loadIcDone, icProgsOf, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icBarSk, icMany, icDuo, icSkOf, icSkPut, icCanRd, icRandom, icSave };
 };

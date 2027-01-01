@@ -332,7 +332,7 @@
         if (r.error) throw r.error;
         st.kho = (r.data || []).filter(x => x.assignments && x.assignments.is_active);
       }
-      const khoName = p => { const g = /^GS(\d+)$/.exec(p); return g ? 'AC' + pad(g[1]) + ' Global Success' : { TN: 'AC12 TN THPT', DGNL: 'AC12 V-ACT', IE: 'IELTS', TO: 'TOEIC', GT: 'Giao tiếp' }[p] || p; };
+      const khoName = p => { const g = /^GS(\d+)$/.exec(p); return g ? 'AC' + pad(g[1]) + ' Global Success' : { TN: 'TN THPT', DGNL: 'V-ACT', IE: 'IELTS', TO: 'TOEIC', GT: 'Giao tiếp' }[p] || p; };
       async function loadOverviewFinance() {
         // Cùng công thức với tuition.html để số liệu khớp nhau.
         try {

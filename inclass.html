@@ -48,7 +48,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=8"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=9"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -142,11 +142,11 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 
   /* ---------- Bảng Thêm phần ---------- */
   function modes() {
-    const P = K.icProgsIn(l), many = P.length > 1;
+    const P = K.icProgsIn(l), many = K.icMany(l);
     return P.flatMap(p => {
       const s = l.find(z => K.icProgsOf((z.classes || {}).class_code).includes(p)), G = K.icPacks(s.classes.class_code).filter(g => g.prog === p), ex = G.filter(K.icExam), fl = G.filter(g => !K.icExam(g)), out = [];
       if (p === 'IE') ['Reading', 'Listening', 'Writing', 'Speaking'].forEach(sk => { if (ex.length && (sk !== 'Speaking' || ex.some(g => g.list.some(f => f.skill === sk)))) out.push({ sk, nm: sk, G: ex, p }); });
-      else if (p === 'GS12') { if (ex.length) out.push({ sk: 'TN THPT', nm: 'TN THPT', G: ex, p }, { sk: 'V-ACT', nm: 'V-ACT', G: ex, p }); }
+      else if (K.icDuo(p)) { if (ex.length) out.push({ sk: K.icSkills(p)[0], nm: K.icSkills(p)[0], G: ex, p }); }
       else if (ex.length) out.push({ sk: '', nm: K.icName(p), G: ex, p });
       if (fl.length) out.push({ file: 1, nm: /^GS/.test(p) ? 'Global Success' + (many ? ' ' + p.slice(2).padStart(2, '0') : '') : K.icName(p), G: fl, p });
       return out.map(m => Object.assign(m, { id: p + '|' + m.nm }));
