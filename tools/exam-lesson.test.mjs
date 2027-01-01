@@ -42,3 +42,8 @@ test('tô từ đang học trong ví dụ: dạng chia, bất quy tắc, cụm b
   t('tackle', 'We are tackling the homework.', 'We are [tackling] the homework.'); t('catastrophe', 'Two catastrophes.', 'Two [catastrophes].'); t('carry', 'She carried it.', 'She [carried] it.'); t('stop', 'He stopped.', 'He [stopped].'); t('take responsibility for', 'I took responsibility for it.', 'I [took responsibility for] it.');
   t('look sth up', 'Look the word up.', '[Look] the word [up].'); t('rise', 'Prices rose fast. They rise.', 'Prices [rose] fast. They [rise].'); t('art', 'I start the party.', 'I start the party.'); t('change one\u2019s mind', 'She changed her mind.', 'She [changed her mind].'); t('a < b', 'x < y & z', 'x &lt; y &amp; z'); t('', 'Hi.', 'Hi.');
 });
+test('CEFR: chọn được, mức lạ thì bỏ, đọc được cột CEFR trong bảng Word', () => {
+  const Z = { ly: L.clean([{ k: 'voc', t: '', r: [{ w: 'a', lv: 'B1' }, { w: 'b', lv: 'x' }] }], id) }; assert.deepEqual(plain(Z.ly[0].r.map(x => x.lv || '')), ['B1', '']);
+  L.apply(Z, { op: 'lv', s: 0, path: ['r', 1], v: 'C2' }, id, id); L.apply(Z, { op: 'lv', s: 0, path: ['r', 0], v: '' }, id, id); assert.deepEqual(plain(Z.ly[0].r.map(x => x.lv || '')), ['', 'C2']);
+  const G = plain(L.many('Từ vựng', [{ th: true, tb: [row('STT', 'TỪ VỰNG', 'TỪ LOẠI', 'CEFR', 'NGHĨA'), row('1', 'fakea', 'n', 'b2', 'giả a'), row('2', 'fakeb', 'n', '?', 'giả b')] }])); assert.deepEqual(G[0].r.map(x => x.lv || ''), ['B2', '']);
+});

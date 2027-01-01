@@ -16,7 +16,9 @@
     const isHttp = u => /^https?:\/\//i.test(u || '');
     const tmr = s => (matchMedia('(min-width:1200px)').matches && s.end) ? s.start + ' – ' + s.end : s.start;
     const sessState = (s, n) => { const k = ymd(n), h = pad(n.getHours()) + ':' + pad(n.getMinutes()); if (s.date < k || (s.date === k && h >= s.end)) return 'past'; if (s.date === k && h >= s.start) return 'live'; return 'soon'; };
-    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: 'overview', nextI: 0, todoI: 0, histM: '', feeM: '', kdAll: false, tuitionHistory: null, tuitionHistoryLoading: false };
+    const S = { c: null, code: '', data: null, a: null, answers: {}, t0: 0, busy: false, materialWeek: '', materialWeeks: [], calendarMonth: '', calendarDate: '', calWeek: '', view: new URLSearchParams(location.search).get('v') === 'vocab' ? 'vocab' : 'overview', nextI: 0, todoI: 0, histM: '', feeM: '', kdAll: false, tuitionHistory: null, tuitionHistoryLoading: false };
+    /* link Sổ từ vựng ở trang Lý thuyết có &v=vocab: mở thẳng tab đó một lần, tải lại trang thì về Tổng quan như thường */
+    if (S.view === 'vocab') try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* bị chặn */ }
 
     function mondayKey(d) { const dow = d.getDay() === 0 ? 6 : d.getDay() - 1; return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow)); }
     function errText(e) {
