@@ -218,7 +218,7 @@ body.np-open #tiles .tg{padding:3px 2px}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}#passage,#qs{padding-right:16px!important}}
 </style>
-<script src="../../gb-code.js?v=7"></script><script src="../../save-submit.js?v=2"></script>
+<script src="../../gb-code.js?v=7"></script><script src="../../save-submit.js?v=2"></script><script src="../../exam-retry.js?v=2"></script><script>GBExamRetry.start({max:0,parts:[1]})</script>
 </head>
 <body><div id="app"><header id="hd"></header>
 <div id="main"><div id="passage"></div><div id="split" title="Drag to resize"></div><div id="qs"></div></div>
@@ -1046,7 +1046,7 @@ body.np-open #tiles .tg{padding:3px 2px}
     function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
     var resume = !!state.started, items = [];
     if (resume) items.push(li(T("Bạn còn " + fmt(LIMIT - state.used) + " để hoàn thành bài.")));
-    items.push(li(T("Đây là một lượt thi (test attempt) duy nhất và được tính điểm vào kết quả của bạn.")));
+    items.push(li(T("Bài này được làm lại nhiều lần, điểm tính ở lần đầu.")));
     items.push(li(T("Bài thi thử gồm 5 phần, 50 câu, thời gian 60 phút. Chuyển qua lại giữa các phần tự do.")));
     items.push(li(T("Đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì đồng hồ dừng, mở lại sẽ làm tiếp với số thời gian còn lại.")));
     items.push(li(T("Bài làm được lưu tự động.")));

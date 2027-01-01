@@ -22,6 +22,8 @@
   function frame(f) {
     if (tpl) return Promise.resolve();
     return fetch(ROOT + FRAME[f] + ver + '.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('frame'); return r.text(); }).then(function (t) {
+      /* file Mock làm khung có sẵn nút Làm lại không giới hạn; đề soạn theo live.tries của riêng nó nên bỏ đi */
+      t = t.replace(/<script src="[^"]*exam-retry\.js[^"]*"><\/script><script>GBExamRetry\.start\([^<]*\)<\/script>/, '').replace('Bài này được làm lại nhiều lần, điểm tính ở lần đầu.', 'Đây là một lượt thi (test attempt) duy nhất và được tính điểm vào kết quả của bạn.');
       var a = t.indexOf('window.DATA='), b = t.indexOf('</script>', a); if (a < 0 || b < 0) throw new Error('frame');
       T = JSON.parse(t.slice(a + 12, b).replace(/;\s*$/, '')); tpl = [t.slice(0, a), t.slice(b).replace(/<script src="[^"]*inclass-focus\.js[^"]*"><\/script>/, '')]; /* khung mượn có sẵn file này, TOEIC không dùng nên bỏ ra, build tự thêm */
     });

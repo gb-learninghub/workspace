@@ -299,7 +299,7 @@ table.tb td{background:#faf8f4}
 <style id="phonehide">/* điện thoại: không có Student's notes, số câu và chú thích highlight */
 @media (max-width:700px){#np,#npt,#qnp,#qnx,.ib[title="Student's notes"],.ptag .pcount,.shleg,ul.intro li.nomob,ul.intro li:has(.nthi){display:none!important}#fcard input,#fcard select{font-size:16px!important}}
 </style>
-<script src="../../gb-code.js?v=7"></script><script src="../../save-submit.js?v=2"></script><script src="../../gap-fit.js?v=3"></script>
+<script src="../../gb-code.js?v=7"></script><script src="../../save-submit.js?v=2"></script><script src="../../exam-retry.js?v=2"></script><script>GBExamRetry.start({max:0,parts:[1,2,3,4]})</script><script src="../../gap-fit.js?v=3"></script>
 <style id="onenum">/* mỗi câu một số: ẩn số lặp ở đầu dòng, giữ số cạnh ô điền */
 #pw .rn{display:none!important}#pw .sentr:not(.qa):has(.rn){padding-left:0!important}</style>
 </head>
@@ -620,7 +620,7 @@ table.tb td{background:#faf8f4}
     function li() { var l = h("li", {}); for (var i = 0; i < arguments.length; i++) l.appendChild(arguments[i]); return l; }
     var resume = !!state.started, items = [];
     if (resume) items.push(li(T(state.used < AUD ? "Audio sẽ chạy tiếp từ " + clk(state.used) + "." : "Bạn còn " + clk(LIMIT - state.used) + " để kiểm tra đáp án.")));
-    items.push(li(T("Đây là một lượt thi (test attempt) duy nhất và được tính điểm vào kết quả của bạn.")));
+    items.push(li(T("Bài này được làm lại nhiều lần, điểm tính ở lần đầu.")));
     items.push(li(T("Audio chạy một lần cho cả 4 part, không dừng, không tua, không nghe lại. Part tự chuyển khi audio sang part mới. Bạn vẫn xem và sửa câu hỏi ở các part tự do.")));
     items.push(li(T("Audio và đồng hồ chỉ chạy khi bạn đang ở trang này. Thoát ra thì dừng, mở lại sẽ nghe tiếp từ chỗ đã dừng.")));
     items.push(li(T("Hết audio, bạn có 10 phút để kiểm tra đáp án. Hết giờ bài tự nộp.")));
