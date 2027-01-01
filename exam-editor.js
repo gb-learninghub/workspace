@@ -93,8 +93,20 @@ window.GBExamEditor = (() => {
 
     /* ---- cửa sổ; gone: việc cần làm khi người dùng tự đóng (nút, X, Esc, bấm ra ngoài) ---- */
     const saveAs = (b, name) => { const a = el('a'), h = URL.createObjectURL(new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })); a.href = h; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(h), 5000); };
-    /* file Word mẫu đủ các dạng bài, chép đè câu của mình vào rồi thả lên (template ở exam-word.js) */
-    const tpl = () => { const t = btn('btn-soft', 'Template', () => { const r = window.GBExamWord.template(); saveAs(r.b, r.name); }); t.title = 'File Word mẫu, đủ các dạng bài'; return t; };
+    /* file Word mẫu theo chương trình, kỹ năng, dạng bài (template ở exam-word.js): chép đè câu của mình vào rồi thả lên. Mở ra chọn sẵn theo bài đang soạn */
+    const tpl = () => { const t = btn('btn-soft', 'Template', tplWin); t.title = 'File Word mẫu theo chương trình, dạng bài'; return t; };
+    function tplWin() {
+      const WD = window.GBExamWord, ALL = 'Tất cả', b = el('div', 'sd-pub sd-tpl'), grid = el('div', 'sd-tg'), pr = el('select'), sk = el('select'), nd = el('select'), cell = (t, s, L) => { const l = el('label', 'sd-opt'); L.forEach(x => s.append(new Option(x[1], x[0]))); l.append(el('b', '', t), s); b.append(l); return l; };
+      cell('Chương trình', pr, [['gs', 'Global Success'], ['ie', 'IELTS'], ['to', 'TOEIC'], ['tn', 'TN THPT'], ['va', 'V-ACT']]); const skL = cell('Kỹ năng', sk, IE.SKILLS.map(x => [x, x])), ndL = cell('Nội dung', nd, [['', ALL], ...['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết'].map(x => [x, x])]);
+      const f = X.fmtOf(row.program), k = S.format === 'ie' ? S.skill : S.type; pr.value = ['ie', 'to', 'tn', 'va'].includes(f) ? f : 'gs'; if (IE.SKILLS.includes(k)) sk.value = k; b.append(grid);
+      const set = () => pr.value === 'ie' ? sk.value : pr.value, ticks = () => [...grid.querySelectorAll('.sd-tk')], on = () => ticks().filter(z => z.getAttribute('aria-checked') === 'true').map(z => z.dataset.f);
+      const go = btn('btn-primary', 'Tải file', () => { const all = ticks().length, L = on(), r = WD.template(set(), { nd: pr.value === 'gs' ? nd.value : '', ...(all && L.length < all ? { forms: L } : {}) }); saveAs(r.b, r.name); }), flip = btn('sd-lk', '', () => { const v = !on().length; ticks().forEach(z => z.setAttribute('aria-checked', v)); count(); }), count = () => { const n = on().length; go.disabled = ticks().length > 0 && !n; flip.textContent = n ? 'Bỏ chọn hết' : 'Chọn hết'; };
+      const paint = () => {
+        const g = pr.value === 'gs', pick = g || pr.value === 'to', s = set(), F = WD.formsOf(s, nd.value); skL.hidden = pr.value !== 'ie'; ndL.hidden = !g; grid.classList.toggle('is-1', pr.value === 'to');
+        grid.replaceChildren(...F.map(x => { if (!pick) return el('span', '', x); /* file luôn đủ các phần này, chỉ ghi ra cho biết */ const z = btn('sd-tk', WD.titleOf(s, x), () => { z.setAttribute('aria-checked', z.getAttribute('aria-checked') !== 'true'); count(); }); z.dataset.f = x; z.setAttribute('role', 'checkbox'); z.setAttribute('aria-checked', 'true'); return z; })); if (pick) grid.prepend(flip); count();
+      };
+      pr.onchange = sk.onchange = nd.onchange = paint; paint(); win('Template', b, [closer('Hủy'), go]);
+    }
     function win(title, body, acts, gone) {
       closeWin(); const d = el('div', 'dlg'), w = el('div', 'card'), a = el('div', 'acts'); d.id = 'sd-dlg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', title);
       a.append(...acts); w.append(el('h2', '', title), body, a); d.append(w); let down = false;
