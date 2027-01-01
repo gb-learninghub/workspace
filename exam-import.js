@@ -751,7 +751,7 @@
   }
   /* dòng Dạng bài chỉ dùng cho đề đọc kiểu gs; chương trình khác thì bỏ dòng đó ra khỏi đề */
   function parse1(format, de, key, skill) {
-    const tags = de.some(p => tagOf(p)), cut = L => tags && Array.isArray(L) && format !== 'gs' && !L.marked ? Object.assign(L.filter(p => !tagOf(p)), { ...L, length: undefined }) : L;
+    const tags = de.some(p => tagOf(p)), cut = L => tags && Array.isArray(L) && format !== 'gs' && !L.marked ? Object.assign(L.filter(p => !tagOf(p)), Object.fromEntries(Object.entries(L).filter(([k]) => !/^\d+$/.test(k)))) : L; /* giữ thuộc tính gắn thêm của key, không chép lại từng dòng */
     const doc = cite(seal(polish(parse(format, tags && format !== 'gs' ? de.filter(p => !tagOf(p)) : de, cut(key) || key, skill)))), O = root.GBExamOps; if (O && O.tagged) O.tagged(doc); else doc.parts.forEach(P => { delete P.want; }); return doc;
   }
 

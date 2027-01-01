@@ -213,3 +213,8 @@ test('Dẫn chứng: tìm đúng câu trong bài đọc rồi tô, bỏ khỏi g
 test('đề TN THPT: dòng Dẫn chứng dưới từng câu trong key cũng nhận', () => {
   const K2 = mk(seq(1, 40, n => [`Câu ${n}. ${ans(n)} – Vì thế ${n}.`, ...(n === 23 ? ['Dẫn chứng: Some word here.'] : [])])), d = J(X.parse('tn', DE, K2)); assert.equal(Q(d, 23).ev, 'Some word here.'); assert.equal(Q(d, 23).exp, 'Vì thế 23.'); assert.equal(Q(d, 24).ev, '');
 });
+
+test('IELTS có dòng Dạng bài và key riêng: không đứng, key giữ thuộc tính gắn thêm', () => {
+  const c2 = vm.createContext({ console }); ['exam-import.js', 'exam-ielts.js'].forEach(f => vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), c2)); const X = c2.GBExamImport, p = t => ({ t, s: [...t].map(() => '') }), de = ['Reading Passage 1', 'The Brain', 'Human intelligence is an elusive quality that we all think we know.', 'Dạng bài: Yes/No/Not given (Đọc)', 'Questions 1–2. Do the following statements agree with the information?', '1. Malaria started among the ancient Greeks.', '2. Malaria has been eradicated.'].map(p), key = ['1. NO', '2. YES'].map(p); key.mark2 = 'x';
+  const d = X.parse('ie', de, key, 'Reading'); assert.equal(d.parts.flatMap(P => P.qs.map(q => q.n + q.key)).join(), '1B,2A'); assert.ok(!JSON.stringify(d.parts).includes('Dạng bài'));
+});

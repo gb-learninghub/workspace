@@ -128,7 +128,11 @@
     }
     function show(b, on) { var o = on ? '' : 'none'; if (b.style.display === o) return; if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); }
     /* phần không có ở trang này thì coi như không khóa, kẻo ẩn hết */
+    /* trong giờ học Practice không cần nộp, không tính điểm: ẩn nút Submit (Bảo chốt 01/01/2027); Writing vẫn nộp để chấm */
+    document.head.insertAdjacentHTML('beforeend', '<style>html.gb-lop.gb-lop.gb-lop :is(.sbar:not(:has(.sdone,.ghost)),.sbar .pill:not(.ghost),#hd button[title^="Submit"],.gb-nop){display:none!important}</style>');
     function hold() {
+      var lop = R.length > 0 && !/-writing-/.test(location.pathname); document.documentElement.classList.toggle('gb-lop', lop);
+      if (lop) [].forEach.call(document.querySelectorAll('#ft button, #hd button'), function (b) { if (/^Submit/.test(b.textContent.trim())) b.classList.add('gb-nop'); });
       var A = W, B = [].slice.call(document.querySelectorAll('.tabs, #ft .seq')).filter(function (b) { return b.querySelector('.tab'); }); if (!B.length) return;
       if (A && !A.some(function (i) { return i < B[0].querySelectorAll('.tab').length; })) A = null;
       B.forEach(function (b) { [].forEach.call(b.querySelectorAll('.tab'), function (t, i) { show(t, !A || A.indexOf(i) >= 0); }); });

@@ -35,7 +35,14 @@ window.GBInclass = function (T, S, loadStudents, after) {
       (await Promise.all(N.map(d => S.c.from('sessions').select('class_id,session_date,start_time,status').in('session_date', d)))).forEach(r => { if (r.error) throw r.error; (r.data || []).forEach(s => { const k = s.session_date + '|' + hhmm(s.start_time); if (T.icPick[k] && !['cancel', 'cancel_free', 'holiday'].includes(s.status)) (ok[k] = ok[k] || []).push(s.class_id); }); });
       T.icKnow = new Set(K); T.icOk = ok;
     }
-    function icPast(l) {
+    /* Từ 02/01/2027 phần của buổi chỉ tính là đã học khi bấm Xong phần này ở trang In-class (x: 1); buổi trước ngày đó chưa có nút nên tính hết */
+    const icXong = t => !!t.x || t.d < '2027-01-02', icPast = l => icAll(l).filter(icXong);
+    /* phần đã chọn ở buổi trước mà chưa chốt Xong, sau đó cũng chưa dạy xong; mới nhất đứng đầu */
+    function icDo(l) {
+      const slot = icSlotKey(l), A = icAll(l).filter(t => t.k < slot), now = T.icPick[slot] || [], has = (x, t) => x.u === t.u && (!(x.p || []).length || ((t.p || []).length && t.p.every(i => x.p.includes(i)))), out = [];
+      A.forEach(t => { if (!icXong(t) && !now.some(x => has(x, t)) && !out.some(x => has(x, t)) && !A.some(x => icXong(x) && x.k >= t.k && has(x, t))) out.push(t); }); return out;
+    }
+    function icAll(l) {
       const slot = icSlotKey(l), cls = [...new Set(l.map(s => s.class_id))];
       return Object.keys(T.icPick).filter(k => k !== slot).sort().reverse().flatMap(k => { const on = T.icOk && T.icKnow.has(k) ? (T.icOk[k] || []).filter(c => cls.includes(c)) : cls; return on.length ? T.icPick[k].filter(t => t.c ? t.c.some(c => on.includes(c)) : icProgsIn(l).some(p => (T.ic || []).some(f => f.prog === p && icKey(f.url) === t.u))).map(t => Object.assign({}, t, { d: k.slice(0, 10), k })) : []; });
     }
@@ -105,6 +112,15 @@ window.GBInclass = function (T, S, loadStudents, after) {
         const a = t.indexOf('window.DATA='); return a < 0 ? [] : names(JSON.parse(t.slice(a + 12, t.indexOf('</script>', a)).trim().replace(/;$/, '')));
       })().catch(e => { delete T.icPt[f.u]; throw e; });
     }
+    /* Tiêu đề bài đọc của từng phần, cùng thứ tự với icPart; phần không có tiêu đề thì rỗng (Bảo yêu cầu 01/01/2027) */
+    function icTit(u) {
+      T.icTi = T.icTi || {}; if (T.icTi[u]) return T.icTi[u];
+      const d = (/soan\/de-inclass\.html\?d=(\d+)/.exec(u) || [])[1], tit = D => (D.passages || []).filter((p, i) => !D.use || D.use.inclass.at.includes(i)).map(p => String(p.title || '').trim()).map(x => /^(Questions?|Câu|Part|Passage) ?\d/i.test(x) ? '' : x);
+      return T.icTi[u] = (async () => {
+        if (d) { const r = await S.c.from('exam_docs').select('live').eq('id', Number(d)).maybeSingle(); if (r.error) throw r.error; return tit((r.data || {}).live || {}); }
+        const r = await fetch(u); if (!r.ok) throw new Error(u); const t = await r.text(), a = t.indexOf('window.DATA='); return a < 0 ? [] : tit(JSON.parse(t.slice(a + 12, t.indexOf('</script>', a)).trim().replace(/;$/, '')));
+      })().catch(() => { delete T.icTi[u]; return []; });
+    }
     const icNo = (sk, nm, i) => (/(\d+)/.exec(nm) || [0, i + 1])[1], icGroups = (l, p) => { const s = l.find(z => icProgsOf((z.classes || {}).class_code).includes(p)); return s ? icPacks((s.classes || {}).class_code).filter(g => g.prog === p && icExam(g)) : []; };
     const icCls = (l, p) => [...new Set(l.filter(s => icProgsOf((s.classes || {}).class_code).includes(p)).map(s => s.class_id))];
     /* số em đã làm một phần, tính trên các lớp cùng chương trình trong buổi */
@@ -158,5 +174,5 @@ window.GBInclass = function (T, S, loadStudents, after) {
       };
       return T.icPickP = (T.icPickP || Promise.resolve()).catch(() => {}).then(go);
     }
-    return { loadInclass, icPast, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
+    return { loadInclass, icPast, icDo, icTit, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
 };

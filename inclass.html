@@ -13,13 +13,13 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 .ic button{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0;min-height:0;text-align:left;cursor:pointer;white-space:nowrap}
 .ic :is(button,a):focus-visible{outline:2px solid #C9922B;outline-offset:-2px}
 #hd{position:fixed;z-index:3;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:20px;padding:0 16px;background:#16181D;color:#CFD2D8;white-space:nowrap}
-#hd b{color:#fff;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#hd span{flex:none}#live{margin-left:auto}#tabs,#add2{display:none}
+#hd b{color:#fff;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#hd span{flex:none}#live{margin-left:auto}#tabs,#add2,#done2{display:none}
 .u{font-weight:700!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#A9A498}.u:hover{color:#8A6100}
 #side{position:fixed;z-index:2;top:44px;left:0;bottom:0;width:var(--sb);box-sizing:border-box;padding:0 16px 16px;background:#F3F2EF;overflow-y:auto}
-#side h2:first-child{box-sizing:border-box;height:var(--ht,44px)!important;line-height:calc(var(--ht,44px) - 1px)!important}#side h2{margin:0;height:44px;line-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid #6B6F78}#side h2:nth-of-type(2){margin-top:20px}
+#side h2:first-child{box-sizing:border-box;height:var(--ht,44px)!important;line-height:calc(var(--ht,44px) - 1px)!important}#side h2{margin:0;height:44px;line-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid #6B6F78}#side h2:not(:first-child){margin-top:20px}
 .rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;height:44px;border-bottom:1px solid #DDD9D0!important}
 .rw span{overflow:hidden;text-overflow:ellipsis;line-height:30px;border-bottom:3px solid transparent;justify-self:start;max-width:100%;box-sizing:border-box}.rw time{color:#5F6B7A;line-height:30px;border-bottom:3px solid transparent}.rw:hover span{color:#8A6100}
-.rw[aria-current=true] span{font-weight:700;border-color:#E0AE3E}.rw.old:not([aria-current=true]) span{color:#5F6B7A}.no{box-sizing:border-box;margin:0;height:44px;line-height:44px;color:#5F6B7A;border-bottom:1px solid #DDD9D0}
+.rw[aria-current=true] span{font-weight:700;border-color:#E0AE3E}.rw.old:not([aria-current=true]) span{color:#5F6B7A}.rw.ti{height:66px;align-content:center;row-gap:0}.rw small{grid-column:1/-1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:20px;color:#5F6B7A}.rw time.ok{color:#14502E;font-weight:700}.no{box-sizing:border-box;margin:0;height:44px;line-height:44px;color:#5F6B7A;border-bottom:1px solid #DDD9D0}
 #wrap{position:fixed;top:44px;left:var(--sb);right:0;bottom:0;background:#fff}
 #wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}#wrap iframe.on{display:block}
 #msg{position:absolute;inset:0;overflow:auto;padding:28px 32px;box-sizing:border-box}#msg[hidden],#pn[hidden]{display:none}
@@ -33,7 +33,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 .f .c{grid-template-columns:minmax(0,1fr) auto 56px}.f .c .nm{font-weight:400}.f .c .u{justify-self:end}
 @media(max-width:1249px){
   body.ic{--sb:0px}#side{display:none}#hd{gap:14px;padding:0 12px}#hd b{max-width:26vw}#when,#live{display:none}
-  #tabs{display:flex;flex:1;min-width:0;gap:16px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}#add2{display:block;flex:none;color:#fff;height:44px}
+  #tabs{display:flex;flex:1;min-width:0;gap:16px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}#add2,#done2:not([hidden]){display:block;flex:none;color:#fff;height:44px}
 }
 @media(max-width:640px){
   #msg{padding:20px 16px}#pt{padding:0 16px;gap:18px}#pl{padding:0 16px 24px}
@@ -43,11 +43,11 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 }
 </style></head>
 <body class="ic">
-<div id="hd" role="banner"><b id="who">In-class</b><span id="when"></span><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="add2" class="u" data-add>Thêm</button></div>
+<div id="hd" role="banner"><b id="who">In-class</b><span id="when"></span><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="done2" class="u" data-done hidden>Xong</button><button type="button" id="add2" class="u" data-add>Thêm</button></div>
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=4"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=5"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -73,17 +73,20 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     const L = (r.data || []).filter(x => !OFF.includes(x.status)); return L.length ? L : r.data || [];
   }
   /* ---------- Phần đã dạy: phần đã chọn ở các buổi trước của những lớp này, bỏ buổi hủy, nghỉ, dời (K.icPast) ---------- */
-  const mine = () => (T.icPick[key] || []), old = () => K.icPast(l).filter(t => t.k < key);
+  const mine = () => (T.icPick[key] || []), left = () => K.icDo(l), now = () => cur && !cur.d && mine().find(t => same(t, cur)), old = () => K.icPast(l).filter(t => t.k < key);
   /* ngày dạy gần nhất của từng phần: "file|thứ tự phần", cả file là -1 */
   const when = () => { const m = {}; old().forEach(t => ((t.p || []).length ? t.p : [-1]).forEach(i => { const k = t.u + '|' + i; if (!m[k]) m[k] = t.d; })); return m; };
   /* "Đề 13 · Reading · Passage 2" thành "Reading 13, Passage 2"; bài không chia kỹ năng thì giữ tên */
   function short(t) { if (!t.sk) return t.n; const a = String(t.n).split(' · '), tail = a[a.length - 1], no = (/^Đề (\d+)/.exec(t.g || '') || [])[1], sk = t.sk === 'Đề' ? '' : t.sk, head = no ? (sk || 'Đề') + ' ' + no : [t.g, sk].filter(Boolean).join(' '); return head + ((t.p || []).length && tail !== t.sk && tail !== t.g ? ', ' + tail : ''); }
+  /* tiêu đề bài đọc dưới tên phần: lấy từ file đề, chưa tải xong thì để trống rồi vẽ lại */
+  const TI = {}; function tit(t) { if (!(t.p || []).length || /Listening|Writing|Speaking/.test(t.sk || '')) return ''; if (!TI[t.u]) { TI[t.u] = []; K.icTit(t.u).then(L => { TI[t.u] = L; if (L.some(Boolean)) draw(); }); } return t.p.map(i => TI[t.u][i]).filter(Boolean).join(', '); }
+  const sub = t => { const x = tit(t); return x ? `<small title="${esc(x)}">${esc(x)}</small>` : ''; }, ti = t => tit(t) ? ' ti' : '';
   const same = (a, b) => !!a && !!b && a.u === b.u && (a.p || []).join('.') === (b.p || []).join('.') && (a.d || '') === (b.d || '');
 
   /* ---------- Vẽ ---------- */
   function draw() {
-    const M = mine(), O = old(), one = (t, i, o) => `<button type="button" class="rw${o ? ' old' : ''}" data-${o ? 'o' : 'm'}="${i}" aria-current="${same(t, cur)}" title="${esc(t.n + (o ? ', dạy ngày ' + dm(t.d) : ''))}"><span>${esc(short(t))}</span>${o ? `<time>${dm(t.d)}</time>` : ''}</button>`;
-    const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${M.map((t, i) => one(t, i)).join('') || '<p class="no">Chưa chọn phần</p>'}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button><h2>Đã dạy</h2>${O.length ? `<button type="button" class="rw" data-hist aria-expanded="${hist}"><span class="u">${hist ? 'Thu gọn' : 'Xem ' + O.length + ' phần'}</span></button>${hist ? O.map((t, i) => one(t, i, 1)).join('') : ''}` : '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top;
+    const M = mine(), O = old(), one = (t, i, o) => `<button type="button" class="rw${o ? ' old' : ''}${ti(t)}" data-${o ? 'o' : 'm'}="${i}" aria-current="${same(t, cur)}" title="${esc(t.n + (o ? ', dạy ngày ' + dm(t.d) : ''))}"><span>${esc(short(t))}</span>${o ? `<time>${dm(t.d)}</time>` : t.x ? '<time class="ok">Xong</time>' : ''}${sub(t)}</button>`, N = now(), D = left();
+    const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${M.map((t, i) => one(t, i)).join('') || '<p class="no">Chưa chọn phần</p>'}${N ? `<button type="button" class="rw" data-done><span class="u">${N.x ? 'Mở lại phần này' : 'Xong phần này'}</span></button>` : ''}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button>${D.length ? `<h2>Dạy dở</h2>${D.map((t, i) => `<button type="button" class="rw${ti(t)}" data-l="${i}" title="Dạy tiếp ${esc(t.n)}"><span>${esc(short(t))}</span><time>${dm(t.d)}</time>${sub(t)}</button>`).join('')}` : ''}<h2>Đã dạy</h2>${O.length ? `<button type="button" class="rw" data-hist aria-expanded="${hist}"><span class="u">${hist ? 'Thu gọn' : 'Xem ' + O.length + ' phần'}</span></button>${hist ? O.map((t, i) => one(t, i, 1)).join('') : ''}` : '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top; $('done2').hidden = !N; $('done2').textContent = N && N.x ? 'Mở lại' : 'Xong';
     $('tabs').innerHTML = M.map((t, i) => `<button type="button" data-m="${i}" aria-current="${same(t, cur)}">${esc(short(t))}</button>`).join('') + (cur && cur.d ? `<button type="button" aria-current="true">${esc(short(cur))}</button>` : ''); const on = $('tabs').querySelector('[aria-current=true]'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20;
     $('msg').hidden = !!cur; if (!cur) empty();
   }
@@ -99,7 +102,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   const atOf = L => { const i = L.findIndex(b => b.classList.contains('on')); return i < 0 ? L.findIndex(b => b.closest('.pcap')) : i; };
   /* đường kẻ dưới chữ Buổi này ngang với đường kẻ dưới tên bài (Bảo yêu cầu 01/01/2027) */
   function ke(d) { const h = d.querySelector('#hd'), b = h && h.offsetWidth ? Math.round(h.getBoundingClientRect().bottom) : 0; if (b >= 40 && b <= 90) document.querySelector('#side').style.setProperty('--ht', b + 'px'); }
-  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; if (f.el.classList.contains('on')) ke(d); f.el.contentWindow.GBPhan = f.p; /* remote điện thoại chỉ hiện phần này */ try { const M = mine().find(t => t.u === f.u); f.el.contentWindow.GBMoi = M && key.slice(0, 10) === ymd(new Date()) ? M.p || [] : null; } catch (e) { /* trang đang tải */ } [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? 'none' : ''; if (b.style.display !== o) { if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); } }); }
+  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; if (f.el.classList.contains('on')) ke(d); f.el.contentWindow.GBPhan = f.p; f.el.contentWindow.GBXong = mine().filter(t => t.x && t.u === f.u).flatMap(t => (t.p || []).length ? t.p : [-1]); /* phần đã chốt Xong: máy em tắt màu (class-hl.js) */ /* remote điện thoại chỉ hiện phần này */ try { const M = mine().find(t => t.u === f.u); f.el.contentWindow.GBMoi = M && key.slice(0, 10) === ymd(new Date()) ? M.p || [] : null; } catch (e) { /* trang đang tải */ } [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? 'none' : ''; if (b.style.display !== o) { if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); } }); }
   function jump(f) { const L = tabsOf(f), W = f.p.filter(i => i < L.length); if (W.length && !W.includes(atOf(L))) L[W[0]].click(); dim(f); }
   /* nút câu trước, câu sau hay máy khác đưa sang phần không chọn thì về phần đã chọn gần nhất */
   function keep(f) { dim(f); if (!f.ready || !f.p.length) return; const L = tabsOf(f), W = f.p.filter(i => i < L.length), at = atOf(L); if (at >= 0 && W.length && !W.includes(at)) L[W.reduce((a, i) => Math.abs(i - at) < Math.abs(a - at) ? i : a)].click(); }
@@ -120,7 +123,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   function tell(m) { try { if (ch) ch.send({ type: 'broadcast', event: 'icb', payload: m }); } catch (e) { /* mất mạng */ } }
   async function pull() { const r = await S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle(); if (!r.error) { T.icPick = (r.data || {}).value || {}; fix(); } }
   /* phần đang mở vừa bị bỏ hoặc đổi thì chuyển sang phần còn lại */
-  function fix() { const M = mine(); if (cur && !cur.d && !M.some(t => same(t, cur))) show(M.find(t => t.u === cur.u) || M[0] || null, true); else if (!cur && M.length && $('pn').hidden) show(M[0], true); else draw(); if (!$('pn').hidden) list(); }
+  function fix() { const M = mine(); if (cur && !cur.d && !M.some(t => same(t, cur))) show(M.find(t => t.u === cur.u) || M[0] || null, true); else if (!cur && M.length && $('pn').hidden) show(M[0], true); else draw(); Object.values(frames).forEach(f => dim(f)); if (!$('pn').hidden) list(); }
   async function save(fn) {
     const n = ++seq, was = T.icPick; T.icPick = Object.assign({}, was, { [key]: fn(was[key] || []) }); fix();
     try { const v = await K.icSave(key, fn); if (n === seq) { T.icPick = v; fix(); } tell({ t: 'list' }); } catch (e) { LMS.toast('Không lưu được: ' + LMS.friendlyError(e)); if (n === seq) { T.icPick = was; fix(); } }
@@ -195,6 +198,8 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !document.body.contains(b) || b.closest('#lms-login')) return; const d = b.dataset;
     if ('hist' in d) { hist = !hist; draw(); const x = document.querySelector('[data-hist]'); if (x) x.focus({ preventScroll: true }); return; }
+    if ('done' in d) { const c = now(); if (!c) return; const on = !c.x; save(L => L.map(t => { if (!same(t, c)) return t; const z = Object.assign({}, t); if (on) z.x = 1; else delete z.x; return z; })); LMS.toast(on ? 'Đã chốt xong ' + short(c) : 'Mở lại ' + short(c)); const x = [...document.querySelectorAll('[data-done]')].find(z => z.offsetParent); if (x) x.focus({ preventScroll: true }); return; }
+    if (d.l) { const t = left()[+d.l], e = Object.assign({}, t); ['d', 'k', 'x'].forEach(k => delete e[k]); $('pn').hidden = true; save(L => L.some(z => same(z, e)) ? L : L.concat(e)); show(mine().find(z => same(z, e)) || null); return; }
     if ('add' in d) openP(); else if ('x' in d) shut(); else if (d.m) { $('pn').hidden = true; show(mine()[+d.m]); } else if (d.o) { $('pn').hidden = true; show(old()[+d.o]); }
     else if (d.tab) { tab = d.tab; fill(mode()); $('pl').scrollTop = 0; list(); const x = [...$('pt').children].find(z => z.dataset.tab === tab); if (x) x.focus({ preventScroll: true }); }
     else if ('auto' in d) auto(b); else if ('ok' in d) { const L = hint.L; save(M => M.length ? M : L); } else if (b.classList.contains('c')) pick(b);
