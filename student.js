@@ -497,7 +497,7 @@
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || (pool ? 'Bài kế tiếp' : 'Chưa làm'));
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
         if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), pLock: pLock(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
-        return `<section class="fx-box fx-todo${pool ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh">${hd}${pool ? '' : pg}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pool ? `<div class="fx-go"><button type="button" class="fx-btn" data-todo-lib="${esc(nTab[0])}">Đề khác</button>` : ''}${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}${pool ? '</div>' : ''}</div></section>`;
+        return `<section class="fx-box fx-todo${pool ? ' has-tf' : ''}" aria-label="${lab}"><div class="fx-bh">${hd}${pool ? '' : pg}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       /* lý thuyết em bấm Lưu bài: chỉ giữ số đề, mở ra là bản mới nhất */
       const lySaved = (S.saved || []).length ? fold('lysave', 'Lý thuyết đã lưu', `${S.saved.length} bài`, false, S.saved.map(x => `<div class="fx-lr"><span>${esc(String(x.t || 'Bài ' + x.d).replace(/ - /g, ' · '))}</span><a class="fx-link" href="soan/de-lesson.html?d=${Number(x.d)}&s=${encodeURIComponent(S.code)}">Mở</a></div>`).join('')) : '';
@@ -855,7 +855,6 @@
         const nav = e.target.closest('[data-student-view]');
         if (nav && nav.dataset.studentView === 'tuition') { openInfo('fee'); return; }
         if (nav) { if (nav.dataset.studentView !== S.view) { S.view = nav.dataset.studentView; window.scrollTo(0, 0); renderHome(); } return; }
-        const tl = e.target.closest('[data-todo-lib]'); if (tl) { S.libProg = tl.dataset.todoLib; S.libGroup = null; S.view = 'library'; renderHome(); scrollTo(0, 0); return; }
         const ts = e.target.closest('[data-todo-s]'); if (ts) { S.todoS = ts.dataset.todoS; S.todoF = 'IE'; S.todoM = false; renderHome(); const f = document.querySelector('[data-todo-f="IE"]'); if (f) f.focus({ preventScroll: true }); return; }
         const tf = e.target.closest('[data-todo-f]'); if (tf) { const ie = tf.dataset.todoF === 'IE'; S.todoM = ie && !S.todoM; if (!ie) S.todoS = ''; S.todoF = tf.dataset.todoF; S.todoI = 0; renderHome(); const f = document.querySelector('.fx-tf [aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); return; }
         const pgb = e.target.closest('[data-pg]');
