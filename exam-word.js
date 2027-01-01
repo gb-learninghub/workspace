@@ -375,7 +375,7 @@
     P.forEach(p => {
       if (p.t) o += para(run(p.f + ': ' + p.t, { b: 1, n: YEL }), { top: 240, bot: 60, keep: 1 });
       p.L.forEach(x => {
-        const c = x[1] === ' ' ? x[0] : '', t = c ? x.slice(2) : x; if (c === '!') { o += para(run(t, { b: 1, n: YEL }), { top: p.t ? 60 : 240, bot: 60, keep: 1 }); return; }
+        const c = /^[!*^~] /.test(x) ? x[0] : '', t = c ? x.slice(2) : x; if (c === '!') { o += para(run(t, { b: 1, n: YEL }), { top: p.t ? 60 : 240, bot: 60, keep: 1 }); return; }
         if (c === '*') { o += para(B(t), { keep: 1 }); return; } if (c === '^') { o += para(B(t), { jc: 'center', keep: 1 }); return; } if (c === '~') { o += para(line(t)); return; }
         t.split('\n').forEach(z => { const q = /^((?:Question )?\d{1,3}\.)(?: (.*))?$/.exec(z); o += q ? para(B(q[1]) + (q[2] ? run(' ') + line(q[2]) : ''), { top: 60, keep: 1 }) : para(opts(z), TB); });
       });
