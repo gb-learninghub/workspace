@@ -418,3 +418,5 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .bt
 .sd-stage{position:relative}.sd-dev:not([hidden])+.sd-none:not([hidden]){position:absolute;top:24px;left:0;right:0;text-align:center}
 /* mục Từ khó do AI gợi ý, chưa bấm Đã xem (01/01/2027) */
 .sd-ai{margin:0;font-size:13px;font-weight:600;color:#8A4B08;white-space:nowrap}
+/* IELTS ở Lý thuyết: mỗi bài đọc, Part một hàng */
+#soan#soan#soan#soan#soan#soan.is-col .sd-edit>.kho-sub>button[role=tab][hidden]{display:none!important}
