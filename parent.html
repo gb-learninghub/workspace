@@ -482,6 +482,7 @@ h2{font-size:18px}
     var l = nexts(ch), same = nextKey(l[0]) === shown; if (!same && modal.hidden) { ni = 0; render(); } else if (same && l[ni]) e.textContent = leftTx(l[ni]);
   }, 15000);
 
+  window.addEventListener('resize', libFit); /* xoay máy thì đề đang xem vẫn nằm giữa */
   window.addEventListener('hashchange', load);
   load();
 })();
