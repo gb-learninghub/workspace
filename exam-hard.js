@@ -166,26 +166,28 @@
     }
     return n;
   }
-  /* ---- Ngữ pháp (Bảo duyệt 01/01/2027; hàm grammar-hard): nút riêng, mỗi điểm một mục mẫu Ngữ pháp có ai: 1. Bài có bài đọc, lời thoại thì quét chữ đó (TN THPT, V-ACT gộp mọi bài đọc, tối đa GALL điểm), không thì quét câu của phần đang mở. Chỉ bài đọc mới được trích câu; không bao giờ lấy câu trong lời thoại, câu hỏi */
+  /* ---- Ngữ pháp (Bảo duyệt 01/01/2027; hàm grammar-hard): nút riêng, mỗi điểm một mục mẫu Ngữ pháp có ai: 1. Bài có bài đọc, lời thoại thì quét chữ đó (TN THPT, V-ACT gộp cả đề, tối đa GALL điểm: items là câu hỏi không thuộc loại đọc hiểu, AI ưu tiên điểm các câu này đang hỏi, rồi mới tới bài đọc), không thì quét câu của phần đang mở. Chỉ bài đọc mới được trích câu; không bao giờ lấy câu trong lời thoại, câu hỏi */
   const GONE = 3, GALL = 5, GAP = /_{2,}|\.{4,}|\u2026{2,}|\(\d+\)/, bare = t => low(String(t || '').replace(/\*\*/g, '')).replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   const asks = P => [P.lead, passage(P), ...list(P.qs).flatMap(q => [text(q.stem), ...list(q.opts).map(text)])].map(t => text(t).trim()).filter(Boolean).join('\n'), gramOn = S => /^(?:read|listen)$/.test(kind(S));
+  const tested = S => S.parts.filter(P => P.mode !== 'read').flatMap(P => list(P.qs).map(q => [text(q.stem).trim(), list(q.opts).map(text).map(t => t.trim()).filter(Boolean).join(' / ')].filter(Boolean).join('\n'))).filter(Boolean).join('\n\n').slice(0, 14000);
   function gram(S, i) {
     if (!gramOn(S) || !S.parts[i]) return null; const skip = [...new Set(S.parts.flatMap(P => list(P.ly)).filter(s => s.k === 'gr').map(s => text(s.t).trim()).filter(Boolean))], listen = kind(S) === 'listen';
-    if (root.GBLesson.whole(S)) { const L = S.parts.map((P, k) => k).filter(k => ready(S, k)); if (L.length) return { i: 0, all: true, t: L.map(k => src(S, k)).join('\n\n'), skip, max: GALL, quote: true, no: leaks(S), qs: S.parts.map(asks).join('\n') }; }
+    if (root.GBLesson.whole(S)) { const L = S.parts.map((P, k) => k).filter(k => ready(S, k)); const items = tested(S); if (L.length || words(items) >= 20) return { i: 0, all: true, t: L.map(k => src(S, k)).join('\n\n'), items, skip, max: GALL, quote: L.length > 0, no: leaks(S), qs: S.parts.map(asks).join('\n') }; }
     const h = home(S, i); if (ready(S, h)) return { i: h, t: src(S, h), skip, max: GONE, quote: !listen, no: leaks(S), qs: S.parts.map(asks).join('\n') }; if (listen || S.format === 'ie') return null;
     const t = asks(S.parts[i]); return words(t) >= 20 ? { i: h, at: i, own: true, t, skip, max: GONE, quote: false, no: leaks(S), qs: S.parts.map(asks).join('\n') } : null;
   }
   /* câu ví dụ lộ đáp án: trùng câu có chỗ trống đã điền sẵn, hay chép câu của bài trong khi không được trích, hay câu trích có đáp án phải tự điền */
   function spoils(h, z) {
     const s = ' ' + bare(h) + ' ', L = z.qs.split(/\n+|(?<=[.!?])\s+/), inText = (' ' + bare(z.t) + ' ').includes(s);
-    if (GAP.test(h)) return true; if (L.some(q => { if (!GAP.test(q)) return false; const F = q.replace(/^\s*\d+[.)]\s*/, '').split(new RegExp(GAP, 'g')).map(bare).filter(Boolean); return F.reduce((n, f) => n + f.split(' ').length, 0) >= 3 && F.every(f => s.includes(' ' + f + ' ')); })) return true;
+    if (GAP.test(h)) return true; /* gần giống một câu hỏi (câu tìm lỗi sai đã sửa, câu viết lại) cũng là lộ */
+    const W = new Set(bare(h).split(' ')); if (z.items && z.items.split(/\n+/).some(q => { const Q = new Set(bare(q.replace(GAP, ' ')).split(' ')); if (Q.size < 4 || W.size < 4) return false; const n = [...W].filter(w => Q.has(w)).length; return n >= W.size * .8 || n >= Q.size * .8; })) return true; if (L.some(q => { if (!GAP.test(q)) return false; const F = q.replace(/^\s*\d+[.)]\s*/, '').split(new RegExp(GAP, 'g')).map(bare).filter(Boolean); return F.reduce((n, f) => n + f.split(' ').length, 0) >= 3 && F.every(f => s.includes(' ' + f + ' ')); })) return true;
     return inText && (!z.quote || z.no.some(w => s.includes(' ' + bare(w) + ' ')));
   }
   const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>');
   async function askGram(client, program, z) {
-    const r = await client.functions.invoke('grammar-hard', { body: { level: level(program), max: z.max, text: z.t.slice(0, 24000), skip: z.skip, ...(z.quote ? { quote: 1 } : {}) } });
+    const r = await client.functions.invoke('grammar-hard', { body: { level: level(program), max: z.max, text: z.t.slice(0, 24000), ...(z.items ? { items: z.items } : {}), skip: z.skip, ...(z.quote ? { quote: 1 } : {}) } });
     if (r.error || !r.data || !Array.isArray(r.data.points)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } throw new Error('hard_' + (code || 'net')); }
-    return { ...z, g: r.data.points.map(p => ({ k: 'gr', t: String(p.t || '').trim(), ai: 1, f: list(p.f).map(x => ({ l: rich(x.l || ''), h: rich(x.h || '') })), u: rich(p.u || ''), s: rich(p.s || ''), x: list(p.x).filter(x => !spoils(x.h, z)).map(x => ({ h: rich(x.h), v: rich(x.v || '') })), e: list(p.e).filter(x => !spoils(x.b, z)).map(x => ({ a: rich(x.a), b: rich(x.b) })), q: [] })).filter(s => s.t && s.f.length) };
+    return { ...z, g: r.data.points.map(p => ({ k: 'gr', t: String(p.t || '').trim(), ai: 1, f: list(p.f).map(x => ({ l: rich(x.l || ''), h: rich(x.h || '') })), u: rich(p.u || ''), s: rich(p.s || ''), x: list(p.x).filter(x => !spoils(x.h, z)).map(x => ({ h: rich(x.h), v: rich(x.v || '') })), e: list(p.e).filter(x => !spoils(x.a, z) && !spoils(x.b, z)).map(x => ({ a: rich(x.a), b: rich(x.b) })), q: [] })).filter(s => s.t && s.f.length) };
   }
   /* gắn sau mục Ngữ pháp cuối, chưa có thì cuối lý thuyết; trả số điểm đã thêm. Bài đã xóa hay thay trong lúc chờ thì bỏ */
   function putGram(S, z) {
