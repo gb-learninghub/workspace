@@ -28,14 +28,18 @@ const has = (text: string, w: string) => !!w && new RegExp('(?<![\\p{L}\\p{N}])'
 
 type Bank = { id: number; word: string; pos: string | null; ipa: string | null; meaning_vi: string };
 
-// từ trong Từ điển có mặt trong bài, kể cả dạng chia thường gặp
+// từ trong Từ điển có mặt trong bài, kể cả dạng chia thường gặp. Tra theo tập từ của bài, không dựng regex cho từng từ:
+// Từ điển gần nghìn từ với ba bài IELTS dài thì regex vượt giới hạn CPU của Supabase (lỗi 546, 01/01/2027)
+const plainWords = (t: string) => ' ' + t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
 function inText(bank: Bank[], text: string): Bank[] {
+  const all = plainWords(text), one = new Set(all.trim().split(' '));
   return bank.filter((b) => {
-    const w = flat(b.word); if (!w) return false;
+    const w = plainWords(flat(b.word)).trim(); if (!w) return false;
     const L = [w, w + 's', w + 'es', w + 'd', w + 'ed', w + 'ing'];
     if (/e$/.test(w)) L.push(w.slice(0, -1) + 'ing');
     if (/[^aeiou]y$/.test(w)) L.push(w.slice(0, -1) + 'ies', w.slice(0, -1) + 'ied');
-    return L.some((x) => has(text, x));
+    if (!w.includes(' ')) return L.some((x) => one.has(x));
+    return one.has(w.slice(0, w.indexOf(' '))) && L.some((x) => all.includes(' ' + x + ' '));
   });
 }
 

@@ -1,11 +1,11 @@
 /* Lý thuyết do AI gợi ý (Bảo duyệt 01/01/2027): từ khó trong bài đọc, trong lời thoại Listening; từ vựng và cấu trúc theo chủ đề cho IELTS Writing, Speaking. GBExamHard, exam-editor.js gọi; AI chạy ở hàm vocab-hard trên Supabase.
-   Nháp mới tạo từ file có S.hard = 1 là chờ quét; quét xong (kể cả lỗi) thì bỏ. Mục AI tạo có ai: 1 trong P.ly, bấm Đã xem thì bỏ.
+   Chỉ chạy khi Bảo bấm, mỗi lượt MAX từ cho một bài, từ đã có thì bỏ qua nên bấm nữa là lấy thêm. Mục AI tạo có ai: 1 trong P.ly, bấm Đã xem thì bỏ.
    kind(S): read, listen (lời thoại ở S.scr theo Part), writing, speaking, '' là không có. IELTS Reading, Listening: mỗi bài đọc, Part một lần quét, gắn vào phần GBLesson.home.
-   auto(S): các phần tự quét [{ i, t, k, skip }]; one(S, i): phần đang mở, không có bài đọc thì cả đề; ask(client, program, L) → [{ i, t, k, r: [hàng từ], b: [[cấu trúc, dùng để, ví dụ]] }]; put(S, L) gắn vào đúng phần, trả số từ; save(client, hàng từ): lưu vào Từ điển (vocab_bank) lúc bấm Đã xem, trả số từ đã lưu.
+   ready(S, i): phần có bài để quét; one(S, i): [{ i, t, k, skip }] của phần đang mở, không có bài đọc thì cả đề; ask(client, program, L) → [{ i, t, k, r: [hàng từ], b: [[cấu trúc, dùng để, ví dụ]] }]; put(S, L) gắn vào đúng phần, trả số từ; save(client, hàng từ): lưu vào Từ điển (vocab_bank) lúc bấm Đã xem, trả số từ đã lưu.
    Thử: node --test tools/exam-hard.test.mjs. Sửa thì tăng ?v= ở SOAN trong library.js. */
 (function (root) {
   'use strict';
-  const MAX = 15, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const MAX = 10, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const text = h => String(h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const kind = S => !S || S.format === 'ly' ? '' : S.format === 'ie' ? { Reading: 'read', Listening: 'listen', Writing: 'writing' }[S.skill] || '' : S.type === 'Speaking' ? 'speaking' : 'read', off = S => !kind(S), TOPIC = /^(?:writing|speaking)$/, home = (S, i) => S.format === 'ie' ? root.GBLesson.home(S, i) : i, words = t => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
   /* mức dễ nhất được lấy, theo chương trình */
@@ -21,7 +21,6 @@
   const filled = P => list(P.qs).flatMap(q => q.opts && q.opts.length ? [] : String(q.ans || '').split(/\s*\/\s*/)).map(low).filter(w => w && w.length <= 50);
   const mates = (S, i) => S.format === 'ie' && !TOPIC.test(kind(S)) ? S.parts.filter(P => (P.t || 0) === (S.parts[i].t || 0)) : [S.parts[i]];
   const job = (S, i, t) => ({ i, t, k: kind(S), label: S.parts[i].label, skip: [...new Set([...have(S), ...(TOPIC.test(kind(S)) ? [] : mates(S, i).flatMap(P => [...asked(P), ...filled(P)]))])] });
-  const auto = S => off(S) || vocs(S).length ? [] : S.parts.map((P, i) => home(S, i) === i && ready(S, i) ? job(S, i, src(S, i)) : null).filter(Boolean);
   const whole = S => S.parts.flatMap(P => [passage(P), ...P.qs.flatMap(q => [text(q.stem), ...list(q.opts).map(text)])]).filter(t => t.trim()).join('\n');
   function one(S, i) {
     if (off(S) || !S.parts[i]) return []; i = home(S, i); if (ready(S, i)) return [job(S, i, src(S, i))]; if (S.format === 'ie' || TOPIC.test(kind(S))) return [];
@@ -53,7 +52,7 @@
       const at = z.all ? z.i : S.parts.findIndex((x, i) => src(S, i) === z.t), h = at >= 0 ? at : S.parts[z.i] && ready(S, z.i) && near(src(S, z.i), z.t) ? z.i : -1, P = h < 0 ? null : S.parts[home(S, h)], topic = TOPIC.test(z.k); if (!P) return;
       const old = new Set(have(S)), r = z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
       if (topic) n += forms(P, list(z.b), z.k); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
-      const s = P.ly.find(x => x.k === 'voc' && x.ai); if (s) s.r = [...s.r.filter(x => x.w.trim()), ...r]; else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && x.ai) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? 'Từ vựng chủ đề' : NAME, ai: 1, r, q: [] }); }
+      const s = P.ly.find(x => x.k === 'voc' && (x.ai || !topic && x.t === NAME)); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && x.ai) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? 'Từ vựng chủ đề' : NAME, ai: 1, r, q: [] }); }
     }); return n;
   }
   /* vừa sửa vài chữ thì vẫn là bài đó */
@@ -72,5 +71,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { auto, one, ask, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);
