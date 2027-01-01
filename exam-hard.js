@@ -5,26 +5,31 @@
    Thử: node --test tools/exam-hard.test.mjs. Sửa thì tăng ?v= ở SOAN trong library.js. */
 (function (root) {
   'use strict';
-  const MAX = 10, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const MAX = 15, FEW = 8, MANY = 12, ROOM = 30, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const text = h => String(h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  const kind = S => !S || S.format === 'ly' ? '' : S.format === 'ie' ? { Reading: 'read', Listening: 'listen', Writing: 'writing' }[S.skill] || '' : S.type === 'Speaking' ? 'speaking' : 'read', off = S => !kind(S), TOPIC = /^(?:writing|speaking)$/, home = (S, i) => S.format === 'ie' ? root.GBLesson.home(S, i) : i, words = t => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
+  const kind = S => !S || S.format === 'ly' ? '' : S.format === 'ie' ? { Reading: 'read', Listening: 'listen', Writing: 'writing' }[S.skill] || '' : S.type === 'Speaking' ? 'speaking' : 'read', off = S => !kind(S), TOPIC = /^(?:writing|speaking)$/, home = (S, i) => root.GBLesson.home(S, i), words = t => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
   /* mức dễ nhất được lấy, theo chương trình */
   const level = p => { const g = +(/^GS(\d+)/.exec(p || '') || [])[1]; return g ? g <= 8 ? 'A2' : g <= 11 ? 'B1' : 'B2' : /^(?:TN|DGNL|IE)$/.test(p) ? 'B2' : 'B1'; };
   const passage = P => [P.title, ...list(P.paras).map(p => p.h)].map(text).map(t => t.trim()).filter(Boolean).join('\n');
   /* chữ để quét của phần i: bài đọc, lời thoại, hoặc đề bài viết, nói */
   const src = (S, i) => { const P = S.parts[i], k = kind(S); if (!P) return ''; if (k === 'listen') return String(list(S.scr)[P.t || 0] || '').trim(); if (k === 'writing') return passage(P); if (k === 'speaking') return [P.lead, ...list(P.qs).map(q => q.stem)].map(text).map(t => t.trim()).filter(Boolean).join('\n'); return S.format === 'ie' ? passage(list(S.texts)[P.t || 0] || P) : passage(P); };
   const ready = (S, i) => { const n = words(src(S, i)), k = kind(S); return TOPIC.test(k) ? n >= 4 : n >= MIN && (k === 'listen' || S.format === 'ie' || /^(?:read|cloze)$/.test(S.parts[i].mode)); };
-  const vocs = S => S.parts.flatMap(P => list(P.ly)).filter(s => s.k === 'voc' && list(s.r).some(x => x.w.trim())), have = S => vocs(S).flatMap(s => s.r.map(x => low(x.w))).filter(Boolean);
+  const vocs = S => S.parts.flatMap(P => list(P.ly)).filter(s => s.k === 'voc' && list(s.r).some(x => x.w.trim())), have = S => vocs(S).flatMap(s => s.r.flatMap(x => [low(x.w), ...fam(x)])).filter(Boolean);
+  /* word form: mỗi dòng "pollution (n) - sự ô nhiễm". fam: các từ trong đó; safe: bỏ dòng có từ đang bị hỏi, đáp án phải điền */
+  const lines = t => String(t || '').split('\n').map(z => z.trim()).filter(Boolean), formOf = z => low(z.replace(/\s*\(.*$|\s+[-\u2013\u2014]\s.*$/, '')), fam = x => lines(x.wf).map(formOf).filter(Boolean), safe = (t, no) => lines(t).filter(z => !list(no).includes(formOf(z))).join('\n');
   /* từ đang được hỏi nghĩa ở câu hỏi: cho vào Lý thuyết là lộ đáp án */
   const asked = P => list(P.qs).flatMap(q => { const t = text(q.stem); if (!/\b(?:word|phrase|expression|idiom)\b|closest in meaning|opposite in meaning|synonym|antonym/i.test(t)) return []; return [...t.matchAll(/["\u201c]([^"\u201d]{2,50})["\u201d]|(?<!\w)['\u2018]([^'\u2019]{2,50})['\u2019](?!\w)/g)].map(m => m[1] || m[2]).concat([...String(q.stem).matchAll(/<(b|u|i)>(.*?)<\/\1>/g)].map(m => text(m[2]))).map(low).filter(w => w && w.length <= 50); });
   /* đáp án phải tự điền: cũng không đưa vào bảng từ */
   const filled = P => list(P.qs).flatMap(q => q.opts && q.opts.length ? [] : String(q.ans || '').split(/\s*\/\s*/)).map(low).filter(w => w && w.length <= 50);
-  const mates = (S, i) => S.format === 'ie' && !TOPIC.test(kind(S)) ? S.parts.filter(P => (P.t || 0) === (S.parts[i].t || 0)) : [S.parts[i]];
-  const job = (S, i, t) => ({ i, t, k: kind(S), label: S.parts[i].label, skip: [...new Set([...have(S), ...(TOPIC.test(kind(S)) ? [] : mates(S, i).flatMap(P => [...asked(P), ...filled(P)]))])] });
-  const whole = S => S.parts.flatMap(P => [passage(P), ...P.qs.flatMap(q => [text(q.stem), ...list(q.opts).map(text)])]).filter(t => t.trim()).join('\n');
+  const leaks = S => [...new Set(S.parts.flatMap(P => [...asked(P), ...filled(P)]))], mates = (S, i) => root.GBLesson.whole(S) ? S.parts : S.format === 'ie' && !TOPIC.test(kind(S)) ? S.parts.filter(P => (P.t || 0) === (S.parts[i].t || 0)) : [S.parts[i]];
+  const job = (S, i, t) => { const no = TOPIC.test(kind(S)) ? [] : [...new Set(mates(S, i).flatMap(P => [...asked(P), ...filled(P)]))]; return { i, t, k: kind(S), label: S.parts[i].label, no, skip: [...new Set([...have(S), ...no])] }; };
+  const all = S => S.parts.flatMap(P => [passage(P), ...P.qs.flatMap(q => [text(q.stem), ...list(q.opts).map(text)])]).filter(t => t.trim()).join('\n');
   function one(S, i) {
-    if (off(S) || !S.parts[i]) return []; i = home(S, i); if (ready(S, i)) return [job(S, i, src(S, i))]; if (S.format === 'ie' || TOPIC.test(kind(S))) return [];
-    const t = whole(S); return words(t) ? [{ ...job(S, i, t), all: true, skip: [...new Set([...have(S), ...S.parts.flatMap(asked)])] }] : [];
+    if (off(S) || !S.parts[i]) return [];
+    /* TN THPT, V-ACT: một lần bấm quét lần lượt mọi bài đọc trong đề, bài ngắn FEW từ, bài dài MANY từ */
+    if (root.GBLesson.whole(S)) { const L = S.parts.map((P, k) => k).filter(k => ready(S, k)); if (L.length) return L.map(k => { const t = src(S, k); return { ...job(S, k, t), max: words(t) < 250 ? FEW : MANY }; }); }
+    i = home(S, i); if (ready(S, i)) return [job(S, i, src(S, i))]; if (S.format === 'ie' || TOPIC.test(kind(S))) return [];
+    const t = all(S); return words(t) ? [{ ...job(S, i, t), all: true, no: S.parts.flatMap(asked), skip: [...new Set([...have(S), ...S.parts.flatMap(asked)])] }] : [];
   }
   /* ví dụ do AI viết (Bảo yêu cầu 01/01/2027); AI quên thì bài đọc lấy câu trong bài nếu câu đó ngắn, còn chỗ trống thì để trống */
   const ABBR = /(?:^|\s|\()(?:Dr|Mr|Mrs|Ms|Prof|St|vs|etc|e\.g|i\.e|No|[A-Z])\.$/;
@@ -44,12 +49,12 @@
       G.forEach((x, k) => { if (LV.includes(r.data.levels[k])) { x.lv = r.data.levels[k]; n++; } });
     } return n;
   }
-  /* collocation và chủ đề cho các hàng còn trống: Từ điển trước, AI sau. Từ vốn là cụm thì chỉ gắn chủ đề. Trả về số hàng có thêm; done(n, tổng) báo tiến độ */
-  const lackCo = x => !String(x.co || '').trim() && !/\s/.test(String(x.w || '').trim()), lack = x => String(x.w || '').trim() && (lackCo(x) || !x.tp);
-  async function more(client, rows, done) {
-    const R = list(rows).filter(lack), K = [...new Set(R.map(x => low(x.w)))], B = [], hit = new Set(), fill = (x, z) => { if (!z) return; if (z.co && lackCo(x)) { x.co = String(z.co); hit.add(x); } if (z.tp && !x.tp) { x.tp = String(z.tp); hit.add(x); } }; if (!R.length) return 0;
-    for (let i = 0; i < K.length; i += 50) { const r = await client.from('vocab_bank').select('word_key,pos,meaning_vi,topic,collocations').in('word_key', K.slice(i, i + 50)); B.push(...list(r.data)); }
-    R.forEach(x => { const s = B.filter(b => b.word_key === low(x.w)), b = s.find(z => posOf(z.pos) === posOf(x.p)) || (s.length === 1 && (!s[0].pos || !x.p) ? s[0] : null); if (b) fill(x, { co: b.collocations, tp: b.topic }); });
+  /* collocation, word form và chủ đề cho các hàng còn trống: Từ điển trước, AI sau. Từ vốn là cụm thì chỉ gắn chủ đề. Trả về số hàng có thêm; done(n, tổng) báo tiến độ */
+  const lackCo = x => !String(x.co || '').trim() && !/\s/.test(String(x.w || '').trim()), lackWf = x => !String(x.wf || '').trim() && !/\s/.test(String(x.w || '').trim()), lack = x => String(x.w || '').trim() && (lackCo(x) || lackWf(x) || !x.tp);
+  async function more(client, rows, done, no) {
+    const R = list(rows).filter(lack), K = [...new Set(R.map(x => low(x.w)))], B = [], hit = new Set(), fill = (x, z) => { if (!z) return; if (z.co && lackCo(x)) { x.co = String(z.co); hit.add(x); } if (z.tp && !x.tp) { x.tp = String(z.tp); hit.add(x); } const f = lackWf(x) && safe(z.wf, no); if (f) { x.wf = f; hit.add(x); } }; if (!R.length) return 0;
+    for (let i = 0; i < K.length; i += 50) { const r = await client.from('vocab_bank').select('word_key,pos,meaning_vi,topic,collocations,word_forms').in('word_key', K.slice(i, i + 50)); B.push(...list(r.data)); }
+    R.forEach(x => { const s = B.filter(b => b.word_key === low(x.w)), b = s.find(z => posOf(z.pos) === posOf(x.p)) || (s.length === 1 && (!s[0].pos || !x.p) ? s[0] : null); if (b) fill(x, { co: b.collocations, tp: b.topic, wf: b.word_forms }); });
     const T = R.filter(lack); for (let i = 0; i < T.length; i += 15) {
       if (done) done(i, T.length); const G = T.slice(i, i + 15), r = await client.functions.invoke('vocab-hard', { body: { kind: 'more', words: G.map(x => ({ w: String(x.w).slice(0, 80), p: x.p || '', m: String(x.m || '').slice(0, 120) })) } });
       if (r.error || !r.data || !Array.isArray(r.data.more)) { if (hit.size) break; let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } throw new Error('hard_' + (code || 'net')); }
@@ -66,10 +71,12 @@
     } return n;
   }
   async function ask(client, program, L) {
-    const out = []; for (let n = 0; n < L.length; n += 3) {
-      const G = L.slice(n, n + 3), done = out.flatMap(z => z.r.map(x => low(x.w))), r = await client.functions.invoke('vocab-hard', { body: { level: level(program), max: MAX, ...(program === 'IE' ? { ex: 3 } : {}), ...(G[0].k && G[0].k !== 'read' ? { kind: G[0].k } : {}), texts: G.map(z => ({ t: z.t.slice(0, 12000), skip: [...z.skip, ...done].slice(-200), ...(TOPIC.test(z.k) ? { label: z.label } : {}) })) } });
-      if (r.error || !r.data || !Array.isArray(r.data.items)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } if (out.length) break; throw new Error('hard_' + (code || 'net')); }
-      G.forEach((z, k) => out.push({ i: z.i, t: z.t, k: z.k, all: z.all, b: list(list(r.data.forms)[k]).map(x => [x.f, x.v, x.e].map(y => String(y || ''))).filter(x => x[0]), r: list(r.data.items[k]).map(x => ({ w: String(x.w || ''), p: String(x.p || ''), i: String(x.i || ''), m: String(x.m || ''), e: String(x.e || '') || (z.k && z.k !== 'read' ? '' : sentence(z.t, x.f)), ...(LV.includes(x.lv) ? { lv: x.lv } : {}), ...(x.co ? { co: String(x.co) } : {}), ...(x.tp ? { tp: String(x.tp) } : {}) })).filter(x => x.w && x.m) }));
+    const out = []; /* mỗi lần gọi tối đa ba bài, ROOM từ: 10 từ mất chừng 10 giây, quá 60 giây là bị ngắt */
+    for (let n = 0, G; n < L.length; n += G.length) {
+      G = [L[n]]; while (G.length < 3 && L[n + G.length] && [...G, L[n + G.length]].reduce((k, z) => k + (z.max || 0), 0) <= ROOM) G.push(L[n + G.length]);
+      const done = out.flatMap(z => z.r.flatMap(x => [low(x.w), ...fam(x)])), r = await client.functions.invoke('vocab-hard', { body: { level: level(program), max: MAX, ...(program === 'IE' ? { ex: 3 } : {}), ...(G[0].k && G[0].k !== 'read' ? { kind: G[0].k } : {}), texts: G.map(z => ({ t: z.t.slice(0, 12000), skip: [...new Set([...z.skip, ...done].filter(w => !list(z.no).includes(w))), ...list(z.no)].slice(-200), ...(z.max ? { max: z.max } : {}), ...(TOPIC.test(z.k) ? { label: z.label } : {}) })) } });
+      if (r.error || !r.data || !Array.isArray(r.data.items)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } if (out.length) { out.cut = L.length - out.length; break; } throw new Error('hard_' + (code || 'net')); }
+      G.forEach((z, k) => out.push({ i: z.i, t: z.t, k: z.k, all: z.all, b: list(list(r.data.forms)[k]).map(x => [x.f, x.v, x.e].map(y => String(y || ''))).filter(x => x[0]), r: list(r.data.items[k]).map(x => ({ w: String(x.w || ''), p: String(x.p || ''), i: String(x.i || ''), m: String(x.m || ''), e: String(x.e || '') || (z.k && z.k !== 'read' ? '' : sentence(z.t, x.f)), ...(LV.includes(x.lv) ? { lv: x.lv } : {}), ...(safe(x.wf, z.no) ? { wf: safe(x.wf, z.no) } : {}), ...(x.co ? { co: String(x.co) } : {}), ...(x.tp ? { tp: String(x.tp) } : {}) })).filter(x => x.w && x.m) }));
     }
     return out;
   }
@@ -82,7 +89,13 @@
   /* Gom trùng (Bảo yêu cầu 01/01/2027): cụm chứa một từ đã có trong bảng (economic perspective, perspective) không thành hàng riêng mà vào collocation của từ đó, tối đa tám cụm; từ đơn đã nằm trong một cụm ở bảng thì bỏ. Cụm động từ, thành ngữ giữ riêng */
   const SMALL = new Set('about above after again against along among around away back before behind below between beyond down during from into near over that their them there this through under upon what when where which with within without your'.split(' '));
   const stem = w => low(w).replace(/(?:ing|ied|ies|es|ed|s)$/, '').replace(/[ey]$/, ''), parts = w => low(w).split(/[^a-z']+/).filter(z => z.length > 3 && !SMALL.has(z)).map(stem), multi = x => /\s/.test(String(x.w).trim()), loose = x => multi(x) && !/^(?:v\.phr|idiom)$/.test(posOf(x.p));
+  /* Cùng gốc khác từ loại (Bảo yêu cầu 01/01/2027): pollute, pollution thành một hàng, từ gặp trước là từ chính, từ kia vào Word form. Chỉ nhận khi Word form của một trong hai có ghi từ kia, không đoán theo đuôi chữ (general, generate không cùng họ) */
+  function kin(rows, old) {
+    const K = old.filter(x => String(x.w || '').trim() && !multi(x)), add = (t, L) => { const has = new Set(lines(t.wf).map(low)), F = lines(t.wf); L.forEach(z => { const w = formOf(z); if (w && w !== low(t.w) && F.length < 6 && !has.has(low(z)) && !F.some(y => formOf(y) === w)) F.push(z); }); if (F.length) t.wf = F.join('\n'); };
+    return rows.filter(x => { if (multi(x)) return true; const w = low(x.w), t = K.find(y => low(y.w) !== w && (fam(y).includes(w) || fam(x).includes(low(y.w)))); if (!t) { K.push(x); return true; } add(t, [x.w + (x.p ? ' (' + x.p + ')' : '') + ' - ' + x.m, ...lines(x.wf)]); return false; });
+  }
   function gather(rows, old) {
+    rows = kin(rows, old);
     const one = new Map(), had = new Set(old.filter(loose).flatMap(x => parts(x.w))); [...old, ...rows].filter(x => String(x.w || '').trim() && !multi(x)).forEach(x => { const k = stem(x.w); if (!one.has(k)) one.set(k, x); });
     return rows.filter(x => {
       if (!multi(x)) return !had.has(stem(x.w)); if (!loose(x)) return true; const k = parts(x.w).reverse().find(z => one.has(z) && !(had.has(z) && rows.includes(one.get(z)))); if (!k) return true;
@@ -98,7 +111,7 @@
   async function bank(client, R, L) {
     const rows = []; let extra = ',vocab_student(count)';
     for (let i = 0; i < 20000; i += 1000) {
-      let r = await client.from('vocab_bank').select('id,word,pos,ipa,meaning_vi,example,level,topic,collocations' + extra).eq('meaning_status', 'approved').not('meaning_vi', 'is', null).order('id').range(i, i + 999); if (r.error && extra) { extra = ''; i -= 1000; continue; }
+      let r = await client.from('vocab_bank').select('id,word,pos,ipa,meaning_vi,example,level,topic,collocations,word_forms' + extra).eq('meaning_status', 'approved').not('meaning_vi', 'is', null).order('id').range(i, i + 999); if (r.error && extra) { extra = ''; i -= 1000; continue; }
       if (r.error) throw new Error('hard_net'); rows.push(...r.data); if (r.data.length < 1000) break;
     }
     /* cấu trúc: mục đã xem ở các đề khác, cùng Task hoặc Part, đề mới sửa gần nhất trước */
@@ -107,7 +120,7 @@
     return L.map(z => {
       const T = topicsOf(z.t), inQ = new Set(low(z.t).split(/[^a-z']+/).filter(w => w.length > 3 && !SMALL.has(w)).map(stem)), skip = new Set(z.skip.map(low));
       const r = rows.filter(b => !/[()/]|\b[ab]\b/.test(b.word) && !/^A[12]$/.test(b.level || '') && !skip.has(low(b.word)) && !taken.has(low(b.word))).map(b => { const W = parts(b.word), hit = W.length && W.every(w => inQ.has(w)), at = T.indexOf(b.topic); const core = T[0] && new RegExp('\\b(?:' + KEYS[T[0]] + ')').test(low(b.word)) ? 1.5 : 0, near = new Set(parts(b.example).filter(w => inQ.has(w) && !DULL.has(w) && !W.includes(w))).size, key = T[0] ? Math.min(2, new Set((low(b.example).replace(low(b.word), '').match(new RegExp('\\b(?:' + KEYS[T[0]] + ')', 'g')) || [])).size) : 0; return { b, at, n: (hit ? 5 : 0) + (at < 0 ? 0 : 3 - at) + Math.min(near, 2) * 1.5 + core + key * .5 + (list(b.vocab_student)[0] && b.vocab_student[0].count ? .75 : 0), ok: hit || at >= 0 || near > 1 && b.topic !== 'General' }; }).filter(x => x.ok).sort((a, c) => c.n - a.n || a.b.id - c.b.id)
-        .filter(x => !taken.has(low(x.b.word)) && taken.add(low(x.b.word))).filter((x => y => y.at !== 1 || x++ < 4)(0)).slice(0, PICK).map(({ b }) => ({ w: b.word, p: posOf(b.pos), i: b.ipa || '', m: b.meaning_vi, e: b.example || '', ...(LV.includes(b.level) ? { lv: b.level } : {}), ...(b.collocations ? { co: b.collocations } : {}), ...(b.topic ? { tp: b.topic } : {}) }));
+        .filter(x => !taken.has(low(x.b.word)) && taken.add(low(x.b.word))).filter((x => y => y.at !== 1 || x++ < 4)(0)).slice(0, PICK).map(({ b }) => ({ w: b.word, p: posOf(b.pos), i: b.ipa || '', m: b.meaning_vi, e: b.example || '', ...(LV.includes(b.level) ? { lv: b.level } : {}), ...(b.word_forms && safe(b.word_forms) ? { wf: safe(b.word_forms) } : {}), ...(b.collocations ? { co: b.collocations } : {}), ...(b.topic ? { tp: b.topic } : {}) }));
       const s = old.flatMap(d => list(d.parts)).filter(P => P.label === z.label).flatMap(P => list(P.ly)).find(s => s.k === 'nt' && !s.ai && s.t === PAT && list(s.b).some(x => x.tb)), B = s ? s.b.find(x => x.tb).tb.slice(1, 9).map(c => [0, 1, 2].map(i => text(c[i] && c[i].h).trim())).filter(c => c[0]) : [];
       return { ...z, r, b: B, own: 1 };
     });
@@ -127,10 +140,10 @@
   /* lưu vào Từ điển: từ chưa có thì thêm, có mà trống nghĩa thì điền ô trống; đã có nghĩa (cùng loại từ) thì giữ nguyên */
   const POS = { noun: 'n', verb: 'v', adjective: 'adj', adverb: 'adv', preposition: 'prep', conjunction: 'conj', 'phrasal verb': 'v.phr', 'noun phrase': 'n.phr', 'verb phrase': 'v.phr', 'adjective phrase': 'phrase', 'linking phrase': 'phrase' }, posOf = p => POS[low(p)] || low(p).slice(0, 20);
   async function save(client, rows) {
-    const seen = new Set(), R = list(rows).map(x => ({ w: String(x.w || '').replace(/\s+/g, ' ').trim(), p: posOf(x.p), i: String(x.i || '').trim(), m: String(x.m || '').trim(), e: exs(x.e).map(z => text(z).replace(/\s+/g, ' ').trim()).join('\n'), lv: LV.includes(x.lv) ? x.lv : null, co: String(x.co || '').trim().slice(0, 800), tp: String(x.tp || '').trim() })).filter(x => x.w && x.w.length <= 80 && x.m && !seen.has(x.w.toLowerCase() + '|' + x.p) && seen.add(x.w.toLowerCase() + '|' + x.p));
+    const seen = new Set(), R = list(rows).map(x => ({ w: String(x.w || '').replace(/\s+/g, ' ').trim(), p: posOf(x.p), i: String(x.i || '').trim(), m: String(x.m || '').trim(), e: exs(x.e).map(z => text(z).replace(/\s+/g, ' ').trim()).join('\n'), lv: LV.includes(x.lv) ? x.lv : null, wf: String(x.wf || '').trim().slice(0, 400), co: String(x.co || '').trim().slice(0, 800), tp: String(x.tp || '').trim() })).filter(x => x.w && x.w.length <= 80 && x.m && !seen.has(x.w.toLowerCase() + '|' + x.p) && seen.add(x.w.toLowerCase() + '|' + x.p));
     const ok = r => { if (r.error) throw r.error; return r.data; }, old = []; let n = 0; if (!R.length) return 0;
-    const K = [...new Set(R.map(x => x.w.toLowerCase()))]; for (let i = 0; i < K.length; i += 50) old.push(...ok(await client.from('vocab_bank').select('id,word_key,pos,ipa,meaning_vi,example,level,topic,collocations').in('word_key', K.slice(i, i + 50))));
-    const rest = (b, x) => ({ ...(b.level || !x.lv ? {} : { level: x.lv }), ...(b.topic || !x.tp ? {} : { topic: x.tp }), ...(b.collocations || !x.co ? {} : { collocations: x.co }) });
+    const K = [...new Set(R.map(x => x.w.toLowerCase()))]; for (let i = 0; i < K.length; i += 50) old.push(...ok(await client.from('vocab_bank').select('id,word_key,pos,ipa,meaning_vi,example,level,topic,collocations,word_forms').in('word_key', K.slice(i, i + 50))));
+    const rest = (b, x) => ({ ...(b.level || !x.lv ? {} : { level: x.lv }), ...(b.topic || !x.tp ? {} : { topic: x.tp }), ...(b.collocations || !x.co ? {} : { collocations: x.co }), ...(b.word_forms || !x.wf ? {} : { word_forms: x.wf }) });
     for (const x of R) {
       const same = old.filter(b => b.word_key === x.w.toLowerCase()), b = same.find(z => posOf(z.pos) === x.p) || same.find(z => !z.pos || !x.p);
       if (b) { if (String(b.meaning_vi || '').trim()) { /* cùng nghĩa thì điền thêm ô còn trống, khác nghĩa thì để yên */ const z = rest(b, x); if (low(b.meaning_vi) === low(x.m) && Object.keys(z).length) { ok(await client.from('vocab_bank').update(z).eq('id', b.id)); Object.assign(b, z); } continue; } ok(await client.from('vocab_bank').update({ meaning_vi: x.m, meaning_status: 'approved', ...(b.ipa || !x.i ? {} : { ipa: x.i }), ...(b.example || !x.e ? {} : { example: x.e }), ...(b.pos || !x.p ? {} : { pos: x.p }), ...rest(b, x) }).eq('id', b.id)); b.meaning_vi = x.m; n++; continue; }
@@ -139,5 +152,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, leaks, fam, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);
