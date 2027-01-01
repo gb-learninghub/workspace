@@ -16,7 +16,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 #hd b{color:#fff;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#hd span{flex:none}#live{margin-left:auto}#tabs,#add2{display:none}
 .u{font-weight:700!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#A9A498}.u:hover{color:#8A6100}
 #side{position:fixed;z-index:2;top:44px;left:0;bottom:0;width:var(--sb);box-sizing:border-box;padding:0 16px 16px;background:#F3F2EF;overflow-y:auto}
-#side h2{margin:0;height:44px;line-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid #6B6F78}#side h2:nth-of-type(2){margin-top:20px}
+#side h2:first-child{box-sizing:border-box;height:var(--ht,44px)!important;line-height:calc(var(--ht,44px) - 1px)!important}#side h2{margin:0;height:44px;line-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid #6B6F78}#side h2:nth-of-type(2){margin-top:20px}
 .rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;height:44px;border-bottom:1px solid #DDD9D0!important}
 .rw span{overflow:hidden;text-overflow:ellipsis;line-height:30px;border-bottom:3px solid transparent;justify-self:start;max-width:100%;box-sizing:border-box}.rw time{color:#5F6B7A;line-height:30px;border-bottom:3px solid transparent}.rw:hover span{color:#8A6100}
 .rw[aria-current=true] span{font-weight:700;border-color:#E0AE3E}.rw.old:not([aria-current=true]) span{color:#5F6B7A}.no{box-sizing:border-box;margin:0;height:44px;line-height:44px;color:#5F6B7A;border-bottom:1px solid #DDD9D0}
@@ -97,18 +97,20 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   const boxOf = d => [].slice.call(d.querySelectorAll('.tabs')).concat([].slice.call(d.querySelectorAll('#ft .seq'))).filter(b => b.querySelector('.tab'))[0];
   const tabsOf = f => { let d; try { d = f.el.contentDocument; } catch (e) { return []; } const b = d && boxOf(d); return b && !d.querySelector('.ov') ? [].slice.call(b.querySelectorAll('.tab')) : []; };
   const atOf = L => { const i = L.findIndex(b => b.classList.contains('on')); return i < 0 ? L.findIndex(b => b.closest('.pcap')) : i; };
-  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? 'none' : ''; if (b.style.display !== o) { if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); } }); }
+  /* đường kẻ dưới chữ Buổi này ngang với đường kẻ dưới tên bài (Bảo yêu cầu 01/01/2027) */
+  function ke(d) { const h = d.querySelector('#hd'), b = h && h.offsetWidth ? Math.round(h.getBoundingClientRect().bottom) : 0; if (b >= 40 && b <= 90) document.querySelector('#side').style.setProperty('--ht', b + 'px'); }
+  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; if (f.el.classList.contains('on')) ke(d); f.el.contentWindow.GBPhan = f.p; /* remote điện thoại chỉ hiện phần này */ try { const M = mine().find(t => t.u === f.u); f.el.contentWindow.GBMoi = M && key.slice(0, 10) === ymd(new Date()) ? M.p || [] : null; } catch (e) { /* trang đang tải */ } [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? 'none' : ''; if (b.style.display !== o) { if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); } }); }
   function jump(f) { const L = tabsOf(f), W = f.p.filter(i => i < L.length); if (W.length && !W.includes(atOf(L))) L[W[0]].click(); dim(f); }
   /* nút câu trước, câu sau hay máy khác đưa sang phần không chọn thì về phần đã chọn gần nhất */
   function keep(f) { dim(f); if (!f.ready || !f.p.length) return; const L = tabsOf(f), W = f.p.filter(i => i < L.length), at = atOf(L); if (at >= 0 && W.length && !W.includes(at)) L[W.reduce((a, i) => Math.abs(i - at) < Math.abs(a - at) ? i : a)].click(); }
   function load(t) {
-    const f = frames[t.u] = { el: document.createElement('iframe'), p: t.p || [], ready: false }; f.el.title = t.n; f.el.allow = 'autoplay; clipboard-write; fullscreen'; f.el.src = t.u + (t.u.includes('?') ? '&' : '?') + 's=0000';
+    const f = frames[t.u] = { u: t.u, el: document.createElement('iframe'), p: t.p || [], ready: false }; f.el.title = t.n; f.el.allow = 'autoplay; clipboard-write; fullscreen'; f.el.src = t.u + (t.u.includes('?') ? '&' : '?') + 's=0000';
     f.el.addEventListener('load', () => { let n = 0, seen = 0, stop = false; const id = setInterval(() => { if (++n > 400 || stop) { f.ready = true; clearInterval(id); return; } const L = tabsOf(f); if (!L.length) return; if (!seen) f.el.contentDocument.addEventListener('pointerdown', () => { stop = true; }, true); dim(f); if (++seen < 8) return; if (seen > 45) { f.ready = true; clearInterval(id); return; } jump(f); }, 150); });
     $('wrap').appendChild(f.el);
   }
   function show(t, mute) {
     cur = t; if (t) { const f = frames[t.u]; if (!f) load(t); else { f.p = t.p || []; jump(f); } }
-    Object.keys(frames).forEach(u => frames[u].el.classList.toggle('on', !!t && u === t.u)); draw(); live(); if (!mute && t) tell({ t: 'on', e: t });
+    Object.keys(frames).forEach(u => frames[u].el.classList.toggle('on', !!t && u === t.u)); if (t && frames[t.u]) dim(frames[t.u]); draw(); live(); if (!mute && t) tell({ t: 'on', e: t });
   }
   /* số em đang học lấy từ khung In-class của đề đang mở (inclass-here.js) */
   function live() { let x = null; try { x = cur && frames[cur.u].el.contentDocument.querySelector('.ghn'); } catch (e) { /* trang đang tải */ } const m = x && /(\d+\/\d+)/.exec(x.textContent), s = m ? m[1] + ' em đang học' : ''; if ($('live').textContent !== s) $('live').textContent = s; }

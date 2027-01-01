@@ -166,4 +166,93 @@
   }
 
   window.GBClassHl = { colorOf: colorOf, legend: legend, paint: paint, hasAny: hasAny, quotes: quotes, qKeep: qKeep, teacher: teacher, student: student, COLORS: COLORS, TEACHER: TEACHER };
+
+  /* ---- In-class: bài mới của buổi, bài cũ chỉ hiện khi bấm Xem bài cũ (Bảo chốt 01/01/2027) ----
+     Bản nháp của em có moi (phần đã mở trống) và cu (bài cũ), do gb-code.js ở trang Practice ghi. inclass.html gắn window.GBMoi = thứ tự các phần của buổi đang dạy ([] là cả đề):
+     em chưa mở Practice hôm nay thì bài cũ ở các phần đó cũng ẩn, trừ khi bài vừa đổi trong lúc đang mở trang này. */
+  if (/-inclass\.html$/.test(location.pathname)) (function () {
+    var NET = window.fetch, old = false, has = false, FIRST = {}, cbs = [];
+    function today() { return new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); }
+    function inQ(k, q) { var m = /^[a-z]*(\d+)/i.exec(k); return !!m && +m[1] >= q[0] && +m[1] <= q[1]; }
+    function drop(o, q) { var n = 0; Object.keys(o || {}).forEach(function (k) { if (inQ(k, q)) { if (o[k] && String(o[k])) n++; delete o[k]; } }); return n; }
+    function pick(o, q) { var z = {}; Object.keys(o || {}).forEach(function (k) { if (inQ(k, q)) z[k] = o[k]; }); return JSON.stringify(z); }
+    function range(i) { var D = window.DATA || {}, P = (D.passages || D.parts || [])[i]; return P && P.range; }
+    function one(s) {
+      var d = s.draft || {}, ld = s.lesson_draft || {}, moi = d.moi || {}, cu = d.cu || {}, S = s.submissions || [], now = [];
+      Object.keys(moi).forEach(function (i) {
+        var m = moi[i], q = m.q; if (!q) return; if (m.d === today()) now.push(q[0]); if (m.k) return; var was = (cu[i] || []).slice(-1)[0], a = m.a || {}; if (was || Object.keys(a).length) has = true;
+        S.forEach(function (x) { if (x.answers && (x.attempt_no <= (a[x.part] || 0)) !== old) drop(x.answers, q); });
+        if (old) { drop(d.ans, q); if (was) { d.ans = d.ans || {}; Object.keys(was.ans || {}).forEach(function (k) { d.ans[k] = was.ans[k]; }); } } else drop(ld.ans, q);
+      });
+      var P = window.GBMoi; if (Array.isArray(P)) { var D = window.DATA || {}; (P.length ? P : (D.passages || D.parts || []).map(function (x, i) { return i; })).forEach(function (i) {
+        var q = range(i); if (!q || now.indexOf(q[0]) >= 0) return; var k = s.student_name + '|' + s.class_code + '|' + q[0], v = pick(d.ans, q); if (!(k in FIRST)) FIRST[k] = v; if (FIRST[k] !== v) return;
+        if (old) return; var n = drop(d.ans, q) + drop(ld.ans, q); S.forEach(function (x) { n += drop(x.answers, q); }); if (n) has = true;
+      }); }
+      if (s.draft) { delete d.moi; delete d.cu; }
+    }
+    /* kết quả Check gửi cho em kèm giờ Check, KHÔNG kèm đáp án đúng (Bảo chốt 01/01/2027): "em trả lời | phần đúng của câu chọn nhiều đáp án | mili giây" (trang Practice đọc ở khối dưới) */
+    function stamp(o) {
+      try { var b = JSON.parse(o.body); (b.p_results || []).forEach(function (r) { var g = String(r.given || '').split(' | '); r.given = g[0].slice(0, 300) + ' | ' + (g[1] || '').slice(0, 170) + ' | ' + Date.now(); }); return Object.assign({}, o, { body: JSON.stringify(b) }); } catch (e) { return o; }
+    }
+    window.fetch = function (u, o) {
+      if (/rpc\/teacher_check_release$/.test(String(u))) return NET.call(this, u, stamp(o));
+      var p = NET.apply(this, arguments); if (!/rpc\/teacher_review$/.test(String(u))) return p;
+      return p.then(function (r) { return r.ok ? r.clone().json().then(function (j) { var h = has; has = false; ((j && j.students) || []).forEach(one); if (h !== has) tell(); return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); }) : r; });
+    };
+    function tell() { cbs.forEach(function (f) { f(); }); }
+    function set(v, far) { if (old === !!v) return; old = !!v; tell(); if (!far && window.GBRoom && GBRoom.send) GBRoom.send({ t: 'old', v: old }); }
+    /* nút gạch chân; trang tải bài mỗi 2 giây nên đổi xong chờ nhiều nhất 2 giây */
+    function button() {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gho'; b.addEventListener('click', function () { set(!old); });
+      function draw() { b.textContent = old ? 'Về bài mới' : 'Xem bài cũ'; b.hidden = !has && !old; b.setAttribute('aria-pressed', old ? 'true' : 'false'); } cbs.push(draw); draw(); return b;
+    }
+    window.GBOld = { on: function () { return old; }, set: set, button: button };
+  })();
+
+  /* ---- Practice trong giờ học: câu giáo viên vừa Check thì tô như In-class, em làm đúng thì xanh, sai thì đỏ, không hiện đáp án đúng (Bảo chốt 01/01/2027) ----
+     Chỉ câu đã Check, trong 3 giờ từ lúc Check; sau đó còn dấu đúng, sai như cũ. Chỉ gắn class và thuộc tính, không thêm thẻ, kẻo trang vẽ lại liên tục. */
+  if (/-practice\.html$/.test(location.pathname)) (function () {
+    var NET = window.fetch, C = {}, LIVE = 3 * 36e5, st = document.createElement('style');
+    st.textContent = ':is(#a#a#a#a#a,html) .gbk-ok{background:#E3F3E6!important;border-color:#2E7D4F!important;color:#14502E!important}:is(#a#a#a#a#a,html) .gbk-no{background:#FBE6E6!important;border-color:#B42B2B!important;color:#8E1F1F!important}' +
+      ':is(#a#a#a#a#a#a,.gbk-p) :is(.gbk-ok,.gbk-no):not(.pic){border:0!important;border-bottom:2px solid #2E7D4F!important}:is(#a#a#a#a#a#a,.gbk-p) .gbk-no:not(.pic){border-bottom-color:#B42B2B!important}' +
+      ':is(#a#a#a#a,html) .opt.pic.gbk-ok{outline:2px solid #2E7D4F!important}:is(#a#a#a#a,html) .opt.pic.gbk-no{outline:2px solid #B42B2B!important}';
+    document.head.appendChild(st);
+    window.fetch = function (u) {
+      var p = NET.apply(this, arguments); if (!/rpc\/student_checks$/.test(String(u))) return p;
+      return p.then(function (r) {
+        return r.ok ? r.clone().json().then(function (L) {
+          var N = {}, M = window.GBMarks ? window.GBMarks() : {};
+          L = (L || []).filter(function (x) {
+            var g = String(x.given || '').split(' | '), t = g.length === 3 ? +g[2] : 0;
+            if (Object.keys(M).some(function (i) { var m = M[i]; return m.q && !m.k && x.q >= m.q[0] && x.q <= m.q[1] && t < (m.t || 0); })) return false;
+            if (t && Date.now() - t < LIVE) N[x.q] = { g: g[0], a: g[1], ok: x.correct }; if (t) x.given = g[0]; return true;
+          });
+          C = N; setTimeout(paint2, 0); return new Response(JSON.stringify(L), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }) : r;
+      });
+    };
+    function can(x) { var t = String(x).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014-]/g, ' ').replace(/[.,;:!?]+$/g, '').replace(/\s+/g, ' ').trim(); return { t: 'true', f: 'false', ng: 'not given' }[t] || t; }
+    /* "A / C" là nhiều đáp án, "A B" là câu chọn được nhiều chữ */
+    function setOf(a) { var o = []; a.split(' / ').forEach(function (x) { if (/^[A-Z]( [A-Z])+$/.test(x.trim())) x.trim().split(' ').forEach(function (y) { o.push(can(y)); }); else o.push(can(x)); }); return o; }
+    function label(e) { var b = e.querySelector('b'); return can((b ? b.textContent : e.textContent).trim().split(/\s\s/)[0]); }
+    function mark(e, v) { if (e.classList.contains('gbk-ok') !== (v === true)) e.classList.toggle('gbk-ok', v === true); if (e.classList.contains('gbk-no') !== (v === false)) e.classList.toggle('gbk-no', v === false); }
+    function paint2() {
+      var R = document.querySelector('#qs') || document.querySelector('#pw'); if (!R) return; document.documentElement.classList.toggle('gbk-p', !!document.querySelector('link[href*="phang.css"]'));
+      var keep = [], put = function (e, v) { keep.push(e); mark(e, v); };
+      [].forEach.call(R.querySelectorAll('.qn'), function (t) {
+        var n = parseInt(t.textContent, 10) || parseInt((t.id || '').slice(1), 10), c = C[n]; if (!c) return;
+        var host = t.closest('.qt,.hrow,.qcell') || t.parentElement, root = t.closest('.mq,.mrow,.hrow,.qi') || host.parentNode, gap = host.querySelector('input.gap,textarea.gap'), slot = host.querySelector('.hslot');
+        /* em sửa đáp án sau khi Check thì hết màu, không dò ra được đáp án đúng */
+        if (gap || slot) { var b = slot && slot.querySelector('b'), now = gap ? gap.value.trim() : slot.classList.contains('fill') ? (b || slot).textContent.trim() : ''; if (now && c.ok !== null && can(now) === can(c.g)) put(gap || slot, c.ok === true); return; }
+        var Q = [].map.call(root.querySelectorAll('.qn'), function (x) { return parseInt(x.textContent, 10); }).filter(Boolean), S = [], all = true; if (Q.length < 2) Q = [n];
+        Q.forEach(function (q) { if (!C[q]) all = false; else if (C[q].a) S = S.concat(setOf(C[q].a)); });
+        [].forEach.call(root.querySelectorAll('.opt.sel,.chip.sel,.cb.sel'), function (o) {
+          var v = label(o), had = setOf(c.g).concat(can(c.g).split(' ')).indexOf(v) >= 0; if (!had) return;
+          if (c.a) { if (S.indexOf(v) >= 0) put(o, true); else if (all) put(o, false); } else if (c.ok !== null && (Q.length < 2 || c.ok)) put(o, c.ok === true);
+        });
+      });
+      [].forEach.call(R.querySelectorAll('.gbk-ok,.gbk-no'), function (e) { if (keep.indexOf(e) < 0) mark(e, null); });
+    }
+    setInterval(paint2, 300);
+  })();
 })();

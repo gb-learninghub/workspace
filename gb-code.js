@@ -4,6 +4,7 @@
    3. Ô nhập mã: dán cả link hay gõ có khoảng trắng thì cũng lấy đúng mã.
    4. Link có &p=1.2 (thứ tự phần, từ 0; trang học viên gắn khi đang giờ học): vào bài xong thì mở đúng phần đầu tiên trong đó, tải lại trang vẫn đúng. Bài ở soan/ do soan/run.js lo.
    5. Trong giờ học, bài Practice chỉ mở các phần giáo viên chọn cho buổi (RPC student_buoi), phần khác ẩn, lỡ sang thì tự về; hết giờ thì mở lại đủ phần.
+   6. Phần đã chọn mở ra trống một lần mỗi buổi để em làm mới (Writing thì không). Bài cũ cất trong bản nháp: cu[phần] = [{d, ans, hl, qq, qn}], dấu moi[phần] = {d: ngày, q: [câu đầu, câu cuối], a: {part: số lần đã nộp}, k: 1 nếu giữ nguyên bài đang làm}. In-class đọc hai khóa này (class-hl.js).
    Mã 0000 (giáo viên) không giữ trên địa chỉ. */
 (function () {
   'use strict';
@@ -57,20 +58,78 @@
     function mine(p) { p = String(p || ''); return soan ? /^soan\/de-practice\.html/.test(p) && (/[?&]d=(\d+)/.exec(p) || [])[1] === doc : !!p && decodeURIComponent(location.pathname).slice(-p.length - 1) === '/' + p.split('?')[0]; }
     /* đề chưa giao cho lớp thì server không trả đường dẫn: nhận theo số đề, kỹ năng trong tên file IELTS */
     function same(x) { var m = /\/ielts(\d+)-(reading|listening|writing)-practice\.html$/.exec(location.pathname); return x.path ? mine(x.path) : !!m && +m[1] === +(/\d+/.exec(x.g || '') || [0])[0] && m[2] === String(x.sk || '').toLowerCase(); }
-    function ask() {
-      var sb = (window.DATA || {}).sb; if (!sb || !cur || cur === '0000' || (who === cur && Date.now() - asked < 60000)) return; asked = Date.now(); if (who !== cur) W = null; who = cur;
-      fetch(sb.url + '/rest/v1/rpc/student_buoi', { method: 'POST', headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_student_code: cur }) })
+    /* ---- mở trống ---- */
+    var NET = window.fetch, R = [], B0 = null, B1 = null, M = null, CU = null, PT = [], REQ = null, stop = false, busy = false, job = null;
+    function today() { var d = new Date(Date.now() + 7 * 36e5); return d.toISOString().slice(0, 10); }
+    function parts() { var D = window.DATA || {}; return D.passages || D.parts || []; }
+    function inQ(k, q) { var m = /^[a-z]*(\d+)/i.exec(k); return !!m && +m[1] >= q[0] && +m[1] <= q[1]; }
+    function cut(o, q) { var z = {}; Object.keys(o || {}).forEach(function (k) { var v = o[k]; if (inQ(k, q) && v != null && v !== '' && !(Array.isArray(v) && !v.length)) z[k] = v; }); return z; }
+    function tried(i, q) { var a = {}; PT.forEach(function (x) { var L = (x.latest || {}).items || []; if (L.length ? L.some(function (t) { return inQ(String(t.id), q); }) : x.part === parts()[i].id) a[x.part] = x.attempts || 1; }); return a; }
+    /* các phần của buổi chưa mở trống hôm nay */
+    function todo(moi) { return R.filter(function (i) { return parts()[i] && parts()[i].range && ((moi || {})[i] || {}).d !== today(); }); }
+    /* đổi bản nháp d: cất bài cũ của các phần I, trả true nếu có gì để cất */
+    function fresh(d, I, keep) {
+      var any = false; M = M || {}; CU = CU || {};
+      I.forEach(function (i) {
+        var q = parts()[i].range.slice(0, 2), A = cut(d.ans, q), a = tried(i, q), m = M[i] = { d: today(), t: Date.now(), q: q, a: a }; if (keep && keep(q)) { m.k = 1; return; }
+        if (Object.keys(a).length) any = true; if (!Object.keys(A).length) { ['hl', 'qq', 'qn'].forEach(function (k) { if (d[k]) delete d[k][i]; }); return; }
+        any = true; var o = { d: today(), ans: A }; Object.keys(A).forEach(function (k) { delete d.ans[k]; });
+        ['hl', 'qq', 'qn'].forEach(function (k) { if (d[k] && d[k][i]) { o[k] = d[k][i]; delete d[k][i]; } }); if (Array.isArray(d.open)) d.open = d.open.filter(function (x) { return x !== i; });
+        CU[i] = (CU[i] || []).slice(-3).map(function (x) { return { d: x.d, ans: x.ans }; }).concat(o);
+      });
+      return any;
+    }
+    /* gắn bài cũ vào bản nháp sắp lưu; server chỉ nhận 60000 ký tự nên chật thì bỏ bớt highlight cũ, rồi bản cũ nhất */
+    function pack(d) {
+      if (!M) return d; var z = Object.assign({}, d, { moi: M, cu: CU || {} }), big = function () { return JSON.stringify(z).length > 52000; };
+      if (big()) Object.keys(z.cu).forEach(function (i) { z.cu[i] = z.cu[i].map(function (x) { return { d: x.d, ans: x.ans }; }); });
+      if (big()) Object.keys(z.cu).forEach(function (i) { z.cu[i] = z.cu[i].slice(-1); });
+      if (big()) delete z.cu; return z;
+    }
+    function post(fn, body) { return NET(REQ.u.replace(/\w+$/, fn), { method: 'POST', headers: REQ.h, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error(fn); return r.json(); }); }
+    function put1(d) { return post('save_draft', { p_student_code: REQ.b.p_student_code, p_assignment_code: REQ.b.p_assignment_code, p_answers: pack(d) }); }
+    function take(j) { var d = j.answers || (j.answers = {}); M = d.moi || null; CU = d.cu || null; delete d.moi; delete d.cu; PT = j.parts || []; return d; }
+    function seen(j) { j.parts = PT.filter(function (x) { return !Object.keys(M || {}).some(function (i) { return !M[i].k && ((M[i].a || {})[x.part] || 0) >= (x.attempts || 1); }); }); }
+    function reply(j) { return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+    window.fetch = function (u, o) {
+      var fn = (/\/rpc\/(get_progress|save_draft)$/.exec(String(u)) || [])[1], b = null, me = this, ag = arguments; if (fn) try { b = JSON.parse(o.body); } catch (e) { /* không phải JSON */ }
+      if (!b || /^000[01]$/.test(String(b.p_student_code).trim())) return NET.apply(me, ag);
+      if (fn === 'save_draft') { if (stop) return Promise.resolve(reply({})); B1 = b.p_answers; return NET.call(me, u, Object.assign({}, o, { body: JSON.stringify(Object.assign({}, b, { p_answers: pack(b.p_answers) })) })); }
+      REQ = { u: String(u), h: o.headers, b: b };
+      /* chờ biết phần của buổi, tối đa 4 giây; biết trễ thì late() lo */
+      return Promise.all([NET.apply(me, ag), Promise.race([buoi(clean(b.p_student_code)), new Promise(function (r) { setTimeout(r, 4000); })])]).then(function (x) {
+        if (!x[0].ok) return x[0];
+        return x[0].clone().json().then(function (j) {
+          var d = take(j), I = todo(M); if (I.length) { fresh(d, I); put1(d).catch(function () { /* lần lưu sau gửi lại */ }); }
+          seen(j); B0 = JSON.parse(JSON.stringify(d)); B1 = d; return reply(j);
+        }, function () { return x[0]; });
+      });
+    };
+    /* giáo viên chọn phần khi em đã mở trang: em vừa làm phần đó thì giữ nguyên, chưa động tới mà có bài cũ thì cất rồi tải lại trang */
+    function late() {
+      if (!REQ || !B0 || busy || stop || !todo(M).length || clean(REQ.b.p_student_code) !== cur) return; busy = true;
+      post('get_progress', REQ.b).then(function (j) {
+        var mine1 = B1, d = take(j), I = todo(M); if (!I.length) { stop = true; location.reload(); return; } /* máy khác của em đã mở trống rồi */
+        d = JSON.parse(JSON.stringify(mine1)); var old = fresh(d, I, function (q) { return JSON.stringify(cut(B0.ans, q)) !== JSON.stringify(cut(mine1.ans, q)); });
+        return put1(d).then(function () { if (old && I.some(function (i) { return !M[i].k; })) { stop = true; location.reload(); } });
+      }).catch(function () { /* mất mạng: phút sau thử lại */ }).then(function () { busy = false; });
+    }
+    window.GBMarks = function () { return M || {}; }; /* class-hl.js: kết quả Check trước lúc mở trống thì không hiện nữa */
+    function ask() { buoi(cur); }
+    function buoi(cur) {
+      var sb = (window.DATA || {}).sb; if (!sb || !cur || cur === '0000' || (who === cur && Date.now() - asked < 60000)) return job; asked = Date.now(); if (who !== cur) { W = null; R = []; } who = cur;
+      return job = NET(sb.url + '/rest/v1/rpc/student_buoi', { method: 'POST', headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_student_code: cur }) })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (L) {
           if (!Array.isArray(L)) return; var M = L.filter(function (x) { return same(x); }), P = [];
           /* có mục chọn cả đề thì không khóa */
           if (M.length && M.every(function (x) { return (x.p || []).length; })) M.forEach(function (x) { x.p.forEach(function (i) { i = soan && window.GBPart ? window.GBPart(+i) : +i; if (i >= 0 && P.indexOf(i) < 0) P.push(i); }); });
-          W = P.length ? P : null; hold();
+          W = P.length ? P : null; R = M.length ? W || parts().map(function (x, i) { return i; }) : []; hold(); late();
         }).catch(function () { /* mất mạng */ });
     }
     function show(b, on) { var o = on ? '' : 'none'; if (b.style.display === o) return; if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); }
     /* phần không có ở trang này thì coi như không khóa, kẻo ẩn hết */
     function hold() {
-      var A = W;      var B = [].slice.call(document.querySelectorAll('.tabs, #ft .seq')).filter(function (b) { return b.querySelector('.tab'); }); if (!B.length) return;
+      var A = W, B = [].slice.call(document.querySelectorAll('.tabs, #ft .seq')).filter(function (b) { return b.querySelector('.tab'); }); if (!B.length) return;
       if (A && !A.some(function (i) { return i < B[0].querySelectorAll('.tab').length; })) A = null;
       B.forEach(function (b) { [].forEach.call(b.querySelectorAll('.tab'), function (t, i) { show(t, !A || A.indexOf(i) >= 0); }); });
       var T = [].slice.call(B[0].querySelectorAll('.tab')), G = document.querySelectorAll('#tiles .tg'); if (G.length === T.length) [].forEach.call(G, function (g, i) { show(g, !A || A.indexOf(i) >= 0); });

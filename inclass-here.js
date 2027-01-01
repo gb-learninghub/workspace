@@ -4,7 +4,7 @@
    Biết em nào đang mở nhờ presence kênh ichl- (GBClassHl.teacher) hoặc nhờ bài của em vừa thay đổi (watch). Mất kết nối dưới 2 phút vẫn coi là đang mở; đang giờ học thì đã mở một lần là đậm tới hết buổi (st.m).
    Lưu trên máy theo ngày, dùng chung cho mọi file In-class. */
 (function () {
-  var KEY = "gbic_on", cb = null, box = null, sig = "", rows = [], roster = null, job = null;
+  var KEY = "gbic_on", oldB = null, cb = null, box = null, sig = "", rows = [], roster = null, job = null;
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   /* s: em đã bấm (1 đậm, 0 nhạt); l: các lớp trong giờ học lần gần nhất; m: em đã mở bài trong buổi học này */
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && o.d === today() && o.s) return { d: o.d, s: o.s, l: o.l || [], m: o.m || {} }; } catch (e) { } return { d: today(), s: {}, l: [], m: {} }; }
@@ -55,7 +55,7 @@
   /* rs: em đã làm bài, chỉ dùng khi chưa lấy được danh sách giao bài. Danh sách không đổi thì trả về đúng khung cũ. */
   function list(rs, change) {
     cb = change; rows = order(roster || rs); var s = JSON.stringify(rows.map(key)); if (box && s === sig) { paint(); return box; }
-    sig = s; box = el("div", "gbhere"); box._n = rows.length; box.appendChild(el("div", "ghn"));
+    sig = s; box = el("div", "gbhere"); box._n = rows.length; var hd = el("div", "ght"); hd.appendChild(el("div", "ghn")); if (window.GBOld) hd.appendChild(oldB = oldB || window.GBOld.button()); box.appendChild(hd);
     var gr = el("div", "ghg"); rows.forEach(function (r) { var b = el("button", "ghr", r.name); b.type = "button"; b._r = r; b.onclick = function () { st.s[key(r)] = isOn(r) ? 0 : 1; changed(); }; gr.appendChild(b); });
     box.appendChild(gr);
     paint(); return box;
@@ -187,7 +187,7 @@
   var st = document.createElement("style");
   /* .rn: số câu lặp ở đầu dòng câu điền từ, đã có số cạnh ô điền nên ẩn */
   st.textContent = "#qs .rn,#pw .rn{display:none!important}#pw .sentr:not(.qa):has(.rn){padding-left:0!important}" +
-    ".gbhere{font:400 16px/1.4 Be Vietnam Pro,Aptos,-apple-system,sans-serif;color:#111}.gbhere .ghn{font-size:14px;color:#555;margin:0 0 4px}" +
+    ".gbhere{font:400 16px/1.4 Be Vietnam Pro,Aptos,-apple-system,sans-serif;color:#111}.gbhere .ght{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.gbhere .ghn{font-size:14px;color:#555;margin:0}.gbhere .gho{flex:none;font-size:14px;font-weight:600;min-height:44px;padding:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:#E0AE3E;white-space:nowrap}.gbhere .gho[hidden]{display:none}" +
     ".gbhere button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}.gbhere .ghg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}" +
     ".gbhere .ghr{min-height:44px;padding:6px 8px;border-radius:22px;background:#111;color:#fff;font-size:13px!important;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:anywhere}.gbhere .ghr[aria-pressed=false]{background:#f1f2f4;color:#737881;font-weight:400}.gbhere button:focus-visible{outline:2px solid #111;outline-offset:1px}" +
     /* đáp án in đậm làm ô điền (rộng theo ch) giãn ra, đẩy cặp nút: đậm bằng nét viền thay vì đổi độ đậm chữ */

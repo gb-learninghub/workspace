@@ -30,7 +30,7 @@ for p in tn gs ie go; do echo "them-$p|THEM_PART=$p|exam-editor|--them"; done >>
 for p in tn rd ls wr; do echo "keo-$p|KEO_PART=$p|exam-editor|--keo"; done >>$L/jobs
 for p in tn va gs to rd ls wr; do echo "gom-$p|GOM_PART=$p|exam-editor|--gom"; done >>$L/jobs
 for p in de reading listening writing khac; do echo "soan-$p|SOAN_PART=$p|soan|"; done >>$L/jobs
-for p in buoi hw lop teacher; do echo "$p||$p|"; done >>$L/jobs
+for p in buoi moi hw lop teacher; do echo "$p||$p|"; done >>$L/jobs
 [ -n "$ONLY" ] && grep -E "^($ONLY)\|" $L/jobs > $L/j2 && mv $L/j2 $L/jobs
 : > $L/sum
 one(){ IFS='|' read n e f a <<<"$1"; t=$SECONDS; env $e timeout 1500 node tools/check-$f.mjs $a > $L/$n.log 2>&1; r=$?; echo "$r $n $((SECONDS-t))s" >> $L/sum; }

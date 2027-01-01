@@ -59,3 +59,5 @@
 @media(min-width:901px){#hd .brand.two{flex:1 1 160px;max-width:max-content}}
 @media(min-width:701px) and (max-width:900px){#hd .brand.two{display:none!important}}
 @media(max-width:700px){#hd .brand.two .bsub{display:none}} /* điện thoại chỉ đủ chỗ cho tên đề */
+/* hàng tab đứng ngay sau tên bài, không canh giữa thanh (Bảo yêu cầu 01/01/2027) */
+@media(min-width:701px){:is(#a#a,html) #hd>.tabs{margin:0 auto 0 0}}
