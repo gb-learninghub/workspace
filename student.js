@@ -890,12 +890,12 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   if (!m) return; document.querySelector('.mp-wrap')?.remove();
   const w = document.createElement('div'); w.className = 'mp-wrap';
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const prac = m.pLock && m.pLock() ? '<div class="mp-opt off" aria-disabled="true"><b>Luyện tập</b><span>Chỉ mở trong giờ học</span></div>' : `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
+  const prac = !m.prac || (m.pLock && m.pLock()) ? '' : /* ngoài giờ học thì ẩn hẳn */ `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
   const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt mp-mk" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
   /* đang làm dở Thi thử thì khóa lý thuyết tới khi nộp xong */
   const ly = lyHref(m.prac) || lyHref(m.mock), lock = !m.mDone && (m.mDraft || m.mPart), theo = !ly ? '' : lock ? '<div class="mp-opt off" aria-disabled="true"><b>Lý thuyết</b><span>Nộp bài thi thử xong sẽ mở lại</span></div>' : `<a class="mp-opt mp-ly" href="${e(ly)}"><b>Lý thuyết</b><span>Từ vựng, công thức, ví dụ của bài này</span></a>`;
   w.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-label="Chọn chế độ"><div class="mp-h">${e(m.n)}</div><div class="mp-sub">Chọn chế độ làm bài</div>
-${m.mDraft ? mock + (m.prac ? prac : '') + theo : theo + (m.prac ? prac : '') + (m.mock ? mock : '')}
+${m.mDraft ? mock + prac + theo : theo + prac + (m.mock ? mock : '')}
 <button type="button" class="mp-x">Đóng</button></div>`;
   w.addEventListener('click', ev => { if (ev.target === w || ev.target.closest('.mp-x,[data-res]')) w.remove(); });
   document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { w.remove(); document.removeEventListener('keydown', k); } });
