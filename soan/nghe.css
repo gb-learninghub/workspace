@@ -1,5 +1,6 @@
 /* Khung IELTS Listening: thanh trên trắng, tab Part như ba kỹ năng kia (nghe.js) */
-:is(#a#a#a#a,html) #hd{--mut:#5F6B7A;--ink:#16181D;--line:#DDD9D0;background:#fff!important;color:#16181D!important;border-bottom:1px solid var(--line)!important;padding:0 16px;gap:4px 18px;min-height:52px}
+:is(#a#a#a#a,html) :is(#hd,#hd *){--mut:#5F6B7A;--ink:#16181D;--line:#DDD9D0}
+:is(#a#a#a#a,html) #hd{background:#fff!important;color:#16181D!important;border-bottom:1px solid var(--line)!important;padding:0 16px;gap:4px 18px;min-height:52px}
 :is(#a#a#a#a,html) #hd :is(.brand,.brand span,.ib,.ib svg,.who,#who,#tm0){color:#16181D!important}
 :is(#a#a#a#a,html) #hd :is(.brand .bsub,.who,#who){color:var(--mut)!important}
 #hd #gbnav{display:flex;flex:0 1 auto;gap:0;min-width:0;order:0;margin:0 auto 0 0}

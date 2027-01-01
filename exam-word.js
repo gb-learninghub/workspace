@@ -383,7 +383,9 @@
     });
     return done(S.name + (S.pick && P.length === 1 ? ' ' + P[0].f : ''), [...S.note, ...new Set(P.flatMap(p => p.n || []))]);
   }
+  /* một file zip gồm template đủ phần của mọi chương trình */
+  const whole = s => { const r = template(s); return { b: r.b, name: s === 'gs' ? 'Template - Global Success.docx' : r.name }; }, WHOLE = [['gs', 'Global Success'], ...Object.entries(SHEETS).map(([k, S]) => [k, S.name])], templates = () => ({ b: zip(WHOLE.map(([s]) => { const r = whole(s); return [r.name, r.b]; })), name: 'Template.zip' });
   /* số câu chưa có đáp án, để báo trước khi tải Key */
   const blank = S => S.parts.reduce((n, P) => n + (X.free(P) ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
-  root.GBExamWord = { make, template, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total };
+  root.GBExamWord = { make, template, templates, whole, WHOLE, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total };
 })(typeof window === 'undefined' ? globalThis : window);
