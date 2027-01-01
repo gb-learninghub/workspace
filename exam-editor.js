@@ -1081,16 +1081,14 @@ window.GBExamEditor = (() => {
       if (here()) LMS.toast(bad ? HD.say(bad) : n ? 'Đã thêm ' + n + (/^(?:writing|speaking)$/.test(HD.kind(S)) ? ' gợi ý' : ' từ khó') + ' vào Lý thuyết, xem lại trước khi đăng.' : hand ? 'Không có gì mới để thêm.' : 'Bài không có từ nào vượt trình độ lớp.');
     }
     async function hardNow() {
-      const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; let L = HD.one(S, cur); const k = HD.kind(S);
-      if (!L.length && k === 'listen') { const P = lyPart(), t = P.t || 0; if (!unitAu(P)) { talkBox(t, true); return; } hardOn.set(R.id, 1); hardBar(R.id); LMS.toast('Chưa có lời thoại, đang nghe audio để chép…'); const r = await heard(P); hardOn.delete(R.id); hardBar(R.id); if (row !== R || !S) return; if (r.state !== 'ok' || !r.text) { LMS.toast(heardSay(r)); return; } talkSet(t, cutLines(r.text).join('\n')); L = HD.one(S, cur); }
+      const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
+      if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
       if (!L.length) { LMS.toast(/^(?:writing|speaking)$/.test(k) ? 'Phần này chưa có đề bài để gợi ý.' : 'Phần này chưa có chữ để tìm từ khó.'); return; } hardRun(R, L, true);
     }
-    /* lời thoại của một Part Listening (S.scr): đọc từ file Word, dán tay hoặc chép từ audio */
-    const unitAu = P => P.au && !!(S.audio || [])[P.au[0]];
+    /* lời thoại của một Part Listening (S.scr): đọc từ file Word hoặc dán tay */
     function talkSet(t, v) { const A = Array.from({ length: Math.max(list(S.scr).length, t + 1) }, (_, i) => list(S.scr)[i] || ''); A[t] = v.trim().slice(0, 12000); if (A.some(Boolean)) S.scr = A; else delete S.scr; saveRow(); hist.note(S); steps(); drawPart(); }
     function talkBox(t, run) {
-      const R = row, P = lyPart(), f = el('div', 'sd-new'), ta = el('textarea', 'sd-ta'), say = el('p', 'sd-none', run ? 'Part này chưa có lời thoại lẫn audio. Dán lời thoại để lấy từ khó.' : 'Học sinh không thấy lời thoại này.'); ta.rows = 12; ta.placeholder = 'Dán lời thoại của Part ' + (t + 1); ta.setAttribute('aria-label', 'Lời thoại'); ta.spellcheck = false; ta.value = list(S.scr)[t] || ''; say.setAttribute('aria-live', 'polite'); f.append(ta);
-      if (unitAu(P)) { const b = btn('sd-lk', 'Chép chữ từ audio', async () => { b.disabled = true; b.textContent = 'Đang nghe và chép…'; const r = await heard(P); if (!b.isConnected) return; b.disabled = false; b.textContent = 'Chép chữ từ audio'; if (r.state === 'ok' && r.text) ta.value = cutLines(r.text).join('\n'); say.textContent = heardSay(r); }); f.append(b); }
+      const R = row, f = el('div', 'sd-new'), ta = el('textarea', 'sd-ta'), say = el('p', 'sd-none', run ? 'Part này chưa có lời thoại. Dán lời thoại để lấy từ khó.' : 'Học sinh không thấy lời thoại này.'); ta.rows = 12; ta.placeholder = 'Dán lời thoại của Part ' + (t + 1); ta.setAttribute('aria-label', 'Lời thoại'); ta.spellcheck = false; ta.value = list(S.scr)[t] || ''; say.setAttribute('aria-live', 'polite'); f.append(ta);
       f.append(say); win('Lời thoại Part ' + (t + 1), f, [closer('Hủy'), btn('btn-primary', run ? 'Dùng và lấy từ khó' : 'Dùng', () => { if (row !== R || !S) return; const go = run && ta.value.trim(); talkSet(t, ta.value); closeWin(); if (go) hardNow(); })]); ta.focus();
     }
     function lyBar(P) {
