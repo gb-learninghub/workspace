@@ -98,3 +98,9 @@ test('hàm: chữ đơn không mang loại từ của cụm, lời dặn đòi n
   teacher = true; keys = { OPENAI_API_KEY: 'k' }; reply = () => say({ items: [{ p: 0, words: [{ f: 'credible', w: 'credible', lv: 'C1', pos: 'n.phr', vi: 'đáng tin' }] }] });
   const [s, r] = await call({ texts: [{ t: T1 }] }); assert.equal(s, 200); assert.equal(r.items[0][0].p, 'n'); assert.match(sent[0][1].messages[0].content, /core dictionary meaning/);
 });
+test('không quét dư: cụm vào collocation của từ, cụm động từ giữ riêng, không quá năm cụm', () => {
+  const R = L => L.map(([w, p, co]) => ({ w, p, m: 'nghĩa ' + w, ...(co ? { co } : {}) })), names = L => plain(L.map(x => x.w));
+  const A = R([['economic perspective', 'n.phr'], ['perspective', 'n'], ['urgent measures', 'n.phr'], ['measure', 'n', 'take measures - x'], ['opt for', 'v.phr'], ['global warming', 'n.phr']]); const g = H.gather(A, []);
+  assert.deepEqual(names(g), ['perspective', 'measure', 'opt for', 'global warming']); assert.equal(g[0].co, 'economic perspective - nghĩa economic perspective'); assert.equal(g[1].co, 'take measures - x\nurgent measures - nghĩa urgent measures');
+  const old = R([['glacier', 'n', 'a\nb\nc\nd\ne'], ['carbon dioxide', 'n.phr']]); assert.deepEqual(names(H.gather(R([['melt glacier', 'n.phr'], ['carbon', 'n'], ['tackle', 'v']]), old)), ['tackle']); assert.equal(old[0].co, 'a\nb\nc\nd\ne');
+});

@@ -79,11 +79,21 @@
     const all = new Set(P.ly.filter(s => s.k === 'nt').flatMap(s => list(s.b)).filter(x => x.tb).flatMap(x => x.tb.map(r => low(text(r[0] && r[0].h))))), F = B.filter(x => !all.has(low(x[0])) && all.add(low(x[0]))).map(x => x.map((t, i) => ({ h: i ? esc(t) : '<b>' + esc(t) + '</b>' }))); if (!F.length) return 0;
     const s = P.ly.find(x => x.k === 'nt' && x.ai), T = s && list(s.b).find(x => x.tb); if (T) T.tb.push(...F); else P.ly.push({ k: 'nt', t: 'Cấu trúc gợi ý', ai: 1, c: k === 'writing' ? 'Viết' : 'Nói', b: [{ tb: [HEAD.map(h => ({ h })), ...F], th: true }], q: [] }); return F.length;
   }
+  /* Gom trùng (Bảo yêu cầu 01/01/2027): cụm chứa một từ đã có trong bảng (economic perspective, perspective) không thành hàng riêng mà vào collocation của từ đó, tối đa năm cụm; từ đơn đã nằm trong một cụm ở bảng thì bỏ. Cụm động từ, thành ngữ giữ riêng */
+  const SMALL = new Set('about above after again against along among around away back before behind below between beyond down during from into near over that their them there this through under upon what when where which with within without your'.split(' '));
+  const stem = w => low(w).replace(/(?:ing|ied|ies|es|ed|s)$/, '').replace(/[ey]$/, ''), parts = w => low(w).split(/[^a-z']+/).filter(z => z.length > 3 && !SMALL.has(z)).map(stem), multi = x => /\s/.test(String(x.w).trim()), loose = x => multi(x) && !/^(?:v\.phr|idiom)$/.test(posOf(x.p));
+  function gather(rows, old) {
+    const one = new Map(), had = new Set(old.filter(loose).flatMap(x => parts(x.w))); [...old, ...rows].filter(x => String(x.w || '').trim() && !multi(x)).forEach(x => { const k = stem(x.w); if (!one.has(k)) one.set(k, x); });
+    return rows.filter(x => {
+      if (!multi(x)) return !had.has(stem(x.w)); if (!loose(x)) return true; const k = parts(x.w).reverse().find(z => one.has(z) && !(had.has(z) && rows.includes(one.get(z)))); if (!k) return true;
+      const t = one.get(k), L = String(t.co || '').split('\n').filter(z => z.trim()); if (L.length < 5 && !L.some(z => low(z).includes(low(x.w)))) t.co = [...L, x.w + ' - ' + x.m].join('\n'); return false;
+    });
+  }
   /* phần có thể đã đổi chỗ trong lúc chờ: tìm theo đúng bài đọc đó; bài đọc đã xóa hay thay thì bỏ kết quả. Mục AI cũ chưa xem thì nối thêm vào */
   function put(S, L) {
     let n = 0; L.forEach(z => {
       const at = z.all ? z.i : S.parts.findIndex((x, i) => src(S, i) === z.t), h = at >= 0 ? at : S.parts[z.i] && ready(S, z.i) && near(src(S, z.i), z.t) ? z.i : -1, P = h < 0 ? null : S.parts[home(S, h)], topic = TOPIC.test(z.k); if (!P) return;
-      const old = new Set(have(S)), r = z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
+      const old = new Set(have(S)), r = gather(z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))), vocs(S).flatMap(s => s.r)); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
       if (topic) n += forms(P, list(z.b), z.k); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
       const s = P.ly.find(x => x.k === 'voc' && (x.ai || !topic && x.t === NAME)); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && x.ai) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? 'Từ vựng chủ đề' : NAME, ai: 1, r, q: [] }); }
     }); return n;
@@ -105,5 +115,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, examples, lackEx, gather, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);
