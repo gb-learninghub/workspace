@@ -5,7 +5,7 @@
    Thử: node --test tools/exam-hard.test.mjs. Sửa thì tăng ?v= ở SOAN trong library.js. */
 (function (root) {
   'use strict';
-  const MAX = 15, FEW = 8, MANY = 12, ROOM = 30, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const MAX = 15, FEW = 8, MANY = 12, ROOM = 30, MIN = 60, list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const text = h => String(h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const kind = S => !S || S.format === 'ly' ? '' : S.format === 'ie' ? { Reading: 'read', Listening: 'listen', Writing: 'writing' }[S.skill] || '' : S.type === 'Speaking' ? 'speaking' : 'read', off = S => !kind(S), TOPIC = /^(?:writing|speaking)$/, home = (S, i) => root.GBLesson.home(S, i), words = t => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
   /* mức dễ nhất được lấy, theo chương trình */
@@ -107,6 +107,20 @@
   const topicsOf = t => Object.entries(KEYS).map(([k, r]) => [k, new Set((low(t).match(new RegExp('\\b(?:' + r + ')', 'g')) || [])).size]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   /* chữ đề nào cũng có, trùng thì không nói lên gì */
   const DULL = new Set('people some many think believe agree disagree extent opinion discuss give reason example should could would because other than most more much make made what does like when show shows chart graph table below percentage number problem cause solution describe know time best important good different country countries world years year'.split(' ').map(stem));
+  /* Ba mục (Bảo chọn Bộ 1, 01/01/2027): từ đơn, phrasal verb (động từ đi với toàn giới từ, trạng từ), còn lại là Collocation (cả thành ngữ). g ở mục nhớ nhóm nên đổi tên mục vẫn nối đúng chỗ. mine: nhóm của mục; mục Từ khó đời trước tính là nhóm w */
+  const GROUPS = [['w', 'Từ vựng'], ['p', 'Phrasal verb'], ['c', 'Collocation']], WAS = 'Từ khó', PART = new Set('about across after against ahead along apart around as aside at away back by down for forward from in into of off on onto out over round through to together towards under up upon with without sb sth somebody someone something oneself'.split(' '));
+  const phrasal = x => { const W = low(x.w).split(' '); return multi(x) && /^v(?:\.phr)?$/.test(posOf(x.p)) && !PART.has(W[0]) && W.slice(1).every(z => PART.has(z)); }, group = x => !multi(x) ? 'w' : phrasal(x) ? 'p' : 'c';
+  const mine = s => s.k !== 'voc' ? '' : GROUPS.some(z => z[0] === s.g) ? s.g : s.t === WAS || s.ai && s.t !== VT ? 'w' : '';
+  function place(P, r) {
+    const old = P.ly.find(s => mine(s) === 'w' && !s.g), by = { w: [], p: [], c: [] }, moved = old ? old.r.filter(x => x.w.trim() && multi(x)) : [], wasAi = !!(old && old.ai); moved.forEach(x => by[group(x)].push(x));
+    if (old) { old.r = old.r.filter(x => x.w.trim() && !multi(x)); old.g = 'w'; if (old.t === WAS && !P.ly.some(s => s !== old && s.t === GROUPS[0][1])) old.t = GROUPS[0][1]; }
+    GROUPS.forEach(([g, name], at) => {
+      const N = r.filter(x => group(x) === g), R = [...by[g], ...N]; if (!R.length) return; let s = P.ly.find(x => mine(x) === g);
+      if (!s) { s = { k: 'voc', t: P.ly.some(x => x.t === name) && g === 'w' ? WAS : name, g, r: [], q: [] }; const rank = x => GROUPS.findIndex(z => z[0] === mine(x)), lo = P.ly.findLastIndex(x => mine(x) && rank(x) < at), hi = P.ly.findIndex(x => mine(x) && rank(x) > at); P.ly.splice(lo >= 0 ? lo + 1 : hi >= 0 ? hi : P.ly.length, 0, s); }
+      s.r = [...s.r.filter(x => x.w.trim()), ...R]; if (N.length || by[g].length && wasAi) s.ai = 1;
+    });
+    if (old && !old.r.length && !list(old.q).length) P.ly.splice(P.ly.indexOf(old), 1);
+  }
   const PICK = 10, PAT = 'Cấu trúc gợi ý', VT = 'Từ vựng chủ đề';
   async function bank(client, R, L) {
     const rows = []; let extra = ',vocab_student(count)';
@@ -132,7 +146,8 @@
       const at = z.all ? z.i : S.parts.findIndex((x, i) => src(S, i) === z.t), h = at >= 0 ? at : S.parts[z.i] && ready(S, z.i) && near(src(S, z.i), z.t) ? z.i : -1, P = h < 0 ? null : S.parts[home(S, h)], topic = TOPIC.test(z.k); if (!P) return;
       const old = new Set(have(S)), r = gather(z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))), vocs(S).flatMap(s => s.r)); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
       if (topic) n += forms(P, list(z.b), z.k, z.own); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
-      const s = P.ly.find(x => x.k === 'voc' && (x.ai || x.t === (topic ? VT : NAME))); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; if (!z.own) s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && (x.ai || x.t === PAT)) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? VT : NAME, ...(z.own ? {} : { ai: 1 }), r, q: [] }); }
+      if (!topic) { place(P, r); return; }
+      const s = P.ly.find(x => x.k === 'voc' && (x.ai || x.t === VT)); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; if (!z.own) s.ai = 1; } else { const at = P.ly.findIndex(x => x.k === 'nt' && (x.ai || x.t === PAT)); P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: VT, ...(z.own ? {} : { ai: 1 }), r, q: [] }); }
     }); return n;
   }
   /* vừa sửa vài chữ thì vẫn là bài đó */
@@ -152,5 +167,5 @@
     return n;
   }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, leaks, fam, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { mine, group, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, leaks, fam, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);

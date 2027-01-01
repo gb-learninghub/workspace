@@ -139,3 +139,18 @@ test('hàm: Word form kèm từng từ, bỏ dạng trùng và loại từ lạ,
   const [, r] = await call({ level: 'B1', max: 10, texts: [{ t: T1, max: 2 }] }); assert.deepEqual(r.items[0].map(x => x.wf), ['fabrication (n) - sự bịa đặt', 'credibility (n) - sự đáng tin']); assert.equal(JSON.parse(sent[0][1].messages[1].content).passages[0].max, 2); assert.match(sent[0][1].messages[0].content, /word family/); delete bank[0].word_forms;
   reply = () => say({ items: [{ n: 0, wf }] }); const [, m] = await call({ kind: 'more', words: [{ w: 'credible', p: 'adj', m: 'x' }] }); assert.equal(m.more[0].wf, 'credibility (n) - sự đáng tin');
 });
+
+test('ba mục: Từ vựng, Phrasal verb, Collocation; bảng cũ tự tách, mục tự soạn để yên', () => {
+  const w = (w, p) => ({ w, p, i: '', m: 'nghĩa ' + w, e: '' }), view = S => plain(S.parts[0].ly.map(s => [s.t, s.ai || 0, s.r.map(x => x.w).join()])), go = (S, ...r) => H.put(S, [{ ...H.one(S, 0)[0], r }]);
+  const mix = [w('raise awareness', 'v.phr'), w('carry out', 'v.phr'), w('hazard', 'n'), w('a drop in the ocean', 'idiom'), w('run out of', 'v.phr'), w('renewable energy', 'n.phr'), w('look down on sb', 'v.phr'), w('at risk', 'phrase')];
+  const A = doc(part('read', T1)); assert.equal(go(A, ...mix), 8); const want = [['Từ vựng', 1, 'hazard'], ['Phrasal verb', 1, 'carry out,run out of,look down on sb'], ['Collocation', 1, 'raise awareness,a drop in the ocean,renewable energy,at risk']]; assert.deepEqual(view(A), want);
+  /* mục trống không tạo; mục thêm sau vẫn đúng thứ tự; đổi tên mục vẫn nối đúng chỗ; chỉ mục có từ mới mới nhắc xem */
+  const B = doc(part('read', T1)); go(B, w('raise awareness', 'v.phr')); assert.deepEqual(view(B).map(x => x[0]), ['Collocation']); delete B.parts[0].ly[0].ai; B.parts[0].ly[0].t = 'Cụm hay'; go(B, w('hazard', 'n')); go(B, w('give up', 'v.phr'), w('on purpose', 'phrase'));
+  assert.deepEqual(view(B), [['Từ vựng', 1, 'hazard'], ['Phrasal verb', 1, 'give up'], ['Cụm hay', 1, 'raise awareness,on purpose']]); delete B.parts[0].ly[2].ai; go(B, w('smog', 'n')); assert.deepEqual(view(B)[2], ['Cụm hay', 0, 'raise awareness,on purpose']);
+  /* g còn nguyên sau khi lưu nháp, không vào bản đăng */
+  assert.deepEqual(plain(ctx.GBLesson.clean(B.parts[0].ly, x => x).map(s => s.g)), ['w', 'p', 'c']); assert.ok(!/"g":/.test(JSON.stringify(ctx.GBLesson.packDoc(B))));
+  /* bảng Từ khó đời trước: quét thêm thì cụm tách ra, phần đã xem không bị nhắc lại */
+  const O = doc(part('read', T1)); O.parts[0].ly = [{ k: 'voc', t: 'Từ khó', r: [w('hazard', 'n'), w('carry out', 'v.phr'), w('raise awareness', 'v.phr')], q: [] }]; assert.equal(go(O, w('smog', 'n')), 1); assert.deepEqual(view(O), [['Từ vựng', 1, 'hazard,smog'], ['Phrasal verb', 0, 'carry out'], ['Collocation', 0, 'raise awareness']]);
+  /* mục Từ vựng tự soạn: không đụng, mục AI mang tên Từ khó */
+  const M = doc(part('read', T1)); M.parts[0].ly = [{ k: 'voc', t: 'Từ vựng', r: [w('smoke', 'n'), w('set up', 'v.phr')], q: [] }]; go(M, w('hazard', 'n'), w('give up', 'v.phr')); go(M, w('smog', 'n')); assert.deepEqual(view(M), [['Từ vựng', 0, 'smoke,set up'], ['Từ khó', 1, 'hazard,smog'], ['Phrasal verb', 1, 'give up']]);
+});

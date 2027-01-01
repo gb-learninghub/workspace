@@ -1083,7 +1083,7 @@ window.GBExamEditor = (() => {
     /* Writing, Speaking: lượt đầu lấy trong Từ điển, sau đó nút thành Bổ sung */
     const hardTry = new Set(), hardAsk = P => HD.tipped(P) || row && hardTry.has(row.id + '.' + S.parts.indexOf(P));
     /* nút chỉ ở Lý thuyết */
-    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => s.k === 'voc' && (s.ai || s.t === HD.NAME)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang bổ sung…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Bổ sung' : 'Lấy gợi ý' : got ? 'Quét thêm' : LS.whole(S) ? 'Quét toàn đề' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
+    const hardBtn = P => { const on = row && hardOn.has(row.id), tp = /^(?:writing|speaking)$/.test(HD.kind(S)), z = list(S.parts[LS.home(S, S.parts.indexOf(P))].ly), got = z.some(s => HD.mine(s)), h = btn('btn-soft sd-mini', on ? tp ? hardOn.get(row.id) === 2 ? 'Đang lấy gợi ý…' : 'Đang bổ sung…' : 'Đang quét từ vựng…' : tp ? hardAsk(P) ? 'Bổ sung' : 'Lấy gợi ý' : got ? 'Quét thêm' : LS.whole(S) ? 'Quét toàn đề' : 'Quét từ vựng', () => hardNow()); h.disabled = !!on; return h; };
     async function hardNow() {
       const R = row; if (!await needId() || row !== R || hardOn.has(R.id)) return; const L = HD.one(S, cur), k = HD.kind(S);
       if (!L.length && k === 'listen') { talkBox(lyPart().t || 0, true); return; } /* không tự chép từ audio, tốn credit ElevenLabs (Bảo yêu cầu 01/01/2027) */
