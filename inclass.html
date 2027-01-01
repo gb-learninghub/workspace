@@ -47,7 +47,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=3"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=4"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -58,7 +58,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   const $ = id => document.getElementById(id), esc = LMS.esc, Q = new URLSearchParams(location.search), S = { c: null }, T = { icPick: {}, icL: {}, icPt: {}, icDone: {}, plan: {} }, pad = n => String(n).padStart(2, '0'), hm = t => String(t || '').slice(0, 5), OFF = ['cancel', 'cancel_free', 'holiday'];
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), dm = k => k.slice(8, 10) + '/' + k.slice(5, 7), dayN = k => { const n = new Date(k + 'T00:00:00').getDay(); return n ? 'Thứ ' + (n + 1) : 'Chủ nhật'; };
   let stu = null; const K = window.GBInclass(T, S, () => stu = stu || S.c.from('students').select('id,class_id').eq('is_active', true).then(r => { if (r.error) { stu = null; throw r.error; } return r.data || []; }));
-  let l = [], key = '', past = {}, cur = null, tab = '', rows = {}, hint = null, ch = null, frames = {}, seq = 0;
+  let l = [], key = '', cur = null, tab = '', rows = {}, hint = null, ch = null, frames = {}, seq = 0, hist = false;
 
   /* ---------- Buổi đang mở ---------- */
   async function slot() {
@@ -72,13 +72,8 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     const r = await S.c.from('sessions').select(cols).eq('session_date', at[0]).eq('start_time', at[1] + ':00').order('class_id'); if (r.error) throw r.error;
     const L = (r.data || []).filter(x => !OFF.includes(x.status)); return L.length ? L : r.data || [];
   }
-  /* ---------- Phần đã dạy: phần đã chọn ở các buổi trước của những lớp này, bỏ buổi hủy, nghỉ, dời ---------- */
-  async function taught() {
-    const ids = [...new Set(l.map(s => s.class_id))], days = [...new Set(Object.keys(T.icPick).filter(k => k < key).map(k => k.slice(0, 10)))].sort().slice(-300), ok = {};
-    for (let i = 0; i < days.length; i += 100) { const r = await S.c.from('sessions').select('class_id,session_date,start_time,status').in('class_id', ids).in('session_date', days.slice(i, i + 100)); if (r.error) throw r.error; (r.data || []).forEach(s => { if (!OFF.includes(s.status)) { const k = s.session_date + '|' + hm(s.start_time); if (k < key) (ok[k] = ok[k] || []).push(s.class_id); } }); }
-    past = ok;
-  }
-  const mine = () => (T.icPick[key] || []), old = () => Object.keys(past).sort().reverse().flatMap(k => (T.icPick[k] || []).filter(t => t.c ? t.c.some(c => past[k].includes(c)) : K.icProgsIn(l).some(p => T.ic.some(f => f.prog === p && K.icKey(f.url) === t.u))).map(t => Object.assign({}, t, { d: k.slice(0, 10) })));
+  /* ---------- Phần đã dạy: phần đã chọn ở các buổi trước của những lớp này, bỏ buổi hủy, nghỉ, dời (K.icPast) ---------- */
+  const mine = () => (T.icPick[key] || []), old = () => K.icPast(l).filter(t => t.k < key);
   /* ngày dạy gần nhất của từng phần: "file|thứ tự phần", cả file là -1 */
   const when = () => { const m = {}; old().forEach(t => ((t.p || []).length ? t.p : [-1]).forEach(i => { const k = t.u + '|' + i; if (!m[k]) m[k] = t.d; })); return m; };
   /* "Đề 13 · Reading · Passage 2" thành "Reading 13, Passage 2"; bài không chia kỹ năng thì giữ tên */
@@ -88,7 +83,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   /* ---------- Vẽ ---------- */
   function draw() {
     const M = mine(), O = old(), one = (t, i, o) => `<button type="button" class="rw${o ? ' old' : ''}" data-${o ? 'o' : 'm'}="${i}" aria-current="${same(t, cur)}" title="${esc(t.n + (o ? ', dạy ngày ' + dm(t.d) : ''))}"><span>${esc(short(t))}</span>${o ? `<time>${dm(t.d)}</time>` : ''}</button>`;
-    const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${M.map((t, i) => one(t, i)).join('') || '<p class="no">Chưa chọn phần</p>'}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button><h2>Đã dạy</h2>${O.map((t, i) => one(t, i, 1)).join('') || '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top;
+    const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${M.map((t, i) => one(t, i)).join('') || '<p class="no">Chưa chọn phần</p>'}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button><h2>Đã dạy</h2>${O.length ? `<button type="button" class="rw" data-hist aria-expanded="${hist}"><span class="u">${hist ? 'Thu gọn' : 'Xem ' + O.length + ' phần'}</span></button>${hist ? O.map((t, i) => one(t, i, 1)).join('') : ''}` : '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top;
     $('tabs').innerHTML = M.map((t, i) => `<button type="button" data-m="${i}" aria-current="${same(t, cur)}">${esc(short(t))}</button>`).join('') + (cur && cur.d ? `<button type="button" aria-current="true">${esc(short(cur))}</button>` : ''); const on = $('tabs').querySelector('[aria-current=true]'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20;
     $('msg').hidden = !!cur; if (!cur) empty();
   }
@@ -97,13 +92,15 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     $('msg').innerHTML = `<h1>Buổi này chưa chọn phần</h1>${none ? '<p>Chương trình của lớp chưa có file In-class.</p>' : L.length ? `<p>Gợi ý, các em ít làm nhất và lớp chưa dạy:</p><ul>${L.map(t => `<li title="${esc(t.n)}">${esc(short(t))}</li>`).join('')}</ul><button type="button" class="go" data-ok>Dạy ${L.length > 1 ? 'các phần này' : 'phần này'}</button><button type="button" class="u" data-add>Chọn phần khác</button>` : hint && hint.done ? '<p style="margin-bottom:20px">Bấm Thêm phần để chọn.</p><button type="button" class="go" data-add>Thêm phần</button>' : '<p>Đang tìm phần nên dạy...</p>'}`;
   }
 
-  /* ---------- Khung đề: mở đúng phần đã chọn, phần khác mờ đi nhưng vẫn bấm được để dạy thêm.
+  /* ---------- Khung đề: mở đúng phần đã chọn, phần khác ẩn hẳn (Bảo yêu cầu 01/01/2027), muốn dạy thêm thì bấm Thêm phần.
      Lúc mới nạp thì chờ Room báo trạng thái: máy khác đang ở một phần đã chọn thì theo máy đó; bấm vào trang rồi thì thôi không tự chuyển. ---------- */
   const boxOf = d => [].slice.call(d.querySelectorAll('.tabs')).concat([].slice.call(d.querySelectorAll('#ft .seq'))).filter(b => b.querySelector('.tab'))[0];
   const tabsOf = f => { let d; try { d = f.el.contentDocument; } catch (e) { return []; } const b = d && boxOf(d); return b && !d.querySelector('.ov') ? [].slice.call(b.querySelectorAll('.tab')) : []; };
   const atOf = L => { const i = L.findIndex(b => b.classList.contains('on')); return i < 0 ? L.findIndex(b => b.closest('.pcap')) : i; };
-  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? '.45' : ''; if (b.style.opacity !== o) b.style.opacity = o; }); }
+  function dim(f) { let d; try { d = f.el.contentDocument; } catch (e) { return; } if (!d) return; [].forEach.call(d.querySelectorAll('.tabs .tab, #ft .seq .tab'), b => { const i = [].indexOf.call((b.closest('.tabs') || b.closest('.seq')).querySelectorAll('.tab'), b), o = f.p.length && !f.p.includes(i) ? 'none' : ''; if (b.style.display !== o) { if (o) b.style.setProperty('display', o, 'important'); else b.style.removeProperty('display'); } }); }
   function jump(f) { const L = tabsOf(f), W = f.p.filter(i => i < L.length); if (W.length && !W.includes(atOf(L))) L[W[0]].click(); dim(f); }
+  /* nút câu trước, câu sau hay máy khác đưa sang phần không chọn thì về phần đã chọn gần nhất */
+  function keep(f) { dim(f); if (!f.ready || !f.p.length) return; const L = tabsOf(f), W = f.p.filter(i => i < L.length), at = atOf(L); if (at >= 0 && W.length && !W.includes(at)) L[W.reduce((a, i) => Math.abs(i - at) < Math.abs(a - at) ? i : a)].click(); }
   function load(t) {
     const f = frames[t.u] = { el: document.createElement('iframe'), p: t.p || [], ready: false }; f.el.title = t.n; f.el.allow = 'autoplay; clipboard-write; fullscreen'; f.el.src = t.u + (t.u.includes('?') ? '&' : '?') + 's=0000';
     f.el.addEventListener('load', () => { let n = 0, seen = 0, stop = false; const id = setInterval(() => { if (++n > 400 || stop) { f.ready = true; clearInterval(id); return; } const L = tabsOf(f); if (!L.length) return; if (!seen) f.el.contentDocument.addEventListener('pointerdown', () => { stop = true; }, true); dim(f); if (++seen < 8) return; if (seen > 45) { f.ready = true; clearInterval(id); return; } jump(f); }, 150); });
@@ -115,7 +112,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   }
   /* số em đang học lấy từ khung In-class của đề đang mở (inclass-here.js) */
   function live() { let x = null; try { x = cur && frames[cur.u].el.contentDocument.querySelector('.ghn'); } catch (e) { /* trang đang tải */ } const m = x && /(\d+\/\d+)/.exec(x.textContent), s = m ? m[1] + ' em đang học' : ''; if ($('live').textContent !== s) $('live').textContent = s; }
-  setInterval(() => { live(); if (cur && frames[cur.u]) dim(frames[cur.u]); }, 1000);
+  setInterval(live, 1000); setInterval(() => { if (cur && frames[cur.u]) keep(frames[cur.u]); }, 400);
 
   /* ---------- Lưu, đồng bộ ---------- */
   function tell(m) { try { if (ch) ch.send({ type: 'broadcast', event: 'icb', payload: m }); } catch (e) { /* mất mạng */ } }
@@ -195,6 +192,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   /* ---------- Bấm ---------- */
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !document.body.contains(b) || b.closest('#lms-login')) return; const d = b.dataset;
+    if ('hist' in d) { hist = !hist; draw(); const x = document.querySelector('[data-hist]'); if (x) x.focus({ preventScroll: true }); return; }
     if ('add' in d) openP(); else if ('x' in d) shut(); else if (d.m) { $('pn').hidden = true; show(mine()[+d.m]); } else if (d.o) { $('pn').hidden = true; show(old()[+d.o]); }
     else if (d.tab) { tab = d.tab; fill(mode()); $('pl').scrollTop = 0; list(); const x = [...$('pt').children].find(z => z.dataset.tab === tab); if (x) x.focus({ preventScroll: true }); }
     else if ('auto' in d) auto(b); else if ('ok' in d) { const L = hint.L; save(M => M.length ? M : L); } else if (b.classList.contains('c')) pick(b);
@@ -208,7 +206,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
       const [L, , pl] = await Promise.all([slot(), K.loadInclass(), S.c.from('app_settings').select('value').eq('key', 'class_plans').maybeSingle()]); l = L; T.plan = (pl.data || {}).value || {};
       if (!l.length) { $('msg').innerHTML = '<h1>Không tìm thấy buổi học</h1><p>Lớp chưa có lịch, hoặc buổi này đã đổi giờ. Mở lại từ Lịch dạy.</p>'; return; }
       key = K.icSlotKey(l); $('who').textContent = [...new Set(l.map(s => (s.classes || {}).class_name || (s.classes || {}).class_code))].join(', '); $('who').title = $('who').textContent; $('when').textContent = dayN(key.slice(0, 10)) + ', ' + dm(key) + ', ' + key.slice(11); document.title = $('who').textContent + ' · In-class';
-      await taught(); if (mine().length) show(mine()[0], true); else draw(); join();
+      if (mine().length) show(mine()[0], true); else draw(); join();
       await Promise.all([...new Set(l.map(s => s.class_id))].map(c => K.loadIcDone(c).catch(() => { T.icDone[String(c)] = { n: 0, g: {}, p: {} }; })));
       hint = { L: mine().length ? [] : await suggest().catch(() => []), done: true }; if (!cur) draw(); if (!$('pn').hidden) list();
     } catch (e) { $('msg').hidden = false; $('msg').innerHTML = `<h1>Không tải được</h1><p>${esc(LMS.friendlyError(e))}</p>`; }

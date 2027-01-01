@@ -306,7 +306,7 @@
     }
     const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
     /* In-class trong Lịch dạy; phần đọc kho, tách phần, lưu phần đã chọn nằm ở lms-ic.js */
-    const { loadInclass, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icSkills, icExams, icSkOf, icSkPut, icRandom, icSave } = window.GBInclass(T, S, loadStudents, async () => { if (window.GBHw) await hwLoad().catch(() => { T.hw = null; }); });
+    const { loadInclass, icPast, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icSkills, icExams, icSkOf, icSkPut, icRandom, icSave } = window.GBInclass(T, S, loadStudents, async () => { if (window.GBHw) await hwLoad().catch(() => { T.hw = null; }); });
     const dShort = d => { const n = dOf(d).getDay(); return n ? 'Thứ ' + (n + 1) : 'Chủ nhật'; };
     function link(x, alt) { const href = safeUrl(x.url) + (x.url.includes('?') ? '&' : '?') + 's=0000'; return `<a class="t-ic-file" href="${esc(href)}" target="_blank" rel="noopener"><i data-lucide="monitor-play"></i><span>${esc((x.skill || alt || (x.prog && x.prog !== 'Khác' ? icName(x.prog) : '') || x.title || 'In-class') + (x.days ? ' · ' + x.days : ''))}</span><small>${esc(x.title || '')}</small></a>`; }
     /* File In-class gắn với bài hoặc slide giao riêng trong tuần đang xem; list là các buổi của lớp */
@@ -326,14 +326,14 @@
     async function icSelLoad(l, p) { const g = icGroups(l, p).find(x => x.label === T.icDe[T.icSel]); if (!g) return; const L = await icLeaf(g), N = await Promise.all(L.map(icPart)); L.forEach((f, i) => { f.pt = N[i]; }); T.icShow = Object.assign({}, T.icShow, { [p + '|' + g.label]: L }); }
     function icSelHtml(l, p, key, many) {
       const seen = f => icSkills(p).length < 2 || p !== icExams(l)[0] || f.sk === icSkOf(l, p);
-      const G = icGroups(l, p), lab = T.icDe[key], g = G.find(x => x.label === lab), L = (T.icShow || {})[p + '|' + lab], on = icPicked(l);
+      const G = icGroups(l, p), lab = T.icDe[key], past = icPast(l), g = G.find(x => x.label === lab), L = (T.icShow || {})[p + '|' + lab], on = icPicked(l);
       const top = `<div class="t-sel-r"><b>Đề</b><select class="t-sel-de" data-icde aria-label="Chọn đề">${G.map(x => `<option${x.label === lab ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${g ? `<a class="t-sel-all" href="${esc(safeUrl(g.list[0].url) + (g.list[0].url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener">Mở cả đề</a>` : ''}</div>`;
       if (T.icSelErr) return `<div class="t-sel" data-p="${esc(p)}">${top}<p class="t-none">Không tải được các phần của đề. Chọn lại đề để thử lại.</p></div>`;
       if (!L) return `<div class="t-sel" data-p="${esc(p)}">${top}<p class="t-none">Đang tải...</p></div>`;
       return `<div class="t-sel" data-p="${esc(p)}">${top}${L.some(f => seen(f)) ? '' : `<p class="t-none">Đề này chưa có ${esc(icSkOf(l, p))}.</p>`}${L.map((f, fi) => {
         if (!seen(f)) return '';
         const cur = on.find(t => t.u === f.u), base = p + '|' + lab + '|' + f.sk, cnt = k => { const c = icNum(l, p, k); return c && c.all ? `<i title="${c.n} trên ${c.all} em đã làm">${c.n}/${c.all}</i>` : ''; };
-        const b = (nm, i, k) => { const o = cur && (i < 0 || (cur.p || []).includes(i)), m = /^(?:Passage|Part) (\d+)$/.exec(nm); return `<button type="button" data-t="icpart" data-f="${fi}" data-i="${i}" aria-pressed="${!!o}" title="${esc(nm)}" aria-label="${esc(f.sk + ' ' + nm)}"><span>${m ? `<u>${nm.split(' ')[0]} </u><s aria-hidden="true">P</s>${m[1]}` : esc(nm)}</span>${cnt(k)}</button>`; };
+        const b = (nm, i, k) => { const o = cur && (i < 0 || (cur.p || []).includes(i)), h = !o && past.find(t => t.u === f.u && (i < 0 || !(t.p || []).length || t.p.includes(i))), hd = h ? 'Đã học ' + h.d.slice(8) + '/' + h.d.slice(5, 7) : '', m = /^(?:Passage|Part) (\d+)$/.exec(nm); return `<button type="button" data-t="icpart" data-f="${fi}" data-i="${i}" ${h ? 'class="is-old" ' : ''}aria-pressed="${!!o}" title="${esc(hd ? nm + ', ' + hd.toLowerCase() : nm)}" aria-label="${esc(f.sk + ' ' + nm + (hd ? ', ' + hd.toLowerCase() : ''))}"><span>${m ? `<u>${nm.split(' ')[0]} </u><s aria-hidden="true">P</s>${m[1]}` : esc(nm)}</span>${h ? '<i>Đã học</i>' : cnt(k)}</button>`; };
         return `<div class="t-sel-r"><b>${f.sk === 'Đề' ? 'Phần' : esc(f.sk)}</b><div class="t-sel-p" style="--n:${Math.max(4, Math.min(6, f.pt.length))}">${f.pt.length ? f.pt.map((nm, i) => b(nm, i, p === 'IE' ? base + '|' + icNo(f.sk, nm, i) : base)).join('') : b('Cả đề', -1, base)}</div></div>`;
       }).join('')}</div>`;
     }
@@ -345,6 +345,7 @@
     async function icRd(el) {
       const l = icSlot(el); let N; try { N = await icRandom(l); } catch (e) { LMS.toast('Không tải được đề, thử lại nha'); return; }
       if (!N.length) { LMS.toast(icPicked(l).some(t => !t.rd) ? 'Bỏ bớt phần đã chọn rồi bấm lại' : /Writing|Speaking/.test(icSkOf(l, icExams(l)[0])) ? 'Các em chưa nộp bài ' + icSkOf(l, icExams(l)[0]) + ' nào' : 'Chưa có đề nào để chọn'); return; }
+      if (T.icLai) LMS.toast('Lớp đã học hết, lấy lại bài học lâu nhất');
       const p = icPickSave(l, icPicked(l).filter(t => !(t.rd && N.some(n => n.pr === t.pr))).concat(N)), b = document.querySelector(`.t-slot[data-ids="${el.dataset.ids}"] .t-ic-rd`); if (b) b.focus({ preventScroll: true }); await p;
     }
     async function icSelOpen(el, k, p, lab) {
@@ -364,8 +365,9 @@
           const best = (items.find(x => x.f.ly && x.at) || items.find(x => x.f.ly)) || items.find(x => x.at === 'Buổi này') || items.find(x => x.at) || items.find(x => x.n) || items[0], open = T.icMenu === key;
           const a = (x, c) => `<a class="${c}" href="${esc(safeUrl(x.f.url) + (x.f.url.includes('?') ? '&' : '?') + 's=0000')}" target="_blank" rel="noopener" title="Mở In-class ${esc(x.nm)}">${esc(x.nm)}</a>`, st = x => `<span class="t-ic-st">${x.at ? `<em>${x.at}</em>` : ''}${x.count ? `<i>${x.count}</i>` : ''}</span>`;
           const add = x => { const u = icKey(x.f.url), nm = (many ? icShort(p) + ' · ' : '') + x.nm; return u ? `<button type="button" class="t-ic-join" data-t="icpick" data-u="${esc(u)}" data-n="${esc(nm)}" aria-pressed="${on.has(u)}" aria-label="${esc((on.has(u) ? 'Bỏ ' : 'Gộp ') + nm)}">${on.has(u) ? 'Bỏ' : 'Gộp'}</button>` : ''; };
-          if (icExam(L[0])) { const sel = T.icSel === key; if (!T.icDe[key]) T.icDe[key] = L.some(g => g.label === best.nm.split(' · ')[0]) ? best.nm.split(' · ')[0] : L[0].label; return `<div class="t-ic-r">${lb}${a(best, 't-ic-go1')}${st(best)}<button type="button" class="t-ic-more" data-t="icsel" data-k="${esc(key)}" data-p="${esc(p)}" aria-expanded="${sel}">${sel ? 'Thu gọn' : 'Chọn phần'}</button></div>${sel ? icSelHtml(l, p, key, many) : ''}`; }
-          return `<div class="t-ic-r">${lb}${a(best, 't-ic-go1' + (best.f.ly ? ' is-ly' : ''))}${best.f.ly ? '' : st(best)}${items.length > 1 ? `<button type="button" class="t-ic-more" data-t="icmenu" data-k="${esc(key)}" aria-expanded="${open}">Bài khác<i data-lucide="chevron-down"></i></button>` : ''}${open ? `<ul class="t-ic-menu">${items.map(x => `<li>${a(x, '')}${st(x)}${add(x)}</li>`).join('')}</ul>` : ''}</div>`; };
+          const has = icPicked(l).some(t => t.pr ? t.pr === p && (!L[0].sub || (L[0].sub === 'TN') === icWhole(t.sk)) : items.some(x => icKey(x.f.url) === t.u)); /* đã chọn bài thì chỉ hiện bài đã chọn */
+          if (icExam(L[0])) { const sel = T.icSel === key; if (!T.icDe[key]) T.icDe[key] = L.some(g => g.label === best.nm.split(' · ')[0]) ? best.nm.split(' · ')[0] : L[0].label; return `<div class="t-ic-r">${has ? '<b class="t-ic-lb">Chọn thêm</b>' : lb + a(best, 't-ic-go1') + st(best)}<button type="button" class="t-ic-more" data-t="icsel" data-k="${esc(key)}" data-p="${esc(p)}" aria-expanded="${sel}">${sel ? 'Thu gọn' : 'Chọn phần'}</button></div>${sel ? icSelHtml(l, p, key, many) : ''}`; }
+          return `<div class="t-ic-r">${has ? '<b class="t-ic-lb">Chọn thêm</b>' : lb + a(best, 't-ic-go1' + (best.f.ly ? ' is-ly' : '')) + (best.f.ly ? '' : st(best))}${items.length > 1 ? `<button type="button" class="t-ic-more" data-t="icmenu" data-k="${esc(key)}" aria-expanded="${open}">Bài khác<i data-lucide="chevron-down"></i></button>` : ''}${open ? `<ul class="t-ic-menu">${items.map(x => `<li>${a(x, '')}${st(x)}${add(x)}</li>`).join('')}</ul>` : ''}</div>`; };
         /* AC12: hai nhóm, mỗi nhóm một hàng */
         const subs = IC_SUBS.map(([k, n]) => [n, packs.filter(g => g.sub === k)]).filter(x => x[1].length);
         return subs.length ? subs.map(([n, L]) => row(L, n)).join('') : row(packs, '');

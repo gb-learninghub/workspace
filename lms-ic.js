@@ -25,7 +25,19 @@ window.GBInclass = function (T, S, loadStudents, after) {
       /* Global Success dạy bằng phiếu in: In-class là trang Lý thuyết của đề (Bảo yêu cầu 31/12/2026), đứng trước; In-class bài tập cũ vẫn ở Bài khác */
       const lyT = {}; (as.data || []).forEach(x => { const d = /[?&]ly=1/.test(x.page_path || '') && x.is_active !== false && soanId(x.page_path); if (d) lyT[x.id] = d; });
       const put1 = {}; lib.forEach(x => { const d = x.assignment_id && lyT[x.assignment_id]; if (!d || !/^GS\d+$/.test(x.program) || put1[d]) return; put1[d] = 1; const pt = String(x.part || '').replace(/ · (Mock|Practice)$/, ''); out.push(Object.assign({}, x, { url: new URL('soan/de-lesson.html?d=' + d, new URL('.', location.href)).href, title: 'Lý thuyết' }, icPlace('', x), { ly: 1, skill: '', part: 'Lý thuyết ' + pt })); });
+      await icPastLoad().catch(() => { T.icOk = null; });
       T.ic = out; if (after) await after();
+    }
+    /* Bài đã học: phần đã chọn ở các buổi khác của lớp, bỏ buổi hủy, nghỉ, dời. T.icOk: "ngày|giờ" -> các lớp có học buổi đó; buổi chọn sau lúc tải (không có trong T.icKnow) thì tính theo lớp ghi trong mục */
+    async function icPastLoad() {
+      const K = Object.keys(T.icPick), days = [...new Set(K.map(k => k.slice(0, 10)))].sort().slice(-300), ok = {}, N = [];
+      for (let i = 0; i < days.length; i += 50) N.push(days.slice(i, i + 50));
+      (await Promise.all(N.map(d => S.c.from('sessions').select('class_id,session_date,start_time,status').in('session_date', d)))).forEach(r => { if (r.error) throw r.error; (r.data || []).forEach(s => { const k = s.session_date + '|' + hhmm(s.start_time); if (T.icPick[k] && !['cancel', 'cancel_free', 'holiday'].includes(s.status)) (ok[k] = ok[k] || []).push(s.class_id); }); });
+      T.icKnow = new Set(K); T.icOk = ok;
+    }
+    function icPast(l) {
+      const slot = icSlotKey(l), cls = [...new Set(l.map(s => s.class_id))];
+      return Object.keys(T.icPick).filter(k => k !== slot).sort().reverse().flatMap(k => { const on = T.icOk && T.icKnow.has(k) ? (T.icOk[k] || []).filter(c => cls.includes(c)) : cls; return on.length ? T.icPick[k].filter(t => t.c ? t.c.some(c => on.includes(c)) : icProgsIn(l).some(p => (T.ic || []).some(f => f.prog === p && icKey(f.url) === t.u))).map(t => Object.assign({}, t, { d: k.slice(0, 10), k })) : []; });
     }
     /* Đường dẫn In-class trong trang mình, không kèm tên miền; link ngoài thì trả rỗng (không gộp được) */
     function icKey(u) { try { const x = new URL(String(u || ''), new URL('.', location.href)); return (x.host === location.host || x.host === 'gb-learninghub.com') && /\.html$/.test(x.pathname) ? x.pathname.replace(/^\//, '') + x.search : ''; } catch (e) { return ''; } }
@@ -105,18 +117,19 @@ window.GBInclass = function (T, S, loadStudents, after) {
     const SKK = 'gb_ic_sk'; try { T.icSkSel = JSON.parse(localStorage.getItem(SKK)) || {}; } catch (e) { T.icSkSel = {}; }
     function icSkPut(l, p, v) { const day = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); T.icSkSel = Object.assign(Object.fromEntries(Object.entries(T.icSkSel).filter(x => x[0] >= day)), { [icSlotKey(l) + '|' + p]: v }); try { localStorage.setItem(SKK, JSON.stringify(T.icSkSel)); } catch (e) { /* máy chặn lưu thì chỉ nhớ trong lúc mở trang */ } }
     function icSkOf(l, p) {
-      const K = icSkills(p), slot = icSlotKey(l), cls = icCls(l, p), ok = t => t.pr === p && K.includes(t.sk), set = (T.icSkSel || {})[slot + '|' + p], now = (T.icPick[slot] || []).find(ok); if (set) return set; if (now) return now.sk;
-      const old = Object.keys(T.icPick).filter(k => k < slot).sort().reverse().map(k => T.icPick[k].find(t => ok(t) && /Reading|Listening/.test(t.sk) && (t.c || []).some(c => cls.includes(c)))).find(Boolean);
+      const K = icSkills(p), slot = icSlotKey(l), ok = t => t.pr === p && K.includes(t.sk), set = (T.icSkSel || {})[slot + '|' + p], now = (T.icPick[slot] || []).find(ok); if (set) return set; if (now) return now.sk;
+      const old = icPast(l).find(t => t.k < slot && ok(t) && /Reading|Listening/.test(t.sk));
       return p === 'IE' && old && old.sk === 'Reading' ? 'Listening' : K[0];
     }
-    /* Bài ngẫu nhiên của một kỹ năng, trả danh sách mục: Reading một passage; Listening hai part của hai đề khác nhau (1 với 2, hoặc 3 với 4); TN THPT, V-ACT cả đề; lấy phần ít em làm nhất và lớp chưa dạy. Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất */
+    /* Bài ngẫu nhiên của một kỹ năng, trả danh sách mục: Reading một passage; Listening hai part của hai đề khác nhau (1 với 2, hoặc 3 với 4); TN THPT, V-ACT cả đề; lấy phần lớp chưa học, ít em làm nhất. Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất.
+       Học hết rồi thì lấy lại bài học lâu nhất, và đánh dấu T.icLai để trang báo */
     async function icFind(l, p, sk) {
-      const done = /Writing|Speaking/.test(sk), cls = icCls(l, p), slot = icSlotKey(l);
-      const mine = Object.entries(T.icPick).flatMap(([k, v]) => v.filter(t => t.sk === sk && t.pr === p && (k === slot || (t.c || []).some(c => cls.includes(c)))));
-      const used = (lab, i) => mine.some(t => t.g === lab && (i < 0 || (t.p || []).includes(i)));
+      const done = /Writing|Speaking/.test(sk), slot = icSlotKey(l), hit = (t, lab, i) => t.sk === sk && t.pr === p && t.g === lab && (i < 0 || !(t.p || []).length || t.p.includes(i)), past = icPast(l), now = T.icPick[slot] || [];
+      /* u: '' là chưa học, 'z' là đang chọn ở buổi này, còn lại là ngày học gần nhất */
+      const used = (lab, i) => now.some(t => hit(t, lab, i)) ? 'z' : (past.find(t => hit(t, lab, i)) || { d: '' }).d;
       const all = (await Promise.all(icGroups(l, p).filter(g => !/cũ/.test(g.label)).map(async g => { const f = (await icLeaf(g)).find(x => x.sk === sk); return f && { lab: g.label, f }; }))).filter(Boolean);
       const at = (lab, i) => (icNum(l, p, p + '|' + lab + '|' + sk + (i < 0 || p !== 'IE' ? '' : '|' + (i + 1))) || { n: 0 }).n;
-      const pick = C => { let R = C.filter(c => !c.u); if (!R.length) R = C; if (done) R = R.filter(c => c.n); if (!R.length) return null; const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best); return done ? R[0] : R[Math.floor(Math.random() * R.length)]; }; /* icGroups xếp đề mới nhất ở trên */
+      const pick = C => { if (done) C = C.filter(c => c.n); if (!C.length) return null; let R = C.filter(c => !c.u); if (!R.length) { const d = C.map(c => c.u).sort()[0]; R = C.filter(c => c.u === d); if (d !== 'z') T.icLai = true; } const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best); return done ? R[0] : R[Math.floor(Math.random() * R.length)]; }; /* icGroups xếp đề mới nhất ở trên */
       const one = c => icEntry(l, p, c.x.lab, c.x.f, c.P);
       if (sk !== 'Reading' && sk !== 'Listening') {
         const c = pick(all.map(x => ({ x, n: at(x.lab, -1), u: used(x.lab, -1) }))); if (!c) return [];
@@ -131,7 +144,7 @@ window.GBInclass = function (T, S, loadStudents, after) {
     }
     /* Ngẫu nhiên cho cả buổi, mỗi chương trình luyện đề một kỹ năng; mục có rd là do trang chọn, bấm lại thì thay. Kỹ năng đó Bảo đã tự chọn phần thì giữ nguyên */
     async function icRandom(l) {
-      const now = T.icPick[icSlotKey(l)] || [], out = [];
+      const now = T.icPick[icSlotKey(l)] || [], out = []; T.icLai = false;
       for (const p of icExams(l)) { const sk = icSkOf(l, p); if (!now.some(t => t.pr === p && t.sk === sk && !t.rd)) out.push(...(await icFind(l, p, sk)).map(e => Object.assign(e, { rd: 1 }))); }
       return out;
     }
@@ -145,5 +158,5 @@ window.GBInclass = function (T, S, loadStudents, after) {
       };
       return T.icPickP = (T.icPickP || Promise.resolve()).catch(() => {}).then(go);
     }
-    return { loadInclass, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
+    return { loadInclass, icPast, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
 };

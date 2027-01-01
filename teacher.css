@@ -538,3 +538,6 @@ html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_
 & .t-fold{grid-column:4;justify-self:end}
 }}}
 html:root body #app :is(.t-mk,.t-mk>button)[hidden]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+/* phần lớp đã học ở bảng Chọn phần */
+html:root body #app .t-sel-p button.is-old:not(#_):not(#_){color:#5F6B7A}html:root body #app .t-sel-p button.is-old:not(#_):not(#_) span{text-decoration:line-through}
+@media(max-width:640px){html:root body #app .t-sel-p button.is-old:not(#_):not(#_) i{display:none}}
