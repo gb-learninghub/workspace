@@ -44,6 +44,8 @@
     const pager = (k, what, i, n, tx) => n < 2 ? '' : `<div class="fx-pg">${[[-1, 'chevron-left', 'trước'], [1, 'chevron-right', 'sau']].map(([by, ic, t]) => `<button type="button" data-pg="${k}" data-by="${by}" aria-label="${what} ${t}" title="${what} ${t}" ${i + by < 0 || i + by >= n ? 'disabled' : ''}><i data-lucide="${ic}"></i>${tx && tx[i + by] ? `<span>${tx[i + by]}</span>` : ''}</button>`).join('')}</div>`;
     /* buổi đang học: từ 10 phút trước tới 5 phút sau, khớp hàm student_buoi */
     const liveS = () => { const n = new Date(), k = ymd(n), m = n.getHours() * 60 + n.getMinutes(); return ((S.data || {}).sessions || []).find(s => s.date === k && !/^(cancel|cancel_free|holiday)$/.test(s.status) && m >= toMin(s.start) - 10 && m <= toMin(s.end) + 5); };
+    /* Practice của bài luyện đề khóa ngoài giờ học (is_open từ practice_open); trang mở từ trước mà nay vào giờ thì coi như mở */
+    const pLock = a => () => !!a && a.is_open === false && !liveS();
     async function loadBuoi(code) { if (!liveS()) { S.buoi = []; return; } try { const r = await S.c.rpc('student_buoi', { p_student_code: code }); if (!r.error && S.code === code) S.buoi = r.data || []; } catch (e) { /* mất mạng: giữ bản đang có */ } }
     const toMin = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
     const hm = n => { n = Math.max(0, n); return pad(Math.floor(n / 60)) + ':' + pad(n % 60); };
@@ -322,7 +324,7 @@
           window.__gbAsg[a.code] = a;
           if ((mk && pr || lyHref(list[0].page_path)) && !locked) { /* một file hai chế độ: bấm thì chọn Thi thử / Luyện tập */
             const hr = x => x.page_path ? LMS.withStudent(new URL(x.page_path, location.href).href, S.code) : `#${encodeURIComponent(S.code)}/${encodeURIComponent(x.code)}`;
-            (window.__gbMode = window.__gbMode || {})[(mk || pr).code] = mk ? { n: nm, mock: hr(mk), prac: pr ? hr(pr) : '', mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr && !!pr.attempts } : { n: nm, prac: hr(pr), code: pr.code, pDone: !!pr.attempts };
+            (window.__gbMode = window.__gbMode || {})[(mk || pr).code] = mk ? { n: nm, mock: hr(mk), prac: pr ? hr(pr) : '', pLock: pLock(pr), mDone: mockDone(mk), mPart: mockPart(mk), mDraft: draftTx(mk), code: mk.code, pDone: !!pr && !!pr.attempts } : { n: nm, prac: hr(pr), pLock: pLock(pr), code: pr.code, pDone: !!pr.attempts };
             return `<div class="lp-row${late ? ' late' : todo ? '' : ' done'}"><span class="lp-name"${skA(nm)}>${esc(nm)}</span><span class="lp-bits">${bits.join('<i class="asg-dot"></i>')}</span><button type="button" class="lp-btn${todo ? ' go' : ''}" data-mode-pick="${esc((mk || pr).code)}">${todo ? '' : '<i data-lucide="check"></i>'}${!todo ? 'Làm lại' : mk && (draftOf(mk) || mockPart(mk)) ? 'Làm tiếp' : 'Làm bài'}</button></div>`;
           }
           const btn = locked ? `<span class="lp-btn lock" title="Mở sau khi hoàn thành bài trước hoặc trong giờ học"><i data-lucide="lock"></i>Chưa mở</span>`
@@ -464,7 +466,7 @@
         const due = a.due_at ? new Date(a.due_at) : null, late = due && due < now, pr = a.kind !== 'lesson' && twin(a), hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
         const sub = due ? `${late ? 'Quá hạn' : 'Hạn'} ${pad(due.getDate())}/${pad(due.getMonth() + 1)}` : draftTx(a) || (mockPart(a) ? `Đã nộp ${mockPart(a)} phần` : nextDay(a) || 'Chưa làm');
         const lb = draftOf(a) || mockPart(a) ? 'Làm tiếp' : a.kind === 'lesson' ? 'Học bài' : 'Làm bài';
-        if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
+        if (pr) (window.__gbMode = window.__gbMode || {})[a.code] = { n: shortName(a), mock: hr(a), prac: hr(pr), pLock: pLock(pr), mDone: false, mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
         return `<section class="fx-box fx-todo" aria-label="Cần làm"><div class="fx-bh"><span>Cần làm ${todos.length > 1 ? (S.todoI + 1) + '/' + todos.length : ''}</span>${pager('todoI', 'Bài', S.todoI, todos.length)}</div><div class="fx-bb"><div><b${skA(shortName(a))}>${esc(shortName(a).replace(/^ĐGNL/, 'V-ACT'))}</b><p class="${late ? 'late' : ''}">${sub}</p></div>${pr && !draftOf(a) ? `<button type="button" class="fx-btn" data-mode-pick="${esc(a.code)}">${lb}</button>` : `<a class="fx-btn" href="${esc(hr(a))}">${lb}</a>`}</div></section>`;
       })();
       const views = {
@@ -704,7 +706,7 @@
           const key = x => LMS.paperPath(x.page_path).replace(/-(mock|practice|lesson)(?=\.html)/i, ''), pr = a.kind !== 'lesson' ? (d.assignments || []).find(x => x.kind === 'lesson' && x.page_path && key(x) === key(a)) : null;
           if (pr && !draftOf(a)) { /* đang làm dở thì mở thẳng bài đó */
             const hr = x => LMS.withStudent(new URL(x.page_path, location.href).href, S.code);
-            (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), mDone: mockDone(a), mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
+            (window.__gbMode = window.__gbMode || {})[a.code] = { n: nm(a), mock: hr(a), prac: hr(pr), pLock: pLock(pr), mDone: mockDone(a), mPart: mockPart(a), mDraft: draftTx(a), code: a.code, pDone: !!pr.attempts };
             return `<a class="rp-row" href="#" data-rp-mode="${esc(a.code)}"><span class="rp-n"${skA(nm(a))}>${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
           }
           return `<a class="rp-row" href="${esc(LMS.withStudent(new URL(a.page_path, location.href).href, S.code))}"><span class="rp-n"${skA(nm(a))}>${esc(nm(a))}</span>${tag ? `<span class="rp-t${isDone(a) ? ' ok' : ''}">${esc(tag)}</span>` : ''}${go}</a>`;
@@ -886,7 +888,7 @@ function modePick(m) { /* hộp chọn chế độ cho bài một file hai chế
   if (!m) return; document.querySelector('.mp-wrap')?.remove();
   const w = document.createElement('div'); w.className = 'mp-wrap';
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const prac = `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
+  const prac = m.pLock && m.pLock() ? '<div class="mp-opt off" aria-disabled="true"><b>Luyện tập</b><span>Chỉ mở trong giờ học</span></div>' : `<a class="mp-opt" href="${e(m.prac)}"><b>Luyện tập</b><span>Không tính điểm, làm lại thoải mái${m.pDone ? ' · đã làm' : ''}</span></a>`;
   const mock = m.mDone ? `<button type="button" class="mp-opt" data-res="${e(m.code)}"><b>Xem lại bài thi thử</b><span>Số câu đúng. Chỉ được thi một lần</span></button>` : `<a class="mp-opt mp-mk" href="${e(m.mock)}"><b>Thi thử</b><span>${m.mDraft ? 'Làm tiếp. ' + e(m.mDraft) : m.mPart ? 'Làm tiếp, đã nộp ' + m.mPart + ' phần' : 'Tính điểm, làm như thi thật'}</span></a>`;
   /* đang làm dở Thi thử thì khóa lý thuyết tới khi nộp xong */
   const ly = lyHref(m.prac) || lyHref(m.mock), lock = !m.mDone && (m.mDraft || m.mPart), theo = !ly ? '' : lock ? '<div class="mp-opt off" aria-disabled="true"><b>Lý thuyết</b><span>Nộp bài thi thử xong sẽ mở lại</span></div>' : `<a class="mp-opt mp-ly" href="${e(ly)}"><b>Lý thuyết</b><span>Từ vựng, công thức, ví dụ của bài này</span></a>`;

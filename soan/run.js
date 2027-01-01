@@ -168,13 +168,13 @@
   }
   function open() {
     if (msg) { msg.textContent = 'Loading...'; go.disabled = true; }
-    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: READ || THEO ? 'practice' : ver }).catch(function (e) { if (!THEO || !/assignment_not_found/.test(e.message)) throw e; return rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: 'mock' }); })).then(function (R) {
+    return (IC || code === '0000' ? rpc('teacher_exam', { p_teacher_code: code, p_exam: +d }).then(function (r) { r.code += ver === 'mock' ? '-Mock' : '-Practice'; return r; }) : rpc('student_exam', { p_student_code: code, p_exam: +d, p_kind: THEO ? 'lesson' : READ ? 'practice' : ver })).then(function (R) {
       if (THEO) {
         if (!R.live.ly || !R.live.ly.length) throw new Error('no_theory');
         return Promise.all([LES, SAY].map(function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ROOT + u; s.onload = ok; s.onerror = function () { no(new Error('doc')); }; document.head.append(s); }); })).then(function () {
           var css = document.createElement('link'), me = '&s=' + encodeURIComponent(code), P = R.live.ly; css.rel = 'stylesheet'; css.href = ROOT + FMT; document.head.append(css); var url = function (i) { rs(null, '', location.pathname + '?d=' + d + me + '&p=' + i + (INSIDE ? '&in=' + INSIDE : '')); }, at = P.some(function (z) { return z.i === +AT; }) && AT !== null ? +AT : P[0].i; url(at);
           window.GBLesson.show({ title: String(R.live.nm || R.live.title || '').replace(/ - /g, ' · '), parts: P }, { part: at, url: url, say: window.GBExamSay.play,
-            inside: !!INSIDE, go: INSIDE === '1' || R.live.only ? null : function (z) { return ROOT + 'soan/de-practice.html?d=' + d + me + (z.p == null || (R.live.use && R.live.use.practice.at.indexOf(z.p) < 0) ? '' : '&p=' + z.p); },
+            inside: !!INSIDE, go: INSIDE === '1' || R.live.only || R.prac === false ? null : function (z) { return ROOT + 'soan/de-practice.html?d=' + d + me + (z.p == null || (R.live.use && R.live.use.practice.at.indexOf(z.p) < 0) ? '' : '&p=' + z.p); },
             memo: code === '0000' ? '' : 'gb_ly:' + code.toLowerCase(), save: code === '0000' ? null : function (x) { return rpc('student_vocab_add', { p_student_code: code, p_word: x.w, p_pos: x.p.replace(/[().]+$/, '') || '', p_ipa: x.i || null, p_meaning: x.m || null, p_definition: null, p_file_key: 'soan/de-' + d + '-practice.html' }); } });
         });
       }

@@ -5,6 +5,7 @@
    4. Link có &p=1.2 (thứ tự phần, từ 0; trang học viên gắn khi đang giờ học): vào bài xong thì mở đúng phần đầu tiên trong đó, tải lại trang vẫn đúng. Bài ở soan/ do soan/run.js lo.
    5. Trong giờ học, bài Practice chỉ mở các phần giáo viên chọn cho buổi (RPC student_buoi), phần khác ẩn, lỡ sang thì tự về; hết giờ thì mở lại đủ phần.
    6. Phần đã chọn mở ra trống một lần mỗi buổi để em làm mới (Writing thì không). Bài cũ cất trong bản nháp: cu[phần] = [{d, ans, hl, qq, qn}], dấu moi[phần] = {d: ngày, q: [câu đầu, câu cuối], a: {part: số lần đã nộp}, k: 1 nếu giữ nguyên bài đang làm}. In-class đọc hai khóa này (class-hl.js).
+   7. Practice của bài luyện đề khóa ngoài giờ học (RPC practice_open trả practice_not_open): hiện trang báo, có nút về trang của em.
    Mã 0000 (giáo viên) không giữ trên địa chỉ. */
 (function () {
   'use strict';
@@ -39,6 +40,22 @@
       clearInterval(timer); var b = T[+part[1]]; if (b && !b.classList.contains('on')) b.click();
     }, 100);
   }
+
+  /* server báo Practice đang khóa: che trang bài bằng lời nhắn, mọi khung đề dùng chung */
+  var HOME = new URL('student.html', (document.currentScript || {}).src || document.baseURI).href, RAW = window.fetch;
+  function shut(again) {
+    if (document.getElementById('gb-khoa')) return;
+    document.documentElement.insertAdjacentHTML('beforeend', '<div id="gb-khoa" role="alertdialog" aria-modal="true" aria-labelledby="gb-khoa-t" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:#F3F2EF;color:#1B1D22;font-family:\'Be Vietnam Pro\',system-ui,sans-serif"><div style="max-width:420px"><h1 id="gb-khoa-t" style="margin:0 0 12px;font-size:20px;line-height:1.35;font-weight:700">Bài luyện tập chỉ mở trong giờ học</h1><p style="margin:0 0 24px;font-size:16px;line-height:1.6">Ngoài giờ học, em làm bài Thi thử ở trang của em. Tới giờ học trang này tự mở.</p><a style="display:inline-block;padding:8px 0;font-size:16px;font-weight:700;color:#1B1D22;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#C99A2E;text-underline-offset:6px">Về trang của em</a></div></div>');
+    var a = document.querySelector('#gb-khoa a'); a.href = HOME + (cur ? '?s=' + cur : ''); a.focus();
+    /* hỏi lại mỗi phút, tới giờ học thì trang tự mở */
+    setInterval(function () { if (!document.hidden) again().then(function (r) { if (r.ok) location.reload(); }).catch(function () { /* mất mạng */ }); }, 60000);
+  }
+  if (RAW) window.fetch = function (u, o) {
+    return RAW.apply(this, arguments).then(function (r) {
+      if (!r.ok && /\/rpc\//.test(String(u && u.url || u))) r.clone().text().then(function (t) { if (/practice_not_open/.test(t)) shut(function () { return RAW.call(window, u, o); }); }).catch(function () { /* không đọc được */ });
+      return r;
+    });
+  };
 
   /* ô nhập mã: làm sạch ngay trước khi trang đọc, và nhớ mã vừa nhập lên địa chỉ */
   var BOX = /mã học (viên|sinh)|mã phụ huynh|mã 8 số|student code/i;

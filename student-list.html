@@ -202,6 +202,10 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
           <label class="field-label" for="student-start">Bắt đầu học</label>
           <input id="student-start" type="date" class="field w-full">
         </div>
+        <div class="st-cell" id="prac-row" hidden>
+          <label class="field-label" for="student-prac">Practice tới</label>
+          <input id="student-prac" type="date" class="field w-full" title="Mở Practice ở nhà cho em tới hết ngày này. Để trống: chỉ mở trong giờ học">
+        </div>
         <div class="sm:col-span-2">
           <label class="field-label" for="student-note">Ghi chú</label>
           <textarea id="student-note" class="field w-full"></textarea>
@@ -295,15 +299,17 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
       }
 
       async function load() {
-        const [c, s, tr, g] = await Promise.all([
+        const [c, s, tr, g, po] = await Promise.all([
           state.client.from('classes').select('id,class_code,class_name').order('class_code'),
           state.client.from('students').select('id,student_code,student_name,class_id,is_active,note,monthly_tuition,created_at,start_date').not('student_code', 'in', '(0000,0001)').order('id'),
           state.client.from('app_settings').select('value').eq('key', 'student_tuition_rules').maybeSingle(),
-          state.client.from('student_targets').select('student_id').not('target', 'is', null)
+          state.client.from('student_targets').select('student_id').not('target', 'is', null),
+          state.client.from('app_settings').select('value').eq('key', 'practice_mo').maybeSingle()
         ]);
         if (c.error) throw c.error;
         state.goals = new Set((g.data || []).map(x => x.student_id)); /* em đã đặt mục tiêu điểm */
         if (s.error) throw s.error; if (tr.error) throw tr.error;
+        state.pracOpen = (po.data && po.data.value) || {}; /* mở Practice ở nhà cho riêng em: id -> ngày cuối */
         state.classes = (c.data || []).slice().sort((a, b) => natural(a.class_code, b.class_code));
         state.tuitionRules = tr.data && tr.data.value && typeof tr.data.value === 'object' ? tr.data.value : {};
         state.students = (s.data || []).map(r => Object.assign({}, r, { monthly_tuition: Number(r.monthly_tuition || 0) }));
@@ -465,7 +471,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
       function resetForm() {
         $('student-form').reset();
         $('student-id').value = ''; $('student-tuition').value = ''; $('student-session-rate').value = ''; $('student-tuition-mode').value = 'monthly'; updateTuitionFields();
-        $('editor-title').textContent = 'Thêm học viên';
+        $('editor-title').textContent = 'Thêm học viên'; $('prac-row').hidden = true;
         $('code-row').classList.add('hidden'); $('ph-row').classList.add('hidden'); setMsg('');
       }
       /* Hộp Sửa học viên: trang phụ huynh của em (mở, sao chép link) hoặc nút tạo mới */
@@ -608,12 +614,23 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         $('student-name').value = s.student_name;
         $('student-class').value = s.class_id ? String(s.class_id) : '';
         $('student-status').value = s.is_active ? 'active' : 'inactive';
-        $('student-note').value = s.note || ''; $('student-start').value = s.start_date || '';
+        $('student-note').value = s.note || ''; $('student-start').value = s.start_date || ''; $('student-prac').value = pracOn(s.id); pracShow(); $('student-class').onchange = pracShow;
         $('student-tuition').value = Number(s.monthly_tuition || 0).toLocaleString('en-US');
         const rule = tuitionRuleFor(s, monthKeyNow()); $('student-tuition-mode').value = rule.mode || 'monthly'; $('student-tuition').value = Number(rule.amount ?? s.monthly_tuition ?? 0).toLocaleString('en-US'); $('student-session-rate').value = rule.rate ? Number(rule.rate).toLocaleString('en-US') : ''; updateTuitionFields();
         $('editor-title').textContent = 'Sửa học viên';
         $('code-view').value = s.student_code; $('code-row').classList.remove('hidden'); renderPhBox(s); setMsg('');
         $('editor').classList.add('is-edit'); openEditor();
+      }
+
+      /* Practice của IELTS, TOEIC, AC12 (TN THPT, V-ACT) chỉ mở trong giờ học; ô này mở riêng cho một em tới hết ngày chọn (RPC practice_open) */
+      const pracToday = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), pracOn = id => { const d = (state.pracOpen || {})[id] || ''; return d >= pracToday() ? d : ''; };
+      function pracShow() { const c = state.classes.find(x => String(x.id) === $('student-class').value); $('prac-row').hidden = !$('student-id').value || !/^(IE|TO|AC12)/.test((c && c.class_code) || ''); $('student-prac').min = pracToday(); }
+      async function pracSave(id) {
+        const v = $('prac-row').hidden ? '' : $('student-prac').value; if (v === pracOn(id)) return null;
+        const r = await state.client.from('app_settings').select('value').eq('key', 'practice_mo').maybeSingle(); if (r.error) return r.error;
+        const o = {}, now = pracToday(); Object.entries((r.data && r.data.value) || {}).forEach(([k, d]) => { if (d >= now) o[k] = d; }); /* bỏ ngày đã qua */
+        if (v) o[id] = v; else delete o[id];
+        return (await state.client.from('app_settings').upsert({ key: 'practice_mo', value: o })).error;
       }
 
       async function reload(msg) {
@@ -634,6 +651,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         /* ngày bắt đầu học không được sau ngày tạo trang (Bảo chốt 25/12/2026); em mới thì tính hôm nay */
         const st = $('student-start').value, md = madeOn(existing || { created_at: new Date() });
         if (st && md !== '–' && st > md.split('/').reverse().join('-')) { setMsg('Bắt đầu học phải trước hoặc bằng ngày tạo trang (' + md + ').'); $('student-start').focus(); return; }
+        if (!$('prac-row').hidden && $('student-prac').value && $('student-prac').value < pracToday()) { setMsg('Ngày mở Practice phải từ hôm nay trở đi.'); $('student-prac').focus(); return; }
         const payload = {
           student_name: name,
           class_id: classId ? Number(classId) : null,
@@ -672,6 +690,7 @@ html:root:root:root:root body #rows tr>td:nth-child(3){grid-area:2/4/3/6;display
         state.tuitionRules[savedId] = { history: history.sort((a, b) => a.from.localeCompare(b.from)) };
         const ruleSave = await state.client.from('app_settings').upsert({ key: 'student_tuition_rules', value: state.tuitionRules });
         if (ruleSave.error) { if (!id) $('student-id').value = savedId; setMsg(LMS.friendlyError(ruleSave.error)); return; }
+        if (id) { const pe = await pracSave(savedId); if (pe) { setMsg('Chưa lưu được ngày mở Practice. ' + LMS.friendlyError(pe)); return; } }
         closeEditor();
         await reload(id ? 'Đã cập nhật học viên.' : parentFail ? 'Đã thêm học viên. Chưa tạo được trang phụ huynh, bấm Sửa để tạo lại.' : 'Đã thêm học viên và trang phụ huynh.');
       }
