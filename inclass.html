@@ -47,7 +47,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=2"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=3"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -178,15 +178,14 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   }
   async function auto(b) {
     const m = mode(), sk = m.sk || 'Đề'; b.disabled = true;
-    try { const r = await K.icFind(l, m.p, sk); if (!r) { LMS.toast(/Writing|Speaking/.test(sk) ? 'Các em chưa nộp bài ' + sk + ' nào' : 'Chưa có đề nào để chọn'); return; } const e = K.icEntry(l, m.p, r.lab, r.f, r.P); await save(L => L.filter(t => !(t.sk === sk && t.pr === m.p)).concat(e)); } catch (e) { LMS.toast('Không chọn được: ' + LMS.friendlyError(e)); } finally { b.disabled = false; }
+    try { const r = await K.icFind(l, m.p, sk); if (!r.length) { LMS.toast(/Writing|Speaking/.test(sk) ? 'Các em chưa nộp bài ' + sk + ' nào' : 'Chưa có đề nào để chọn'); return; } await save(L => L.filter(t => !(t.sk === sk && t.pr === m.p)).concat(r)); } catch (e) { LMS.toast('Không chọn được: ' + LMS.friendlyError(e)); } finally { b.disabled = false; }
   }
 
-  /* ---------- Gợi ý khi buổi chưa chọn phần: IELTS một passage và hai part, TOEIC một phần, AC12 một đề TN THPT, Global Success là Lý thuyết của Unit đang học ---------- */
+  /* ---------- Gợi ý khi buổi chưa chọn phần: IELTS một kỹ năng (một passage, hoặc hai part của hai đề), TOEIC một phần, AC12 một đề TN THPT, Global Success là Lý thuyết của Unit đang học ---------- */
   async function suggest() {
-    const L = [], W = when();
+    const L = await K.icRandom(l), W = when();
     for (const m of modes()) {
-      if (L.some(e => e.pr === m.p) && m.sk !== 'Listening' || /Writing|Speaking|V-ACT/.test(m.sk || '')) continue;
-      if (!m.file) { const r = await K.icFind(l, m.p, m.sk || 'Đề'); if (r) L.push(K.icEntry(l, m.p, r.lab, r.f, r.P)); continue; }
+      if (!m.file || L.some(e => e.pr === m.p)) continue;
       const ids = K.icCls(l, m.p), at = ids.map(i => Number((T.plan[i] || {}).at) || 0).find(Boolean), g = m.G.find(x => x.label === 'Unit ' + pad(at)), f = g && g.list.find(x => x.ly && !W[K.icKey(x.url) + '|-1']);
       if (f) L.push(K.icFile(l, K.icKey(f.url), g.label + ' · ' + f.part));
     }

@@ -460,7 +460,7 @@ html:root:root:root:root:root body.student-dashboard-view #app .t-sub-bar:not(#_
 .t-sel-p{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.t-sel :is(button,a){min-width:0;height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;text-align:left;cursor:pointer}.t-sel-p button{display:flex;align-items:center;gap:8px;overflow:hidden}.t-sel-p span{overflow:hidden;text-overflow:ellipsis;line-height:32px;border-bottom:3px solid transparent;color:#475467}.t-sel-p u{text-decoration:none}.t-sel-p s{display:none;text-decoration:none}.t-sel-p i{font-style:normal;font-size:13px;color:#5F6B7A}
 .t-sel-p [aria-pressed=true] span{font-weight:700;color:#16181D;border-color:#E5C16B}.t-sel-p button:hover span{color:#8A6100}
 .t-sel :is(.t-sel-auto,.t-sel-all){justify-self:end;font-weight:700;line-height:44px;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}.t-sel :is(.t-sel-auto,.t-sel-all):hover{color:#8A6100}.t-sel-auto:disabled{opacity:.5}
-html:root body .t-sel select.t-sel-de:not(#_):not(#_){width:auto;max-width:100%;height:36px;min-height:0;margin:0;padding:0 24px 0 0;border:0;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2316181D' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right center no-repeat;font-size:16px;font-weight:700;color:#16181D;justify-self:start}
+html:root body :is(.t-sel,.t-ic-bar) select.t-sel-de:not(#_):not(#_){width:auto;max-width:100%;height:36px;min-height:0;margin:0;padding:0 24px 0 0;border:0;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2316181D' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right center no-repeat;font-size:16px;font-weight:700;color:#16181D;justify-self:start}
 .t-sel :is(button,a,select):focus-visible{outline:2px solid #16181D;outline-offset:-2px}
 @media(max-width:640px){.t-sel-r{grid-template-columns:76px minmax(0,1fr) 72px}.t-sel-p:not([style*="--n:5"],[style*="--n:6"]) u{display:none}.t-sel-p:not([style*="--n:5"],[style*="--n:6"]) s{display:inline}.t-sel-p button{gap:5px}.t-sel-p button:only-child{grid-column:span 2}}
 /* hàng Bài tập về nhà của lớp Global Success (31/12/2026) */
@@ -499,10 +499,12 @@ html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_
 & .t-ic-r>.t-ic-menu{grid-row:auto}
 & .t-ic-r>a.is-ly{grid-column:2/5}
 & .t-ic-bar{margin:0}& .t-ic-bar>div{display:grid;grid-template-columns:var(--g2) minmax(0,1fr) auto;gap:0;border-top:1px solid #DDD9D0;border-bottom:0;font-size:14px}
+& .t-ic-rd{justify-self:start;height:44px;padding:0;border:0;background:none;color:#16181D;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;text-decoration:underline;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}& .t-ic-rd:hover{color:#8A6100}& .t-ic-rd:focus-visible{outline:2px solid #16181D;outline-offset:-2px}& .t-ic-rd:disabled{opacity:.5}
 & .t-ic-bh b{font-size:14px;font-weight:600}& .t-ic-bh span{color:#5F6B7A}& .t-ic-one span{grid-column:2;padding-right:12px}
 & .t-ic-one .t-ic-join{grid-column:3;font-size:14px;font-weight:700;color:#16181D;text-decoration-color:#A9A498;text-decoration-thickness:2px;text-underline-offset:6px}
 & .t-sel{border-top:0;margin:0}& .t-sel .t-sel-r{grid-template-columns:var(--g2) minmax(0,1fr) 84px;border-top:1px solid #DDD9D0;border-bottom:0}& .t-sel-r>b{padding-left:0}
-& .t-sel select.t-sel-de{font-size:16px}
+& :is(.t-sel,.t-ic-bar) select.t-sel-de{font-size:16px}
+& .has-rd>.t-ic-bh{grid-template-columns:var(--g2) var(--g1) minmax(0,1fr) auto}& .has-rd .t-sel-de{font-size:14px;max-width:calc(100% - 12px)}
 }
 @media(min-width:641px){.t-sel-p[style*="--n:4"]{grid-template-columns:repeat(4,calc((100% + 84px)/5))!important}}
 @media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app{
@@ -512,5 +514,27 @@ html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_
 & .t-row-head,& .t-row:has(>.t-body:not([hidden]))>.t-row-head{grid-template-columns:var(--g2) var(--g3) auto minmax(0,1fr)!important}
 & .t-fields>label.t-wide{gap:0!important}& .t-fields>label.t-wide>span{width:var(--g2)}
 & .t-ic-r{grid-template-columns:var(--g2) var(--g3) minmax(0,1fr) auto}& .t-ic-r>.t-ic-more{grid-column:4}& .t-ic-r>.t-ic-st>:is(em,i){grid-column:3;font-size:13px}& .t-ic-r>a.is-ly{grid-column:2/4}& .t-ic-r>.t-ic-lb{padding-right:4px}& .t-hw .t-ic-st{padding:0}
+& .has-rd>.t-ic-bh{grid-template-columns:var(--g2) var(--g3) minmax(0,1fr) auto}& .has-rd .t-sel-de{font-size:16px;padding-right:18px}
 & .t-sel .t-sel-r{grid-template-columns:var(--g2) minmax(0,1fr) 72px}& .t-sel-p u{display:none}& .t-sel-p s{display:inline}& .t-sel-p:is([style*="--n:5"],[style*="--n:6"]){display:flex;gap:16px;margin-right:12px;overflow-x:auto;scrollbar-width:none}& .t-sel-p:is([style*="--n:5"],[style*="--n:6"]) button{flex:none}
 }}
+/* Buổi thu gọn còn đúng một hàng (Bảo chốt 01/01/2027): giờ, trạng thái, tên lớp, số em, việc cần làm, Xem; điện thoại: giờ, tên lớp, trạng thái hoặc Điểm danh, Xem */
+html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app{
+& .t-slot:has(.t-body:not([hidden])) :is(.t-nm,.t-nst,.t-att1){display:none}
+& .t-slot:not(:has(.t-body:not([hidden]))){padding:0!important;
+& .t-row,& .t-day-ic{display:none!important}
+& .t-slot-head{grid-template-columns:var(--g1) var(--g1) var(--g2) var(--g1) minmax(0,1fr) auto}
+& .t-nm{grid-column:3;font-size:16px;font-weight:700;padding-right:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+& .t-nst{grid-column:4;font-size:14px;font-weight:600;white-space:nowrap}
+& .t-att1,& .t-live,& .t-miss,& .t-mode-head{grid-column:5;justify-self:start}
+& .t-att1{height:44px;padding:0;border:0;background:none;color:#B4470F;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;cursor:pointer}& .t-att1[hidden]{display:none}& .t-att1:focus-visible{outline:2px solid #16181D;outline-offset:-2px}
+& .t-slot-head:has(.t-att1:not([hidden])) :is(.t-live,.t-miss,.t-mode-head),& .t-slot-head:has(:is(.t-live,.t-miss):not([hidden])) .t-mode-head{display:none!important}
+& .t-fold{grid-column:6}
+}}
+@media(max-width:640px){html:root:root:root:root:root body.student-dashboard-view:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app{
+& .t-slot:not(:has(.t-body:not([hidden]))){
+& .t-slot-head{grid-template-columns:var(--g2) minmax(0,1fr) 96px 30px}
+& .t-nm{grid-column:2;font-size:14px}& .t-nst,& :is(.t-live,.t-miss,.t-mode-head){display:none!important}
+& .t-status,& .t-att1{grid-column:3;font-size:13px!important}& .t-slot-head:has(.t-att1:not([hidden])) .t-status{display:none!important}
+& .t-fold{grid-column:4;justify-self:end}
+}}}
+html:root body #app :is(.t-mk,.t-mk>button)[hidden]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}

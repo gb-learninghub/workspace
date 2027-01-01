@@ -100,23 +100,40 @@ window.GBInclass = function (T, S, loadStudents, after) {
     const icEntry = (l, p, lab, f, P) => { const sh = P.map(i => f.pt[i]).filter(Boolean), one = sh.every(x => /^(Passage|Part|Task) \d+$/.test(x)) && sh.length > 1 ? sh[0].split(' ')[0] + ' ' + sh.map(x => x.split(' ')[1]).join(', ') : sh.join(', '); return { u: f.u, n: [icProgsIn(l).length > 1 ? icShort(p) : '', lab, f.sk === 'Đề' ? '' : f.sk, one].filter(Boolean).join(' · '), p: P, sk: f.sk, g: lab, pr: p, c: icCls(l, p) }; };
     /* cả một file (Global Success, bài không chia phần) */
     const icFile = (l, u, n) => { const f = (T.ic || []).find(x => icKey(x.url) === u), pr = f && f.prog; return pr && icCls(l, pr).length ? { u, n, pr, c: icCls(l, pr) } : { u, n }; };
-    /* Chọn giúp: Reading 1 passage, Listening 2 part liền nhau, TN THPT, V-ACT cả đề, lấy bài ít em làm nhất và lớp chưa dạy; Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất */
+    /* Mỗi buổi dạy một kỹ năng (Bảo chốt 01/01/2027): theo ô chọn, rồi phần đã chọn của buổi, không có thì đổi lượt Reading, Listening so với buổi trước */
+    const icSkills = p => p === 'IE' ? ['Reading', 'Listening', 'Writing', 'Speaking'] : p === 'TO' ? ['Đề'] : ['TN THPT', 'V-ACT'], icExams = l => icProgsIn(l).filter(p => icGroups(l, p).length), icCanRd = l => icExams(l).length > 0;
+    const SKK = 'gb_ic_sk'; try { T.icSkSel = JSON.parse(localStorage.getItem(SKK)) || {}; } catch (e) { T.icSkSel = {}; }
+    function icSkPut(l, p, v) { const day = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); T.icSkSel = Object.assign(Object.fromEntries(Object.entries(T.icSkSel).filter(x => x[0] >= day)), { [icSlotKey(l) + '|' + p]: v }); try { localStorage.setItem(SKK, JSON.stringify(T.icSkSel)); } catch (e) { /* máy chặn lưu thì chỉ nhớ trong lúc mở trang */ } }
+    function icSkOf(l, p) {
+      const K = icSkills(p), slot = icSlotKey(l), cls = icCls(l, p), ok = t => t.pr === p && K.includes(t.sk), set = (T.icSkSel || {})[slot + '|' + p], now = (T.icPick[slot] || []).find(ok); if (set) return set; if (now) return now.sk;
+      const old = Object.keys(T.icPick).filter(k => k < slot).sort().reverse().map(k => T.icPick[k].find(t => ok(t) && /Reading|Listening/.test(t.sk) && (t.c || []).some(c => cls.includes(c)))).find(Boolean);
+      return p === 'IE' && old && old.sk === 'Reading' ? 'Listening' : K[0];
+    }
+    /* Bài ngẫu nhiên của một kỹ năng, trả danh sách mục: Reading một passage; Listening hai part của hai đề khác nhau (1 với 2, hoặc 3 với 4); TN THPT, V-ACT cả đề; lấy phần ít em làm nhất và lớp chưa dạy. Writing, Speaking lấy bài nhiều em đã làm nhất, mới nhất */
     async function icFind(l, p, sk) {
       const done = /Writing|Speaking/.test(sk), cls = icCls(l, p), slot = icSlotKey(l);
       const mine = Object.entries(T.icPick).flatMap(([k, v]) => v.filter(t => t.sk === sk && t.pr === p && (k === slot || (t.c || []).some(c => cls.includes(c)))));
       const used = (lab, i) => mine.some(t => t.g === lab && (i < 0 || (t.p || []).includes(i)));
-      const all = (await Promise.all(icGroups(l, p).filter(g => !/cũ/.test(g.label)).map(async g => { const f = (await icLeaf(g)).find(x => x.sk === sk); return f && { g, f }; }))).filter(Boolean);
-      const at = (lab, i) => (icNum(l, p, p + '|' + lab + '|' + sk + (i < 0 || p !== 'IE' ? '' : '|' + (i + 1))) || { n: 0 }).n, C = [];
-      for (const x of all) {
-        const lab = x.g.label;
-        if (icWhole(sk) || sk === 'Đề' || done) C.push({ x, P: icWhole(sk) ? [] : null, n: at(lab, -1), u: used(lab, -1) });
-        else if (sk === 'Listening') [[0, 1], [2, 3]].forEach(P => C.push({ x, P, n: at(lab, P[0]) + at(lab, P[1]), u: P.some(i => used(lab, i)) }));
-        else [0, 1, 2].forEach(i => C.push({ x, P: [i], n: at(lab, i), u: used(lab, i) }));
+      const all = (await Promise.all(icGroups(l, p).filter(g => !/cũ/.test(g.label)).map(async g => { const f = (await icLeaf(g)).find(x => x.sk === sk); return f && { lab: g.label, f }; }))).filter(Boolean);
+      const at = (lab, i) => (icNum(l, p, p + '|' + lab + '|' + sk + (i < 0 || p !== 'IE' ? '' : '|' + (i + 1))) || { n: 0 }).n;
+      const pick = C => { let R = C.filter(c => !c.u); if (!R.length) R = C; if (done) R = R.filter(c => c.n); if (!R.length) return null; const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best); return done ? R[0] : R[Math.floor(Math.random() * R.length)]; }; /* icGroups xếp đề mới nhất ở trên */
+      const one = c => icEntry(l, p, c.x.lab, c.x.f, c.P);
+      if (sk !== 'Reading' && sk !== 'Listening') {
+        const c = pick(all.map(x => ({ x, n: at(x.lab, -1), u: used(x.lab, -1) }))); if (!c) return [];
+        c.x.f.pt = await icPart(c.x.f); c.P = icWhole(sk) ? [] : c.x.f.pt.map((_, i) => i).slice(0, done ? 9 : 1); return [one(c)];
       }
-      let R = C.filter(c => !c.u); if (!R.length) R = C; if (done) R = R.filter(c => c.n); if (!R.length) return null;
-      const best = done ? Math.max(...R.map(c => c.n)) : Math.min(...R.map(c => c.n)); R = R.filter(c => c.n === best);
-      const c = done ? R[0] : R[Math.floor(Math.random() * R.length)], f = c.x.f; f.pt = await icPart(f); /* icGroups xếp đề mới nhất ở trên */
-      return { lab: c.x.g.label, f, P: (c.P || f.pt.map((_, i) => i).slice(0, done ? 9 : 1)).filter(i => i < f.pt.length) };
+      await Promise.all(all.map(async x => { x.f.pt = await icPart(x.f).catch(() => []); })); /* đề soạn có thể thiếu phần */
+      const C = all.flatMap(x => x.f.pt.map((_, i) => ({ x, P: [i], i, n: at(x.lab, i), u: used(x.lab, i) })));
+      if (sk === 'Reading') { const c = pick(C); return c ? [one(c)] : []; }
+      const a = pick(C.filter(c => c.i % 2 === 0)) || pick(C); if (!a) return [];
+      const B = C.filter(c => c.i === a.i + 1), b = pick(B.filter(c => c.x !== a.x)) || B[0]; if (!b) return [one(a)];
+      if (b.x === a.x) return [icEntry(l, p, a.x.lab, a.x.f, [a.i, b.i])]; return [one(a), one(b)];
+    }
+    /* Ngẫu nhiên cho cả buổi, mỗi chương trình luyện đề một kỹ năng; mục có rd là do trang chọn, bấm lại thì thay. Kỹ năng đó Bảo đã tự chọn phần thì giữ nguyên */
+    async function icRandom(l) {
+      const now = T.icPick[icSlotKey(l)] || [], out = [];
+      for (const p of icExams(l)) { const sk = icSkOf(l, p); if (!now.some(t => t.pr === p && t.sk === sk && !t.rd)) out.push(...(await icFind(l, p, sk)).map(e => Object.assign(e, { rd: 1 }))); }
+      return out;
     }
     /* Lưu phần đã chọn của một buổi. Lưu lần lượt; đọc bản mới nhất trước khi ghi để không đè buổi khác. now là danh sách mới, hoặc hàm nhận danh sách đang lưu và trả danh sách mới.
        Giữ mọi buổi cũ để trang In-class theo lớp ghi được phần nào đã dạy ngày nào */
@@ -128,5 +145,5 @@ window.GBInclass = function (T, S, loadStudents, after) {
       };
       return T.icPickP = (T.icPickP || Promise.resolve()).catch(() => {}).then(go);
     }
-    return { loadInclass, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSave };
+    return { loadInclass, icKey, loadIcDone, icProgsOf, IC_SUBS, icPlace, icPS, icName, icPacks, icShort, icSlotKey, icProgsIn, icExam, icWhole, SKS, icLeaf, icPart, icNo, icGroups, icCls, icNum, icEntry, icFile, icFind, icSkills, icExams, icSkOf, icSkPut, icCanRd, icRandom, icSave };
 };
