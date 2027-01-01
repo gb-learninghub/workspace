@@ -484,7 +484,7 @@
         if (inCls.length) {
           const b = inCls[S.todoI], no = (/\d+/.exec(b.g || '') || [''])[0], nm = !b.sk || b.sk === 'Đề' ? b.g : (b.sk + ' ' + no).trim(), P = b.p || [];
           const go = b.path ? LMS.withStudent(new URL(b.path + (P.length && !/-lesson\.html/.test(b.path) ? (b.path.includes('?') ? '&' : '?') + 'p=' + P[0] + (/^soan\//.test(b.path) ? '&b=1' : '') : ''), location.href).href, S.code) : '';
-          return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào lớp</a>` : ''}</div></section>`;
+          return `<section class="fx-box fx-todo" aria-label="Bài đang học"><div class="fx-bh"><span>Bài đang học ${inCls.length > 1 ? (S.todoI + 1) + '/' + inCls.length : ''}</span>${pager('todoI', 'Bài', S.todoI, inCls.length)}</div><div class="fx-bb"><div><b${skA(nm)}>${esc(nm)}</b><p>${esc(P.length ? String(b.n || '').split(' · ').pop() : 'Cả đề')}</p></div>${go ? `<a class="fx-btn" href="${esc(go)}">Vào làm bài</a>` : ''}</div></section>`;
         }
         const pool = nAll.length > 0, lab = pool ? 'Bài kế tiếp' : 'Cần làm', pg = pager('todoI', 'Bài', S.todoI, todos.length);
         /* bấm IELTS thì xổ ra từng kỹ năng kèm đề kế tiếp (Bảo yêu cầu 01/01/2027); kỹ năng làm hết thì ghi Đã xong, muốn làm lại thì vào Học liệu */
