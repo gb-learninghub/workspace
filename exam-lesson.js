@@ -4,7 +4,8 @@
      gr  Ngữ pháp f: [{ l, h }] công thức, u cách dùng, s dấu hiệu, x: [{ h, v nghĩa, pic }] ví dụ, e: [{ a sai, b đúng }]
      ph  Phát âm  a: [{ h ký hiệu, d dấu hiệu, c cách đọc, w: [{ w từ, <b> là chữ tô màu, i phiên âm }] }], l lưu ý (Bảo duyệt mẫu 31/12/2026)
      nt  Khác     b: [{ h, pic } | { tb: [[{ h, pic }]], th }], c kỹ năng (SK; trống là tự nhận bằng aim, '-' là không thuộc kỹ năng nào); dòng đậm cả hàng là tiêu đề, các tiêu đề xếp thành cột
-     ai (voc, nt) 1 là mục AI gợi ý, Bảo chưa bấm Đã xem (exam-hard.js); không có trong bản đăng
+     ai (voc, gr, nt) 1 là mục AI gợi ý, Bảo chưa bấm Đã xem (exam-hard.js); không có trong bản đăng
+     g (voc) nhóm của mục do lượt quét tạo: w từ đơn, p phrasal verb, c collocation (exam-hard.js); không có trong bản đăng
      n (voc) số từ mỗi trang, trống là hết trong một trang
      q: [{ s câu, o: [lựa chọn], r số thứ tự đáp án đúng, w vì sao }] kiểm nhanh, không tính điểm
    Bản đăng: live.ly = [{ i: số thứ tự phần trong nháp, p: tab của phần đó ở trang Practice, t: tên phần, ly: [mục] }], ô trống đã bỏ, từ có link giọng đọc ở a.
@@ -32,7 +33,7 @@ window.GBLesson = (function () {
   function clean(L, fix, pics) {
     const h = x => fix(str(x)).replace(/&nbsp;/g, ' '), P = x => pics ? pics(x) : {}, row = f => x => f(x || {}), t = x => str(x).slice(0, 400);
     return list(L).filter(s => s && LISTS[s.k]).slice(0, 30).map(s => ({
-      k: s.k, t: t(s.t), ...(/^(?:voc|nt)$/.test(s.k) && s.ai ? { ai: 1 } : {}), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}),
+      k: s.k, t: t(s.t), ...(/^(?:voc|gr|nt)$/.test(s.k) && s.ai ? { ai: 1 } : {}), ...(s.k === 'voc' && SIZES.includes(s.n) ? { n: s.n } : {}), ...(s.k === 'voc' && /^[wpc]$/.test(s.g) ? { g: s.g } : {}),
       ...(s.k === 'voc' ? { r: list(s.r).slice(0, 300).map(row(x => ({ w: t(x.w), p: t(x.p), i: t(x.i), m: t(x.m), e: str(x.e).slice(0, 900), ...(LV.includes(x.lv) ? { lv: x.lv } : {}), ...(str(x.wf).trim() ? { wf: str(x.wf).slice(0, 400) } : {}), ...(str(x.co).trim() ? { co: str(x.co).slice(0, 800) } : {}), ...(str(x.tp).trim() ? { tp: str(x.tp).trim().slice(0, 60) } : {}) }))) } : {}),
       ...(s.k === 'gr' ? { f: list(s.f).slice(0, 40).map(row(x => ({ l: h(x.l), h: h(x.h) }))), u: h(s.u), s: h(s.s), x: list(s.x).slice(0, 100).map(row(x => ({ h: h(x.h), v: h(x.v), ...P(x) }))), e: list(s.e).slice(0, 60).map(row(x => ({ a: h(x.a), b: h(x.b) }))) } : {}),
       ...(s.k === 'ph' ? { a: list(s.a).slice(0, 12).map(row(x => ({ h: t(x.h), d: h(x.d), c: h(x.c), w: list(x.w).slice(0, 60).map(row(w => ({ w: h(w.w), i: t(w.i) }))) }))), l: h(s.l) } : {}),
@@ -58,7 +59,7 @@ window.GBLesson = (function () {
   const allIn = S => !!S && /^(?:tn|va)$/.test(S.format), shared = S => allIn(S) || !!S && S.format === 'ie' && /^(?:Reading|Listening)$/.test(S.skill), same = (S, a, b) => allIn(S) || (a.t || 0) === (b.t || 0), mate = (S, P) => shared(S) && S.parts.find(k => k !== P && same(S, k, P)) || null;
   function unite(S) {
     if (!allIn(S) || !S.parts.slice(1).some(P => list(P.ly).length)) return S; const out = [];
-    S.parts.forEach(P => { list(P.ly).forEach(s => { const z = s.k === 'voc' && s.t && out.find(x => x.k === 'voc' && x.t === s.t && !x.ai === !s.ai); if (!z) { out.push(s); return; } const had = new Set(z.r.map(x => str(x.w).trim().toLowerCase())); z.r.push(...s.r.filter(x => { const w = str(x.w).trim().toLowerCase(); return w && !had.has(w) && had.add(w); })); z.q = [...list(z.q), ...list(s.q)]; }); delete P.ly; });
+    S.parts.forEach(P => { list(P.ly).forEach(s => { const z = s.k === 'voc' && s.t && out.find(x => x.k === 'voc' && x.t === s.t && x.g === s.g && !x.ai === !s.ai); if (!z) { out.push(s); return; } const had = new Set(z.r.map(x => str(x.w).trim().toLowerCase())); z.r.push(...s.r.filter(x => { const w = str(x.w).trim().toLowerCase(); return w && !had.has(w) && had.add(w); })); z.q = [...list(z.q), ...list(s.q)]; }); delete P.ly; });
     S.parts[0].ly = out; return S;
   }
   const home = (S, i) => { const P = S.parts[i]; if (!P || !shared(S)) return i; const L = S.parts.map((z, k) => k).filter(k => same(S, S.parts[k], P)), h = L.find(k => list(S.parts[k].ly).length); return h == null ? L[0] : h; };

@@ -139,3 +139,56 @@ test('hàm: Word form kèm từng từ, bỏ dạng trùng và loại từ lạ,
   const [, r] = await call({ level: 'B1', max: 10, texts: [{ t: T1, max: 2 }] }); assert.deepEqual(r.items[0].map(x => x.wf), ['fabrication (n) - sự bịa đặt', 'credibility (n) - sự đáng tin']); assert.equal(JSON.parse(sent[0][1].messages[1].content).passages[0].max, 2); assert.match(sent[0][1].messages[0].content, /word family/); delete bank[0].word_forms;
   reply = () => say({ items: [{ n: 0, wf }] }); const [, m] = await call({ kind: 'more', words: [{ w: 'credible', p: 'adj', m: 'x' }] }); assert.equal(m.more[0].wf, 'credibility (n) - sự đáng tin');
 });
+
+test('ba mục: Từ vựng, Phrasal verb, Collocation; bảng cũ tự tách, mục tự soạn để yên', () => {
+  const w = (w, p) => ({ w, p, i: '', m: 'nghĩa ' + w, e: '' }), view = S => plain(S.parts[0].ly.map(s => [s.t, s.ai || 0, s.r.map(x => x.w).join()])), go = (S, ...r) => H.put(S, [{ ...H.one(S, 0)[0], r }]);
+  const mix = [w('raise awareness', 'v.phr'), w('carry out', 'v.phr'), w('hazard', 'n'), w('a drop in the ocean', 'idiom'), w('run out of', 'v.phr'), w('renewable energy', 'n.phr'), w('look down on sb', 'v.phr'), w('at risk', 'phrase')];
+  const A = doc(part('read', T1)); assert.equal(go(A, ...mix), 8); const want = [['Từ vựng', 1, 'hazard'], ['Phrasal verb', 1, 'carry out,run out of,look down on sb'], ['Collocation', 1, 'raise awareness,a drop in the ocean,renewable energy,at risk']]; assert.deepEqual(view(A), want);
+  /* mục trống không tạo; mục thêm sau vẫn đúng thứ tự; đổi tên mục vẫn nối đúng chỗ; chỉ mục có từ mới mới nhắc xem */
+  const B = doc(part('read', T1)); go(B, w('raise awareness', 'v.phr')); assert.deepEqual(view(B).map(x => x[0]), ['Collocation']); delete B.parts[0].ly[0].ai; B.parts[0].ly[0].t = 'Cụm hay'; go(B, w('hazard', 'n')); go(B, w('give up', 'v.phr'), w('on purpose', 'phrase'));
+  assert.deepEqual(view(B), [['Từ vựng', 1, 'hazard'], ['Phrasal verb', 1, 'give up'], ['Cụm hay', 1, 'raise awareness,on purpose']]); delete B.parts[0].ly[2].ai; go(B, w('smog', 'n')); assert.deepEqual(view(B)[2], ['Cụm hay', 0, 'raise awareness,on purpose']);
+  /* g còn nguyên sau khi lưu nháp, không vào bản đăng */
+  assert.deepEqual(plain(ctx.GBLesson.clean(B.parts[0].ly, x => x).map(s => s.g)), ['w', 'p', 'c']); assert.ok(!/"g":/.test(JSON.stringify(ctx.GBLesson.packDoc(B))));
+  /* bảng Từ khó đời trước: quét thêm thì cụm tách ra, phần đã xem không bị nhắc lại */
+  const O = doc(part('read', T1)); O.parts[0].ly = [{ k: 'voc', t: 'Từ khó', r: [w('hazard', 'n'), w('carry out', 'v.phr'), w('raise awareness', 'v.phr')], q: [] }]; assert.equal(go(O, w('smog', 'n')), 1); assert.deepEqual(view(O), [['Từ vựng', 1, 'hazard,smog'], ['Phrasal verb', 0, 'carry out'], ['Collocation', 0, 'raise awareness']]);
+  /* mục Từ vựng tự soạn: không đụng, mục AI mang tên Từ khó */
+  const M = doc(part('read', T1)); M.parts[0].ly = [{ k: 'voc', t: 'Từ vựng', r: [w('smoke', 'n'), w('set up', 'v.phr')], q: [] }]; go(M, w('hazard', 'n'), w('give up', 'v.phr')); go(M, w('smog', 'n')); assert.deepEqual(view(M), [['Từ vựng', 0, 'smoke,set up'], ['Từ khó', 1, 'hazard,smog'], ['Phrasal verb', 1, 'give up']]);
+});
+
+/* ---- Ngữ pháp ---- */
+const point = (t, x = [], o = {}) => ({ t, f: [{ l: 'Chủ động', h: 'N + **V-ing**' }], u: 'Dùng khi <rút> gọn.\nÝ hai.', s: 'Sau danh từ.', x, e: [{ a: 'The man **live** here.', b: 'The man **living** here.' }], ...o });
+test('Ngữ pháp: một bài ba điểm, cả đề TN năm điểm một lần gọi, phần không có bài đọc thì quét câu của phần đó', async () => {
+  const S = doc(part('read', T1), part('list', '', ['She ______ to school every day since she was six.', 'If I ______ you, I would accept the offer.'].map(q)), part('list', '', [q('x')])); S.parts[0].ly = [{ k: 'gr', t: 'Thì', q: [] }];
+  const a = H.gram(S, 0), b = H.gram(S, 1); assert.deepEqual([a.i, a.max, a.quote, plain(a.skip)], [0, 3, true, ['Thì']]); assert.deepEqual([b.i, b.own, b.quote], [1, true, false]); assert.match(b.t, /since she was six/); assert.ok(!b.t.includes('fabricated')); assert.equal(H.gram(S, 2), null);
+  const W = { ...doc(part('read', T1), part('list', '', [q('Mẫu')]), part('cloze', T2)), format: 'tn' }, w = H.gram(W, 1); assert.deepEqual([w.i, w.max, w.all], [0, 5, true]); assert.ok(w.t.includes('fabricated') && w.t.includes('Smog')); let n = 0, body; const cl = { functions: { invoke: async (f, o) => { n++; body = [f, o.body]; return { data: { points: [point('Câu bị động')] } }; } } };
+  const got = await H.askGram(cl, 'TN', w); assert.equal(n, 1); assert.deepEqual([body[0], body[1].level, body[1].max, body[1].quote], ['grammar-hard', 'B2', 5, 1]); assert.equal(H.putGram(W, got), 1); assert.equal(W.parts[0].ly[0].t, 'Câu bị động'); assert.equal(W.parts[0].ly[0].ai, 1);
+  assert.equal(H.gramOn({ format: 'ie', skill: 'Writing', parts: [] }), false); assert.equal(H.gram({ format: 'ie', skill: 'Listening', parts: [part('list', '', [q('x')])] }, 0), null);
+  const I = { format: 'ie', skill: 'Listening', scr: [fill], parts: [part('list', '', [q('x')])] }; assert.equal(H.gram(I, 0).quote, false);
+});
+test('Ngữ pháp TN, V-ACT: gửi kèm câu hỏi của đề, không gửi câu đọc hiểu; ví dụ gần giống câu hỏi thì bỏ', async () => {
+  const err = 'The students who <u>was</u> late yesterday had to stay after class.', S = { ...doc(part('list', '', [q('If I ______ you, I would accept the offer.'), q(err)]), part('read', T1, [q('What is the main idea of the passage?')]), part('cloze', T2, [{ stem: '', opts: ['which pollutes', 'polluting'] }])), format: 'va' }, z = H.gram(S, 1);
+  assert.match(z.items, /If I ______ you/); assert.match(z.items, /which pollutes \/ polluting/); assert.ok(!z.items.includes('main idea')); let body; const X = h => ({ h, v: 'x' }), cl = { functions: { invoke: async (f, o) => { body = o.body; return { data: { points: [point('Hòa hợp chủ vị', [X('The students who **were** late yesterday had to stay after class.'), X('If I **were** you, I would accept the offer.'), X('People who **are** kind make good friends.')], { e: [{ a: 'The students who **was** late yesterday had to stay.', b: 'The students who **were** late yesterday had to stay.' }, { a: 'He **like** tea.', b: 'He **likes** tea.' }] })] } }; } } };
+  const g = await H.askGram(cl, 'DGNL', z); assert.equal(body.items, z.items); assert.deepEqual(plain(g.g[0].x.map(x => x.h)), ['People who <b>are</b> kind make good friends.']); assert.deepEqual(plain(g.g[0].e.map(x => x.b)), ['He <b>likes</b> tea.']);
+  /* đề chỉ có câu lẻ vẫn quét được, gắn vào lý thuyết chung */
+  const O = { ...doc(part('list', '', [q('x')]), part('list', '', Array.from({ length: 6 }, (_, i) => q('Number ' + i + ' ______ is a sentence here.')))), format: 'tn' }, o = H.gram(O, 1); assert.deepEqual([o.i, o.t, o.quote], [0, '', false]); assert.equal(H.putGram(O, { ...o, g: g.g }), 1); assert.equal(O.parts[0].ly.length, 1);
+});
+test('Ngữ pháp: chữ đậm đúng thẻ, thẻ lạ thành chữ; ví dụ lộ đáp án bị bỏ; nối sau mục Ngữ pháp, không trùng tên', async () => {
+  const S = doc(part('read', T1, [{ stem: 'The story is ____ .', opts: [], ans: 'fabricated' }, q('She ______ to school every day.')])), z = H.gram(S, 0);
+  const P = [point('Câu bị động', [{ h: 'The **fabricated** story was hardly credible.', v: 'x' }, { h: 'The quiet farmers **walk** to the river every day and they talk about the weather.', v: 'trích được' }, { h: 'She **goes** to school every day.', v: 'x' }, { h: 'He (1) ___ it.', v: 'x' }, { h: 'My bike **was** repaired.', v: 'mới' }])], cl = { functions: { invoke: async () => ({ data: { points: P } }) } };
+  const g = await H.askGram(cl, 'GS9', z), s = plain(g.g[0]); assert.deepEqual(s.x.map(x => x.v), ['trích được', 'mới']); assert.equal(s.f[0].h, 'N + <b>V-ing</b>'); assert.equal(s.u, 'Dùng khi &lt;rút&gt; gọn.<br>Ý hai.'); assert.equal(s.e[0].b, 'The man <b>living</b> here.');
+  /* không được trích (lời thoại, câu hỏi) thì câu có trong bài cũng bỏ */
+  assert.deepEqual(plain((await H.askGram(cl, 'GS9', { ...z, quote: false })).g[0].x.map(x => x.v)), ['mới']);
+  S.parts[0].ly = [{ k: 'voc', t: 'Từ vựng', r: [], q: [] }, { k: 'gr', t: 'Thì', q: [] }, { k: 'nt', t: 'Mẹo', b: [], q: [] }]; assert.equal(H.putGram(S, g), 1); assert.equal(H.putGram(S, g), 0); assert.deepEqual(plain(S.parts[0].ly.map(x => x.t)), ['Từ vựng', 'Thì', 'Câu bị động', 'Mẹo']);
+  assert.equal(plain(ctx.GBLesson.clean(S.parts[0].ly, x => x))[2].ai, 1); S.parts[0].ly = ctx.GBLesson.clean(S.parts[0].ly, x => x); assert.ok(!/"ai"/.test(JSON.stringify(ctx.GBLesson.packDoc(S)))); S.parts[0].paras = [{ h: 'Completely different words. '.repeat(20) }]; assert.equal(H.putGram(S, { ...g, g: [{ ...g.g[0], t: 'Khác' }] }), 0);
+  await assert.rejects(H.askGram({ functions: { invoke: async () => ({ error: { context: new Response('{"error":"busy"}') } }) } }, 'GS9', z), /hard_busy/);
+});
+test('Hàm grammar-hard: chỉ giáo viên, lọc điểm đã có, điểm thiếu công thức, không quá số điểm', async () => {
+  const was = handler, old = globalThis.fetch, k0 = keys.OPENAI_API_KEY, db0 = globalThis.__db; keys.OPENAI_API_KEY = 'k'; let teacher = true, sent; globalThis.__db = { createClient: () => ({ rpc: async () => ({ data: teacher }) }) };
+  try {
+    await import('data:text/javascript,' + encodeURIComponent(stripTypeScriptTypes(read('supabase/functions/grammar-hard/index.ts')).replace(/^import .*$/m, 'const { createClient } = globalThis.__db;'))); const fn = handler, raw = (t, o) => ({ t, f: [{ l: '', h: 'S + V' }], u: ['một', 'hai'], s: ['dấu'], x: [{ en: 'I **am** here.', vi: 'Tôi ở đây.' }], e: [{ a: 'x', b: 'x' }, { a: 'I is.', b: 'I am.' }], ...o });
+    globalThis.fetch = async (u, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ points: [raw('thì hiện tại'), raw('Bị động'), raw('Thiếu', { f: [] }), raw('bị động'), raw('Đảo ngữ'), raw('So sánh')] }) } }] })); };
+    const go = b => fn(new Request('http://x', { method: 'POST', body: JSON.stringify(b) })), r = await (await go({ text: 'A text.', level: 'B2', max: 2, skip: ['Thì hiện tại'], quote: 1 })).json(); assert.deepEqual(r.points.map(p => p.t), ['Bị động', 'Đảo ngữ']); assert.deepEqual([r.points[0].u, r.points[0].x[0].h, r.points[0].e.length], ['một\nhai', 'I **am** here.', 1]); assert.match(sent.messages[0].content, /copied word for word/);
+    await go({ items: 'Q1', quote: 1 }); assert.match(sent.messages[0].content, /exam questions with their options/); assert.ok(!/copied word for word/.test(sent.messages[0].content)); assert.equal(JSON.parse(sent.messages[1].content).questions, 'Q1');
+    await go({ text: 'A text.' }); assert.ok(!/exam questions with/.test(sent.messages[0].content)); assert.match(sent.messages[0].content, /Never copy, complete or paraphrase/); assert.equal((await go({ text: ' ' })).status, 400); teacher = false; assert.equal((await go({ text: 'A' })).status, 403);
+  } finally { handler = was; globalThis.fetch = old; globalThis.__db = db0; if (k0 === undefined) delete keys.OPENAI_API_KEY; else keys.OPENAI_API_KEY = k0; }
+});

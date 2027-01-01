@@ -5,7 +5,7 @@
    Thử: node --test tools/exam-hard.test.mjs. Sửa thì tăng ?v= ở SOAN trong library.js. */
 (function (root) {
   'use strict';
-  const MAX = 15, FEW = 8, MANY = 12, ROOM = 30, MIN = 60, NAME = 'Từ khó', list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const MAX = 15, FEW = 8, MANY = 12, ROOM = 30, MIN = 60, list = x => Array.isArray(x) ? x : [], low = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const text = h => String(h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const kind = S => !S || S.format === 'ly' ? '' : S.format === 'ie' ? { Reading: 'read', Listening: 'listen', Writing: 'writing' }[S.skill] || '' : S.type === 'Speaking' ? 'speaking' : 'read', off = S => !kind(S), TOPIC = /^(?:writing|speaking)$/, home = (S, i) => root.GBLesson.home(S, i), words = t => (t.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
   /* mức dễ nhất được lấy, theo chương trình */
@@ -107,6 +107,20 @@
   const topicsOf = t => Object.entries(KEYS).map(([k, r]) => [k, new Set((low(t).match(new RegExp('\\b(?:' + r + ')', 'g')) || [])).size]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   /* chữ đề nào cũng có, trùng thì không nói lên gì */
   const DULL = new Set('people some many think believe agree disagree extent opinion discuss give reason example should could would because other than most more much make made what does like when show shows chart graph table below percentage number problem cause solution describe know time best important good different country countries world years year'.split(' ').map(stem));
+  /* Ba mục (Bảo chọn Bộ 1, 01/01/2027): từ đơn, phrasal verb (động từ đi với toàn giới từ, trạng từ), còn lại là Collocation (cả thành ngữ). g ở mục nhớ nhóm nên đổi tên mục vẫn nối đúng chỗ. mine: nhóm của mục; mục Từ khó đời trước tính là nhóm w */
+  const GROUPS = [['w', 'Từ vựng'], ['p', 'Phrasal verb'], ['c', 'Collocation']], WAS = 'Từ khó', PART = new Set('about across after against ahead along apart around as aside at away back by down for forward from in into of off on onto out over round through to together towards under up upon with without sb sth somebody someone something oneself'.split(' '));
+  const phrasal = x => { const W = low(x.w).split(' '); return multi(x) && /^v(?:\.phr)?$/.test(posOf(x.p)) && !PART.has(W[0]) && W.slice(1).every(z => PART.has(z)); }, group = x => !multi(x) ? 'w' : phrasal(x) ? 'p' : 'c';
+  const mine = s => s.k !== 'voc' ? '' : GROUPS.some(z => z[0] === s.g) ? s.g : s.t === WAS || s.ai && s.t !== VT ? 'w' : '';
+  function place(P, r) {
+    const old = P.ly.find(s => mine(s) === 'w' && !s.g), by = { w: [], p: [], c: [] }, moved = old ? old.r.filter(x => x.w.trim() && multi(x)) : [], wasAi = !!(old && old.ai); moved.forEach(x => by[group(x)].push(x));
+    if (old) { old.r = old.r.filter(x => x.w.trim() && !multi(x)); old.g = 'w'; if (old.t === WAS && !P.ly.some(s => s !== old && s.t === GROUPS[0][1])) old.t = GROUPS[0][1]; }
+    GROUPS.forEach(([g, name], at) => {
+      const N = r.filter(x => group(x) === g), R = [...by[g], ...N]; if (!R.length) return; let s = P.ly.find(x => mine(x) === g);
+      if (!s) { s = { k: 'voc', t: P.ly.some(x => x.t === name) && g === 'w' ? WAS : name, g, r: [], q: [] }; const rank = x => GROUPS.findIndex(z => z[0] === mine(x)), lo = P.ly.findLastIndex(x => mine(x) && rank(x) < at), hi = P.ly.findIndex(x => mine(x) && rank(x) > at); P.ly.splice(lo >= 0 ? lo + 1 : hi >= 0 ? hi : P.ly.length, 0, s); }
+      s.r = [...s.r.filter(x => x.w.trim()), ...R]; if (N.length || by[g].length && wasAi) s.ai = 1;
+    });
+    if (old && !old.r.length && !list(old.q).length) P.ly.splice(P.ly.indexOf(old), 1);
+  }
   const PICK = 10, PAT = 'Cấu trúc gợi ý', VT = 'Từ vựng chủ đề';
   async function bank(client, R, L) {
     const rows = []; let extra = ',vocab_student(count)';
@@ -132,7 +146,8 @@
       const at = z.all ? z.i : S.parts.findIndex((x, i) => src(S, i) === z.t), h = at >= 0 ? at : S.parts[z.i] && ready(S, z.i) && near(src(S, z.i), z.t) ? z.i : -1, P = h < 0 ? null : S.parts[home(S, h)], topic = TOPIC.test(z.k); if (!P) return;
       const old = new Set(have(S)), r = gather(z.r.filter(x => !old.has(low(x.w)) && old.add(low(x.w))), vocs(S).flatMap(s => s.r)); if (!r.length && !list(z.b).length) return; n += r.length; P.ly = list(P.ly);
       if (topic) n += forms(P, list(z.b), z.k, z.own); if (!r.length) { if (!P.ly.length) delete P.ly; return; }
-      const s = P.ly.find(x => x.k === 'voc' && (x.ai || x.t === (topic ? VT : NAME))); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; if (!z.own) s.ai = 1; } else { const at = topic ? P.ly.findIndex(x => x.k === 'nt' && (x.ai || x.t === PAT)) : -1; P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: topic ? VT : NAME, ...(z.own ? {} : { ai: 1 }), r, q: [] }); }
+      if (!topic) { place(P, r); return; }
+      const s = P.ly.find(x => x.k === 'voc' && (x.ai || x.t === VT)); if (s) { s.r = [...s.r.filter(x => x.w.trim()), ...r]; if (!z.own) s.ai = 1; } else { const at = P.ly.findIndex(x => x.k === 'nt' && (x.ai || x.t === PAT)); P.ly.splice(at < 0 ? P.ly.length : at, 0, { k: 'voc', t: VT, ...(z.own ? {} : { ai: 1 }), r, q: [] }); }
     }); return n;
   }
   /* vừa sửa vài chữ thì vẫn là bài đó */
@@ -151,6 +166,35 @@
     }
     return n;
   }
+  /* ---- Ngữ pháp (Bảo duyệt 01/01/2027; hàm grammar-hard): nút riêng, mỗi điểm một mục mẫu Ngữ pháp có ai: 1. Bài có bài đọc, lời thoại thì quét chữ đó (TN THPT, V-ACT gộp cả đề, tối đa GALL điểm: items là câu hỏi không thuộc loại đọc hiểu, AI ưu tiên điểm các câu này đang hỏi, rồi mới tới bài đọc), không thì quét câu của phần đang mở. Chỉ bài đọc mới được trích câu; không bao giờ lấy câu trong lời thoại, câu hỏi */
+  const GONE = 3, GALL = 5, GAP = /_{2,}|\.{4,}|\u2026{2,}|\(\d+\)/, bare = t => low(String(t || '').replace(/\*\*/g, '')).replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  const asks = P => [P.lead, passage(P), ...list(P.qs).flatMap(q => [text(q.stem), ...list(q.opts).map(text)])].map(t => text(t).trim()).filter(Boolean).join('\n'), gramOn = S => /^(?:read|listen)$/.test(kind(S));
+  const tested = S => S.parts.filter(P => P.mode !== 'read').flatMap(P => list(P.qs).map(q => [text(q.stem).trim(), list(q.opts).map(text).map(t => t.trim()).filter(Boolean).join(' / ')].filter(Boolean).join('\n'))).filter(Boolean).join('\n\n').slice(0, 14000);
+  function gram(S, i) {
+    if (!gramOn(S) || !S.parts[i]) return null; const skip = [...new Set(S.parts.flatMap(P => list(P.ly)).filter(s => s.k === 'gr').map(s => text(s.t).trim()).filter(Boolean))], listen = kind(S) === 'listen';
+    if (root.GBLesson.whole(S)) { const L = S.parts.map((P, k) => k).filter(k => ready(S, k)); const items = tested(S); if (L.length || words(items) >= 20) return { i: 0, all: true, t: L.map(k => src(S, k)).join('\n\n'), items, skip, max: GALL, quote: L.length > 0, no: leaks(S), qs: S.parts.map(asks).join('\n') }; }
+    const h = home(S, i); if (ready(S, h)) return { i: h, t: src(S, h), skip, max: GONE, quote: !listen, no: leaks(S), qs: S.parts.map(asks).join('\n') }; if (listen || S.format === 'ie') return null;
+    const t = asks(S.parts[i]); return words(t) >= 20 ? { i: h, at: i, own: true, t, skip, max: GONE, quote: false, no: leaks(S), qs: S.parts.map(asks).join('\n') } : null;
+  }
+  /* câu ví dụ lộ đáp án: trùng câu có chỗ trống đã điền sẵn, hay chép câu của bài trong khi không được trích, hay câu trích có đáp án phải tự điền */
+  function spoils(h, z) {
+    const s = ' ' + bare(h) + ' ', L = z.qs.split(/\n+|(?<=[.!?])\s+/), inText = (' ' + bare(z.t) + ' ').includes(s);
+    if (GAP.test(h)) return true; /* gần giống một câu hỏi (câu tìm lỗi sai đã sửa, câu viết lại) cũng là lộ */
+    const W = new Set(bare(h).split(' ')); if (z.items && z.items.split(/\n+/).some(q => { const Q = new Set(bare(q.replace(GAP, ' ')).split(' ')); if (Q.size < 4 || W.size < 4) return false; const n = [...W].filter(w => Q.has(w)).length; return n >= W.size * .8 || n >= Q.size * .8; })) return true; if (L.some(q => { if (!GAP.test(q)) return false; const F = q.replace(/^\s*\d+[.)]\s*/, '').split(new RegExp(GAP, 'g')).map(bare).filter(Boolean); return F.reduce((n, f) => n + f.split(' ').length, 0) >= 3 && F.every(f => s.includes(' ' + f + ' ')); })) return true;
+    return inText && (!z.quote || z.no.some(w => s.includes(' ' + bare(w) + ' ')));
+  }
+  const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>');
+  async function askGram(client, program, z) {
+    const r = await client.functions.invoke('grammar-hard', { body: { level: level(program), max: z.max, text: z.t.slice(0, 24000), ...(z.items ? { items: z.items } : {}), skip: z.skip, ...(z.quote ? { quote: 1 } : {}) } });
+    if (r.error || !r.data || !Array.isArray(r.data.points)) { let code = ''; try { code = (await r.error.context.json()).error; } catch (e) { /* mất mạng */ } throw new Error('hard_' + (code || 'net')); }
+    return { ...z, g: r.data.points.map(p => ({ k: 'gr', t: String(p.t || '').trim(), ai: 1, f: list(p.f).map(x => ({ l: rich(x.l || ''), h: rich(x.h || '') })), u: rich(p.u || ''), s: rich(p.s || ''), x: list(p.x).filter(x => !spoils(x.h, z)).map(x => ({ h: rich(x.h), v: rich(x.v || '') })), e: list(p.e).filter(x => !spoils(x.a, z) && !spoils(x.b, z)).map(x => ({ a: rich(x.a), b: rich(x.b) })), q: [] })).filter(s => s.t && s.f.length) };
+  }
+  /* gắn sau mục Ngữ pháp cuối, chưa có thì cuối lý thuyết; trả số điểm đã thêm. Bài đã xóa hay thay trong lúc chờ thì bỏ */
+  function putGram(S, z) {
+    const get = i => z.own ? asks(S.parts[i]) : src(S, i), first = z.own ? z.at : z.i, at = z.all ? 0 : S.parts.findIndex((P, i) => get(i) === z.t), h = at >= 0 ? at : S.parts[first] && near(get(first), z.t) ? first : -1, P = h < 0 ? null : S.parts[home(S, h)]; if (!P) return 0;
+    const had = new Set(S.parts.flatMap(x => list(x.ly)).filter(s => s.k === 'gr').map(s => low(text(s.t)))), G = list(z.g).filter(s => !had.has(low(s.t)) && had.add(low(s.t))); if (!G.length) return 0;
+    P.ly = list(P.ly); const end = P.ly.findLastIndex(s => s.k === 'gr'); P.ly.splice(end < 0 ? P.ly.length : end + 1, 0, ...G); return G.length;
+  }
   const SAY = { hard_no_key: 'Chưa có khóa AI trong Supabase nên chưa lấy được.', hard_busy: 'AI hết lượt, chưa lấy được. Lát nữa bấm lấy lại ở Lý thuyết.' }, say = e => SAY[e && e.message] || 'Chưa lấy được. Mở Lý thuyết bấm lấy lại.';
-  root.GBExamHard = { NAME, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, leaks, fam, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
+  root.GBExamHard = { gramOn, gram, askGram, putGram, mine, group, ready: (S, i) => !off(S) && ready(S, i), one, ask, levels, more, lack, leaks, fam, examples, lackEx, gather, bank, tipped, topicsOf, put, kind, save, say, level, sentence, asked };
 })(typeof window === 'undefined' ? globalThis : window);
