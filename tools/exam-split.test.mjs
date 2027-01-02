@@ -44,3 +44,8 @@ test('bài trộn tách đôi, câu không chắc nằm trong ask, số câu và
 test('đề mục ghi rõ một bên, bài toàn một loại, bài đồng nghĩa: để nguyên', () => {
   assert.equal(S.plan(mk(['UNIT 4', 'I. GRAMMAR', 'Exercise 1. Choose the best answer A, B, C or D.', ...mix])).blocks.length, 1); assert.equal(S.plan(mk(['UNIT 4', 'Exercise 1. Choose the best answer A, B, C or D.', ...many(5, 'k')])).blocks.length, 1); assert.equal(S.plan(mk(['UNIT 4', 'Exercise 1. Choose the word closest in meaning to the underlined word.', ...mix])).blocks.length, 1);
 });
+/* ---- file theo Template: dòng "Dạng bài: Trắc nghiệm 1 đáp án" có chữ đáp án nhưng không phải đầu phần đáp án (lỗi 02/01/2027: mất 26 trên 28 bài) ---- */
+test('dòng Dạng bài có chữ đáp án vẫn là đề, không mất bài nào', () => {
+  const b = (n, w) => [`${n}. Fake ${w} stem ${n} ______ here.`, `A. ${w}a${n}\tB. ${w}b${n}\tC. ${w}c${n}\tD. ${w}d${n}`], T = t => 'Dạng bài: ' + t, L = ['Unit 7: Fake topic', T('Đọc hiểu (Nghe)'), 'Listen and choose the best answer A, B, C or D.', ...b(1, 'l'), ...b(2, 'l'), T('Trắc nghiệm 1 đáp án (Ngữ âm)'), 'Choose the word whose underlined part is pronounced differently.', ...b(3, 'p'), ...b(4, 'p'), T('Trắc nghiệm 1 đáp án (Ngữ pháp)'), 'Choose the correct answer.', ...b(5, 'g'), ...b(6, 'g'), T('Viết câu (Viết)'), 'Rewrite the sentences without changing the meaning.', '7. Fake sentence seven.', '8. Fake sentence eight.'];
+  const p = S.plan(mk(L), mk(['ANSWER KEY', ...[1, 2, 3, 4, 5, 6].map(n => `${n}. B`), '7. One.', '8. Two.'])); assert.equal(p.blocks.length, 4); assert.deepEqual(J(p.blocks.flatMap(x => x.part.qs.map(q => q.n))), [1, 2, 3, 4, 5, 6, 7, 8]); assert.ok(p.blocks.every(x => x.u === 'Unit 07' && x.part.qs.every(q => q.key || q.ans)));
+});

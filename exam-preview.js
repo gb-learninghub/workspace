@@ -139,6 +139,8 @@ window.GBExamPreview = (() => {
 
   /* o: { shared, init: { dev, ver }, doc() -> nháp, title() -> tên đề, onPart(vị trí phần trong nháp), onEdit(phần, câu, ô) khi sửa chữ trong khung, onAsk(câu) khi bấm vào câu, onSwap(câu, a, b) khi kéo đổi chỗ hai đáp án, onUi() khi giao diện riêng của đề đổi, onPanel(đang mở bảng chỉnh), onMode(khổ), col() đang ở bố cục cột phần }
      trả về bar (thanh chọn chế độ), panel (bảng chỉnh), node (khung) */
+  /* trang Lý thuyết của đề (exam-lesson.js) trong một khung riêng */
+  const lessonHtml = (title, parts, part, id, edit) => '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '"><script src="' + document.querySelector('script[src*="exam-fmt.js"]').src + '"></script><script src="' + document.querySelector('script[src*="exam-lesson.js"]').src + '"></script></head><body><script>GBLesson.show(' + safe({ title: title, parts: parts }) + ',{id:' + id + ',part:' + part + ',edit:' + !!edit + ',go:function(){return "#"}})</script></body></html>';
   function create(o) {
     const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const node = mk('section', 'sd-view'), bar = mk('div', 'sd-vbar'), ini = o.init || {}, stage = mk('div', 'sd-stage'), box = mk('div', 'sd-dev'), msg = mk('p', 'sd-none'); node.setAttribute('aria-label', 'Giao diện trên thiết bị'); msg.setAttribute('role', 'status'); stage.append(box, msg); node.append(stage); node.hidden = true;
@@ -176,7 +178,7 @@ window.GBExamPreview = (() => {
     function loadLesson(S, my) {
       at = S.parts.map((_, i) => i); of = at.map(i => window.GBLesson.home(S, i)); if (!at.length) { drop(); say('Đề chưa có phần nào.'); return; } if (live && live._les === act && !next) { stale = false; lesson(); return; } if (next) next.remove(); if (!live) say('Đang mở…');
       const f = mk('iframe'), D = lesOf(); f.title = 'Lý thuyết'; f._refs = { q: {}, parts: {} }; f._b = {}; f._les = act; f.setAttribute('sandbox', 'allow-scripts'); f.dataset.id = my; f.style.visibility = 'hidden';
-      f.srcdoc = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="' + document.querySelector('link[href*="exam-fmt.css"]').href + '"><script src="' + document.querySelector('script[src*="exam-fmt.js"]').src + '"></script><script src="' + document.querySelector('script[src*="exam-lesson.js"]').src + '"></script></head><body><script>GBLesson.show(' + safe({ title: o.title(), parts: D.parts }) + ',{id:' + my + ',part:' + D.part + ',edit:' + (act === 'fix') + ',go:function(){return "#"}})</script></body></html>'; next = f; seat(f); fit(); kill = setTimeout(() => swap(f), 8000);
+      f.srcdoc = lessonHtml(o.title(), D.parts, D.part, my, act === 'fix'); next = f; seat(f); fit(); kill = setTimeout(() => swap(f), 8000);
     }
     /* cột phần: thanh định dạng nổi sát chữ đang bôi đen, đề không bị đẩy xuống */
     function float(f, r) {
@@ -321,5 +323,5 @@ window.GBExamPreview = (() => {
       widen() { if (wide() && small(dev) && act === 'fix') { act = base = 'try'; lastD = dev; drop(); load(); } mode(); }, lesson, show: v => setVer(v) };
   }
   /* html(nháp, bản, tên, cfg): nguyên trang của khung, để thử trong tools/check-exam-editor.mjs */
-  return { create, build, shared, normUi: UI, html: async (S, ver, title, cfg) => { const B = build(S); return page(await frame(ver, baseOf(S)), ver, B, title, { id: 1, part: 0, v: 'p', y: [0, 0], ...cfg }, S); } };
+  return { create, build, shared, lessonHtml, normUi: UI, html: async (S, ver, title, cfg) => { const B = build(S); return page(await frame(ver, baseOf(S)), ver, B, title, { id: 1, part: 0, v: 'p', y: [0, 0], ...cfg }, S); } };
 })();

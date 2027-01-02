@@ -15,7 +15,7 @@
   /* chỉ gồm tên phần và vài chữ đi kèm; câu lệnh "Đọc đoạn văn...", câu hỏi, câu đánh số thì không phải đề mục */
   const REST = /vocabulary|word study|word ?list|phonetics|pronunciation|grammar|listening|speaking|reading|writing|comprehension|skills?|practice|exercises?|focus|points?|language|theory|section|part|and|từ vựng|ngữ âm|phát âm|ngữ pháp|nghe|nói|đọc|viết|hiểu|kỹ năng|kĩ năng|bài tập|phần|bt|trọng tâm|lý thuyết|và|unit|units|[\d\s&,/().:;–+-]/gi;
   function headOf(t) {
-    if (t.length > 80 || /[?]|_{2,}|…/.test(t) || /^\s*[A-D]\s*[.)].*\s[B-D]\s*[.)]/.test(t)) return null; const b = t.replace(BARE, '').trim(), hit = WORDS.filter(w => w[1].test(b)).map(w => w[0]);
+    if (X.tagOf({ t }) || t.length > 80 || /[?]|_{2,}|…/.test(t) || /^\s*[A-D]\s*[.)].*\s[B-D]\s*[.)]/.test(t)) return null; const b = t.replace(BARE, '').trim(), hit = WORDS.filter(w => w[1].test(b)).map(w => w[0]);
     if (hit.length && plain(b.replace(REST, '')).length < 3) return { sc: hit.length === 1 ? hit[0] : '', extra: false };
     if (MORE.test(b) && b.split(/\s+/).length < 8 && !/[.!]$/.test(b) && !K.asksFor(t)) return { sc: EXTRA, extra: true };
     return null;
@@ -35,7 +35,8 @@
       return q;
     });
   }
-  const isKey = t => t.length < 90 && K.KEYTOP.test(t) && !/có đáp án|kèm đáp án|không|chọn|choose/i.test(t) && !/^\s*(?:\d+|[A-D])\s*[.)]/.test(t) && !/đáp án\s*(?:đúng)?\s*:?\s*[A-D]\b/i.test(t);
+  /* dòng Template "Dạng bài: Trắc nghiệm 1 đáp án" mở một phần mới, không phải đầu phần đáp án */
+  const isKey = t => !X.tagOf({ t }) && t.length < 90 && K.KEYTOP.test(t) && !/có đáp án|kèm đáp án|không|chọn|choose/i.test(t) && !/^\s*(?:\d+|[A-D])\s*[.)]/.test(t) && !/đáp án\s*(?:đúng)?\s*:?\s*[A-D]\b/i.test(t);
   /* đáp án nằm xen giữa bài: [{ body, key }]; vùng đáp án kéo tới đề mục kế có câu hỏi thật */
   function zones(ps, gv) {
     const out = [{ body: [], key: [] }]; let inKey = false;
@@ -83,7 +84,7 @@
   /* bài nào tách được: trắc nghiệm rời, không bài đọc, đề mục không ghi rõ một bên, hai bên đều có từ 2 câu (bài dài thì từ một phần mười) */
   const ONLY = /closest|opposite|synonym|antonym|similar|pronounc|pronunciation|stress|sound|underlined|odd one|mistake|error|correction|response|reply|exchange|conversation|dialogue|đồng nghĩa|trái nghĩa|phát âm|trọng âm|lỗi sai|gạch chân/i;
   function mixed(P) {
-    if (P.qs.length < 4 || P.paras.length || P.pic || P.img || !/^(?:|Từ vựng|Ngữ pháp)$/.test(P.kind) || ONLY.test(plain(P.lead)) || P.qs.some(q => q.opts.length < 3)) return null;
+    if (P.qs.length < 4 || P.paras.length || P.pic || P.img || !/^(?:|Từ vựng|Ngữ pháp|Trắc nghiệm)$/.test(P.kind) || ONLY.test(plain(P.lead)) || P.qs.some(q => q.opts.length < 3)) return null;
     const s = P.qs.map(sideOf), n = x => s.filter(y => y === x).length, v = n('v'), g = n('g'); return Math.min(v, g) >= Math.max(2, P.qs.length * 0.1) ? s : null;
   }
   /* một khối thành hai, câu không chắc theo bên nhiều hơn và có tên trong ask để Bảo chọn; twin là khối bên kia */
@@ -110,6 +111,8 @@
     /* tên file ghi Homework, Practice test: cả file là một phần thì chia lại theo dạng bài */
     if (blocks.every(b => !b.sec || b.sec === EXTRA)) blocks.forEach(b => { b.sec = b.k; });
     for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (!b.own || (b.own === EXTRA && b.sec !== EXTRA)) blocks.splice(i, 1, ...halve(b)); }
+    /* Bảo ghi sẵn nội dung Tổng hợp mà không tách được từng câu thì vào Bài tập tăng cường, không để Chưa xếp rồi mất */
+    blocks.forEach(b => { if (!b.sec && b.part.nd === 'Tổng hợp' && b.part.qs.length) b.sec = EXTRA; });
     return { blocks, notes, nokey: !!blocks.length && blocks.every(b => b.part.qs.every(q => !q.key && !q.ans)) };
   }
   /* nên mở sẵn cách tách khi file có từ hai Unit, hoặc từ hai phần trở lên có đề mục riêng */

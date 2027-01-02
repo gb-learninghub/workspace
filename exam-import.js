@@ -362,7 +362,7 @@
         const no = +bare[1], rest = p.t.slice(bare[0].length), has = optsIn(p.t, bare[0].length, 0).length > 1;
         /* "1. Choose..." rồi câu 1 ở ngay dưới là đề mục, không phải câu hỏi; đoạn văn dài đánh số thì là bài đọc */
         const nx = next && BAREQ.exec(next.t), title = INSTR.test(rest) && !has && nx && +nx[1] <= no, long = rest.length > 300 && !FILL.test(rest) && !has;
-        if (!title && !long && (rest.trim() || (next && /^\s*A\s*[.)]/.test(next.t))) && (no === 1 || (no > last && no <= last + 4) || (P && !P.qs.length))) m = [no, bare[0].length];
+        if (!title && !long && (rest.trim() || (next && /^\s*A\s*[.)]/.test(next.t))) && (no === 1 || (no > last && no <= last + 4) || (want && !last) /* ngay sau dòng Dạng bài, số câu đánh tiếp từ phần trước */ || (P && !P.qs.length))) m = [no, bare[0].length];
       } else if (!strict && go && full() && next && /^\s*A\s*[.)]/.test(next.t) && !/^\s*[A-D]\s*[.)]/.test(p.t) && !HEAD.test(t) && !asksFor(t) && (p.li || pend.length === 0 && t.length > 12)) m = [last + 1, 0];
       if (m) {
         go = true; if (!P) part(); a = m[1]; let pre = settle(); const no = m[0];
