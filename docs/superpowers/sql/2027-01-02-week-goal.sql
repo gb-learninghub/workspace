@@ -1,5 +1,5 @@
--- Số bài làm mỗi tuần theo lớp (Bảo yêu cầu 02/01/2027): app_settings class_week_goal {lớp: số}.
--- student_portal, parent_portal trả thêm week_goal; trống (null) thì trang tự tính là 2, 0 là không đặt.
+-- Bài làm trong tuần theo lớp (Bảo chốt 02/01/2027): app_settings class_week_goal {lớp: {n: số bài mỗi loại, on: [loại]}}.
+-- student_portal, parent_portal trả nguyên week_goal; trống là không đặt.
 do $do$
 declare f text; a text; b text;
 begin
