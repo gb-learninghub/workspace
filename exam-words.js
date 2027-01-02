@@ -10,7 +10,9 @@ window.GBExamWords = (function () {
     + '#W .gbw1 b::before,#W .gbw1 i::before{content:attr(data-w)}#W .gbw1 b{font-weight:700;color:#8A6100}#W .gbw1 i{font-style:normal;min-width:0;overflow-wrap:anywhere}#W .gbw1.used{background:#F3F2EF;color:#5F6B7A;border-color:#DDD9D0}#W .gbw1.used i{text-decoration:line-through}#W .gbw1:focus-visible{outline:2px solid #16181D;outline-offset:2px}'
     + '.gbwg{position:fixed;z-index:99999;pointer-events:none;box-shadow:0 6px 18px rgba(27,29,34,.28)}#W .gap.gbwo,.gap.gbwo{outline:2px solid #C98A1B!important;outline-offset:1px}'
     + '#W .gbwb.ed .gbw1{cursor:default;touch-action:auto;padding-right:0}#W .gbwb.ed :is(b,i){outline:0;min-width:14px;cursor:text;-webkit-user-select:text;user-select:text}#W .gbwb.ed :is(b,i)::before{content:none}#W .gbwb.ed :is(b,i):empty::before{content:attr(data-ph);color:#5F6B7A;font-weight:400}#W .gbwb.ed :is(b,i):focus{box-shadow:0 2px 0 #C98A1B}#W .gbwb.ed button{border:0;background:none;color:#16181D;font:600 14px/1 "Be Vietnam Pro",Arial,sans-serif;min-width:32px;min-height:36px;padding:0 8px;cursor:pointer}#W .gbwb.ed .add{text-decoration:underline;text-underline-offset:4px}'
-    + 'html.is-ic #W .gbw1{font-size:inherit}@media(max-width:700px){#W .gbwb{gap:6px;padding:8px 0;max-height:34vh;overflow-y:auto}#W .gbw1{padding:6px 10px}}').replace(/#W /g, ':is(#qs,#pw) ');
+    + 'html.is-ic #W .gbw1{font-size:inherit}@media(max-width:700px){#W .gbwb{gap:6px;padding:8px 0;max-height:34vh;overflow-y:auto}#W .gbw1{padding:6px 10px}}'
+    /* Kiểu 2 (Bảo chọn 02/01/2027): mọi từ trong một khung, cột đều nhau; số cột do fit() tính */
+    + '#W .gbwb.fr{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:0;padding:0;border:1px solid #6B6F78}#W .fr .gbw1{width:100%;min-height:44px;justify-content:center;text-align:center;border:0;background:none}#W .fr.lb .gbw1{justify-content:flex-start;text-align:left}#W .fr .gbw1.used{background:none}#W .fr .gbw1:focus-visible{outline-offset:-3px}#W .fr.ms{display:flex}#W .fr.ms .gbw1{flex:none;width:max-content;max-width:none;white-space:nowrap}').replace(/#W /g, ':is(#qs,#pw) ');
   var val = function (w) { return w[0] || w[1]; }, low = function (s) { return String(s).trim().toLowerCase(); };
   function start(o) {
     o = o || {}; var E = !!o.edit, all = window.DATA.passages || window.DATA.parts || [], P = all.filter(function (p) { return p.words; }), last = null, B = [];
@@ -54,7 +56,13 @@ window.GBExamWords = (function () {
       };
       var add = function (k) { p.words.splice(k, 0, [label ? 'abcdefghijklmnopqrstuvwxyz'.split('').filter(function (z) { return !p.words.some(function (w) { return low(w[0]) === z; }); })[0] || '' : '', '']); draw(k); tell(); }; draw();
     }
-    function bar(S) { var w = document.createElement('div'); w.className = 'gbwb' + (E ? ' ed edt' : ''); w._p = S; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Khung từ'); if (E) editor(w, S); else S.words.forEach(function (x) { if (x[1] || x[0]) w.append(chip(x, S)); }); return w; }
+    /* số cột: từ dài nhất phải vừa một hàng, tối đa 8 cột, chia sao cho các hàng đều nhau */
+    function fit(w) {
+      var L = w.querySelectorAll('.gbw1'), n = L.length, W = w.clientWidth; if (!n || !W) return; var k = W + '/' + getComputedStyle(L[0]).fontSize; if (w._k === k) return; w._k = k; w.classList.add('ms');
+      var m = Math.max.apply(null, [].map.call(L, function (c) { return c.getBoundingClientRect().width; })); w.classList.remove('ms'); var cap = Math.max(1, Math.min(8, Math.floor(W / Math.ceil(m)))); w.style.setProperty('--c', Math.ceil(n / Math.ceil(n / cap)));
+    }
+    var RO = !E && window.ResizeObserver ? new ResizeObserver(function (L) { L.forEach(function (x) { fit(x.target); }); }) : null; if (!E && document.fonts) document.fonts.ready.then(function () { document.querySelectorAll('.gbwb.fr').forEach(function (w) { w._k = ''; fit(w); }); });
+    function bar(S) { var w = document.createElement('div'); w.className = 'gbwb' + (E ? ' ed edt' : ''); w._p = S; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Khung từ'); if (E) editor(w, S); else S.words.forEach(function (x) { if (x[1] || x[0]) w.append(chip(x, S)); }); if (!E) { w.classList.add('fr'); w.classList.toggle('lb', S.words.some(function (x) { return x[0]; })); if (RO) RO.observe(w); } return w; }
     /* IELTS: dưới lời dẫn của nhóm câu */
     function goB() {
       var add = false; B.forEach(function (S) {
