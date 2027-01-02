@@ -27,6 +27,7 @@ Trước khi sửa vùng nào phải đọc hết file của vùng đó; đụng
 - Có quy tắc mới thì sửa thẳng vào mục cũ hoặc thay mục cũ, đúng file của vùng đó. Không ghi thêm mục mới kiểu "thay chỗ nào ghi khác" rồi để bản cũ nằm lại.
 - Trước khi ghi, `grep` tên tính năng trong `docs/quy-tac/` và file này; chỗ nào trái với quy tắc mới thì sửa hoặc xóa luôn trong lần đó.
 - (02/01/2027) Đổi quy tắc hay cách chạy thì sửa luôn bài kiểm còn theo bản cũ trong cùng lần đó: `grep` tên nút, tên tính năng trong `tools/check-*.mjs`, `tools/*.test.mjs`, `.claude/skills`. Lý do: Submit đổi ngày 02/01 mà bài kiểm màn hình soạn còn theo 01/01 nên báo hỏng nhầm.
+- (Bảo chốt 02/01/2027) Hai đoạn quy tắc trái nhau thì tra code: giữ đoạn khớp bản đang chạy trên web, xóa đoạn kia.
 - Mỗi quy tắc nằm đúng một chỗ. File này chỉ giữ quy tắc dùng cho mọi vùng.
 
 ## Cấu trúc
