@@ -127,3 +127,8 @@ test('ô trên hình: thêm, đổi số, bỏ ô, xóa hình, gõ từ hay kéo
   O.spotGone(P, 0); assert.deepEqual(J(P.qs.map(z => z.spot ? z.spot.i : -1)), [0, -1, 0]);
   P.qs[2].stem = 'The ______ is here.'; O.spotDel(S, P, P.qs[2]); assert.equal(P.qs.length, 3); O.spotDel(S, P, P.qs[0]); assert.deepEqual(J(P.qs.map(z => [z.n, z.ans])), [[1, 'net'], [2, '']]);
 });
+test('số câu tối đa của phần: dư thì bỏ từ cuối lên, thiếu thì giữ nguyên', () => {
+  const S = TN(); assert.equal(O.trim(S, S.parts[0], 5), 0); assert.equal(O.trim(S, S.parts[0], 0), 0); assert.deepEqual(ns(S), ['1,2,3', '4,5,6']);
+  assert.equal(O.trim(S, S.parts[0], 1), 2); assert.deepEqual(ns(S), ['1', '2,3,4']); assert.equal(S.parts[0].paras[0].h, 'One (1) ______, two <b>b2</b>. Three b3.'); assert.match(S.parts[1].lead, /from 2 to 4/);
+  const I = IE(); assert.equal(O.trim(I, I.parts[2], 1), 0);
+});

@@ -241,6 +241,9 @@
     }
     return q;
   }
+  /* phần chỉ giữ tối đa max câu: dư thì xóa từ câu cuối lên, thiếu thì thôi; trả về số câu đã bỏ */
+  const sizeOf = (S, P) => P.qs.reduce((n, q) => n + spread(S, P, q), 0);
+  function trim(S, P, max) { let k = 0; while (max > 0 && P.qs.length > 1 && sizeOf(S, P) > max && dropQ(S, P, P.qs[P.qs.length - 1])) k++; return k; }
   const unmark = (S, P, n) => (S.texts && S.texts[P.t] || P).paras.forEach(p => { p.h = p.h.replace(new RegExp('<mark data-q="' + n + '">([\\s\\S]*?)</mark>', 'g'), '$1'); });
   /* xóa câu; chỗ trống trong bài thì điền lại đáp án đúng để câu văn không bị hụt */
   function dropQ(S, P, q) {
@@ -352,5 +355,5 @@
   /* bài chỉ có lý thuyết: có lý thuyết, ngoài ra chưa gõ gì */
   const lessonOnly = S => S.format !== 'ie' && S.format !== 'ly' && !S.noly && S.parts.some(P => (P.ly || []).length) && empty({ ...S, parts: S.parts.map(P => ({ ...P, ly: [] })) });
   const dropBlanks = S => { const L = blanks(S); L.forEach(q => { const P = S.parts.find(z => z.qs.includes(q)); if (P) { if (bareIn(P)) delete P.any; dropQ(S, P, q); } }); return L.length; };
-  root.GBExamOps = { blanks, lessonOnly, dropBlanks, nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, spotPics, canSpot, normSpot, spotAdd, spotTurn, spotDel, spotGone, spotDrag, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, ieWords, IWORDS, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
+  root.GBExamOps = { trim, sizeOf, blanks, lessonOnly, dropBlanks, nameOf, CONT, FORMS, fit, EXAM, setExam, empty, ONE, MANY, TOEIC, contOf, formOf, look: P => (specOf(formOf(P)) || [])[2] || '', lossy, tagged, setForm, setCont, assign, rooted, lift, speaking, speak, spotPics, canSpot, normSpot, spotAdd, spotTurn, spotDel, spotGone, spotDrag, canWords, takeWords, relabel, gridAdd, gridDel, canCarve, carve, cut, group, join, addForm, ieForms, ieForm, ieKind, ieWords, IWORDS, wide, width, seat, toggle, kinds, bare, rekind, addQ, dropQ, addPart, rename, lost, paste, canSwap, canMix, swap, readKeys, giveKeys, attach, history };
 })(typeof window === 'undefined' ? globalThis : window);

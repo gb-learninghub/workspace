@@ -425,3 +425,9 @@ html:root:root:root:root:root:root body #soan#soan#soan .is-f>.sd-ui .sd-for .bt
 .sd-air{display:flex;align-items:center;gap:16px}.sd-key{margin-left:8px;font-size:12px;font-weight:400;color:inherit;opacity:.75}#soan#soan#soan .is-ly .sd-off{opacity:.75}.sd-ai{margin:0;font-size:13px;font-weight:600;color:#8A4B08;white-space:nowrap}
 /* IELTS ở Lý thuyết: mỗi bài đọc, Part một hàng */
 #soan#soan#soan#soan#soan#soan.is-col .sd-edit>.kho-sub>button[role=tab][hidden]{display:none!important}
+
+/* ô Số câu của phần (02/01/2027): hàng riêng dưới các nút */
+#soan .sd-max{display:inline-flex;align-items:center;gap:8px;height:36px;font-size:14px;white-space:nowrap}#soan .sd-max b{font-weight:600;color:#5F6B7A}#soan .sd-max input{width:56px;height:28px;box-sizing:border-box;padding:0 8px;border:0;border-radius:0;background:#F3F2EF;color:#1B1D22;font:inherit;font-weight:700;outline:0}#soan .sd-max input:focus{box-shadow:0 2px 0 #E5C16B}
+@media(max-width:640px){#soan .sd-max{flex:1 0 100%}}
+@media(max-width:1023px) and (pointer:coarse){#soan .sd-max input{font-size:16px}}
+#soan#soan#soan#soan#soan#soan.is-col .sd-ptl .is-3>.sd-max.k4{grid-column:1/-1;grid-row:3;font-size:13px}
