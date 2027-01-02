@@ -104,10 +104,11 @@ h2{font-size:18px}
 .sheet .wk{color:var(--c)}.sheet.pg{height:min(80dvh,640px)}
 .pgr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:48px;padding:0 18px;background:var(--cb);color:var(--c)}
 .pgr b{font-size:18px}.pgr button{min-height:48px;font-size:15px;font-weight:600;white-space:nowrap}.pgr button:hover{text-decoration:underline;text-underline-offset:5px}.pgr :last-child{justify-self:end}
-/* ô vàng Tiến độ làm bài: tên, thanh, số bài; ba cột cố định */
-.g{background:#F6E7BE;min-height:180px;padding-top:8px;padding-bottom:16px;gap:6px}.g .bt{align-items:center;min-height:36px}.g .bt span,.g p{color:#5B4A1E}.g p{margin:0;font-size:15px;font-weight:500}.hi+.g{margin-top:28px}.g+.nums{margin-top:28px}
-.pr{display:grid;grid-template-columns:84px minmax(0,1fr) 76px;align-items:center;gap:14px;height:30px;font-size:15px;white-space:nowrap}.pr>b{font-weight:700}.pr i{height:6px;background:#E3CE94}.pr u{display:block;height:6px;background:#15803D}.pr span{text-align:right;color:#5B4A1E}.pr span b{color:#16181D}
-@media(max-width:640px){.g{min-height:160px}.hi+.g{margin-top:14px}.g+.nums{margin-top:24px}}
+/* ô vàng Mục tiêu tuần */
+.g{background:#F6E7BE;min-height:180px;padding-top:16px}.g .bt{align-items:center;min-height:44px}.g .bt span,.gr span{color:#5B4A1E}.hi+.g{margin-top:28px}.g+.nums{margin-top:28px}
+.gr{display:flex;align-items:baseline;justify-content:space-between;gap:14px;white-space:nowrap}.gr b{font-size:26px;font-weight:700}.gr span{font-size:15px;font-weight:600}.gb{display:block;height:6px;margin-top:12px;background:#E3CE94}.gb u{display:block;height:6px;background:#15803D}
+.hi+.g{min-height:0}
+@media(max-width:640px){.g{min-height:0;padding-top:8px}.g .bt{min-height:36px}.hi+.g{margin-top:14px}.g+.nums{margin-top:24px}}
 /* Học liệu: dãy số, tên kỹ năng, màu vàng đánh dấu đề đang xem đúng như trang học sinh (student-flat.css, .lb-*) */
 .lb-nav{display:flex;align-items:center;margin-top:8px}.lb-w{flex:none;margin-right:14px;font-size:15px;font-weight:700}.lb-nums{display:flex;flex:1 1 0;min-width:0;justify-content:space-between;overflow-x:auto;scrollbar-width:none}.lb-nums::-webkit-scrollbar{display:none}
 .lb-no{flex:none;min-width:36px;min-height:44px;text-align:center;font-size:15px;font-weight:800;white-space:nowrap;text-underline-offset:8px}.lb-no i{display:none;font-style:normal}.lb-no:hover{color:#8A6100}.lb-no.ok{color:#15703A}.lb-no:disabled{color:#8E939B;font-weight:500;cursor:default}.lb-no[aria-pressed=true]{text-decoration:underline 4px #E5C16B;text-decoration-skip-ink:none}.lb-no:focus-visible{outline-offset:-2px}
@@ -331,21 +332,13 @@ h2{font-size:18px}
       (rest.length ? '<div class="wk">Bài khác</div>' + rest.map(function (x) { return libRow(x, hwName(x.name)); }).join('') : '');
     return fold('sec3', 'Học liệu', [n ? n + ' bài' + (at ? ', gần nhất ' + dm(new Date(at)) : '') : 'Chưa làm bài nào'], body);
   }
-  /* Ô vàng Tiến độ làm bài (Bảo yêu cầu 01/01/2027): cùng cách tính với ô Gợi ý làm tiếp ở trang học viên, chỉ cho kho TN THPT, V-ACT, TOEIC, IELTS; để theo dõi nên không có nút làm bài, không ghi điểm.
-     Một chương trình chia theo kỹ năng thì mỗi kỹ năng một hàng, từ hai chương trình thì mỗi chương trình một hàng */
+  /* Ô vàng Mục tiêu tuần (Bảo duyệt 02/01/2027), chỉ cho kho TN THPT, V-ACT, TOEIC, IELTS: số bài con tự nộp từ thứ Hai, mọi chương trình cộng chung, làm lại cũng tính, đề lớp sửa không tính.
+     Để theo dõi nên không có nút, không ghi điểm, chưa đủ cũng không báo đỏ. Cách đếm và mức GOAL phải giống todoHtml ở student.js */
+  var GOAL = 2;
   function progHtml(ch) {
-    var ord = ['IE', 'TO', 'TN', 'DGNL'], sk = ['Listening', 'Reading', 'Writing', 'Speaking'], by = {}, n = 0, at = '';
-    var l = (ch.homework || []).filter(function (x) { return isExtra(x) && ord.indexOf(x.program) >= 0; }); if (!l.length) return '';
-    var many = l.some(function (x) { return x.program !== l[0].program; });
-    l.forEach(function (x) {
-      var t = String(x.part || '').split(' · ')[0], k = !many && sk.indexOf(t) >= 0 ? t : x.program, g = by[k] = by[k] || { k: k, n: 0, ok: 0 };
-      g.n++; if (okOf(x)) g.ok++; if (x.state === 'done') { n++; if (x.last_at && x.last_at > at) at = x.last_at; }
-    });
-    var o = ord.concat(sk), rows = Object.keys(by).sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); }).map(function (k) {
-      var g = by[k], nm = PRO[k] || k;
-      return '<div class="pr"><b class="sk-' + (k === 'IE' || k === 'TO' ? '' : k === 'TN' ? 'TN' : k === 'DGNL' ? 'V-ACT' : k) + '">' + nm + '</b><i aria-hidden="true"><u style="width:' + g.ok / g.n * 100 + '%"></u></i><span><b>' + g.ok + '/' + g.n + '</b> bài</span></div>';
-    }).join('');
-    return '<section class="box g" aria-label="Tiến độ làm bài"><div class="bt"><span>Tiến độ làm bài' + (many ? '' : ' ' + PRO[l[0].program]) + '</span></div><div>' + rows + '</div><p>' + (n ? 'Con đã nộp ' + n + ' bài' + (at ? ', gần nhất ' + dm(new Date(at)) : '') : 'Con chưa nộp bài nào') + '</p></section>';
+    var l = (ch.homework || []).filter(function (x) { return /^(IE|TO|TN|DGNL)$/.test(x.program); }), w = weekRange()[0], n = 0, at = ''; if (!l.length) return '';
+    l.forEach(function (x) { if (x.state !== 'done' || !x.last_at) return; if (ymd(new Date(x.last_at)) >= w) n++; if (x.last_at > at) at = x.last_at; });
+    return '<section class="box g" aria-label="Mục tiêu tuần"><div class="bt"><span>' + (n < GOAL ? 'Mục tiêu tuần này' : 'Đã đạt mục tiêu tuần') + '</span></div><div><div class="gr"><b>' + (n < GOAL ? n + '/' + GOAL : n) + ' bài</b><span>' + (at ? 'Gần nhất ' + dm(new Date(at)) : 'Chưa nộp bài nào') + '</span></div><i class="gb" aria-hidden="true"><u style="width:' + Math.min(1, n / GOAL) * 100 + '%"></u></i></div></section>';
   }
   /* điện thoại chỉ thấy 5 ô, đưa ô đang xem ra giữa */
   function libFit() { var b = app.querySelector('.lb-no[aria-pressed=true]'), n = b && b.parentNode; if (n) n.scrollLeft += b.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - b.offsetWidth) / 2; }
