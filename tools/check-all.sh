@@ -46,7 +46,7 @@ bai(){ case "$1" in
   exam-same.js) echo loat;; exam-pdf.js|exam-word.js) echo loat;; exam-ocr.js) echo scan;; exam-fmt.js|exam-fmt.css) echo word;;
   exam-frame.js) echo khung;; exam-split.js) echo tach;; exam-pos.js) echo nut;; exam-look.js|exam-phone.js) echo phone;;
   exam-pic.js) echo hinh-gs hinh-wr;; exam-spot.js) echo hinh-o;; exam-hard.js) echo tukho;; exam-theory.js) echo ly;; exam-lesson.js) echo ly hoc;; soan/ly.css) echo hoc lyie-doc;;
-  exam-drag.js) echo soan-reading;; exam-answers.js|exam-notes.js|exam-retry.js|exam-open.js|exam-say.js|exam-audio.js|exam-line.js|exam-root.js|exam-words.js) echo soan-de soan-khac;;
+  save-submit.js) echo soan-de moi lyie-doc lyie-nghe lyie-viet lyie-noi;; exam-drag.js) echo soan-reading;; exam-answers.js|exam-notes.js|exam-retry.js|exam-open.js|exam-say.js|exam-audio.js|exam-line.js|exam-root.js|exam-words.js) echo soan-de soan-khac;;
   soan/nghe.*) echo soan-listening;; soan/doc.js|soan/doc-lesson.html) echo ly;; soan/run.js|soan/de-*|soan/khung.css|soan/phang*.css) echo soan-de soan-reading soan-listening soan-writing soan-khac hoc;;
   inclass-remote.js|inclass-room.js|inclass-here.js|inclass-focus.js) echo soan-khac lop;; inclass.html|lms-ic.js|lms-word.js) echo lop teacher;;
   teacher.html|teacher.js|teacher.css) echo teacher hw;; lms-hw.js|lms-todo.js) echo hw;; class-hl.js) echo moi;;
