@@ -39,9 +39,11 @@ window.GBExamAudio = (function () {
      Mock: nghe tối đa 2 lượt, dừng rồi nghe tiếp được, không tua (Bảo yêu cầu 28/12/2026). Practice, In-class: dừng, lùi 5 giây, kéo tới chỗ bất kỳ. */
   var CSS = '.gbau{position:sticky;top:-1px;z-index:6;display:flex;align-items:center;gap:12px;height:44px;margin:0 0 14px;border-bottom:1px solid #DDD9D0;background:#fff;-webkit-user-select:none;user-select:none}.gbau button{all:unset;box-sizing:border-box;flex:none;height:44px;display:flex;align-items:center;font:600 15px Be Vietnam Pro,Arial,Helvetica,sans-serif;color:#5F6B7A;cursor:pointer}.gbau button.g{width:44px;justify-content:center;background:#16181D}.gbau button.g::before{content:"";width:14px;height:16px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}.gbau button.g.on::before{clip-path:polygon(0 0,34% 0,34% 100%,0 100%,0 0,66% 0,100% 0,100% 100%,66% 100%,66% 0)}.gbau button:disabled{background:#C9C6BE;cursor:default}.gbau button.b::after{content:attr(data-x);text-decoration:underline;text-underline-offset:4px}.gbau em::after{content:attr(data-x)}.gbau i{flex:1;min-width:40px;height:44px;display:flex;align-items:center;cursor:pointer;touch-action:none}.gbau.m i{cursor:default}.gbau i::before{content:"";width:100%;height:4px;background:linear-gradient(90deg,#C9922B var(--p,0%),#CFCBC1 var(--p,0%))}.gbau em{flex:none;font:500 15px Be Vietnam Pro,Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;color:#5F6B7A;white-space:pre}.gbau button:focus-visible,.gbau i:focus-visible{outline:3px solid #C9922B;outline-offset:-2px}';
   var clk = function (t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
+  var made = {}, seen = null; /* thanh đang hiện; remote trên điện thoại (inclass-remote.js) hỏi qua now() */
+  function now() { var k = Object.keys(made).filter(function (x) { return !made[x].a.paused; })[0]; return k ? made[k].a : seen && seen.a; }
   function bar(D) {
     if (!D.passages || !D.passages.some(function (P) { return P.snd; })) return;
-    var st = document.createElement('style'), mock = D.mode === 'mock', made = {}, box; st.textContent = CSS; document.head.appendChild(st);
+    var st = document.createElement('style'), mock = D.mode === 'mock', box; st.textContent = CSS; document.head.appendChild(st);
     function make(x) {
       var k = x.slice(0, 3).join('|'), n = Object.keys(made).length; if (made[k]) return made[k];
       var e = document.createElement('div'), a = wrap(new Audio(), [x]), key = 'plays-' + D.code + '-' + n, bad = false;
@@ -65,11 +67,11 @@ window.GBExamAudio = (function () {
     }
     /* phần đang xem: số câu đầu tiên trong khung câu hỏi thuộc phần nào */
     function put() {
-      box = document.querySelector('#qs'); if (!box) return; var q = box.querySelector('.qn'), n = q && parseInt(q.textContent, 10), P = n && D.passages.find(function (p) { return n >= p.range[0] && n <= p.range[1]; }), old = box.querySelector('.gbau'), e = P && P.snd ? make(P.snd).e : null;
+      box = document.querySelector('#qs'); if (!box) return; var q = box.querySelector('.qn'), n = q && parseInt(q.textContent, 10), P = n && D.passages.find(function (p) { return n >= p.range[0] && n <= p.range[1]; }), old = box.querySelector('.gbau'), m = P && P.snd ? make(P.snd) : null, e = m && m.e; seen = m;
       if (old === e && (!e || box.firstChild === e)) return; if (old && old !== e) old.remove(); if (e) box.prepend(e);
     }
     new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); put();
   }
   function start(D) { var a = document.querySelector('#aud'); if (a) wrap(a, (D.parts || []).map(function (P) { return P.snd; })); else bar(D); }
-  return { cut: cut, wrap: wrap, bar: bar, start: start, clk: clk };
+  return { cut: cut, wrap: wrap, bar: bar, start: start, now: now, clk: clk };
 })();

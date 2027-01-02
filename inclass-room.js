@@ -32,7 +32,7 @@
     if (m.t === "old") { if (window.GBOld) GBOld.set(m.v === true, true); return; } /* nút Xem bài cũ (class-hl.js) */
     if (m.t === "lan" || m.t === "lan?") { if (window.GBLan) { if (m.t === "lan") GBLan.take(m.v); else GBLan.tell(); } return; } /* em trả lời lần thứ mấy (class-hl.js) */
     if (m.t === "tab") { var tb = tabs()[m.i]; if (tb && tb.getAttribute("aria-selected") !== "true") tb.click(); return; }
-    if (m.t === "say" || m.t === "said") { if (window.GBRoom.on) window.GBRoom.on(m); return; }
+    if (m.t === "say" || m.t === "said" || m.t === "au" || m.t === "aus") { if (window.GBRoom.on) window.GBRoom.on(m); return; }
     if (m.t === "sc") { scL[m.k] = scMsgs[m.k] = m; applySc(m.k); return; }
     if (m.t === "st" && m.s && m.ts > ts) { ts = m.ts; pend = m.s; pendAt = Date.now(); tryApply(); }
   }
@@ -132,7 +132,7 @@
     }, 400);
     setInterval(function () { if (ts > 0) send({ t: "st", ts: ts, s: JSON.parse(last) }); }, 6000);
   }
-  window.GBRoom = { mount: mount, restore: restore, ok: function () { return !!ok; }, send: send,
+  window.GBRoom = { me: ME, mount: mount, restore: restore, ok: function () { return !!ok; }, send: send,
     /* khung vừa hiện lại (remote mở bài đọc): về đúng chỗ cuộn gần nhất, của máy này hay máy kia */
     resc: function () { for (var k in scL) applySc(+k, true); } };
 })();
