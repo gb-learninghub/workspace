@@ -281,7 +281,7 @@
     if (!A() || !document.body) return; var v = on(), c = document.body.classList, was = c.contains('gbr-on');
     if (!box) {
       box = el('div'); box.id = 'gbr'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Remote In-class'); document.body.appendChild(box);
-      /* trang nghe chạm ở document để đóng hộp đáp án, tô chữ: chạm trong remote thì không được tới đó, nếu không hộp trên TV cũng đóng theo */
+      /* trang nghe chạm ở document để đóng hộp đáp án, tô chữ: cuộn hay giữ trong remote thì không được tới đó; riêng cú bấm ngoài nút Check thì đóng hộp đáp án, TV đóng theo (Bảo yêu cầu 02/01/2027) */
       ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'dblclick'].forEach(function (k) { box.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'click') wake(); if (/down|start/.test(k)) { held = 1; clearTimeout(ht); } if (/up|end|cancel/.test(k)) { clearTimeout(ht); ht = setTimeout(function () { held = 0; }, 120); } }); });
       /* giữ ở chữ trong đáp án: tô chữ đó, lần thả tay ngay sau không tính là chọn đáp án */
       box.addEventListener('pointerdown', function (e) {
@@ -290,7 +290,10 @@
       }, true);
       box.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - hx) + Math.abs(e.clientY - hy) > 10) clearTimeout(hold); }, true);
       ['pointerup', 'pointercancel'].forEach(function (k) { box.addEventListener(k, function () { clearTimeout(hold); }, true); });
-      box.addEventListener('click', function (e) { if (ate) { ate = false; e.stopPropagation(); e.preventDefault(); } }, true);
+      box.addEventListener('click', function (e) {
+        if (ate) { ate = false; e.stopPropagation(); e.preventDefault(); return; }
+        if (!e.target.closest('.r-ft .r-ck') && document.querySelector('.icpop')) { document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); card = false; }
+      }, true);
       box.addEventListener('contextmenu', function (e) { if (e.target.closest('.r-o,.r-q')) e.preventDefault(); });
       var b = btn('', 'Remote', function () { off = false; mode(); }); b.id = 'gbr-b'; document.body.appendChild(b);
     }
