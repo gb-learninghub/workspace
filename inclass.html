@@ -85,9 +85,9 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     const L = (r.data || []).filter(x => !OFF.includes(x.status)); return L.length ? L : r.data || [];
   }
   /* ---------- Phần đã dạy: phần đã chọn ở các buổi trước của những lớp này, bỏ buổi hủy, nghỉ, dời (K.icPast) ---------- */
-  const mine = () => (T.icPick[key] || []), left = () => K.icDo(l), now = () => cur && !cur.d && mine().find(t => same(t, cur)), old = () => K.icPast(l).filter(t => t.k < key);
+  const mine = () => (T.icPick[key] || []), left = () => gop(K.icDo(l)), now = () => cur && !cur.d && mine().find(t => same(t, cur)), old = () => gop(K.icPast(l).filter(t => t.k < key));
   /* ngày dạy gần nhất của từng phần: "file|thứ tự phần", cả file là -1 */
-  const when = () => { const m = {}; old().forEach(t => ((t.p || []).length ? t.p : [-1]).forEach(i => { const k = t.u + '|' + i; if (!m[k]) m[k] = t.d; })); return m; };
+  const when = () => { const m = {}; K.icPast(l).filter(t => t.k < key).forEach(t => ((t.p || []).length ? t.p : [-1]).forEach(i => { const k = t.u + '|' + i; if (!m[k]) m[k] = t.d; })); return m; };
   /* "Đề 13 · Reading · Passage 2" thành "Reading 13, Passage 2"; bài không chia kỹ năng thì giữ tên */
   function short(t) { if (!t.sk) return t.n; const a = String(t.n).split(' · '), tail = a[a.length - 1], no = (/^Đề (\d+)/.exec(t.g || '') || [])[1], sk = t.sk === 'Đề' ? '' : t.sk, head = no ? (sk || 'Đề') + ' ' + no : [t.g, sk].filter(Boolean).join(' '); return head + ((t.p || []).length && tail !== t.sk && tail !== t.g ? ', ' + tail : ''); }
   /* buổi ghép nhiều khối (lớp 07 với lớp 08): tên bài giống nhau nên ghi rõ khối (Bảo yêu cầu 02/01/2027). Cột trái chia nhóm, chỗ khác kèm tên khối */
@@ -100,13 +100,15 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   /* tiêu đề bài đọc dưới tên phần: lấy từ file đề, chưa tải xong thì để trống rồi vẽ lại */
   const TI = {}; function tit(t) { if (!(t.p || []).length || /Listening|Writing|Speaking/.test(t.sk || '')) return ''; if (!TI[t.u]) { TI[t.u] = []; K.icTit(t.u).then(L => { TI[t.u] = L; if (L.some(Boolean)) draw(); }); } return t.p.map(i => TI[t.u][i]).filter(Boolean).join(', '); }
   const sub = t => { const x = tit(t); return x ? `<small title="${esc(x)}">${esc(x)}</small>` : ''; }, ti = t => tit(t) ? ' ti' : '';
+  /* Lý thuyết của đề soạn đã là tab đầu trong trang bài của chính đề đó: buổi có cả hai thì gộp vào bài, không thành mục riêng (Bảo yêu cầu 02/01/2027). Trong kho vẫn giữ đủ hai mục */
+  const lyD = t => (/soan\/de-lesson\.html\?d=(\d+)/.exec(t.u) || [])[1], baiCua = t => { const d = lyD(t); return d ? (T.icPick[t.k || key] || []).find(z => z.u === 'soan/de-inclass.html?d=' + d) : null; }, gop = L => L.filter(t => !baiCua(t));
   const same = (a, b) => !!a && !!b && a.u === b.u && (a.p || []).join('.') === (b.p || []).join('.') && (a.d || '') === (b.d || '');
 
   /* ---------- Vẽ ---------- */
   function draw() {
 /* Xong, Mở lại nằm ngang tên phần; bấm Xong là phần xuống mục Đã dạy, bấm Mở lại là về Buổi này (Bảo yêu cầu 01/01/2027) */
     const M = mine(), O = old(), nm = (t, a, o) => `<button type="button" class="nm" ${a} title="${esc((t.n.startsWith(khoi(t)) ? t.n : khoi(t) + ' · ' + t.n) + (o || ''))}"><span>${esc(short(t))}</span>${sub(t)}</button>`, N = now(), D = left();
-    const one = (t, i) => `<div class="rw${ti(t)}${t.x ? ' old' : ''}" aria-current="${same(t, cur)}">${nm(t, `data-m="${i}"`)}<button type="button" class="u" data-done="${i}" aria-label="${esc((t.x ? 'Mở lại ' : 'Xong ') + ten(t))}">${t.x ? 'Mở lại' : 'Xong'}</button></div>`, past = (t, i, k) => `<div class="rw${k === 'o' ? ' old' : ''}${ti(t)}" aria-current="${same(t, cur)}">${nm(t, `data-${k}="${i}"`, ', dạy ngày ' + dm(t.d))}<time>${dm(t.d)}</time></div>`, L = M.map((t, i) => [t, i]), A = L.filter(z => !z[0].x), B = L.filter(z => z[0].x);
+    const one = (t, i) => `<div class="rw${ti(t)}${t.x ? ' old' : ''}" aria-current="${same(t, cur)}">${nm(t, `data-m="${i}"`)}<button type="button" class="u" data-done="${i}" aria-label="${esc((t.x ? 'Mở lại ' : 'Xong ') + ten(t))}">${t.x ? 'Mở lại' : 'Xong'}</button></div>`, past = (t, i, k) => `<div class="rw${k === 'o' ? ' old' : ''}${ti(t)}" aria-current="${same(t, cur)}">${nm(t, `data-${k}="${i}"`, ', dạy ngày ' + dm(t.d))}<time>${dm(t.d)}</time></div>`, L = M.map((t, i) => [t, i]).filter(z => !baiCua(z[0])), A = L.filter(z => !z[0].x), B = L.filter(z => z[0].x);
     const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${nhom(A, one) || `<p class="no">${B.length ? 'Đã dạy hết' : 'Chưa chọn phần'}</p>`}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button>${D.length ? `<h2>Dạy dở</h2>${nhom(so(D), (t, i) => past(t, i, 'l'))}` : ''}<h2>Đã dạy</h2>${nhom(B, one)}${O.length ? `<button type="button" class="rw" data-hist aria-expanded="${hist}"><span class="u">${hist ? 'Thu gọn' : 'Xem ' + O.length + ' phần'}</span></button>${hist ? nhom(so(O), (t, i) => past(t, i, 'o')) : ''}` : B.length ? '' : '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top; $('done2').hidden = !N; $('done2').textContent = N && N.x ? 'Mở lại' : 'Xong';
     const KH = [...new Set(M.concat(cur || []).map(khoi))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })); if (cur !== kc) { kc = cur; if (cur && khoi(cur)) kx = khoi(cur); } if (!KH.includes(kx)) kx = KH[0] || '';
     const inK = t => KH.length < 2 || !khoi(t) || khoi(t) === kx; $('khs').hidden = KH.length < 2; $('khs').innerHTML = KH.map(k => `<button type="button" data-kh="${esc(k)}" aria-pressed="${k === kx}">${esc(k)}</button>`).join('');
@@ -137,6 +139,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     $('wrap').appendChild(f.el);
   }
   function show(t, mute) {
+    if (t && !t.d) t = baiCua(t) || t;
     cur = t; if (t) { const f = frames[t.u]; if (!f) load(t); else { f.p = t.p || []; jump(f); } }
     Object.keys(frames).forEach(u => frames[u].el.classList.toggle('on', !!t && u === t.u)); if (t && frames[t.u]) dim(frames[t.u]); draw(); live(); if (!mute && t) tell({ t: 'on', e: t });
   }
@@ -148,8 +151,8 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   function tell(m) { try { if (ch) ch.send({ type: 'broadcast', event: 'icb', payload: m }); } catch (e) { /* mất mạng */ } }
   async function pull() { const r = await S.c.from('app_settings').select('value').eq('key', 'ic_buoi').maybeSingle(); if (!r.error) { T.icPick = (r.data || {}).value || {}; fix(); } }
   /* phần đang mở vừa bị bỏ hoặc đổi thì chuyển sang phần còn lại */
-  const dau = M => M.find(t => !t.x) || M[0] || null; /* phần chưa Xong mở trước */
-  function fix() { const M = mine(); if (cur && !cur.d && !M.some(t => same(t, cur))) show(M.find(t => t.u === cur.u) || dau(M), true); else if (!cur && M.length && $('pn').hidden) show(dau(M), true); else draw(); Object.values(frames).forEach(f => dim(f)); if (!$('pn').hidden) list(); }
+  const dau = M => gop(M).find(t => !t.x) || gop(M)[0] || null; /* phần chưa Xong mở trước */
+  function fix() { const M = mine(); if (cur && !cur.d && baiCua(cur)) show(cur, true); else if (cur && !cur.d && !M.some(t => same(t, cur))) show(M.find(t => t.u === cur.u) || dau(M), true); else if (!cur && M.length && $('pn').hidden) show(dau(M), true); else draw(); Object.values(frames).forEach(f => dim(f)); if (!$('pn').hidden) list(); }
   async function save(fn) {
     const n = ++seq, was = T.icPick; T.icPick = Object.assign({}, was, { [key]: fn(was[key] || []) }); fix();
     try { const v = await K.icSave(key, fn); if (n === seq) { T.icPick = v; fix(); } tell({ t: 'list' }); } catch (e) { LMS.toast('Không lưu được: ' + LMS.friendlyError(e)); if (n === seq) { T.icPick = was; fix(); } }
@@ -249,7 +252,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     if (b.id === 'tw') { if (wf) twShut(); else twOpen(); return; } if (d.w) { twGet(b); return; }
     if (d.kh) { kx = d.kh; $('tabs').scrollLeft = 0; draw(); const x = $('pb').offsetParent ? $('pb') : $('khs').querySelector('[aria-pressed=true]'); if (x) x.focus({ preventScroll: true }); return; }
     if ('hist' in d) { hist = !hist; draw(); const x = document.querySelector('[data-hist]'); if (x) x.focus({ preventScroll: true }); return; }
-    if ('done' in d) { const c = d.done ? mine()[+d.done] : now(); if (!c) return; const on = !c.x; save(L => L.map(t => { if (!same(t, c)) return t; const z = Object.assign({}, t); if (on) z.x = 1; else delete z.x; return z; })); LMS.toast(on ? 'Đã chốt xong ' + ten(c) : 'Mở lại ' + ten(c)); const at = mine().findIndex(t => same(t, c)), x = $('done2').offsetParent ? $('done2') : document.querySelector(`#side [data-done="${at}"]`); if (x) x.focus({ preventScroll: true }); return; }
+    if ('done' in d) { const c = d.done ? mine()[+d.done] : now(); if (!c) return; const on = !c.x; save(L => L.map(t => { if (!same(t, c) && !same(baiCua(t), c)) return t; const z = Object.assign({}, t); if (on) z.x = 1; else delete z.x; return z; })); LMS.toast(on ? 'Đã chốt xong ' + ten(c) : 'Mở lại ' + ten(c)); const at = mine().findIndex(t => same(t, c)), x = $('done2').offsetParent ? $('done2') : document.querySelector(`#side [data-done="${at}"]`); if (x) x.focus({ preventScroll: true }); return; }
     if (d.l) { const t = left()[+d.l], e = Object.assign({}, t); ['d', 'k', 'x'].forEach(k => delete e[k]); $('pn').hidden = true; save(L => L.some(z => same(z, e)) ? L : L.concat(e)); show(mine().find(z => same(z, e)) || null); return; }
     if ('add' in d) openP(); else if ('x' in d) shut(); else if (d.m) { $('pn').hidden = true; show(mine()[+d.m]); } else if (d.o) { $('pn').hidden = true; show(old()[+d.o]); }
     else if (d.tab) { tab = d.tab; fill(mode()); $('pl').scrollTop = 0; list(); const x = [...$('pt').children].find(z => z.dataset.tab === tab); if (x) x.focus({ preventScroll: true }); }

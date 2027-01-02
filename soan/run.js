@@ -9,7 +9,7 @@
   'use strict';
   var sc = document.currentScript, ver = sc.dataset.v, ROOT = new URL('../', sc.src).href;
   var FRAME = { de: 'ac12/tn15/ac12-tn-15-', reading: 'ielts/de13/ielts13-reading-', listening: 'ielts/de13/ielts13-listening-', writing: 'ielts/de13/ielts13-writing-' };
-  var POS = 'exam-pos.js?v=2', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', LINE = 'exam-line.js?v=1', WORDS = 'exam-words.js?v=4', SPOT = 'exam-spot.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=4', SAY = 'exam-say.js?v=3', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=4', CSS = 'soan/khung.css?v=6', LYC = 'soan/ly.css?v=2', NGHE = 'soan/nghe', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=7', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=20', ROOM = 'inclass-room.js?v=18', READ = ver === 'lesson', THEO = ver === 'theory';
+  var POS = 'exam-pos.js?v=2', PHONE = 'exam-phone.js?v=7', ROOTW = 'exam-root.js?v=1', LINE = 'exam-line.js?v=1', WORDS = 'exam-words.js?v=4', SPOT = 'exam-spot.js?v=1', LOOK = 'exam-look.js?v=7', NOTES = 'exam-notes.js?v=2', ANS = 'exam-answers.js?v=2', AGAIN = 'exam-retry.js?v=2', DRAG = 'exam-drag.js?v=1', SND = 'exam-audio.js?v=4', SAY = 'exam-say.js?v=3', OPEN = 'exam-open.js?v=2', PIC = 'exam-pic.js?v=4', CSS = 'soan/khung.css?v=6', LYC = 'soan/ly.css?v=3', NGHE = 'soan/nghe', FMT = 'exam-fmt.css?v=3', FLAT = 'soan/phang.css?v=7', FOC = 'inclass-focus.js?v=11', DOC = 'soan/doc.js?v=2', LES = 'exam-lesson.js?v=20', ROOM = 'inclass-room.js?v=18', READ = ver === 'lesson', THEO = ver === 'theory';
   var SB = { url: 'https://bumaiagvgpewhvczgwio.supabase.co', key: 'sb_publishable_B563fC34wnTDCGSZv29euw_6P3mFRs5' }; /* khoá công khai, giống lms.js */
   var Q = new URLSearchParams(location.search), d = Q.get('d') || '', tpl = null, T = null, IC = ver === 'inclass', AT = Q.get('p'), INSIDE = (/^[12]$/.exec(Q.get('in')) || [''])[0] /* mở trong trang bài: 1 In-class, 2 Practice */;
   var get = function (s, k) { try { return window[s].getItem(k) || ''; } catch (e) { return ''; } };
@@ -101,8 +101,9 @@
       var b = document.createElement('button'), w = null, f = null, was = -1, R = document.documentElement, tabs = function () { return [].slice.call(box.querySelectorAll(TB)); };
       b.type = 'button'; b.id = 'gbly'; b.className = 'gbt'; b.textContent = 'Lý thuyết'; box.prepend(b);
       var fit = function () { if (w) w.style.top = Math.max(0, hd.getBoundingClientRect().bottom) + 'px'; };
-      var shut = function () { if (!w || w.hidden) return; w.hidden = true; b.classList.remove('on'); R.classList.remove('ly-on'); };
-      /* Room: mở, đóng Lý thuyết ở máy này thì máy kia theo; bên trong thì trang lý thuyết tự theo nhau. Điện thoại đang là remote thì có nút Về câu hỏi vì hàng tab bị che */
+      var note = function () { dispatchEvent(new Event('gbly')); }; /* remote điện thoại vẽ lại thanh phần */
+      var shut = function () { if (!w || w.hidden) return; w.hidden = true; b.classList.remove('on'); R.classList.remove('ly-on'); note(); };
+      /* Room: mở, đóng Lý thuyết ở máy này thì máy kia theo; bên trong thì trang lý thuyết tự theo nhau. Điện thoại đang là remote thì nút Lý thuyết nằm trong thanh phần của remote (GBLyT) */
       var RM = o.room && window.GBRoom && window.GBRoom.send ? window.GBRoom : null, say = function (v) { if (RM) RM.send({ t: 'say', lyt: v }); }, hi = 0;
       if (RM) {
         var on = RM.on; RM.on = function (m) { if (m.lyt == null) { if (on) on(m); } else if (m.lyt === 1) { if (!w || w.hidden) show(); } else if (m.lyt === 0) shut(); else if (w && !w.hidden) say(1); };
@@ -111,13 +112,14 @@
       var show = function () {
         var n = tabs().findIndex(function (x) { return x.classList.contains('on'); }), j = Math.max(0, o.at.indexOf(n));
         if (!w) {
-          w = document.createElement('div'); w.id = 'gblyw'; f = document.createElement('iframe'); f.title = 'Lý thuyết'; if (RM) { var bk = document.createElement('button'); bk.type = 'button'; bk.className = 'lybk'; bk.textContent = '‹ Về câu hỏi'; bk.onclick = function () { shut(); say(0); }; w.append(bk); } w.append(f); document.body.append(w); new ResizeObserver(fit).observe(hd);
+          w = document.createElement('div'); w.id = 'gblyw'; f = document.createElement('iframe'); f.title = 'Lý thuyết'; w.append(f); document.body.append(w); new ResizeObserver(fit).observe(hd);
           /* nút Luyện tập trong trang lý thuyết: về đúng phần đó, không mở lại bài */
           f.onload = function () { var D = f.contentDocument; if (!D) return; D.addEventListener('click', function (e) { var a = e.target.closest('.ft a'), p, i; if (!a) return; e.preventDefault(); p = new URL(a.href).searchParams.get('p'); i = p == null ? -1 : o.at[o.p.indexOf(+p)]; shut(); say(0); if (tabs()[i]) tabs()[i].click(); }, true); D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); say(0); b.focus(); } }); };
         }
-        if (j !== was) { was = j; var L0 = RM && f.contentWindow && f.contentWindow.GBLesson; if (L0) L0.turn(o.i[j]); else f.src = o.u + '&p=' + o.i[j]; } w.hidden = false; b.classList.add('on'); R.classList.add('ly-on'); fit(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (j !== was) { was = j; var L0 = RM && f.contentWindow && f.contentWindow.GBLesson; if (L0) L0.turn(o.i[j]); else f.src = o.u + '&p=' + o.i[j]; } w.hidden = false; b.classList.add('on'); R.classList.add('ly-on'); fit(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); note();
       };
       b.onclick = function () { if (!w || w.hidden) { show(); say(1); } }; box.addEventListener('click', function (e) { if (e.target.closest(TB) && w && !w.hidden) { shut(); if (e.isTrusted) say(0); } }, true);
+      window.GBLyT = { on: function () { return !!w && !w.hidden; }, open: function () { b.onclick(); }, shut: function () { shut(); say(0); } }; note();
       /* A−, A+ của trang bài chỉnh luôn chữ lý thuyết khi đang mở */
       hd.addEventListener('click', function (e) { var z = e.target.closest('.fsb'), x = z && w && !w.hidden && f.contentDocument && f.contentDocument.querySelector('[data-do=fs][data-v="' + (/\+/.test(z.textContent) ? 1 : -1) + '"]'); if (x) { e.stopPropagation(); x.click(); } }, true);
       addEventListener('keydown', function (e) { if (w && !w.hidden && e.key === 'Escape') { e.stopImmediatePropagation(); shut(); say(0); } }, true);
