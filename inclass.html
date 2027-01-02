@@ -31,6 +31,8 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 .g{display:grid;grid-template-columns:140px repeat(var(--n),minmax(0,1fr));align-items:center;height:44px;border-bottom:1px solid #DDD9D0}.g.h{position:sticky;top:0;z-index:1;background:#fff;border-color:#6B6F78;font-weight:700}.g>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g>b{font-weight:600}
 .c{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);gap:10px;height:44px;align-items:center;width:100%}.c em{display:none;font-style:normal}.c i{font-style:normal;color:#5F6B7A}.c .dt{color:#067647;font-weight:600}.c .dt.mot{color:#8A6100}.c .nm{overflow:hidden;text-overflow:ellipsis}.g.nh:not(.f) .c{grid-template-columns:auto auto minmax(0,1fr)}.nh .c em{display:block;overflow:hidden;text-overflow:ellipsis}.c[aria-pressed=true] .u{text-decoration-color:#E0AE3E}
 .f .c{grid-template-columns:minmax(0,1fr) auto 56px}.f .c .nm{font-weight:400}.f .c .u{justify-self:end}
+/* Tải Word của đề đang mở (lms-word.js) */
+#tw{flex:none;height:44px;color:#fff}#twp{position:fixed;z-index:5;top:44px;right:16px;width:216px;background:#fff;border:1px solid #16181D;border-top:0}#twp[hidden]{display:none}#twp button,#twp p{display:block;box-sizing:border-box;width:100%;height:44px;line-height:43px;margin:0;padding:0 16px;font-size:15px;border-bottom:1px solid #DDD9D0}#twp>:last-child{border-bottom:0}#twp p{color:#5F6B7A}#twp button:hover{color:#8A6100}#twp button:disabled{color:#5F6B7A;cursor:default}
 /* ẩn cột trái (Bảo yêu cầu 02/01/2027): đề rộng hết màn hình, các phần lên thanh đen như ở màn hẹp */
 @media(min-width:1250px){.gon.ic{--sb:0px}.gon #side{display:none}.gon #khs:not([hidden]){display:flex;flex:none;gap:16px;padding-right:16px;border-right:1px solid #4A4E58}.gon #tabs{display:flex;flex:1;min-width:0;gap:20px;overflow-x:auto;scrollbar-width:none}.gon #tabs i{font-style:normal}.gon #tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}.gon #tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}.gon :is(#add2,#done2:not([hidden])){display:block;flex:none;color:#fff;height:44px}}
 .kh{margin:0;height:36px;line-height:40px;font-size:13px;font-weight:700;color:#8A6100;border-bottom:1px solid #DDD9D0}
@@ -39,6 +41,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   #khs:not([hidden]){display:flex;flex:none;gap:12px;padding-right:12px;border-right:1px solid #4A4E58}#tabs i{font-style:normal}#tabs{display:flex;flex:1;min-width:0;gap:16px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}#add2,#done2:not([hidden]){display:block;flex:none;color:#fff;height:44px}
 }
 @media(max-width:640px){
+  #tw,#twp{display:none!important} /* điện thoại là remote, không tải file */
   /* điện thoại: hai danh sách xổ xuống (Bảo yêu cầu 02/01/2027): khối (#kb mở #khs), rồi bài của khối đó (#pb mở #tabs) */
   .ic .xo:not([hidden]){display:flex;align-items:center;gap:4px;height:44px;font-weight:700}#hd .xo span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.xo i{display:none}.xo svg{flex:none;width:18px;height:18px;transition:transform .15s}:is(.pdo #pb,.kho #kb) svg{transform:rotate(180deg)}#kb{flex:none;color:#fff!important;padding-right:10px!important;border-right:1px solid #4A4E58!important}#pb{flex:1;min-width:0!important;color:#E5C16B!important}
   #khs:not([hidden]),#tabs{display:none;position:fixed;top:44px;left:0;right:0;flex-direction:column;gap:0;max-height:70vh;overflow:hidden auto;padding:0 12px 8px;background:#16181D;border-top:1px solid #3A3D45}.pdo #tabs,.kho #khs:not([hidden]){display:flex}#khs:not([hidden]){border-right:0}#khs button{border-bottom:1px solid #3A3D45!important}#khs button[aria-pressed=true]{color:#E5C16B!important}:is(#tabs,#khs) button{width:100%;height:48px;border-bottom:1px solid #3A3D45;font-size:15px;overflow:hidden;text-overflow:ellipsis}#tabs button[aria-current=true]{border-color:#3A3D45}
@@ -51,12 +54,12 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 }
 </style></head>
 <body class="ic">
-<div id="hd" role="banner"><button type="button" id="cot" aria-controls="side"></button><b id="who">In-class</b><span id="when"></span><button type="button" id="kb" class="xo" aria-controls="khs" aria-expanded="false" hidden></button><div id="khs" role="group" aria-label="Khối" hidden></div><button type="button" id="pb" class="xo" aria-controls="tabs" aria-expanded="false" hidden></button><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="done2" class="u" data-done hidden>Xong</button><button type="button" id="add2" class="u" data-add>Thêm</button></div>
-<div id="pdb"></div>
+<div id="hd" role="banner"><button type="button" id="cot" aria-controls="side"></button><b id="who">In-class</b><span id="when"></span><button type="button" id="kb" class="xo" aria-controls="khs" aria-expanded="false" hidden></button><div id="khs" role="group" aria-label="Khối" hidden></div><button type="button" id="pb" class="xo" aria-controls="tabs" aria-expanded="false" hidden></button><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="tw" class="u" aria-expanded="false" aria-controls="twp" hidden>Tải Word</button><button type="button" id="done2" class="u" data-done hidden>Xong</button><button type="button" id="add2" class="u" data-add>Thêm</button></div>
+<div id="pdb"></div><div id="twp" role="group" aria-label="Tải Word" hidden></div>
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=9"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=9"></script><script src="lms-word.js?v=1"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -109,6 +112,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     const inK = t => KH.length < 2 || !khoi(t) || khoi(t) === kx; $('khs').hidden = KH.length < 2; $('khs').innerHTML = KH.map(k => `<button type="button" data-kh="${esc(k)}" aria-pressed="${k === kx}">${esc(k)}</button>`).join('');
     $('kb').hidden = KH.length < 2; $('kb').innerHTML = `<span>${esc(kx)}</span>${GBIcon('chevron-down', 18)}`;
     $('tabs').innerHTML = A.concat(B).filter(z => inK(z[0])).map(([t, i]) => `<button type="button" data-m="${i}" aria-current="${same(t, cur)}">${gon(t)}${t.x ? ' ✓' : ''}</button>`).join('') + (cur && cur.d && inK(cur) ? `<button type="button" aria-current="true">${gon(cur)}</button>` : ''); { const b = $('pb'), c = cur && inK(cur); b.hidden = !$('tabs').firstChild; b.innerHTML = `<span>${c ? gon(cur).replace(/^Unit \d+ · (?=.)/, '') /* nút hẹp, Unit ghi đủ trong danh sách */ + (now() && now().x ? ' ✓' : '') : 'Chọn phần'}</span>${GBIcon('chevron-down', 18)}`; } const on = $('tabs').querySelector('[aria-current=true]'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20;
+    $('tw').hidden = !wd || !wd.on(cur); if (wf && wf !== cur) twShut();
     $('msg').hidden = !!cur; if (!cur) empty();
   }
   function empty() {
@@ -223,12 +227,26 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   cot((() => { try { return localStorage.gb_ic_cot === '1'; } catch (e) { return false; } })());
   $('cot').addEventListener('click', () => { const on = !document.body.classList.contains('gon'); cot(on); try { localStorage.gb_ic_cot = on ? '1' : ''; } catch (e) { /* máy chặn lưu thì chỉ nhớ lúc đang mở */ } draw(); });
 
+  /* ---------- Tải Word của đề đang mở ---------- */
+  let wd = null, wf = null; /* wf: phần đang xổ danh sách file */
+  const twShut = () => { wf = null; $('twp').hidden = true; $('tw').setAttribute('aria-expanded', 'false'); };
+  async function twOpen() {
+    const t = wf = cur, P = $('twp'), say = s => { P.innerHTML = `<p>${s}</p>`; }; P.hidden = false; $('tw').setAttribute('aria-expanded', 'true'); say('Đang tải...');
+    try { const x = await wd.kinds(t); if (wf !== t) return; if (!x.L.length) say('Đề này chưa có Word'); else P.innerHTML = x.L.map(k => `<button type="button" data-w="${k}">${wd.NAMES[k]}</button>`).join(''); } catch (e) { if (wf === t) say('Không tải được, thử lại'); }
+  }
+  async function twGet(b) {
+    const t = wf; b.disabled = true;
+    try { const n = await wd.get(t, b.dataset.w); if (n) LMS.toast(n + ' hình không tải được, file thiếu hình đó.'); if (wf === t) twShut(); } catch (e) { LMS.toast('Chưa tải được file Word, thử lại.'); console.error(e); } b.disabled = false;
+  }
+  addEventListener('blur', twShut); /* bấm vào khung đề */
+
   /* ---------- Bấm ---------- */
   /* danh sách đang xổ trên điện thoại: 'kb' khối, 'pb' bài, '' là đóng hết */
   const xo = id => { [['kb', 'kho'], ['pb', 'pdo']].forEach(([b, c]) => { document.body.classList.toggle(c, b === id); $(b).setAttribute('aria-expanded', b === id); }); }, mo = () => document.body.classList.contains('kho') ? 'kb' : document.body.classList.contains('pdo') ? 'pb' : '';
   document.addEventListener('click', e => {
     const x = e.target.closest('.xo'); xo(e.target.closest('[data-kh]') ? 'pb' : x && mo() !== x.id ? x.id : ''); if (x) return;
-    const b = e.target.closest('button'); if (!b || !document.body.contains(b) || b.closest('#lms-login')) return; const d = b.dataset;
+    const b = e.target.closest('button'); if (!e.target.closest('#tw,#twp')) twShut(); if (!b || !document.body.contains(b) || b.closest('#lms-login')) return; const d = b.dataset;
+    if (b.id === 'tw') { if (wf) twShut(); else twOpen(); return; } if (d.w) { twGet(b); return; }
     if (d.kh) { kx = d.kh; $('tabs').scrollLeft = 0; draw(); const x = $('pb').offsetParent ? $('pb') : $('khs').querySelector('[aria-pressed=true]'); if (x) x.focus({ preventScroll: true }); return; }
     if ('hist' in d) { hist = !hist; draw(); const x = document.querySelector('[data-hist]'); if (x) x.focus({ preventScroll: true }); return; }
     if ('done' in d) { const c = d.done ? mine()[+d.done] : now(); if (!c) return; const on = !c.x; save(L => L.map(t => { if (!same(t, c)) return t; const z = Object.assign({}, t); if (on) z.x = 1; else delete z.x; return z; })); LMS.toast(on ? 'Đã chốt xong ' + ten(c) : 'Mở lại ' + ten(c)); const at = mine().findIndex(t => same(t, c)), x = $('done2').offsetParent ? $('done2') : document.querySelector(`#side [data-done="${at}"]`); if (x) x.focus({ preventScroll: true }); return; }
@@ -237,12 +255,12 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     else if (d.tab) { tab = d.tab; fill(mode()); $('pl').scrollTop = 0; list(); const x = [...$('pt').children].find(z => z.dataset.tab === tab); if (x) x.focus({ preventScroll: true }); }
     else if ('auto' in d) auto(b); else if ('ok' in d) { const L = hint.L; save(M => M.length ? M : L); } else if (b.classList.contains('c')) pick(b);
   });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (mo()) { const b = $(mo()); xo(''); b.focus(); } else if (!$('pn').hidden) shut(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (wf) { twShut(); $('tw').focus(); } else if (mo()) { const b = $(mo()); xo(''); b.focus(); } else if (!$('pn').hidden) shut(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && key) pull(); });
 
   (async () => {
     try {
-      const x = await LMS.requireTeacher(); S.c = x.client; $('msg').innerHTML = '<p>Đang tải...</p>';
+      const x = await LMS.requireTeacher(); S.c = x.client; wd = window.GBWord(S.c); $('msg').innerHTML = '<p>Đang tải...</p>';
       const [L, , pl] = await Promise.all([slot(), K.loadInclass(), S.c.from('app_settings').select('value').eq('key', 'class_plans').maybeSingle()]); l = L; T.plan = (pl.data || {}).value || {};
       if (!l.length) { $('msg').innerHTML = '<h1>Không tìm thấy buổi học</h1><p>Lớp chưa có lịch, hoặc buổi này đã đổi giờ. Mở lại từ Lịch dạy.</p>'; return; }
       key = K.icSlotKey(l); $('who').textContent = [...new Set(l.map(s => (s.classes || {}).class_name || (s.classes || {}).class_code))].join(', '); $('who').title = $('who').textContent; $('when').textContent = dayN(key.slice(0, 10)) + ', ' + dm(key) + ', ' + key.slice(11); document.title = $('who').textContent + ' · In-class';

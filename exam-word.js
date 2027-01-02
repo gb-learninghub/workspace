@@ -392,7 +392,12 @@
   }
   /* một file zip gồm template đủ phần của mọi chương trình */
   const whole = s => { const r = template(s); return { b: r.b, name: s === 'gs' ? 'Template - Global Success.docx' : r.name }; }, WHOLE = [['gs', 'Global Success'], ...Object.entries(SHEETS).map(([k, S]) => [k, S.name])], templates = () => ({ b: zip(WHOLE.map(([s]) => { const r = whole(s); return [r.name, r.b]; })), name: 'Template.zip' });
+  /* lấy hình của đề S cho make (chỉ chạy trên trình duyệt) */
+  function pics(S) {
+    /* hình có ô điền: file Word in luôn ô và số câu lên hình */ const spotted = src => { const P = S.parts.find(p => root.GBExamOps.canSpot(S, p) && root.GBExamOps.spotPics(p).some(x => x.src === src)), i = P ? root.GBExamOps.spotPics(P).findIndex(x => x.src === src) : -1; return P ? P.qs.filter(q => q.spot && q.spot.i === i).map(q => [q.spot.x, q.spot.y, q.spot.w, q.spot.h, String((q.no || q.n)), q.spot.c]) : []; };
+    return async src => { const r = await fetch(src); if (!r.ok) return null; const sp = spotted(src); let z = await r.blob(); if (sp.length) z = (await root.GBExamPic.bake(z, sp, true)).blob; const g = await createImageBitmap(z), out = { w: g.width, h: g.height, type: z.type }; if (/png|jpe?g|gif/.test(z.type)) return { ...out, b: new Uint8Array(await z.arrayBuffer()) }; const c = document.createElement('canvas'); c.width = g.width; c.height = g.height; c.getContext('2d').drawImage(g, 0, 0); const p = await new Promise(ok => c.toBlob(ok, 'image/png')); return { ...out, type: 'image/png', b: new Uint8Array(await p.arrayBuffer()) }; };
+  }
   /* số câu chưa có đáp án, để báo trước khi tải Key */
   const blank = S => S.parts.reduce((n, P) => n + (X.free(P) ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
-  root.GBExamWord = { make, template, templates, whole, WHOLE, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total };
+  root.GBExamWord = { make, pics, template, templates, whole, WHOLE, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total };
 })(typeof window === 'undefined' ? globalThis : window);
