@@ -104,7 +104,7 @@ h2{font-size:18px}
 .sheet .wk{color:var(--c)}.sheet.pg{height:min(80dvh,640px)}
 .pgr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:48px;padding:0 18px;background:var(--cb);color:var(--c)}
 .pgr b{font-size:18px}.pgr button{min-height:48px;font-size:15px;font-weight:600;white-space:nowrap}.pgr button:hover{text-decoration:underline;text-underline-offset:5px}.pgr :last-child{justify-self:end}
-/* ô vàng Mục tiêu tuần */
+/* ô vàng số bài trong tuần */
 .g{background:#F6E7BE;min-height:180px;padding-top:16px}.g .bt{align-items:center;min-height:44px}.g .bt span,.gr span{color:#5B4A1E}.hi+.g{margin-top:28px}.g+.nums{margin-top:28px}
 .gr{display:flex;align-items:baseline;justify-content:space-between;gap:14px;white-space:nowrap}.gr b{font-size:26px;font-weight:700}.gr span{font-size:15px;font-weight:600}.gb{display:block;height:6px;margin-top:12px;background:#E3CE94}.gb u{display:block;height:6px;background:#15803D}
 .hi+.g{min-height:0}
@@ -332,13 +332,12 @@ h2{font-size:18px}
       (rest.length ? '<div class="wk">Bài khác</div>' + rest.map(function (x) { return libRow(x, hwName(x.name)); }).join('') : '');
     return fold('sec3', 'Học liệu', [n ? n + ' bài' + (at ? ', gần nhất ' + dm(new Date(at)) : '') : 'Chưa làm bài nào'], body);
   }
-  /* Ô vàng Mục tiêu tuần (Bảo duyệt 02/01/2027), chỉ cho kho TN THPT, V-ACT, TOEIC, IELTS: số bài con tự nộp từ thứ Hai, mọi chương trình cộng chung, làm lại cũng tính, đề lớp sửa không tính.
-     Để theo dõi nên không có nút, không ghi điểm, chưa đủ cũng không báo đỏ. Cách đếm và mức GOAL phải giống todoHtml ở student.js */
-  var GOAL = 2;
+  /* Ô vàng số bài trong tuần (Bảo duyệt 02/01/2027), chỉ cho kho TN THPT, V-ACT, TOEIC, IELTS: số bài con tự nộp từ thứ Hai, mọi chương trình cộng chung, làm lại cũng tính, đề lớp sửa không tính.
+     Để theo dõi nên không có nút, không ghi điểm, chưa đủ cũng không báo đỏ. Mức GOAL của lớp đặt ở Sửa lớp (week_goal), trống là 2, 0 thì ẩn ô. Cách đếm phải giống todoHtml ở student.js */
   function progHtml(ch) {
-    var l = (ch.homework || []).filter(function (x) { return /^(IE|TO|TN|DGNL)$/.test(x.program); }), w = weekRange()[0], n = 0, at = ''; if (!l.length) return '';
+    var l = (ch.homework || []).filter(function (x) { return /^(IE|TO|TN|DGNL)$/.test(x.program); }), w = weekRange()[0], n = 0, at = '', GOAL = ch.week_goal == null ? 2 : Number(ch.week_goal) || 0; if (!l.length || !GOAL) return '';
     l.forEach(function (x) { if (x.state !== 'done' || !x.last_at) return; if (ymd(new Date(x.last_at)) >= w) n++; if (x.last_at > at) at = x.last_at; });
-    return '<section class="box g" aria-label="Mục tiêu tuần"><div class="bt"><span>' + (n < GOAL ? 'Mục tiêu tuần này' : 'Đã đạt mục tiêu tuần') + '</span></div><div><div class="gr"><b>' + (n < GOAL ? n + '/' + GOAL : n) + ' bài</b><span>' + (at ? 'Gần nhất ' + dm(new Date(at)) : 'Chưa nộp bài nào') + '</span></div><i class="gb" aria-hidden="true"><u style="width:' + Math.min(1, n / GOAL) * 100 + '%"></u></i></div></section>';
+    return '<section class="box g" aria-label="Bài làm tuần này"><div class="bt"><span>' + (n < GOAL ? 'Tuần này đã làm' : 'Tuần này đã làm đủ') + '</span></div><div><div class="gr"><b>' + (n < GOAL ? n + '/' + GOAL : n) + ' bài</b><span>' + (at ? 'Gần nhất ' + dm(new Date(at)) : 'Chưa nộp bài nào') + '</span></div><i class="gb" aria-hidden="true"><u style="width:' + Math.min(1, n / GOAL) * 100 + '%"></u></i></div></section>';
   }
   /* điện thoại chỉ thấy 5 ô, đưa ô đang xem ra giữa */
   function libFit() { var b = app.querySelector('.lb-no[aria-pressed=true]'), n = b && b.parentNode; if (n) n.scrollLeft += b.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - b.offsetWidth) / 2; }
