@@ -134,9 +134,10 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   /* nút câu trước, câu sau hay máy khác đưa sang phần không chọn thì về phần đã chọn gần nhất */
   function keep(f) { dim(f); if (!f.ready || !f.p.length) return; const L = tabsOf(f), W = f.p.filter(i => i < L.length), at = atOf(L); if (at >= 0 && W.length && !W.includes(at)) L[W.reduce((a, i) => Math.abs(i - at) < Math.abs(a - at) ? i : a)].click(); }
   function load(t) {
-    const f = frames[t.u] = { u: t.u, el: document.createElement('iframe'), p: t.p || [], ready: false }; f.el.title = t.n; f.el.allow = 'autoplay; clipboard-write; fullscreen'; f.el.src = t.u + (t.u.includes('?') ? '&' : '?') + 's=0000';
+    const f = frames[t.u] = { u: t.u, el: document.createElement('iframe'), p: t.p || [], ready: false }; f.el.title = t.n; f.el.allow = 'autoplay; clipboard-write; fullscreen'; const src = t.u + (t.u.includes('?') ? '&' : '?') + 's=0000';
     f.el.addEventListener('load', () => { let n = 0, seen = 0, stop = false; const id = setInterval(() => { if (++n > 400 || stop) { f.ready = true; clearInterval(id); return; } const L = tabsOf(f); if (!L.length) return; if (!seen) f.el.contentDocument.addEventListener('pointerdown', () => { stop = true; }, true); dim(f); if (++seen < 8) return; if (seen > 45) { f.ready = true; clearInterval(id); return; } jump(f); }, 150); });
-    $('wrap').appendChild(f.el);
+    /* GitHub Pages cho máy giữ trang đề 10 phút: hỏi lại web trước rồi mới mở, kẻo vừa cập nhật mà khung đề còn bản cũ. Mạng chậm quá 3 giây thì mở luôn */
+    Promise.race([fetch(src, { cache: 'no-cache' }).then(r => r.text()).catch(() => 0), new Promise(r => setTimeout(r, 3000))]).then(() => { f.el.src = src; $('wrap').appendChild(f.el); });
   }
   function show(t, mute) {
     if (t && !t.d) t = baiCua(t) || t;
