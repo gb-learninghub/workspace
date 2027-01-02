@@ -13,7 +13,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 .ic button{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0;min-height:0;text-align:left;cursor:pointer;white-space:nowrap}
 .ic :is(button,a):focus-visible{outline:2px solid #C9922B;outline-offset:-2px}
 #cot{display:grid!important;place-items:center;flex:none;width:28px;height:44px;margin-right:-8px!important;color:#CFD2D8!important}#cot:hover{color:#E5C16B!important}#cot svg{width:20px;height:20px}#hd{position:fixed;z-index:3;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:20px;padding:0 16px;background:#16181D;color:#CFD2D8;white-space:nowrap}
-#hd b{color:#fff;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#hd span{flex:none}#live{margin-left:auto}#tabs,#add2,#done2,#khs{display:none}#khs button{height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#khs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:#fff}
+#hd b{color:#fff;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#hd span{flex:none}#live{margin-left:auto}#tabs,#add2,#done2,#khs,#pb,#pdb{display:none}#khs button{height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#khs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:#fff}
 .u{font-weight:700!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#A9A498}.u:hover{color:#8A6100}
 #side{position:fixed;z-index:2;top:44px;left:0;bottom:0;width:var(--sb);box-sizing:border-box;padding:0 16px 16px;background:#F3F2EF;overflow-y:auto}
 #side h2:first-child{box-sizing:border-box;height:var(--ht,44px)!important;line-height:calc(var(--ht,44px) - 1px)!important}#side h2{margin:0;height:44px;line-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid #6B6F78}#side h2:not(:first-child){margin-top:20px}
@@ -39,7 +39,11 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   #khs:not([hidden]){display:flex;flex:none;gap:12px;padding-right:12px;border-right:1px solid #4A4E58}#tabs i{font-style:normal}#tabs{display:flex;flex:1;min-width:0;gap:16px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}#tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}#add2,#done2:not([hidden]){display:block;flex:none;color:#fff;height:44px}
 }
 @media(max-width:640px){
-  #tabs i{display:none}#hd:has(#tabs button) #who{display:none} /* điện thoại: nhường chỗ cho tên các phần */
+  /* điện thoại: các phần nằm trong danh sách xổ xuống (Bảo yêu cầu 02/01/2027), chính là #tabs đặt dọc */
+  #pb:not([hidden]){display:flex;flex:1;min-width:0;align-items:center;gap:4px;height:44px;color:#E5C16B;font-weight:700}#pb span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#pb i{display:none}#pb svg{flex:none;width:18px;height:18px;transition:transform .15s}.pdo #pb svg{transform:rotate(180deg)}
+  #tabs{display:none;position:fixed;top:44px;left:0;right:0;flex-direction:column;gap:0;max-height:70vh;overflow:hidden auto;padding:0 12px 8px;background:#16181D;border-top:1px solid #3A3D45}.pdo #tabs{display:flex}#tabs button{width:100%;height:48px;border-bottom:1px solid #3A3D45;font-size:15px;overflow:hidden;text-overflow:ellipsis}#tabs button[aria-current=true]{border-color:#3A3D45}
+  .pdo #pdb{display:block;position:fixed;z-index:3;inset:44px 0 0;background:rgba(22,24,29,.55)}#hd{z-index:4}
+  #hd:has(#tabs button) #who{display:none} /* điện thoại: nhường chỗ cho tên các phần */
   #msg{padding:20px 16px}#pt{padding:0 16px;gap:18px}#pl{padding:0 16px 24px}
   .g:not(.f){display:block;height:auto;border:0}.g.h{display:none}.g:not(.f)>b{display:block;height:44px;line-height:44px;font-weight:700;border-bottom:1px solid #6B6F78}
   .g:not(.f) .c{grid-template-columns:104px minmax(0,1fr) auto;border-bottom:1px solid #DDD9D0}.g:not(.f) .c em{display:block;overflow:hidden;text-overflow:ellipsis}.g:not(.f) .c .u{order:3}.g:not(.f)>.no{height:44px}
@@ -47,7 +51,8 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 }
 </style></head>
 <body class="ic">
-<div id="hd" role="banner"><button type="button" id="cot" aria-controls="side"></button><b id="who">In-class</b><span id="when"></span><div id="khs" role="group" aria-label="Khối" hidden></div><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="done2" class="u" data-done hidden>Xong</button><button type="button" id="add2" class="u" data-add>Thêm</button></div>
+<div id="hd" role="banner"><button type="button" id="cot" aria-controls="side"></button><b id="who">In-class</b><span id="when"></span><div id="khs" role="group" aria-label="Khối" hidden></div><button type="button" id="pb" aria-controls="tabs" aria-expanded="false" hidden><span></span></button><nav id="tabs" aria-label="Phần của buổi"></nav><span id="live"></span><button type="button" id="done2" class="u" data-done hidden>Xong</button><button type="button" id="add2" class="u" data-add>Thêm</button></div>
+<div id="pdb"></div>
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
@@ -102,7 +107,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     const top = $('side').scrollTop; $('side').innerHTML = `<h2>Buổi này</h2>${nhom(A, one) || `<p class="no">${B.length ? 'Đã dạy hết' : 'Chưa chọn phần'}</p>`}<button type="button" class="rw" data-add><span class="u">Thêm phần</span></button>${D.length ? `<h2>Dạy dở</h2>${nhom(so(D), (t, i) => past(t, i, 'l'))}` : ''}<h2>Đã dạy</h2>${nhom(B, one)}${O.length ? `<button type="button" class="rw" data-hist aria-expanded="${hist}"><span class="u">${hist ? 'Thu gọn' : 'Xem ' + O.length + ' phần'}</span></button>${hist ? nhom(so(O), (t, i) => past(t, i, 'o')) : ''}` : B.length ? '' : '<p class="no">Chưa có</p>'}`; $('side').scrollTop = top; $('done2').hidden = !N; $('done2').textContent = N && N.x ? 'Mở lại' : 'Xong';
     const KH = [...new Set(M.concat(cur || []).map(khoi))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })); if (cur !== kc) { kc = cur; if (cur && khoi(cur)) kx = khoi(cur); } if (!KH.includes(kx)) kx = KH[0] || '';
     const inK = t => KH.length < 2 || !khoi(t) || khoi(t) === kx; $('khs').hidden = KH.length < 2; $('khs').innerHTML = KH.map(k => `<button type="button" data-kh="${esc(k)}" aria-pressed="${k === kx}">${esc(k)}</button>`).join('');
-    $('tabs').innerHTML = A.concat(B).filter(z => inK(z[0])).map(([t, i]) => `<button type="button" data-m="${i}" aria-current="${same(t, cur)}">${gon(t)}${t.x ? ' ✓' : ''}</button>`).join('') + (cur && cur.d && inK(cur) ? `<button type="button" aria-current="true">${gon(cur)}</button>` : ''); const on = $('tabs').querySelector('[aria-current=true]'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20;
+    $('tabs').innerHTML = A.concat(B).filter(z => inK(z[0])).map(([t, i]) => `<button type="button" data-m="${i}" aria-current="${same(t, cur)}">${gon(t)}${t.x ? ' ✓' : ''}</button>`).join('') + (cur && cur.d && inK(cur) ? `<button type="button" aria-current="true">${gon(cur)}</button>` : ''); { const b = $('pb'), c = cur && inK(cur); b.hidden = !$('tabs').firstChild; b.innerHTML = `<span>${c ? gon(cur).replace(/^Unit \d+ · (?=.)/, '') /* nút hẹp, Unit ghi đủ trong danh sách */ + (now() && now().x ? ' ✓' : '') : 'Chọn phần'}</span>${GBIcon('chevron-down', 18)}`; } const on = $('tabs').querySelector('[aria-current=true]'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20;
     $('msg').hidden = !!cur; if (!cur) empty();
   }
   function empty() {
@@ -218,7 +223,9 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   $('cot').addEventListener('click', () => { const on = !document.body.classList.contains('gon'); cot(on); try { localStorage.gb_ic_cot = on ? '1' : ''; } catch (e) { /* máy chặn lưu thì chỉ nhớ lúc đang mở */ } draw(); });
 
   /* ---------- Bấm ---------- */
+  const xo = on => { document.body.classList.toggle('pdo', on); $('pb').setAttribute('aria-expanded', on); };
   document.addEventListener('click', e => {
+    const pb = e.target.closest('#pb'); xo(!!e.target.closest('[data-kh]') || !!pb && !document.body.classList.contains('pdo')); if (pb) return;
     const b = e.target.closest('button'); if (!b || !document.body.contains(b) || b.closest('#lms-login')) return; const d = b.dataset;
     if (d.kh) { kx = d.kh; $('tabs').scrollLeft = 0; draw(); const x = $('khs').querySelector('[aria-pressed=true]'); if (x) x.focus({ preventScroll: true }); return; }
     if ('hist' in d) { hist = !hist; draw(); const x = document.querySelector('[data-hist]'); if (x) x.focus({ preventScroll: true }); return; }
@@ -228,7 +235,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
     else if (d.tab) { tab = d.tab; fill(mode()); $('pl').scrollTop = 0; list(); const x = [...$('pt').children].find(z => z.dataset.tab === tab); if (x) x.focus({ preventScroll: true }); }
     else if ('auto' in d) auto(b); else if ('ok' in d) { const L = hint.L; save(M => M.length ? M : L); } else if (b.classList.contains('c')) pick(b);
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pn').hidden) shut(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.body.classList.contains('pdo')) { xo(false); $('pb').focus(); } else if (!$('pn').hidden) shut(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && key) pull(); });
 
   (async () => {
