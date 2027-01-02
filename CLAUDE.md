@@ -31,12 +31,14 @@ Trước khi sửa vùng nào phải đọc hết file của vùng đó; đụng
 
 ## Cấu trúc
 
-- Trang quản lý: `index.html` (tổng quan), `library.html` (Học liệu: kho theo chương trình, `library.js`), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`.
-- Trang học viên: `student.html`, `parent.html`.
+- Trang quản lý: `index.html` (tổng quan), `library.html` (Học liệu: kho theo chương trình, `library.js`), `classes.html`, `class.html`, `student-list.html`, `parent-list.html`, `tuition.html`, `teacher.html`, `inclass.html` (In-class theo lớp).
+- Trang học viên: `student.html`, `parent.html`. Link ngắn `/hs/`, `/ph/`: `404.html`.
+- Đề soạn trong Học liệu: màn hình soạn là `exam-*.js`; trang học sinh và In-class là `soan/` (`run.js`, mở theo `?d=<số đề>`), nội dung nằm ở bảng `exam_docs`, không có file riêng trong repo.
+- In-class dùng chung: `inclass-room.js`, `inclass-remote.js`, `inclass-here.js`, `inclass-focus.js`, `class-hl.js`. Trang bài dùng chung: `gb-code.js`, `save-submit.js`.
 - Dùng chung: `lms.js`, `lms.css`, `lms-polish.css`, `lms-mode.js`, `lms-dlg.js`, `lms-tiles.js`, `lms-att.js`, `overview-redesign.css`, `tailwind.css`.
-- Giao diện học viên và giáo viên: `shell.css`, `student.css`, `teacher.css`, `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
-- Bài cũ (trước 12/2026) theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08`, `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tncu-11.html`.
-- Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: `ielts/deNN/`, `toeic/deNN/`, `ac12/tnNN/`, `ac12/dgnlNN/`, `gsNN/uNN/`, `gt/topicNN/` (Giao tiếp theo chủ đề). File cũ giữ nguyên chỗ, không dời (đường dẫn nằm trong Supabase và `FILEKEY` của ghi chú). Đăng ký bài ở `index-lib.js` tự gợi ý thư mục bằng `setDir(tên file)`.
+- Giao diện học viên và giáo viên: `shell.css` (khung chung), `student.css`, `student-flat.css` (chỉ trang học viên), `teacher.css` (chỉ trang giáo viên), `student.js`, `teacher.js`. Từ vựng: `vocab-*.js`.
+- Bài cũ (trước 12/2026) theo lớp và tuần: `<lớp>/w<số>/` với lớp là `ac08` đến `ac12`, `ielts`, `toeic`, `gt`. Ví dụ `ac12/w11/ac12-tncu-11.html`.
+- Từ 12/2026 file mới xếp theo bộ đề, không theo tuần: `ielts/deNN/`, `toeic/deNN/`, `ac12/tnNN/`, `ac12/dgnlNN/`, `gsNN/uNN/`, `gt/topicNN/` (Giao tiếp theo chủ đề). File cũ giữ nguyên chỗ, không dời (đường dẫn nằm trong Supabase và `FILEKEY` của ghi chú). Đăng ký bài ở `index-lib.js` tự gợi ý thư mục bằng `setDir(tên file)`. Số trong tên file có thể khác số đề trên web (`ielts13` là Đề 10, `ac12-tn-15` là Đề 10): xem mục Số đề trong `hoc-lieu.md`.
 
 ## Quy tắc canh chỉnh (Bảo chốt 28/12/2026, mọi trang, mọi khổ máy)
 
@@ -54,7 +56,7 @@ Trước khi sửa vùng nào phải đọc hết file của vùng đó; đụng
 
 ## Quy tắc không được phá
 
-- Mỗi bài chỉ có **một bản** trong repo. Trước khi sửa file bài, tra đường dẫn đang dùng trong Supabase (`assignments.page_path`, `week_materials.url`, `library_items.url`) và chỉ sửa đúng file đó. Bài đã dời sang thư mục bộ đề (ví dụ IELTS 09: `ielts/de09/`, không còn ở `ielts/w14/`) thì dời bằng `git mv`, không để lại bản sao ở thư mục tuần; dựng lại bằng script (`build_ielts.py`, `build_reading.py`) thì `--folder` là thư mục bộ đề. Sau khi dời hoặc dựng, kiểm không có tên file trùng: `git ls-files '*.html' | awk -F/ '{print $NF}' | sort | uniq -d` phải rỗng.
+- Mỗi bài chỉ có **một bản** trong repo. Trước khi sửa file bài, tra đường dẫn đang dùng trong Supabase (`assignments.page_path`, `week_materials.url`, `library_items.url`) và chỉ sửa đúng file đó. Bài đã dời sang thư mục bộ đề (ví dụ IELTS 09: `ielts/de09/`, không còn ở `ielts/w14/`) thì dời bằng `git mv`, không để lại bản sao ở thư mục tuần; dựng lại bằng script (`build_ielts.py`, `build_reading.py`, nằm trong các skill IELTS, không có trong repo) thì `--folder` là thư mục bộ đề. Sau khi dời hoặc dựng, kiểm không có tên file trùng: `git ls-files '*.html' | awk -F/ '{print $NF}' | sort | uniq -d` phải rỗng.
 - Đường dẫn bài học `<lớp>/w<số>/<file>` được lưu trong Supabase (`assignments.page_path`, `week_materials.url`) và `index.html` tự suy thư mục từ mã bài. Đổi tên hoặc dời thư mục tuần là phải sửa cả hai chỗ này.
 - Cache bust thủ công: mọi `<script>` và `<link>` dùng `?v=N`. Sửa file nào thì tăng `v` của file đó ở mọi trang gọi nó.
 - Mobile (<=640px) nav là thanh tab trắng trên cùng, có scroll ngang (trang học viên cũng vậy). Tablet (641-1023px) nav ở dưới. Selector mobile phải là `body>#lms-nav` vì có rule `!important`.
@@ -76,8 +78,8 @@ Trước khi sửa vùng nào phải đọc hết file của vùng đó; đụng
 
 ## Supabase
 
-Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targets`, `student_scores`, `week_materials`, `assignments`, `assignment_classes`. RPC: `student_portal`, `student_grades`, `student_skills`, `submit_assignment`, `is_teacher`. Đổi schema phải hỏi Bảo trước.
-- (Bảo chốt 24/12/2026) Máy chấm câu điền, viết câu không kể dấu câu, khoảng trắng thừa, chữ hoa thường, nháy cong hay thẳng; thiếu dấu nháy (`its`, `it's`) và dấu trong số (`9.30`) vẫn tính. Hàm `ans_loose`, `ans_plain`, gọi trong `submit_assignment`, `submit_assignment_part`, `lesson_check`; RPC chấm mới phải gọi `ans_loose`.
+Bảng chính: `students`, `classes`, `class_settings`, `sessions`, `attendance`, `assignments`, `assignment_classes`, `assignment_excluded`, `submissions`, `writing_submissions`, `grades`, `student_targets`, `student_scores`, `library_items` (kho Học liệu), `exam_docs` (đề soạn), `week_materials`, `vocab_*`, `app_settings` (phần của buổi `ic_buoi`, kế hoạch lớp `class_plans`). RPC: `student_portal`, `parent_portal`, `student_library`, `student_exam`, `teacher_exam`, `submit_assignment`, `submit_assignment_part`, `submit_writing`, `is_teacher`. Kho file: `audio`, `vocab-audio` (công khai), `voice`, `de-word` (riêng). Đổi schema phải hỏi Bảo trước.
+- (Bảo chốt 24/12/2026) Máy chấm câu điền, viết câu không kể dấu câu, khoảng trắng thừa, chữ hoa thường, nháy cong hay thẳng; thiếu dấu nháy (`its`, `it's`) và dấu trong số (`9.30`) vẫn tính. Hàm `ans_loose`, `ans_plain`, gọi trong `submit_assignment`, `submit_assignment_part`, `lesson_check`, `exam_grade`; RPC chấm mới phải gọi `ans_loose`.
 - (Bảo yêu cầu 27/12/2026) Em vào lớp sau chỉ tính buổi từ ngày bắt đầu học, ở trang học viên và trang phụ huynh (`v_new` trong RPC `student_portal`, `parent_portal` gọi lại hàm này): lấy `students.start_date`, trống thì `created_at`, riêng em nhập web đợt đầu 09/11/2026 mà trống thì tính đủ buổi của lớp; buổi em có điểm danh luôn hiện. `pre_join` trả số buổi lớp đã dạy trong tháng em vào, trước ngày vào, để `student.js` trừ vào mức tháng (`monthStat`). Số ở trang lớp là của cả lớp, không đổi. SQL: `docs/superpowers/sql/2026-12-27-student-portal-start-date.sql`.
 - Loại riêng từng học viên khỏi bài đã giao cho lớp (14/12/2026): bảng `assignment_excluded(assignment_id, student_id)`, hàm `asg_excluded(assignment_id, student_id)` được gọi trong các RPC phía học viên (`student_portal`, `student_assignment`, `student_library`, `get_progress`, `get_writing_progress`, `save_draft`, `submit_*`, `student_results`, `student_vocab_list`). Làm ở hộp Giao bài trong `library.js`: chọn lớp thì hiện học sinh, bấm vào tên là loại (tên gạch ngang). RPC mới đọc `assignment_classes` phải thêm điều kiện này.
 
@@ -86,9 +88,8 @@ Bảng chính: `grades`, `submissions`, `attendance`, `sessions`, `student_targe
 - (31/12/2026) Chạy bộ kiểm trên cloud (Linux): đặt `CHROME` tới Chromium kèm `--no-sandbox`, `LANG=C.UTF-8` (thiếu thì không mở được file tên có dấu), cài font Be Vietnam Pro. Trên Linux có bốn bài hỏng sẵn kể cả với bản đang chạy: `--scan`, `--trong` (bảng chọn trong cột trái), `SOAN_PART=reading` (ô kéo lệch 1px), `check-hw` (cắt chữ Bài tập tăng cường); `check-lop` lúc đạt lúc không. Gặp thì chạy cùng bài đó trên bản `origin/main` để so, hỏng khác đi mới là lỗi mới. Hỏng giống nhau vẫn phải so từng con số đo: 31/12/2026 bài `--nut` hỏng ở cả hai bản nên bị bỏ qua, mà bản mới có lỗi thật (tên đề đẩy thanh đầu trang xuống hàng).
 - (Bảo yêu cầu 02/01/2027) **Kiểm nhẹ, không làm nặng máy Bảo** (8GB RAM): `bash tools/check-all.sh` chỉ chạy bài liên quan tới file vừa sửa so với bản trên web, từng bài một, nhường máy (`XEM=1` xem trước tên bài, `ONLY='nut|phone'` chọn bài). Không chạy đủ bộ (`DU=1`, 56 bài) khi Bảo đang dùng máy; cần thì hỏi Bảo trước hoặc chạy trên cloud (`DU=1 P=8`). Bảng file nào chạy bài nào là hàm `bai` trong file đó, thêm file mới thì thêm vào bảng. Bài kiểm nào mở Chrome ngầm cũng phải có dòng đầu `import './check-nen.cjs'` để bị ngắt thì Chrome tắt theo; script thử tạm cũng nạp file này. Xong việc mà `ps -Ao command | grep -- --headless` còn Chrome của mình thì tắt.
 - Sửa nhỏ, giữ nguyên phần đang chạy tốt. Không tạo file hay bản phụ không cần.
+- (Bảo yêu cầu 02/01/2027) Luôn giữ bản mới nhất: trước khi đẩy thì `git fetch` và ghép vào `origin/main` mới nhất, không ghi đè; đẩy xong thì kéo `main` ở thư mục gốc trên máy Bảo về cho khớp web (chỉ `--ff-only`, file chưa theo dõi của Bảo để nguyên). GitHub Pages cho máy giữ trang cũ tới 10 phút, Bảo nói chưa thấy bản mới thì nghĩ tới chỗ này trước.
 - Sau khi sửa: chạy eslint `no-undef` cho file js đã đổi, rồi báo rõ phần nào chưa kiểm trên trình duyệt thật. Không nói đã kiểm khi chưa kiểm.
 - Cuối mỗi việc, liệt kê file đã đổi và tăng `?v=` nào.
-- CSS học viên và giáo viên đã tách xong: `shell.css` (khung chung), `student.css` (chỉ trang học viên), `teacher.css` (chỉ trang giáo viên).
-- Hai dòng `week_materials` (id 1, id 3) còn dùng link cũ `github.io/workspace`. Link tự chuyển sang `gb-learninghub.com` và mở được, file có trên GitHub. Có thể đổi sang tên miền mới khi rảnh, không gấp.
 - Không bao giờ ghi khoá bí mật (service_role, token Telegram, mật khẩu, khoá API riêng) vào bất kỳ file nào trong repo. Repo này công khai. Chỉ khoá công khai (anon/publishable) của Supabase được nằm trong code. Nếu cần khoá bí mật, hỏi Bảo cách lưu ở phía Supabase, không dán vào file.
 - Thư mục `0. My Tutor` bên ngoài (PDF, mp3, tài liệu) không thuộc repo. Không thêm vào git.
