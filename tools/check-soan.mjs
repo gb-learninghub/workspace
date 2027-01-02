@@ -1,6 +1,7 @@
 /* Kiểm trang bài dùng chung của đề soạn trong Học liệu (soan/de-*.html, soan/run.js) trên Chrome ngầm, server giả, không ra mạng.
    Lấy chính nội dung đề đang làm khung cho đi qua đường mới rồi so từng chữ với file gốc: Mock, Practice, In-class phải giống hệt.
    node tools/check-soan.mjs [thư mục lưu ảnh] */
+import './check-nen.cjs';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), SHOT = process.argv[2], CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
 const FRAME = Object.fromEntries([.../(\w+): '([^']+-)'/g[Symbol.matchAll](/FRAME = \{([^}]*)\}/.exec(fs.readFileSync(path.join(ROOT, 'soan/run.js'), 'utf8'))[1])].map(m => [m[1], m[2]]));

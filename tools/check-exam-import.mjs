@@ -2,6 +2,7 @@
    node tools/check-exam-import.mjs [--only "TN THPT"] <thư mục> [<thư mục>...]
    Kiểm cả việc tự nhận file nào là đề, là key, và khi gộp hai file làm một.
    Mỗi thư mục: tìm cặp "X.docx" và "X - Key.docx". Mã thoát 1 nếu có đề không đạt. */
+import './check-nen.cjs';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process';
 const args = process.argv.slice(2), k = args.indexOf('--only'), only = k >= 0 ? args.splice(k, 2)[1] : '';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));

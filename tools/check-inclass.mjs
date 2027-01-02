@@ -3,6 +3,7 @@
    Chạy tay:  node tools/check-inclass.mjs            (mọi cặp)
               node tools/check-inclass.mjs ielts10    (cặp có tên chứa chữ này)
    Tự chạy trước mỗi lần git push nhờ .githooks/pre-push. Không gọi server, không vào room thật. */
+import './check-nen.cjs';
 import { spawn, execFileSync } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";

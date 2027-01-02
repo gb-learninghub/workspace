@@ -1,5 +1,6 @@
 /* Thử Chọn phần ở Lịch dạy (teacher.html, teacher.js, lms-ic.js) trên Chrome ngầm, Supabase giả, không ra mạng, không vào room thật. Trang In-class theo lớp thử ở check-lop.mjs.
    node tools/check-teacher.mjs [thư mục lưu ảnh] */
+import './check-nen.cjs';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), SHOT = process.argv[2], CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
 const now = new Date(), pad = n => String(n).padStart(2, '0'), day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

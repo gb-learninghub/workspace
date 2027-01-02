@@ -1,5 +1,6 @@
 /* Thử mở bài tập theo phần đã dạy (lms-hw.js, lms-todo.js, teacher.js) trên Chrome ngầm, Supabase giả, không ra mạng.
    node tools/check-hw.mjs [thư mục lưu ảnh] */
+import './check-nen.cjs';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), SHOT = process.argv[2], CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', wait = ms => new Promise(r => setTimeout(r, ms));
 const now = new Date(), pad = n => String(n).padStart(2, '0'), D = k => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }, day = D(0), yes = D(-1), dm = k => D(k).slice(8) + '/' + D(k).slice(5, 7);
