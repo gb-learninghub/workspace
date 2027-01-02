@@ -62,7 +62,7 @@ R.querySelectorAll(".icpr,.icst,.icc,.ick,.icnc,.icnb,.icpop,.icga,.icn,.ica,.ic
 var o=[];(function w(n){n.childNodes.forEach(function(c){if(c.nodeType===3){if(c.data.trim())o.push(c.data)}else if(c.nodeType===1){o.push(" ");w(c);o.push(" ")}})})(R);
 return o.join("").replace(/\\s+/g," ").replace(/ ([,.;:!?])/g,"$1").trim()
 /* khác cách bày, cùng nội dung: nút nộp bài; câu Choose TWO ở In-class gộp hai số câu vào một hàng nút */
-.replace(/ Submit (test|(Passage|Part|Section) \\d+)$/,"")
+.replace(/ Next part$/,"").replace(/ Submit (test|(Passage|Part|Section) \\d+)$/,"")
 .replace(/(\\d+) First answer ((?:[A-Z] )+)(\\d+) Second answer \\2/g,"$1 $3 Choose TWO $2")}
 return JSON.stringify({q:T("#qs")||T("#pw"),p:T("#passage")})})()`;
 
