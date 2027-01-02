@@ -5,7 +5,7 @@
    Sửa file này thì tăng ?v= ở library.js (SOAN), soan/run.js. */
 window.GBExamSay = (function () {
   'use strict';
-  var WORD = /^[a-z][a-z' -]{0,39}$/, got = {}, now = null, lit = null;
+  var WORD = /^[a-z][a-z' -]{0,39}$/, got = {}, now = null, lit = null, live = [];
   var norm = function (t) { return String(t || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(); }, bare = function (h) { return norm(String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&#39;|&rsquo;/g, "'")); };
   var ipa = function (t) { return String(t || '').replace(/[/[\]]/g, '').replace(/['\u2019]/g, '\u02c8').replace(/:/g, '\u02d0').replace(/g/g, '\u0261').replace(/\s+/g, ' ').trim(); };
   var isIpa = function (t) { return !t || /^[a-z\u00e6\u00f0\u014b\u0250-\u02af\u02b0-\u02ff\u03b8. ]{1,60}$/.test(t); };
@@ -35,16 +35,21 @@ window.GBExamSay = (function () {
 
   function dark() { if (lit) lit.classList.remove('on'); lit = null; }
   function voice() { var L = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en[-_]US/i.test(v.lang); }); return L.filter(function (v) { return /Samantha|Ava|Allison|Google US|Aria|Jenny/i.test(v.name); })[0] || L[0] || null; }
-  function talk(w) { if (!('speechSynthesis' in window)) { dark(); return; } speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(w), v = voice(); u.lang = 'en-US'; u.rate = 0.9; if (v) u.voice = v; u.onend = u.onerror = dark; speechSynthesis.speak(u); }
-  function play(w, url, b) {
+  function talk(w, f) { if (!('speechSynthesis' in window)) { dark(); return; } speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(w), v = voice(); u.lang = 'en-US'; u.rate = 0.9; if (v) u.voice = v; u.onend = u.onerror = dark; if (f) u.onstart = f; speechSynthesis.speak(u); }
+  /* f: gọi khi tiếng bắt đầu phát */
+  function play(w, url, b, f) {
     if (now) now.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); dark(); if (b) { lit = b; b.classList.add('on'); }
-    if (!url) { talk(w); return; } var a = now = new Audio(url), bad = false, back = function (e) { if (bad || now !== a || (e && e.name === 'AbortError')) return; bad = true; talk(w); }; a.onended = dark; a.onerror = back; var p = a.play(); if (p && p.catch) p.catch(back);
+    if (!url) { talk(w, f); return; } var a = now = new Audio(url), bad = false, back = function (e) { if (bad || now !== a || (e && e.name === 'AbortError')) return; bad = true; talk(w, f); }; a.onended = dark; a.onerror = back; var p = a.play(); if (p && p.then) p.then(f, back);
   }
+  /* từ này ở câu n có loa không: [từ, link]; remote trên điện thoại hỏi (inclass-remote.js) */
+  function hear(n, html) { var x = live.filter(function (y) { return n >= y[0] && n <= y[1]; })[0], w = bare(html); return x && WORD.test(w) ? [w, x[2][w] || ''] : null; }
+  function link(w) { var x = live.filter(function (y) { return y[2][w]; })[0]; return x ? x[2][w] : ''; }
 
   var ICON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.5v5h3.5L12 19V5L6.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E\")";
   var CSS = '.gbsay{all:unset;box-sizing:border-box;align-self:center;flex:0 0 1.4em;width:1.4em;height:1.4em;margin:0 -2px 0 -2px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.gbsay::before{content:"";position:absolute;inset:-10px -9px}.gbsay::after{content:"";position:absolute;inset:0;background:#1D5FBF;-webkit-mask:' + ICON + ' center/1.35em no-repeat;mask:' + ICON + ' center/1.35em no-repeat}.gbsay:hover::after{background:#16181D}.gbsay.on::after{background:#B07A12}.gbsay:focus-visible{outline:2px solid #1B1D22;outline-offset:-2px}';
   /* L: live.say; tell(từ): bản xem lúc soạn nhờ màn hình soạn phát */
   function start(L, tell) {
+    live = L;
     var find = function (n) { return L.filter(function (x) { return n >= x[0] && n <= x[1]; })[0]; };
     function go() {
       document.querySelectorAll('#qs .opt').forEach(function (o) {
@@ -61,5 +66,5 @@ window.GBExamSay = (function () {
     var up = function () { var st = document.createElement('style'); st.textContent = CSS; document.head.append(st); new MutationObserver(go).observe(document.body, { childList: true, subtree: true, characterData: true }); go(); };
     if (document.body) up(); else addEventListener('DOMContentLoaded', up, { once: true });
   }
-  return { on: on, words: words, of: of, make: make, fill: fill, lines: lines, play: play, start: start, ipa: ipa, isIpa: isIpa, WORD: WORD };
+  return { on: on, words: words, of: of, make: make, fill: fill, lines: lines, play: play, hear: hear, link: link, start: start, ipa: ipa, isIpa: isIpa, WORD: WORD };
 })();
