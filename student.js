@@ -85,7 +85,8 @@
       const monthStat = mk => { let held = 0, exempt = 0, mkup = 0; const pre = pj.month === mk ? pj : {}; sess.forEach(x => { if (x.date.slice(0, 7) !== mk) return; if (x.status === 'makeup') mkup++; if (x.status === 'done' || x.status === 'makeup') held++; else if (x.status === 'holiday' || x.status === 'cancel_free') exempt++; }); return { held, mkup, need: Math.max(0, (monthTotal > 0 ? monthTotal : perWeek * thuIn(Number(mk.slice(0, 4)), Number(mk.slice(5)) - 1)) - (Number(pre.held) || 0)), exempt: exempt + (Number(pre.exempt) || 0) }; };
       const nextMonth = mk => { let y = Number(mk.slice(0, 4)), m = Number(mk.slice(5)) + 1; if (m > 12) { m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); };
       const ruleCur = todayKey.slice(0, 7);
-      const lack = mk => { const o = monthStat(mk), x = o.need - o.held; return x > 0 ? Math.max(0, x - o.exempt) : -Math.min(-x, o.mkup); };
+      /* tháng Không thu học phí (02/01/2027): trừ nợ cũ đúng mức tháng, không tính nợ trong tháng; giống _owed_sessions trên Supabase */
+      const freeMon = new Set(d.free_months || []), lack = mk => { const o = monthStat(mk), x = o.need - o.held; if (freeMon.has(mk)) return -o.need - Math.min(Math.max(0, -x), o.mkup); return x > 0 ? Math.max(0, x - o.exempt) : -Math.min(-x, o.mkup); };
       let owedBase;
       if (bySession) owedBase = 0;
       else if (newRule) {
@@ -93,7 +94,11 @@
         let net = Math.max(0, oldPart.filter(x => x.status === 'cancel').length - oldPart.filter(x => x.status === 'makeup').length);
         for (let mk = RULE_FROM; mk < ruleCur; mk = nextMonth(mk)) { if (mk === firstMonth) continue; net = Math.max(0, net + lack(mk)); } net = Math.max(0, net + Math.min(0, lack(ruleCur)));
         owedBase = Math.max(0, net);
-      } else owedBase = Math.max(0, sessUp.filter(x => x.status === 'cancel').length - sessUp.filter(x => x.status === 'makeup').length);
+      } else {
+        let net = 0; const cnt = (l, ...v) => l.filter(x => v.includes(x.status)).length;
+        [...new Set(sessUp.map(x => x.date.slice(0, 7)))].sort().forEach(mk => { const l = sessUp.filter(x => x.date.slice(0, 7) === mk); net = freeMon.has(mk) ? Math.max(0, Math.max(0, net) - cnt(l, 'done', 'makeup')) : net + cnt(l, 'cancel') - cnt(l, 'makeup'); });
+        owedBase = Math.max(0, net);
+      }
       const curList = sess.filter(x => x.date.startsWith(todayKey.slice(0, 7)) && x.status !== 'holiday' && x.status !== 'cancel_free'), curDone = curList.filter(x => x.status === 'done' || x.status === 'makeup').length, curLeft = newRule ? (ruleCur >= RULE_FROM ? Math.max(0, monthStat(ruleCur).need - monthStat(ruleCur).held) : 0) : monthTotal ? Math.max(0, monthTotal - curDone - (pj.month === ruleCur ? Number(pj.held) || 0 : 0)) : curList.filter(x => x.status === 'planned').length;
       const asgAll = (d.assignments || []).filter(a => !isRead(a) && (a.week_start ? mondayKey(dOf(a.week_start)) : mondayKey(now)) <= selWk), asgDone = asgAll.filter(a => a.attempts).length;
       const gmRow = (s, tag) => { const fd = fmtDay(s.date).split(', '); return `<div class="gm-row gm-3"><span class="gm-d">${fd[0]}</span><span class="gm-dt">${fd[1]}</span><span class="gm-t">${tmr(s)}</span><span class="gm-x">${tag}</span></div>`; };

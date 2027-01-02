@@ -573,7 +573,7 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       const id = S.cls.id;
       /* bài đã giao và điểm danh cần danh sách lấy trước, nối ngay sau từng lượt để khỏi chờ lẫn nhau */
       const none = { data: [] };
-      const [[st, at], se, ss, wm, [ac, ar], gm] = await Promise.all([
+      const [[st, at], se, ss, wm, [ac, ar], gm, lg] = await Promise.all([
         S.c.from('students').select('id,student_name,student_code,start_date,created_at').eq('class_id', id).eq('is_active', true).not('student_code', 'in', '(0000,0001)').order('id')
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('attendance').select('session_id,student_id,status').in('student_id', r.data.map(x => x.id)) : none]),
         S.c.from('class_settings').select('drive_url,meet_url,is_archived,page_url').eq('class_id', id).maybeSingle(),
@@ -581,10 +581,11 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         S.c.from('week_materials').select('week_start,kind,title,url,sort_order,id').contains('class_ids', [id]).order('sort_order').order('id'),
         S.c.from('assignment_classes').select('assignment_id,week_start,due_at,session_dates').eq('class_id', id).eq('is_active', true)
           .then(async r => [r, !r.error && r.data.length ? await S.c.from('assignments').select('id,assignment_name,assignment_code,kind,week_start,due_at,page_path,is_active').in('id', r.data.map(x => x.assignment_id)) : none]),
-        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_programs', 'class_programs_more', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY])
+        S.c.from('app_settings').select('key,value').in('key', ['online_meet_url', 'class_programs', 'class_programs_more', 'class_month_sessions', 'class_week_sessions', 'class_tuition_rules', GBFund.KEY, GBGame.KEY]),
+        S.c.from('app_settings').select('waived:value->waived,free:value->free,start:value->start').eq('key', 'tuition_ledger').maybeSingle()
       ]);
-      [st, at, se, ss, wm, ac, ar, gm].forEach(r => { if (r.error) throw r.error; });
-      S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
+      [st, at, se, ss, wm, ac, ar, gm, lg].forEach(r => { if (r.error) throw r.error; });
+      S.ledger = lg.data || {}; S.rules = {}; (gm.data || []).forEach(x => { S.rules[x.key] = x.value; });
       { const f = (S.rules[GBFund.KEY] || {})[id]; S.fund = f && f.on ? f : null; const g = (S.rules[GBGame.KEY] || {})[id]; S.game = g && g.on ? g : null; }
       S.meet = typeof S.rules.online_meet_url === 'string' ? S.rules.online_meet_url : '';
       S.students = st.data || []; S.set = se.data || {}; S.sessions = ss.data || [];
@@ -790,7 +791,10 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
       /* Bảo chốt 28/12/2026: xét số buổi của tháng trước; tháng đã qua mà dạy còn thiếu thì mới bớt phần thiếu do nghỉ lễ */
       const size = m => total || week * thu(m), taught = m => inM(m).filter(held).length;
       /* tính riêng từng tháng, dạy dư không bù qua tháng khác; chỉ buổi ghi Bù nằm ngoài số buổi của tháng mới trừ nợ cũ */
-      const short = m => { const x = size(m) - taught(m), l = inM(m); return x > 0 ? Math.max(0, x - k(l, 'holiday') - k(l, 'cancel_free')) : -Math.min(-x, k(l, 'makeup')); };
+      /* tháng Không thu học phí (Tài chính, 02/01/2027): trừ nợ cũ đúng mức tháng, không tính nợ trong tháng; số của lớp chỉ đổi khi mọi em của lớp đều Không thu */
+      const L = S.ledger || {}, has = (k, m, s) => (((L[k] || {})[m]) || []).includes(s.id), from = s => [(L.start || {})[s.id], s.start_date && s.start_date.slice(0, 7)].filter(Boolean).sort().pop() || '';
+      const free = m => { const l = S.students.filter(s => from(s) <= m); return l.length > 0 && l.every(s => has('free', m, s) && has('waived', m, s)); };
+      const short = m => { const x = size(m) - taught(m), l = inM(m); if (free(m)) return -size(m) - Math.min(Math.max(0, -x), k(l, 'makeup')); return x > 0 ? Math.max(0, x - k(l, 'holiday') - k(l, 'cancel_free')) : -Math.min(-x, k(l, 'makeup')); };
       const mo = at || cur, past = mo < cur, end = past ? mo + '-31' : sun, done = inM(mo).filter(x => held(x) && x.session_date <= end).length, fixed = rule && mo >= FROM;
       let owe = 0;
       if (rule) {
@@ -798,7 +802,8 @@ var cur=document.querySelector('#lms-nav a[aria-current=page]');if(cur&&cur.scro
         owe = Math.max(0, k(old, 'cancel') - k(old, 'makeup'));
         for (let d = new Date(2026, 11, 1); ymd(d).slice(0, 7) < cur && ymd(d).slice(0, 7) <= mo; d.setMonth(d.getMonth() + 1)) { const m = ymd(d).slice(0, 7); if (m !== first) owe = Math.max(0, owe + short(m)); }
         if (!past) owe = Math.max(0, owe + Math.min(0, short(cur)));
-      } else if (!bySes) { const up = S.sessions.filter(x => x.session_date <= end); owe = k(up, 'cancel') - k(up, 'makeup'); }
+      } else if (!bySes) { const up = S.sessions.filter(x => x.session_date <= end); /* lớp chưa có mức tháng: tháng Không thu trừ bằng số buổi đã dạy */
+        [...new Set(up.map(x => x.session_date.slice(0, 7)))].sort().forEach(m => { const l = up.filter(x => x.session_date.slice(0, 7) === m); owe = free(m) ? Math.max(0, Math.max(0, owe) - l.filter(held).length) : owe + k(l, 'cancel') - k(l, 'makeup'); }); }
       const left = past ? 0 : rule ? Math.max(0, size(cur) - taught(cur)) : total ? Math.max(0, total - inM(cur).filter(held).length) : k(inM(cur), 'planned');
       return { month: mo.slice(5), all: fixed ? size(mo) : !past && total ? total : done + left, done, left, owe: Math.max(0, owe) };
     }
