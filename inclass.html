@@ -31,7 +31,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 .g{display:grid;grid-template-columns:140px repeat(var(--n),minmax(0,1fr));align-items:center;height:44px;border-bottom:1px solid #DDD9D0}.g.h{position:sticky;top:0;z-index:1;background:#fff;border-color:#6B6F78;font-weight:700}.g>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g>b{font-weight:600}
 .c{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);gap:10px;height:44px;align-items:center;width:100%}.c em{display:none;font-style:normal}.c i{font-style:normal;color:#5F6B7A}.c .dt{color:#067647;font-weight:600}.c .dt.mot{color:#8A6100}.c .nm{overflow:hidden;text-overflow:ellipsis}.g.nh:not(.f) .c{grid-template-columns:auto auto minmax(0,1fr)}.nh .c em{display:block;overflow:hidden;text-overflow:ellipsis}.c[aria-pressed=true] .u{text-decoration-color:#E0AE3E}
 .f .c{grid-template-columns:minmax(0,1fr) auto 56px}.f .c .nm{font-weight:400}.f .c .u{justify-self:end}
-/* Tải Word của đề đang mở (lms-word.js) */
+/* Tải Word của phần đang mở (lms-word.js) */
 #tw{flex:none;height:44px;color:#fff}#twp{position:fixed;z-index:5;top:44px;right:16px;width:216px;background:#fff;border:1px solid #16181D;border-top:0}#twp[hidden]{display:none}#twp button,#twp p{display:block;box-sizing:border-box;width:100%;height:44px;line-height:43px;margin:0;padding:0 16px;font-size:15px;border-bottom:1px solid #DDD9D0}#twp>:last-child{border-bottom:0}#twp p{color:#5F6B7A}#twp button:hover{color:#8A6100}#twp button:disabled{color:#5F6B7A;cursor:default}
 /* ẩn cột trái (Bảo yêu cầu 02/01/2027): đề rộng hết màn hình, các phần lên thanh đen như ở màn hẹp */
 @media(min-width:1250px){.gon.ic{--sb:0px}.gon #side{display:none}.gon #khs:not([hidden]){display:flex;flex:none;gap:16px;padding-right:16px;border-right:1px solid #4A4E58}.gon #tabs{display:flex;flex:1;min-width:0;gap:20px;overflow-x:auto;scrollbar-width:none}.gon #tabs i{font-style:normal}.gon #tabs button{flex:none;height:44px;box-sizing:border-box;border-bottom:3px solid transparent;color:#CFD2D8}.gon #tabs button[aria-current=true]{color:#E5C16B;font-weight:700;border-color:#E5C16B}.gon :is(#add2,#done2:not([hidden])){display:block;flex:none;color:#fff;height:44px}}
@@ -59,7 +59,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
 <aside id="side" aria-label="Phần của buổi"></aside>
 <main id="wrap"><div id="msg"><p>Đang tải...</p></div></main>
 <section id="pn" aria-label="Thêm phần" hidden><div id="pt"></div><div id="pl"></div></section>
-<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=9"></script><script src="lms-word.js?v=1"></script>
+<script src="lms-icons.js?v=6"></script><script src="lms-mode.js?v=2"></script><script src="lms.js?v=15"></script><script src="library-programs.js?v=6"></script><script src="lms-ic.js?v=9"></script><script src="lms-word.js?v=2"></script>
 <script>
 /* Trang In-class theo lớp: inclass.html?c=<mã số lớp> (buổi đang học, không có thì buổi tới) hoặc ?b=<ngày|giờ> (nút Mở In-class ở Lịch dạy). Chỉ giáo viên.
    Các lớp học cùng giờ chung một trang. Phần của buổi lưu ở app_settings khoá ic_buoi (lms-ic.js), nên Lịch dạy và Bài đang học ở trang học viên đổi theo.
@@ -231,7 +231,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   cot((() => { try { return localStorage.gb_ic_cot === '1'; } catch (e) { return false; } })());
   $('cot').addEventListener('click', () => { const on = !document.body.classList.contains('gon'); cot(on); try { localStorage.gb_ic_cot = on ? '1' : ''; } catch (e) { /* máy chặn lưu thì chỉ nhớ lúc đang mở */ } draw(); });
 
-  /* ---------- Tải Word của đề đang mở ---------- */
+  /* ---------- Tải Word của phần đang mở ---------- */
   let wd = null, wf = null; /* wf: phần đang xổ danh sách file */
   const twShut = () => { wf = null; $('twp').hidden = true; $('tw').setAttribute('aria-expanded', 'false'); };
   async function twOpen() {
@@ -240,7 +240,7 @@ body.ic{font-family:Be Vietnam Pro,-apple-system,BlinkMacSystemFont,"Segoe UI",s
   }
   async function twGet(b) {
     const t = wf; b.disabled = true;
-    try { const n = await wd.get(t, b.dataset.w); if (n) LMS.toast(n + ' hình không tải được, file thiếu hình đó.'); if (wf === t) twShut(); } catch (e) { LMS.toast('Chưa tải được file Word, thử lại.'); console.error(e); } b.disabled = false;
+    try { const r = await wd.get(t, b.dataset.w); if (r.lost) LMS.toast(r.lost + ' hình không tải được, file thiếu hình đó.'); if (r.all) LMS.toast('Không tách được phần này, đã tải cả đề.'); if (wf === t) twShut(); } catch (e) { LMS.toast('Chưa tải được file Word, thử lại.'); console.error(e); } b.disabled = false;
   }
   addEventListener('blur', twShut); /* bấm vào khung đề */
 

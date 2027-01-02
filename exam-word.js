@@ -399,5 +399,5 @@
   }
   /* số câu chưa có đáp án, để báo trước khi tải Key */
   const blank = S => S.parts.reduce((n, P) => n + (X.free(P) ? 0 : P.qs.filter(q => !done(P, q)).length), 0), total = S => S.parts.reduce((n, P) => n + P.qs.length, 0);
-  root.GBExamWord = { make, pics, template, templates, whole, WHOLE, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total };
+  root.GBExamWord = { make, pics, template, templates, whole, WHOLE, formsOf, titleOf, SHEETS, MODEL, names, one, blank, total, zip };
 })(typeof window === 'undefined' ? globalThis : window);
