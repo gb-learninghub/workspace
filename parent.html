@@ -296,7 +296,7 @@ h2{font-size:18px}
     var due = todo.filter(function (x) { return x.due_at; }).map(function (x) { return new Date(x.due_at); }).sort(function (a, b) { return a - b; })[0];
     return ['Còn ' + n + ' bài' + (due ? ', hạn ' + dm(due) : '')];
   }
-  /* Học liệu (Bảo yêu cầu 01/01/2027): dãy số đề, bảng điểm giống trang học sinh, chỉ xem, không có nút làm bài. Bài không có trong kho nằm cuối bảng */
+  /* Học liệu (Bảo yêu cầu 01/01/2027): dãy số đề giống trang học sinh, chỉ xem, không có nút làm bài. Bài không có trong kho nằm cuối bảng */
   var PRO = { TN: 'TN THPT', DGNL: 'V-ACT', IE: 'IELTS', TO: 'TOEIC', GT: 'Giao tiếp' }, lb = {};
   function proName(p) { return PRO[p] || (/^GS\d+$/.test(p) ? 'Global Success ' + pad(+p.slice(2)) : p); }
   function libOf(ch) {
@@ -313,14 +313,14 @@ h2{font-size:18px}
   }
   function okOf(x) { return x.state === 'done' || x.class_done; }
   function okAll(g) { return g.l.length > 0 && g.l.every(okOf); }
+  /* không ghi điểm, điểm chỉ có ở trang học viên (Bảo yêu cầu 02/01/2027) */
   function libRow(x, nm) {
-    var two = x.tries > 1 && x.last_score != null, sc = function (t, a, n) { return '<span class="ok">' + t + ' <b>' + a + '/' + (n || x.total) + '</b></span>'; };
-    var mid = x.first_score != null && x.total ? sc(two ? 'Lần đầu' : 'Điểm', x.first_score) : x.state === 'done' ? '<span class="ok">' + 'Đã nộp' + '</span>' : x.state === 'partial' ? '<span class="wa">Đang làm</span>' : x.class_done ? '<span class="ok">Đã sửa trên lớp</span>' : '<span class="mu">Chưa làm</span>';
-    return row3('<b class="sk-' + esc(String(nm).split(' ')[0]) + '">' + esc(nm) + '</b>', mid, two ? '<span class="st">' + sc('Gần nhất', x.last_score, x.last_total) + '</span>' : '');
+    var mid = x.state === 'done' ? '<span class="ok">Đã nộp</span>' : x.class_done ? '<span class="ok">Đã sửa trên lớp</span>' : x.state === 'partial' ? '<span class="wa">Đang làm</span>' : '<span class="mu">Chưa làm</span>';
+    return row3('<b class="sk-' + esc(String(nm).split(' ')[0]) + '">' + esc(nm) + '</b>', mid, x.state === 'done' && x.last_at ? st(dm(new Date(x.last_at))) : '');
   }
   function extraHtml(ch) {
     var all = (ch.homework || []).filter(isExtra), n = 0, at = '', L = libOf(ch), g = L.cur, rest = all.filter(function (x) { return !x.program; }); if (!all.length) return '';
-    all.forEach(function (x) { if (x.state === 'done') n++; if (x.last_at && x.last_at > at) at = x.last_at; });
+    all.forEach(function (x) { if (x.state !== 'done') return; n++; if (x.last_at && x.last_at > at) at = x.last_at; });
     var at0 = L.f.indexOf(g), go = function (z, t, c) { return '<button type="button" class="lb-go"' + (z ? ' data-lb="' + esc(z.label) + '"' : ' disabled') + ' aria-label="' + t + '">' + c + '</button>'; };
     var body = (L.ps.length > 1 ? '<div class="lb-ps" role="group" aria-label="Chọn chương trình">' + L.ps.map(function (p) { return '<button type="button" class="lp-' + esc(p.replace(/\d/g, '')) + '" data-lp="' + esc(p) + '" aria-pressed="' + (p === L.p) + '">' + esc(proName(p)) + '</button>'; }).join('') + '</div>' : '') +
       (g ? '<div class="lb-nav">' + (L.de ? '<span class="lb-w">Đề số</span>' : '') + go(L.f[at0 - 1], 'Đề trước', '‹') + '<div class="lb-nums' + (L.de ? '' : ' un') + '">' + L.gs.map(function (z) {
